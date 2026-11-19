@@ -22,6 +22,12 @@ import {
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { localDate } from "../data/records";
+import {
+  TASK_FILTERS,
+  countDeadlineFilters,
+  filterDeadlines,
+  quickDeadlinePayload,
+} from "../data/kanban";
 import BigNumber from "../components/BigNumber";
 import Card from "../components/Card";
 import Segmented from "../components/Segmented";
@@ -30,7 +36,6 @@ import TaskForm from "../components/TaskForm";
 import PromiseForm from "../components/PromiseForm";
 
 const TABS = ["Deadlines", "Promises", "Notes"];
-const DEADLINE_FILTERS = ["Open", "Done", "All"];
 const PROMISE_FILTERS = ["Open", "Fulfilled", "All"];
 
 function seznam(arr) {
@@ -176,13 +181,17 @@ function NoteDialog({ note, onSave, onDelete, onClose }) {
 export default function Tasks({ intent, onConsumeIntent }) {
   const { data, addNote, addRecord, updateRecord, removeRecord } = useStore();
   const [tab, setTab] = useState("Deadlines");
-  const [deadlineFilter, setDeadlineFilter] = useState("Open");
+  const [deadlineFilter, setDeadlineFilter] = useState("open");
   const [promiseFilter, setPromiseFilter] = useState("Open");
   const [taskForm, setTaskForm] = useState(null);
   const [promiseForm, setPromiseForm] = useState(null);
   const [editingNote, setEditingNote] = useState(null);
   const [noteDraft, setNoteDraft] = useState("");
   const [noteError, setNoteError] = useState("");
+  const [quickTitle, setQuickTitle] = useState("");
+  const [quickDate, setQuickDate] = useState("");
+  const [quickError, setQuickError] = useState("");
+  const [poppedId, setPoppedId] = useState(null);
 
   useEffect(() => {
     if (!intent) return;
@@ -236,12 +245,15 @@ export default function Tasks({ intent, onConsumeIntent }) {
     };
   }, [deadlines, promises, dnes]);
 
-  const viditelneTerminy = useMemo(() => {
-    const serazene = [...deadlines].sort(raditTerminy);
-    if (deadlineFilter === "Open") return serazene.filter((u) => !u.hotovo);
-    if (deadlineFilter === "Done") return serazene.filter((u) => Boolean(u.hotovo));
-    return serazene;
-  }, [deadlines, deadlineFilter]);
+  const deadlineCounts = useMemo(
+    () => countDeadlineFilters(deadlines, dnes),
+    [deadlines, dnes]
+  );
+
+  const viditelneTerminy = useMemo(
+    () => filterDeadlines(deadlines, deadlineFilter, dnes),
+    [deadlines, deadlineFilter, dnes]
+  );
 
   const viditelneSliby = useMemo(() => {
     const serazene = [...promises].sort(raditSliby);
@@ -254,7 +266,38 @@ export default function Tasks({ intent, onConsumeIntent }) {
 
   const prepnoutHotovo = (ukol) => {
     if (!ukol || !ukol.id) return;
-    updateRecord("deadlines", ukol.id, { hotovo: !ukol.hotovo });
+    const nextDone = !ukol.hotovo;
+    if (nextDone) {
+      setPoppedId(ukol.id);
+      setTimeout(() => {
+        setPoppedId((curr) => (curr === ukol.id ? null : curr));
+      }, 280);
+    }
+    updateRecord("deadlines", ukol.id, { hotovo: nextDone });
+  };
+
+  const rychlePridatTermin = (event) => {
+    event.preventDefault();
+    const payload = quickDeadlinePayload(quickTitle, quickDate);
+    if (!payload) {
+      setQuickError(
+        quickTitle.trim() === ""
+          ? "Type a deadline title first."
+          : "Choose a valid due date."
+      );
+      return;
+    }
+    addRecord("deadlines", payload);
+    setQuickTitle("");
+    setQuickDate("");
+    setQuickError("");
+    if (deadlineFilter === "completed" || deadlineFilter === "overdue") {
+      setDeadlineFilter("open");
+    } else if (deadlineFilter === "today" && payload.deadline !== dnes) {
+      setDeadlineFilter("open");
+    } else if (deadlineFilter === "upcoming" && (!payload.deadline || payload.deadline <= dnes)) {
+      setDeadlineFilter("open");
+    }
   };
 
   const ulozitTermin = (fields) => {
@@ -355,12 +398,6 @@ export default function Tasks({ intent, onConsumeIntent }) {
               <CalendarClock size={20} aria-hidden="true" /> Deadlines
             </h2>
             <div className="record-head__tools">
-              <Segmented
-                label="Filter deadlines"
-                options={DEADLINE_FILTERS}
-                value={deadlineFilter}
-                onChange={setDeadlineFilter}
-              />
               <Button
                 variant="contained"
                 startIcon={<Plus size={18} aria-hidden="true" />}
@@ -371,10 +408,68 @@ export default function Tasks({ intent, onConsumeIntent }) {
             </div>
           </div>
 
+          <form className="quick-add-bar" onSubmit={rychlePridatTermin} noValidate>
+            <div className="quick-add-bar__input-wrap">
+              <Plus size={18} aria-hidden="true" />
+              <input
+                type="text"
+                className="quick-add-bar__input"
+                placeholder="Add a deadline and press Enter..."
+                aria-label="Add a deadline and press Enter"
+                value={quickTitle}
+                onChange={(e) => {
+                  setQuickTitle(e.target.value);
+                  if (quickError) setQuickError("");
+                }}
+              />
+            </div>
+            <div className="quick-add-bar__controls">
+              <input
+                type="date"
+                className="quick-add-bar__date"
+                aria-label="Optional due date"
+                value={quickDate}
+                onChange={(e) => {
+                  setQuickDate(e.target.value);
+                  if (quickError) setQuickError("");
+                }}
+              />
+              <button type="submit" className="quick-add-bar__submit">
+                Add
+              </button>
+            </div>
+            {quickError ? (
+              <p className="quick-add-bar__error" role="alert">
+                {quickError}
+              </p>
+            ) : null}
+          </form>
+
+          <div className="filter-pills" role="group" aria-label="Filter deadlines">
+            {TASK_FILTERS.map((item) => {
+              const active = deadlineFilter === item.id;
+              const count = deadlineCounts[item.id] || 0;
+              const warnClass =
+                item.id === "overdue" && count > 0 ? " filter-pill--warning" : "";
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={"filter-pill" + warnClass}
+                  aria-pressed={active}
+                  onClick={() => setDeadlineFilter(item.id)}
+                >
+                  <span>{item.label}</span>
+                  <span className="filter-pill__count">{count}</span>
+                </button>
+              );
+            })}
+          </div>
+
           {deadlines.length === 0 ? (
             <EmptyState
               title="No deadlines yet."
-              detail="Add deliverables and due dates to track your focus."
+              detail="Type above and press Enter, or use Add deadline for full details."
               action={{ label: "Add deadline", onClick: () => setTaskForm({ task: null }) }}
             />
           ) : viditelneTerminy.length === 0 ? (
@@ -391,11 +486,12 @@ export default function Tasks({ intent, onConsumeIntent }) {
                   jmenoKlienta(u.klient) ||
                   popisekPriority(u.priorita) ||
                   "Unassigned";
+                const isPopped = poppedId && u.id === poppedId;
                 return (
                   <div className="app-list-item record-item" key={u.id || i}>
                     <button
                       type="button"
-                      className="record-check"
+                      className={"record-check" + (isPopped ? " is-checked" : "")}
                       aria-pressed={hotovo}
                       aria-label={(hotovo ? "Mark deadline open: " : "Mark deadline done: ") + nazev}
                       onClick={() => prepnoutHotovo(u)}
