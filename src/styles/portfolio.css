@@ -1,0 +1,146 @@
+/* D89 - styly obrazovky portfolia. Jen design tokeny, zadne pevne barvy.
+   Komentare cesky, UI anglicky. Zadne zakazane pomlcky ani CJK znaky.
+   Dotykove cilove prvky maji minimalne 44 px pres token --touch. */
+
+/* Jeden radek drzby: uzke sloupce se na sirsim displeji roztahuji na mrizku. */
+.crypto-card__item {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--s1);
+  min-height: var(--touch);
+  padding: var(--s1) var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+}
+
+.crypto-card__symbol {
+  min-width: 0;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-meta);
+  overflow-wrap: anywhere;
+}
+
+.crypto-card__price {
+  min-width: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.crypto-card__change {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.crypto-card__arrow {
+  flex: 0 0 auto;
+  color: inherit;
+}
+
+.crypto-card__change--up { color: var(--success); }
+.crypto-card__change--down { color: var(--danger); }
+
+/* Tlacitko odebrani drzby: ctvercovy dotykovy cíl 44 px. */
+.alert-row__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+  flex: 0 0 auto;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.alert-row__remove:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* Formular pridani drzby: popisek a vstup tvoři radku, na mobilu pod sebe. */
+.portfolio-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2);
+}
+
+.portfolio-form__label {
+  align-self: center;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.portfolio-form__select,
+.portfolio-form__input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch);
+  padding: var(--s1) var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.portfolio-form__error {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--danger);
+}
+
+/* Odesilaci tlacitko v uzem formularu: dotykovy cil a plna sirka radku. */
+.portfolio-form .app-nav-btn {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-height: var(--touch);
+}
+
+/* Souhrn portfolia: textovy prazdny stav i sada dlazdic v inline rozvrzeni. */
+.portfolio-summary {
+  min-height: var(--touch);
+  color: var(--text-secondary);
+}
+
+/* Donut graf alokace: graf a legenda vedle sebe, na mobilu pod sebe. */
+.allocation-chart {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  min-height: var(--touch);
+  color: var(--text);
+}
+
+.allocation-chart svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Sirsi displej: radek drzby jako tabulka, formular jako dva sloupce. */
+@media (min-width: 600px) {
+  .crypto-card__item {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .portfolio-form {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+}
