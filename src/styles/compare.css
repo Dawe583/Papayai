@@ -1,0 +1,184 @@
+/* D89 - styly obrazovky srovnani dvou coinu a jejich casti: graf, legenda,
+   panel indikatoru, regresni primka a odznak volatility. Vsechny merene
+   hodnoty a barvy pochazeji z design tokenu pomoci var(), zadne pevne barvy.
+   Komentare cesky bez diakritiky, vsechny znaky souboru jsou ASCII. */
+
+/* Doplnujici lokalni tokeny pro hodnoty, ktere globalni sada nema. */
+:root {
+  --compare-font-sm: 0.8125rem;
+  --compare-font-xs: 0.75rem;
+  --compare-border-w: 1px;
+  --compare-stroke-w: 2;
+}
+
+/* Srovnaci obrazovka drzi vsechny casti v jednom sloupci. */
+.compare-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+/* Ovladani dvou vyberu coinu. */
+.compare-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+/* Popisek s pristupnym spojenim na select. */
+.compare-select {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+  font-size: var(--compare-font-sm);
+  color: var(--text-secondary);
+}
+
+.compare-select select {
+  width: 100%;
+  min-height: var(--touch);
+  padding: var(--s1) var(--s2);
+  background: var(--surface-2);
+  color: var(--text);
+  border: var(--compare-border-w) solid var(--border);
+  border-radius: var(--radius-control);
+  font-size: var(--compare-font-sm);
+  cursor: pointer;
+}
+
+.compare-select select:focus-visible {
+  outline: var(--compare-border-w) solid var(--focus);
+  outline-offset: var(--compare-border-w);
+}
+
+/* Radka dvou odznaku volatility. */
+.compare-volatility {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+/* Odznak volatility jako kompaktni kapsule. */
+.volatility-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  padding: var(--s1) var(--s2);
+  border: var(--compare-border-w) solid var(--border);
+  border-radius: var(--radius-capsule);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: var(--compare-font-sm);
+  font-weight: 600;
+  line-height: var(--line-tight);
+  white-space: nowrap;
+}
+
+/* Barevna pasma podle popisku z modulu volatility. */
+.volatility-badge--low {
+  color: var(--success);
+  border-color: var(--success);
+}
+
+.volatility-badge--moderate {
+  color: var(--warning);
+  border-color: var(--warning);
+}
+
+.volatility-badge--high {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.volatility-badge--extreme {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* Bez platneho vypoctu zustava odznak neutralni. */
+.volatility-badge--empty {
+  color: var(--text-secondary);
+}
+
+/* Obal grafu je pozicni, aby na nej slo polozit regresni primku. */
+.compare-chart-wrap {
+  position: relative;
+  width: 100%;
+}
+
+/* Kontejner grafu, plna sirka, text prazdneho stavu je potlaceny. */
+.compare-chart {
+  position: relative;
+  width: 100%;
+  color: var(--text-secondary);
+}
+
+/* Legenda dvou rad, obal se roztahne a rady se v pripade potreby rozlomi. */
+.compare-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--compare-font-sm);
+  color: var(--text-secondary);
+}
+
+/* Obal panelu indikatoru. */
+.compare-indicators {
+  width: 100%;
+}
+
+/* Panel indikatoru, dlazdice se rovnomerne rozlozi. */
+.indicator-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--s2);
+}
+
+/* Regresni primka je prekryti nad grafem, nesmi zachycovat vstupy. */
+.trend-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.trend-line-path {
+  fill: none;
+  stroke: var(--accent-violet);
+  stroke-width: var(--compare-stroke-w);
+}
+
+.trend-line-label {
+  fill: var(--text-secondary);
+  font-size: var(--compare-font-xs);
+}
+
+/* Mobil: vybery pod sebe, odznaky tesneji u sebe. */
+@media (max-width: 599px) {
+  .compare-controls {
+    flex-direction: column;
+  }
+  .compare-select {
+    width: 100%;
+  }
+  .compare-volatility {
+    gap: var(--s1);
+  }
+}
+
+/* Od 600 px vybery vedle sebe, kazdy ziska pokracovaci sirku radku. */
+@media (min-width: 600px) {
+  .compare-controls {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+  .compare-select {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}

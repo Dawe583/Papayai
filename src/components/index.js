@@ -30,3 +30,22 @@ export { default as RankBadge } from "./RankBadge";
 export { default as StatTile } from "./StatTile";
 export { default as TopMovers } from "./TopMovers";
 export { default as Watchlist } from "./Watchlist";
+
+/* D89 - export dalsich novych komponent. */
+export { default as AllocationChart } from "./AllocationChart";
+export { default as CategoryGrid } from "./CategoryGrid";
+export { default as CompareChart } from "./CompareChart";
+export { default as ExportButtons } from "./ExportButtons";
+export { default as FearGreedGauge } from "./FearGreedGauge";
+export { default as FiatRates } from "./FiatRates";
+export { default as IndicatorPanel } from "./IndicatorPanel";
+export { default as NewsStrip } from "./NewsStrip";
+export { default as NotificationToggle } from "./NotificationToggle";
+export { default as PortfolioForm } from "./PortfolioForm";
+export { default as PortfolioRow } from "./PortfolioRow";
+export { default as PortfolioSummary } from "./PortfolioSummary";
+export { default as ScreenerForm } from "./ScreenerForm";
+export { default as ScreenerResults } from "./ScreenerResults";
+export { default as TrendingList } from "./TrendingList";
+export { default as TrendLine } from "./TrendLine";
+export { default as VolatilityBadge } from "./VolatilityBadge";

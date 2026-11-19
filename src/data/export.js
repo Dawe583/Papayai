@@ -1,0 +1,51 @@
+/* D89 - ciste exportni helpery. Zadny trvaly zapis, vsechno probiha v pameti. */
+
+/* Jeden bunka CSV. Carka, uvozovka nebo novy radek vyzaduji uvozovkovani.
+   Vnitri uvozovky se zdvoji podle pravidel CSV. Null a undefined jsou prazdne. */
+function csvCell(value) {
+  if (value == null) return "";
+  const text = String(value);
+  if (/[",\n\r]/.test(text)) {
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+  return text;
+}
+
+/* Prevod radku na CSV retezec s hlavickou z label sloupcu.
+   Kazdy sloupec ma key a label. Chybi-li label, pouzije se key.
+   Prazdne radky nebo sloupce vraci prazdny retezec. */
+export function toCSV(rows, columns) {
+  if (!Array.isArray(rows) || rows.length === 0) return "";
+  if (!Array.isArray(columns) || columns.length === 0) return "";
+  const lines = [columns.map((column) => csvCell(column && column.label != null ? column.label : column && column.key)).join(",")];
+  for (const row of rows) {
+    lines.push(columns.map((column) => csvCell(row && row[column.key])).join(","));
+  }
+  return lines.join("\n");
+}
+
+/* Pretty JSON z radku. Vstup se nemeni. */
+export function toJSON(rows) {
+  return JSON.stringify(rows, null, 2);
+}
+
+/* Stazeni textu jako souboru pres docasny Blob a anchor.
+   Bez zapisu do uloziste. Odstraneni anchoru a zruseni URL az v dalsim ramci,
+   aby prohlizec stihl stazeni spustit. Chyba prohlizece nerusi aplikaci. */
+export function downloadText(text, filename, mime) {
+  try {
+    const blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    requestAnimationFrame(() => {
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    });
+  } catch {
+    // Selhani je v tichu, stazeni je volitelna akce uzivatele.
+  }
+}
