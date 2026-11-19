@@ -8,6 +8,11 @@ import "./styles/gauge.css";
 import "./styles/cards.css";
 import "./styles/charts.css";
 import "./styles/market.css";
+/* D89 - nove styly modulu, cherry-pickuji pred responzivni a animace. */
+import "./styles/portfolio.css";
+import "./styles/sentiment.css";
+import "./styles/screener.css";
+import "./styles/compare.css";
 import "./styles/responsive.css";
 import "./styles/animations.css";
 
