@@ -7,6 +7,7 @@ import "./styles/app.css";
 import "./styles/gauge.css";
 import "./styles/cards.css";
 import "./styles/charts.css";
+import "./styles/market.css";
 import "./styles/responsive.css";
 import "./styles/animations.css";
 

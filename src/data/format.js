@@ -78,3 +78,67 @@ export function signed(value) {
   const prefix = n > 0 ? "+" : "";
   return `${prefix}${n}`;
 }
+
+/* Spolecna zkratka castky na T/B/M/K podle velikosti. Vraci null pri neplatnem vstupu. */
+function abbreviate(value) {
+  if (value == null) return null;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return null;
+  const abs = Math.abs(n);
+  const steps = [
+    [1e12, "T"],
+    [1e9, "B"],
+    [1e6, "M"],
+    [1e3, "K"],
+  ];
+  for (const [limit, suffix] of steps) {
+    if (abs >= limit) {
+      const scaled = Math.round((n / limit) * 10) / 10;
+      return `${scaled}${suffix}`;
+    }
+  }
+  return String(n);
+}
+
+/* Cena s prizpusobivym poctem desetinnych mist a dolarovou znackou. */
+export function formatPrice(value) {
+  if (value == null) return NOT_RECORDED;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return NOT_RECORDED;
+  const abs = Math.abs(n);
+  const digits = abs < 1 ? 4 : abs < 100 ? 2 : 0;
+  return `$${n.toFixed(digits)}`;
+}
+
+/* Trzni kapitalizace jako zkracena castka, napr. 1.2T nebo 890M. */
+export function formatMarketCap(value) {
+  const out = abbreviate(value);
+  return out == null ? NOT_RECORDED : out;
+}
+
+/* Objem jako zkracena castka s dolarovou znackou, napr. $45.3B. */
+export function formatVolume(value) {
+  const out = abbreviate(value);
+  return out == null ? NOT_RECORDED : `$${out}`;
+}
+
+/* Procento se znamenkem, napr. 2.34 -> +2.34%, -1.2 -> -1.20%. */
+export function formatPercent(value, digits = 2) {
+  if (value == null) return NOT_RECORDED;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return NOT_RECORDED;
+  const prefix = n > 0 ? "+" : "";
+  return `${prefix}${n.toFixed(digits)}%`;
+}
+
+/* Nabidka (supply) se zkratkou a symbolem, napr. 19.8M BTC. */
+export function formatSupply(value, symbol) {
+  const out = abbreviate(value);
+  if (out == null) return NOT_RECORDED;
+  return symbol ? `${out} ${symbol}` : out;
+}
+
+/* Kratke datum z casove znacky, tedy timestampu v milisekundach. */
+export function formatDate(ts) {
+  return dateLabel(ts);
+}

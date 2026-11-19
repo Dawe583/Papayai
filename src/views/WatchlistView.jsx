@@ -1,0 +1,88 @@
+/* D88 - WatchlistView: obrazovka s watchlistem a cenovymi alerty.
+   Data ctena vyhradne z hooku a store, zadne vymyslene hodnoty.
+   UI anglicky, komentare cesky. Zadne zakazane pomlcky ani CJK. */
+import { Bell } from "lucide-react";
+import { useMarkets } from "../data/marketHooks";
+import { useMarket } from "../data/marketStore";
+import { checkAlerts, summarizeAlerts } from "../data/alerts";
+import Watchlist from "../components/Watchlist";
+import AlertRow from "../components/AlertRow";
+
+/* Pole z hooku muze chybet nebo mit jiny typ, vzdy vratime pole. */
+function seznam(arr) {
+  return Array.isArray(arr) ? arr : [];
+}
+
+export default function WatchlistView() {
+  const { markets } = useMarkets();
+  const { alerts, removeAlert } = useMarket();
+
+  const rady = seznam(markets);
+  const vsechnyAlerty = seznam(alerts);
+
+  /* Mapa cen { coinId: current_price } z aktualnich trhu. Zaznam bez id
+     se do mapy nedostane, checkAlerts jej nikdy nevyhodnoti. */
+  const prices = {};
+  for (const m of rady) {
+    if (m && m.id !== undefined && m.id !== null) {
+      prices[m.id] = m.current_price;
+    }
+  }
+
+  /* Spustene alerty odvozuje cista logika z docasne mapy cen, bez zmeny store. */
+  const { triggered } = checkAlerts(vsechnyAlerty, prices);
+  const prehled = summarizeAlerts(vsechnyAlerty);
+
+  /* Klik na polozku watchlistu otevre detail prislusne mince pres hash. */
+  const onSelect = (m) => {
+    if (m && m.id !== undefined && m.id !== null) {
+      window.location.hash = "#coin/" + m.id;
+    }
+  };
+
+  return (
+    <div>
+      <section className="app-section" aria-labelledby="watchlist-title">
+        <div className="app-section-head">
+          <h2 id="watchlist-title">Watchlist</h2>
+        </div>
+        <Watchlist markets={rady} onSelect={onSelect} />
+      </section>
+
+      {triggered.length > 0 ? (
+        <section className="app-section" aria-labelledby="watchlist-triggered-title">
+          <div className="app-section-head">
+            <h2 id="watchlist-triggered-title">
+              <Bell size={20} aria-hidden="true" /> Triggered alerts
+            </h2>
+          </div>
+          <div className="app-card">
+            {triggered.map((alert) => (
+              <AlertRow key={alert.id} alert={alert} onRemove={removeAlert} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <section className="app-section" aria-labelledby="watchlist-all-alerts-title">
+        <div className="app-section-head">
+          <h2 id="watchlist-all-alerts-title">All alerts</h2>
+          <span className="app-kpi-hint">
+            {prehled.active} active, {prehled.triggered} triggered
+          </span>
+        </div>
+        <div className="app-card">
+          {vsechnyAlerty.length > 0 ? (
+            vsechnyAlerty.map((alert) => (
+              <AlertRow key={alert.id} alert={alert} onRemove={removeAlert} />
+            ))
+          ) : (
+            <div className="app-empty" role="status">
+              <p className="app-empty-detail">No price alerts configured.</p>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

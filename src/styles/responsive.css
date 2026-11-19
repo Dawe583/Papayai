@@ -136,3 +136,32 @@ html {
     border: 1px solid #ccc;
   }
 }
+
+/* Trh na uzsim displeji: tabulka vodorovne scrolluje, heatmapa a statistiky ve dvou sloupcich. */
+@media (max-width: 767px) {
+  .market-table__table {
+    display: block;
+    overflow-x: auto;
+  }
+  .heatmap-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .coin-card__stats {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Trh na sirsim displeji: tabulka zpet v plne sirce. */
+@media (min-width: 768px) {
+  .market-table__table {
+    display: table;
+    width: 100%;
+  }
+}
+
+/* Trh na velke plose: statistiky mince ve trech sloupcich. */
+@media (min-width: 1200px) {
+  .coin-card__stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

@@ -75,3 +75,25 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Kratky zeleny zablesk pozadi pri rustu ceny. */
+@keyframes priceFlashUp {
+  0% { background-color: var(--success, rgba(76, 175, 80, 0.35)); }
+  100% { background-color: transparent; }
+}
+
+/* Kratky cerveny zablesk pozadi pri poklesu ceny. */
+@keyframes priceFlashDown {
+  0% { background-color: var(--danger, rgba(244, 67, 54, 0.35)); }
+  100% { background-color: transparent; }
+}
+
+/* Zablesk pozadi pri rustu ceny. */
+.price-flash-up {
+  animation: priceFlashUp 600ms ease-out;
+}
+
+/* Zablesk pozadi pri poklesu ceny. */
+.price-flash-down {
+  animation: priceFlashDown 600ms ease-out;
+}
