@@ -32,7 +32,7 @@ export default function PortfolioSummary({ stats }) {
   }
 
   return (
-    <div className="portfolio-summary" style={TILES_STYLE} aria-label="Portfolio summary">
+    <div className="portfolio-summary" style={TILES_STYLE} aria-label="Portfolio summary" role="group">
       <StatTile label="Total value" value={formatPrice(stats.totalValue)} />
       <StatTile label="Total cost" value={formatPrice(stats.totalCost)} />
       <StatTile label="Total P&L" value={formatPrice(stats.totalPnl)} hint={pnlHint(stats.totalPnl)} />

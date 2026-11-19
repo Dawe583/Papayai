@@ -57,7 +57,7 @@ export default function TrendingList({ items, loading, onSelect }) {
   }
 
   return (
-    <div className="crypto-card" aria-label="Trending coins">
+    <div className="crypto-card" role="group" aria-label="Trending coins">
       {seznam.map((item, i) => (
         <div className="crypto-card__item" key={(item && item.id) || i}>
           <Radek item={item} onSelect={onSelect} />
