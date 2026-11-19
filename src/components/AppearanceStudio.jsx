@@ -1,8 +1,19 @@
 /* D99 - Appearance & Theme Studio: 6 palet, Dark/Light/System a 3 stylove osy.
    UI anglicky, komentare cesky bez diakritiky, pouze ASCII. */
 import { useEffect, useMemo, useState } from "react";
-import { Check, Monitor, Moon, Palette, RotateCcw, Sun } from "lucide-react";
+import { Check, LayoutGrid, Monitor, Moon, Palette, RotateCcw, Sun } from "lucide-react";
 import Card from "./Card";
+import {
+  DOCK_EVENT,
+  DOCK_KEY,
+  DOCK_SCREENS,
+  getDockScreenMeta,
+  isDefaultDock,
+  readDock,
+  resetDock,
+  setDockSlot,
+  writeDock,
+} from "../data/dock";
 import {
   CORNER_OPTIONS,
   DEFAULT_APPEARANCE,
@@ -43,6 +54,21 @@ export default function AppearanceStudio({
   onReset,
 }) {
   const [internalAppearance, setInternalAppearance] = useState(readAppearance);
+  const [dockKeys, setDockKeys] = useState(readDock);
+  const [activeDockSlot, setActiveDockSlot] = useState(0);
+
+  useEffect(() => {
+    const syncDock = () => setDockKeys(readDock());
+    const onDockStorage = (event) => {
+      if (!event || event.key === DOCK_KEY) syncDock();
+    };
+    window.addEventListener(DOCK_EVENT, syncDock);
+    window.addEventListener("storage", onDockStorage);
+    return () => {
+      window.removeEventListener(DOCK_EVENT, syncDock);
+      window.removeEventListener("storage", onDockStorage);
+    };
+  }, []);
 
   useEffect(() => {
     if (controlledAppearance) return undefined;
@@ -95,6 +121,20 @@ export default function AppearanceStudio({
     setInternalAppearance(next);
     applyAppearanceToDom(next);
   }
+
+  function handleSelectDockScreen(screenKey) {
+    const next = writeDock(setDockSlot(dockKeys, activeDockSlot, screenKey));
+    setDockKeys(next);
+    setActiveDockSlot((prev) => (prev + 1) % 4);
+  }
+
+  function handleResetDock() {
+    const next = resetDock();
+    setDockKeys(next);
+    setActiveDockSlot(0);
+  }
+
+  const dockIsDefault = useMemo(() => isDefaultDock(dockKeys), [dockKeys]);
 
   const modeLabel = resolvedMode === "light" ? "Light" : "Dark";
   const summaryText = `${activePalette.name} - ${modeLabel} - ${activeSurface.label} - ${activeFont.label}`;
@@ -316,6 +356,91 @@ export default function AppearanceStudio({
               </div>
               <span className="studio__hint">{activeFont.hint}</span>
             </div>
+          </div>
+
+          <div className="studio__block">
+            <div className="studio__label-row">
+              <span className="studio__label">Mobile bottom dock</span>
+              <span className="studio__hint">
+                Select a slot, then pick any 4 screens around Menu
+              </span>
+            </div>
+
+            <div className="dock-preview" role="group" aria-label="Dock slots around Menu">
+              {dockKeys.slice(0, 2).map((key, idx) => {
+                const meta = getDockScreenMeta(key) || { label: key };
+                const active = activeDockSlot === idx;
+                return (
+                  <button
+                    key={"slot-" + idx}
+                    type="button"
+                    className={"dock-slot" + (active ? " is-editing" : "")}
+                    aria-pressed={active}
+                    onClick={() => setActiveDockSlot(idx)}
+                  >
+                    <span className="dock-slot__num">{idx + 1}</span>
+                    <span className="dock-slot__label">{meta.label}</span>
+                  </button>
+                );
+              })}
+
+              <div className="dock-slot dock-slot--center" aria-hidden="true">
+                <LayoutGrid size={15} />
+                <span className="dock-slot__label">Menu</span>
+              </div>
+
+              {dockKeys.slice(2, 4).map((key, offset) => {
+                const idx = offset + 2;
+                const meta = getDockScreenMeta(key) || { label: key };
+                const active = activeDockSlot === idx;
+                return (
+                  <button
+                    key={"slot-" + idx}
+                    type="button"
+                    className={"dock-slot" + (active ? " is-editing" : "")}
+                    aria-pressed={active}
+                    onClick={() => setActiveDockSlot(idx)}
+                  >
+                    <span className="dock-slot__num">{idx + 1}</span>
+                    <span className="dock-slot__label">{meta.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="dock-picker-grid" role="group" aria-label="Available dock screens">
+              {DOCK_SCREENS.map((screen) => {
+                const slotIdx = dockKeys.indexOf(screen.key);
+                const pinned = slotIdx !== -1;
+                return (
+                  <button
+                    key={screen.key}
+                    type="button"
+                    className="dock-screen-btn"
+                    aria-pressed={pinned}
+                    onClick={() => handleSelectDockScreen(screen.key)}
+                  >
+                    <span>{screen.fullLabel}</span>
+                    {pinned ? (
+                      <span className="dock-screen-btn__slot">{slotIdx + 1}</span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+
+            {!dockIsDefault ? (
+              <div>
+                <button
+                  type="button"
+                  className="studio__reset-btn"
+                  onClick={handleResetDock}
+                >
+                  <RotateCcw size={14} aria-hidden="true" />
+                  <span>Reset dock to default</span>
+                </button>
+              </div>
+            ) : null}
           </div>
 
           <div className="studio__footer">

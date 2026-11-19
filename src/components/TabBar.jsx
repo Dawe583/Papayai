@@ -1,28 +1,44 @@
-/* D95 - Plovouci Apple Liquid Glass spodni dok s 5 polozkami a stredovym Menu.
+/* D105 - Plovouci Apple Liquid Glass spodni dok s 4 volitelnymi polozkami a stredovym Menu.
    Nikdy nenaviguje na Capture, stredove tlacitko prepina MenuSheet.
    UI anglicky, komentare cesky bez diakritiky, pouze ASCII. */
+import { useEffect, useState } from "react";
 import {
   BriefcaseBusiness,
+  ChartNoAxesCombined,
+  CheckSquare,
   LayoutDashboard,
   LayoutGrid,
+  PieChart,
+  Settings,
+  Star,
   TrendingUp,
+  Users,
   Wallet,
   X,
 } from "lucide-react";
+import {
+  DOCK_EVENT,
+  DOCK_KEY,
+  getDockScreenMeta,
+  readDock,
+} from "../data/dock";
 
-const LEFT_TABS = [
-  { key: "dashboard", label: "Home", icon: LayoutDashboard },
-  { key: "jobs", label: "Jobs", icon: BriefcaseBusiness },
-];
+const DOCK_ICONS = {
+  dashboard: LayoutDashboard,
+  jobs: BriefcaseBusiness,
+  tasks: CheckSquare,
+  clients: Users,
+  cash: Wallet,
+  insights: ChartNoAxesCombined,
+  markets: TrendingUp,
+  portfolio: PieChart,
+  watchlist: Star,
+  settings: Settings,
+};
 
-const RIGHT_TABS = [
-  { key: "cash", label: "Cash", icon: Wallet },
-  { key: "markets", label: "Markets", icon: TrendingUp },
-];
-
-const DOCK_KEYS = new Set(["dashboard", "jobs", "cash", "markets"]);
-
-function renderDockTab({ key, label, icon: Icon }, route, onSelect) {
+function renderDockTab(key, route, onSelect) {
+  const meta = getDockScreenMeta(key) || { key, label: key };
+  const Icon = DOCK_ICONS[key] || LayoutDashboard;
   const isCurrent = route === key;
   return (
     <button
@@ -35,7 +51,7 @@ function renderDockTab({ key, label, icon: Icon }, route, onSelect) {
       <span className="app-tab__icon-wrap" aria-hidden="true">
         <Icon size={20} strokeWidth={isCurrent ? 2.3 : 1.9} />
       </span>
-      <span className="app-tab__label">{label}</span>
+      <span className="app-tab__label">{meta.label}</span>
     </button>
   );
 }
@@ -47,7 +63,24 @@ export default function TabBar({
   onToggleMenu,
   onCloseMenu,
 }) {
-  const isSecondaryRoute = Boolean(route && !DOCK_KEYS.has(route));
+  const [dockKeys, setDockKeys] = useState(readDock);
+
+  useEffect(() => {
+    const syncDock = () => setDockKeys(readDock());
+    const onStorage = (event) => {
+      if (!event || event.key === DOCK_KEY) syncDock();
+    };
+    window.addEventListener(DOCK_EVENT, syncDock);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(DOCK_EVENT, syncDock);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
+  const leftKeys = dockKeys.slice(0, 2);
+  const rightKeys = dockKeys.slice(2, 4);
+  const isSecondaryRoute = Boolean(route && !dockKeys.includes(route));
 
   function handleTabSelect(key) {
     if (typeof onCloseMenu === "function") onCloseMenu();
@@ -69,7 +102,7 @@ export default function TabBar({
 
   return (
     <nav className="app-tabbar" aria-label="Tab navigation">
-      {LEFT_TABS.map((tab) => renderDockTab(tab, route, handleTabSelect))}
+      {leftKeys.map((key) => renderDockTab(key, route, handleTabSelect))}
 
       <button
         type="button"
@@ -90,7 +123,7 @@ export default function TabBar({
         <span className="app-tab__label">Menu</span>
       </button>
 
-      {RIGHT_TABS.map((tab) => renderDockTab(tab, route, handleTabSelect))}
+      {rightKeys.map((key) => renderDockTab(key, route, handleTabSelect))}
     </nav>
   );
 }
