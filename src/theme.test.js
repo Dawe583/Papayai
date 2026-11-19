@@ -159,6 +159,11 @@ test("theme files contain zero forbidden green keywords, hexes, or Unicode dashe
     resolve(process.cwd(), "src/themeData.js"),
     resolve(process.cwd(), "src/theme.js"),
     resolve(process.cwd(), "src/styles/themes.css"),
+    resolve(process.cwd(), "src/components/AppearanceStudio.jsx"),
+    resolve(process.cwd(), "src/components/MenuSheet.jsx"),
+    resolve(process.cwd(), "src/components/TopBar.jsx"),
+    resolve(process.cwd(), "src/views/Settings.jsx"),
+    resolve(process.cwd(), "src/App.jsx"),
   ];
 
   for (const filePath of files) {

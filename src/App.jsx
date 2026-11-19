@@ -2,7 +2,14 @@
    UI anglicky, komentare cesky bez diakritiky, pouze ASCII. */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ThemeProvider, CssBaseline } from "@mui/material";
-import { theme, lightTheme } from "./theme";
+import {
+  THEME_EVENT,
+  applyAppearanceToDom,
+  createAppTheme,
+  readAppearance,
+  resolveMode,
+  writeAppearance,
+} from "./theme";
 import { StoreProvider, useStore } from "./data/store";
 import { MarketProvider, useMarket } from "./data/marketStore";
 import {
@@ -225,42 +232,6 @@ const NAV_SECTIONS = SECTION_KEYS.map(({ group, keys }) => ({
   })),
 }));
 
-const THEME_KEY = "papayai-theme";
-const THEME_EVENT = "papayai-theme-change";
-
-/* Nactena volba vzhledu, neznamy nebo chybejici stav padne na tmavy rezim. */
-function readThemeChoice() {
-  try {
-    const value = localStorage.getItem(THEME_KEY);
-    return value === "system" || value === "light" || value === "dark" ? value : "dark";
-  } catch {
-    return "dark";
-  }
-}
-
-function writeThemeChoice(choice) {
-  try {
-    localStorage.setItem(THEME_KEY, choice);
-  } catch {
-    /* Uloziste neni dostupne. */
-  }
-  window.dispatchEvent(new CustomEvent(THEME_EVENT));
-}
-
-function prefersDark() {
-  return (
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-color-scheme: dark)").matches
-  );
-}
-
-/* Systemovy rezim se resi podle predvolby OS, vychozi je tma. */
-function resolveMode(choice) {
-  if (choice === "light") return "light";
-  if (choice === "dark") return "dark";
-  return prefersDark() ? "dark" : "light";
-}
-
 function currentRoute() {
   const hash = (window.location.hash || "").replace(/^#/, "");
   if (Object.prototype.hasOwnProperty.call(ROUTES, hash)) return hash;
@@ -272,7 +243,7 @@ function activeRows(list) {
   return Array.isArray(list) ? list.filter((row) => row && !row.smazano) : [];
 }
 
-function Shell({ mode, themeChoice, onSetThemeChoice }) {
+function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
   const [route, setRoute] = useState(currentRoute);
   const [menuOpen, setMenuOpen] = useState(false);
   const { data, toast, user } = useStore();
@@ -381,8 +352,10 @@ function Shell({ mode, themeChoice, onSetThemeChoice }) {
         onGo={go}
         sections={NAV_SECTIONS}
         counts={counts}
-        themeChoice={themeChoice}
+        themeChoice={appearance.mode}
+        palette={appearance.palette}
         onThemeChange={onSetThemeChoice}
+        onPaletteChange={onSetPalette}
       />
       <Toast message={toastMessage} tone={toastTone} />
     </div>
@@ -390,16 +363,15 @@ function Shell({ mode, themeChoice, onSetThemeChoice }) {
 }
 
 export default function App() {
-  const [themeChoice, setThemeChoice] = useState(readThemeChoice);
-  const [mode, setMode] = useState(() => resolveMode(readThemeChoice()));
+  const [appearance, setAppearance] = useState(readAppearance);
+  const [mode, setMode] = useState(() => resolveMode(readAppearance().mode));
 
   useEffect(() => {
     const apply = () => {
-      const nextChoice = readThemeChoice();
-      const nextMode = resolveMode(nextChoice);
-      setThemeChoice(nextChoice);
-      setMode(nextMode);
-      document.documentElement.setAttribute("data-theme", nextMode);
+      const nextAppearance = readAppearance();
+      const { resolvedMode } = applyAppearanceToDom(nextAppearance);
+      setAppearance(nextAppearance);
+      setMode(resolvedMode);
     };
 
     apply();
@@ -426,18 +398,28 @@ export default function App() {
   }, []);
 
   const handleSetThemeChoice = useCallback((choice) => {
-    writeThemeChoice(choice);
+    writeAppearance({ mode: choice });
   }, []);
 
+  const handleSetPalette = useCallback((palette) => {
+    writeAppearance({ palette });
+  }, []);
+
+  const muiTheme = useMemo(
+    () => createAppTheme(mode, appearance),
+    [mode, appearance]
+  );
+
   return (
-    <ThemeProvider theme={mode === "light" ? lightTheme : theme}>
+    <ThemeProvider theme={muiTheme}>
       <CssBaseline />
       <StoreProvider>
         <MarketProvider>
           <Shell
             mode={mode}
-            themeChoice={themeChoice}
+            appearance={appearance}
             onSetThemeChoice={handleSetThemeChoice}
+            onSetPalette={handleSetPalette}
           />
         </MarketProvider>
       </StoreProvider>

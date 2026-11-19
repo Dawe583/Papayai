@@ -6,7 +6,6 @@ import {
   Download,
   HardDrive,
   LogOut,
-  Monitor,
   Trash2,
   Upload,
   UserRound,
@@ -17,18 +16,11 @@ import { useStore } from "../data/store";
 import { configured, currentUser, signIn, signOut } from "../data/client";
 import { downloadText, toJSON } from "../data/export";
 import { localDate, validateWorkspaceBackup } from "../data/records";
+import AppearanceStudio from "../components/AppearanceStudio";
 import Card from "../components/Card";
-import Segmented from "../components/Segmented";
 
-const TEMA_KEY = "papayai-theme";
 const MARKET_KEY = "papayai-market-v1";
 const PORTFOLIO_KEY = "papayai-portfolio-v1";
-
-const THEMES = [
-  { value: "system", label: "System" },
-  { value: "dark", label: "Dark" },
-  { value: "light", label: "Light" },
-];
 
 const LOCAL_COLLECTIONS = [
   { key: "jobs", label: "Jobs" },
@@ -39,28 +31,6 @@ const LOCAL_COLLECTIONS = [
   { key: "promises", label: "Promises" },
   { key: "notes", label: "Notes" },
 ];
-
-function nacteneTema() {
-  try {
-    const v = localStorage.getItem(TEMA_KEY);
-    return THEMES.some((t) => t.value === v) ? v : "dark";
-  } catch {
-    return "dark";
-  }
-}
-
-function preferujeTmu() {
-  return (
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-color-scheme: dark)").matches
-  );
-}
-
-function rezimTheme(volba) {
-  if (volba === "light") return "light";
-  if (volba === "dark") return "dark";
-  return preferujeTmu() ? "dark" : "light";
-}
 
 function nactiJsonKlic(key, fallback) {
   try {
@@ -77,7 +47,6 @@ function aktivniPocet(list) {
 
 export default function Settings() {
   const { data, notify, refresh, replaceAllData, clearAllData } = useStore();
-  const [theme, setTheme] = useState(nacteneTema);
   const [user, setUser] = useState(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -85,10 +54,6 @@ export default function Settings() {
   const [busy, setBusy] = useState(false);
   const [backupError, setBackupError] = useState("");
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", rezimTheme(theme));
-  }, [theme]);
 
   useEffect(() => {
     let aktivni = true;
@@ -113,16 +78,6 @@ export default function Settings() {
     () => pocty.reduce((sum, item) => sum + item.count, 0),
     [pocty]
   );
-
-  const vybratTema = (value) => {
-    setTheme(value);
-    try {
-      localStorage.setItem(TEMA_KEY, value);
-    } catch {
-      /* soukromy rezim, vzhled zustava jen v pameti */
-    }
-    window.dispatchEvent(new CustomEvent("papayai-theme-change"));
-  };
 
   async function prihlasit(e) {
     e.preventDefault();
@@ -226,21 +181,7 @@ export default function Settings() {
 
   return (
     <div>
-      <section className="app-section" style={{ marginTop: 0 }}>
-        <div className="app-section-head">
-          <h2>
-            <Monitor size={20} aria-hidden="true" /> Appearance
-          </h2>
-        </div>
-        <Card>
-          <Segmented
-            label="Appearance theme"
-            options={THEMES}
-            value={theme}
-            onChange={vybratTema}
-          />
-        </Card>
-      </section>
+      <AppearanceStudio />
 
       <section className="app-section" aria-labelledby="backup-heading">
         <div className="app-section-head">
