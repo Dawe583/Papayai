@@ -1,6 +1,6 @@
 /* D95 - App shell: routovani bez Capture, Apple MenuSheet, Sidebar a prepinani vzhledu.
    UI anglicky, komentare cesky bez diakritiky, pouze ASCII. */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ThemeProvider, CssBaseline } from "@mui/material";
 import {
   THEME_EVENT,
@@ -32,7 +32,7 @@ import {
   Wallet,
 } from "lucide-react";
 
-import { CommandPalette, TabBar, TopBar, Sidebar, Toast } from "./components";
+import { CommandPalette, ShortcutsModal, TabBar, TopBar, Sidebar, Toast } from "./components";
 import MenuSheet from "./components/MenuSheet";
 import Dashboard from "./views/Dashboard";
 import Jobs from "./views/Jobs";
@@ -285,10 +285,27 @@ function isEditableTarget(target) {
   return false;
 }
 
+const G_NAV_MAP = {
+  d: "dashboard",
+  j: "jobs",
+  t: "tasks",
+  c: "clients",
+  f: "cash",
+  i: "insights",
+  m: "markets",
+  s: "settings",
+};
+
+const G_NAV_WINDOW_MS = 900;
+
 function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
   const [route, setRoute] = useState(currentRoute);
   const [menuOpen, setMenuOpen] = useState(false);
   const [cmdkOpen, setCmdkOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [gArmed, setGArmed] = useState(false);
+  const gTimerRef = useRef(null);
+  const gArmedRef = useRef(false);
   const [navIntent, setNavIntent] = useState(null);
   const [privacy, setPrivacy] = useState(readPrivacy);
   const { data, toast, user } = useStore();
@@ -326,6 +343,7 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
     setRoute(name);
     setMenuOpen(false);
     setCmdkOpen(false);
+    setShortcutsOpen(false);
     setNavIntent(intent || null);
   }, []);
 
@@ -338,30 +356,80 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  /* Klavesove zkratky: Cmd+K / Ctrl+K otevira Spotlight, P prepina Privacy Mode. */
+  /* Klavesove zkratky: Cmd+K Spotlight, P Privacy, ? Shortcuts, G -> <pismeno> navigace (900 ms). */
   useEffect(() => {
+    const disarmG = () => {
+      if (gTimerRef.current) {
+        window.clearTimeout(gTimerRef.current);
+        gTimerRef.current = null;
+      }
+      gArmedRef.current = false;
+      setGArmed(false);
+    };
+
+    const armG = () => {
+      disarmG();
+      gArmedRef.current = true;
+      setGArmed(true);
+      gTimerRef.current = window.setTimeout(disarmG, G_NAV_WINDOW_MS);
+    };
+
     const onKeyDown = (event) => {
       if ((event.metaKey || event.ctrlKey) && String(event.key).toLowerCase() === "k") {
         event.preventDefault();
+        disarmG();
         setMenuOpen(false);
+        setShortcutsOpen(false);
         setCmdkOpen((prev) => !prev);
         return;
       }
-      if (
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.altKey &&
-        String(event.key).toLowerCase() === "p" &&
-        !cmdkOpen &&
-        !isEditableTarget(event.target)
-      ) {
+
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (isEditableTarget(event.target)) return;
+
+      if (event.key === "?") {
+        event.preventDefault();
+        disarmG();
+        setMenuOpen(false);
+        setCmdkOpen(false);
+        setShortcutsOpen((prev) => !prev);
+        return;
+      }
+
+      if (cmdkOpen || shortcutsOpen || menuOpen) return;
+
+      const lower = String(event.key).toLowerCase();
+      if (gArmedRef.current) {
+        const targetRoute = G_NAV_MAP[lower];
+        disarmG();
+        if (targetRoute) {
+          event.preventDefault();
+          go(targetRoute);
+          return;
+        }
+        if (lower === "g" && !event.shiftKey) {
+          armG();
+        }
+        return;
+      }
+
+      if (lower === "g" && !event.shiftKey) {
+        armG();
+        return;
+      }
+
+      if (lower === "p" && !event.shiftKey) {
         event.preventDefault();
         togglePrivacy();
       }
     };
+
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [cmdkOpen, togglePrivacy]);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      disarmG();
+    };
+  }, [cmdkOpen, shortcutsOpen, menuOpen, go, togglePrivacy]);
 
   /* Zive pocty ze skutecnych poli store.data a marketStore, zadna falesna cisla. */
   const counts = useMemo(() => {
@@ -414,6 +482,7 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
     setCmdkOpen(true);
   }, []);
   const closeCmdk = useCallback(() => setCmdkOpen(false), []);
+  const closeShortcuts = useCallback(() => setShortcutsOpen(false), []);
 
   return (
     <div className="app-shell">
@@ -477,6 +546,13 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
         onNavigate={go}
         onToggleTheme={handleQuickThemeToggle}
       />
+      <ShortcutsModal open={shortcutsOpen} onClose={closeShortcuts} />
+      {gArmed ? (
+        <div className="g-nav-indicator" aria-hidden="true">
+          <kbd>G</kbd>
+          <span>-&gt; D / J / T / C / F / I / M / S</span>
+        </div>
+      ) : null}
       <Toast message={toastMessage} tone={toastTone} />
     </div>
   );
