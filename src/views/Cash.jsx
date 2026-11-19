@@ -10,19 +10,29 @@ import {
   Download,
   FileText,
   Plus,
+  QrCode,
+  Repeat,
   Upload,
   Wallet,
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { money } from "../data/format";
 import { toCSV, downloadText } from "../data/export";
-import { localDate, paymentFields, parseCashCSV } from "../data/records";
+import {
+  advanceSubscriptionDate,
+  localDate,
+  monthlySubscriptionBurn,
+  paymentFields,
+  parseCashCSV,
+} from "../data/records";
 import BigNumber from "../components/BigNumber";
 import Sparkline from "../components/Sparkline";
 import Segmented from "../components/Segmented";
 import EmptyState from "../components/EmptyState";
 import PaymentForm from "../components/PaymentForm";
 import InvoiceForm from "../components/InvoiceForm";
+import InvoiceQrModal from "../components/InvoiceQrModal";
+import SubscriptionForm from "../components/SubscriptionForm";
 
 const PAYMENT_FILTERS = ["All", "Income", "Expenses"];
 const INVOICE_FILTERS = ["All", "Unpaid", "Paid"];
@@ -246,15 +256,28 @@ function CsvImportDialog({ onImport, onClose }) {
 }
 
 export default function Cash() {
-  const { data, addRecord, addRecords, updateRecord, removeRecord, notify } = useStore();
+  const {
+    data,
+    addRecord,
+    addRecords,
+    updateRecord,
+    removeRecord,
+    createSubscription,
+    updateSubscription,
+    deleteSubscription,
+    notify,
+  } = useStore();
   const [paymentFilter, setPaymentFilter] = useState("All");
   const [invoiceFilter, setInvoiceFilter] = useState("All");
   const [paymentForm, setPaymentForm] = useState(null);
   const [invoiceForm, setInvoiceForm] = useState(null);
+  const [subscriptionForm, setSubscriptionForm] = useState(null);
+  const [qrInvoice, setQrInvoice] = useState(null);
   const [csvOpen, setCsvOpen] = useState(false);
 
   const payments = useMemo(() => seznam(data && data.payments).filter(jeZivy), [data]);
   const invoices = useMemo(() => seznam(data && data.invoices).filter(jeZivy), [data]);
+  const subscriptions = useMemo(() => seznam(data && data.subscriptions).filter(jeZivy), [data]);
   const jobs = useMemo(() => seznam(data && data.jobs), [data]);
   const clients = useMemo(() => seznam(data && data.clients), [data]);
 
@@ -313,6 +336,42 @@ export default function Cash() {
     if (invoiceFilter === "Paid") return serazeneFaktury.filter(jeZaplacenaFaktura);
     return serazeneFaktury;
   }, [serazeneFaktury, invoiceFilter]);
+
+  const serazenePredplatne = useMemo(
+    () =>
+      [...subscriptions].sort((a, b) => {
+        const da = text(a && a.dalsi);
+        const db = text(b && b.dalsi);
+        if (da === db) return 0;
+        if (!da) return 1;
+        if (!db) return -1;
+        return da < db ? -1 : 1;
+      }),
+    [subscriptions]
+  );
+
+  const burnSummary = useMemo(() => monthlySubscriptionBurn(subscriptions), [subscriptions]);
+
+  const ulozitPredplatne = (fields) => {
+    if (subscriptionForm.subscription) {
+      updateSubscription(subscriptionForm.subscription.id, fields);
+    } else {
+      createSubscription(fields);
+    }
+    setSubscriptionForm(null);
+  };
+
+  const smazatPredplatne = () => {
+    deleteSubscription(subscriptionForm.subscription.id);
+    setSubscriptionForm(null);
+  };
+
+  const posunoutPredplatne = (sub) => {
+    if (!sub || !sub.id) return;
+    const cyklus = (sub.data && sub.data.cyklus) || sub.cyklus || "monthly";
+    const dalsi = advanceSubscriptionDate(sub.dalsi, cyklus);
+    updateSubscription(sub.id, { dalsi });
+  };
 
   const ulozitPlatbu = (fields) => {
     if (paymentForm.payment) updateRecord("payments", paymentForm.payment.id, fields);
@@ -452,6 +511,13 @@ export default function Cash() {
             onClick={() => setInvoiceForm({ invoice: null })}
           >
             Add invoice
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<Plus size={18} aria-hidden="true" />}
+            onClick={() => setSubscriptionForm({ subscription: null })}
+          >
+            Add subscription
           </Button>
           <Button
             variant="outlined"
@@ -610,6 +676,16 @@ export default function Cash() {
                     </span>
                     <ChevronRight size={16} aria-hidden="true" />
                   </button>
+                  <button
+                    type="button"
+                    className="record-action"
+                    onClick={() => setQrInvoice(f)}
+                    aria-label={"QR & Invoice for " + nazev}
+                    style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+                  >
+                    <QrCode size={15} aria-hidden="true" />
+                    QR & Invoice
+                  </button>
                   {!zaplaceno && f.id ? (
                     <button
                       type="button"
@@ -620,6 +696,90 @@ export default function Cash() {
                       Mark paid
                     </button>
                   ) : null}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Sekce pravidelnych nakladu (predplatne) se souctem mesicniho burnu. */}
+      <section className="app-section" aria-labelledby="subscriptions-heading">
+        <div className="app-section-head record-head">
+          <h2 id="subscriptions-heading">
+            <Repeat size={20} aria-hidden="true" /> Subscriptions
+          </h2>
+          <div className="record-head__tools">
+            <span className="record-badge">
+              Monthly recurring burn:{" "}
+              {Object.entries(burnSummary.byCurrency).length > 0
+                ? Object.entries(burnSummary.byCurrency)
+                    .map(([cur, val]) => money(Math.round(val), cur))
+                    .join(" + ")
+                : money(0)}
+            </span>
+            <Button
+              variant="outlined"
+              startIcon={<Plus size={16} aria-hidden="true" />}
+              onClick={() => setSubscriptionForm({ subscription: null })}
+            >
+              Add subscription
+            </Button>
+          </div>
+        </div>
+
+        {subscriptions.length === 0 ? (
+          <EmptyState
+            title="No subscriptions yet."
+            detail="Track monthly or yearly tools and calculate recurring burn."
+            action={{
+              label: "Add subscription",
+              onClick: () => setSubscriptionForm({ subscription: null }),
+            }}
+          />
+        ) : (
+          <div className="app-list">
+            {serazenePredplatne.map((sub, i) => {
+              const name = text(sub.nazev || sub.name) || "Subscription";
+              const cyklus = (sub.data && sub.data.cyklus) || sub.cyklus || "monthly";
+              const mena = ((sub.data && sub.data.mena) || sub.mena || "CZK").toUpperCase();
+              const kat = (sub.data && sub.data.kategorie) || sub.kategorie || "";
+              const dalsi = text(sub.dalsi).slice(0, 10);
+              const castkaTxt = money(Math.abs(Number(sub.castka || 0)), mena);
+              const dueBadge = dalsi
+                ? dalsi < dnes
+                  ? "Overdue " + dalsi
+                  : "Next " + dalsi
+                : "No date";
+              return (
+                <div className="app-list-item record-item" key={(sub && sub.id) || i}>
+                  <button
+                    type="button"
+                    className="record-row record-row--embedded"
+                    onClick={() => setSubscriptionForm({ subscription: sub })}
+                    aria-label={"Edit subscription: " + [name, castkaTxt, cyklus].join(", ")}
+                  >
+                    <span className="app-list-main record-row__grid record-row__grid--invoice">
+                      <span className="record-row__name">{name}</span>
+                      <span className="app-kpi-hint record-row__client">
+                        {kat ? kat + " - " : ""}
+                        {cyklus === "yearly" ? "Yearly" : "Monthly"}
+                      </span>
+                      <span className="app-kpi-hint record-row__due">{dueBadge}</span>
+                      <span className="app-list-value record-row__price record-row__end">
+                        {castkaTxt}
+                      </span>
+                    </span>
+                    <ChevronRight size={16} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className="record-action"
+                    onClick={() => posunoutPredplatne(sub)}
+                    aria-label={"Advance next billing date for " + name}
+                  >
+                    +1 cycle
+                  </button>
                 </div>
               );
             })}
@@ -646,6 +806,24 @@ export default function Cash() {
           onSave={ulozitFakturu}
           onDelete={smazatFakturu}
           onClose={() => setInvoiceForm(null)}
+        />
+      ) : null}
+
+      {subscriptionForm ? (
+        <SubscriptionForm
+          subscription={subscriptionForm.subscription}
+          onSave={ulozitPredplatne}
+          onDelete={smazatPredplatne}
+          onClose={() => setSubscriptionForm(null)}
+        />
+      ) : null}
+
+      {qrInvoice ? (
+        <InvoiceQrModal
+          invoice={qrInvoice}
+          client={clients.find((c) => c && c.id === qrInvoice.klient) || null}
+          onNotify={notify}
+          onClose={() => setQrInvoice(null)}
         />
       ) : null}
 
