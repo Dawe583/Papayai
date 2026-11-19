@@ -2,13 +2,14 @@
    vychazeji vyhradne ze store.data, zadna vymyslena hodnota. UI anglicky,
    komentare cesky bez diakritiky, v souboru jsou jen ASCII znaky. */
 import { useMemo, useState } from "react";
-import { BarChart3, Clock, Landmark, TrendingUp } from "lucide-react";
+import { BarChart3, Clock, Compass, Landmark, TrendingUp } from "lucide-react";
 import { useStore } from "../data/store";
 import { deriveMetrics } from "../data/metrics";
 import { TAX_RESERVE_MODES, invoiceAging, taxReserveSummary } from "../data/finance";
 import { money } from "../data/format";
 import Card from "../components/Card";
 import Gauge from "../components/Gauge";
+import RunwaySimulator from "../components/RunwaySimulator";
 import Segmented from "../components/Segmented";
 import Sparkline from "../components/Sparkline";
 import EmptyState from "../components/EmptyState";
@@ -270,6 +271,15 @@ export default function Insights() {
                 </span>
               </div>
             </div>
+          </section>
+
+          <section className="app-section" aria-labelledby="insights-runway-title">
+            <div className="app-section-head">
+              <h2 id="insights-runway-title">
+                <Compass size={20} aria-hidden="true" /> 12-Month Runway Simulator
+              </h2>
+            </div>
+            <RunwaySimulator payments={platby} jobs={jobs} invoices={faktury} />
           </section>
 
           <section className="app-section" aria-labelledby="insights-tax-title">
