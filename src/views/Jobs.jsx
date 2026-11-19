@@ -1,6 +1,6 @@
 /* D87 - obrazovka Jobs ve stylu WHOOP Strain. Vsechna data jen ze store.data.jobs,
    zadna vymyslena cisla. UI anglicky, komentare cesky, zakazane pomlcky se neobjevi. */
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { BriefcaseBusiness } from "lucide-react";
 import BigNumber from "../components/BigNumber";
 import Segmented from "../components/Segmented";
