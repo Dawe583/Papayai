@@ -26,6 +26,21 @@ function nacteneTema() {
   }
 }
 
+/* Systemovy rezim se resi podle predvolby OS, vychozi je tma. */
+function preferujeTmu() {
+  return (
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches
+  );
+}
+
+/* CSS nezna hodnotu system, data-theme dostava vzdy light ci dark. */
+function rezimTheme(volba) {
+  if (volba === "light") return "light";
+  if (volba === "dark") return "dark";
+  return preferujeTmu() ? "dark" : "light";
+}
+
 export default function Settings() {
   const { notify, refresh } = useStore();
   const [theme, setTheme] = useState(nacteneTema);
@@ -37,7 +52,7 @@ export default function Settings() {
 
   /* data-theme je jediny prepinac, CSS vychazi z tmaveho zakladu. */
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
+    document.documentElement.setAttribute("data-theme", rezimTheme(theme));
   }, [theme]);
 
   /* Aktualni uzivatel prijde z Supabase pres client.js, zadna fikce. */
@@ -58,6 +73,8 @@ export default function Settings() {
     } catch {
       /* soukromy rezim, vzhled jen v pameti */
     }
+    /* Rekneme Appu, at obnovi i MUI temu bez reloadu. */
+    window.dispatchEvent(new CustomEvent("papayai-theme-change"));
   };
 
   async function prihlasit(e) {
