@@ -1,7 +1,7 @@
 /* D87 - nastaveni: vzhled, ucet, pripojeni. Data jen ze store a Supabase.
    UI anglicky, komentare cesky. Zadne zakazane pomlcky ani CJK. */
-import React, { useEffect, useState } from "react";
-import { Monitor, Sun, Moon, UserRound, LogOut, Wifi, WifiOff } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Monitor, UserRound, LogOut, Wifi, WifiOff } from "lucide-react";
 import { useStore } from "../data/store";
 import { configured, currentUser, signIn, signOut } from "../data/client";
 import Card from "../components/Card";
