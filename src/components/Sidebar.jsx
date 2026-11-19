@@ -1,5 +1,4 @@
 /* D87 - boční panel oddělený z App.jsx. Jen vykreslení, žádná logika. */
-import React from "react";
 
 /* Jedno tlačítko navigace. Aktivní položka dostane aria-current="page". */
 function renderTab({ key, title, icon: Icon }, route, onGo) {
