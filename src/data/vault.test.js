@@ -1,0 +1,469 @@
+/* D106 - testy Offline Document & Receipt Vault, CRM timeline trideni a Smart Notes.
+   Jen node:test a node:assert/strict, zadne externi zavislosti, pouze ASCII. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  ALLOWED_MIME_TYPES,
+  MAX_ATTACHMENT_BYTES,
+  VAULT_DB_NAME,
+  VAULT_INDEX_ENTITY,
+  VAULT_STORE,
+  deleteAttachment,
+  formatFileSize,
+  getAttachment,
+  isPreviewableMime,
+  listAttachments,
+  makeEntityKey,
+  normalizeMimeType,
+  saveAttachment,
+  validateAttachment,
+} from "./vault.js";
+import {
+  ACTIVITY_TYPES,
+  activityFields,
+  clientActivityTimeline,
+  isNotePinned,
+  noteToDeadlinePayload,
+  sortAndFilterNotes,
+  toggleNotePinPatch,
+} from "./records.js";
+
+/* Pametove IndexedDB s podporou keyPath a indexu entityKey pro testy v Node. */
+function createFakeVaultIDB() {
+  const databases = new Map();
+
+  return {
+    databases,
+    open(name, version) {
+      const req = {
+        result: null,
+        transaction: null,
+        onupgradeneeded: null,
+        onsuccess: null,
+        onerror: null,
+        onblocked: null,
+      };
+      queueMicrotask(() => {
+        let entry = databases.get(name);
+        const isNew = !entry || entry.version < version;
+        if (!entry) {
+          entry = { version, stores: new Map(), indexes: new Map(), closed: false };
+          databases.set(name, entry);
+        } else {
+          entry.version = version;
+        }
+        const db = {
+          name,
+          version,
+          objectStoreNames: {
+            contains(storeName) {
+              return entry.stores.has(storeName);
+            },
+          },
+          createObjectStore(storeName, opts = {}) {
+            if (!entry.stores.has(storeName)) {
+              entry.stores.set(storeName, {
+                keyPath: opts.keyPath || null,
+                rows: new Map(),
+              });
+              entry.indexes.set(storeName, new Set());
+            }
+            return {
+              indexNames: {
+                contains(idxName) {
+                  return entry.indexes.get(storeName).has(idxName);
+                },
+              },
+              createIndex(idxName) {
+                entry.indexes.get(storeName).add(idxName);
+                return {};
+              },
+            };
+          },
+          transaction(storeName) {
+            if (!entry.stores.has(storeName)) {
+              throw new Error("Missing object store: " + storeName);
+            }
+            const storeDef = entry.stores.get(storeName);
+            const tx = {
+              oncomplete: null,
+              onabort: null,
+              onerror: null,
+              objectStore() {
+                return {
+                  put(val) {
+                    const key = storeDef.keyPath ? val[storeDef.keyPath] : val.id;
+                    const r = { result: key, onsuccess: null, onerror: null };
+                    queueMicrotask(() => {
+                      storeDef.rows.set(key, structuredClone(val));
+                      if (r.onsuccess) r.onsuccess();
+                      if (tx.oncomplete) tx.oncomplete();
+                    });
+                    return r;
+                  },
+                  get(key) {
+                    const r = { result: undefined, onsuccess: null, onerror: null };
+                    queueMicrotask(() => {
+                      r.result = storeDef.rows.has(key)
+                        ? structuredClone(storeDef.rows.get(key))
+                        : undefined;
+                      if (r.onsuccess) r.onsuccess();
+                      if (tx.oncomplete) tx.oncomplete();
+                    });
+                    return r;
+                  },
+                  getAll() {
+                    const r = { result: [], onsuccess: null, onerror: null };
+                    queueMicrotask(() => {
+                      r.result = Array.from(storeDef.rows.values()).map((v) => structuredClone(v));
+                      if (r.onsuccess) r.onsuccess();
+                      if (tx.oncomplete) tx.oncomplete();
+                    });
+                    return r;
+                  },
+                  delete(key) {
+                    const r = { result: undefined, onsuccess: null, onerror: null };
+                    queueMicrotask(() => {
+                      storeDef.rows.delete(key);
+                      if (r.onsuccess) r.onsuccess();
+                      if (tx.oncomplete) tx.oncomplete();
+                    });
+                    return r;
+                  },
+                  index(idxName) {
+                    if (!entry.indexes.get(storeName).has(idxName)) {
+                      throw new Error("Missing index: " + idxName);
+                    }
+                    return {
+                      getAll(key) {
+                        const r = { result: [], onsuccess: null, onerror: null };
+                        queueMicrotask(() => {
+                          r.result = Array.from(storeDef.rows.values())
+                            .filter((row) => row && row[idxName] === key)
+                            .map((v) => structuredClone(v));
+                          if (r.onsuccess) r.onsuccess();
+                          if (tx.oncomplete) tx.oncomplete();
+                        });
+                        return r;
+                      },
+                    };
+                  },
+                };
+              },
+            };
+            return tx;
+          },
+          close() {
+            entry.closed = true;
+          },
+        };
+        req.result = db;
+        if (isNew && req.onupgradeneeded) req.onupgradeneeded();
+        if (req.onsuccess) req.onsuccess();
+      });
+      return req;
+    },
+  };
+}
+
+test("vault validation: accepts allowed MIME types up to 8 MB and rejects oversized or unsafe types", () => {
+  assert.equal(MAX_ATTACHMENT_BYTES, 8 * 1024 * 1024);
+  assert.deepEqual(ALLOWED_MIME_TYPES, [
+    "application/pdf",
+    "image/png",
+    "image/jpeg",
+    "image/webp",
+    "text/plain",
+    "text/csv",
+    "application/json",
+  ]);
+
+  const okPdf = validateAttachment({ name: "invoice.pdf", type: "application/pdf", size: 1024 });
+  assert.equal(okPdf.ok, true);
+  assert.equal(okPdf.mime, "application/pdf");
+
+  const okCsvNoMime = validateAttachment({ name: "export.csv", type: "", size: 500 });
+  assert.equal(okCsvNoMime.ok, true);
+  assert.equal(okCsvNoMime.mime, "text/csv");
+
+  const okCharset = validateAttachment({
+    name: "notes.txt",
+    type: "text/plain;charset=utf-8",
+    size: 42,
+  });
+  assert.equal(okCharset.ok, true);
+  assert.equal(okCharset.mime, "text/plain");
+
+  const tooBig = validateAttachment({
+    name: "huge.pdf",
+    type: "application/pdf",
+    size: MAX_ATTACHMENT_BYTES + 1,
+  });
+  assert.equal(tooBig.ok, false);
+  assert.match(tooBig.error, /8 MB/);
+
+  const exactLimit = validateAttachment({
+    name: "limit.png",
+    type: "image/png",
+    size: MAX_ATTACHMENT_BYTES,
+  });
+  assert.equal(exactLimit.ok, true);
+
+  const badType = validateAttachment({
+    name: "payload.exe",
+    type: "application/x-msdownload",
+    size: 512,
+  });
+  assert.equal(badType.ok, false);
+  assert.match(badType.error, /Unsupported file type/);
+
+  const badSvg = validateAttachment({
+    name: "icon.svg",
+    type: "image/svg+xml",
+    size: 200,
+  });
+  assert.equal(badSvg.ok, false);
+
+  assert.equal(validateAttachment(null).ok, false);
+  assert.equal(normalizeMimeType({ name: "photo.jpg", type: "image/jpg" }), "image/jpeg");
+  assert.equal(isPreviewableMime("application/pdf"), true);
+  assert.equal(isPreviewableMime("image/webp"), true);
+  assert.equal(isPreviewableMime("text/csv"), false);
+});
+
+test("formatFileSize and makeEntityKey: deterministic human sizes and entity keys", () => {
+  assert.equal(formatFileSize(0), "0 B");
+  assert.equal(formatFileSize(-10), "0 B");
+  assert.equal(formatFileSize(NaN), "0 B");
+  assert.equal(formatFileSize(512), "512 B");
+  assert.equal(formatFileSize(1024), "1 KB");
+  assert.equal(formatFileSize(1536), "1.5 KB");
+  assert.equal(formatFileSize(2 * 1024 * 1024), "2 MB");
+  assert.equal(formatFileSize(5.25 * 1024 * 1024), "5.3 MB");
+
+  assert.equal(makeEntityKey("JOB", "abc-1"), "job:abc-1");
+  assert.equal(makeEntityKey("client", "c-9"), "client:c-9");
+  assert.equal(makeEntityKey("", "c-9"), "");
+  assert.equal(makeEntityKey("job", ""), "");
+});
+
+test("vault CRUD over mock IndexedDB (papayai-blobs-v1 / attachments / entityKey)", async () => {
+  const fakeIdb = createFakeVaultIDB();
+  const blobPdf = new Blob(["%PDF-1.4 receipt"], { type: "application/pdf" });
+  const filePdf = {
+    name: "receipt-01.pdf",
+    type: "application/pdf",
+    size: blobPdf.size,
+    slice: (...args) => blobPdf.slice(...args),
+  };
+
+  const saved1 = await saveAttachment(
+    { entityType: "job", entityId: "j-1", file: blobPdf, name: "receipt-01.pdf" },
+    { idbFactory: fakeIdb, now: new Date("2026-11-20T10:00:00.000Z") }
+  );
+  assert.equal(saved1.ok, true);
+  assert.equal(saved1.item.entityKey, "job:j-1");
+  assert.equal(fakeIdb.databases.has(VAULT_DB_NAME), true);
+  assert.equal(
+    fakeIdb.databases.get(VAULT_DB_NAME).indexes.get(VAULT_STORE).has(VAULT_INDEX_ENTITY),
+    true
+  );
+
+  const blobImg = new Blob(["png-bytes"], { type: "image/png" });
+  const saved2 = await saveAttachment(
+    { entityType: "job", entityId: "j-1", file: blobImg, name: "wireframe.png" },
+    { idbFactory: fakeIdb, now: new Date("2026-11-20T12:00:00.000Z") }
+  );
+  assert.equal(saved2.ok, true);
+
+  await saveAttachment(
+    { entityType: "client", entityId: "c-1", file: blobImg, name: "logo.png" },
+    { idbFactory: fakeIdb, now: new Date("2026-11-20T13:00:00.000Z") }
+  );
+
+  const jobList = await listAttachments("job", "j-1", { idbFactory: fakeIdb });
+  assert.equal(jobList.length, 2);
+  assert.equal(jobList[0].name, "wireframe.png");
+  assert.equal(jobList[1].name, "receipt-01.pdf");
+
+  const loaded = await getAttachment(saved1.item.id, { idbFactory: fakeIdb });
+  assert.ok(loaded);
+  assert.equal(loaded.mime, "application/pdf");
+
+  const deleted = await deleteAttachment(saved1.item.id, { idbFactory: fakeIdb });
+  assert.equal(deleted, true);
+  const afterDelete = await listAttachments("job", "j-1", { idbFactory: fakeIdb });
+  assert.equal(afterDelete.length, 1);
+  assert.equal(afterDelete[0].id, saved2.item.id);
+  assert.equal(filePdf.name, "receipt-01.pdf");
+});
+
+test("vault CRUD falls back safely to in-memory Map when IndexedDB is missing or throws", async () => {
+  const memoryStore = new Map();
+  const throwingIdb = {
+    open() {
+      throw new Error("SecurityError");
+    },
+  };
+  const blob = new Blob(["col1,col2\n1,2"], { type: "text/csv" });
+
+  const saveRes = await saveAttachment(
+    { entityType: "client", entityId: "c-42", file: blob, name: "ledger.csv" },
+    { idbFactory: throwingIdb, memoryStore, now: new Date("2026-11-21T08:00:00.000Z") }
+  );
+  assert.equal(saveRes.ok, true);
+  assert.equal(memoryStore.size, 1);
+
+  const list = await listAttachments("client", "c-42", { idbFactory: undefined, memoryStore });
+  assert.equal(list.length, 1);
+  assert.equal(list[0].name, "ledger.csv");
+
+  const one = await getAttachment(saveRes.item.id, { idbFactory: null, memoryStore });
+  assert.equal(one.id, saveRes.item.id);
+
+  const badSave = await saveAttachment(
+    {
+      entityType: "client",
+      entityId: "c-42",
+      file: { name: "huge.pdf", type: "application/pdf", size: MAX_ATTACHMENT_BYTES + 10 },
+    },
+    { idbFactory: null, memoryStore }
+  );
+  assert.equal(badSave.ok, false);
+
+  const removed = await deleteAttachment(saveRes.item.id, { idbFactory: null, memoryStore });
+  assert.equal(removed, true);
+  assert.equal(memoryStore.size, 0);
+});
+
+test("CRM timeline: activityFields validation and chronological sorting newest first", () => {
+  assert.deepEqual(ACTIVITY_TYPES, ["Call", "Email", "Meeting", "Note"]);
+
+  assert.equal(activityFields({ klient: "", typ: "Call", text: "Hi" }), null);
+  assert.equal(activityFields({ klient: "c-1", typ: "Call", text: "   " }), null);
+
+  const fields = activityFields(
+    { klient: "c-1", typ: "Call", text: "Discussed Q4 retainer" },
+    new Date("2026-11-20T14:05:00.000Z")
+  );
+  assert.equal(fields.klient, "c-1");
+  assert.equal(fields.typ, "Call");
+  assert.equal(fields.druh, "hovor");
+  assert.equal(fields.text, "Discussed Q4 retainer");
+  assert.equal(fields.data.typ, "Call");
+
+  const rows = [
+    {
+      id: "a-old",
+      klient: "c-1",
+      typ: "Email",
+      text: "Sent proposal",
+      datum: "2026-11-18T09:00:00.000Z",
+      smazano: false,
+    },
+    {
+      id: "a-deleted",
+      klient: "c-1",
+      typ: "Call",
+      text: "Deleted entry",
+      datum: "2026-11-21T10:00:00.000Z",
+      smazano: true,
+    },
+    {
+      id: "a-other",
+      klient: "c-2",
+      typ: "Note",
+      text: "Other client",
+      datum: "2026-11-22T10:00:00.000Z",
+      smazano: false,
+    },
+    {
+      id: "a-new",
+      klient: "c-1",
+      druh: "schuzka",
+      text: "Kickoff meeting",
+      kdy: "2026-11-20",
+      cas: "16:30",
+      smazano: false,
+    },
+    {
+      id: "a-mid",
+      klient: "c-1",
+      typ: "Note",
+      text: "Midday note",
+      kdy: "2026-11-20",
+      cas: "09:15",
+      smazano: false,
+    },
+  ];
+
+  const timeline = clientActivityTimeline(rows, "c-1");
+  assert.deepEqual(
+    timeline.map((r) => r.id),
+    ["a-new", "a-mid", "a-old"]
+  );
+});
+
+test("Smart Notes: pinning puts pinned notes first, search filters text, and noteToDeadlinePayload converts to open task", () => {
+  const n1 = {
+    id: "n-1",
+    text: "Call Acme about contract renewal",
+    cas: "2026-11-20T10:00:00.000Z",
+    smazano: false,
+    data: {},
+  };
+  const n2 = {
+    id: "n-2",
+    text: "Buy studio monitor stand",
+    cas: "2026-11-18T10:00:00.000Z",
+    smazano: false,
+    data: { pinned: true },
+  };
+  const n3 = {
+    id: "n-3",
+    text: "Prepare Q4 tax report",
+    cas: "2026-11-21T10:00:00.000Z",
+    smazano: false,
+    data: {},
+  };
+  const nDel = {
+    id: "n-4",
+    text: "Deleted pinned note",
+    cas: "2026-11-22T10:00:00.000Z",
+    smazano: true,
+    data: { pinned: true },
+  };
+
+  assert.equal(isNotePinned(n1), false);
+  assert.equal(isNotePinned(n2), true);
+
+  const pinPatch = toggleNotePinPatch(n1);
+  assert.deepEqual(pinPatch, { data: { pinned: true } });
+  const unpinPatch = toggleNotePinPatch(n2);
+  assert.deepEqual(unpinPatch, { data: {} });
+
+  const sorted = sortAndFilterNotes([n1, n2, n3, nDel], "");
+  assert.deepEqual(
+    sorted.map((n) => n.id),
+    ["n-2", "n-3", "n-1"]
+  );
+
+  const filtered = sortAndFilterNotes([n1, n2, n3, nDel], "TAX");
+  assert.deepEqual(
+    filtered.map((n) => n.id),
+    ["n-3"]
+  );
+
+  const deadlinePayload = noteToDeadlinePayload(n1);
+  assert.deepEqual(deadlinePayload, {
+    text: "Call Acme about contract renewal",
+    priorita: null,
+    deadline: null,
+    hotovo: false,
+    zakazka: null,
+    klient: null,
+    data: { fromNoteId: "n-1" },
+  });
+  assert.equal(noteToDeadlinePayload({ id: "n-empty", text: "   " }), null);
+  assert.equal(noteToDeadlinePayload(null), null);
+});

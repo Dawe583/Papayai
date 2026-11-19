@@ -291,7 +291,7 @@ test("flushOutbox: odesila v striktnim topologickem poradi FK a cisti outbox", a
 
   const res = await flushOutbox(mockSupabase, outbox, { storage });
   assert.equal(res.ok, true);
-  assert.equal(res.flushedCount, 8);
+  assert.equal(res.flushedCount, SYNC_ORDER.length);
   assert.deepEqual(callOrder, SYNC_ORDER.map((c) => SYNC_TABLES[c]));
   assert.deepEqual(readOutbox(storage), []);
 });
@@ -383,4 +383,32 @@ test("subscriptions & focus helpers: validace, posun data, burn a efektivni hodi
   ];
   assert.equal(jobPaidAmount(jobWithTime, payments, invoices), 4000);
   assert.equal(jobEffectiveHourlyRate(jobWithTime, payments, invoices), 2000);
+});
+
+test("activities (aktivity): round-trip druh/typ, kdy/cas/datum a bezpecne FK", () => {
+  const rec = {
+    id: "act-1",
+    klient: "c-1",
+    typ: "Call",
+    text: "Agreed next milestone",
+    datum: "2026-11-20T15:30:00.000Z",
+    kdy: "2026-11-20",
+    cas: "15:30",
+    smazano: false,
+    zmeneno: "2026-11-20T15:30:00.000Z",
+  };
+  const db = toDbRow("activities", rec, { knownIds: { clients: ["c-1"] } });
+  assert.equal(db.klient, "c-1");
+  assert.equal(db.druh, "hovor");
+  assert.equal(db.kdy, "2026-11-20");
+  assert.equal(db.cas, "15:30");
+  assert.equal(db.data.typ, "Call");
+  assert.equal("typ" in db, false);
+
+  const ui = fromDbRow("activities", db);
+  assert.equal(ui.typ, "Call");
+  assert.equal(ui.datum, "2026-11-20T15:30:00.000Z");
+
+  const orphanDb = toDbRow("activities", { ...rec, klient: "c-missing" }, { knownIds: { clients: ["c-1"] } });
+  assert.equal(orphanDb.klient, null);
 });
