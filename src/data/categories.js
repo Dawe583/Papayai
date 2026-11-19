@@ -19,11 +19,11 @@ export async function fetchCategories() {
   const raw = await getJson("/coins/categories?order=market_cap_desc", "Categories unavailable");
   if (!Array.isArray(raw)) return [];
   return raw.slice(0, 15).map((c) => ({
-    id: c.category_id ?? null,
+    id: c.id ?? null,
     name: c.name ?? null,
     market_cap: c.market_cap ?? null,
     market_cap_change_24h: c.market_cap_change_24h ?? null,
     volume_24h: c.volume_24h ?? null,
-    top_3_coins_ids: c.top_3_coins_ids ?? null,
+    top_3_coins_ids: c.top_3_coins_id ?? null,
   }));
 }
