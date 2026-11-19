@@ -24,7 +24,7 @@ import {
   Wallet,
 } from "lucide-react";
 
-import { TabBar, TopBar, Sidebar, Toast } from "./components";
+import { CommandPalette, TabBar, TopBar, Sidebar, Toast } from "./components";
 import MenuSheet from "./components/MenuSheet";
 import Dashboard from "./views/Dashboard";
 import Jobs from "./views/Jobs";
@@ -225,6 +225,11 @@ const NAV_SECTIONS = SECTION_KEYS.map(({ group, keys }) => ({
   })),
 }));
 
+/* Plochy seznam obrazovek pro globalni CommandPalette. */
+const COMMAND_SCREENS = NAV_SECTIONS.flatMap((sec) =>
+  sec.items.map((item) => ({ ...item, group: sec.group }))
+);
+
 const THEME_KEY = "papayai-theme";
 const THEME_EVENT = "papayai-theme-change";
 
@@ -275,13 +280,19 @@ function activeRows(list) {
 function Shell({ mode, themeChoice, onSetThemeChoice }) {
   const [route, setRoute] = useState(currentRoute);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [cmdkOpen, setCmdkOpen] = useState(false);
+  const [navIntent, setNavIntent] = useState(null);
   const { data, toast, user } = useStore();
   const market = useMarket();
 
-  const go = useCallback((name) => {
+  const clearIntent = useCallback(() => setNavIntent(null), []);
+
+  const go = useCallback((name, intent = null) => {
     window.location.hash = "#" + name;
     setRoute(name);
     setMenuOpen(false);
+    setCmdkOpen(false);
+    setNavIntent(intent || null);
   }, []);
 
   useEffect(() => {
@@ -293,21 +304,18 @@ function Shell({ mode, themeChoice, onSetThemeChoice }) {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  /* Klavesova zkratka Cmd+K / Ctrl+K: na mobilu prepne MenuSheet, na desktopu Search. */
+  /* Klavesova zkratka Cmd+K / Ctrl+K otevira globalni Spotlight CommandPalette. */
   useEffect(() => {
     const onKeyDown = (event) => {
       if ((event.metaKey || event.ctrlKey) && String(event.key).toLowerCase() === "k") {
         event.preventDefault();
-        if (window.innerWidth < 900) {
-          setMenuOpen((prev) => !prev);
-        } else {
-          go("search");
-        }
+        setMenuOpen(false);
+        setCmdkOpen((prev) => !prev);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [go]);
+  }, []);
 
   /* Zive pocty ze skutecnych poli store.data a marketStore, zadna falesna cisla. */
   const counts = useMemo(() => {
@@ -344,12 +352,18 @@ function Shell({ mode, themeChoice, onSetThemeChoice }) {
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const toggleMenu = useCallback(() => setMenuOpen((prev) => !prev), []);
+  const openCmdk = useCallback(() => {
+    setMenuOpen(false);
+    setCmdkOpen(true);
+  }, []);
+  const closeCmdk = useCallback(() => setCmdkOpen(false), []);
 
   return (
     <div className="app-shell">
       <Sidebar
         route={route}
         onGo={go}
+        onSearch={openCmdk}
         sections={NAV_SECTIONS}
         counts={counts}
       />
@@ -357,13 +371,17 @@ function Shell({ mode, themeChoice, onSetThemeChoice }) {
         <TopBar
           title={currentMeta.title}
           eyebrow={currentMeta.group}
-          onSearch={() => go("search")}
+          onSearch={openCmdk}
           mode={mode}
           onToggleTheme={handleQuickThemeToggle}
           user={user}
         />
         <main className="app-content" data-view={route}>
-          <CurrentView />
+          <CurrentView
+            intent={navIntent}
+            onConsumeIntent={clearIntent}
+            onNavigate={go}
+          />
         </main>
       </div>
       <TabBar
@@ -383,6 +401,15 @@ function Shell({ mode, themeChoice, onSetThemeChoice }) {
         counts={counts}
         themeChoice={themeChoice}
         onThemeChange={onSetThemeChoice}
+      />
+      <CommandPalette
+        open={cmdkOpen}
+        onClose={closeCmdk}
+        screens={COMMAND_SCREENS}
+        data={data}
+        mode={mode}
+        onNavigate={go}
+        onToggleTheme={handleQuickThemeToggle}
       />
       <Toast message={toastMessage} tone={toastTone} />
     </div>

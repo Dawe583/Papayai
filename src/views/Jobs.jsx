@@ -1,13 +1,15 @@
-/* D87 - obrazovka Jobs ve stylu WHOOP Strain. Vsechna data jen ze store.data.jobs,
-   zadna vymyslena cisla. UI anglicky, komentare cesky, zakazane pomlcky se neobjevi. */
-import { useMemo, useState } from "react";
+/* D87/D98 - obrazovka Jobs s Apple JobInspectorem a zivym checklistem.
+   Vsechna data jen ze store.data, zadna vymyslena cisla. UI anglicky, jen ASCII. */
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@mui/material";
 import { BriefcaseBusiness, ChevronRight, Plus } from "lucide-react";
 import BigNumber from "../components/BigNumber";
 import Segmented from "../components/Segmented";
 import EmptyState from "../components/EmptyState";
 import JobForm from "../components/JobForm";
+import JobInspector from "../components/JobInspector";
 import { useStore } from "../data/store";
+import { checklistStats } from "../data/finance";
 import { money } from "../data/format";
 
 /* Poradi fazi je kopii glosare z preview/data.js. Popisky jsou cast UI,
@@ -50,21 +52,32 @@ function statusFaze(job) {
   return FAZE_LABELS[cisloFaze(job)] || "Inquiry";
 }
 
-/* D95 - radek je skutecne tlacitko, cely radek otevira upravu zakazky.
+/* D95/D98 - radek je skutecne tlacitko, cely radek otevre JobInspector.
    klient je uz prelozene jmeno klienta, ne cizi klic. */
-function JobRow({ job, klient, onEdit }) {
+function JobRow({ job, klient, onInspect }) {
   const nazev = job.nazev || "Untitled job";
   const faze = statusFaze(job);
   const cena = money(job.cena);
+  const chk = checklistStats(job.checklist);
   return (
     <button
       type="button"
       className="app-list-item record-row"
-      onClick={onEdit}
-      aria-label={"Edit job: " + [nazev, klient, faze, cena].join(", ")}
+      onClick={onInspect}
+      aria-label={"Inspect job: " + [nazev, klient, faze, cena].join(", ")}
     >
       <span className="app-list-main record-row__grid record-row__grid--job">
-        <span className="record-row__name">{nazev}</span>
+        <span className="record-row__name record-row__title-group">
+          <span className="record-row__title-text">{nazev}</span>
+          {chk.total > 0 ? (
+            <span
+              className="inspector-chk-badge"
+              aria-label={"Checklist " + chk.done + " of " + chk.total}
+            >
+              {chk.done}/{chk.total}
+            </span>
+          ) : null}
+        </span>
         <span className="app-kpi-hint record-row__client">{klient}</span>
         <span className="app-kpi-hint record-row__phase">{faze}</span>
         <span className="app-list-value record-row__price record-row__end">{cena}</span>
@@ -74,15 +87,32 @@ function JobRow({ job, klient, onEdit }) {
   );
 }
 
-export default function Jobs() {
+export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
   const { data, addRecord, updateRecord, removeRecord } = useStore();
   const [filter, setFilter] = useState("All");
   /* D95 - null = formular zavreny, { job: null } = nova zakazka, { job } = uprava. */
   const [form, setForm] = useState(null);
+  const [inspectedJobId, setInspectedJobId] = useState(null);
+
+  useEffect(() => {
+    if (!intent) return;
+    if (intent.type === "openJob" && intent.jobId) {
+      setInspectedJobId(intent.jobId);
+      if (typeof onConsumeIntent === "function") onConsumeIntent();
+    } else if (intent.type === "newJob") {
+      setForm({ job: null, initialClientId: intent.clientId || "" });
+      if (typeof onConsumeIntent === "function") onConsumeIntent();
+    }
+  }, [intent, onConsumeIntent]);
 
   const jobs = useMemo(
     () => (Array.isArray(data.jobs) ? data.jobs.filter(jeZivy) : []),
     [data.jobs]
+  );
+
+  const inspectedJob = useMemo(
+    () => (inspectedJobId ? jobs.find((j) => j.id === inspectedJobId) || null : null),
+    [jobs, inspectedJobId]
   );
 
   /* V databazi je zakazky.klient cizi klic na klienti.id. Jmeno se hleda
@@ -101,11 +131,18 @@ export default function Jobs() {
   };
 
   const smazat = () => {
-    removeRecord("jobs", form.job.id);
+    if (form && form.job) {
+      if (inspectedJobId === form.job.id) setInspectedJobId(null);
+      removeRecord("jobs", form.job.id);
+    }
     setForm(null);
   };
 
   const pridat = () => setForm({ job: null });
+
+  const deadlines = Array.isArray(data.deadlines) ? data.deadlines : [];
+  const invoices = Array.isArray(data.invoices) ? data.invoices : [];
+  const payments = Array.isArray(data.payments) ? data.payments : [];
 
   const metriky = useMemo(
     () => ({
@@ -131,7 +168,7 @@ export default function Jobs() {
           label="Active jobs"
           value={metriky.active}
           hint="Not paid yet"
-          tone="lime"
+          tone="blue"
         />
         <BigNumber
           icon={BriefcaseBusiness}
@@ -181,7 +218,7 @@ export default function Jobs() {
               <JobRow
                 job={job}
                 klient={jmenoKlienta(job.klient)}
-                onEdit={() => setForm({ job })}
+                onInspect={() => setInspectedJobId(job.id)}
                 key={job.id || index}
               />
             ))}
@@ -189,9 +226,38 @@ export default function Jobs() {
         )}
       </section>
 
+      {inspectedJob ? (
+        <JobInspector
+          job={inspectedJob}
+          clients={clients}
+          deadlines={deadlines}
+          invoices={invoices}
+          payments={payments}
+          phases={FAZE_LABELS}
+          onClose={() => setInspectedJobId(null)}
+          onEdit={(job) => setForm({ job })}
+          onDelete={(id) => {
+            removeRecord("jobs", id);
+            setInspectedJobId(null);
+          }}
+          onUpdateJob={(id, patch) => updateRecord("jobs", id, patch)}
+          onOpenClient={(clientId) => {
+            setInspectedJobId(null);
+            if (typeof onNavigate === "function") {
+              onNavigate("clients", { type: "openClient", clientId });
+            }
+          }}
+          onAddDeadline={(fields) => addRecord("deadlines", fields)}
+          onToggleDeadline={(d) => {
+            if (d && d.id) updateRecord("deadlines", d.id, { hotovo: !d.hotovo });
+          }}
+        />
+      ) : null}
+
       {form ? (
         <JobForm
           job={form.job}
+          initialClientId={form.initialClientId}
           clients={clients}
           phases={FAZE_LABELS}
           onSave={ulozit}

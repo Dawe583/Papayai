@@ -57,3 +57,8 @@ export { default as MenuSheet } from "./MenuSheet";
 export { default as PaymentForm } from "./PaymentForm";
 export { default as PromiseForm } from "./PromiseForm";
 export { default as TaskForm } from "./TaskForm";
+
+/* D98 - Apple Master-Detail inspektory a Spotlight CommandPalette. */
+export { default as ClientInspector } from "./ClientInspector";
+export { default as CommandPalette } from "./CommandPalette";
+export { default as JobInspector } from "./JobInspector";

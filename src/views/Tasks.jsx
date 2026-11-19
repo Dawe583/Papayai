@@ -1,7 +1,7 @@
 /* D95 - obrazovka Tasks: terminy / ukoly (deadlines), sliby (promises) a
    pracovni poznamky (notes) na jednom miste bez stareho Capture.
    UI anglicky, komentare cesky bez diakritiky, zadna vymyslena data. */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Button,
   Dialog,
@@ -173,7 +173,7 @@ function NoteDialog({ note, onSave, onDelete, onClose }) {
   );
 }
 
-export default function Tasks() {
+export default function Tasks({ intent, onConsumeIntent }) {
   const { data, addNote, addRecord, updateRecord, removeRecord } = useStore();
   const [tab, setTab] = useState("Deadlines");
   const [deadlineFilter, setDeadlineFilter] = useState("Open");
@@ -183,6 +183,24 @@ export default function Tasks() {
   const [editingNote, setEditingNote] = useState(null);
   const [noteDraft, setNoteDraft] = useState("");
   const [noteError, setNoteError] = useState("");
+
+  useEffect(() => {
+    if (!intent) return;
+    if (intent.type === "newTask") {
+      setTab("Deadlines");
+      setTaskForm({ task: null });
+      if (typeof onConsumeIntent === "function") onConsumeIntent();
+    } else if (intent.type === "openTask") {
+      setTab("Deadlines");
+      if (intent.taskId) {
+        const found = seznam(data && data.deadlines).find(
+          (d) => d && !d.smazano && d.id === intent.taskId
+        );
+        if (found) setTaskForm({ task: found });
+      }
+      if (typeof onConsumeIntent === "function") onConsumeIntent();
+    }
+  }, [intent, onConsumeIntent, data]);
 
   const dnes = localDate();
 
