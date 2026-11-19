@@ -1,0 +1,595 @@
+/* D95 - testy ciste logiky zaznamu. Jen node:test a node:assert, zadne zavislosti.
+   Spusteni: node --test src/data/records.test.js */
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  newId,
+  localDate,
+  createRecord,
+  updateRecord,
+  softDeleteRecord,
+  mergeCollection,
+  validateJob,
+  validateClient,
+  validatePayment,
+  validateInvoice,
+  validateDeadline,
+  validatePromise,
+  jobFields,
+  clientFields,
+  paymentFields,
+  invoiceFields,
+  deadlineFields,
+  promiseFields,
+  parseCashCSV,
+  validateWorkspaceBackup,
+} from "./records.js";
+import { focusScore, strainScore, runwayScore } from "./metrics.js";
+
+const T1 = new Date("2026-03-04T10:00:00.000Z");
+const T2 = new Date("2026-03-05T12:30:00.000Z");
+
+/* --- id a datum --- */
+
+test("newId: prefix local- a unikatni hodnota", () => {
+  const a = newId();
+  const b = newId();
+  assert.match(a, /^local-[0-9a-f-]{36}$/);
+  assert.notEqual(a, b);
+});
+
+test("newId: fallback bez randomUUID stale vraci unikatni local- id", () => {
+  const a = newId({});
+  const b = newId(undefined);
+  assert.match(a, /^local-.{8,}$/);
+  assert.match(b, /^local-.{8,}$/);
+  assert.notEqual(a, b);
+});
+
+test("localDate: RRRR-MM-DD v mistnim case", () => {
+  assert.equal(localDate(new Date(2026, 0, 9, 23, 59)), "2026-01-09");
+  assert.equal(localDate(new Date(2026, 11, 31, 0, 0)), "2026-12-31");
+});
+
+/* --- create --- */
+
+test("createRecord: id, zmeneno, smazano a predana pole", () => {
+  const rec = createRecord("jobs", { nazev: "Web", faze: 2 }, T1);
+  assert.match(rec.id, /^local-/);
+  assert.equal(rec.zmeneno, "2026-03-04T10:00:00.000Z");
+  assert.equal(rec.smazano, false);
+  assert.equal(rec.nazev, "Web");
+  assert.equal(rec.faze, 2);
+  assert.equal("prvni" in rec, false);
+});
+
+test("createRecord: klient dostane prvni = dnesni mistni datum", () => {
+  const rec = createRecord("clients", { jmeno: "Acme" }, T1);
+  assert.equal(rec.prvni, localDate(T1));
+  assert.equal(rec.jmeno, "Acme");
+});
+
+test("createRecord: predana pole nemohou prepsat id, zmeneno ani smazano", () => {
+  const rec = createRecord("jobs", { id: "x", zmeneno: "1999-01-01", smazano: true, nazev: "A" }, T1);
+  assert.match(rec.id, /^local-/);
+  assert.equal(rec.zmeneno, T1.toISOString());
+  assert.equal(rec.smazano, false);
+});
+
+test("createRecord: bez casu pouzije aktualni ISO cas a nemeni vstup", () => {
+  const fields = { nazev: "A" };
+  const rec = createRecord("jobs", fields);
+  assert.equal(new Date(rec.zmeneno).toISOString(), rec.zmeneno);
+  assert.deepEqual(fields, { nazev: "A" });
+});
+
+/* --- update --- */
+
+test("updateRecord: zmeni jen cilovy radek a posune zmeneno", () => {
+  const list = [
+    { id: "a", nazev: "A", faze: 1, zmeneno: T1.toISOString(), smazano: false },
+    { id: "b", nazev: "B", zmeneno: T1.toISOString(), smazano: false },
+  ];
+  const next = updateRecord(list, "a", { nazev: "A2" }, T2);
+  assert.equal(next.length, 2);
+  assert.deepEqual(next[0], { id: "a", nazev: "A2", faze: 1, zmeneno: T2.toISOString(), smazano: false });
+  assert.equal(next[1], list[1]);
+  /* puvodni pole ani radek se nemeni */
+  assert.equal(list[0].nazev, "A");
+  assert.equal(list[0].zmeneno, T1.toISOString());
+});
+
+test("updateRecord: patch nemuze zmenit id", () => {
+  const next = updateRecord([{ id: "a", nazev: "A" }], "a", { id: "zzz", nazev: "B" }, T2);
+  assert.equal(next[0].id, "a");
+  assert.equal(next[0].nazev, "B");
+});
+
+test("updateRecord: nezname id vraci stejny seznam", () => {
+  const list = [{ id: "a", nazev: "A" }];
+  assert.equal(updateRecord(list, "nope", { nazev: "B" }, T2), list);
+});
+
+test("updateRecord: chybejici seznam je prazdne pole", () => {
+  assert.deepEqual(updateRecord(undefined, "a", { nazev: "B" }, T2), []);
+});
+
+/* --- soft delete --- */
+
+test("softDeleteRecord: radek zustava, jen smazano a zmeneno", () => {
+  const list = [
+    { id: "a", nazev: "A", zmeneno: T1.toISOString(), smazano: false },
+    { id: "b", nazev: "B", zmeneno: T1.toISOString(), smazano: false },
+  ];
+  const next = softDeleteRecord(list, "b", T2);
+  assert.equal(next.length, 2);
+  assert.equal(next[1].smazano, true);
+  assert.equal(next[1].zmeneno, T2.toISOString());
+  assert.equal(next[1].nazev, "B");
+  assert.equal(next[0], list[0]);
+  assert.equal(list[1].smazano, false);
+});
+
+test("softDeleteRecord: nezname id vraci stejny seznam", () => {
+  const list = [{ id: "a" }];
+  assert.equal(softDeleteRecord(list, "x", T2), list);
+});
+
+/* --- merge --- */
+
+test("mergeCollection: radek jen v lokalu zustava", () => {
+  const local = [{ id: "local-1", nazev: "L", zmeneno: T1.toISOString() }];
+  const server = [{ id: "s1", nazev: "S", zmeneno: T1.toISOString() }];
+  const out = mergeCollection(local, server);
+  assert.deepEqual(out.map((r) => r.id).sort(), ["local-1", "s1"]);
+});
+
+test("mergeCollection: radek jen na serveru se prida", () => {
+  const out = mergeCollection([], [{ id: "s1", zmeneno: T1.toISOString() }]);
+  assert.deepEqual(out, [{ id: "s1", zmeneno: T1.toISOString() }]);
+});
+
+test("mergeCollection: novejsi lokalni radek vyhrava", () => {
+  const local = [{ id: "a", nazev: "local", zmeneno: T2.toISOString() }];
+  const server = [{ id: "a", nazev: "server", zmeneno: T1.toISOString() }];
+  const out = mergeCollection(local, server);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].nazev, "local");
+});
+
+test("mergeCollection: novejsi serverovy radek vyhrava", () => {
+  const local = [{ id: "a", nazev: "local", zmeneno: T1.toISOString() }];
+  const server = [{ id: "a", nazev: "server", zmeneno: T2.toISOString() }];
+  const out = mergeCollection(local, server);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].nazev, "server");
+});
+
+test("mergeCollection: porovnava cas, ne text (posun pasma a mikrosekundy)", () => {
+  /* 12:00+02:00 je 10:00Z, tedy starsi nez lokalnich 11:00Z, i kdyz textove je vetsi. */
+  const local = [{ id: "a", nazev: "local", zmeneno: "2026-03-04T11:00:00.000Z" }];
+  const server = [{ id: "a", nazev: "server", zmeneno: "2026-03-04T12:00:00.123456+02:00" }];
+  assert.equal(mergeCollection(local, server)[0].nazev, "local");
+});
+
+test("mergeCollection: pri shode nebo chybejicim zmeneno vyhrava server", () => {
+  const same = mergeCollection(
+    [{ id: "a", nazev: "local", zmeneno: T1.toISOString() }],
+    [{ id: "a", nazev: "server", zmeneno: T1.toISOString() }]
+  );
+  assert.equal(same[0].nazev, "server");
+  const missing = mergeCollection([{ id: "a", nazev: "local" }], [{ id: "a", nazev: "server" }]);
+  assert.equal(missing[0].nazev, "server");
+});
+
+test("mergeCollection: lokalne smazany novejsi radek zustava smazany", () => {
+  const local = [{ id: "a", smazano: true, zmeneno: T2.toISOString() }];
+  const server = [{ id: "a", smazano: false, zmeneno: T1.toISOString() }];
+  assert.equal(mergeCollection(local, server)[0].smazano, true);
+});
+
+test("mergeCollection: null ze serveru (nacteni selhalo) necha lokal beze zmeny", () => {
+  const local = [{ id: "a" }, { id: "b" }];
+  assert.equal(mergeCollection(local, null), local);
+  assert.equal(mergeCollection(local, undefined), local);
+});
+
+test("mergeCollection: prazdny server neni chyba, lokalni radky zustavaji", () => {
+  const local = [{ id: "local-1", zmeneno: T1.toISOString() }];
+  assert.deepEqual(mergeCollection(local, []), local);
+});
+
+test("mergeCollection: chybejici lokal je prazdne pole", () => {
+  assert.deepEqual(mergeCollection(undefined, null), []);
+  assert.deepEqual(mergeCollection(null, [{ id: "s" }]), [{ id: "s" }]);
+});
+
+/* --- validace zakazky --- */
+
+const OK_JOB = { nazev: "Web", klient: "", faze: 0, cena: "", termin: "" };
+
+test("validateJob: platny vstup nema chyby", () => {
+  assert.deepEqual(validateJob(OK_JOB), {});
+  assert.deepEqual(validateJob({ nazev: "Web", faze: "7", cena: "12500.5", termin: "2026-12-31" }), {});
+  assert.deepEqual(validateJob({ nazev: "Web", faze: 3, cena: 0, termin: null }), {});
+});
+
+test("validateJob: prazdny a mezerovy nazev", () => {
+  assert.ok(validateJob({ ...OK_JOB, nazev: "" }).nazev);
+  assert.ok(validateJob({ ...OK_JOB, nazev: "   \t" }).nazev);
+  assert.ok(validateJob({ faze: 0 }).nazev);
+  assert.ok(validateJob(undefined).nazev);
+});
+
+test("validateJob: zaporna cena", () => {
+  assert.ok(validateJob({ ...OK_JOB, cena: "-1" }).cena);
+  assert.ok(validateJob({ ...OK_JOB, cena: -0.01 }).cena);
+});
+
+test("validateJob: nenumericka nebo nekonecna cena", () => {
+  assert.ok(validateJob({ ...OK_JOB, cena: "abc" }).cena);
+  assert.ok(validateJob({ ...OK_JOB, cena: "12abc" }).cena);
+  assert.ok(validateJob({ ...OK_JOB, cena: "12,5" }).cena);
+  assert.ok(validateJob({ ...OK_JOB, cena: "Infinity" }).cena);
+  assert.ok(validateJob({ ...OK_JOB, cena: NaN }).cena);
+});
+
+test("validateJob: prazdna cena je v poradku", () => {
+  assert.equal(validateJob({ ...OK_JOB, cena: "   " }).cena, undefined);
+  assert.equal(validateJob({ ...OK_JOB, cena: null }).cena, undefined);
+  assert.equal(validateJob({ ...OK_JOB, cena: undefined }).cena, undefined);
+});
+
+test("validateJob: faze mimo rozsah nebo necela", () => {
+  assert.ok(validateJob({ ...OK_JOB, faze: -1 }).faze);
+  assert.ok(validateJob({ ...OK_JOB, faze: 8 }).faze);
+  assert.ok(validateJob({ ...OK_JOB, faze: 2.5 }).faze);
+  assert.ok(validateJob({ ...OK_JOB, faze: "x" }).faze);
+  assert.ok(validateJob({ ...OK_JOB, faze: "" }).faze);
+  assert.ok(validateJob({ ...OK_JOB, faze: null }).faze);
+  assert.equal(validateJob({ ...OK_JOB, faze: 0 }).faze, undefined);
+  assert.equal(validateJob({ ...OK_JOB, faze: 7 }).faze, undefined);
+});
+
+test("validateJob: spatne datum", () => {
+  assert.ok(validateJob({ ...OK_JOB, termin: "31.12.2026" }).termin);
+  assert.ok(validateJob({ ...OK_JOB, termin: "2026-1-5" }).termin);
+  assert.ok(validateJob({ ...OK_JOB, termin: "2026-13-01" }).termin);
+  assert.ok(validateJob({ ...OK_JOB, termin: "2026-02-30" }).termin);
+  assert.ok(validateJob({ ...OK_JOB, termin: "2026-03-04T10:00:00Z" }).termin);
+  assert.equal(validateJob({ ...OK_JOB, termin: "2028-02-29" }).termin, undefined);
+});
+
+test("validateJob: zpravy jsou anglicke texty a hlasi vsechna pole najednou", () => {
+  const errors = validateJob({ nazev: " ", cena: "-5", faze: 9, termin: "x" });
+  assert.deepEqual(Object.keys(errors).sort(), ["cena", "faze", "nazev", "termin"]);
+  for (const message of Object.values(errors)) {
+    assert.equal(typeof message, "string");
+    assert.match(message, /^[A-Z][ -~]+\.$/);
+  }
+});
+
+/* --- validace klienta --- */
+
+test("validateClient: jmeno je povinne", () => {
+  assert.deepEqual(validateClient({ jmeno: "Acme" }), {});
+  assert.ok(validateClient({ jmeno: "" }).jmeno);
+  assert.ok(validateClient({ jmeno: "   " }).jmeno);
+  assert.ok(validateClient({}).jmeno);
+  assert.ok(validateClient(null).jmeno);
+  assert.match(validateClient({}).jmeno, /^[A-Z][ -~]+\.$/);
+});
+
+/* --- tvar radku podle sloupcu databaze --- */
+
+test("jobFields: jen sloupce tabulky zakazky, typy jako v databazi", () => {
+  const out = jobFields({ nazev: "  Web  ", klient: "k1", faze: "3", cena: " 12500 ", termin: "2026-06-01", cokoli: 1 });
+  assert.deepEqual(out, { nazev: "Web", klient: "k1", faze: 3, cena: 12500, termin: "2026-06-01" });
+});
+
+test("jobFields: prazdne volitelne hodnoty jsou null", () => {
+  const out = jobFields({ nazev: "Web", klient: "", faze: 0, cena: "", termin: "" });
+  assert.deepEqual(out, { nazev: "Web", klient: null, faze: 0, cena: null, termin: null });
+});
+
+test("clientFields: web jde do data.web, ostatni jsou sloupce klienti", () => {
+  const out = clientFields({ jmeno: " Acme ", kontakt: " a@b.cz ", mesto: "Brno", poznamka: "", web: " acme.cz " });
+  assert.deepEqual(out, {
+    jmeno: "Acme",
+    kontakt: "a@b.cz",
+    mesto: "Brno",
+    poznamka: null,
+    data: { web: "acme.cz" },
+  });
+  assert.equal("web" in out, false);
+});
+
+test("clientFields: zachova ostatni klice v data a prazdny web odstrani", () => {
+  const existing = { email: "x@y.cz", web: "old.cz" };
+  const kept = clientFields({ jmeno: "A", web: "new.cz" }, existing);
+  assert.deepEqual(kept.data, { email: "x@y.cz", web: "new.cz" });
+  const cleared = clientFields({ jmeno: "A", web: "  " }, existing);
+  assert.deepEqual(cleared.data, { email: "x@y.cz" });
+  /* vstupni objekt se nemeni */
+  assert.deepEqual(existing, { email: "x@y.cz", web: "old.cz" });
+});
+
+/* --- platby (platby) --- */
+
+const OK_PAYMENT = {
+  popis: "Design deposit",
+  castka: "15000",
+  druh: "income",
+  zaplaceno: "2026-03-04",
+  zakazka: "",
+  cislo: "",
+};
+
+test("validatePayment: platny prijem i vydaj nema chyby", () => {
+  assert.deepEqual(validatePayment(OK_PAYMENT), {});
+  assert.deepEqual(validatePayment({ ...OK_PAYMENT, druh: "expense", castka: 499.5 }), {});
+});
+
+test("validatePayment: kontroluje popis, kladnou castku, druh a datum", () => {
+  const bad = validatePayment({ popis: "  ", castka: "0", druh: "other", zaplaceno: "04.03.2026" });
+  assert.deepEqual(Object.keys(bad).sort(), ["castka", "druh", "popis", "zaplaceno"]);
+  assert.ok(validatePayment({ ...OK_PAYMENT, castka: "-10" }).castka);
+  assert.ok(validatePayment({ ...OK_PAYMENT, castka: "NaN" }).castka);
+  assert.ok(validatePayment(null).popis);
+});
+
+test("paymentFields: sloupce platby se znamenkem a data.popis + kompatibilita s metrics", () => {
+  const dnes = localDate(new Date());
+  const prijem = paymentFields(
+    { popis: " Retainer ", castka: "20000", druh: "income", zaplaceno: dnes, zakazka: "j1", cislo: "2026-01" },
+    { custom: 1 }
+  );
+  assert.deepEqual(prijem, {
+    zakazka: "j1",
+    cislo: "2026-01",
+    castka: 20000,
+    druh: "income",
+    zaplaceno: dnes,
+    data: { custom: 1, popis: "Retainer", typ: "income" },
+  });
+
+  const vydaj = paymentFields({
+    popis: "Hosting",
+    castka: "5000",
+    druh: "expense",
+    zaplaceno: dnes,
+    zakazka: "",
+    cislo: "",
+  });
+  assert.equal(vydaj.castka, -5000);
+  assert.equal(vydaj.druh, "expense");
+  assert.equal(vydaj.zakazka, null);
+  assert.equal(vydaj.cislo, null);
+  assert.deepEqual(vydaj.data, { popis: "Hosting", typ: "expense" });
+
+  /* metrics.js musi rozpoznat prijem i vydaj bez dalsi upravy */
+  assert.equal(strainScore({ payments: [prijem, vydaj] }), 20);
+  assert.equal(runwayScore({ payments: [prijem, vydaj] }), 25);
+});
+
+/* --- faktury (invoices) --- */
+
+const OK_INVOICE = {
+  cislo: "2026-001",
+  popis: "Web phase 1",
+  klient: "c1",
+  zakazka: "j1",
+  castka: "32000",
+  stav: "unpaid",
+  vystaveno: "2026-03-01",
+  splatnost: "2026-03-15",
+  zaplaceno: "",
+};
+
+test("validateInvoice: nezaplacena i zaplacena faktura", () => {
+  assert.deepEqual(validateInvoice(OK_INVOICE), {});
+  assert.deepEqual(
+    validateInvoice({ ...OK_INVOICE, cislo: "", popis: "Consulting", stav: "paid", zaplaceno: "2026-03-10" }),
+    {}
+  );
+});
+
+test("validateInvoice: chybejici cislo i popis, spatna castka a chybejici datum uhrady", () => {
+  const bad = validateInvoice({
+    cislo: " ",
+    popis: "",
+    castka: "-5",
+    stav: "paid",
+    vystaveno: "bad",
+    splatnost: "2026-02-30",
+    zaplaceno: "",
+  });
+  assert.deepEqual(Object.keys(bad).sort(), ["castka", "cislo", "splatnost", "vystaveno", "zaplaceno"]);
+  assert.ok(validateInvoice({ ...OK_INVOICE, stav: "draft" }).stav);
+});
+
+test("invoiceFields: nezaplacena faktura vynuluje zaplaceno, zaplacena je zachova", () => {
+  const unpaid = invoiceFields({ ...OK_INVOICE, zaplaceno: "2026-03-10" }, { note: "x" });
+  assert.equal(unpaid.zaplaceno, null);
+  assert.equal(unpaid.castka, 32000);
+  assert.equal(unpaid.stav, "unpaid");
+  assert.deepEqual(unpaid.data, { note: "x", popis: "Web phase 1" });
+
+  const paid = invoiceFields({ ...OK_INVOICE, popis: "", stav: "paid", zaplaceno: "2026-03-10" }, unpaid.data);
+  assert.equal(paid.zaplaceno, "2026-03-10");
+  assert.equal(paid.popis, null);
+  assert.deepEqual(paid.data, { note: "x" });
+});
+
+/* --- terminy / ukoly (ukoly -> deadlines) --- */
+
+test("validateDeadline: vyzaduje text a kontroluje datum i prioritu", () => {
+  assert.deepEqual(validateDeadline({ text: "Ship release", deadline: "2026-04-01", priorita: "1" }), {});
+  assert.deepEqual(validateDeadline({ nazev: "Alias title", termin: "" }), {});
+  assert.ok(validateDeadline({ text: "  " }).text);
+  assert.ok(validateDeadline({ text: "A", deadline: "2026-99-01" }).deadline);
+  assert.ok(validateDeadline({ text: "A", priorita: "0" }).priorita);
+  assert.ok(validateDeadline({ text: "A", priorita: "4" }).priorita);
+});
+
+test("deadlineFields: sloupce ukoly + vazby zakazka/klient + kompatibilita s focusScore", () => {
+  const open = deadlineFields(
+    { text: " Send proposal ", deadline: "2026-04-10", priorita: "2", hotovo: false, zakazka: "j1", klient: "", poznamka: "PDF" },
+    { tag: "sales" }
+  );
+  assert.deepEqual(open, {
+    text: "Send proposal",
+    priorita: 2,
+    deadline: "2026-04-10",
+    hotovo: false,
+    zakazka: "j1",
+    klient: null,
+    data: { tag: "sales", poznamka: "PDF" },
+  });
+  const done = deadlineFields({ text: "Kickoff", hotovo: true });
+  assert.equal(done.hotovo, true);
+  assert.equal(done.priorita, null);
+  assert.equal(done.deadline, null);
+  assert.equal(focusScore({ jobs: [], deadlines: [open, done] }), 50);
+});
+
+/* --- sliby (sliby -> promises) --- */
+
+test("validatePromise a promiseFields: sloupce tabulky sliby", () => {
+  assert.deepEqual(validatePromise({ text: "Deliver audit", komu: "Acme", termin: "2026-04-15", splneno: "" }), {});
+  assert.ok(validatePromise({ text: "" }).text);
+  assert.ok(validatePromise({ text: "X", termin: "15/04/2026" }).termin);
+  assert.ok(validatePromise({ text: "X", splneno: "nope" }).splneno);
+
+  const rec = promiseFields({
+    text: " Deliver audit ",
+    komu: " Acme ",
+    termin: "2026-04-15",
+    splneno: "",
+    poznamka: "By Friday",
+  });
+  assert.deepEqual(rec, {
+    text: "Deliver audit",
+    komu: "Acme",
+    termin: "2026-04-15",
+    splneno: null,
+    data: { poznamka: "By Friday" },
+  });
+});
+
+/* --- CSV import plateb --- */
+
+test("parseCashCSV: carka, uvozovky, ISO cas a znamenko castky", () => {
+  const csv = [
+    "\uFEFFDate,Description,Amount,Reference",
+    '2026-03-01T14:22:00Z,"Acme, Inc. - ""Phase 1""",25000,INV-01',
+    '2026-03-02,"Cloud hosting",-1250.50,',
+  ].join("\r\n");
+
+  const out = parseCashCSV(csv);
+  assert.equal(out.skipped, 0);
+  assert.deepEqual(out.errors, []);
+  assert.equal(out.rows.length, 2);
+  assert.deepEqual(out.rows[0], {
+    zakazka: null,
+    cislo: "INV-01",
+    castka: 25000,
+    druh: "income",
+    zaplaceno: "2026-03-01",
+    data: { popis: 'Acme, Inc. - "Phase 1"', typ: "income" },
+  });
+  assert.deepEqual(out.rows[1], {
+    zakazka: null,
+    cislo: null,
+    castka: -1250.5,
+    druh: "expense",
+    zaplaceno: "2026-03-02",
+    data: { popis: "Cloud hosting", typ: "expense" },
+  });
+});
+
+test("parseCashCSV: strednik, ceske datum, desetinna carka a sloupec druh", () => {
+  const csv = [
+    "Datum;Popis;Castka;Druh",
+    "4. 3. 2026;Faktura 12;12 500,00;prijem",
+    "05.03.2026;Kancelar;3 200,50;expense",
+  ].join("\n");
+
+  const out = parseCashCSV(csv);
+  assert.equal(out.skipped, 0);
+  assert.equal(out.rows.length, 2);
+  assert.equal(out.rows[0].zaplaceno, "2026-03-04");
+  assert.equal(out.rows[0].castka, 12500);
+  assert.equal(out.rows[0].druh, "income");
+  assert.equal(out.rows[1].zaplaceno, "2026-03-05");
+  assert.equal(out.rows[1].castka, -3200.5);
+  assert.equal(out.rows[1].druh, "expense");
+});
+
+test("parseCashCSV: preskoci vadne radky a nikdy nevymysli popis ani castku", () => {
+  const csv = [
+    "date,title,amount",
+    "bad-date,Valid title,100",
+    "2026-03-01,Zero row,0",
+    "2026-03-01,   ,500",
+    "2026-03-03,Real payment,900",
+  ].join("\n");
+
+  const out = parseCashCSV(csv);
+  assert.equal(out.rows.length, 1);
+  assert.equal(out.skipped, 3);
+  assert.equal(out.errors.length, 3);
+  assert.equal(out.rows[0].data.popis, "Real payment");
+});
+
+test("parseCashCSV: prazdny vstup, chybejici hlavicka a neuzavrena uvozovka", () => {
+  assert.deepEqual(parseCashCSV(""), { rows: [], skipped: 0, errors: [] });
+  assert.deepEqual(parseCashCSV("   \n  "), { rows: [], skipped: 0, errors: [] });
+  assert.equal(parseCashCSV("foo,bar\n1,2").errors.length, 1);
+  assert.equal(parseCashCSV('date,description,amount\n2026-03-01,"unclosed,100').errors.length, 1);
+});
+
+/* --- validace JSON zalohy pracovniho prostoru --- */
+
+test("validateWorkspaceBackup: plna obalka s marketData a portfolioHoldings", () => {
+  const payload = JSON.stringify({
+    version: 1,
+    exportedAt: "2026-03-05T10:00:00.000Z",
+    storeData: {
+      jobs: [{ id: "j1", nazev: "Web" }],
+      payments: [{ id: "p1", castka: 1000 }],
+    },
+    marketData: {
+      watchlist: ["bitcoin"],
+      alerts: [{ id: "a1", coinId: "bitcoin", target: 90000 }],
+    },
+    portfolioHoldings: [{ id: "h1", coinId: "bitcoin", amount: 0.5, priceBuy: 60000 }],
+  });
+
+  const res = validateWorkspaceBackup(payload);
+  assert.equal(res.ok, true);
+  assert.equal(res.storeData.jobs.length, 1);
+  assert.equal(res.storeData.payments.length, 1);
+  assert.deepEqual(res.storeData.clients, []);
+  assert.deepEqual(res.marketData.watchlist, ["bitcoin"]);
+  assert.equal(res.portfolioHoldings.length, 1);
+});
+
+test("validateWorkspaceBackup: prijima i samotny storeData objekt", () => {
+  const res = validateWorkspaceBackup({ clients: [{ id: "c1", jmeno: "Acme" }] });
+  assert.equal(res.ok, true);
+  assert.equal(res.storeData.clients[0].jmeno, "Acme");
+  assert.deepEqual(res.storeData.jobs, []);
+  assert.equal(res.marketData, null);
+  assert.equal(res.portfolioHoldings, null);
+});
+
+test("validateWorkspaceBackup: odmitne poskozeny JSON, cizi soubor i vadne kolekce", () => {
+  assert.equal(validateWorkspaceBackup("").ok, false);
+  assert.equal(validateWorkspaceBackup("{broken").ok, false);
+  assert.equal(validateWorkspaceBackup("[]").ok, false);
+  assert.equal(validateWorkspaceBackup({ name: "unrelated-package", version: "1.0.0" }).ok, false);
+  assert.equal(validateWorkspaceBackup({ storeData: { jobs: "not-array" } }).ok, false);
+  assert.equal(validateWorkspaceBackup({ storeData: { jobs: [null] } }).ok, false);
+  assert.equal(validateWorkspaceBackup({ storeData: {}, portfolioHoldings: "bad" }).ok, false);
+});

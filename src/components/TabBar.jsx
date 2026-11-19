@@ -1,144 +1,96 @@
-/* D87 - spodní tabbar oddělený z App.jsx. Jen vykreslení, žádná logika. */
-import { useEffect, useState } from "react";
+/* D95 - Plovouci Apple Liquid Glass spodni dok s 5 polozkami a stredovym Menu.
+   Nikdy nenaviguje na Capture, stredove tlacitko prepina MenuSheet.
+   UI anglicky, komentare cesky bez diakritiky, pouze ASCII. */
 import {
-  LayoutDashboard,
   BriefcaseBusiness,
-  Plus,
+  LayoutDashboard,
+  LayoutGrid,
+  TrendingUp,
   Wallet,
-  Bell,
   X,
 } from "lucide-react";
 
-/* Levá dvojice před středovým tlačítkem. */
 const LEFT_TABS = [
-  { key: "dashboard", title: "Dashboard", icon: LayoutDashboard },
-  { key: "jobs", title: "Jobs", icon: BriefcaseBusiness },
+  { key: "dashboard", label: "Home", icon: LayoutDashboard },
+  { key: "jobs", label: "Jobs", icon: BriefcaseBusiness },
 ];
 
-/* Pravá dvojice za středovým tlačítkem. */
 const RIGHT_TABS = [
-  { key: "cash", title: "Cash", icon: Wallet },
+  { key: "cash", label: "Cash", icon: Wallet },
+  { key: "markets", label: "Markets", icon: TrendingUp },
 ];
 
-function renderTab({ key, title, icon: Icon }, route, onGo) {
+const DOCK_KEYS = new Set(["dashboard", "jobs", "cash", "markets"]);
+
+function renderDockTab({ key, label, icon: Icon }, route, onSelect) {
+  const isCurrent = route === key;
   return (
     <button
       key={key}
       type="button"
       className="app-tab"
-      aria-current={route === key ? "page" : undefined}
-      onClick={() => onGo(key)}
+      aria-current={isCurrent ? "page" : undefined}
+      onClick={() => onSelect(key)}
     >
-      <Icon size={22} aria-hidden="true" />
-      <span>{title}</span>
+      <span className="app-tab__icon-wrap" aria-hidden="true">
+        <Icon size={20} strokeWidth={isCurrent ? 2.3 : 1.9} />
+      </span>
+      <span className="app-tab__label">{label}</span>
     </button>
   );
 }
 
-/* Inline styly pro bottom sheet, zadne nove barvy. */
-const backdropStyle = {
-  position: "fixed",
-  inset: 0,
-  zIndex: 1290,
-  background: "var(--scrim, rgba(0, 0, 0, 0.4))",
-};
+export default function TabBar({
+  route,
+  onGo,
+  menuOpen = false,
+  onToggleMenu,
+  onCloseMenu,
+}) {
+  const isSecondaryRoute = Boolean(route && !DOCK_KEYS.has(route));
 
-const sheetStyle = {
-  position: "fixed",
-  bottom: "var(--tabbar-h)",
-  left: 0,
-  right: 0,
-  zIndex: 1300,
-  background: "var(--surface-2)",
-  borderTop: "1px solid var(--border)",
-  padding: "var(--s2)",
-};
-
-export default function TabBar({ route, onGo, moreItems = [] }) {
-  const [moreOpen, setMoreOpen] = useState(false);
-
-  /* Escape zavře sheet, jen kdyz je otevreny. */
-  useEffect(() => {
-    if (!moreOpen) return undefined;
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") setMoreOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [moreOpen]);
-
-  function goFromSheet(key) {
-    onGo(key);
-    setMoreOpen(false);
+  function handleTabSelect(key) {
+    if (typeof onCloseMenu === "function") onCloseMenu();
+    if (typeof onGo === "function") onGo(key);
   }
 
-  return (
-    <>
-      <nav className="app-tabbar" aria-label="Tab navigation">
-        {LEFT_TABS.map((tab) => renderTab(tab, route, onGo))}
-        <button
-          type="button"
-          className="app-tab app-tab-capture"
-          aria-label="Capture"
-          onClick={() => onGo("capture")}
-        >
-          <span><Plus size={26} aria-hidden="true" /></span>
-          <span>Capture</span>
-        </button>
-        {RIGHT_TABS.map((tab) => renderTab(tab, route, onGo))}
-        <button
-          type="button"
-          className="app-tab"
-          aria-label="More"
-          aria-haspopup="dialog"
-          aria-expanded={moreOpen}
-          onClick={() => setMoreOpen(true)}
-        >
-          <Bell size={22} aria-hidden="true" />
-          <span>More</span>
-        </button>
-      </nav>
+  function handleToggleMenu() {
+    if (typeof onToggleMenu === "function") onToggleMenu();
+  }
 
-      {moreOpen && (
-        <>
-          <div
-            style={backdropStyle}
-            onClick={() => setMoreOpen(false)}
-            aria-hidden="true"
-          />
-          <div
-            role="dialog"
-            aria-label="More"
-            className="app-more-sheet"
-            style={sheetStyle}
-          >
-            <div className="app-section-head">
-              <h2>More</h2>
-              <button
-                type="button"
-                className="app-icon-btn"
-                aria-label="Close"
-                onClick={() => setMoreOpen(false)}
-              >
-                <X size={20} aria-hidden="true" />
-              </button>
-            </div>
-            <div className="app-list">
-              {moreItems.map(({ key, title, icon: Icon }) => (
-                <button
-                  key={key}
-                  type="button"
-                  className="app-nav-btn"
-                  onClick={() => goFromSheet(key)}
-                >
-                  {Icon ? <Icon size={20} aria-hidden="true" /> : null}
-                  <span>{title}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </>
-      )}
-    </>
+  const menuClasses = [
+    "app-tab",
+    "app-tab-menu",
+    menuOpen ? "is-open" : "",
+    !menuOpen && isSecondaryRoute ? "is-secondary-active" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <nav className="app-tabbar" aria-label="Tab navigation">
+      {LEFT_TABS.map((tab) => renderDockTab(tab, route, handleTabSelect))}
+
+      <button
+        type="button"
+        className={menuClasses}
+        aria-label="Menu"
+        aria-haspopup="dialog"
+        aria-expanded={Boolean(menuOpen)}
+        aria-controls="papayai-menu-sheet"
+        onClick={handleToggleMenu}
+      >
+        <span className="app-tab-menu__orb" aria-hidden="true">
+          {menuOpen ? (
+            <X size={20} strokeWidth={2.4} />
+          ) : (
+            <LayoutGrid size={20} strokeWidth={2.1} />
+          )}
+        </span>
+        <span className="app-tab__label">Menu</span>
+      </button>
+
+      {RIGHT_TABS.map((tab) => renderDockTab(tab, route, handleTabSelect))}
+    </nav>
   );
 }

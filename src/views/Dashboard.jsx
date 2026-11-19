@@ -1,9 +1,11 @@
-/* D87 - Prehled vseho inspirovany Whoop a Fomo. UI anglicky, komentare cesky. */
+/* D95 - Prehled vseho bez Capture a StreakCard, lokalni i cloudovy rezim.
+   UI anglicky, komentare cesky bez diakritiky, pouze ASCII. */
 import { useEffect, useState } from "react";
 import {
+  ArrowRight,
   BriefcaseBusiness,
   CalendarClock,
-  CircleAlert,
+  Sparkles,
   Users,
   Wallet,
 } from "lucide-react";
@@ -11,27 +13,26 @@ import { useStore } from "../data/store";
 import { fetchCrypto, money } from "../data/crypto";
 import { deriveMetrics } from "../data/metrics";
 import Gauge from "../components/Gauge";
-import StreakCard from "../components/StreakCard";
 import BigNumber from "../components/BigNumber";
 import CryptoRow from "../components/CryptoRow";
 import EmptyState from "../components/EmptyState";
 
-// Pole z kontextu muze byt kdykoli nedefinovane, radsi vzdy vratim pole.
+// Pole z kontextu muze byt kdykoli nedefinovane, vzdy vratime pole.
 function seznam(arr) {
   return Array.isArray(arr) ? arr : [];
 }
 
-// Smazane zaznamy se v prehledu nepocitaji (vsechny tabulky maji smazano).
+// Smazane zaznamy se v prehledu nepocitaji.
 function aktivni(arr) {
   return seznam(arr).filter((r) => r && !r.smazano);
 }
 
-// Datum z db je YYYY-MM-DD nebo ISO timestamp, porovnani retezcem staci.
+// Datum z db je RRRR-MM-DD nebo ISO timestamp, porovnani retezcem staci.
 function den(hodnota) {
   return hodnota ? String(hodnota).slice(0, 10) : "";
 }
 
-// Dnes v mistnim case, ve formatu YYYY-MM-DD.
+// Dnes v mistnim case, ve formatu RRRR-MM-DD.
 function dnes() {
   const n = new Date();
   const m = String(n.getMonth() + 1).padStart(2, "0");
@@ -59,20 +60,9 @@ function prvni(rad, ...klice) {
   return "";
 }
 
-// Poslednich pet zaznamu z poznimek a zakazek, kazdy jen se svym skutecnym datem.
-function nedavnaAktivita(notes, jobs) {
+// Poslednich pet zaznamu ze zakazek a terminu, kazdy se skutecnym datem.
+function nedavnaAktivita(jobs, deadlines) {
   const polozky = [];
-  for (const n of notes) {
-    const cas = Date.parse(n.cas);
-    if (!Number.isFinite(cas)) continue;
-    polozky.push({
-      id: "note-" + String(n.id || cas),
-      typ: "Note",
-      titul: String(prvni(n, "text", "poznamka", "note", "content", "prepis") || "Untitled note"),
-      datum: den(n.cas),
-      cas,
-    });
-  }
   for (const j of jobs) {
     const datum = den(j.termin);
     if (!datum) continue;
@@ -82,6 +72,19 @@ function nedavnaAktivita(notes, jobs) {
       id: "job-" + String(j.id || datum),
       typ: "Job",
       titul: String(prvni(j, "nazev", "title", "name") || "Untitled job"),
+      datum,
+      cas,
+    });
+  }
+  for (const u of deadlines) {
+    const datum = den(u.deadline);
+    if (!datum) continue;
+    const cas = Date.parse(datum);
+    if (!Number.isFinite(cas)) continue;
+    polozky.push({
+      id: "task-" + String(u.id || datum),
+      typ: "Task",
+      titul: String(prvni(u, "nazev", "text", "title", "ukol") || "Untitled task"),
       datum,
       cas,
     });
@@ -101,7 +104,7 @@ function CryptoBlock() {
     let alive = true;
 
     async function nacti() {
-      // Skryta karta netazi API s limitem.
+      // Skryta karta nedotazuje verejne API.
       if (typeof document !== "undefined" && document.hidden) return;
       setLoading(true);
       try {
@@ -116,17 +119,17 @@ function CryptoBlock() {
       }
     }
 
-    function priNaviditelneni() {
+    function priZviditelneni() {
       if (!document.hidden) nacti();
     }
 
     nacti();
     const timer = window.setInterval(nacti, 60000);
-    document.addEventListener("visibilitychange", priNaviditelneni);
+    document.addEventListener("visibilitychange", priZviditelneni);
     return () => {
       alive = false;
       window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", priNaviditelneni);
+      document.removeEventListener("visibilitychange", priZviditelneni);
     };
   }, [attempt]);
 
@@ -141,7 +144,7 @@ function CryptoBlock() {
 }
 
 export default function Dashboard() {
-  const { data, configured } = useStore();
+  const { data } = useStore();
 
   const jobs = aktivni(data && data.jobs);
   const invoices = aktivni(data && data.invoices);
@@ -149,10 +152,9 @@ export default function Dashboard() {
   const clients = aktivni(data && data.clients);
   const promises = aktivni(data && data.promises);
   const deadlines = aktivni(data && data.deadlines);
-  const notes = aktivni(data && data.notes);
 
   const today = dnes();
-  // Faze 5 (handover) a dalsi je podle slovniku hotova prace, active je pred ni.
+  // Faze 5 (handover) a dalsi je hotova prace, aktivni je pred ni.
   const aktivniZakazky = jobs.filter((z) => {
     const faze = Number(z.faze);
     return !Number.isFinite(faze) || faze < 5;
@@ -169,16 +171,16 @@ export default function Dashboard() {
   const otevreneTerminy = deadlines.filter((u) => !u.hotovo && den(u.deadline));
   const pozdniTerminy = otevreneTerminy.filter((u) => den(u.deadline) < today).length;
 
-  // Vsechny tri ringy berou hotove metriky z datoveho modulu, zadny prepocet ve view.
+  // Vsechny tri ringy berou hotove metriky z datoveho modulu.
   const metriky = deriveMetrics(data);
 
-  // Posledni aktivita vychazi vyhradne z dat, ktera maji skutecne datum.
-  const aktivita = nedavnaAktivita(notes, jobs);
+  // Posledni aktivita vychazi vyhradne z realnych zaznamu s datem.
+  const aktivita = nedavnaAktivita(jobs, deadlines);
 
   const celkemZaznamu =
     jobs.length + invoices.length + payments.length + clients.length +
-    promises.length + deadlines.length + notes.length;
-  const prazdno = !configured || celkemZaznamu === 0;
+    promises.length + deadlines.length;
+  const prazdno = celkemZaznamu === 0;
 
   return (
     <>
@@ -205,17 +207,38 @@ export default function Dashboard() {
 
       {prazdno ? (
         <section className="app-section">
-          <EmptyState
-            icon={CircleAlert}
-            title="No data yet"
-            detail="No data yet. Connect Supabase to see your dashboard."
-          />
+          <div className="app-empty app-empty--cta">
+            <span className="app-empty-badge" aria-hidden="true">
+              <Sparkles size={20} />
+            </span>
+            <h2 className="app-empty-title">Start your local workspace</h2>
+            <p className="app-empty-detail">
+              Add your first client job, deadline, or payment right in this browser. Records stay saved locally and can sync anytime in Settings.
+            </p>
+            <div className="app-empty-actions">
+              <button
+                type="button"
+                className="app-cta-btn app-cta-btn--primary"
+                onClick={() => {
+                  window.location.hash = "#jobs";
+                }}
+              >
+                <span>Open Jobs</span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="app-cta-btn app-cta-btn--secondary"
+                onClick={() => {
+                  window.location.hash = "#tasks";
+                }}
+              >
+                <span>Open Tasks</span>
+              </button>
+            </div>
+          </div>
         </section>
       ) : null}
-
-      <div className="app-streak-row">
-        <StreakCard notes={notes} />
-      </div>
 
       <section className="app-section" aria-label="Key figures">
         <div className="app-grid">
@@ -224,7 +247,7 @@ export default function Dashboard() {
             label="Active jobs"
             value={aktivniZakazky.length}
             hint={"Due today: " + dnesniZakazky}
-            tone="lime"
+            tone="blue"
           />
           <BigNumber
             icon={Wallet}
@@ -245,7 +268,7 @@ export default function Dashboard() {
             label="Overdue deadlines"
             value={pozdniTerminy}
             hint="Past due date"
-            tone="lime"
+            tone="amber"
           />
         </div>
       </section>
@@ -276,7 +299,7 @@ export default function Dashboard() {
         ) : (
           <EmptyState
             title="No activity yet"
-            detail="Notes and jobs with a date will appear here."
+            detail="Scheduled jobs and tasks with a due date will appear here."
           />
         )}
       </section>

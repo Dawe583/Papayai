@@ -74,7 +74,9 @@ export function summarizeAlerts(alerts) {
 /* Overeni noveho alertu. Chybove zpravy jsou anglicky, po uspesne kontrole
    je error prazdny retezec. Target musi byt konecne cislo vetsi nez nula,
    direction je pouze above nebo below a coinId musi byt neprazdny retezec. */
-export function validateAlert({ coinId, target, direction } = {}) {
+export function validateAlert(alert) {
+  /* D95 - vychozi hodnota parametru nekryje null, ten by pri rozkladu spadl. */
+  const { coinId, target, direction } = alert || {};
   if (typeof coinId !== "string" || coinId.trim().length === 0) {
     return { ok: false, error: "coinId must be a non-empty string" };
   }

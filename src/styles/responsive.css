@@ -1,4 +1,5 @@
-/* D87 - responzivni skalovani a prisupnost. Doplnuje app.css, zadne nove barvy. */
+/* D95 - Responzivni skalovani, bezpecne okraje pro plovouci dok a pristupnost.
+   Doplnuje app.css a menu.css, zadne pevne zelene barvy, pouze ASCII komentare. */
 
 /* Plynna velikost zakladniho pisma, shodna s tokenem --font-root. */
 html {
@@ -12,19 +13,19 @@ html {
   gap: var(--s3);
 }
 
-/* Mobil: kruhy pod sebe, kazdy na celou sirku. */
+/* Mobil: tri kompaktni kruhy v rade. */
 @media (max-width: 599px) {
   .app-hero {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    --gauge-size: 108px;
+    --gauge-size: 104px;
     gap: var(--s1);
   }
   .app-hero > * { flex: 1 1 0; min-width: 0; width: auto; }
 }
 
-/* Zakladni sirka: tri kruhy v rade. */
+/* Zakladni sirka od 600 px: tri kruhy v rade. */
 @media (min-width: 600px) {
   .app-hero {
     flex-direction: row;
@@ -69,19 +70,16 @@ html {
 /* Obsah drzi tokenovou maximalni sirku. */
 .app-content { max-width: var(--content-max); }
 
-/* Bezpecne okraje displeje pro spodni listu. */
-@supports (padding: env(safe-area-inset-bottom)) {
-  .app-tabbar {
-    padding-left: env(safe-area-inset-left, 0px);
-    padding-right: env(safe-area-inset-right, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  .app-content {
-    padding-bottom: calc(var(--s6) + var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+/* Bezpecny spodni okraj pro obsah nad plovoucim dokem na mobilu. */
+@media (max-width: 899px) {
+  @supports (padding: env(safe-area-inset-bottom)) {
+    .app-content {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
   }
 }
 
-/* Snazeny pohyb: zadne prechody ani animace. */
+/* Snizeny pohyb: zadne prechody ani animace. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -96,7 +94,9 @@ html {
 /* Vysoky kontrast: pevne povrchy misto rozmazani. */
 @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
   .app-topbar,
-  .app-tabbar {
+  .app-tabbar,
+  .app-sidebar,
+  .menu-sheet {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background: var(--surface-2);
@@ -108,7 +108,9 @@ html {
 /* Vynucene barvy: systemove barvy, zadne rozmazani ani stiny. */
 @media (forced-colors: active) {
   .app-topbar,
-  .app-tabbar {
+  .app-tabbar,
+  .app-sidebar,
+  .menu-sheet {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background: Canvas;
@@ -124,6 +126,8 @@ html {
   .app-topbar,
   .app-sidebar,
   .app-tabbar,
+  .menu-scrim,
+  .menu-sheet,
   .app-toast,
   .app-icon-btn,
   .app-controls { display: none !important; }

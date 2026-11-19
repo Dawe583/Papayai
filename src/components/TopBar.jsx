@@ -1,7 +1,8 @@
-/* D87 - horni lista se sklem, titulek a dve akcni tlacitka. Jen skutecna data. */
-import { Search, Plus } from "lucide-react";
+/* D95 - Horni sklenena lista s nadpisem sekce, Spotlight hledanim a 1-tap prepnutim tematu.
+   Bez odstraneneho tlacitka Capture. UI anglicky, komentare cesky bez diakritiky. */
+import { Moon, Search, Sun } from "lucide-react";
 
-/* Volitelny uzivatel: zobrazit pouze pole, ktera opravdu prisla v propu. */
+/* Volitelny uzivatel: zobrazit pouze pole, ktera skutecne prisla v propu. */
 function UserChip({ user }) {
   if (!user) return null;
 
@@ -11,32 +12,77 @@ function UserChip({ user }) {
   const label = name || email;
 
   return (
-    <div style={{ display: "inline-flex", alignItems: "center", gap: "var(--s1)", minWidth: 0 }}>
+    <div className="app-user-chip">
       {avatar ? (
         <img
           src={avatar}
           alt={name || ""}
-          style={{ width: 28, height: 28, borderRadius: "50%", objectFit: "cover" }}
+          className="app-user-chip__avatar"
         />
       ) : null}
-      {label ? (
-        <span style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>{label}</span>
-      ) : null}
+      {label ? <span className="app-user-chip__label">{label}</span> : null}
     </div>
   );
 }
 
-export default function TopBar({ title, onSearch, onCapture, user }) {
+export default function TopBar({
+  title,
+  eyebrow,
+  onSearch,
+  mode = "dark",
+  onToggleTheme,
+  user,
+}) {
+  const isLight = mode === "light";
+
+  function handleThemeToggle() {
+    if (typeof onToggleTheme === "function") {
+      onToggleTheme();
+      return;
+    }
+    const next = isLight ? "dark" : "light";
+    try {
+      localStorage.setItem("papayai-theme", next);
+    } catch {
+      /* Uloziste neni dostupne. */
+    }
+    window.dispatchEvent(new CustomEvent("papayai-theme-change"));
+  }
+
   return (
     <header className="app-topbar">
-      <h1 className="app-title">{title}</h1>
+      <div className="app-topbar__heading">
+        {eyebrow ? <span className="app-topbar__eyebrow">{eyebrow}</span> : null}
+        <h1 className="app-title">{title}</h1>
+      </div>
+
       <UserChip user={user} />
+
       <div className="app-controls">
-        <button type="button" className="app-icon-btn" aria-label="Search" onClick={onSearch}>
-          <Search size={20} aria-hidden="true" />
+        <button
+          type="button"
+          className="app-search-pill"
+          aria-label="Search"
+          onClick={onSearch}
+        >
+          <Search size={16} aria-hidden="true" />
+          <span className="app-search-pill__text">Search...</span>
+          <kbd className="app-search-pill__kbd" aria-hidden="true">
+            &#8984;K
+          </kbd>
         </button>
-        <button type="button" className="app-icon-btn" aria-label="Capture" onClick={onCapture}>
-          <Plus size={20} aria-hidden="true" />
+
+        <button
+          type="button"
+          className="app-icon-btn"
+          aria-label={isLight ? "Switch to dark mode" : "Switch to light mode"}
+          onClick={handleThemeToggle}
+        >
+          {isLight ? (
+            <Moon size={18} aria-hidden="true" />
+          ) : (
+            <Sun size={18} aria-hidden="true" />
+          )}
         </button>
       </div>
     </header>

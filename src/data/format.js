@@ -5,12 +5,15 @@ const NOT_RECORDED = "Not recorded";
 /* Penize pres Intl podle meny. Chyba meny nesmi zrusit render. */
 export function money(value, currency = "CZK") {
   if (value == null) return NOT_RECORDED;
+  /* D95 - neciselna nebo nekonecna castka se nesmi vypsat jako NaN ci nekonecno. */
+  const n = Number(value);
+  if (!Number.isFinite(n)) return NOT_RECORDED;
   try {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency,
       maximumFractionDigits: 0,
-    }).format(value);
+    }).format(n);
   } catch {
     return String(value);
   }
@@ -27,19 +30,31 @@ export function compact(value) {
     [1e6, "M"],
     [1e3, "k"],
   ];
-  for (const [limit, suffix] of steps) {
+  for (let i = 0; i < steps.length; i += 1) {
+    const [limit, suffix] = steps[i];
     if (abs >= limit) {
       const scaled = Math.round((n / limit) * 10) / 10;
+      /* D95 - zaokrouhleni muze dat 1000 jednotek, to uz patri o stupen vys. */
+      if (i > 0 && Math.abs(scaled) >= 1000) return `${scaled / 1000}${steps[i - 1][1]}`;
       return `${scaled}${suffix}`;
     }
   }
   return String(n);
 }
 
+/* D95 - cisty datum RRRR-MM-DD je kalendarni den, ne pulnoc v UTC. Bez toho
+   se v pasmech zapadne od UTC zobrazil predchozi den. Vse ostatni cte Date. */
+function parseDate(iso) {
+  const date = new Date(iso);
+  if (typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return date;
+  if (Number.isNaN(date.getTime())) return date;
+  return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+}
+
 /* Kratke datum v anglictine, napr. Nov 19, 2026. */
 export function dateLabel(iso) {
   if (iso == null) return NOT_RECORDED;
-  const date = new Date(iso);
+  const date = parseDate(iso);
   if (Number.isNaN(date.getTime())) return NOT_RECORDED;
   return new Intl.DateTimeFormat("en-US", {
     month: "short",
@@ -59,7 +74,7 @@ export function percent(value, digits = 0) {
 /* Dnes a vcera podle kalendarnich dnu, jinak kratke datum. */
 export function relativeDay(iso) {
   if (iso == null) return NOT_RECORDED;
-  const date = new Date(iso);
+  const date = parseDate(iso);
   if (Number.isNaN(date.getTime())) return NOT_RECORDED;
   const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
   const today = startOfDay(new Date());
@@ -91,9 +106,12 @@ function abbreviate(value) {
     [1e6, "M"],
     [1e3, "K"],
   ];
-  for (const [limit, suffix] of steps) {
+  for (let i = 0; i < steps.length; i += 1) {
+    const [limit, suffix] = steps[i];
     if (abs >= limit) {
       const scaled = Math.round((n / limit) * 10) / 10;
+      /* D95 - zaokrouhleni muze dat 1000 jednotek, to uz patri o stupen vys. */
+      if (i > 0 && Math.abs(scaled) >= 1000) return `${scaled / 1000}${steps[i - 1][1]}`;
       return `${scaled}${suffix}`;
     }
   }

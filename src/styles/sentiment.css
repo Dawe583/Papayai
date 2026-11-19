@@ -27,7 +27,7 @@
 /* Pozadi drahy kruhu. */
 .gauge-track {
   fill: none;
-  stroke: var(--border, var(--separator));
+  stroke: var(--track, var(--border));
   stroke-width: var(--gauge-stroke);
 }
 
@@ -132,8 +132,9 @@
   gap: var(--s1);
   border: 1px solid var(--border, var(--separator));
   border-radius: var(--radius-card);
-  background: var(--surface, var(--n1));
+  background: var(--surface-2, var(--n2));
   padding: var(--s2);
+  box-shadow: var(--shadow-1);
 }
 
 .crypto-card__item {
@@ -142,8 +143,8 @@
   min-width: 0;
 }
 
-/* Radek je tlacitko, prevezme chovani navigacniho tlacitka. */
-.app-nav-btn {
+/* Radek v trendech je tlacitko, omezeno na crypto-card kvuli sidebaru. */
+.crypto-card .app-nav-btn {
   display: flex;
   align-items: center;
   gap: var(--s2);
@@ -152,13 +153,13 @@
   padding: var(--s1) var(--s2);
   border: 1px solid var(--border, var(--separator));
   border-radius: var(--radius-control);
-  background: var(--surface-2, var(--n2));
+  background: var(--surface, var(--n1));
   color: var(--text, var(--n8));
   text-align: left;
   cursor: pointer;
 }
 
-.app-nav-btn:hover {
+.crypto-card .app-nav-btn:hover {
   border-color: var(--accent, var(--focus));
   color: var(--text, var(--n8));
 }
@@ -229,7 +230,8 @@
   padding: var(--s2);
   border: 1px solid var(--border, var(--separator));
   border-radius: var(--radius-card);
-  background: var(--surface, var(--n1));
+  background: var(--surface-2, var(--n2));
+  box-shadow: var(--shadow-1);
 }
 
 .category-tile__name {
@@ -270,7 +272,7 @@
     margin-top: var(--s3);
   }
 
-  .app-nav-btn {
+  .crypto-card .app-nav-btn {
     flex-wrap: wrap;
     gap: var(--s1);
   }

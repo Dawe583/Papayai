@@ -1,22 +1,45 @@
-/* D87 - nastaveni: vzhled, ucet, pripojeni. Data jen ze store a Supabase.
-   UI anglicky, komentare cesky. Zadne zakazane pomlcky ani CJK. */
-import { useEffect, useState } from "react";
-import { Monitor, UserRound, LogOut, Wifi, WifiOff } from "lucide-react";
+/* D95 - nastaveni: vzhled, mistni data a JSON zaloha, ucet, pripojeni.
+   UI anglicky, komentare cesky bez diakritiky, zadne zakazane pomlcky ani CJK. */
+import { useEffect, useMemo, useState } from "react";
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
+import {
+  Download,
+  HardDrive,
+  LogOut,
+  Monitor,
+  Trash2,
+  Upload,
+  UserRound,
+  Wifi,
+  WifiOff,
+} from "lucide-react";
 import { useStore } from "../data/store";
 import { configured, currentUser, signIn, signOut } from "../data/client";
+import { downloadText, toJSON } from "../data/export";
+import { localDate, validateWorkspaceBackup } from "../data/records";
 import Card from "../components/Card";
 import Segmented from "../components/Segmented";
 
 const TEMA_KEY = "papayai-theme";
+const MARKET_KEY = "papayai-market-v1";
+const PORTFOLIO_KEY = "papayai-portfolio-v1";
 
-/* Tri volby vzhledu pro segmentovany ovladac. Vychozi rezim je tma. */
 const THEMES = [
   { value: "system", label: "System" },
   { value: "dark", label: "Dark" },
   { value: "light", label: "Light" },
 ];
 
-/* Nacteme ulzenou volbu z localStorage, neznamy pad na tmavy rezim. */
+const LOCAL_COLLECTIONS = [
+  { key: "jobs", label: "Jobs" },
+  { key: "clients", label: "Clients" },
+  { key: "payments", label: "Payments" },
+  { key: "invoices", label: "Invoices" },
+  { key: "deadlines", label: "Deadlines" },
+  { key: "promises", label: "Promises" },
+  { key: "notes", label: "Notes" },
+];
+
 function nacteneTema() {
   try {
     const v = localStorage.getItem(TEMA_KEY);
@@ -26,7 +49,6 @@ function nacteneTema() {
   }
 }
 
-/* Systemovy rezim se resi podle predvolby OS, vychozi je tma. */
 function preferujeTmu() {
   return (
     typeof window.matchMedia === "function" &&
@@ -34,28 +56,40 @@ function preferujeTmu() {
   );
 }
 
-/* CSS nezna hodnotu system, data-theme dostava vzdy light ci dark. */
 function rezimTheme(volba) {
   if (volba === "light") return "light";
   if (volba === "dark") return "dark";
   return preferujeTmu() ? "dark" : "light";
 }
 
+function nactiJsonKlic(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function aktivniPocet(list) {
+  return Array.isArray(list) ? list.filter((r) => r && !r.smazano).length : 0;
+}
+
 export default function Settings() {
-  const { notify, refresh } = useStore();
+  const { data, notify, refresh, replaceAllData, clearAllData } = useStore();
   const [theme, setTheme] = useState(nacteneTema);
   const [user, setUser] = useState(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [backupError, setBackupError] = useState("");
+  const [clearDialogOpen, setClearDialogOpen] = useState(false);
 
-  /* data-theme je jediny prepinac, CSS vychazi z tmaveho zakladu. */
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", rezimTheme(theme));
   }, [theme]);
 
-  /* Aktualni uzivatel prijde z Supabase pres client.js, zadna fikce. */
   useEffect(() => {
     let aktivni = true;
     currentUser().then((u) => {
@@ -66,14 +100,27 @@ export default function Settings() {
     };
   }, []);
 
+  const pocty = useMemo(
+    () =>
+      LOCAL_COLLECTIONS.map((col) => ({
+        ...col,
+        count: aktivniPocet(data && data[col.key]),
+      })),
+    [data]
+  );
+
+  const celkemMistnich = useMemo(
+    () => pocty.reduce((sum, item) => sum + item.count, 0),
+    [pocty]
+  );
+
   const vybratTema = (value) => {
     setTheme(value);
     try {
       localStorage.setItem(TEMA_KEY, value);
     } catch {
-      /* soukromy rezim, vzhled jen v pameti */
+      /* soukromy rezim, vzhled zustava jen v pameti */
     }
-    /* Rekneme Appu, at obnovi i MUI temu bez reloadu. */
     window.dispatchEvent(new CustomEvent("papayai-theme-change"));
   };
 
@@ -85,13 +132,13 @@ export default function Settings() {
       const vysledek = await signIn(email.trim(), password);
       if (vysledek && vysledek.error) {
         setError(vysledek.error.message || "Sign in failed.");
-        notify("Sign in failed.");
+        notify("Sign in failed.", "error");
         return;
       }
       setUser(await currentUser());
       setPassword("");
       await refresh();
-      notify("Signed in.");
+      notify("Signed in.", "success");
     } catch (err) {
       setError((err && err.message) || "Sign in failed.");
     } finally {
@@ -111,6 +158,72 @@ export default function Settings() {
     }
   }
 
+  const exportovatZalohu = () => {
+    setBackupError("");
+    const snapshot = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      storeData: data,
+      marketData: nactiJsonKlic(MARKET_KEY, { watchlist: [], alerts: [] }),
+      portfolioHoldings: nactiJsonKlic(PORTFOLIO_KEY, []),
+    };
+    downloadText(
+      toJSON(snapshot),
+      "papayai-backup-" + localDate() + ".json",
+      "application/json;charset=utf-8"
+    );
+    notify("Backup exported", "success");
+  };
+
+  const importovatZalohu = (event) => {
+    const file = event.target.files && event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const content = typeof reader.result === "string" ? reader.result : "";
+      const overeno = validateWorkspaceBackup(content);
+      if (!overeno.ok) {
+        setBackupError(overeno.error);
+        notify(overeno.error, "error");
+        return;
+      }
+      setBackupError("");
+      try {
+        if (overeno.marketData !== null) {
+          localStorage.setItem(MARKET_KEY, JSON.stringify(overeno.marketData));
+        }
+        if (overeno.portfolioHoldings !== null) {
+          localStorage.setItem(PORTFOLIO_KEY, JSON.stringify(overeno.portfolioHoldings));
+        }
+      } catch {
+        /* soukromy rezim - obnovi se alespon pamet store */
+      }
+      replaceAllData(overeno.storeData);
+      window.dispatchEvent(new Event("storage"));
+    };
+    reader.onerror = () => {
+      const msg = "Could not read backup file.";
+      setBackupError(msg);
+      notify(msg, "error");
+    };
+    reader.readAsText(file);
+  };
+
+  const potvrditVymazani = () => {
+    try {
+      localStorage.removeItem(MARKET_KEY);
+      localStorage.removeItem(PORTFOLIO_KEY);
+    } catch {
+      /* soukromy rezim */
+    }
+    clearAllData();
+    setClearDialogOpen(false);
+    setBackupError("");
+    window.dispatchEvent(new Event("storage"));
+  };
+
   return (
     <div>
       <section className="app-section" style={{ marginTop: 0 }}>
@@ -129,6 +242,64 @@ export default function Settings() {
         </Card>
       </section>
 
+      <section className="app-section" aria-labelledby="backup-heading">
+        <div className="app-section-head">
+          <h2 id="backup-heading">
+            <HardDrive size={20} aria-hidden="true" /> Local data & backup
+          </h2>
+          <span className="app-kpi-hint">{celkemMistnich} active records</span>
+        </div>
+        <Card>
+          <div className="form-stack">
+            <div className="form-stats" aria-label="Local record counts">
+              {pocty.map((item) => (
+                <div className="form-stat" key={item.key}>
+                  <span className="form-stat__value">{item.count}</span>
+                  <span className="form-stat__label">{item.label}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="form-actions-bar">
+              <Button
+                variant="contained"
+                startIcon={<Download size={18} aria-hidden="true" />}
+                onClick={exportovatZalohu}
+              >
+                Export backup (.json)
+              </Button>
+              <Button
+                component="label"
+                variant="outlined"
+                startIcon={<Upload size={18} aria-hidden="true" />}
+              >
+                Import backup (.json)
+                <input
+                  type="file"
+                  accept=".json,application/json"
+                  hidden
+                  onChange={importovatZalohu}
+                />
+              </Button>
+              <Button
+                color="error"
+                variant="outlined"
+                startIcon={<Trash2 size={18} aria-hidden="true" />}
+                onClick={() => setClearDialogOpen(true)}
+              >
+                Clear local data
+              </Button>
+            </div>
+
+            {backupError ? (
+              <p className="form-error" role="alert">
+                {backupError}
+              </p>
+            ) : null}
+          </div>
+        </Card>
+      </section>
+
       <section className="app-section">
         <div className="app-section-head">
           <h2>
@@ -137,39 +308,59 @@ export default function Settings() {
         </div>
         <Card>
           {user ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: "var(--s2)" }}>
+            <div className="form-stack">
               <div>{user.email}</div>
-              <button type="button" className="app-nav-btn" onClick={odhlasit} disabled={busy}>
-                <LogOut size={20} aria-hidden="true" />
-                Sign out
-              </button>
+              <div className="form-actions-bar">
+                <Button
+                  variant="outlined"
+                  startIcon={<LogOut size={18} aria-hidden="true" />}
+                  onClick={odhlasit}
+                  disabled={busy}
+                >
+                  Sign out
+                </Button>
+              </div>
             </div>
           ) : (
-            <form onSubmit={prihlasit} style={{ display: "flex", flexDirection: "column", gap: "var(--s2)" }}>
-              <label htmlFor="settings-email">Email</label>
-              <input
-                id="settings-email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-              <label htmlFor="settings-password">Password</label>
-              <input
-                id="settings-password"
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+            <form onSubmit={prihlasit} className="form-stack">
+              <div className="form-field">
+                <label className="form-label" htmlFor="settings-email">
+                  Email
+                </label>
+                <input
+                  id="settings-email"
+                  className="form-input"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="form-field">
+                <label className="form-label" htmlFor="settings-password">
+                  Password
+                </label>
+                <input
+                  id="settings-password"
+                  className="form-input"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
               {error ? (
-                <p role="alert" className="app-kpi-hint">{error}</p>
+                <p role="alert" className="form-error">
+                  {error}
+                </p>
               ) : null}
-              <button type="submit" className="app-nav-btn" disabled={busy}>
-                {busy ? "Signing in" : "Sign in"}
-              </button>
+              <div className="form-actions-bar">
+                <Button type="submit" variant="contained" disabled={busy}>
+                  {busy ? "Signing in..." : "Sign in"}
+                </Button>
+              </div>
             </form>
           )}
         </Card>
@@ -180,12 +371,48 @@ export default function Settings() {
           <h2>Connection</h2>
         </div>
         <Card>
-          <p role="status" style={{ display: "flex", alignItems: "center", gap: "var(--s1)", margin: 0 }}>
-            {configured ? <Wifi size={20} aria-hidden="true" /> : <WifiOff size={20} aria-hidden="true" />}
-            {configured ? "Supabase is configured." : "Supabase is not configured."}
+          <p
+            role="status"
+            style={{ display: "flex", alignItems: "center", gap: "var(--s1)", margin: 0 }}
+          >
+            {configured ? (
+              <Wifi size={20} aria-hidden="true" />
+            ) : (
+              <WifiOff size={20} aria-hidden="true" />
+            )}
+            {configured
+              ? "Supabase is configured."
+              : "Local-first mode active. Supabase is not configured."}
           </p>
         </Card>
       </section>
+
+      {clearDialogOpen ? (
+        <Dialog
+          open
+          onClose={() => setClearDialogOpen(false)}
+          fullWidth
+          maxWidth="xs"
+          aria-labelledby="clear-workspace-title"
+        >
+          <DialogTitle id="clear-workspace-title">Clear local data?</DialogTitle>
+          <DialogContent>
+            <p className="record-form__confirm" style={{ paddingInline: 0 }}>
+              This removes all locally stored jobs, clients, payments, invoices, deadlines,
+              promises, notes, watchlist items, and portfolio holdings from this browser. Export a
+              JSON backup first if you want to keep a copy.
+            </p>
+          </DialogContent>
+          <DialogActions className="record-form__actions">
+            <Button autoFocus onClick={() => setClearDialogOpen(false)}>
+              Keep data
+            </Button>
+            <Button color="error" variant="contained" onClick={potvrditVymazani}>
+              Clear workspace
+            </Button>
+          </DialogActions>
+        </Dialog>
+      ) : null}
     </div>
   );
 }

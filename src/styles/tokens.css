@@ -1,54 +1,72 @@
-/* D87 - jediny zdroj design tokenu. Tma je vychozi vzhled, svetlo se zapina pres data-theme. */
+/* D95 - jediny zdroj design tokenu v palete Apple Titanium a Cobalt.
+   Tma je vychozi vzhled, svetlo se zapina pres data-theme="light".
+   Zadne zelene odstiny, komentare cesky bez diakritiky, pouze ASCII. */
 
 :root {
-  /* Barvy, tmavy zaklad. Hodnoty jsou merene z navrhu. */
-  --bg: #0a0a0c;
-  --surface: #16161a;
-  --surface-2: #222228;
-  --surface-3: #2a2a30;
-  --border: #2a2a30;
-  --track: #2a2a30;
-  --separator: var(--border);
+  /* Pevne povrchy tmaveho rezimu. */
+  --bg: #090b10;
+  --surface: #111520;
+  --surface-2: #171c29;
+  --surface-3: #202738;
+  --border: rgba(255, 255, 255, 0.08);
+  --separator: rgba(255, 255, 255, 0.07);
+  --track: #242c3f;
 
-  --text: #ffffff;
-  --text-secondary: #a1a1aa;
-  --text-tertiary: #6b6b75;
-  /* Mereno 4.69:1 na surface-2, pouzij pro drobny text misto tertiary. */
-  --text-meta: #8b8b96;
+  /* Typograficka hierarchie na tmavem podkladu. */
+  --text: #f5f7fa;
+  --text-secondary: #9ba4b8;
+  --text-tertiary: #6d768c;
+  --text-meta: #8b95ab;
 
-  --accent: #c8ff4d;
-  --accent-lime: #c8ff4d;
-  --accent-cyan: #00e5ff;
-  --accent-violet: #b39bff;
-  --lime: var(--accent-lime);
+  /* Akcenty Apple System Blue, Electric Sky, Iris a Amber. */
+  --accent: #0a84ff;
+  --accent-hover: #409cff;
+  --accent-contrast: #ffffff;
+  --on-accent: #ffffff;
+  --accent-soft: rgba(10, 132, 255, 0.16);
+
+  --accent-blue: #38bdf8;
+  --accent-cyan: #38bdf8;
+  --accent-violet: #a78bfa;
+  --accent-amber: #fbbf24;
+
+  /* Semanticke stavy zcela bez zelene. */
+  --success: #38bdf8;
+  --warning: #fbbf24;
+  --danger: #ff453a;
+  --focus: #38bdf8;
+  --on-positive: #090b10;
+  --on-danger: #ffffff;
+
+  /* Aliasy kompatibility pro existujici testy a komponenty. */
+  --accent-lime: var(--accent-blue);
+  --lime: var(--accent-blue);
   --cyan: var(--accent-cyan);
   --violet: var(--accent-violet);
-  --accent-blue: #0093e7;
-  --recovery: #16ec06;
-  --yellow: #ffde00;
-  --red: #ff0026;
+  --recovery: var(--success);
+  --yellow: var(--warning);
+  --red: var(--danger);
+  --accent-lime-ink: #38bdf8;
 
-  --success: #30d158;
-  --warning: #ffde00;
-  --danger: #ff453a;
-  --focus: #00e5ff;
-  --accent-hover: #d4ff76;
-  --accent-contrast: #0a0a0c;
-  --on-accent: #0a0a0c;
+  /* Apple Liquid Glass povrchy a stiny. */
+  --glass-bg: rgba(18, 23, 35, 0.78);
+  --glass-sheet: rgba(20, 25, 38, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.11);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --scrim: rgba(4, 6, 12, 0.62);
+  --shadow-1: 0 2px 8px rgba(3, 5, 10, 0.36);
+  --shadow-2: 0 16px 40px rgba(2, 4, 10, 0.58);
 
-  --glass-bg: rgba(22, 22, 26, 0.82);
-  --glass-border: rgba(255, 255, 255, 0.08);
-
-  /* Stare odstiny ponechany pro kompatibilitu existujicich trid. */
-  --n0: #0a0a0c;
-  --n1: #16161a;
-  --n2: #2a2a30;
-  --n3: #2a2a30;
-  --n4: #2a2a30;
-  --n5: #6b6b75;
-  --n6: #8b8b96;
-  --n7: #a1a1aa;
-  --n8: #ffffff;
+  /* Kompatibilni neutralni stupnice pro starsi tridy. */
+  --n0: #090b10;
+  --n1: #111520;
+  --n2: #171c29;
+  --n3: #202738;
+  --n4: #242c3f;
+  --n5: #6d768c;
+  --n6: #8b95ab;
+  --n7: #9ba4b8;
+  --n8: #f5f7fa;
 
   /* Rozvrzeni, stupnice po 8 px. */
   --u: 8px;
@@ -62,72 +80,86 @@
   --s6: 72px;
   --touch: 44px;
 
-  --radius-card: 12px;
-  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-control: 12px;
   --radius-capsule: 999px;
 
   --font-root: clamp(15px, 0.35vw + 14px, 17px);
   --font-title: clamp(1.75rem, 1.1vw + 1.45rem, 2.125rem);
-  --font-section: clamp(1.25rem, 0.55vw + 1.12rem, 1.5rem);
+  --font-section: clamp(1.2rem, 0.5vw + 1.08rem, 1.45rem);
   --line-tight: 1.2;
-  --line-base: 1.4;
+  --line-base: 1.45;
 
-  --sidebar-w: 240px;
-  --topbar-h: 64px;
-  --tabbar-h: 56px;
+  --sidebar-w: 256px;
+  --topbar-h: 60px;
+  --tabbar-h: 64px;
   --content-max: 1440px;
 
   /* Kruhova meridla. */
   --gauge-size: 240px;
   --gauge-stroke: 10px;
   --gauge-gap: 2deg;
-
-  --shadow-1: 0 1px 2px rgba(10, 10, 12, 0.5);
-  --shadow-2: 0 8px 24px rgba(10, 10, 12, 0.6);
 }
 
-/* Svetla alternativa. Barevne znacky kruhu zustavaji vyplnove, text pouziva bezpecne odstiny. */
+/* Svetly rezim v duchu iOS grouped background, kde bile karty ciste vystupuji. */
 [data-theme="light"] {
-  --bg: #ffffff;
-  --surface: #f2f4f7;
+  --bg: #f5f6fa;
+  --surface: #eef1f6;
   --surface-2: #ffffff;
-  --surface-3: #e8ecf1;
-  --border: #dce3ec;
-  --track: #dce3ec;
-  --separator: var(--border);
+  --surface-3: #e4e9f2;
+  --border: rgba(15, 23, 42, 0.09);
+  --separator: rgba(15, 23, 42, 0.07);
+  --track: #dce3ee;
 
-  --text: #1c2430;
-  --text-secondary: #465065;
-  --text-tertiary: #5c6679;
-  --text-meta: #5c6679;
+  --text: #0f172a;
+  --text-secondary: #475569;
+  --text-tertiary: #64748b;
+  --text-meta: #526077;
 
-  --accent: #1565c0;
-  --accent-hover: #0d4fa0;
+  --accent: #0071e3;
+  --accent-hover: #005bb5;
   --accent-contrast: #ffffff;
   --on-accent: #ffffff;
-  --focus: #1565c0;
+  --accent-soft: rgba(0, 113, 227, 0.11);
 
-  --success: #1a7f5a;
-  --warning: #8a4f00;
-  --danger: #c62836;
-  /* Textova forma lime na bila, mereno 6.34:1. */
-  --accent-lime-ink: #3f6b00;
+  --accent-blue: #0284c7;
+  --accent-cyan: #0284c7;
+  --accent-violet: #6d28d9;
+  --accent-amber: #b45309;
 
-  --glass-bg: rgba(255, 255, 255, 0.82);
-  --glass-border: var(--border);
+  --success: #0284c7;
+  --warning: #b45309;
+  --danger: #dc2626;
+  --focus: #0071e3;
+  --on-positive: #ffffff;
+  --on-danger: #ffffff;
 
-  --n0: #ffffff;
-  --n1: #f2f4f7;
-  --n2: #e8ecf1;
-  --n3: #e2e8ef;
-  --n4: #dce3ec;
-  --n5: #5c6679;
-  --n6: #5c6679;
-  --n7: #465065;
-  --n8: #1c2430;
+  --accent-lime: var(--accent-blue);
+  --lime: var(--accent-blue);
+  --cyan: var(--accent-cyan);
+  --violet: var(--accent-violet);
+  --recovery: var(--success);
+  --yellow: var(--warning);
+  --red: var(--danger);
+  --accent-lime-ink: #0369a1;
 
-  --shadow-1: 0 1px 2px rgba(28, 36, 48, 0.08);
-  --shadow-2: 0 8px 24px rgba(28, 36, 48, 0.16);
+  --glass-bg: rgba(255, 255, 255, 0.80);
+  --glass-sheet: rgba(248, 250, 252, 0.92);
+  --glass-border: rgba(15, 23, 42, 0.09);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --scrim: rgba(15, 23, 42, 0.36);
+  --shadow-1: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --shadow-2: 0 16px 40px rgba(15, 23, 42, 0.14);
+
+  --n0: #f5f6fa;
+  --n1: #eef1f6;
+  --n2: #ffffff;
+  --n3: #e4e9f2;
+  --n4: #dce3ee;
+  --n5: #64748b;
+  --n6: #526077;
+  --n7: #475569;
+  --n8: #0f172a;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -136,10 +168,12 @@ html, body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: var(--font-root);
   color: var(--text);
   background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 button, input, select, textarea { font: inherit; color: inherit; }

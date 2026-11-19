@@ -12,9 +12,9 @@
   max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  background: var(--surface);
+  background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: var(--radius-card, 12px);
+  border-radius: var(--radius-card, 16px);
   box-shadow: var(--shadow-1);
 }
 
@@ -28,7 +28,7 @@
 }
 
 .market-table__head {
-  background: var(--surface-2);
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
 
@@ -97,7 +97,7 @@
 }
 
 .market-table__body {
-  background: var(--surface);
+  background: var(--surface-2);
 }
 
 .market-table__row {
@@ -108,7 +108,7 @@
 
 .market-table__row:hover,
 .market-table__row:focus-visible {
-  background: var(--surface-2);
+  background: var(--surface-3);
 }
 
 .market-table__row--skeleton {
@@ -258,16 +258,16 @@
   text-align: center;
 }
 
-/* Odstiny bunky podle zmeny hodnoty, pouze tokeny. */
+/* Odstiny bunky podle zmeny hodnoty, citelny kontrast v obou rezimech. */
 .heat-strong-up {
   background: var(--success);
-  color: var(--surface);
+  color: var(--on-positive, #090b10);
   font-weight: 700;
 }
 
 .heat-up {
-  background: var(--accent-lime);
-  color: var(--surface-2);
+  background: var(--accent-blue);
+  color: var(--on-positive, #090b10);
 }
 
 .heat-flat {
@@ -277,12 +277,12 @@
 
 .heat-down {
   background: var(--danger);
-  color: var(--surface);
+  color: var(--on-danger, #ffffff);
 }
 
 .heat-strong-down {
   background: var(--danger);
-  color: var(--surface);
+  color: var(--on-danger, #ffffff);
   font-weight: 700;
   box-shadow: inset 0 0 0 2px var(--red);
 }
@@ -321,9 +321,10 @@
   gap: var(--s2, 16px);
   width: 100%;
   padding: var(--s2, 16px) var(--s3, 24px);
-  background: var(--surface);
+  background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: var(--radius-card, 12px);
+  border-radius: var(--radius-card, 16px);
+  box-shadow: var(--shadow-1);
 }
 
 .alert-row__symbol {
@@ -369,9 +370,9 @@
 }
 
 .alert-row__status--triggered {
-  background: var(--success);
-  color: var(--accent-contrast);
-  border-color: var(--success);
+  background: var(--warning);
+  color: #090b10;
+  border-color: var(--warning);
 }
 
 .alert-row__price {
@@ -436,9 +437,9 @@
   display: block;
   width: 100%;
   padding: var(--s3, 24px);
-  background: var(--surface);
+  background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: var(--radius-card, 12px);
+  border-radius: var(--radius-card, 16px);
   box-shadow: var(--shadow-1);
 }
 
@@ -644,10 +645,11 @@
   gap: var(--s1, 8px);
   min-width: 180px;
   padding: var(--s2, 16px) var(--s3, 24px);
-  background: var(--surface);
+  background: var(--surface-2);
   border: 1px solid var(--border);
   border-top: 2px solid var(--border);
-  border-radius: var(--radius-card, 12px);
+  border-radius: var(--radius-card, 16px);
+  box-shadow: var(--shadow-1);
 }
 
 .stat-tile__label {
@@ -669,15 +671,19 @@
 }
 
 .stat-tile--lime {
-  border-top-color: var(--lime);
+  border-top-color: var(--accent);
 }
 
 .stat-tile--cyan {
-  border-top-color: var(--cyan);
+  border-top-color: var(--accent-cyan);
 }
 
 .stat-tile--violet {
-  border-top-color: var(--violet);
+  border-top-color: var(--accent-violet);
+}
+
+.stat-tile--amber {
+  border-top-color: var(--warning);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -731,13 +737,14 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s2, 16px);
   padding: var(--s2, 16px);
-  background: var(--surface, #16161a);
-  border: 1px solid var(--border, #2a2a30);
-  border-radius: var(--radius-card, 12px);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card, 16px);
+  box-shadow: var(--shadow-1);
 }
 
 .alert-form__label {
-  color: var(--text-secondary, #a1a1aa);
+  color: var(--text-secondary);
   font-size: calc(var(--font-root, 16px) * 0.8);
   font-weight: 600;
 }
@@ -748,21 +755,21 @@
   min-width: 0;
   min-height: var(--touch, 44px);
   padding: var(--s1, 8px) var(--s2, 16px);
-  color: var(--text, #ffffff);
-  background: var(--surface-2, #222228);
-  border: 1px solid var(--border, #2a2a30);
-  border-radius: var(--radius-control, 10px);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control, 12px);
 }
 
 .alert-form__select:focus-visible,
 .alert-form__input:focus-visible {
-  outline: 2px solid var(--focus, #00e5ff);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
 .alert-form__error {
   margin: 0;
-  color: var(--danger, #ff453a);
+  color: var(--danger);
   font-size: calc(var(--font-root, 16px) * 0.85);
 }
 
@@ -794,14 +801,15 @@
   flex-direction: column;
   gap: var(--s2, 16px);
   padding: var(--s3, 24px);
-  background: var(--surface, #16161a);
-  border: 1px solid var(--border, #2a2a30);
-  border-radius: var(--radius-card, 12px);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card, 16px);
+  box-shadow: var(--shadow-1);
 }
 
 .coin-detail__title {
   margin: 0;
-  color: var(--text, #ffffff);
+  color: var(--text);
   font-size: var(--font-section, 1.375rem);
   line-height: var(--line-tight, 1.2);
 }
@@ -814,7 +822,7 @@
 
 .coin-detail__alerts-empty {
   margin: 0;
-  color: var(--text-meta, #8b8b96);
+  color: var(--text-meta);
 }
 
 /* Vyhledavani: popisek, vstup s tlacitkem a rozbaleny seznam vysledku. */
@@ -828,7 +836,7 @@
 
 .market-search__label {
   grid-column: 1 / -1;
-  color: var(--text-secondary, #a1a1aa);
+  color: var(--text-secondary);
   font-size: calc(var(--font-root, 16px) * 0.8);
   font-weight: 600;
 }
@@ -840,14 +848,14 @@
   min-width: 0;
   min-height: var(--touch, 44px);
   padding: var(--s1, 8px) var(--s2, 16px);
-  color: var(--text, #ffffff);
-  background: var(--surface-2, #222228);
-  border: 1px solid var(--border, #2a2a30);
-  border-radius: var(--radius-control, 10px);
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control, 12px);
 }
 
 .market-search__input:focus-visible {
-  outline: 2px solid var(--focus, #00e5ff);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -909,7 +917,7 @@
   gap: var(--s2, 16px);
   min-height: var(--touch, 44px);
   padding: var(--s1, 8px) var(--s2, 16px);
-  border-bottom: 1px solid var(--separator, var(--border, #2a2a30));
+  border-bottom: 1px solid var(--separator, var(--border));
 }
 
 /* Mala obrazovka: vse se sklada pod sebe, ovladani zustava dosazitelne. */
@@ -944,14 +952,15 @@
   gap: var(--s1, 8px);
   width: 100%;
   padding: var(--s2, 16px);
-  background: var(--surface, #16161a);
-  border: 1px solid var(--border, #2a2a30);
-  border-radius: var(--radius-capsule, 999px);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card, 16px);
+  box-shadow: var(--shadow-1);
 }
 
 .fiat-rates__title {
   margin: 0;
-  color: var(--text, #ffffff);
+  color: var(--text);
   font-size: calc(var(--font-root, 16px) * 1.125);
   font-weight: 600;
   line-height: var(--line-tight, 1.2);
@@ -959,7 +968,7 @@
 
 .fiat-rates__date {
   margin: 0;
-  color: var(--text-secondary, #a1a1aa);
+  color: var(--text-secondary);
   font-size: calc(var(--font-root, 16px) * 0.8125);
   line-height: var(--line-base, 1.4);
 }
@@ -986,7 +995,7 @@
   gap: var(--s1, 8px) var(--s2, 16px);
   width: 100%;
   padding: var(--s2, 16px);
-  color: var(--text-secondary, #a1a1aa);
+  color: var(--text-secondary);
   font-size: calc(var(--font-root, 16px) * 0.8125);
   line-height: var(--line-base, 1.4);
 }
@@ -1002,7 +1011,7 @@
 
 .notification-toggle__status {
   margin: 0;
-  color: var(--text-secondary, #a1a1aa);
+  color: var(--text-secondary);
   font-size: calc(var(--font-root, 16px) * 0.8125);
   line-height: var(--line-base, 1.4);
 }

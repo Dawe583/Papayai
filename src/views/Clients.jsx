@@ -2,11 +2,13 @@
    Vsechna cisla jen ze store.data.clients, zadna vymyslena data.
    UI anglicky, komentare cesky, bez zakazanych pomlcek a CJK. */
 import { useMemo, useState } from "react";
-import { Users, Mail, UserPlus, Globe, Search } from "lucide-react";
+import { Button } from "@mui/material";
+import { Users, Mail, UserPlus, Globe, Search, ChevronRight, Plus } from "lucide-react";
 import { useStore } from "../data/store";
 import BigNumber from "../components/BigNumber";
 import ProgressRing from "../components/ProgressRing";
 import EmptyState from "../components/EmptyState";
+import ClientForm from "../components/ClientForm";
 import { percent } from "../data/format";
 
 /* Supabase vraci ceske sloupce (jmeno, kontakt, mesto, web, prvni, zmeneno).
@@ -35,8 +37,9 @@ function mestoKlienta(rad) {
   return text(pole(rad, "city", "mesto"));
 }
 
+/* D95 - web neni sloupec tabulky klienti, mistni zapis ho uklada do data.web. */
 function webKlienta(rad) {
-  return text(pole(rad, "website", "web"));
+  return text(pole(rad, "website", "web") || (rad && rad.data && rad.data.web) || "");
 }
 
 /* Email muze byt ve sloupci, v data jsonb, nebo v kontaktnim textu. */
@@ -67,9 +70,28 @@ function novyTentoMesic(rad) {
 }
 
 export default function Clients() {
-  const { data } = useStore();
-  const clients = Array.isArray(data.clients) ? data.clients : [];
+  const { data, addRecord, updateRecord, removeRecord } = useStore();
+  /* D95 - mekce smazani klienti se v seznamu ani v metrikach nepocitaji. */
+  const clients = useMemo(
+    () => (Array.isArray(data.clients) ? data.clients.filter((c) => c && !c.smazano) : []),
+    [data.clients]
+  );
   const [filter, setFilter] = useState("");
+  /* D95 - null = formular zavreny, { client: null } = novy klient, { client } = uprava. */
+  const [form, setForm] = useState(null);
+
+  const ulozit = (fields) => {
+    if (form.client) updateRecord("clients", form.client.id, fields);
+    else addRecord("clients", fields);
+    setForm(null);
+  };
+
+  const smazat = () => {
+    removeRecord("clients", form.client.id);
+    setForm(null);
+  };
+
+  const pridat = () => setForm({ client: null });
 
   const kpi = useMemo(() => {
     let sEmaily = 0;
@@ -131,34 +153,47 @@ export default function Clients() {
       </div>
 
       <section className="app-section" aria-labelledby="clients-heading">
-        <div className="app-section-head">
+        <div className="app-section-head record-head">
           <h2 id="clients-heading">Clients</h2>
-          <label
-            className="app-nav-btn"
-            style={{ width: "auto", flex: "0 1 260px", gap: 8, border: "1px solid var(--separator)" }}
-          >
-            <Search size={18} aria-hidden="true" />
-            <input
-              type="text"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-              aria-label="Filter clients"
-              placeholder="Filter clients"
-              style={{
-                flex: "1 1 auto",
-                minWidth: 0,
-                border: 0,
-                background: "transparent",
-                color: "inherit",
-                font: "inherit",
-                outline: "none",
-              }}
-            />
-          </label>
+          <div className="record-head__tools">
+            <label
+              className="app-nav-btn"
+              style={{ width: "auto", flex: "0 1 260px", gap: 8, border: "1px solid var(--separator)" }}
+            >
+              <Search size={18} aria-hidden="true" />
+              <input
+                type="text"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+                aria-label="Filter clients"
+                placeholder="Filter clients"
+                style={{
+                  flex: "1 1 auto",
+                  minWidth: 0,
+                  border: 0,
+                  background: "transparent",
+                  color: "inherit",
+                  font: "inherit",
+                  outline: "none",
+                }}
+              />
+            </label>
+            <Button
+              variant="contained"
+              startIcon={<Plus size={18} aria-hidden="true" />}
+              onClick={pridat}
+            >
+              Add client
+            </Button>
+          </div>
         </div>
 
         {clients.length === 0 ? (
-          <EmptyState title="No clients yet." icon={Users} />
+          <EmptyState
+            title="No clients yet."
+            icon={Users}
+            action={{ label: "Add client", onClick: pridat }}
+          />
         ) : viditelni.length === 0 ? (
           <EmptyState
             title="No matching clients."
@@ -167,36 +202,39 @@ export default function Clients() {
           />
         ) : (
           <div className="app-list">
-            {viditelni.map((c, i) => (
-              <div
-                className="app-list-item"
-                key={c.id || i}
-                style={{ boxSizing: "border-box", height: 44, minHeight: 44, padding: "0 var(--s2)" }}
-              >
-                <div
-                  className="app-list-main"
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)",
-                    gap: 12,
-                    alignItems: "center",
-                  }}
+            {viditelni.map((c, i) => {
+              const jmeno = jmenoKlienta(c) || "-";
+              const kontakt = kontaktKlienta(c) || "-";
+              const mesto = mestoKlienta(c) || "-";
+              return (
+                <button
+                  type="button"
+                  className="app-list-item record-row"
+                  key={c.id || i}
+                  onClick={() => setForm({ client: c })}
+                  aria-label={"Edit client: " + [jmeno, kontakt, mesto].join(", ")}
                 >
-                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: 600 }}>
-                    {jmenoKlienta(c) || "-"}
+                  <span className="app-list-main record-row__grid record-row__grid--client">
+                    <span className="record-row__name">{jmeno}</span>
+                    <span className="app-list-value record-row__contact">{kontakt}</span>
+                    <span className="app-list-value record-row__city">{mesto}</span>
                   </span>
-                  <span className="app-list-value" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {kontaktKlienta(c) || "-"}
-                  </span>
-                  <span className="app-list-value" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {mestoKlienta(c) || "-"}
-                  </span>
-                </div>
-              </div>
-            ))}
+                  <ChevronRight size={16} aria-hidden="true" />
+                </button>
+              );
+            })}
           </div>
         )}
       </section>
+
+      {form ? (
+        <ClientForm
+          client={form.client}
+          onSave={ulozit}
+          onDelete={smazat}
+          onClose={() => setForm(null)}
+        />
+      ) : null}
     </>
   );
 }

@@ -1,18 +1,19 @@
-/* D87 - vstupni bod s chybovou hranici. */
+/* D95 - vstupni bod s chybovou hranici a kompletni sadou stylu vcetne menu.css. */
 import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./styles/tokens.css";
 import "./styles/app.css";
+import "./styles/menu.css";
 import "./styles/gauge.css";
 import "./styles/cards.css";
 import "./styles/charts.css";
 import "./styles/market.css";
-/* D89 - nove styly modulu, cherry-pickuji pred responzivni a animace. */
 import "./styles/portfolio.css";
 import "./styles/sentiment.css";
 import "./styles/screener.css";
 import "./styles/compare.css";
+import "./styles/forms.css";
 import "./styles/responsive.css";
 import "./styles/animations.css";
 
@@ -52,8 +53,7 @@ if (host) {
   );
 }
 
-/* D94 - registrace offline service workeru. Kdyz registrace selze, aplikace
-   bezi normalne a jen nema offline cache - zadna vyjimka do konzole. */
+/* Registrace offline service workeru. Pri chybe bezi aplikace dal bez vyjimky. */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/sw.js").catch(() => {

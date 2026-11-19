@@ -1,0 +1,500 @@
+/* D95 - Apple Liquid Glass mobilni menu panel (MenuSheet) inspirovany iOS 18.
+   Pouze design tokeny, zadne zelene odstiny, komentare cesky bez diakritiky. */
+
+@keyframes menuScrimIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes menuSheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1290;
+  background: var(--scrim);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: menuScrimIn 180ms ease-out both;
+}
+
+.menu-sheet {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  z-index: 1310;
+  max-width: 480px;
+  max-height: calc(100vh - 92px - env(safe-area-inset-bottom, 0px));
+  max-height: calc(100dvh - 92px - env(safe-area-inset-bottom, 0px));
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--glass-sheet);
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--shadow-2);
+  color: var(--text);
+  animation: menuSheetIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Horni uchyt 36x5 px pro iOS sheet charakter. */
+.menu-sheet__grabber-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 2px;
+  flex-shrink: 0;
+}
+
+.menu-sheet__grabber {
+  width: 36px;
+  height: 5px;
+  border-radius: var(--radius-capsule);
+  background: var(--text-tertiary);
+  opacity: 0.45;
+}
+
+/* Hlavicka panelu s aktivni obrazovkou a kruhovym zavrenim. */
+.menu-sheet__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 16px 10px;
+  flex-shrink: 0;
+}
+
+.menu-sheet__title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.menu-sheet__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.menu-sheet__active-pill {
+  display: inline-flex;
+  align-items: center;
+  max-width: 160px;
+  padding: 4px 10px;
+  border-radius: var(--radius-capsule);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu-sheet__close {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-3);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.menu-sheet__close:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* Okamzity vyhledavaci filtr v iOS stylu. */
+.menu-sheet__search-wrap {
+  padding: 0 16px 12px;
+  flex-shrink: 0;
+}
+
+.menu-sheet__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.menu-sheet__search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.menu-sheet__search-icon {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+}
+
+.menu-sheet__search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  padding: 8px 0;
+  outline: none;
+}
+
+.menu-sheet__search-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.menu-sheet__search-clear {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--surface-3);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* Vnitrni posuvna cast panelu s plynulym iOS posunem. */
+.menu-sheet__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 0 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Pasek tri zivych souhrnnych Bento pilulek. */
+.menu-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.menu-summary__pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 58px;
+  padding: 10px 11px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, transform 150ms ease, background-color 150ms ease;
+}
+
+.menu-summary__pill:hover {
+  border-color: var(--accent);
+}
+
+.menu-summary__pill:active {
+  transform: scale(0.98);
+}
+
+.menu-summary__value {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.menu-summary__label {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--text-secondary);
+}
+
+/* Sekce Bento mrizky. */
+.menu-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menu-section__title {
+  margin: 0;
+  padding-inline: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.menu-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 82px;
+  padding: 12px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+.menu-tile:hover {
+  border-color: rgba(10, 132, 255, 0.35);
+  background: var(--surface-3);
+}
+
+.menu-tile:active {
+  transform: scale(0.985);
+}
+
+.menu-tile[aria-current="page"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.menu-tile__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.menu-tile__squircle {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.menu-tile__squircle[data-tone="sky"] {
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--accent-cyan);
+}
+
+.menu-tile__squircle[data-tone="violet"] {
+  background: rgba(167, 139, 250, 0.16);
+  color: var(--accent-violet);
+}
+
+.menu-tile__squircle[data-tone="amber"] {
+  background: rgba(251, 191, 36, 0.16);
+  color: var(--warning);
+}
+
+.menu-tile__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--radius-capsule);
+  background: var(--surface-3);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.menu-tile__badge.is-nonzero {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.menu-tile__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.menu-tile__title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.menu-tile[aria-current="page"] .menu-tile__title {
+  color: var(--accent);
+}
+
+.menu-tile__subtitle {
+  font-size: 11.5px;
+  line-height: 1.25;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.menu-empty__reset {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-capsule);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Paticka s rychlym prepinacem vzhledu Dark / Light / System. */
+.menu-sheet__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--separator);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.menu-sheet__footer-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.menu-theme-seg {
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+}
+
+.menu-theme-seg__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.menu-theme-seg__btn[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: var(--shadow-1);
+}
+
+/* Na desktopu se otevreny MenuSheet vycentruje jako Spotlight / Control Center. */
+@media (min-width: 900px) {
+  .menu-sheet {
+    top: 76px;
+    bottom: auto;
+    max-width: 540px;
+    max-height: calc(100dvh - 104px);
+  }
+}
+
+/* Velmi uzke displeje pod 330 px plynule zkrati popisky v paticce. */
+@media (max-width: 359px) {
+  .menu-sheet__footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .menu-theme-seg {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .menu-scrim {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .menu-sheet {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--surface-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-scrim,
+  .menu-sheet {
+    animation: none;
+  }
+}

@@ -51,7 +51,7 @@
 .crypto-card__change--up { color: var(--success); }
 .crypto-card__change--down { color: var(--danger); }
 
-/* Tlacitko odebrani drzby: ctvercovy dotykovy cíl 44 px. */
+/* Tlacitko odebrani drzby: ctvercovy dotykovy cil 44 px. */
 .alert-row__remove {
   display: inline-flex;
   align-items: center;
@@ -73,7 +73,7 @@
   border-color: var(--danger);
 }
 
-/* Formular pridani drzby: popisek a vstup tvoři radku, na mobilu pod sebe. */
+/* Formular pridani drzby: popisek a vstup tvori radku, na mobilu pod sebe. */
 .portfolio-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

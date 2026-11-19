@@ -210,12 +210,12 @@ export default function Insights() {
             <div className="app-grid">
               <div className="app-card">
                 <h3>Cash balance</h3>
-                <Sparkline values={zustatky} color="var(--accent-lime)" />
+                <Sparkline values={zustatky} color="var(--accent)" />
                 <span className="app-kpi-hint">Running balance over the last 30 days</span>
               </div>
               <div className="app-card">
                 <h3>Jobs created</h3>
-                <Sparkline values={noveJobs} color="var(--accent-cyan)" />
+                <Sparkline values={noveJobs} color="var(--accent-violet)" />
                 <span className="app-kpi-hint">
                   {noveCelkem} created in the last 30 days
                 </span>

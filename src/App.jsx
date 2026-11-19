@@ -1,35 +1,36 @@
-/* D87 - App shell: routovani, prepinani vzhledu a 7 obrazovek.
-   UI anglicky, komentare cesky. Zadne zakazane pomlcky ani CJK. */
-import { useEffect, useState } from "react";
+/* D95 - App shell: routovani bez Capture, Apple MenuSheet, Sidebar a prepinani vzhledu.
+   UI anglicky, komentare cesky bez diakritiky, pouze ASCII. */
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ThemeProvider, CssBaseline } from "@mui/material";
 import { theme, lightTheme } from "./theme";
 import { StoreProvider, useStore } from "./data/store";
-import { MarketProvider } from "./data/marketStore";
+import { MarketProvider, useMarket } from "./data/marketStore";
 import {
-  LayoutDashboard,
+  Activity as ActivityIcon,
+  ArrowLeftRight,
   BriefcaseBusiness,
-  Wallet,
-  Users,
-  Plus,
+  ChartNoAxesCombined,
+  CheckSquare,
+  Flame,
+  GitCompareArrows,
+  LayoutDashboard,
+  PieChart,
   Search,
   Settings,
-  Activity as ActivityIcon,
-  ChartNoAxesCombined,
+  SlidersHorizontal,
+  Star,
   TrendingUp,
-  Coins,
-  ArrowLeftRight,
-  Wallet as WalletIcon,
-  Filter,
-  GitCompareArrows,
-  TrendingUp as TrendIcon,
+  Users,
+  Wallet,
 } from "lucide-react";
 
 import { TabBar, TopBar, Sidebar, Toast } from "./components";
+import MenuSheet from "./components/MenuSheet";
 import Dashboard from "./views/Dashboard";
 import Jobs from "./views/Jobs";
+import Tasks from "./views/Tasks";
 import Cash from "./views/Cash";
 import Clients from "./views/Clients";
-import Capture from "./views/Capture";
 import SearchView from "./views/Search";
 import SettingsView from "./views/Settings";
 import ActivityView from "./views/Activity";
@@ -43,44 +44,191 @@ import Screener from "./views/Screener";
 import Compare from "./views/Compare";
 import Trends from "./views/Trends";
 
-/* Mapa tras: titulek, ikona a komponenta obrazovky. */
+/* Mapa tras: titulek, podtitulek, skupina, ikona a komponenta obrazovky. */
 const ROUTES = {
-  dashboard: { title: "Dashboard", icon: LayoutDashboard, view: Dashboard },
-  jobs: { title: "Jobs", icon: BriefcaseBusiness, view: Jobs },
-  cash: { title: "Cash", icon: Wallet, view: Cash },
-  clients: { title: "Clients", icon: Users, view: Clients },
-  capture: { title: "Capture", icon: Plus, view: Capture },
-  search: { title: "Search", icon: Search, view: SearchView },
-  settings: { title: "Settings", icon: Settings, view: SettingsView },
-  activity: { title: "Activity", icon: ActivityIcon, view: ActivityView },
-  insights: { title: "Insights", icon: ChartNoAxesCombined, view: InsightsView },
-  markets: { title: "Markets", icon: TrendingUp, view: Markets },
-  watchlist: { title: "Watchlist", icon: Coins, view: WatchlistView },
-  converter: { title: "Converter", icon: ArrowLeftRight, view: ConverterView },
-  portfolio: { title: "Portfolio", icon: WalletIcon, view: Portfolio },
-  screener: { title: "Screener", icon: Filter, view: Screener },
-  compare: { title: "Compare", icon: GitCompareArrows, view: Compare },
-  trends: { title: "Trends", icon: TrendIcon, view: Trends },
-  /* Detail mince se ridi hash #coin/<id>, tato polozka jen brani fallbacku. */
-  coin: { title: "Coin detail", icon: TrendingUp, view: CoinDetail },
+  dashboard: {
+    title: "Dashboard",
+    subtitle: "Scores & overview",
+    group: "Workspace",
+    tone: "blue",
+    icon: LayoutDashboard,
+    view: Dashboard,
+  },
+  jobs: {
+    title: "Jobs",
+    subtitle: "Client pipeline",
+    group: "Workspace",
+    tone: "blue",
+    badgeKey: "activeJobs",
+    icon: BriefcaseBusiness,
+    view: Jobs,
+  },
+  tasks: {
+    title: "Tasks",
+    subtitle: "Deadlines & promises",
+    group: "Workspace",
+    tone: "amber",
+    badgeKey: "openTasks",
+    icon: CheckSquare,
+    view: Tasks,
+  },
+  clients: {
+    title: "Clients",
+    subtitle: "Contacts & CRM",
+    group: "Workspace",
+    tone: "violet",
+    icon: Users,
+    view: Clients,
+  },
+  activity: {
+    title: "Activity",
+    subtitle: "Recent timeline",
+    group: "Workspace",
+    tone: "sky",
+    icon: ActivityIcon,
+    view: ActivityView,
+  },
+  insights: {
+    title: "Insights",
+    subtitle: "Runway & trends",
+    group: "Workspace",
+    tone: "violet",
+    icon: ChartNoAxesCombined,
+    view: InsightsView,
+  },
+  cash: {
+    title: "Cash",
+    subtitle: "Flow & invoices",
+    group: "Finance & Markets",
+    tone: "blue",
+    icon: Wallet,
+    view: Cash,
+  },
+  portfolio: {
+    title: "Portfolio",
+    subtitle: "Holdings & P&L",
+    group: "Finance & Markets",
+    tone: "violet",
+    icon: PieChart,
+    view: Portfolio,
+  },
+  markets: {
+    title: "Markets",
+    subtitle: "Live crypto",
+    group: "Finance & Markets",
+    tone: "sky",
+    icon: TrendingUp,
+    view: Markets,
+  },
+  trends: {
+    title: "Trends",
+    subtitle: "Macro & RSI",
+    group: "Finance & Markets",
+    tone: "amber",
+    icon: Flame,
+    view: Trends,
+  },
+  screener: {
+    title: "Screener",
+    subtitle: "Custom filters",
+    group: "Finance & Markets",
+    tone: "blue",
+    icon: SlidersHorizontal,
+    view: Screener,
+  },
+  compare: {
+    title: "Compare",
+    subtitle: "Relative spread",
+    group: "Finance & Markets",
+    tone: "violet",
+    icon: GitCompareArrows,
+    view: Compare,
+  },
+  watchlist: {
+    title: "Watchlist",
+    subtitle: "Saved & alerts",
+    group: "Finance & Markets",
+    tone: "amber",
+    badgeKey: "watchlist",
+    icon: Star,
+    view: WatchlistView,
+  },
+  converter: {
+    title: "Converter",
+    subtitle: "FX & crypto",
+    group: "Finance & Markets",
+    tone: "sky",
+    icon: ArrowLeftRight,
+    view: ConverterView,
+  },
+  search: {
+    title: "Search",
+    subtitle: "Find anything",
+    group: "System",
+    tone: "blue",
+    icon: Search,
+    view: SearchView,
+  },
+  settings: {
+    title: "Settings",
+    subtitle: "Theme & backup",
+    group: "System",
+    tone: "sky",
+    icon: Settings,
+    view: SettingsView,
+  },
+  /* Detail mince se ridi hashem #coin/<id>. */
+  coin: {
+    title: "Coin detail",
+    subtitle: "Asset overview",
+    group: "Finance & Markets",
+    tone: "sky",
+    icon: TrendingUp,
+    view: CoinDetail,
+  },
 };
 
-/* Bocni panel neobsahuje capture, to je akcni tlacitko. */
-const SIDEBAR_TABS = ["dashboard", "jobs", "cash", "portfolio", "clients", "activity", "insights", "screener", "markets", "trends", "compare", "watchlist", "converter", "search", "settings"].map(
-  (key) => ({ key, title: ROUTES[key].title, icon: ROUTES[key].icon })
-);
+const SECTION_KEYS = [
+  {
+    group: "Workspace",
+    keys: ["dashboard", "jobs", "tasks", "clients", "activity", "insights"],
+  },
+  {
+    group: "Finance & Markets",
+    keys: [
+      "cash",
+      "portfolio",
+      "markets",
+      "trends",
+      "screener",
+      "compare",
+      "watchlist",
+      "converter",
+    ],
+  },
+  {
+    group: "System",
+    keys: ["search", "settings"],
+  },
+];
 
-/* Dalsi polozky v mobilni liste, ktere se vejdou az do menu. */
-const MORE_TABS = ["clients", "search", "activity", "insights", "screener", "markets", "trends", "compare", "watchlist", "converter", "portfolio", "settings"].map((key) => ({
-  key,
-  title: ROUTES[key].title,
-  icon: ROUTES[key].icon,
+/* Struktura navigacnich sekci sdilena pro mobilni MenuSheet i desktop Sidebar. */
+const NAV_SECTIONS = SECTION_KEYS.map(({ group, keys }) => ({
+  group,
+  items: keys.map((key) => ({
+    key,
+    title: ROUTES[key].title,
+    subtitle: ROUTES[key].subtitle,
+    tone: ROUTES[key].tone,
+    badgeKey: ROUTES[key].badgeKey,
+    icon: ROUTES[key].icon,
+  })),
 }));
 
 const THEME_KEY = "papayai-theme";
 const THEME_EVENT = "papayai-theme-change";
 
-/* Nactena volba vzhledu, neznamy nebo chybejici pad na tmavy rezim. */
+/* Nactena volba vzhledu, neznamy nebo chybejici stav padne na tmavy rezim. */
 function readThemeChoice() {
   try {
     const value = localStorage.getItem(THEME_KEY);
@@ -88,6 +236,15 @@ function readThemeChoice() {
   } catch {
     return "dark";
   }
+}
+
+function writeThemeChoice(choice) {
+  try {
+    localStorage.setItem(THEME_KEY, choice);
+  } catch {
+    /* Uloziste neni dostupne. */
+  }
+  window.dispatchEvent(new CustomEvent(THEME_EVENT));
 }
 
 function prefersDark() {
@@ -107,58 +264,140 @@ function resolveMode(choice) {
 function currentRoute() {
   const hash = (window.location.hash || "").replace(/^#/, "");
   if (Object.prototype.hasOwnProperty.call(ROUTES, hash)) return hash;
-  /* D88 - detail mince pouziva hash #coin/<id>, trasa je 'coin'. */
   if (hash.startsWith("coin/")) return "coin";
   return "dashboard";
 }
 
-function Shell() {
+function activeRows(list) {
+  return Array.isArray(list) ? list.filter((row) => row && !row.smazano) : [];
+}
+
+function Shell({ mode, themeChoice, onSetThemeChoice }) {
   const [route, setRoute] = useState(currentRoute);
-  const { toast, user } = useStore();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { data, toast, user } = useStore();
+  const market = useMarket();
+
+  const go = useCallback((name) => {
+    window.location.hash = "#" + name;
+    setRoute(name);
+    setMenuOpen(false);
+  }, []);
 
   useEffect(() => {
-    const onHash = () => setRoute(currentRoute());
+    const onHash = () => {
+      setRoute(currentRoute());
+      setMenuOpen(false);
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  const go = (name) => {
-    window.location.hash = "#" + name;
-    setRoute(name);
-  };
+  /* Klavesova zkratka Cmd+K / Ctrl+K: na mobilu prepne MenuSheet, na desktopu Search. */
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if ((event.metaKey || event.ctrlKey) && String(event.key).toLowerCase() === "k") {
+        event.preventDefault();
+        if (window.innerWidth < 900) {
+          setMenuOpen((prev) => !prev);
+        } else {
+          go("search");
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [go]);
 
-  const CurrentView = ROUTES[route].view;
-  const title = ROUTES[route].title;
+  /* Zive pocty ze skutecnych poli store.data a marketStore, zadna falesna cisla. */
+  const counts = useMemo(() => {
+    const jobs = activeRows(data && data.jobs);
+    const activeJobs = jobs.filter((job) => {
+      const faze = Number(job.faze);
+      return !Number.isFinite(faze) || faze < 6;
+    }).length;
+
+    const openDeadlines = activeRows(data && data.deadlines).filter(
+      (d) => !d.hotovo
+    ).length;
+    const openPromises = activeRows(data && data.promises).filter(
+      (p) => !p.splneno
+    ).length;
+    const watchlist =
+      market && Array.isArray(market.watchlist) ? market.watchlist.length : 0;
+
+    return {
+      activeJobs,
+      openTasks: openDeadlines + openPromises,
+      watchlist,
+    };
+  }, [data, market]);
+
+  const currentMeta = ROUTES[route] || ROUTES.dashboard;
+  const CurrentView = currentMeta.view;
   const toastMessage = toast ? toast.message : "";
   const toastTone = toast ? toast.tone : undefined;
 
+  const handleQuickThemeToggle = useCallback(() => {
+    onSetThemeChoice(mode === "light" ? "dark" : "light");
+  }, [mode, onSetThemeChoice]);
+
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const toggleMenu = useCallback(() => setMenuOpen((prev) => !prev), []);
+
   return (
     <div className="app-shell">
+      <Sidebar
+        route={route}
+        onGo={go}
+        sections={NAV_SECTIONS}
+        counts={counts}
+      />
       <div className="app-main">
-        <Sidebar route={route} onGo={go} tabs={SIDEBAR_TABS} />
         <TopBar
-          title={title}
+          title={currentMeta.title}
+          eyebrow={currentMeta.group}
           onSearch={() => go("search")}
-          onCapture={() => go("capture")}
+          mode={mode}
+          onToggleTheme={handleQuickThemeToggle}
           user={user}
         />
         <main className="app-content" data-view={route}>
           <CurrentView />
         </main>
       </div>
-      <TabBar route={route} onGo={go} moreItems={MORE_TABS} />
+      <TabBar
+        route={route}
+        onGo={go}
+        menuOpen={menuOpen}
+        onToggleMenu={toggleMenu}
+        onCloseMenu={closeMenu}
+      />
+      <MenuSheet
+        open={menuOpen}
+        onClose={closeMenu}
+        route={route}
+        activeTitle={currentMeta.title}
+        onGo={go}
+        sections={NAV_SECTIONS}
+        counts={counts}
+        themeChoice={themeChoice}
+        onThemeChange={onSetThemeChoice}
+      />
       <Toast message={toastMessage} tone={toastTone} />
     </div>
   );
 }
 
 export default function App() {
+  const [themeChoice, setThemeChoice] = useState(readThemeChoice);
   const [mode, setMode] = useState(() => resolveMode(readThemeChoice()));
 
   useEffect(() => {
-    /* data-theme je jediny prepinac CSS, MUI tema se odviji od stejneho rezimu. */
     const apply = () => {
-      const nextMode = resolveMode(readThemeChoice());
+      const nextChoice = readThemeChoice();
+      const nextMode = resolveMode(nextChoice);
+      setThemeChoice(nextChoice);
       setMode(nextMode);
       document.documentElement.setAttribute("data-theme", nextMode);
     };
@@ -167,9 +406,10 @@ export default function App() {
     window.addEventListener("storage", apply);
     window.addEventListener(THEME_EVENT, apply);
 
-    const media = typeof window.matchMedia === "function"
-      ? window.matchMedia("(prefers-color-scheme: dark)")
-      : null;
+    const media =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-color-scheme: dark)")
+        : null;
     if (media) {
       if (media.addEventListener) media.addEventListener("change", apply);
       else if (media.addListener) media.addListener(apply);
@@ -185,12 +425,20 @@ export default function App() {
     };
   }, []);
 
+  const handleSetThemeChoice = useCallback((choice) => {
+    writeThemeChoice(choice);
+  }, []);
+
   return (
     <ThemeProvider theme={mode === "light" ? lightTheme : theme}>
       <CssBaseline />
       <StoreProvider>
         <MarketProvider>
-          <Shell />
+          <Shell
+            mode={mode}
+            themeChoice={themeChoice}
+            onSetThemeChoice={handleSetThemeChoice}
+          />
         </MarketProvider>
       </StoreProvider>
     </ThemeProvider>

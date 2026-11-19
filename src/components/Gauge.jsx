@@ -13,7 +13,7 @@ function ratioOf(value, max) {
   return Math.min(1, Math.max(0, value / max));
 }
 
-/* Recovery vzorec: nizko cervena, stred zluta, vysoko zelena. */
+/* Stupnice stavu: nizko cervena, stred jantar, vysoko nebeska modra. */
 function recoveryColor(pct) {
   if (pct < 34) return "var(--danger)";
   if (pct < 67) return "var(--warning)";

@@ -1,35 +1,41 @@
 /* D87 - premium datove karty inspirovane WHOOP a Fomo. Jen tokeny. */
 
-/* Zakladni karta */
+/* Zakladni karta na vyvysenem povrchu surface-2, aby v light modu byla ciste bila. */
 .stat-card {
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-2);
   border-radius: var(--radius-card);
   padding: var(--s2);
-  min-height: 120px;
+  min-height: 116px;
   display: flex;
   flex-direction: column;
   gap: var(--s1);
   box-shadow: var(--shadow-1);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
 .stat-card:hover {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent), var(--shadow-2);
+  border-color: rgba(10, 132, 255, 0.35);
+  box-shadow: var(--shadow-2);
 }
 
 .stat-card__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   text-transform: uppercase;
   font-size: 11px;
-  letter-spacing: 0.1em;
-  color: var(--text-tertiary);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-meta);
 }
 
 .stat-card__value {
   font-size: var(--font-title);
   line-height: var(--line-tight);
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
+  font-weight: 700;
+  letter-spacing: -0.025em;
 }
 
 .stat-card__hint {
@@ -37,10 +43,11 @@
   color: var(--text-secondary);
 }
 
-/* Barevne varianty podle metriky */
-.stat-card--lime { border-top: 2px solid var(--lime); }
-.stat-card--cyan { border-top: 2px solid var(--cyan); }
-.stat-card--violet { border-top: 2px solid var(--violet); }
+/* Barevne varianty podle metriky bez zelene. */
+.stat-card--lime { border-top: 2px solid var(--accent); }
+.stat-card--cyan { border-top: 2px solid var(--accent-cyan); }
+.stat-card--violet { border-top: 2px solid var(--accent-violet); }
+.stat-card--amber { border-top: 2px solid var(--warning); }
 
 /* Streak: ikona plamene, pocet dnu a popisek */
 .streak-card {
@@ -120,9 +127,10 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--s2);
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-2);
   border-radius: var(--radius-card);
   padding: var(--s2);
+  box-shadow: var(--shadow-1);
 }
 
 .crypto-card__item {
@@ -376,7 +384,7 @@
   padding: var(--s2, var(--s1));
   border: 1px solid var(--border, var(--separator));
   border-radius: var(--radius-card, var(--radius-control));
-  background: var(--surface, var(--n1));
+  background: var(--surface-2, var(--n2));
   box-shadow: var(--shadow-1, var(--shadow-2));
 }
 
@@ -391,9 +399,10 @@
 .stat-tile .stat-tile__hint { color: var(--text-secondary, var(--n7)); }
 
 /* Odstin dlazdice podle metriky */
-.stat-tile--lime { border-top: 2px solid var(--lime, var(--accent-lime)); }
-.stat-tile--cyan { border-top: 2px solid var(--cyan, var(--accent-cyan)); }
-.stat-tile--violet { border-top: 2px solid var(--violet, var(--accent-violet)); }
+.stat-tile--lime { border-top: 2px solid var(--accent); }
+.stat-tile--cyan { border-top: 2px solid var(--accent-cyan); }
+.stat-tile--violet { border-top: 2px solid var(--accent-violet); }
+.stat-tile--amber { border-top: 2px solid var(--warning); }
 
 /* Radek cenoveho alertu */
 .alert-row {

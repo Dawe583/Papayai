@@ -1,7 +1,7 @@
 /* D90 - bezpecny obal nad CoinGecko API s fallbackem na CoinLore. */
 
-import { fetchMarkets, fetchGlobal } from "./crypto";
-import { fetchCoinLoreMarkets } from "./coinlore";
+import { fetchMarkets, fetchGlobal } from "./crypto.js";
+import { fetchCoinLoreMarkets } from "./coinlore.js";
 
 /* Cislo z API muze byt i textove, neplatne hodnoty vraci jako null. */
 function num(value) {
@@ -30,7 +30,8 @@ function marketsSource(markets) {
   if (!Array.isArray(markets)) return "coingecko";
   const isCoinLore = markets.some((m) => {
     if (!m) return false;
-    const numericId = typeof m.id === "string" && /^\d/.test(m.id);
+    /* D95 - cele id musi byt cislice. CoinGecko ma i slovni id zacinajici cislici. */
+    const numericId = typeof m.id === "string" && /^\d+$/.test(m.id);
     const spark =
       m.sparkline_in_7d &&
       Array.isArray(m.sparkline_in_7d.price) &&

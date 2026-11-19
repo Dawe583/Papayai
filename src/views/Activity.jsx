@@ -1,7 +1,7 @@
-/* D87 - Activity/Strain detail inspirovany Whoop. Vsechny hodnoty a data jen
-   ze store.data, zadna vymyslena data. UI anglicky, komentare cesky. Zakazane
-   pomlcky U+2010 az U+2015 a U+2212 ani CJK se do souboru nedostanou. */
-import { BriefcaseBusiness, CalendarClock, StickyNote } from "lucide-react";
+/* D95 - Activity prehled bez odkazu na odstranene Capture.
+   Vsechna data vychazeji vyhradne ze store.data, zadna vymyslena data.
+   UI anglicky, komentare cesky bez diakritiky, pouze ASCII. */
+import { ArrowRight, BriefcaseBusiness, CalendarClock, CheckSquare } from "lucide-react";
 import { useStore } from "../data/store";
 import BigNumber from "../components/BigNumber";
 import Sparkline from "../components/Sparkline";
@@ -17,7 +17,7 @@ function aktivni(arr) {
   return seznam(arr).filter((r) => r && !r.smazano);
 }
 
-// Datum z db je RRRR-MM-DD nebo ISO timestamp, prvních 10 znaku staci.
+// Datum z db je RRRR-MM-DD nebo ISO timestamp, prvnich 10 znaku staci.
 function den(hodnota) {
   return hodnota ? String(hodnota).slice(0, 10) : "";
 }
@@ -58,7 +58,7 @@ function cisloFaze(job) {
   return Number.isFinite(f) ? f : 0;
 }
 
-// Poslednich 'pocet' dnu od nejstarsiho po dnes, kazdy jako RRRR-MM-DD.
+// Poslednich pocet dnu od nejstarsiho po dnes, kazdy jako RRRR-MM-DD.
 function posledniDny(pocet) {
   const n = new Date();
   const zaklad = new Date(n.getFullYear(), n.getMonth(), n.getDate());
@@ -72,7 +72,7 @@ function posledniDny(pocet) {
 }
 
 // Denni pocty z kazdeho realneho data; dny bez zaznamu zustavaji nula.
-function denniAktivita(jobs, notes, deadlines, dny) {
+function denniAktivita(jobs, deadlines, promises, dny) {
   const index = {};
   dny.forEach((klic, i) => {
     index[klic] = i;
@@ -83,27 +83,14 @@ function denniAktivita(jobs, notes, deadlines, dny) {
     if (i !== undefined) hodnoty[i] += 1;
   }
   for (const j of jobs) pricist(j && j.termin);
-  for (const n of notes) pricist(n && n.cas);
   for (const u of deadlines) pricist(u && u.deadline);
+  for (const p of promises) pricist(p && (p.termin || p.datum || p.deadline));
   return hodnoty;
 }
 
-// Vsechny datovane zaznamy serazene sestupne; zdroj radku je take vystupem.
-function casovaOsa(jobs, notes, deadlines) {
+// Vsechny datovane zaznamy serazene sestupne.
+function casovaOsa(jobs, deadlines, promises) {
   const polozky = [];
-  for (const n of notes) {
-    const cas = Date.parse(n && n.cas);
-    if (!Number.isFinite(cas)) continue;
-    polozky.push({
-      id: "note-" + String((n && n.id) || cas),
-      datum: den(n.cas),
-      label: String(
-        prvni(n, "text", "poznamka", "note", "content", "prepis") || "Untitled note"
-      ),
-      source: "Note",
-      cas,
-    });
-  }
   for (const j of jobs) {
     const datum = den(j && j.termin);
     const cas = Date.parse(datum);
@@ -128,16 +115,28 @@ function casovaOsa(jobs, notes, deadlines) {
       cas,
     });
   }
+  for (const p of promises) {
+    const datum = den(p && (p.termin || p.datum || p.deadline));
+    const cas = Date.parse(datum);
+    if (!datum || !Number.isFinite(cas)) continue;
+    polozky.push({
+      id: "promise-" + String((p && p.id) || datum),
+      datum,
+      label: String(prvni(p, "co", "text", "title", "nazev") || "Untitled promise"),
+      source: "Promise",
+      cas,
+    });
+  }
   polozky.sort((a, b) => b.cas - a.cas);
   return polozky.slice(0, 20);
 }
 
 export default function Activity() {
-  const { data, configured } = useStore();
+  const { data } = useStore();
 
   const jobs = aktivni(data && data.jobs);
-  const notes = aktivni(data && data.notes);
   const deadlines = aktivni(data && data.deadlines);
+  const promises = aktivni(data && data.promises);
 
   const tydnyZacatek = zacatekOkna(7);
   const dnesniKlic = dnes();
@@ -148,22 +147,45 @@ export default function Activity() {
     return Boolean(datum) && datum >= tydnyZacatek && datum <= dnesniKlic;
   }).length;
   const hotoveUkoly = deadlines.filter((u) => Boolean(u && u.hotovo)).length;
-  const pocetPoznamek = notes.length;
+  const splneneSliby = promises.filter((p) => Boolean(p && p.splneno)).length;
 
   const dny = posledniDny(14);
-  const trend = denniAktivita(jobs, notes, deadlines, dny);
-  const osa = casovaOsa(jobs, notes, deadlines);
+  const trend = denniAktivita(jobs, deadlines, promises, dny);
+  const osa = casovaOsa(jobs, deadlines, promises);
 
-  const celkemZaznamu = jobs.length + notes.length + deadlines.length;
-  const prazdno = !configured || celkemZaznamu === 0;
+  const celkemZaznamu = jobs.length + deadlines.length + promises.length;
+  const prazdno = celkemZaznamu === 0;
 
   if (prazdno) {
     return (
       <section className="app-section">
-        <EmptyState
-          title="No activity yet."
-          detail="Connect Supabase or capture a note, job, or task to see your activity."
-        />
+        <div className="app-empty app-empty--cta">
+          <h2 className="app-empty-title">No activity yet</h2>
+          <p className="app-empty-detail">
+            Schedule a client job or add a deadline in Tasks to build your 14-day timeline.
+          </p>
+          <div className="app-empty-actions">
+            <button
+              type="button"
+              className="app-cta-btn app-cta-btn--primary"
+              onClick={() => {
+                window.location.hash = "#jobs";
+              }}
+            >
+              <span>Add Job</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="app-cta-btn app-cta-btn--secondary"
+              onClick={() => {
+                window.location.hash = "#tasks";
+              }}
+            >
+              <span>Open Tasks</span>
+            </button>
+          </div>
+        </div>
       </section>
     );
   }
@@ -177,7 +199,7 @@ export default function Activity() {
             label="Jobs finished this week"
             value={hotoveJobs}
             hint="Phase 5 and later"
-            tone="lime"
+            tone="blue"
           />
           <BigNumber
             icon={CalendarClock}
@@ -187,10 +209,10 @@ export default function Activity() {
             tone="cyan"
           />
           <BigNumber
-            icon={StickyNote}
-            label="Notes captured"
-            value={pocetPoznamek}
-            hint="All recorded notes"
+            icon={CheckSquare}
+            label="Promises kept"
+            value={splneneSliby}
+            hint="Fulfilled commitments"
             tone="violet"
           />
         </div>
@@ -201,7 +223,7 @@ export default function Activity() {
           <h2>Last 14 days</h2>
         </div>
         <div className="app-sparkline-slot">
-          <Sparkline values={trend} color="var(--accent-lime)" height={64} />
+          <Sparkline values={trend} color="var(--accent)" height={64} />
         </div>
       </section>
 
@@ -226,8 +248,8 @@ export default function Activity() {
           </div>
         ) : (
           <EmptyState
-            title="No activity yet."
-            detail="Dated notes, jobs, and tasks will appear here."
+            title="No dated milestones yet"
+            detail="Jobs, tasks, and promises with a due date will appear here."
           />
         )}
       </section>

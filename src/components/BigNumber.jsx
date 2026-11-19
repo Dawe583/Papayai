@@ -3,8 +3,10 @@
 /* Odstin karty podle metriky. */
 const TONE_CLASS = {
   lime: "stat-card--lime",
+  blue: "stat-card--lime",
   cyan: "stat-card--cyan",
   violet: "stat-card--violet",
+  amber: "stat-card--amber",
 };
 
 /* Chybejici hodnota neni nula, ale informace "neni zaznamenano". */

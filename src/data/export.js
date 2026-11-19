@@ -19,7 +19,8 @@ export function toCSV(rows, columns) {
   if (!Array.isArray(columns) || columns.length === 0) return "";
   const lines = [columns.map((column) => csvCell(column && column.label != null ? column.label : column && column.key)).join(",")];
   for (const row of rows) {
-    lines.push(columns.map((column) => csvCell(row && row[column.key])).join(","));
+    /* D95 - chybejici sloupec je prazdna bunka stejne jako v hlavicce, ne pad. */
+    lines.push(columns.map((column) => csvCell(row && (column ? row[column.key] : null))).join(","));
   }
   return lines.join("\n");
 }

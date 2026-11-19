@@ -43,7 +43,9 @@ export function writeHoldings(list) {
 /* Pridani nove pozice. Mnozstvi i nakupni cena musi byt konecna cisla
    vetsi nez nula, jinak se seznam nezmeni. ID je vygenerovane, ostatni
    pole se prebiraji z predaneho objektu bez vymyslenych hodnot. */
-export function addHolding(list, { coinId, symbol, amount, priceBuy, date } = {}) {
+export function addHolding(list, holding) {
+  /* D95 - vychozi hodnota parametru nekryje null, ten by pri rozkladu spadl. */
+  const { coinId, symbol, amount, priceBuy, date } = holding || {};
   const mnozstvi = kladneCislo(amount);
   const nakup = kladneCislo(priceBuy);
   if (mnozstvi === null || nakup === null) return seznam(list);

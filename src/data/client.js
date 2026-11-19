@@ -20,10 +20,12 @@ export const supabase = configured
     })
   : null;
 
+/* D95 - chyba vraci null, ne []. Prazdna tabulka a neuspesne nacteni se
+   musi lisit, jinak by slouceni ve store prepsalo mistni data. */
 export async function load(table) {
   if (!supabase) return [];
   const { data, error } = await supabase.from(table).select("*");
-  if (error) return [];
+  if (error) return null;
   return data || [];
 }
 

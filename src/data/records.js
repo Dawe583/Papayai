@@ -1,0 +1,685 @@
+/* D95 - cista logika mistnich zaznamu: vytvoreni, uprava, mekke smazani,
+   slouceni se serverem a validace vstupu. Zadny React, zadny DOM, zadne
+   importy - soubor nacte prosty node --test.
+   Tvar radku kopiruje sloupce tabulek v supabase/migrations/0001_zaklad.sql,
+   aby budouci sync byl obycejny upsert. */
+
+const FAZE_MAX = 7;
+
+/* Cas zmeny jako ISO text. Prijima Date, cislo i text. */
+function iso(now) {
+  return (now instanceof Date ? now : new Date(now)).toISOString();
+}
+
+function seznam(list) {
+  return Array.isArray(list) ? list : [];
+}
+
+function orez(value) {
+  return value === null || value === undefined ? "" : String(value).trim();
+}
+
+/* Prazdny volitelny text se uklada jako null, stejne jako prazdny sloupec. */
+function textNeboNull(value) {
+  const s = orez(value);
+  return s === "" ? null : s;
+}
+
+/* Mistni id. randomUUID chybi mimo secure context, proto fallback. */
+export function newId(cryptoImpl = globalThis.crypto) {
+  if (cryptoImpl && typeof cryptoImpl.randomUUID === "function") {
+    return "local-" + cryptoImpl.randomUUID();
+  }
+  return (
+    "local-" +
+    Date.now().toString(36) +
+    "-" +
+    Math.random().toString(36).slice(2, 10) +
+    Math.random().toString(36).slice(2, 10)
+  );
+}
+
+/* Datum RRRR-MM-DD v mistnim case, vhodne pro sloupce typu date. */
+export function localDate(now = new Date()) {
+  const d = now instanceof Date ? now : new Date(now);
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return d.getFullYear() + "-" + month + "-" + day;
+}
+
+/* Novy radek kolekce. Klient dostane datum prvniho kontaktu (sloupec prvni).
+   id, zmeneno a smazano urcuje vzdy tato funkce, ne volajici. */
+export function createRecord(collection, fields, now = new Date()) {
+  const base = collection === "clients" ? { prvni: localDate(now) } : {};
+  return { ...base, ...fields, id: newId(), zmeneno: iso(now), smazano: false };
+}
+
+/* Zmena radku podle id. Nezname id vraci puvodni seznam beze zmeny. */
+export function updateRecord(list, id, patch, now = new Date()) {
+  const rows = seznam(list);
+  if (!rows.some((row) => row && row.id === id)) return rows;
+  return rows.map((row) =>
+    row && row.id === id ? { ...row, ...patch, id: row.id, zmeneno: iso(now) } : row
+  );
+}
+
+/* Mekke smazani: radek zustava, aby se smazani dalo propsat na server. */
+export function softDeleteRecord(list, id, now = new Date()) {
+  return updateRecord(list, id, { smazano: true }, now);
+}
+
+/* Cas zmeny jako cislo. Chybejici nebo necitelny cas je nejstarsi mozny. */
+function casZmeny(row) {
+  const t = Date.parse(row && row.zmeneno);
+  return Number.isNaN(t) ? -Infinity : t;
+}
+
+/* Slouceni jedne kolekce. Paruje se podle id, radek jen v lokalu zustava,
+   pri shode id vyhrava novejsi zmeneno (pri rovnosti server).
+   server === null znamena, ze nacteni selhalo: lokal zustava beze zmeny. */
+export function mergeCollection(local, server) {
+  const mistni = seznam(local);
+  if (!Array.isArray(server)) return mistni;
+
+  const podleId = new Map();
+  for (const row of mistni) {
+    if (row && row.id != null) podleId.set(row.id, row);
+  }
+
+  const naServeru = new Set();
+  const slouceno = server.map((row) => {
+    if (!row || row.id == null) return row;
+    naServeru.add(row.id);
+    const muj = podleId.get(row.id);
+    return muj && casZmeny(muj) > casZmeny(row) ? muj : row;
+  });
+
+  /* Mistni radky bez protejsku jdou na zacatek, jsou to nejnovejsi zapisy. */
+  const jenMistni = mistni.filter((row) => !row || row.id == null || !naServeru.has(row.id));
+  return [...jenMistni, ...slouceno];
+}
+
+/* Skutecne kalendarni datum ve tvaru RRRR-MM-DD. */
+function jeDatum(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!m) return false;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return (
+    d.getUTCFullYear() === Number(m[1]) &&
+    d.getUTCMonth() === Number(m[2]) - 1 &&
+    d.getUTCDate() === Number(m[3])
+  );
+}
+
+/* Validace zakazky. Vraci objekt { pole: anglicka zprava }, prazdny = platne. */
+export function validateJob(input) {
+  const v = input || {};
+  const errors = {};
+
+  if (orez(v.nazev) === "") errors.nazev = "Enter a job name.";
+
+  const cena = orez(v.cena);
+  if (cena !== "") {
+    const n = Number(cena);
+    if (!Number.isFinite(n) || n < 0) errors.cena = "Price must be a number, 0 or more.";
+  }
+
+  const faze = orez(v.faze);
+  const f = Number(faze);
+  if (faze === "" || !Number.isInteger(f) || f < 0 || f > FAZE_MAX) {
+    errors.faze = "Choose one of the listed phases.";
+  }
+
+  const termin = orez(v.termin);
+  if (termin !== "" && !jeDatum(termin)) {
+    errors.termin = "Deadline must be a valid date in the format YYYY-MM-DD.";
+  }
+
+  return errors;
+}
+
+/* Validace klienta. Stejny tvar vysledku jako validateJob. */
+export function validateClient(input) {
+  const v = input || {};
+  const errors = {};
+  if (orez(v.jmeno) === "") errors.jmeno = "Enter a client name.";
+  return errors;
+}
+
+/* Prevod overeneho vstupu formulare na sloupce tabulky zakazky. */
+export function jobFields(input) {
+  const v = input || {};
+  const cena = orez(v.cena);
+  return {
+    nazev: orez(v.nazev),
+    klient: textNeboNull(v.klient),
+    faze: Number(orez(v.faze)),
+    cena: cena === "" ? null : Number(cena),
+    termin: textNeboNull(v.termin),
+  };
+}
+
+/* Prevod overeneho vstupu formulare na sloupce tabulky klienti. Web neni
+   sloupec, proto jde do data.web. Ostatni klice v data zustavaji. */
+export function clientFields(input, existingData) {
+  const v = input || {};
+  const data = { ...(existingData && typeof existingData === "object" ? existingData : {}) };
+  const web = orez(v.web);
+  if (web === "") delete data.web;
+  else data.web = web;
+  return {
+    jmeno: orez(v.jmeno),
+    kontakt: textNeboNull(v.kontakt),
+    mesto: textNeboNull(v.mesto),
+    poznamka: textNeboNull(v.poznamka),
+    data,
+  };
+}
+
+const DRUHY_PLATBY = ["income", "expense"];
+const STAVY_FAKTURY = ["unpaid", "paid"];
+const KOLEKCE_ZALOHY = [
+  "jobs",
+  "invoices",
+  "clients",
+  "notes",
+  "promises",
+  "deadlines",
+  "payments",
+];
+
+function kladneCisloText(value) {
+  const s = orez(value);
+  if (s === "") return null;
+  const n = Number(s);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+function kopieDat(existingData) {
+  return existingData && typeof existingData === "object" && !Array.isArray(existingData)
+    ? { ...existingData }
+    : {};
+}
+
+function jeProstyObjekt(value) {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+/* Validace platby (tabulka platby). Castka je kladna, smer urcuje druh. */
+export function validatePayment(input) {
+  const v = input || {};
+  const errors = {};
+
+  if (orez(v.popis) === "") errors.popis = "Enter a description.";
+  if (kladneCisloText(v.castka) === null) {
+    errors.castka = "Amount must be a number greater than 0.";
+  }
+  if (!DRUHY_PLATBY.includes(orez(v.druh))) {
+    errors.druh = "Choose income or expense.";
+  }
+  const zaplaceno = orez(v.zaplaceno);
+  if (!jeDatum(zaplaceno)) {
+    errors.zaplaceno = "Date must be a valid date in the format YYYY-MM-DD.";
+  }
+
+  return errors;
+}
+
+/* Prevod platby na sloupce tabulky platby. Znamenko castky a data.typ drzi
+   shodu s metrics.js i Cash.jsx, popis je v data.popis. */
+export function paymentFields(input, existingData) {
+  const v = input || {};
+  const kind = orez(v.druh) === "expense" ? "expense" : "income";
+  const amount = Math.abs(Number(orez(v.castka)));
+  const data = kopieDat(existingData);
+  data.popis = orez(v.popis);
+  data.typ = kind;
+  return {
+    zakazka: textNeboNull(v.zakazka),
+    cislo: textNeboNull(v.cislo),
+    castka: kind === "expense" ? -amount : amount,
+    druh: kind,
+    zaplaceno: orez(v.zaplaceno),
+    data,
+  };
+}
+
+/* Validace faktury (kolekce invoices). Staci cislo nebo popis, zaplacena
+   faktura musi mit platne datum uhrady. */
+export function validateInvoice(input) {
+  const v = input || {};
+  const errors = {};
+
+  if (orez(v.cislo) === "" && orez(v.popis) === "") {
+    errors.cislo = "Enter an invoice number or description.";
+  }
+  if (kladneCisloText(v.castka) === null) {
+    errors.castka = "Amount must be a number greater than 0.";
+  }
+  const stav = orez(v.stav);
+  if (!STAVY_FAKTURY.includes(stav)) {
+    errors.stav = "Choose unpaid or paid.";
+  }
+
+  const vystaveno = orez(v.vystaveno);
+  if (vystaveno !== "" && !jeDatum(vystaveno)) {
+    errors.vystaveno = "Issue date must be a valid date in the format YYYY-MM-DD.";
+  }
+
+  const splatnost = orez(v.splatnost);
+  if (splatnost !== "" && !jeDatum(splatnost)) {
+    errors.splatnost = "Due date must be a valid date in the format YYYY-MM-DD.";
+  }
+
+  const zaplaceno = orez(v.zaplaceno);
+  if (stav === "paid" && !jeDatum(zaplaceno)) {
+    errors.zaplaceno = "Paid date must be a valid date in the format YYYY-MM-DD.";
+  }
+
+  return errors;
+}
+
+/* Prevod faktury pro ulozeni. Pri nezaplacenem stavu je zaplaceno vzdy null. */
+export function invoiceFields(input, existingData) {
+  const v = input || {};
+  const stav = orez(v.stav) === "paid" ? "paid" : "unpaid";
+  const popis = textNeboNull(v.popis);
+  const data = kopieDat(existingData);
+  if (popis === null) delete data.popis;
+  else data.popis = popis;
+  return {
+    cislo: textNeboNull(v.cislo),
+    popis,
+    klient: textNeboNull(v.klient),
+    zakazka: textNeboNull(v.zakazka),
+    castka: Math.abs(Number(orez(v.castka))),
+    stav,
+    vystaveno: textNeboNull(v.vystaveno),
+    splatnost: textNeboNull(v.splatnost),
+    zaplaceno: stav === "paid" ? orez(v.zaplaceno) : null,
+    data,
+  };
+}
+
+/* Validace terminu / ukolu (tabulka ukoly, kolekce deadlines). Podporuje
+   vstupni aliasy text/nazev a deadline/termin. */
+export function validateDeadline(input) {
+  const v = input || {};
+  const errors = {};
+
+  const title = orez(v.text != null && v.text !== "" ? v.text : v.nazev);
+  if (title === "") errors.text = "Enter a deadline title.";
+
+  const deadline = orez(v.deadline != null && v.deadline !== "" ? v.deadline : v.termin);
+  if (deadline !== "" && !jeDatum(deadline)) {
+    errors.deadline = "Due date must be a valid date in the format YYYY-MM-DD.";
+  }
+
+  const priorita = orez(v.priorita);
+  if (priorita !== "") {
+    const p = Number(priorita);
+    if (!Number.isInteger(p) || p < 1 || p > 3) {
+      errors.priorita = "Priority must be 1, 2, or 3.";
+    }
+  }
+
+  return errors;
+}
+
+/* Prevod terminu na sloupce tabulky ukoly (0007 + 0011) kompatibilni se
+   vsemi prehledy (Dashboard, Activity, Search, metrics). */
+export function deadlineFields(input, existingData) {
+  const v = input || {};
+  const title = orez(v.text != null && v.text !== "" ? v.text : v.nazev);
+  const due = textNeboNull(v.deadline != null && v.deadline !== "" ? v.deadline : v.termin);
+  const prioritaRaw = orez(v.priorita);
+  const poznamka = textNeboNull(v.poznamka);
+  const data = kopieDat(existingData);
+  if (poznamka === null) delete data.poznamka;
+  else data.poznamka = poznamka;
+  return {
+    text: title,
+    priorita: prioritaRaw === "" ? null : Number(prioritaRaw),
+    deadline: due,
+    hotovo: Boolean(v.hotovo),
+    zakazka: textNeboNull(v.zakazka),
+    klient: textNeboNull(v.klient),
+    data,
+  };
+}
+
+/* Validace slibu (tabulka sliby, kolekce promises). */
+export function validatePromise(input) {
+  const v = input || {};
+  const errors = {};
+
+  if (orez(v.text) === "") errors.text = "Enter what was promised.";
+
+  const termin = orez(v.termin);
+  if (termin !== "" && !jeDatum(termin)) {
+    errors.termin = "Target date must be a valid date in the format YYYY-MM-DD.";
+  }
+
+  const splneno = orez(v.splneno);
+  if (splneno !== "" && !jeDatum(splneno)) {
+    errors.splneno = "Fulfilled date must be a valid date in the format YYYY-MM-DD.";
+  }
+
+  return errors;
+}
+
+/* Prevod slibu na sloupce tabulky sliby. Otevreny slib ma splneno = null. */
+export function promiseFields(input, existingData) {
+  const v = input || {};
+  const poznamka = textNeboNull(v.poznamka);
+  const data = kopieDat(existingData);
+  if (poznamka === null) delete data.poznamka;
+  else data.poznamka = poznamka;
+  return {
+    text: orez(v.text),
+    komu: textNeboNull(v.komu),
+    termin: textNeboNull(v.termin),
+    splneno: textNeboNull(v.splneno),
+    data,
+  };
+}
+
+/* Rozdeleni CSV textu na radky a bunky vcetne uvozovek a zdvojenych uvozovek. */
+function rozdelitCsv(text, oddelovac) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          cell += '"';
+          i += 1;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        cell += ch;
+      }
+      continue;
+    }
+
+    if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === oddelovac) {
+      row.push(cell);
+      cell = "";
+    } else if (ch === "\r") {
+      if (text[i + 1] === "\n") i += 1;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else if (ch === "\n") {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += ch;
+    }
+  }
+
+  if (inQuotes) return { rows: [], unclosed: true };
+  if (cell !== "" || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return { rows, unclosed: false };
+}
+
+function zjistitOddelovac(text) {
+  let carky = 0;
+  let stredniky = 0;
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === '"') {
+      inQuotes = !inQuotes;
+    } else if (!inQuotes) {
+      if (ch === "\n" || ch === "\r") break;
+      if (ch === ",") carky += 1;
+      else if (ch === ";") stredniky += 1;
+    }
+  }
+  return stredniky > carky ? ";" : ",";
+}
+
+function normalizovatDatumCsv(raw) {
+  const s = orez(raw);
+  if (s === "") return "";
+  if (jeDatum(s)) return s;
+  /* ISO cas ze Stripe nebo banky: YYYY-MM-DDTHH:mm... nebo YYYY-MM-DD HH:mm... */
+  if (s.length > 10 && (s[10] === "T" || s[10] === " ") && jeDatum(s.slice(0, 10))) {
+    return s.slice(0, 10);
+  }
+  /* Ceske bankovni datum D.M.RRRR nebo DD.MM.RRRR. */
+  const cz = /^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})$/.exec(s);
+  if (cz) {
+    const isoDatum =
+      cz[3] + "-" + cz[2].padStart(2, "0") + "-" + cz[1].padStart(2, "0");
+    if (jeDatum(isoDatum)) return isoDatum;
+  }
+  return "";
+}
+
+function normalizovatCastkuCsv(raw) {
+  let s = orez(raw).replace(/[\s\u00A0\u202F]/g, "");
+  if (s === "") return null;
+  /* Odstraneni beznych menovych pripon nebo predpon jen kdyz zbytek je cislo. */
+  s = s.replace(/^(CZK|EUR|USD|Kc|\$)/i, "").replace(/(CZK|EUR|USD|Kc)$/i, "");
+  if (s.includes(",") && s.includes(".")) {
+    if (s.lastIndexOf(",") > s.lastIndexOf(".")) {
+      s = s.replace(/\./g, "").replace(",", ".");
+    } else {
+      s = s.replace(/,/g, "");
+    }
+  } else if (s.includes(",")) {
+    s = s.replace(",", ".");
+  }
+  if (!/^[+-]?\d+(\.\d+)?$/.test(s)) return null;
+  const n = Number(s);
+  return Number.isFinite(n) && n !== 0 ? n : null;
+}
+
+function urcitDruhCsv(rawType, numericAmount) {
+  const t = orez(rawType).toLowerCase();
+  if (["expense", "out", "vydaj", "naklad", "debit", "payout", "fee"].includes(t)) {
+    return "expense";
+  }
+  if (["income", "in", "prijem", "credit", "charge", "payment"].includes(t)) {
+    return "income";
+  }
+  return numericAmount < 0 ? "expense" : "income";
+}
+
+/* Cisty parser bankovniho / Stripe / obecneho CSV do tvaru paymentFields.
+   Nikdy nevymysli chybejici popis, datum ani castku. */
+export function parseCashCSV(csvText) {
+  if (typeof csvText !== "string") {
+    return { rows: [], skipped: 0, errors: ["CSV input must be text."] };
+  }
+  const cisty = csvText.replace(/^\uFEFF/, "");
+  if (orez(cisty) === "") {
+    return { rows: [], skipped: 0, errors: [] };
+  }
+
+  const oddelovac = zjistitOddelovac(cisty);
+  const parsed = rozdelitCsv(cisty, oddelovac);
+  if (parsed.unclosed) {
+    return { rows: [], skipped: 0, errors: ["CSV contains an unclosed quoted field."] };
+  }
+
+  const neprazdne = parsed.rows.filter((r) => r.some((cell) => orez(cell) !== ""));
+  if (neprazdne.length === 0) {
+    return { rows: [], skipped: 0, errors: [] };
+  }
+
+  const hlavicka = neprazdne[0].map((h) => orez(h).toLowerCase());
+  const najitSloupec = (aliasy) => hlavicka.findIndex((h) => aliasy.includes(h));
+
+  const idxDatum = najitSloupec([
+    "date",
+    "datum",
+    "zaplaceno",
+    "paid_at",
+    "paid at",
+    "created",
+    "booking date",
+  ]);
+  const idxCastka = najitSloupec(["amount", "castka", "value", "objem"]);
+  const idxPopis = najitSloupec([
+    "description",
+    "popis",
+    "note",
+    "title",
+    "counterparty",
+    "protiucet",
+    "nazev",
+    "zprava",
+    "memo",
+    "text",
+  ]);
+  const idxDruh = najitSloupec(["type", "druh", "typ", "kind", "direction"]);
+  const idxCislo = najitSloupec(["reference", "cislo", "number", "invoice", "vs"]);
+
+  if (idxDatum === -1 || idxCastka === -1 || idxPopis === -1) {
+    return {
+      rows: [],
+      skipped: Math.max(0, neprazdne.length - 1),
+      errors: ["CSV header must include date, amount, and description columns."],
+    };
+  }
+
+  const rows = [];
+  const errors = [];
+  let skipped = 0;
+
+  for (let i = 1; i < neprazdne.length; i += 1) {
+    const radek = neprazdne[i];
+    const cisloRadku = i + 1;
+    const zaplaceno = normalizovatDatumCsv(radek[idxDatum]);
+    const castkaNum = normalizovatCastkuCsv(radek[idxCastka]);
+    const popis = orez(radek[idxPopis]);
+
+    if (!zaplaceno) {
+      skipped += 1;
+      errors.push("Row " + cisloRadku + ": invalid or missing date.");
+      continue;
+    }
+    if (castkaNum === null) {
+      skipped += 1;
+      errors.push("Row " + cisloRadku + ": invalid or zero amount.");
+      continue;
+    }
+    if (popis === "") {
+      skipped += 1;
+      errors.push("Row " + cisloRadku + ": missing description.");
+      continue;
+    }
+
+    const druh = urcitDruhCsv(idxDruh >= 0 ? radek[idxDruh] : "", castkaNum);
+    const cislo = idxCislo >= 0 ? radek[idxCislo] : "";
+    rows.push(
+      paymentFields({
+        popis,
+        castka: String(Math.abs(castkaNum)),
+        druh,
+        zaplaceno,
+        zakazka: "",
+        cislo,
+      })
+    );
+  }
+
+  return { rows, skipped, errors };
+}
+
+/* Overeni a normalizace JSON zalohy pracovniho prostoru. Prijima bud obalku
+   { version, exportedAt, storeData, marketData, portfolioHoldings }, nebo
+   samotny objekt storeData s alespon jednou znamou kolekci. */
+export function validateWorkspaceBackup(rawJson) {
+  let parsed = rawJson;
+  if (typeof rawJson === "string") {
+    if (orez(rawJson) === "") {
+      return { ok: false, error: "Backup file is empty." };
+    }
+    try {
+      parsed = JSON.parse(rawJson);
+    } catch {
+      return { ok: false, error: "Backup file is not valid JSON." };
+    }
+  }
+
+  if (!jeProstyObjekt(parsed)) {
+    return { ok: false, error: "Backup root must be a JSON object." };
+  }
+
+  const maObalku = Object.prototype.hasOwnProperty.call(parsed, "storeData");
+  const zdrojStore = maObalku ? parsed.storeData : parsed;
+
+  if (!jeProstyObjekt(zdrojStore)) {
+    return { ok: false, error: "Workspace store data must be an object." };
+  }
+
+  if (!maObalku && !KOLEKCE_ZALOHY.some((key) => Object.prototype.hasOwnProperty.call(zdrojStore, key))) {
+    return { ok: false, error: "File does not contain Papayai workspace data." };
+  }
+
+  const storeData = {};
+  for (const key of KOLEKCE_ZALOHY) {
+    const kolekce = zdrojStore[key];
+    if (kolekce === undefined) {
+      storeData[key] = [];
+      continue;
+    }
+    if (!Array.isArray(kolekce)) {
+      return { ok: false, error: 'Collection "' + key + '" must be an array.' };
+    }
+    if (!kolekce.every(jeProstyObjekt)) {
+      return { ok: false, error: 'Collection "' + key + '" contains an invalid record.' };
+    }
+    storeData[key] = kolekce.map((item) => ({ ...item }));
+  }
+
+  let marketData = null;
+  if (maObalku && parsed.marketData !== undefined && parsed.marketData !== null) {
+    if (!jeProstyObjekt(parsed.marketData)) {
+      return { ok: false, error: "Market data in backup must be an object." };
+    }
+    const { watchlist, alerts } = parsed.marketData;
+    if (watchlist !== undefined && !Array.isArray(watchlist)) {
+      return { ok: false, error: "Market watchlist in backup must be an array." };
+    }
+    if (alerts !== undefined && !Array.isArray(alerts)) {
+      return { ok: false, error: "Market alerts in backup must be an array." };
+    }
+    marketData = {
+      watchlist: Array.isArray(watchlist) ? [...watchlist] : [],
+      alerts: Array.isArray(alerts) ? alerts.map((a) => (jeProstyObjekt(a) ? { ...a } : a)) : [],
+    };
+  }
+
+  let portfolioHoldings = null;
+  if (maObalku && parsed.portfolioHoldings !== undefined && parsed.portfolioHoldings !== null) {
+    if (!Array.isArray(parsed.portfolioHoldings) || !parsed.portfolioHoldings.every(jeProstyObjekt)) {
+      return { ok: false, error: "Portfolio holdings in backup must be an array of records." };
+    }
+    portfolioHoldings = parsed.portfolioHoldings.map((h) => ({ ...h }));
+  }
+
+  return {
+    ok: true,
+    storeData,
+    marketData,
+    portfolioHoldings,
+  };
+}

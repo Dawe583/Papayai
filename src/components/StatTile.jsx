@@ -4,8 +4,10 @@
 /* Odstin dlazdice podle metriky. */
 const TONE_CLASS = {
   lime: "stat-tile--lime",
+  blue: "stat-tile--lime",
   cyan: "stat-tile--cyan",
   violet: "stat-tile--violet",
+  amber: "stat-tile--amber",
 };
 
 export default function StatTile({ label, value, hint, tone }) {

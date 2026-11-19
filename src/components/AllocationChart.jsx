@@ -3,12 +3,11 @@
    zakazane pomlcky ani CJK. Barvy jen z design tokenu. */
 import { compact, percent } from "../data/format";
 
-/* Paleta tokenu, cykluje se dokola, kdyz radku je vice nez barev. */
+/* Paleta Apple tokenu bez zelene, kazdy usek ma odlisny odstin. */
 const PALETA = [
-  "var(--accent-lime)",
-  "var(--accent-cyan)",
+  "var(--accent)",
   "var(--accent-violet)",
-  "var(--success)",
+  "var(--accent-cyan)",
   "var(--warning)",
   "var(--danger)",
 ];

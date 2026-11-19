@@ -1,20 +1,20 @@
-/* D87 - MUI theme. MUI potrebuje konkretni hex hodnoty (ne CSS var),
-   proto drzi barvy shodne s tokeny v tokens.css. Tma je vychozi rezim,
-   svetlo se zapina pres data-theme a exportovany lightTheme. */
+/* D95 - MUI theme sladene s Apple Titanium a Cobalt tokeny v tokens.css.
+   Tma je vychozi rezim, svetlo se zapina pres data-theme a lightTheme.
+   Zadne zelene barvy, komentare cesky bez diakritiky. */
 import { createTheme } from "@mui/material/styles";
 
 const systemFont =
-  '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  '-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
-/* Spolecna cast pro oba rezimy, lisici se jen paletou a pozadim vstupu. */
+/* Spolecna konfigurace komponent pro oba rezimy. */
 function createAppTheme({ mode, palette, outlinedBg }) {
   return createTheme({
     palette: { mode, ...palette },
-    shape: { borderRadius: 10 },
+    shape: { borderRadius: 12 },
     spacing: 8,
     typography: {
       fontFamily: systemFont,
-      button: { textTransform: "none", fontWeight: 600 },
+      button: { textTransform: "none", fontWeight: 600, letterSpacing: "-0.01em" },
     },
     components: {
       MuiButton: {
@@ -25,7 +25,7 @@ function createAppTheme({ mode, palette, outlinedBg }) {
       },
       MuiTextField: { defaultProps: { variant: "outlined", fullWidth: true } },
       MuiOutlinedInput: {
-        styleOverrides: { root: { borderRadius: 10, background: outlinedBg } },
+        styleOverrides: { root: { borderRadius: 12, background: outlinedBg } },
       },
       MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
       MuiCard: { defaultProps: { elevation: 0 } },
@@ -33,34 +33,34 @@ function createAppTheme({ mode, palette, outlinedBg }) {
   });
 }
 
-/* Tmavy zaklad. Primarni teal, sekundarni cyan, doplnky syte. */
+/* Tmavy zaklad: Apple System Blue, Iris a Electric Sky. */
 export const theme = createAppTheme({
   mode: "dark",
   palette: {
-    primary: { main: "#00F19F", contrastText: "#0A0A0C" },
-    secondary: { main: "#00E5FF" },
-    error: { main: "#FF0026" },
-    warning: { main: "#FFDE00" },
-    success: { main: "#16EC06" },
-    background: { default: "#0A0A0C", paper: "#16161A" },
-    text: { primary: "#FFFFFF", secondary: "#A1A1AA" },
-    divider: "#2A2A30",
+    primary: { main: "#0A84FF", contrastText: "#FFFFFF" },
+    secondary: { main: "#A78BFA", contrastText: "#FFFFFF" },
+    error: { main: "#FF453A", contrastText: "#FFFFFF" },
+    warning: { main: "#FBBF24", contrastText: "#090B10" },
+    success: { main: "#38BDF8", contrastText: "#090B10" },
+    background: { default: "#090B10", paper: "#171C29" },
+    text: { primary: "#F5F7FA", secondary: "#9BA4B8" },
+    divider: "rgba(255, 255, 255, 0.08)",
   },
-  outlinedBg: "#16161A",
+  outlinedBg: "#111520",
 });
 
-/* Svetla alternativa pro data-theme="light". Modry akcent. */
+/* Svetla alternativa pro data-theme="light": Apple Blue a ciste bile karty. */
 export const lightTheme = createAppTheme({
   mode: "light",
   palette: {
-    primary: { main: "#1565C0", contrastText: "#FFFFFF" },
-    secondary: { main: "#0093E7" },
-    error: { main: "#C62836" },
-    warning: { main: "#8A4F00" },
-    success: { main: "#1A7F5A" },
-    background: { default: "#FFFFFF", paper: "#F2F4F7" },
-    text: { primary: "#1C2430", secondary: "#465065" },
-    divider: "#DCE3EC",
+    primary: { main: "#0071E3", contrastText: "#FFFFFF" },
+    secondary: { main: "#6D28D9", contrastText: "#FFFFFF" },
+    error: { main: "#DC2626", contrastText: "#FFFFFF" },
+    warning: { main: "#B45309", contrastText: "#FFFFFF" },
+    success: { main: "#0284C7", contrastText: "#FFFFFF" },
+    background: { default: "#F5F6FA", paper: "#FFFFFF" },
+    text: { primary: "#0F172A", secondary: "#475569" },
+    divider: "rgba(15, 23, 42, 0.09)",
   },
   outlinedBg: "#FFFFFF",
 });

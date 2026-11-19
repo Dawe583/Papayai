@@ -1,5 +1,5 @@
 /* D86 - crypto tracker z verejneho CoinGecko API, bez klice. */
-import { fetchCoinLoreMarkets } from "./coinlore";
+import { fetchCoinLoreMarkets } from "./coinlore.js";
 
 const API =
   "https://api.coingecko.com/api/v3/simple/price" +
@@ -29,18 +29,9 @@ export async function fetchCrypto() {
   });
 }
 
-export function money(value, currency = "CZK") {
-  if (value == null) return "Not recorded";
-  try {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 0,
-    }).format(value);
-  } catch {
-    return String(value);
-  }
-}
+/* D95 - money je jedina implementace ve format.js. Zdejsi kopie mela stejnou
+   chybu (NaN v UI), proto se jen preposila, aby se opravy nerozchazely. */
+export { money } from "./format.js";
 
 /* Spolecny GET a kontrola odpovedi, chyby se hlasuji anglicky. */
 async function getJson(path, errorMessage) {

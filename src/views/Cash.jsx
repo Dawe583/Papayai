@@ -1,25 +1,45 @@
-/* D87 - obrazovka Cash ve stylu Whoop Recovery. Vsechna cisla jen ze store.data.payments
-   a invoices, zadna vymyslena hodnota. UI anglicky, komentare cesky, bez zakazanych pomlcek. */
-import { useMemo } from "react";
+/* D95 - obrazovka Cash: mistni penizni tok, platby, faktury a CSV import/export.
+   Vsechna cisla vychazeji jen ze store.data.payments a store.data.invoices,
+   zadna vymyslena data. UI anglicky, komentare cesky bez diakritiky. */
+import { useMemo, useState } from "react";
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  ChevronRight,
+  Download,
   FileText,
-  Inbox,
+  Plus,
+  Upload,
   Wallet,
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { money } from "../data/format";
+import { toCSV, downloadText } from "../data/export";
+import { localDate, paymentFields, parseCashCSV } from "../data/records";
 import BigNumber from "../components/BigNumber";
 import Sparkline from "../components/Sparkline";
+import Segmented from "../components/Segmented";
+import EmptyState from "../components/EmptyState";
+import PaymentForm from "../components/PaymentForm";
+import InvoiceForm from "../components/InvoiceForm";
 
-/* Pole z kontextu muze byt nedefinovane, vzdy vratime pole. */
+const PAYMENT_FILTERS = ["All", "Income", "Expenses"];
+const INVOICE_FILTERS = ["All", "Unpaid", "Paid"];
+
+const CSV_COLUMNS = [
+  { key: "date", label: "Date" },
+  { key: "description", label: "Description" },
+  { key: "type", label: "Type" },
+  { key: "amount", label: "Amount" },
+  { key: "job", label: "Job" },
+  { key: "reference", label: "Reference" },
+];
+
 function seznam(arr) {
   return Array.isArray(arr) ? arr : [];
 }
 
-/* Supabase vraci ceske sloupce, anglicke klice jsou fallbackem pro normalizovana data.
-   Nula je platna hodnota, proto ji test vynechava jen pri null/undefined/prazdnem retezci. */
 function pole(rad, ...klice) {
   for (const klic of klice) {
     const hodnota = rad && rad[klic];
@@ -32,18 +52,15 @@ function text(hodnota) {
   return hodnota === null || hodnota === undefined ? "" : String(hodnota);
 }
 
-/* Smazane zaznamy se v penizkove prehledu nepocitaji. */
 function jeZivy(rad) {
   return Boolean(rad) && !rad.smazano;
 }
 
-/* Castka se jen cte z dat, nikdy se nevymysli. */
 function castka(rad) {
   const n = Number(pole(rad, "amount", "castka"));
   return Number.isFinite(n) ? n : 0;
 }
 
-/* Datum z db je RRRR-MM-DD nebo ISO timestamp, klic mesice je prvních 7 znaku. */
 function datum(rad) {
   const hodnota = pole(rad, "date", "datum", "zaplaceno", "vystaveno", "paidAt");
   if (hodnota === null || hodnota === undefined || hodnota === "") return "";
@@ -54,36 +71,15 @@ function klicMesice(hodnota) {
   return text(hodnota).slice(0, 7);
 }
 
-function mesicDnes() {
-  const n = new Date();
-  return String(n.getFullYear()) + "-" + String(n.getMonth() + 1).padStart(2, "0");
-}
-
-/* Klic dne v mistnim case, format RRRR-MM-DD. */
-function denKlic(d) {
-  return (
-    String(d.getFullYear()) +
-    "-" +
-    String(d.getMonth() + 1).padStart(2, "0") +
-    "-" +
-    String(d.getDate()).padStart(2, "0")
-  );
-}
-
-/* Poslednich 30 kalendarnich dnu vcetne dneska, od nejstarsiho. */
 function poslednich30Dnu() {
   const dnes = new Date();
   const dny = [];
   for (let i = 29; i >= 0; i -= 1) {
-    dny.push(
-      denKlic(new Date(dnes.getFullYear(), dnes.getMonth(), dnes.getDate() - i))
-    );
+    dny.push(localDate(new Date(dnes.getFullYear(), dnes.getMonth(), dnes.getDate() - i)));
   }
   return dny;
 }
 
-/* Soucet absolutnich casted plateb podle dne za poslednich 30 dnu.
-   Dny bez platby maji nulu, zadne hodnoty se nedoplnuji. */
 function denniPlatby(platby) {
   const dny = poslednich30Dnu();
   const soucty = new Map(dny.map((k) => [k, 0]));
@@ -96,26 +92,34 @@ function denniPlatby(platby) {
   return dny.map((k) => soucty.get(k));
 }
 
-/* Prijem versus vydaj urci explicitni typ, jinak znamenko castky. */
 function jeVydaj(rad) {
-  const typ = text(pole(rad, "type", "typ", "kind")).toLowerCase();
+  const typ = text(
+    pole(rad, "type", "typ", "kind", "druh") || (rad && rad.data && rad.data.typ)
+  ).toLowerCase();
   if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
   if (["income", "in", "prijem", "credit"].includes(typ)) return false;
   return castka(rad) < 0;
 }
 
-/* Faktura je nezaplacena podle statusu, cesky alias je nezaplaceno. */
-function jeNezaplaceno(rad) {
+function jeZaplacenaFaktura(rad) {
   const status = text(pole(rad, "status", "stav")).toLowerCase();
-  return status === "unpaid" || status === "nezaplaceno";
+  if (status === "paid" || status === "zaplaceno") return true;
+  if (status === "unpaid" || status === "nezaplaceno") return false;
+  return Boolean(pole(rad, "zaplaceno"));
 }
 
+/* Prvni volba je data.popis z mistniho formulare, pak sloupce tabulky platby. */
 function popisPlatby(rad) {
+  const zDat = rad && rad.data && text(rad.data.popis).trim();
+  if (zDat) return zDat;
   return text(pole(rad, "description", "popis", "nazev", "cislo", "druh", "text")) || "Payment";
 }
 
 function popisFaktury(rad) {
-  return text(pole(rad, "description", "popis", "nazev", "cislo", "number")) || "Invoice";
+  const cislo = text(pole(rad, "cislo", "number")).trim();
+  const popis = text((rad && rad.data && rad.data.popis) || pole(rad, "popis", "description", "nazev")).trim();
+  if (cislo && popis) return cislo + " - " + popis;
+  return cislo || popis || "Invoice";
 }
 
 function splatnost(rad) {
@@ -124,70 +128,164 @@ function splatnost(rad) {
   return String(hodnota).slice(0, 10);
 }
 
-/* Nej novejsi zaznam nahoru, zaznamy bez data az na konec. */
 function sestupne(a, b) {
   const da = datum(a);
   const db = datum(b);
   if (da === db) return 0;
+  if (!da) return 1;
+  if (!db) return -1;
   return da < db ? 1 : -1;
 }
 
-function EmptyState({ title }) {
-  return (
-    <div className="app-empty" role="status">
-      <Inbox size={32} aria-hidden="true" />
-      <h3 className="app-empty-title">{title}</h3>
-    </div>
-  );
+function sestupneFaktury(a, b) {
+  const da = splatnost(a) || datum(a);
+  const db = splatnost(b) || datum(b);
+  if (da === db) return 0;
+  if (!da) return 1;
+  if (!db) return -1;
+  return da < db ? 1 : -1;
 }
 
-/* Radek seznamu drzi 44 px, stejne jako ostatni obrazovky. */
-function Radek({ detail, hlavni, hodnota }) {
+function znamenkoCastky(rad) {
+  const vydaj = jeVydaj(rad);
+  const abs = Math.abs(castka(rad));
+  return (vydaj ? "-" : "+") + money(abs);
+}
+
+function CsvImportDialog({ onImport, onClose }) {
+  const [fileName, setFileName] = useState("");
+  const [preview, setPreview] = useState(null);
+  const [readError, setReadError] = useState("");
+
+  const vybratSoubor = (event) => {
+    const file = event.target.files && event.target.files[0];
+    setReadError("");
+    if (!file) {
+      setFileName("");
+      setPreview(null);
+      return;
+    }
+    setFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const content = typeof reader.result === "string" ? reader.result : "";
+      setPreview(parseCashCSV(content));
+    };
+    reader.onerror = () => {
+      setPreview(null);
+      setReadError("Could not read the selected CSV file.");
+    };
+    reader.readAsText(file);
+  };
+
+  const potvrdit = () => {
+    if (!preview || preview.rows.length === 0) return;
+    onImport(preview.rows);
+  };
+
   return (
-    <div
-      className="app-list-item"
-      style={{ boxSizing: "border-box", height: 44, minHeight: 44, padding: "0 var(--s2)" }}
-    >
-      <div
-        className="app-list-main"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "minmax(0,0.9fr) minmax(0,1.6fr) minmax(0,0.9fr)",
-          gap: 12,
-          alignItems: "center",
-        }}
-      >
-        <span className="app-kpi-hint" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {detail}
-        </span>
-        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: 600 }}>
-          {hlavni}
-        </span>
-        <span className="app-list-value" style={{ textAlign: "right", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {hodnota}
-        </span>
-      </div>
-    </div>
+    <Dialog open onClose={onClose} fullWidth maxWidth="xs" aria-labelledby="csv-import-title">
+      <DialogTitle id="csv-import-title">Import payments from CSV</DialogTitle>
+      <DialogContent>
+        <div className="record-form">
+          <div className="form-field">
+            <label className="form-label" htmlFor="cash-csv-file">
+              Bank or Stripe CSV file
+            </label>
+            <input
+              id="cash-csv-file"
+              className="form-input"
+              type="file"
+              accept=".csv,text/csv"
+              onChange={vybratSoubor}
+            />
+            <span className="app-kpi-hint">
+              Columns matched automatically: date, amount, description (comma or semicolon).
+            </span>
+          </div>
+
+          {readError ? (
+            <p className="form-error" role="alert">
+              {readError}
+            </p>
+          ) : null}
+
+          {preview ? (
+            <div className="csv-preview" role="status" aria-live="polite">
+              <div>
+                <strong>{fileName || "Selected file"}</strong>
+              </div>
+              <div className="app-kpi-hint">
+                Ready to import: <strong>{preview.rows.length}</strong> payment
+                {preview.rows.length === 1 ? "" : "s"} | Skipped rows:{" "}
+                <strong>{preview.skipped}</strong>
+              </div>
+              {preview.errors.length > 0 ? (
+                <ul className="csv-preview__errors">
+                  {preview.errors.slice(0, 6).map((err, index) => (
+                    <li key={index}>{err}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      </DialogContent>
+      <DialogActions className="record-form__actions">
+        <Button onClick={onClose}>Cancel</Button>
+        <Button
+          variant="contained"
+          disabled={!preview || preview.rows.length === 0}
+          onClick={potvrdit}
+        >
+          Import {preview && preview.rows.length > 0 ? preview.rows.length : ""}
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 }
 
 export default function Cash() {
-  const { data } = useStore();
+  const { data, addRecord, addRecords, updateRecord, removeRecord, notify } = useStore();
+  const [paymentFilter, setPaymentFilter] = useState("All");
+  const [invoiceFilter, setInvoiceFilter] = useState("All");
+  const [paymentForm, setPaymentForm] = useState(null);
+  const [invoiceForm, setInvoiceForm] = useState(null);
+  const [csvOpen, setCsvOpen] = useState(false);
 
-  const payments = useMemo(
-    () => seznam(data && data.payments).filter(jeZivy),
-    [data]
-  );
-  const invoices = useMemo(
-    () => seznam(data && data.invoices).filter(jeZivy),
-    [data]
-  );
+  const payments = useMemo(() => seznam(data && data.payments).filter(jeZivy), [data]);
+  const invoices = useMemo(() => seznam(data && data.invoices).filter(jeZivy), [data]);
+  const jobs = useMemo(() => seznam(data && data.jobs), [data]);
+  const clients = useMemo(() => seznam(data && data.clients), [data]);
+
+  const dnes = localDate();
+  const mesic = dnes.slice(0, 7);
+
+  const jmenoZakazky = (id) => {
+    if (!id) return "";
+    const job = jobs.find((j) => j && j.id === id);
+    return (job && (job.nazev || job.title || job.name)) || String(id);
+  };
+
+  const jmenoKlienta = (id) => {
+    if (!id) return "No client";
+    const client = clients.find((c) => c && c.id === id);
+    return (client && (client.jmeno || client.name)) || String(id);
+  };
+
+  const maPropojenouPlatbu = (invoice) => {
+    if (!invoice) return false;
+    return payments.some(
+      (p) =>
+        (p.data && p.data.faktura && invoice.id && p.data.faktura === invoice.id) ||
+        (invoice.cislo && p.cislo && String(p.cislo) === String(invoice.cislo))
+    );
+  };
 
   const kpi = useMemo(() => {
     let balance = 0;
     let income = 0;
     let expense = 0;
-    const mesic = mesicDnes();
     for (const p of payments) {
       const n = Math.abs(castka(p));
       const vydaj = jeVydaj(p);
@@ -198,20 +296,120 @@ export default function Cash() {
       }
     }
     return { balance, income, expense };
-  }, [payments]);
+  }, [payments, mesic]);
 
   const denni = useMemo(() => denniPlatby(payments), [payments]);
-  const nedavne = useMemo(() => [...payments].sort(sestupne), [payments]);
-  const nezaplacene = useMemo(
-    () => invoices.filter(jeNezaplaceno),
-    [invoices]
-  );
 
-  const prazdno = payments.length === 0 && invoices.length === 0;
+  const serazenePlatby = useMemo(() => [...payments].sort(sestupne), [payments]);
+  const viditelnePlatby = useMemo(() => {
+    if (paymentFilter === "Income") return serazenePlatby.filter((p) => !jeVydaj(p));
+    if (paymentFilter === "Expenses") return serazenePlatby.filter(jeVydaj);
+    return serazenePlatby;
+  }, [serazenePlatby, paymentFilter]);
+
+  const serazeneFaktury = useMemo(() => [...invoices].sort(sestupneFaktury), [invoices]);
+  const viditelneFaktury = useMemo(() => {
+    if (invoiceFilter === "Unpaid") return serazeneFaktury.filter((f) => !jeZaplacenaFaktura(f));
+    if (invoiceFilter === "Paid") return serazeneFaktury.filter(jeZaplacenaFaktura);
+    return serazeneFaktury;
+  }, [serazeneFaktury, invoiceFilter]);
+
+  const ulozitPlatbu = (fields) => {
+    if (paymentForm.payment) updateRecord("payments", paymentForm.payment.id, fields);
+    else addRecord("payments", fields);
+    setPaymentForm(null);
+  };
+
+  const smazatPlatbu = () => {
+    removeRecord("payments", paymentForm.payment.id);
+    setPaymentForm(null);
+  };
+
+  const zaznamenatPlatbuZFaktury = (invoiceId, fields) => {
+    const castkaNum = Math.abs(Number(fields.castka));
+    if (!Number.isFinite(castkaNum) || castkaNum <= 0) return;
+    const popis = fields.cislo
+      ? "Invoice " + fields.cislo + (fields.popis ? " - " + fields.popis : "")
+      : fields.popis || "Invoice payment";
+    addRecord(
+      "payments",
+      paymentFields(
+        {
+          popis,
+          castka: String(castkaNum),
+          druh: "income",
+          zaplaceno: fields.zaplaceno || dnes,
+          zakazka: fields.zakazka || "",
+          cislo: fields.cislo || "",
+        },
+        { faktura: invoiceId }
+      )
+    );
+  };
+
+  const ulozitFakturu = (fields, vytvoritPlatbu) => {
+    let cilId = invoiceForm.invoice && invoiceForm.invoice.id;
+    if (invoiceForm.invoice) {
+      updateRecord("invoices", invoiceForm.invoice.id, fields);
+    } else {
+      const created = addRecord("invoices", fields);
+      cilId = created && created.id;
+    }
+    if (vytvoritPlatbu) {
+      zaznamenatPlatbuZFaktury(cilId, fields);
+    }
+    setInvoiceForm(null);
+  };
+
+  const smazatFakturu = () => {
+    removeRecord("invoices", invoiceForm.invoice.id);
+    setInvoiceForm(null);
+  };
+
+  const oznacitZaplaceno = (invoice) => {
+    const dnesni = localDate();
+    updateRecord("invoices", invoice.id, { stav: "paid", zaplaceno: dnesni });
+    if (!maPropojenouPlatbu(invoice)) {
+      zaznamenatPlatbuZFaktury(invoice.id, {
+        cislo: invoice.cislo || "",
+        popis: (invoice.data && invoice.data.popis) || invoice.popis || "",
+        castka: Math.abs(castka(invoice)),
+        zaplaceno: dnesni,
+        zakazka: invoice.zakazka || "",
+      });
+    }
+  };
+
+  const exportovatCsv = () => {
+    if (serazenePlatby.length === 0) {
+      notify("No payments to export");
+      return;
+    }
+    const rows = serazenePlatby.map((p) => ({
+      date: datum(p),
+      description: popisPlatby(p),
+      type: jeVydaj(p) ? "expense" : "income",
+      amount: jeVydaj(p) ? -Math.abs(castka(p)) : Math.abs(castka(p)),
+      job: jmenoZakazky(p.zakazka),
+      reference: text(p.cislo),
+    }));
+    const csv = toCSV(rows, CSV_COLUMNS);
+    downloadText(csv, "papayai-cash-" + dnes + ".csv", "text/csv;charset=utf-8");
+    notify("Cash CSV exported", "success");
+  };
+
+  const importovatCsv = (rows) => {
+    if (typeof addRecords === "function") {
+      addRecords("payments", rows);
+    } else {
+      for (const row of rows) addRecord("payments", row);
+    }
+    setCsvOpen(false);
+  };
 
   return (
     <div>
-      {/* HERO: tri barevne karty odvozene vyhradne z plateb. */}
+      {/* Tri KPI karty odvozene z mistnich plateb bez jakekoli zelene barvy. */}
       <div
         className="app-grid"
         style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}
@@ -220,7 +418,6 @@ export default function Cash() {
           value={money(kpi.balance)}
           label="Balance"
           hint="All recorded payments"
-          tone="lime"
           icon={Wallet}
         />
         <BigNumber
@@ -239,69 +436,222 @@ export default function Cash() {
         />
       </div>
 
-      {prazdno ? (
-        <section className="app-section">
-          <EmptyState title="No cash records yet." />
+      {/* Rychle akce pro zapis platby, vystaveni faktury a CSV vymenu. */}
+      <section className="app-section" aria-label="Cash actions">
+        <div className="form-actions-bar">
+          <Button
+            variant="contained"
+            startIcon={<Plus size={18} aria-hidden="true" />}
+            onClick={() => setPaymentForm({ payment: null })}
+          >
+            Add payment
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<Plus size={18} aria-hidden="true" />}
+            onClick={() => setInvoiceForm({ invoice: null })}
+          >
+            Add invoice
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<Upload size={18} aria-hidden="true" />}
+            onClick={() => setCsvOpen(true)}
+          >
+            Import CSV
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<Download size={18} aria-hidden="true" />}
+            disabled={payments.length === 0}
+            onClick={exportovatCsv}
+          >
+            Export CSV
+          </Button>
+        </div>
+      </section>
+
+      {payments.length > 0 ? (
+        <section className="app-section" aria-labelledby="trend-heading">
+          <div className="app-section-head">
+            <h2 id="trend-heading">Payments trend</h2>
+            <span className="app-kpi-hint">Last 30 days</span>
+          </div>
+          <div className="app-card">
+            <Sparkline values={denni} color="var(--accent-cyan)" />
+          </div>
         </section>
-      ) : (
-        <>
-          {payments.length > 0 ? (
-            <section className="app-section" aria-labelledby="trend-heading">
-              <div className="app-section-head">
-                <h2 id="trend-heading">Payments trend</h2>
-                <span className="app-kpi-hint">Last 30 days</span>
-              </div>
-              <div className="app-card">
-                <Sparkline values={denni} />
-              </div>
-            </section>
-          ) : null}
+      ) : null}
 
-          <section className="app-section" aria-labelledby="payments-heading">
-            <div className="app-section-head">
-              <h2 id="payments-heading">
-                <Wallet size={20} aria-hidden="true" /> Recent payments
-              </h2>
-            </div>
-            {nedavne.length === 0 ? (
-              <EmptyState title="No payments yet." />
-            ) : (
-              <div className="app-list">
-                {nedavne.map((p, i) => (
-                  <Radek
-                    key={(p && (p.id || p.cislo)) || i}
-                    detail={datum(p) || "No date"}
-                    hlavni={popisPlatby(p)}
-                    hodnota={money(castka(p))}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
+      {/* Sekce plateb s filtrem All / Income / Expenses a upravou po kliknuti. */}
+      <section className="app-section" aria-labelledby="payments-heading">
+        <div className="app-section-head record-head">
+          <h2 id="payments-heading">
+            <Wallet size={20} aria-hidden="true" /> Payments
+          </h2>
+          <div className="record-head__tools">
+            <Segmented
+              label="Filter payments"
+              options={PAYMENT_FILTERS}
+              value={paymentFilter}
+              onChange={setPaymentFilter}
+            />
+          </div>
+        </div>
 
-          <section className="app-section" aria-labelledby="unpaid-heading">
-            <div className="app-section-head">
-              <h2 id="unpaid-heading">
-                <FileText size={20} aria-hidden="true" /> Unpaid invoices
-              </h2>
-            </div>
-            {nezaplacene.length === 0 ? (
-              <EmptyState title="No unpaid invoices." />
-            ) : (
-              <div className="app-list">
-                {nezaplacene.map((f, i) => (
-                  <Radek
-                    key={(f && (f.id || f.cislo)) || i}
-                    detail={splatnost(f) || "No due date"}
-                    hlavni={popisFaktury(f)}
-                    hodnota={money(castka(f))}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-        </>
-      )}
+        {payments.length === 0 ? (
+          <EmptyState
+            title="No payments yet."
+            detail="Record income or expenses, or import a CSV export."
+            action={{ label: "Add payment", onClick: () => setPaymentForm({ payment: null }) }}
+          />
+        ) : viditelnePlatby.length === 0 ? (
+          <EmptyState title="No matching payments." />
+        ) : (
+          <div className="app-list">
+            {viditelnePlatby.map((p, i) => {
+              const popis = popisPlatby(p);
+              const den = datum(p) || "No date";
+              const zakazkaNazev = jmenoZakazky(p.zakazka);
+              const vydaj = jeVydaj(p);
+              const castkaText = znamenkoCastky(p);
+              const meta = zakazkaNazev || (p.cislo ? "Ref " + p.cislo : vydaj ? "Expense" : "Income");
+              return (
+                <button
+                  type="button"
+                  className="app-list-item record-row"
+                  key={(p && (p.id || p.cislo)) || i}
+                  onClick={() => setPaymentForm({ payment: p })}
+                  aria-label={"Edit payment: " + [popis, den, castkaText].join(", ")}
+                >
+                  <span className="app-list-main record-row__grid record-row__grid--payment">
+                    <span className="app-kpi-hint record-row__date">{den}</span>
+                    <span className="record-row__name">{popis}</span>
+                    <span className="app-kpi-hint record-row__meta">{meta}</span>
+                    <span
+                      className={
+                        "app-list-value record-row__price record-row__end " +
+                        (vydaj ? "record-amount--out" : "record-amount--in")
+                      }
+                    >
+                      {castkaText}
+                    </span>
+                  </span>
+                  <ChevronRight size={16} aria-hidden="true" />
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Sekce faktur s filtrem All / Unpaid / Paid a 1-tap uhrazenim. */}
+      <section className="app-section" aria-labelledby="invoices-heading">
+        <div className="app-section-head record-head">
+          <h2 id="invoices-heading">
+            <FileText size={20} aria-hidden="true" /> Invoices
+          </h2>
+          <div className="record-head__tools">
+            <Segmented
+              label="Filter invoices"
+              options={INVOICE_FILTERS}
+              value={invoiceFilter}
+              onChange={setInvoiceFilter}
+            />
+          </div>
+        </div>
+
+        {invoices.length === 0 ? (
+          <EmptyState
+            title="No invoices yet."
+            detail="Track issued invoices and mark them paid in one tap."
+            action={{ label: "Add invoice", onClick: () => setInvoiceForm({ invoice: null }) }}
+          />
+        ) : viditelneFaktury.length === 0 ? (
+          <EmptyState title="No matching invoices." />
+        ) : (
+          <div className="app-list">
+            {viditelneFaktury.map((f, i) => {
+              const nazev = popisFaktury(f);
+              const klient = jmenoKlienta(f.klient);
+              const due = splatnost(f);
+              const zaplaceno = jeZaplacenaFaktura(f);
+              const poSplatnosti = !zaplaceno && Boolean(due) && due < dnes;
+              const cena = money(Math.abs(castka(f)));
+              return (
+                <div className="app-list-item record-item" key={(f && (f.id || f.cislo)) || i}>
+                  <button
+                    type="button"
+                    className="record-row record-row--embedded"
+                    onClick={() => setInvoiceForm({ invoice: f })}
+                    aria-label={"Edit invoice: " + [nazev, klient, cena].join(", ")}
+                  >
+                    <span className="app-list-main record-row__grid record-row__grid--invoice">
+                      <span className="record-row__name">{nazev}</span>
+                      <span className="app-kpi-hint record-row__client">{klient}</span>
+                      <span className="app-kpi-hint record-row__due">
+                        {zaplaceno ? (
+                          <span className="record-badge record-badge--paid">
+                            Paid{f.zaplaceno ? " " + String(f.zaplaceno).slice(0, 10) : ""}
+                          </span>
+                        ) : poSplatnosti ? (
+                          <span className="record-badge record-badge--overdue">
+                            Overdue {due}
+                          </span>
+                        ) : due ? (
+                          "Due " + due
+                        ) : (
+                          "No due date"
+                        )}
+                      </span>
+                      <span className="app-list-value record-row__price record-row__end">
+                        {cena}
+                      </span>
+                    </span>
+                    <ChevronRight size={16} aria-hidden="true" />
+                  </button>
+                  {!zaplaceno && f.id ? (
+                    <button
+                      type="button"
+                      className="record-action"
+                      onClick={() => oznacitZaplaceno(f)}
+                      aria-label={"Mark invoice paid: " + nazev}
+                    >
+                      Mark paid
+                    </button>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {paymentForm ? (
+        <PaymentForm
+          payment={paymentForm.payment}
+          jobs={jobs}
+          onSave={ulozitPlatbu}
+          onDelete={smazatPlatbu}
+          onClose={() => setPaymentForm(null)}
+        />
+      ) : null}
+
+      {invoiceForm ? (
+        <InvoiceForm
+          invoice={invoiceForm.invoice}
+          clients={clients}
+          jobs={jobs}
+          hasLinkedPayment={maPropojenouPlatbu(invoiceForm.invoice)}
+          onSave={ulozitFakturu}
+          onDelete={smazatFakturu}
+          onClose={() => setInvoiceForm(null)}
+        />
+      ) : null}
+
+      {csvOpen ? (
+        <CsvImportDialog onImport={importovatCsv} onClose={() => setCsvOpen(false)} />
+      ) : null}
     </div>
   );
 }

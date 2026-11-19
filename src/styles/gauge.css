@@ -22,7 +22,7 @@
 /* Pozadi drahy kruhu. */
 .gauge-track {
   fill: none;
-  stroke: var(--border, var(--separator));
+  stroke: var(--track, var(--border));
   stroke-width: var(--gauge-stroke);
 }
 

@@ -1,0 +1,130 @@
+/* D95 - formular klienta v MUI Dialogu: novy zaznam, uprava a smazani
+   s potvrzenim. Dialog resi focus trap, Escape a aria.
+   UI anglicky, komentare cesky. Zadna vymyslena data, jen predane props. */
+import { useState } from "react";
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
+import { validateClient, clientFields } from "../data/records";
+
+function text(value) {
+  return value === null || value === undefined ? "" : String(value);
+}
+
+/* client = null znamena noveho klienta. Web neni sloupec tabulky klienti,
+   proto se cte i zapisuje pres data.web. */
+export default function ClientForm({ client, onSave, onDelete, onClose }) {
+  const [values, setValues] = useState(() => ({
+    jmeno: text(client && client.jmeno),
+    kontakt: text(client && client.kontakt),
+    mesto: text(client && client.mesto),
+    web: text(client && ((client.data && client.data.web) || client.web || client.website)),
+    poznamka: text(client && client.poznamka),
+  }));
+  const [submitted, setSubmitted] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+
+  /* Chyby se ukazuji az po prvnim pokusu o ulozeni, potom se hlidaji prubezne. */
+  const errors = submitted ? validateClient(values) : {};
+  const set = (key) => (event) => setValues((prev) => ({ ...prev, [key]: event.target.value }));
+
+  const odeslat = (event) => {
+    event.preventDefault();
+    const found = validateClient(values);
+    setSubmitted(true);
+    if (found.jmeno) {
+      /* Fokus na chybne pole, ctecka precte popisek i chybu. */
+      const input = event.currentTarget.elements.namedItem("jmeno");
+      if (input && input.focus) input.focus();
+      return;
+    }
+    onSave(clientFields(values, client && client.data));
+  };
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      fullWidth
+      maxWidth="xs"
+      aria-labelledby="client-form-title"
+      PaperProps={{ component: "form", onSubmit: odeslat, noValidate: true }}
+    >
+      <DialogTitle id="client-form-title">{client ? "Edit client" : "Add client"}</DialogTitle>
+      <DialogContent>
+        <div className="record-form">
+          <TextField
+            name="jmeno"
+            label="Name"
+            required
+            autoFocus={!client}
+            autoComplete="off"
+            value={values.jmeno}
+            onChange={set("jmeno")}
+            error={Boolean(errors.jmeno)}
+            helperText={errors.jmeno}
+          />
+          <TextField
+            name="kontakt"
+            label="Contact"
+            autoComplete="off"
+            value={values.kontakt}
+            onChange={set("kontakt")}
+            helperText="Email or phone"
+          />
+          <TextField
+            name="mesto"
+            label="City"
+            autoComplete="off"
+            value={values.mesto}
+            onChange={set("mesto")}
+          />
+          <TextField
+            name="web"
+            label="Website"
+            autoComplete="off"
+            value={values.web}
+            onChange={set("web")}
+            slotProps={{ htmlInput: { inputMode: "url", autoCapitalize: "none" } }}
+          />
+          <TextField
+            name="poznamka"
+            label="Note"
+            multiline
+            minRows={2}
+            autoComplete="off"
+            value={values.poznamka}
+            onChange={set("poznamka")}
+          />
+        </div>
+      </DialogContent>
+      <DialogActions className="record-form__actions">
+        {confirming ? (
+          <>
+            <p className="record-form__confirm" role="alert">
+              Delete this client? It will disappear from your lists.
+            </p>
+            {/* Klice vynuti nove tlacitko, jinak by React znovu pouzil Cancel
+                a autoFocus by se neprovedl. Fokus jde na bezpecnou volbu. */}
+            <Button key="keep" autoFocus onClick={() => setConfirming(false)}>
+              Keep client
+            </Button>
+            <Button key="confirm" color="error" variant="outlined" onClick={onDelete}>
+              Delete client
+            </Button>
+          </>
+        ) : (
+          <>
+            {client ? (
+              <Button color="error" onClick={() => setConfirming(true)} sx={{ marginRight: "auto" }}>
+                Delete
+              </Button>
+            ) : null}
+            <Button onClick={onClose}>Cancel</Button>
+            <Button type="submit" variant="contained">
+              Save client
+            </Button>
+          </>
+        )}
+      </DialogActions>
+    </Dialog>
+  );
+}

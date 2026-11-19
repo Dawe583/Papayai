@@ -1,10 +1,12 @@
 /* D87 - obrazovka Jobs ve stylu WHOOP Strain. Vsechna data jen ze store.data.jobs,
    zadna vymyslena cisla. UI anglicky, komentare cesky, zakazane pomlcky se neobjevi. */
 import { useMemo, useState } from "react";
-import { BriefcaseBusiness } from "lucide-react";
+import { Button } from "@mui/material";
+import { BriefcaseBusiness, ChevronRight, Plus } from "lucide-react";
 import BigNumber from "../components/BigNumber";
 import Segmented from "../components/Segmented";
 import EmptyState from "../components/EmptyState";
+import JobForm from "../components/JobForm";
 import { useStore } from "../data/store";
 import { money } from "../data/format";
 
@@ -48,47 +50,62 @@ function statusFaze(job) {
   return FAZE_LABELS[cisloFaze(job)] || "Inquiry";
 }
 
-/* Radek seznamu drzi 44 px, stejne jako ostatni obrazovky. */
-function JobRow({ job, index }) {
+/* D95 - radek je skutecne tlacitko, cely radek otevira upravu zakazky.
+   klient je uz prelozene jmeno klienta, ne cizi klic. */
+function JobRow({ job, klient, onEdit }) {
+  const nazev = job.nazev || "Untitled job";
+  const faze = statusFaze(job);
+  const cena = money(job.cena);
   return (
-    <div
-      className="app-list-item"
-      style={{ boxSizing: "border-box", height: 44, minHeight: 44, padding: "0 var(--s2)" }}
+    <button
+      type="button"
+      className="app-list-item record-row"
+      onClick={onEdit}
+      aria-label={"Edit job: " + [nazev, klient, faze, cena].join(", ")}
     >
-      <div
-        className="app-list-main"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "minmax(0,1.4fr) minmax(0,1fr) minmax(0,0.9fr) minmax(0,0.9fr)",
-          gap: 12,
-          alignItems: "center",
-        }}
-      >
-        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: 600 }}>
-          {job.nazev || "Untitled job"}
-        </span>
-        <span className="app-kpi-hint" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {job.klient || "Unassigned"}
-        </span>
-        <span className="app-kpi-hint" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {statusFaze(job)}
-        </span>
-        <span className="app-list-value" style={{ textAlign: "right", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {money(job.cena)}
-        </span>
-      </div>
-    </div>
+      <span className="app-list-main record-row__grid record-row__grid--job">
+        <span className="record-row__name">{nazev}</span>
+        <span className="app-kpi-hint record-row__client">{klient}</span>
+        <span className="app-kpi-hint record-row__phase">{faze}</span>
+        <span className="app-list-value record-row__price record-row__end">{cena}</span>
+      </span>
+      <ChevronRight size={16} aria-hidden="true" />
+    </button>
   );
 }
 
 export default function Jobs() {
-  const { data } = useStore();
+  const { data, addRecord, updateRecord, removeRecord } = useStore();
   const [filter, setFilter] = useState("All");
+  /* D95 - null = formular zavreny, { job: null } = nova zakazka, { job } = uprava. */
+  const [form, setForm] = useState(null);
 
   const jobs = useMemo(
     () => (Array.isArray(data.jobs) ? data.jobs.filter(jeZivy) : []),
     [data.jobs]
   );
+
+  /* V databazi je zakazky.klient cizi klic na klienti.id. Jmeno se hleda
+     i mezi smazanymi klienty, aby radek neukazoval hole id. */
+  const clients = Array.isArray(data.clients) ? data.clients : [];
+  const jmenoKlienta = (klic) => {
+    if (klic === null || klic === undefined || klic === "") return "Unassigned";
+    const klient = clients.find((c) => c && c.id === klic);
+    return (klient && (klient.jmeno || klient.name)) || String(klic);
+  };
+
+  const ulozit = (fields) => {
+    if (form.job) updateRecord("jobs", form.job.id, fields);
+    else addRecord("jobs", fields);
+    setForm(null);
+  };
+
+  const smazat = () => {
+    removeRecord("jobs", form.job.id);
+    setForm(null);
+  };
+
+  const pridat = () => setForm({ job: null });
 
   const metriky = useMemo(
     () => ({
@@ -133,30 +150,55 @@ export default function Jobs() {
       </div>
 
       <section className="app-section">
-        <div className="app-section-head">
+        <div className="app-section-head record-head">
           <h2>
             <BriefcaseBusiness size={20} aria-hidden="true" /> Jobs
           </h2>
-          <Segmented
-            label="Filter jobs"
-            options={FILTERS}
-            value={filter}
-            onChange={setFilter}
-          />
+          <div className="record-head__tools">
+            <Segmented
+              label="Filter jobs"
+              options={FILTERS}
+              value={filter}
+              onChange={setFilter}
+            />
+            <Button
+              variant="contained"
+              startIcon={<Plus size={18} aria-hidden="true" />}
+              onClick={pridat}
+            >
+              Add job
+            </Button>
+          </div>
         </div>
 
         {jobs.length === 0 ? (
-          <EmptyState title="No jobs yet." />
+          <EmptyState title="No jobs yet." action={{ label: "Add job", onClick: pridat }} />
         ) : viditelne.length === 0 ? (
           <EmptyState title="No matching jobs." />
         ) : (
           <div className="app-list">
             {viditelne.map((job, index) => (
-              <JobRow job={job} index={index} key={job.id || index} />
+              <JobRow
+                job={job}
+                klient={jmenoKlienta(job.klient)}
+                onEdit={() => setForm({ job })}
+                key={job.id || index}
+              />
             ))}
           </div>
         )}
       </section>
+
+      {form ? (
+        <JobForm
+          job={form.job}
+          clients={clients}
+          phases={FAZE_LABELS}
+          onSave={ulozit}
+          onDelete={smazat}
+          onClose={() => setForm(null)}
+        />
+      ) : null}
     </div>
   );
 }

@@ -1,0 +1,635 @@
+/* D95 - obrazovka Tasks: terminy / ukoly (deadlines), sliby (promises) a
+   pracovni poznamky (notes) na jednom miste bez stareho Capture.
+   UI anglicky, komentare cesky bez diakritiky, zadna vymyslena data. */
+import { useMemo, useState } from "react";
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  TextField,
+} from "@mui/material";
+import {
+  CalendarClock,
+  CheckSquare,
+  ChevronRight,
+  CircleAlert,
+  FileText,
+  Plus,
+  Square,
+  StickyNote,
+} from "lucide-react";
+import { useStore } from "../data/store";
+import { localDate } from "../data/records";
+import BigNumber from "../components/BigNumber";
+import Card from "../components/Card";
+import Segmented from "../components/Segmented";
+import EmptyState from "../components/EmptyState";
+import TaskForm from "../components/TaskForm";
+import PromiseForm from "../components/PromiseForm";
+
+const TABS = ["Deadlines", "Promises", "Notes"];
+const DEADLINE_FILTERS = ["Open", "Done", "All"];
+const PROMISE_FILTERS = ["Open", "Fulfilled", "All"];
+
+function seznam(arr) {
+  return Array.isArray(arr) ? arr : [];
+}
+
+function jeZivy(rad) {
+  return Boolean(rad) && !rad.smazano;
+}
+
+function text(hodnota) {
+  return hodnota === null || hodnota === undefined ? "" : String(hodnota);
+}
+
+function den(hodnota) {
+  return hodnota ? String(hodnota).slice(0, 10) : "";
+}
+
+function nazevTerminu(rad) {
+  return text(rad && (rad.text || rad.nazev || rad.title || rad.ukol)).trim() || "Untitled deadline";
+}
+
+function datumTerminu(rad) {
+  return den(rad && (rad.deadline || rad.termin));
+}
+
+function nazevPoznamky(rad) {
+  return text(rad && (rad.text || rad.poznamka || rad.note || rad.content || rad.prepis)).trim();
+}
+
+function popisekPriority(priorita) {
+  const p = Number(priorita);
+  if (p === 1) return "High";
+  if (p === 2) return "Week";
+  if (p === 3) return "Later";
+  return "";
+}
+
+function raditTerminy(a, b) {
+  const ha = Boolean(a && a.hotovo);
+  const hb = Boolean(b && b.hotovo);
+  if (ha !== hb) return ha ? 1 : -1;
+  const da = datumTerminu(a);
+  const db = datumTerminu(b);
+  if (da && db && da !== db) return da < db ? -1 : 1;
+  if (da && !db) return -1;
+  if (!da && db) return 1;
+  const pa = Number(a && a.priorita) || 99;
+  const pb = Number(b && b.priorita) || 99;
+  return pa - pb;
+}
+
+function raditSliby(a, b) {
+  const sa = Boolean(a && a.splneno);
+  const sb = Boolean(b && b.splneno);
+  if (sa !== sb) return sa ? 1 : -1;
+  const ta = den(a && a.termin);
+  const tb = den(b && b.termin);
+  if (ta && tb && ta !== tb) return ta < tb ? -1 : 1;
+  if (ta && !tb) return -1;
+  if (!ta && tb) return 1;
+  return 0;
+}
+
+function raditPoznamky(a, b) {
+  const ta = Date.parse((a && (a.cas || a.zmeneno)) || "");
+  const tb = Date.parse((b && (b.cas || b.zmeneno)) || "");
+  if (Number.isFinite(ta) && Number.isFinite(tb)) return tb - ta;
+  if (Number.isFinite(ta)) return -1;
+  if (Number.isFinite(tb)) return 1;
+  return 0;
+}
+
+function NoteDialog({ note, onSave, onDelete, onClose }) {
+  const [value, setValue] = useState(() => nazevPoznamky(note));
+  const [submitted, setSubmitted] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+
+  const prazdny = value.trim() === "";
+
+  const odeslat = (event) => {
+    event.preventDefault();
+    setSubmitted(true);
+    if (prazdny) return;
+    onSave(value.trim());
+  };
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      fullWidth
+      maxWidth="xs"
+      aria-labelledby="note-edit-title"
+      PaperProps={{ component: "form", onSubmit: odeslat, noValidate: true }}
+    >
+      <DialogTitle id="note-edit-title">Edit note</DialogTitle>
+      <DialogContent>
+        <div className="record-form">
+          <TextField
+            name="noteText"
+            label="Note"
+            required
+            multiline
+            minRows={4}
+            autoFocus
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            error={submitted && prazdny}
+            helperText={submitted && prazdny ? "Enter note text." : undefined}
+          />
+        </div>
+      </DialogContent>
+      <DialogActions className="record-form__actions">
+        {confirming ? (
+          <>
+            <p className="record-form__confirm" role="alert">
+              Delete this note? It will disappear from your workspace.
+            </p>
+            <Button key="keep" autoFocus onClick={() => setConfirming(false)}>
+              Keep note
+            </Button>
+            <Button key="confirm" color="error" variant="outlined" onClick={onDelete}>
+              Delete note
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button color="error" onClick={() => setConfirming(true)} sx={{ marginRight: "auto" }}>
+              Delete
+            </Button>
+            <Button onClick={onClose}>Cancel</Button>
+            <Button type="submit" variant="contained">
+              Save note
+            </Button>
+          </>
+        )}
+      </DialogActions>
+    </Dialog>
+  );
+}
+
+export default function Tasks() {
+  const { data, addNote, addRecord, updateRecord, removeRecord } = useStore();
+  const [tab, setTab] = useState("Deadlines");
+  const [deadlineFilter, setDeadlineFilter] = useState("Open");
+  const [promiseFilter, setPromiseFilter] = useState("Open");
+  const [taskForm, setTaskForm] = useState(null);
+  const [promiseForm, setPromiseForm] = useState(null);
+  const [editingNote, setEditingNote] = useState(null);
+  const [noteDraft, setNoteDraft] = useState("");
+  const [noteError, setNoteError] = useState("");
+
+  const dnes = localDate();
+
+  const deadlines = useMemo(() => seznam(data && data.deadlines).filter(jeZivy), [data]);
+  const promises = useMemo(() => seznam(data && data.promises).filter(jeZivy), [data]);
+  const notes = useMemo(() => seznam(data && data.notes).filter(jeZivy), [data]);
+  const jobs = useMemo(() => seznam(data && data.jobs), [data]);
+  const clients = useMemo(() => seznam(data && data.clients), [data]);
+
+  const jmenoZakazky = (id) => {
+    if (!id) return "";
+    const job = jobs.find((j) => j && j.id === id);
+    return (job && (job.nazev || job.title || job.name)) || String(id);
+  };
+
+  const jmenoKlienta = (id) => {
+    if (!id) return "";
+    const client = clients.find((c) => c && c.id === id);
+    return (client && (client.jmeno || client.name)) || String(id);
+  };
+
+  const metriky = useMemo(() => {
+    const openDeadlines = deadlines.filter((u) => !u.hotovo);
+    const overdue = openDeadlines.filter((u) => {
+      const d = datumTerminu(u);
+      return Boolean(d) && d < dnes;
+    }).length;
+    const activePromises = promises.filter((s) => !s.splneno).length;
+    return {
+      open: openDeadlines.length,
+      overdue,
+      promises: activePromises,
+    };
+  }, [deadlines, promises, dnes]);
+
+  const viditelneTerminy = useMemo(() => {
+    const serazene = [...deadlines].sort(raditTerminy);
+    if (deadlineFilter === "Open") return serazene.filter((u) => !u.hotovo);
+    if (deadlineFilter === "Done") return serazene.filter((u) => Boolean(u.hotovo));
+    return serazene;
+  }, [deadlines, deadlineFilter]);
+
+  const viditelneSliby = useMemo(() => {
+    const serazene = [...promises].sort(raditSliby);
+    if (promiseFilter === "Open") return serazene.filter((s) => !s.splneno);
+    if (promiseFilter === "Fulfilled") return serazene.filter((s) => Boolean(s.splneno));
+    return serazene;
+  }, [promises, promiseFilter]);
+
+  const serazenePoznamky = useMemo(() => [...notes].sort(raditPoznamky), [notes]);
+
+  const prepnoutHotovo = (ukol) => {
+    if (!ukol || !ukol.id) return;
+    updateRecord("deadlines", ukol.id, { hotovo: !ukol.hotovo });
+  };
+
+  const ulozitTermin = (fields) => {
+    if (taskForm.task) updateRecord("deadlines", taskForm.task.id, fields);
+    else addRecord("deadlines", fields);
+    setTaskForm(null);
+  };
+
+  const smazatTermin = () => {
+    removeRecord("deadlines", taskForm.task.id);
+    setTaskForm(null);
+  };
+
+  const prepnoutSlib = (slib) => {
+    if (!slib || !slib.id) return;
+    updateRecord("promises", slib.id, { splneno: slib.splneno ? null : localDate() });
+  };
+
+  const ulozitSlib = (fields) => {
+    if (promiseForm.promise) updateRecord("promises", promiseForm.promise.id, fields);
+    else addRecord("promises", fields);
+    setPromiseForm(null);
+  };
+
+  const smazatSlib = () => {
+    removeRecord("promises", promiseForm.promise.id);
+    setPromiseForm(null);
+  };
+
+  const pridatPoznamku = (event) => {
+    event.preventDefault();
+    const cista = noteDraft.trim();
+    if (!cista) {
+      setNoteError("Write a note before saving.");
+      return;
+    }
+    setNoteError("");
+    addNote(cista);
+    setNoteDraft("");
+  };
+
+  const ulozitPoznamku = (nextText) => {
+    if (editingNote && editingNote.id) {
+      updateRecord("notes", editingNote.id, { text: nextText });
+    }
+    setEditingNote(null);
+  };
+
+  const smazatPoznamku = () => {
+    if (editingNote && editingNote.id) {
+      removeRecord("notes", editingNote.id);
+    }
+    setEditingNote(null);
+  };
+
+  return (
+    <div>
+      {/* Tri KPI karty prehledu praci, terminu a slibu bez zelene barvy. */}
+      <div
+        className="app-grid"
+        style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}
+      >
+        <BigNumber
+          icon={CalendarClock}
+          label="Open deadlines"
+          value={metriky.open}
+          hint="Remaining tasks"
+        />
+        <BigNumber
+          icon={CircleAlert}
+          label="Overdue"
+          value={metriky.overdue}
+          hint="Past due date"
+          tone="cyan"
+        />
+        <BigNumber
+          icon={FileText}
+          label="Active promises"
+          value={metriky.promises}
+          hint="Commitments open"
+          tone="violet"
+        />
+      </div>
+
+      <section className="app-section" aria-label="Workspace sections">
+        <Segmented
+          label="Tasks sections"
+          options={TABS}
+          value={tab}
+          onChange={setTab}
+        />
+      </section>
+
+      {tab === "Deadlines" ? (
+        <section className="app-section" aria-labelledby="deadlines-heading">
+          <div className="app-section-head record-head">
+            <h2 id="deadlines-heading">
+              <CalendarClock size={20} aria-hidden="true" /> Deadlines
+            </h2>
+            <div className="record-head__tools">
+              <Segmented
+                label="Filter deadlines"
+                options={DEADLINE_FILTERS}
+                value={deadlineFilter}
+                onChange={setDeadlineFilter}
+              />
+              <Button
+                variant="contained"
+                startIcon={<Plus size={18} aria-hidden="true" />}
+                onClick={() => setTaskForm({ task: null })}
+              >
+                Add deadline
+              </Button>
+            </div>
+          </div>
+
+          {deadlines.length === 0 ? (
+            <EmptyState
+              title="No deadlines yet."
+              detail="Add deliverables and due dates to track your focus."
+              action={{ label: "Add deadline", onClick: () => setTaskForm({ task: null }) }}
+            />
+          ) : viditelneTerminy.length === 0 ? (
+            <EmptyState title="No matching deadlines." />
+          ) : (
+            <div className="app-list">
+              {viditelneTerminy.map((u, i) => {
+                const nazev = nazevTerminu(u);
+                const hotovo = Boolean(u.hotovo);
+                const due = datumTerminu(u);
+                const poTerminu = !hotovo && Boolean(due) && due < dnes;
+                const vazba =
+                  jmenoZakazky(u.zakazka) ||
+                  jmenoKlienta(u.klient) ||
+                  popisekPriority(u.priorita) ||
+                  "Unassigned";
+                return (
+                  <div className="app-list-item record-item" key={u.id || i}>
+                    <button
+                      type="button"
+                      className="record-check"
+                      aria-pressed={hotovo}
+                      aria-label={(hotovo ? "Mark deadline open: " : "Mark deadline done: ") + nazev}
+                      onClick={() => prepnoutHotovo(u)}
+                    >
+                      {hotovo ? (
+                        <CheckSquare size={20} aria-hidden="true" />
+                      ) : (
+                        <Square size={20} aria-hidden="true" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      className="record-row record-row--embedded"
+                      onClick={() => setTaskForm({ task: u })}
+                      aria-label={"Edit deadline: " + [nazev, vazba, due || "No due date"].join(", ")}
+                    >
+                      <span className="app-list-main record-row__grid record-row__grid--task">
+                        <span
+                          className={
+                            "record-row__name" + (hotovo ? " record-row__name--done" : "")
+                          }
+                        >
+                          {nazev}
+                        </span>
+                        <span className="app-kpi-hint record-row__meta">{vazba}</span>
+                        <span className="app-list-value record-row__due record-row__end">
+                          {hotovo ? (
+                            <span className="record-badge record-badge--paid">Done</span>
+                          ) : poTerminu ? (
+                            <span className="record-badge record-badge--overdue">
+                              Overdue {due}
+                            </span>
+                          ) : due ? (
+                            due
+                          ) : (
+                            "No date"
+                          )}
+                        </span>
+                      </span>
+                      <ChevronRight size={16} aria-hidden="true" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      ) : null}
+
+      {tab === "Promises" ? (
+        <section className="app-section" aria-labelledby="promises-heading">
+          <div className="app-section-head record-head">
+            <h2 id="promises-heading">
+              <FileText size={20} aria-hidden="true" /> Promises
+            </h2>
+            <div className="record-head__tools">
+              <Segmented
+                label="Filter promises"
+                options={PROMISE_FILTERS}
+                value={promiseFilter}
+                onChange={setPromiseFilter}
+              />
+              <Button
+                variant="contained"
+                startIcon={<Plus size={18} aria-hidden="true" />}
+                onClick={() => setPromiseForm({ promise: null })}
+              >
+                Add promise
+              </Button>
+            </div>
+          </div>
+
+          {promises.length === 0 ? (
+            <EmptyState
+              title="No promises recorded."
+              detail="Keep track of commitments made to clients and teammates."
+              action={{ label: "Add promise", onClick: () => setPromiseForm({ promise: null }) }}
+            />
+          ) : viditelneSliby.length === 0 ? (
+            <EmptyState title="No matching promises." />
+          ) : (
+            <div className="app-list">
+              {viditelneSliby.map((s, i) => {
+                const obsah = text(s.text || s.title || s.name).trim() || "Untitled promise";
+                const splneno = den(s.splneno);
+                const jeSplneno = Boolean(splneno);
+                const termin = den(s.termin);
+                const poTerminu = !jeSplneno && Boolean(termin) && termin < dnes;
+                const komu = text(s.komu).trim();
+                return (
+                  <div className="app-list-item record-item" key={s.id || i}>
+                    <button
+                      type="button"
+                      className="record-check"
+                      aria-pressed={jeSplneno}
+                      aria-label={
+                        (jeSplneno ? "Reopen promise: " : "Mark promise fulfilled: ") + obsah
+                      }
+                      onClick={() => prepnoutSlib(s)}
+                    >
+                      {jeSplneno ? (
+                        <CheckSquare size={20} aria-hidden="true" />
+                      ) : (
+                        <Square size={20} aria-hidden="true" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      className="record-row record-row--embedded"
+                      onClick={() => setPromiseForm({ promise: s })}
+                      aria-label={"Edit promise: " + obsah}
+                    >
+                      <span className="app-list-main record-row__grid record-row__grid--task">
+                        <span
+                          className={
+                            "record-row__name" + (jeSplneno ? " record-row__name--done" : "")
+                          }
+                        >
+                          {obsah}
+                        </span>
+                        <span className="app-kpi-hint record-row__meta">
+                          {komu ? "To: " + komu : "General"}
+                        </span>
+                        <span className="app-list-value record-row__due record-row__end">
+                          {jeSplneno ? (
+                            <span className="record-badge record-badge--paid">
+                              Fulfilled {splneno}
+                            </span>
+                          ) : poTerminu ? (
+                            <span className="record-badge record-badge--overdue">
+                              Overdue {termin}
+                            </span>
+                          ) : termin ? (
+                            termin
+                          ) : (
+                            "No date"
+                          )}
+                        </span>
+                      </span>
+                      <ChevronRight size={16} aria-hidden="true" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      ) : null}
+
+      {tab === "Notes" ? (
+        <section className="app-section" aria-labelledby="notes-heading">
+          <div className="app-section-head">
+            <h2 id="notes-heading">
+              <StickyNote size={20} aria-hidden="true" /> Notes
+            </h2>
+          </div>
+
+          <Card>
+            <form className="form-stack" onSubmit={pridatPoznamku} noValidate>
+              <div className="form-field">
+                <label className="form-label" htmlFor="quick-note-input">
+                  Quick note
+                </label>
+                <textarea
+                  id="quick-note-input"
+                  className="form-textarea"
+                  placeholder="Write a meeting note, idea, or follow-up..."
+                  value={noteDraft}
+                  onChange={(e) => {
+                    setNoteDraft(e.target.value);
+                    if (noteError) setNoteError("");
+                  }}
+                />
+              </div>
+              {noteError ? (
+                <p className="form-error" role="alert">
+                  {noteError}
+                </p>
+              ) : null}
+              <div className="form-actions-bar">
+                <Button type="submit" variant="contained">
+                  Save note
+                </Button>
+              </div>
+            </form>
+          </Card>
+
+          <div className="app-section">
+            {serazenePoznamky.length === 0 ? (
+              <EmptyState
+                title="No notes yet."
+                detail="Saved workspace notes will appear here."
+                icon={StickyNote}
+              />
+            ) : (
+              <div className="app-list">
+                {serazenePoznamky.map((n, i) => {
+                  const obsah = nazevPoznamky(n) || "Untitled note";
+                  const datumText = den(n.cas || n.zmeneno) || "Saved";
+                  return (
+                    <button
+                      type="button"
+                      className="app-list-item record-row"
+                      key={n.id || i}
+                      onClick={() => setEditingNote(n)}
+                      aria-label={"Edit note: " + obsah}
+                    >
+                      <span className="app-list-main record-row__grid record-row__grid--client">
+                        <span className="record-row__name">{obsah}</span>
+                        <span className="app-kpi-hint record-row__contact" />
+                        <span className="app-list-value record-row__city record-row__end">
+                          {datumText}
+                        </span>
+                      </span>
+                      <ChevronRight size={16} aria-hidden="true" />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+      ) : null}
+
+      {taskForm ? (
+        <TaskForm
+          task={taskForm.task}
+          jobs={jobs}
+          clients={clients}
+          onSave={ulozitTermin}
+          onDelete={smazatTermin}
+          onClose={() => setTaskForm(null)}
+        />
+      ) : null}
+
+      {promiseForm ? (
+        <PromiseForm
+          promise={promiseForm.promise}
+          onSave={ulozitSlib}
+          onDelete={smazatSlib}
+          onClose={() => setPromiseForm(null)}
+        />
+      ) : null}
+
+      {editingNote ? (
+        <NoteDialog
+          note={editingNote}
+          onSave={ulozitPoznamku}
+          onDelete={smazatPoznamku}
+          onClose={() => setEditingNote(null)}
+        />
+      ) : null}
+    </div>
+  );
+}

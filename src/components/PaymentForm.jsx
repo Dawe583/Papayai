@@ -1,0 +1,198 @@
+/* D95 - formular platby v MUI Dialogu: nova platba, uprava a smazani
+   s potvrzenim. Tvar vystupu odpovida tabulce platby v Supabase.
+   UI anglicky, komentare cesky bez diakritiky, zadna vymyslena data. */
+import { useState } from "react";
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
+import { localDate, validatePayment, paymentFields } from "../data/records";
+
+const FIELDS = ["popis", "druh", "castka", "zaplaceno", "zakazka", "cislo"];
+
+function text(value) {
+  return value === null || value === undefined ? "" : String(value);
+}
+
+function vychoziDruh(payment) {
+  if (!payment) return "income";
+  const druh = text(
+    payment.druh || (payment.data && payment.data.typ) || payment.typ || payment.type || payment.kind
+  ).toLowerCase();
+  if (["expense", "out", "vydaj", "naklad", "debit"].includes(druh)) return "expense";
+  if (["income", "in", "prijem", "credit"].includes(druh)) return "income";
+  const raw = Number(payment.castka != null ? payment.castka : payment.amount);
+  return Number.isFinite(raw) && raw < 0 ? "expense" : "income";
+}
+
+function vychoziCastka(payment) {
+  if (!payment) return "";
+  const raw = Number(payment.castka != null ? payment.castka : payment.amount);
+  return Number.isFinite(raw) && raw !== 0 ? String(Math.abs(raw)) : "";
+}
+
+function vychoziPopis(payment) {
+  if (!payment) return "";
+  return text(
+    (payment.data && payment.data.popis) ||
+      payment.popis ||
+      payment.description ||
+      payment.nazev ||
+      payment.text
+  );
+}
+
+function vychoziDatum(payment) {
+  if (!payment) return localDate();
+  const d = text(payment.zaplaceno || payment.datum || payment.date || payment.vystaveno).slice(0, 10);
+  return d || localDate();
+}
+
+export default function PaymentForm({ payment, jobs, onSave, onDelete, onClose }) {
+  const [values, setValues] = useState(() => ({
+    popis: vychoziPopis(payment),
+    druh: vychoziDruh(payment),
+    castka: vychoziCastka(payment),
+    zaplaceno: vychoziDatum(payment),
+    zakazka: text(payment && payment.zakazka),
+    cislo: text(payment && payment.cislo),
+  }));
+  const [submitted, setSubmitted] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+
+  const errors = submitted ? validatePayment(values) : {};
+  const set = (key) => (event) => setValues((prev) => ({ ...prev, [key]: event.target.value }));
+
+  const puvodniZakazka = text(payment && payment.zakazka);
+  const nabidkaZakazek = (jobs || [])
+    .filter((j) => j && j.id != null && (!j.smazano || String(j.id) === puvodniZakazka))
+    .map((j) => ({
+      id: String(j.id),
+      label: (text(j.nazev || j.title || j.name) || "Untitled job") + (j.smazano ? " (deleted)" : ""),
+    }));
+  if (puvodniZakazka && !nabidkaZakazek.some((z) => z.id === puvodniZakazka)) {
+    nabidkaZakazek.push({ id: puvodniZakazka, label: puvodniZakazka });
+  }
+
+  const odeslat = (event) => {
+    event.preventDefault();
+    const found = validatePayment(values);
+    setSubmitted(true);
+    const first = FIELDS.find((key) => found[key]);
+    if (first) {
+      const input = event.currentTarget.elements.namedItem(first);
+      if (input && input.focus) input.focus();
+      return;
+    }
+    onSave(paymentFields(values, payment && payment.data));
+  };
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      fullWidth
+      maxWidth="xs"
+      aria-labelledby="payment-form-title"
+      PaperProps={{ component: "form", onSubmit: odeslat, noValidate: true }}
+    >
+      <DialogTitle id="payment-form-title">{payment ? "Edit payment" : "Add payment"}</DialogTitle>
+      <DialogContent>
+        <div className="record-form">
+          <TextField
+            name="popis"
+            label="Description"
+            required
+            autoFocus={!payment}
+            autoComplete="off"
+            value={values.popis}
+            onChange={set("popis")}
+            error={Boolean(errors.popis)}
+            helperText={errors.popis}
+          />
+          <TextField
+            select
+            name="druh"
+            label="Type"
+            value={values.druh}
+            onChange={set("druh")}
+            error={Boolean(errors.druh)}
+            helperText={errors.druh}
+            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
+          >
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </TextField>
+          <TextField
+            name="castka"
+            label="Amount (CZK)"
+            required
+            autoComplete="off"
+            value={values.castka}
+            onChange={set("castka")}
+            error={Boolean(errors.castka)}
+            helperText={errors.castka}
+            slotProps={{ htmlInput: { inputMode: "decimal" } }}
+          />
+          <TextField
+            type="date"
+            name="zaplaceno"
+            label="Date"
+            required
+            value={values.zaplaceno}
+            onChange={set("zaplaceno")}
+            error={Boolean(errors.zaplaceno)}
+            helperText={errors.zaplaceno}
+            slotProps={{ inputLabel: { shrink: true } }}
+          />
+          <TextField
+            select
+            name="zakazka"
+            label="Linked job"
+            value={values.zakazka}
+            onChange={set("zakazka")}
+            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
+          >
+            <option value="">No job</option>
+            {nabidkaZakazek.map((z) => (
+              <option key={z.id} value={z.id}>
+                {z.label}
+              </option>
+            ))}
+          </TextField>
+          <TextField
+            name="cislo"
+            label="Reference / invoice no."
+            autoComplete="off"
+            value={values.cislo}
+            onChange={set("cislo")}
+          />
+        </div>
+      </DialogContent>
+      <DialogActions className="record-form__actions">
+        {confirming ? (
+          <>
+            <p className="record-form__confirm" role="alert">
+              Delete this payment? It will be removed from your cash balance.
+            </p>
+            <Button key="keep" autoFocus onClick={() => setConfirming(false)}>
+              Keep payment
+            </Button>
+            <Button key="confirm" color="error" variant="outlined" onClick={onDelete}>
+              Delete payment
+            </Button>
+          </>
+        ) : (
+          <>
+            {payment ? (
+              <Button color="error" onClick={() => setConfirming(true)} sx={{ marginRight: "auto" }}>
+                Delete
+              </Button>
+            ) : null}
+            <Button onClick={onClose}>Cancel</Button>
+            <Button type="submit" variant="contained">
+              Save payment
+            </Button>
+          </>
+        )}
+      </DialogActions>
+    </Dialog>
+  );
+}
