@@ -77,16 +77,24 @@ export function StoreProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(null);
+  const [storagePersisted, setStoragePersisted] = useState(null);
   const toastTimer = useRef(null);
   const persistRequested = useRef(false);
   const resetEpoch = useRef(0);
 
+  const zajistitTrvaleUloziste = () => {
+    if (persistRequested.current) return;
+    persistRequested.current = true;
+    requestPersistentStorage().then((granted) => {
+      setStoragePersisted(granted);
+    });
+  };
+
   const ulozitOdolne = (next, userWrite = true) => {
     writeCache(next);
     writeWorkspaceIDB(next);
-    if (userWrite && !persistRequested.current) {
-      persistRequested.current = true;
-      requestPersistentStorage();
+    if (userWrite) {
+      zajistitTrvaleUloziste();
     }
   };
 
@@ -104,6 +112,12 @@ export function StoreProvider({ children }) {
         writeWorkspaceIDB(merged);
         return zmeneno ? merged : prev;
       });
+      if (!persistRequested.current) {
+        persistRequested.current = true;
+        requestPersistentStorage().then((granted) => {
+          if (aktivni) setStoragePersisted(granted);
+        });
+      }
     });
     return () => {
       aktivni = false;
@@ -131,6 +145,7 @@ export function StoreProvider({ children }) {
         ulozitOdolne(next, false);
         return next;
       });
+      zajistitTrvaleUloziste();
     }
     setLoading(false);
   };
@@ -248,6 +263,7 @@ export function StoreProvider({ children }) {
   const value = {
     data,
     attentionCount,
+    storagePersisted,
     user,
     loading,
     toast,
