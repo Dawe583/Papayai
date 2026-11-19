@@ -1,6 +1,6 @@
 /* D94 - offline service worker. Vsechny znaky jsou ASCII, zakazane pomlcky
    U+2010 az U+2015 a U+2212 se sem nedostanou. Komentare cesky. */
-const CACHE = "papayai-c7f4a4cfce";
+const CACHE = "papayai-b4c0312bb5";
 const SHELL = ["/", "/index.html", "/app.js", "/app.css", "/manifest.json", "/icon.svg"];
 
 /* Instalace predcacheje aplikanec shell a ihned se ujme kontroly. */

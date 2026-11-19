@@ -1,6 +1,7 @@
 /* D95 - Horni sklenena lista s nadpisem sekce, Spotlight hledanim a 1-tap prepnutim tematu.
    Bez odstraneneho tlacitka Capture. UI anglicky, komentare cesky bez diakritiky. */
 import { Moon, Search, Sun } from "lucide-react";
+import { writeAppearance } from "../themeData";
 
 /* Volitelny uzivatel: zobrazit pouze pole, ktera skutecne prisla v propu. */
 function UserChip({ user }) {
@@ -41,12 +42,7 @@ export default function TopBar({
       return;
     }
     const next = isLight ? "dark" : "light";
-    try {
-      localStorage.setItem("papayai-theme", next);
-    } catch {
-      /* Uloziste neni dostupne. */
-    }
-    window.dispatchEvent(new CustomEvent("papayai-theme-change"));
+    writeAppearance({ mode: next });
   }
 
   return (

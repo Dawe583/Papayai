@@ -5,8 +5,8 @@
   border: 1px solid var(--border);
   background: var(--surface-2);
   border-radius: var(--radius-card);
-  padding: var(--s2);
-  min-height: 116px;
+  padding: var(--card-pad, var(--s2));
+  min-height: var(--stat-min-h, 116px);
   display: flex;
   flex-direction: column;
   gap: var(--s1);
@@ -15,7 +15,7 @@
 }
 
 .stat-card:hover {
-  border-color: rgba(10, 132, 255, 0.35);
+  border-color: var(--accent-border, var(--accent));
   box-shadow: var(--shadow-2);
 }
 

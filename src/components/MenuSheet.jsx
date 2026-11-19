@@ -1,8 +1,9 @@
-/* D95 - Mobilni Apple MenuSheet (Control Center / App Library styl).
-   Ziva cisla ze store, okamzity filtr, Bento kategorie a prepinac vzhledu.
+/* D99 - Mobilni Apple MenuSheet (Control Center / App Library styl).
+   Ziva cisla ze store, okamzity filtr, Bento kategorie a rychly prepinac palety i rezimu.
    UI anglicky, komentare cesky bez diakritiky, pouze ASCII. */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Monitor, Moon, Search, Sun, X } from "lucide-react";
+import { PALETTES, resolveMode, writeAppearance } from "../themeData";
 
 const THEME_OPTIONS = [
   { key: "dark", label: "Dark", icon: Moon },
@@ -19,7 +20,9 @@ export default function MenuSheet({
   sections = [],
   counts = {},
   themeChoice = "dark",
+  palette = "cupertino",
   onThemeChange,
+  onPaletteChange,
 }) {
   const [query, setQuery] = useState("");
   const inputRef = useRef(null);
@@ -120,13 +123,18 @@ export default function MenuSheet({
       onThemeChange(choice);
       return;
     }
-    try {
-      localStorage.setItem("papayai-theme", choice);
-    } catch {
-      /* Uloziste neni dostupne. */
-    }
-    window.dispatchEvent(new CustomEvent("papayai-theme-change"));
+    writeAppearance({ mode: choice });
   }
+
+  function applyPalette(paletteId) {
+    if (typeof onPaletteChange === "function") {
+      onPaletteChange(paletteId);
+      return;
+    }
+    writeAppearance({ palette: paletteId });
+  }
+
+  const resolvedMode = resolveMode(themeChoice);
 
   return (
     <>
@@ -276,21 +284,52 @@ export default function MenuSheet({
           )}
         </div>
 
-        <div className="menu-sheet__footer">
-          <span className="menu-sheet__footer-label">Appearance</span>
-          <div className="menu-theme-seg" role="group" aria-label="Appearance">
-            {THEME_OPTIONS.map(({ key, label, icon: Icon }) => (
-              <button
-                key={key}
-                type="button"
-                className="menu-theme-seg__btn"
-                aria-pressed={themeChoice === key}
-                onClick={() => applyTheme(key)}
-              >
-                <Icon size={13} aria-hidden="true" />
-                <span>{label}</span>
-              </button>
-            ))}
+        <div className="menu-sheet__footer menu-sheet__footer--stacked">
+          <div className="menu-sheet__footer-row">
+            <span className="menu-sheet__footer-label">Palette</span>
+            <div className="menu-palette-row" role="group" aria-label="Theme palette">
+              {PALETTES.map((pal) => {
+                const active = palette === pal.id;
+                const swatch = pal[resolvedMode];
+                return (
+                  <button
+                    key={pal.id}
+                    type="button"
+                    className="menu-palette-dot"
+                    title={pal.name}
+                    aria-label={`Select ${pal.name} palette`}
+                    aria-pressed={active}
+                    onClick={() => applyPalette(pal.id)}
+                  >
+                    <span
+                      className="menu-palette-dot__fill"
+                      style={{
+                        background: `linear-gradient(135deg, ${swatch.accent} 55%, ${swatch.bg} 55%)`,
+                      }}
+                      aria-hidden="true"
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="menu-sheet__footer-row">
+            <span className="menu-sheet__footer-label">Appearance</span>
+            <div className="menu-theme-seg" role="group" aria-label="Appearance">
+              {THEME_OPTIONS.map(({ key, label, icon: Icon }) => (
+                <button
+                  key={key}
+                  type="button"
+                  className="menu-theme-seg__btn"
+                  aria-pressed={themeChoice === key}
+                  onClick={() => applyTheme(key)}
+                >
+                  <Icon size={13} aria-hidden="true" />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
