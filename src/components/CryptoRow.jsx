@@ -62,8 +62,8 @@ export default function CryptoRow({ coins, loading, error, onRetry }) {
       {seznam.map((coin, i) => (
         <div className="crypto-card__item" key={(coin && coin.symbol) || i}>
           <span className="crypto-card__symbol">{coin && coin.symbol}</span>
-          <strong className="crypto-card__price">{money(coin && coin.czk, "CZK")}</strong>
-          <span className="crypto-card__price">{money(coin && coin.usd, "USD")}</span>
+          <strong className="crypto-card__price money-value">{money(coin && coin.czk, "CZK")}</strong>
+          <span className="crypto-card__price money-value">{money(coin && coin.usd, "USD")}</span>
           <Zmena value={coin && coin.change} />
         </div>
       ))}

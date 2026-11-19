@@ -1,38 +1,97 @@
-/* D95 - Prehled vseho bez Capture a StreakCard, lokalni i cloudovy rezim.
-   UI anglicky, komentare cesky bez diakritiky, pouze ASCII. */
-import { useEffect, useState } from "react";
+/* D101 - Apple Bento Command Center Dashboard: Quick Command Bar, Unified Net Worth,
+   6-Month SVG Cash Flow, Focus/Strain/Runway krouzky, urgentni terminy a Privacy Mode.
+   UI anglicky, komentare cesky bez diakritiky, zadna zelena barva, pouze ASCII. */
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
+  ArrowUpRight,
   BriefcaseBusiness,
   CalendarClock,
+  Check,
+  LayoutGrid,
+  Plus,
+  RotateCcw,
+  Search,
   Sparkles,
   Users,
   Wallet,
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { fetchCrypto, money } from "../data/crypto";
+import { fetchFiatRates } from "../data/fiat";
+import { useMarkets } from "../data/marketHooks";
+import { readHoldings } from "../data/portfolio";
 import { deriveMetrics } from "../data/metrics";
+import {
+  computeCashBalance,
+  computeMonthlyCashSeries,
+  computeUnifiedNetWorth,
+} from "../data/networth";
 import Gauge from "../components/Gauge";
 import BigNumber from "../components/BigNumber";
 import CryptoRow from "../components/CryptoRow";
 import EmptyState from "../components/EmptyState";
+import NetWorthCard from "../components/NetWorthCard";
+import CashFlowChart from "../components/CashFlowChart";
 
-// Pole z kontextu muze byt kdykoli nedefinovane, vzdy vratime pole.
+const BENTO_KEY = "papayai-bento-v1";
+
+const BENTO_WIDGETS = [
+  { key: "networth", label: "Unified Net Worth" },
+  { key: "scores", label: "Focus, Strain & Runway" },
+  { key: "cashflow", label: "6-Month Cash Flow" },
+  { key: "kpi", label: "Workspace KPIs" },
+  { key: "deadlines", label: "Urgent Deadlines" },
+  { key: "crypto", label: "Crypto Tracker" },
+  { key: "activity", label: "Recent Activity" },
+];
+
+const DEFAULT_LAYOUT = {
+  networth: true,
+  scores: true,
+  cashflow: true,
+  kpi: true,
+  deadlines: true,
+  crypto: true,
+  activity: true,
+};
+
+function readBentoLayout() {
+  try {
+    const raw = localStorage.getItem(BENTO_KEY);
+    if (!raw) return { ...DEFAULT_LAYOUT };
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return { ...DEFAULT_LAYOUT };
+    const next = { ...DEFAULT_LAYOUT };
+    for (const w of BENTO_WIDGETS) {
+      if (typeof parsed[w.key] === "boolean") next[w.key] = parsed[w.key];
+    }
+    return next;
+  } catch {
+    return { ...DEFAULT_LAYOUT };
+  }
+}
+
+function writeBentoLayout(layout) {
+  try {
+    localStorage.setItem(BENTO_KEY, JSON.stringify(layout));
+  } catch {
+    /* private mode - jen pamet */
+  }
+}
+
 function seznam(arr) {
   return Array.isArray(arr) ? arr : [];
 }
 
-// Smazane zaznamy se v prehledu nepocitaji.
 function aktivni(arr) {
   return seznam(arr).filter((r) => r && !r.smazano);
 }
 
-// Datum z db je RRRR-MM-DD nebo ISO timestamp, porovnani retezcem staci.
 function den(hodnota) {
   return hodnota ? String(hodnota).slice(0, 10) : "";
 }
 
-// Dnes v mistnim case, ve formatu RRRR-MM-DD.
 function dnes() {
   const n = new Date();
   const m = String(n.getMonth() + 1).padStart(2, "0");
@@ -40,7 +99,6 @@ function dnes() {
   return n.getFullYear() + "-" + m + "-" + d;
 }
 
-// Soucet castky zaznamu, jejichz datum spada do aktualniho mesice.
 function mesicniSoucet(rady, pole) {
   const mesic = dnes().slice(0, 7);
   return seznam(rady).reduce((s, r) => {
@@ -51,7 +109,6 @@ function mesicniSoucet(rady, pole) {
   }, 0);
 }
 
-// Supabase vraci ceske sloupce, anglicke klice jsou fallbackem.
 function prvni(rad, ...klice) {
   for (const klic of klice) {
     const hodnota = rad && rad[klic];
@@ -60,7 +117,6 @@ function prvni(rad, ...klice) {
   return "";
 }
 
-// Poslednich pet zaznamu ze zakazek a terminu, kazdy se skutecnym datem.
 function nedavnaAktivita(jobs, deadlines) {
   const polozky = [];
   for (const j of jobs) {
@@ -70,6 +126,7 @@ function nedavnaAktivita(jobs, deadlines) {
     if (!Number.isFinite(cas)) continue;
     polozky.push({
       id: "job-" + String(j.id || datum),
+      rawId: j.id,
       typ: "Job",
       titul: String(prvni(j, "nazev", "title", "name") || "Untitled job"),
       datum,
@@ -77,14 +134,15 @@ function nedavnaAktivita(jobs, deadlines) {
     });
   }
   for (const u of deadlines) {
-    const datum = den(u.deadline);
+    const datum = den(u.deadline || u.termin);
     if (!datum) continue;
     const cas = Date.parse(datum);
     if (!Number.isFinite(cas)) continue;
     polozky.push({
       id: "task-" + String(u.id || datum),
+      rawId: u.id,
       typ: "Task",
-      titul: String(prvni(u, "nazev", "text", "title", "ukol") || "Untitled task"),
+      titul: String(prvni(u, "text", "nazev", "title", "ukol") || "Untitled task"),
       datum,
       cas,
     });
@@ -93,29 +151,121 @@ function nedavnaAktivita(jobs, deadlines) {
   return polozky.slice(0, 5);
 }
 
-// Crypto blok: jedno nacteni pri mountu, pak kazdych 60 s, stop pri unmountu.
-function CryptoBlock() {
-  const [rates, setRates] = useState(null);
-  const [problem, setProblem] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [attempt, setAttempt] = useState(0);
+function seraditUrgentniTerminy(deadlines, today) {
+  const otevrene = [];
+  for (const u of deadlines) {
+    if (!u || u.hotovo) continue;
+    const due = den(u.deadline || u.termin);
+    if (!due) continue;
+    let status = "upcoming";
+    let statusText = due;
+    if (due < today) {
+      status = "overdue";
+      statusText = "Overdue";
+    } else if (due === today) {
+      status = "today";
+      statusText = "Today";
+    }
+    otevrene.push({
+      id: u.id,
+      title: String(prvni(u, "text", "nazev", "title", "ukol") || "Untitled deadline"),
+      due,
+      status,
+      statusText,
+      priority: Number(u.priorita) || 99,
+    });
+  }
+  otevrene.sort((a, b) => {
+    if (a.due !== b.due) return a.due < b.due ? -1 : 1;
+    return a.priority - b.priority;
+  });
+  return otevrene.slice(0, 5);
+}
 
+export default function Dashboard({ onNavigate, onOpenSpotlight }) {
+  const { data } = useStore();
+  const [layout, setLayout] = useState(readBentoLayout);
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+  const customizeRef = useRef(null);
+
+  const [holdings, setHoldings] = useState(readHoldings);
+  const [rates, setRates] = useState(null);
+  const [ratesProblem, setRatesProblem] = useState(false);
+  const [ratesLoading, setRatesLoading] = useState(true);
+  const [ratesAttempt, setRatesAttempt] = useState(0);
+  const [fiatUsdToCzk, setFiatUsdToCzk] = useState(null);
+
+  const hasHoldings = holdings.length > 0;
+  const { markets, loading: marketsLoading } = useMarkets(60000, hasHoldings);
+
+  const navigate = useCallback(
+    (screen, intent = null) => {
+      if (typeof onNavigate === "function") {
+        onNavigate(screen, intent);
+        return;
+      }
+      window.location.hash = "#" + screen;
+    },
+    [onNavigate]
+  );
+
+  const openSpotlight = useCallback(() => {
+    if (typeof onOpenSpotlight === "function") {
+      onOpenSpotlight();
+      return;
+    }
+    navigate("search");
+  }, [onOpenSpotlight, navigate]);
+
+  /* Sync drzeb portfolia pri zmene v jinem tabu. */
+  useEffect(() => {
+    const onStorage = (event) => {
+      if (!event || event.key === "papayai-portfolio-v1") {
+        setHoldings(readHoldings());
+      }
+      if (!event || event.key === BENTO_KEY) {
+        setLayout(readBentoLayout());
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  /* Zavreni Customize popoveru pres Escape nebo klik mimo nej. */
+  useEffect(() => {
+    if (!customizeOpen) return undefined;
+    const onKey = (event) => {
+      if (event.key === "Escape") setCustomizeOpen(false);
+    };
+    const onPointer = (event) => {
+      if (customizeRef.current && !customizeRef.current.contains(event.target)) {
+        setCustomizeOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onPointer);
+    };
+  }, [customizeOpen]);
+
+  /* Nacteni zakladnich krypto kurzu (BTC, ETH, SOL) v CZK i USD. */
   useEffect(() => {
     let alive = true;
 
     async function nacti() {
-      // Skryta karta nedotazuje verejne API.
       if (typeof document !== "undefined" && document.hidden) return;
-      setLoading(true);
+      setRatesLoading(true);
       try {
-        const data = await fetchCrypto();
+        const nextRates = await fetchCrypto();
         if (!alive) return;
-        setRates(data);
-        setProblem(false);
+        setRates(nextRates);
+        setRatesProblem(false);
       } catch {
-        if (alive) setProblem(true);
+        if (alive) setRatesProblem(true);
       } finally {
-        if (alive) setLoading(false);
+        if (alive) setRatesLoading(false);
       }
     }
 
@@ -131,20 +281,39 @@ function CryptoBlock() {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", priZviditelneni);
     };
-  }, [attempt]);
+  }, [ratesAttempt]);
 
-  return (
-    <CryptoRow
-      coins={rates}
-      loading={loading}
-      error={problem}
-      onRetry={() => setAttempt((n) => n + 1)}
-    />
-  );
-}
+  /* Nacteni FX kurzu USD->CZK pouze pokud uzivatel drzi krypto portfolio. */
+  useEffect(() => {
+    if (!hasHoldings) return undefined;
+    let alive = true;
+    fetchFiatRates()
+      .then((res) => {
+        if (alive && res && res.rates && Number.isFinite(res.rates.CZK)) {
+          setFiatUsdToCzk(res.rates.CZK);
+        }
+      })
+      .catch(() => {
+        /* Fallback na implikovany kurz BTC czk/usd resi useMemo nize. */
+      });
+    return () => {
+      alive = false;
+    };
+  }, [hasHoldings]);
 
-export default function Dashboard() {
-  const { data } = useStore();
+  const toggleWidget = (key) => {
+    setLayout((prev) => {
+      const next = { ...prev, [key]: !prev[key] };
+      writeBentoLayout(next);
+      return next;
+    });
+  };
+
+  const resetLayout = () => {
+    const next = { ...DEFAULT_LAYOUT };
+    setLayout(next);
+    writeBentoLayout(next);
+  };
 
   const jobs = aktivni(data && data.jobs);
   const invoices = aktivni(data && data.invoices);
@@ -154,7 +323,6 @@ export default function Dashboard() {
   const deadlines = aktivni(data && data.deadlines);
 
   const today = dnes();
-  // Faze 5 (handover) a dalsi je hotova prace, aktivni je pred ni.
   const aktivniZakazky = jobs.filter((z) => {
     const faze = Number(z.faze);
     return !Number.isFinite(faze) || faze < 5;
@@ -167,46 +335,163 @@ export default function Dashboard() {
     (k) => den(prvni(k, "prvni", "created_at")).slice(0, 7) === today.slice(0, 7)
   ).length;
 
-  // Otevrene terminy: bez data hotovo, dnes a po splatnosti.
-  const otevreneTerminy = deadlines.filter((u) => !u.hotovo && den(u.deadline));
-  const pozdniTerminy = otevreneTerminy.filter((u) => den(u.deadline) < today).length;
+  const otevreneTerminy = deadlines.filter((u) => !u.hotovo && den(u.deadline || u.termin));
+  const pozdniTerminy = otevreneTerminy.filter((u) => den(u.deadline || u.termin) < today).length;
+  const urgentniTerminy = useMemo(
+    () => seraditUrgentniTerminy(deadlines, today),
+    [deadlines, today]
+  );
 
-  // Vsechny tri ringy berou hotove metriky z datoveho modulu.
-  const metriky = deriveMetrics(data);
+  const metriky = useMemo(() => deriveMetrics(data), [data]);
+  const aktivita = useMemo(() => nedavnaAktivita(jobs, deadlines), [jobs, deadlines]);
 
-  // Posledni aktivita vychazi vyhradne z realnych zaznamu s datem.
-  const aktivita = nedavnaAktivita(jobs, deadlines);
+  /* Implikovany kurz z BTC czk/usd jako zaloha kdyz Frankfurter API neni dostupne. */
+  const effectiveUsdToCzk = useMemo(() => {
+    if (Number.isFinite(fiatUsdToCzk) && fiatUsdToCzk > 0) return fiatUsdToCzk;
+    if (Array.isArray(rates)) {
+      const btc = rates.find(
+        (c) => c && c.id === "bitcoin" && Number.isFinite(c.czk) && Number.isFinite(c.usd) && c.usd > 0
+      );
+      if (btc) return btc.czk / btc.usd;
+    }
+    return null;
+  }, [fiatUsdToCzk, rates]);
+
+  const mergedMarketCoins = useMemo(() => {
+    const list = [];
+    if (Array.isArray(rates)) list.push(...rates);
+    if (Array.isArray(markets)) list.push(...markets);
+    return list;
+  }, [rates, markets]);
+
+  const cashBalance = useMemo(() => computeCashBalance(payments), [payments]);
+
+  const netWorth = useMemo(
+    () =>
+      computeUnifiedNetWorth({
+        cashBalance,
+        invoices,
+        portfolioHoldings: holdings,
+        marketCoins: mergedMarketCoins,
+        usdToCzk: effectiveUsdToCzk,
+      }),
+    [cashBalance, invoices, holdings, mergedMarketCoins, effectiveUsdToCzk]
+  );
+
+  const cashSeries = useMemo(() => computeMonthlyCashSeries(payments, 6), [payments]);
 
   const celkemZaznamu =
-    jobs.length + invoices.length + payments.length + clients.length +
-    promises.length + deadlines.length;
+    jobs.length +
+    invoices.length +
+    payments.length +
+    clients.length +
+    promises.length +
+    deadlines.length;
   const prazdno = celkemZaznamu === 0;
 
+  const visibleCount = BENTO_WIDGETS.filter((w) => layout[w.key]).length;
+
   return (
-    <>
-      <div className="app-hero">
-        <Gauge
-          value={metriky.focus.value}
-          label={metriky.focus.label}
-          hint={metriky.focus.hint}
-          color={metriky.focus.color}
-        />
-        <Gauge
-          value={metriky.strain.value}
-          label={metriky.strain.label}
-          hint={metriky.strain.hint}
-          color={metriky.strain.color}
-        />
-        <Gauge
-          value={metriky.runway.value}
-          label={metriky.runway.label}
-          hint={metriky.runway.hint}
-          color={metriky.runway.color}
-        />
+    <div className="bento-dashboard">
+      {/* Rychly prikazovy panel Apple Pill tlacitek + Customize Layout */}
+      <div className="cmd-bar-wrap">
+        <div className="cmd-bar" role="toolbar" aria-label="Quick commands">
+          <button
+            type="button"
+            className="cmd-pill cmd-pill--primary"
+            onClick={() => navigate("jobs", { type: "newJob" })}
+          >
+            <Plus size={15} aria-hidden="true" />
+            <span>New Job</span>
+          </button>
+          <button
+            type="button"
+            className="cmd-pill"
+            onClick={() => navigate("cash", { type: "newInvoice" })}
+          >
+            <Plus size={15} aria-hidden="true" />
+            <span>New Invoice</span>
+          </button>
+          <button
+            type="button"
+            className="cmd-pill"
+            onClick={() => navigate("tasks", { type: "newTask" })}
+          >
+            <Plus size={15} aria-hidden="true" />
+            <span>New Task</span>
+          </button>
+          <button
+            type="button"
+            className="cmd-pill"
+            onClick={openSpotlight}
+          >
+            <Search size={15} aria-hidden="true" />
+            <span>Spotlight</span>
+            <kbd className="cmd-pill__kbd" aria-hidden="true">
+              &#8984;K
+            </kbd>
+          </button>
+
+          <div className="cmd-bar__spacer" />
+
+          <div className="bento-customize-anchor" ref={customizeRef}>
+            <button
+              type="button"
+              className={"cmd-pill" + (customizeOpen ? " is-active" : "")}
+              aria-expanded={customizeOpen}
+              aria-controls="bento-customize-panel"
+              onClick={() => setCustomizeOpen((prev) => !prev)}
+            >
+              <LayoutGrid size={15} aria-hidden="true" />
+              <span>Customize Layout</span>
+            </button>
+
+            {customizeOpen ? (
+              <div
+                id="bento-customize-panel"
+                className="bento-popover"
+                role="dialog"
+                aria-label="Customize dashboard layout"
+              >
+                <div className="bento-popover__head">
+                  <strong>Dashboard cards</strong>
+                  <button
+                    type="button"
+                    className="bento-popover__reset"
+                    onClick={resetLayout}
+                  >
+                    <RotateCcw size={13} aria-hidden="true" />
+                    <span>Reset</span>
+                  </button>
+                </div>
+                <div className="bento-popover__list">
+                  {BENTO_WIDGETS.map((w) => {
+                    const on = Boolean(layout[w.key]);
+                    return (
+                      <button
+                        key={w.key}
+                        type="button"
+                        role="switch"
+                        aria-checked={on}
+                        className={"bento-toggle-row" + (on ? " is-on" : "")}
+                        onClick={() => toggleWidget(w.key)}
+                      >
+                        <span>{w.label}</span>
+                        <span className="bento-toggle-row__check" aria-hidden="true">
+                          {on ? <Check size={14} /> : null}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
       </div>
 
       {prazdno ? (
-        <section className="app-section">
+        <section className="app-section bento-empty-banner">
           <div className="app-empty app-empty--cta">
             <span className="app-empty-badge" aria-hidden="true">
               <Sparkles size={20} />
@@ -219,9 +504,7 @@ export default function Dashboard() {
               <button
                 type="button"
                 className="app-cta-btn app-cta-btn--primary"
-                onClick={() => {
-                  window.location.hash = "#jobs";
-                }}
+                onClick={() => navigate("jobs", { type: "newJob" })}
               >
                 <span>Open Jobs</span>
                 <ArrowRight size={16} aria-hidden="true" />
@@ -229,9 +512,7 @@ export default function Dashboard() {
               <button
                 type="button"
                 className="app-cta-btn app-cta-btn--secondary"
-                onClick={() => {
-                  window.location.hash = "#tasks";
-                }}
+                onClick={() => navigate("tasks", { type: "newTask" })}
               >
                 <span>Open Tasks</span>
               </button>
@@ -240,69 +521,306 @@ export default function Dashboard() {
         </section>
       ) : null}
 
-      <section className="app-section" aria-label="Key figures">
-        <div className="app-grid">
-          <BigNumber
-            icon={BriefcaseBusiness}
-            label="Active jobs"
-            value={aktivniZakazky.length}
-            hint={"Due today: " + dnesniZakazky}
-            tone="blue"
-          />
-          <BigNumber
-            icon={Wallet}
-            label="Paid this month"
-            value={money(zaplacenoMesic)}
-            hint="Recorded payments"
-            tone="cyan"
-          />
-          <BigNumber
-            icon={Users}
-            label="Clients"
-            value={clients.length}
-            hint={"New this month: " + noviKlienti}
-            tone="violet"
-          />
-          <BigNumber
-            icon={CalendarClock}
-            label="Overdue deadlines"
-            value={pozdniTerminy}
-            hint="Past due date"
-            tone="amber"
-          />
-        </div>
-      </section>
-
-      <section className="app-section" aria-labelledby="crypto-title">
-        <div className="app-section-head">
-          <h2 id="crypto-title">Crypto tracker</h2>
-        </div>
-        <CryptoBlock />
-      </section>
-
-      <section className="app-section" aria-labelledby="activity-title">
-        <div className="app-section-head">
-          <h2 id="activity-title">Recent activity</h2>
-        </div>
-        {aktivita.length ? (
-          <div className="app-list">
-            {aktivita.map((p) => (
-              <div className="app-list-item" key={p.id}>
-                <div className="app-list-main">
-                  <span className="app-label">{p.typ}</span>
-                  <span>{p.titul}</span>
-                </div>
-                <span className="app-list-value">{p.datum}</span>
-              </div>
-            ))}
-          </div>
-        ) : (
+      {visibleCount === 0 ? (
+        <section className="app-section">
           <EmptyState
-            title="No activity yet"
-            detail="Scheduled jobs and tasks with a due date will appear here."
+            title="All dashboard cards are hidden"
+            detail="Enable one or more Bento cards in Customize Layout to view your workspace overview."
+            action={{ label: "Restore default cards", onClick: resetLayout }}
           />
-        )}
-      </section>
-    </>
+        </section>
+      ) : null}
+
+      {/* Horni Bento rada: Unified Net Worth Hero + Focus / Strain / Runway krouzky */}
+      {layout.networth || layout.scores ? (
+        <div
+          className={
+            "bento-grid bento-grid--hero" +
+            (layout.networth && layout.scores ? " has-both" : "")
+          }
+        >
+          {layout.networth ? (
+            <NetWorthCard
+              netWorth={netWorth}
+              cryptoLoading={ratesLoading || marketsLoading}
+              onOpenCash={() => navigate("cash")}
+              onOpenPortfolio={() => navigate("portfolio")}
+            />
+          ) : null}
+
+          {layout.scores ? (
+            <section className="bento-card bento-scores" aria-label="Performance rings">
+              <div className="bento-card__head">
+                <div>
+                  <span className="bento-eyebrow">Pulse</span>
+                  <h2 className="bento-title">Readiness & Runway</h2>
+                </div>
+                <button
+                  type="button"
+                  className="bento-link-pill"
+                  onClick={() => navigate("insights")}
+                >
+                  <span>Insights</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </button>
+              </div>
+              <div className="bento-rings">
+                <Gauge
+                  value={metriky.focus.value}
+                  label={metriky.focus.label}
+                  hint={metriky.focus.hint}
+                  color={metriky.focus.color}
+                />
+                <Gauge
+                  value={metriky.strain.value}
+                  label={metriky.strain.label}
+                  hint={metriky.strain.hint}
+                  color={metriky.strain.color}
+                />
+                <Gauge
+                  value={metriky.runway.value}
+                  label={metriky.runway.label}
+                  hint={metriky.runway.hint}
+                  color={metriky.runway.color}
+                />
+              </div>
+            </section>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* Klicove pracovni KPI s proklikem na jednotlive obrazovky */}
+      {layout.kpi ? (
+        <section className="bento-section" aria-label="Key figures">
+          <div className="app-grid">
+            <button
+              type="button"
+              className="bento-kpi-btn"
+              onClick={() => navigate("jobs")}
+              aria-label={"Open Jobs, active jobs: " + aktivniZakazky.length}
+            >
+              <BigNumber
+                icon={BriefcaseBusiness}
+                label="Active jobs"
+                value={aktivniZakazky.length}
+                hint={"Due today: " + dnesniZakazky}
+                tone="blue"
+              />
+            </button>
+            <button
+              type="button"
+              className="bento-kpi-btn"
+              onClick={() => navigate("cash")}
+              aria-label={"Open Cash, paid this month: " + money(zaplacenoMesic)}
+            >
+              <BigNumber
+                icon={Wallet}
+                label="Paid this month"
+                value={money(zaplacenoMesic)}
+                hint="Recorded payments"
+                tone="cyan"
+                valueClassName="money-value"
+              />
+            </button>
+            <button
+              type="button"
+              className="bento-kpi-btn"
+              onClick={() => navigate("clients")}
+              aria-label={"Open Clients, total: " + clients.length}
+            >
+              <BigNumber
+                icon={Users}
+                label="Clients"
+                value={clients.length}
+                hint={"New this month: " + noviKlienti}
+                tone="violet"
+              />
+            </button>
+            <button
+              type="button"
+              className="bento-kpi-btn"
+              onClick={() => navigate("tasks")}
+              aria-label={"Open Tasks, overdue deadlines: " + pozdniTerminy}
+            >
+              <BigNumber
+                icon={CalendarClock}
+                label="Overdue deadlines"
+                value={pozdniTerminy}
+                hint="Past due date"
+                tone="amber"
+              />
+            </button>
+          </div>
+        </section>
+      ) : null}
+
+      {/* Stredni Bento rada: 6-mesicni Cash Flow SVG graf + Urgentni terminy */}
+      {layout.cashflow || layout.deadlines ? (
+        <div
+          className={
+            "bento-grid bento-grid--mid" +
+            (layout.cashflow && layout.deadlines ? " has-both" : "")
+          }
+        >
+          {layout.cashflow ? (
+            <CashFlowChart
+              series={cashSeries}
+              onOpenCash={() => navigate("cash")}
+            />
+          ) : null}
+
+          {layout.deadlines ? (
+            <section className="bento-card bento-deadlines" aria-labelledby="urgent-title">
+              <div className="bento-card__head">
+                <div>
+                  <span className="bento-eyebrow">Action Queue</span>
+                  <h2 id="urgent-title" className="bento-title">
+                    Urgent Deadlines
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  className="bento-link-pill"
+                  onClick={() => navigate("tasks")}
+                >
+                  <span>Tasks</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </button>
+              </div>
+
+              {urgentniTerminy.length > 0 ? (
+                <div className="bento-list">
+                  {urgentniTerminy.map((item) => (
+                    <button
+                      key={item.id || item.title + item.due}
+                      type="button"
+                      className="bento-list-row"
+                      onClick={() => navigate("tasks", { type: "openTask", taskId: item.id })}
+                    >
+                      <span className="bento-list-row__main">
+                        <span className="bento-list-row__title">{item.title}</span>
+                        <span className="bento-list-row__sub">{item.due}</span>
+                      </span>
+                      <span
+                        className={
+                          "bento-due-pill bento-due-pill--" + item.status
+                        }
+                      >
+                        {item.statusText}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <EmptyState
+                  title="No urgent deadlines"
+                  detail="Open deadlines with a due date appear here in priority order."
+                  action={{
+                    label: "Add deadline",
+                    onClick: () => navigate("tasks", { type: "newTask" }),
+                  }}
+                />
+              )}
+            </section>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* Spodni Bento rada: Crypto Tracker + Recent Activity */}
+      {layout.crypto || layout.activity ? (
+        <div
+          className={
+            "bento-grid bento-grid--bottom" +
+            (layout.crypto && layout.activity ? " has-both" : "")
+          }
+        >
+          {layout.crypto ? (
+            <section className="bento-card bento-crypto" aria-labelledby="crypto-title">
+              <div className="bento-card__head">
+                <div>
+                  <span className="bento-eyebrow">Live Markets</span>
+                  <h2 id="crypto-title" className="bento-title">
+                    Crypto Tracker
+                  </h2>
+                </div>
+                <div className="bento-networth__actions">
+                  <button
+                    type="button"
+                    className="bento-link-pill"
+                    onClick={() => navigate("markets")}
+                  >
+                    <span>Markets</span>
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className="bento-link-pill"
+                    onClick={() => navigate("portfolio")}
+                  >
+                    <span>Portfolio</span>
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+              <CryptoRow
+                coins={rates}
+                loading={ratesLoading}
+                error={ratesProblem}
+                onRetry={() => setRatesAttempt((n) => n + 1)}
+              />
+            </section>
+          ) : null}
+
+          {layout.activity ? (
+            <section className="bento-card bento-activity" aria-labelledby="activity-title">
+              <div className="bento-card__head">
+                <div>
+                  <span className="bento-eyebrow">Timeline</span>
+                  <h2 id="activity-title" className="bento-title">
+                    Recent Activity
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  className="bento-link-pill"
+                  onClick={() => navigate("activity")}
+                >
+                  <span>Timeline</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </button>
+              </div>
+
+              {aktivita.length > 0 ? (
+                <div className="bento-list">
+                  {aktivita.map((p) => (
+                    <button
+                      type="button"
+                      className="bento-list-row"
+                      key={p.id}
+                      onClick={() =>
+                        p.typ === "Job"
+                          ? navigate("jobs", { type: "openJob", jobId: p.rawId })
+                          : navigate("tasks", { type: "openTask", taskId: p.rawId })
+                      }
+                    >
+                      <span className="bento-list-row__main">
+                        <span className="app-label">{p.typ}</span>
+                        <span className="bento-list-row__title">{p.titul}</span>
+                      </span>
+                      <span className="app-list-value">{p.datum}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <EmptyState
+                  title="No activity yet"
+                  detail="Scheduled jobs and tasks with a due date will appear here."
+                />
+              )}
+            </section>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
   );
 }

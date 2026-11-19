@@ -494,3 +494,746 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* ==========================================================================
+   D101 - Apple Bento Command Center, Unified Net Worth a SVG Cash Flow
+   Vse pres tokeny z tokens.css / themes.css, zadna zelena, pouze ASCII.
+   ========================================================================== */
+
+.bento-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap, var(--s3));
+}
+
+/* Quick Command Bar */
+.cmd-bar-wrap {
+  position: relative;
+}
+
+.cmd-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cmd-bar__spacer {
+  flex: 1 1 auto;
+}
+
+.cmd-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-capsule);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+  transition: border-color 150ms ease, background-color 150ms ease, transform 120ms ease, color 150ms ease;
+}
+
+.cmd-pill:hover {
+  border-color: var(--accent-border, var(--accent));
+  background: var(--surface-3);
+}
+
+.cmd-pill:active {
+  transform: scale(0.98);
+}
+
+.cmd-pill--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.cmd-pill--primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.cmd-pill.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.cmd-pill__kbd {
+  display: none;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  color: var(--text-tertiary);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+/* Customize Layout popover */
+.bento-customize-anchor {
+  position: relative;
+}
+
+.bento-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 200;
+  width: min(290px, calc(100vw - 32px));
+  padding: 12px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-strong, var(--border));
+  background: var(--glass-sheet, var(--surface-2));
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: var(--shadow-2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bento-popover__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px 6px;
+  border-bottom: 1px solid var(--separator);
+  font-size: 0.8125rem;
+}
+
+.bento-popover__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 9px;
+  border-radius: var(--radius-capsule);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bento-popover__reset:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.bento-popover__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bento-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.bento-toggle-row:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.bento-toggle-row.is-on {
+  color: var(--text);
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.bento-toggle-row__check {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong, var(--border));
+  background: var(--surface-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--on-accent);
+  flex-shrink: 0;
+}
+
+.bento-toggle-row.is-on .bento-toggle-row__check {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Bento mrizky a karty */
+.bento-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--grid-gap, var(--s2));
+}
+
+.bento-section {
+  display: block;
+}
+
+.bento-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: var(--s3, 20px);
+  box-shadow: var(--shadow-1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.bento-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.bento-eyebrow {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  line-height: 1.2;
+}
+
+.bento-title {
+  margin: 2px 0 0;
+  font-size: var(--font-section);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.bento-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: var(--radius-capsule);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.bento-link-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--surface-3);
+}
+
+.bento-status-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-capsule);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.bento-status-pill--sky {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-border, var(--border));
+}
+
+.bento-status-pill--amber {
+  background: var(--surface-3);
+  color: var(--warning);
+  border: 1px solid var(--warning);
+}
+
+/* Unified Net Worth Hero */
+.bento-networth__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.networth-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.networth-hero__value {
+  font-size: clamp(1.85rem, 4vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.networth-hero__sub {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.networth-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  height: 10px;
+  width: 100%;
+  padding: 2px;
+  border-radius: var(--radius-capsule);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.networth-bar__empty {
+  width: 100%;
+  border-radius: var(--radius-capsule);
+  background: var(--track);
+}
+
+.networth-bar__segment {
+  height: 100%;
+  border-radius: var(--radius-capsule);
+  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  min-width: 6px;
+}
+
+.networth-buckets {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.networth-bucket {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 120ms ease;
+}
+
+.networth-bucket:hover {
+  border-color: var(--accent-border, var(--accent));
+  background: var(--surface-3);
+}
+
+.networth-bucket:active {
+  transform: scale(0.99);
+}
+
+.networth-bucket__top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-meta);
+}
+
+.networth-bucket__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.networth-bucket__pct {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.networth-bucket__val {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.networth-bucket__hint {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Bento Pulse Rings */
+.bento-scores {
+  justify-content: space-between;
+}
+
+.bento-rings {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: var(--s1);
+  --gauge-size: 102px;
+}
+
+.bento-rings > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Clickable KPI Wrapper */
+.bento-kpi-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-card);
+}
+
+.bento-kpi-btn:hover .stat-card {
+  border-color: var(--accent-border, var(--accent));
+  box-shadow: var(--shadow-2);
+  transform: translateY(-1px);
+}
+
+.bento-kpi-btn:active .stat-card {
+  transform: translateY(0);
+}
+
+/* Interactive 6-Month Cash Flow SVG Chart */
+.cashflow-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cashflow-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+
+.cashflow-stat__label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-meta);
+}
+
+.cashflow-stat__val {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.cashflow-stat__val.is-positive,
+.cashflow-tooltip__metrics .is-positive {
+  color: var(--accent-2);
+}
+
+.cashflow-stat__val.is-negative,
+.cashflow-tooltip__metrics .is-negative {
+  color: var(--danger);
+}
+
+.cashflow-tooltip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius-control);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border, var(--border));
+  font-size: 0.8125rem;
+}
+
+.cashflow-tooltip__month {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.cashflow-tooltip__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.cashflow-tooltip__metrics strong {
+  color: var(--text);
+}
+
+.cashflow-svg-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cashflow-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.cashflow-axis-label {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--text-tertiary);
+}
+
+.cashflow-axis-label.is-active {
+  fill: var(--accent);
+  font-weight: 700;
+}
+
+.cashflow-months {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.cashflow-month-btn {
+  min-height: 34px;
+  padding: 4px 2px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.cashflow-month-btn:hover {
+  border-color: var(--accent-border, var(--accent));
+  color: var(--text);
+}
+
+.cashflow-month-btn.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.cashflow-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.cashflow-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cashflow-legend__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.cashflow-legend__line {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+/* Bento List (Urgent Deadlines & Recent Activity) */
+.bento-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.bento-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--separator);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.bento-list-row:last-child {
+  border-bottom: 0;
+}
+
+.bento-list-row:hover {
+  background: var(--surface-3);
+}
+
+.bento-list-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.bento-list-row__title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bento-list-row__sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.bento-due-pill {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: var(--radius-capsule);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+}
+
+.bento-due-pill--overdue {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.bento-due-pill--today {
+  color: var(--warning);
+  border-color: var(--warning);
+}
+
+.bento-due-pill--upcoming {
+  color: var(--accent-2);
+  border-color: var(--accent-border, var(--border));
+}
+
+/* Bento Responsive Breakpointy (320px -> 1440px+) */
+@media (min-width: 600px) {
+  .networth-buckets {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bento-rings {
+    --gauge-size: 136px;
+  }
+}
+
+@media (min-width: 900px) {
+  .cmd-pill__kbd {
+    display: inline-block;
+  }
+  .bento-grid--hero.has-both {
+    grid-template-columns: 1.35fr 1fr;
+    align-items: stretch;
+  }
+  .bento-grid--mid.has-both {
+    grid-template-columns: 1.45fr 1fr;
+    align-items: stretch;
+  }
+  .bento-grid--bottom.has-both {
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+  .bento-rings {
+    --gauge-size: 132px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .bento-rings {
+    --gauge-size: 152px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .networth-bar__segment,
+  .cmd-pill,
+  .networth-bucket,
+  .bento-kpi-btn .stat-card {
+    transition: none;
+  }
+}
+
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .bento-popover {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--surface-2);
+  }
+}
