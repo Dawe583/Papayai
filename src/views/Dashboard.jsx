@@ -21,6 +21,7 @@ import { fetchCrypto, money } from "../data/crypto";
 import { fetchFiatRates } from "../data/fiat";
 import { useMarkets } from "../data/marketHooks";
 import { readHoldings } from "../data/portfolio";
+import { accountStorageKey } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import {
   computeCashBalance,
@@ -182,13 +183,25 @@ function seraditUrgentniTerminy(deadlines, today) {
   return otevrene.slice(0, 5);
 }
 
-export default function Dashboard({ onNavigate, onOpenSpotlight }) {
+export default function Dashboard(props) {
+  const { user } = useStore();
+  const userId = user?.id ?? null;
+  return (
+    <DashboardForUser
+      key={userId === null ? "guest" : "user:" + userId}
+      {...props}
+      userId={userId}
+    />
+  );
+}
+
+function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
   const { data } = useStore();
   const [layout, setLayout] = useState(readBentoLayout);
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const customizeRef = useRef(null);
 
-  const [holdings, setHoldings] = useState(readHoldings);
+  const [holdings, setHoldings] = useState(() => readHoldings(userId));
   const [rates, setRates] = useState(null);
   const [ratesProblem, setRatesProblem] = useState(false);
   const [ratesLoading, setRatesLoading] = useState(true);
@@ -220,8 +233,8 @@ export default function Dashboard({ onNavigate, onOpenSpotlight }) {
   /* Sync drzeb portfolia pri zmene v jinem tabu. */
   useEffect(() => {
     const onStorage = (event) => {
-      if (!event || event.key === "papayai-portfolio-v1") {
-        setHoldings(readHoldings());
+      if (!event || event.key === accountStorageKey("papayai-portfolio-v1", userId)) {
+        setHoldings(readHoldings(userId));
       }
       if (!event || event.key === BENTO_KEY) {
         setLayout(readBentoLayout());
@@ -229,7 +242,7 @@ export default function Dashboard({ onNavigate, onOpenSpotlight }) {
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, []);
+  }, [userId]);
 
   /* Zavreni Customize popoveru pres Escape nebo klik mimo nej. */
   useEffect(() => {

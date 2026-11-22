@@ -2,6 +2,7 @@
    Cista logika normalizace, validace a mockovaneho localStorage + eventu. */
 import test from "node:test";
 import assert from "node:assert/strict";
+import { accountStorageKey } from "./storageScope.js";
 import {
   COMPANY_PROFILE_EVENT,
   COMPANY_PROFILE_KEY,
@@ -95,11 +96,13 @@ test("validateCompanyProfile: validates IBAN, email, and hourly rate when provid
   assert.deepEqual(valid, {});
 });
 
-test("readCompanyProfile & writeCompanyProfile: persists under papayai-company-profile-v1 and emits event", () => {
+test("readCompanyProfile & writeCompanyProfile: persists under account-scoped key and emits event", () => {
   const storage = createMockStorage();
   const target = createMockEventTarget();
+  const userId = "profile-test";
+  const storageKey = accountStorageKey(COMPANY_PROFILE_KEY, userId);
 
-  assert.deepEqual(readCompanyProfile(storage), DEFAULT_COMPANY_PROFILE);
+  assert.deepEqual(readCompanyProfile(storage, userId), DEFAULT_COMPANY_PROFILE);
   assert.equal(hasCompanyProfileData(DEFAULT_COMPANY_PROFILE), false);
 
   const saved = writeCompanyProfile(
@@ -113,29 +116,50 @@ test("readCompanyProfile & writeCompanyProfile: persists under papayai-company-p
       invoicePrefix: "INV-",
     },
     storage,
-    target
+    target,
+    userId
   );
 
   assert.equal(saved.companyName, "Papayai Lab");
   assert.equal(saved.iban, "CZ6508000000192000145399");
   assert.equal(hasCompanyProfileData(saved), true);
 
-  const raw = JSON.parse(storage.getItem(COMPANY_PROFILE_KEY));
+  const raw = JSON.parse(storage.getItem(storageKey));
   assert.equal(raw.companyName, "Papayai Lab");
   assert.equal(raw.ico, "09876543");
   assert.equal(target.events.length, 1);
   assert.equal(target.events[0].type, COMPANY_PROFILE_EVENT);
 
-  const readBack = readCompanyProfile(storage);
+  const readBack = readCompanyProfile(storage, userId);
   assert.deepEqual(readBack, saved);
 
-  const cleared = resetCompanyProfile(storage, target);
+  const cleared = resetCompanyProfile(storage, target, userId);
   assert.deepEqual(cleared, DEFAULT_COMPANY_PROFILE);
-  assert.equal(storage.getItem(COMPANY_PROFILE_KEY), null);
+  assert.equal(storage.getItem(storageKey), null);
   assert.equal(target.events.length, 2);
 });
 
 test("readCompanyProfile: corrupted JSON falls back safely to defaults", () => {
-  const storage = createMockStorage({ [COMPANY_PROFILE_KEY]: "{broken json" });
-  assert.deepEqual(readCompanyProfile(storage), DEFAULT_COMPANY_PROFILE);
+  const userId = "broken-profile";
+  const storageKey = accountStorageKey(COMPANY_PROFILE_KEY, userId);
+  const storage = createMockStorage({ [storageKey]: "{broken json" });
+  assert.deepEqual(readCompanyProfile(storage, userId), DEFAULT_COMPANY_PROFILE);
+});
+
+test("company profile is isolated by account without adopting the legacy profile", () => {
+  const legacy = { companyName: "Legacy", iban: "CZ6508000000192000145399" };
+  const storage = createMockStorage({ [COMPANY_PROFILE_KEY]: JSON.stringify(legacy) });
+  const target = createMockEventTarget();
+
+  assert.deepEqual(readCompanyProfile(storage, "user-a"), DEFAULT_COMPANY_PROFILE);
+  writeCompanyProfile({ companyName: "Account A" }, storage, target, "user-a");
+  writeCompanyProfile({ companyName: "Account B" }, storage, target, "user-b");
+
+  assert.equal(readCompanyProfile(storage, "user-a").companyName, "Account A");
+  assert.equal(readCompanyProfile(storage, "user-b").companyName, "Account B");
+  assert.equal(JSON.parse(storage.getItem(COMPANY_PROFILE_KEY)).companyName, "Legacy");
+
+  resetCompanyProfile(storage, target, "user-a");
+  assert.deepEqual(readCompanyProfile(storage, "user-a"), DEFAULT_COMPANY_PROFILE);
+  assert.equal(readCompanyProfile(storage, "user-b").companyName, "Account B");
 });

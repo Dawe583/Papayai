@@ -3,6 +3,7 @@
    papayai-company-profile-change. Komentare cesky bez diakritiky, pouze ASCII. */
 
 import { normalizeIban, validateIban } from "./qr.js";
+import { scopedStorage } from "./storageScope.js";
 
 export const COMPANY_PROFILE_KEY = "papayai-company-profile-v1";
 export const COMPANY_PROFILE_EVENT = "papayai-company-profile-change";
@@ -38,6 +39,10 @@ function resolveStorage(explicitStorage) {
   } catch {
     return null;
   }
+}
+
+function resolveAccountStorage(explicitStorage, userId) {
+  return scopedStorage(resolveStorage(explicitStorage), userId);
 }
 
 function resolveEventTarget(explicitTarget) {
@@ -130,8 +135,8 @@ export function hasCompanyProfileData(profile) {
 }
 
 /* Cteni profilu firmy z localStorage. Nikdy nevyhazuje vyjimku. */
-export function readCompanyProfile(explicitStorage) {
-  const storage = resolveStorage(explicitStorage);
+export function readCompanyProfile(explicitStorage, userId) {
+  const storage = resolveAccountStorage(explicitStorage, userId);
   if (!storage || typeof storage.getItem !== "function") {
     return { ...DEFAULT_COMPANY_PROFILE };
   }
@@ -146,9 +151,9 @@ export function readCompanyProfile(explicitStorage) {
 }
 
 /* Zapis profilu firmy do localStorage + vyvolani udalosti zmeny. */
-export function writeCompanyProfile(patchOrNext, explicitStorage, explicitTarget) {
-  const storage = resolveStorage(explicitStorage);
-  const current = readCompanyProfile(storage);
+export function writeCompanyProfile(patchOrNext, explicitStorage, explicitTarget, userId) {
+  const storage = resolveAccountStorage(explicitStorage, userId);
+  const current = readCompanyProfile(explicitStorage, userId);
   const next = normalizeCompanyProfile({
     ...current,
     ...(patchOrNext && typeof patchOrNext === "object" ? patchOrNext : {}),
@@ -165,8 +170,8 @@ export function writeCompanyProfile(patchOrNext, explicitStorage, explicitTarget
 }
 
 /* Vymazani profilu firmy z localStorage. */
-export function resetCompanyProfile(explicitStorage, explicitTarget) {
-  const storage = resolveStorage(explicitStorage);
+export function resetCompanyProfile(explicitStorage, explicitTarget, userId) {
+  const storage = resolveAccountStorage(explicitStorage, userId);
   if (storage && typeof storage.removeItem === "function") {
     try {
       storage.removeItem(COMPANY_PROFILE_KEY);

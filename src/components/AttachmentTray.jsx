@@ -22,6 +22,7 @@ import {
   listAttachments,
   saveAttachment,
 } from "../data/vault";
+import { useStore } from "../data/store";
 
 function shortTypeLabel(mime, name) {
   const m = String(mime || "").toLowerCase();
@@ -44,7 +45,19 @@ function toBlob(record) {
   return new Blob([record.blob], { type: record.mime || "application/octet-stream" });
 }
 
-export default function AttachmentTray({ entityType, entityId, onNotify }) {
+export default function AttachmentTray(props) {
+  const { user } = useStore();
+  const userId = user?.id || null;
+  return (
+    <AttachmentTrayForAccount
+      key={userId ? "user:" + userId : "guest"}
+      {...props}
+      userId={userId}
+    />
+  );
+}
+
+function AttachmentTrayForAccount({ entityType, entityId, onNotify, userId }) {
   const inputRef = useRef(null);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -59,12 +72,12 @@ export default function AttachmentTray({ entityType, entityId, onNotify }) {
     }
     setLoading(true);
     try {
-      const list = await listAttachments(entityType, entityId);
+      const list = await listAttachments(entityType, entityId, { userId });
       setItems(list);
     } finally {
       setLoading(false);
     }
-  }, [entityType, entityId]);
+  }, [entityType, entityId, userId]);
 
   useEffect(() => {
     setError("");
@@ -107,7 +120,7 @@ export default function AttachmentTray({ entityType, entityId, onNotify }) {
     let added = 0;
     let lastError = "";
     for (const file of files) {
-      const res = await saveAttachment({ entityType, entityId, file });
+      const res = await saveAttachment({ entityType, entityId, file }, { userId });
       if (res.ok) {
         added += 1;
       } else {
@@ -130,7 +143,7 @@ export default function AttachmentTray({ entityType, entityId, onNotify }) {
     if (!item || !isPreviewableMime(item.mime)) return;
     let source = item;
     if (!source.blob) {
-      source = (await getAttachment(item.id)) || item;
+      source = (await getAttachment(item.id, { userId })) || item;
     }
     const blob = toBlob(source);
     if (!blob) {
@@ -145,7 +158,7 @@ export default function AttachmentTray({ entityType, entityId, onNotify }) {
     if (!item) return;
     let source = item;
     if (!source.blob) {
-      source = (await getAttachment(item.id)) || item;
+      source = (await getAttachment(item.id, { userId })) || item;
     }
     const blob = toBlob(source);
     if (!blob) return;
@@ -166,7 +179,7 @@ export default function AttachmentTray({ entityType, entityId, onNotify }) {
     if (preview && preview.item && preview.item.id === item.id) {
       setPreview(null);
     }
-    const ok = await deleteAttachment(item.id);
+    const ok = await deleteAttachment(item.id, { userId });
     if (ok) {
       await reload();
       if (typeof onNotify === "function") onNotify("Attachment removed", "info");

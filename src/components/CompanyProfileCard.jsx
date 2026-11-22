@@ -33,14 +33,25 @@ function toFormState(profile) {
 }
 
 export default function CompanyProfileCard() {
+  const { user } = useStore();
+  const userId = user?.id ?? null;
+  return (
+    <CompanyProfileCardForUser
+      key={userId === null ? "guest" : "user:" + userId}
+      userId={userId}
+    />
+  );
+}
+
+function CompanyProfileCardForUser({ userId }) {
   const { notify } = useStore();
-  const [form, setForm] = useState(() => toFormState(readCompanyProfile()));
+  const [form, setForm] = useState(() => toFormState(readCompanyProfile(undefined, userId)));
   const [errors, setErrors] = useState({});
   const [savedFlag, setSavedFlag] = useState(false);
 
   useEffect(() => {
     const sync = () => {
-      setForm(toFormState(readCompanyProfile()));
+      setForm(toFormState(readCompanyProfile(undefined, userId)));
       setErrors({});
     };
     window.addEventListener(COMPANY_PROFILE_EVENT, sync);
@@ -73,7 +84,7 @@ export default function CompanyProfileCard() {
       }
       return;
     }
-    const saved = writeCompanyProfile(form);
+    const saved = writeCompanyProfile(form, undefined, undefined, userId);
     setForm(toFormState(saved));
     setErrors({});
     setSavedFlag(true);
@@ -84,7 +95,7 @@ export default function CompanyProfileCard() {
   };
 
   const handleReset = () => {
-    const cleared = resetCompanyProfile();
+    const cleared = resetCompanyProfile(undefined, undefined, userId);
     setForm(toFormState(cleared));
     setErrors({});
     setSavedFlag(false);

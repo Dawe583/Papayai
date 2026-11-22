@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "@mui/material";
 import { Check, Pause, Play, RotateCcw, Timer } from "lucide-react";
 import Segmented from "./Segmented";
+import { useStore } from "../data/store";
+import { scopedStorage } from "../data/storageScope";
 
 const STORAGE_KEY = "papayai-focus-timer-v1";
 const MODES = [
@@ -18,9 +20,9 @@ function targetSecondsForMode(mode) {
   return 0;
 }
 
-function readTimerState() {
+function readTimerState(userId) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = scopedStorage(localStorage, userId).getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === "object" ? parsed : null;
@@ -29,9 +31,9 @@ function readTimerState() {
   }
 }
 
-function writeTimerState(state) {
+function writeTimerState(state, userId) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    scopedStorage(localStorage, userId).setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
     /* private mode */
   }
@@ -47,14 +49,26 @@ function formatClock(totalSeconds) {
   return hrs > 0 ? String(hrs) + ":" + mm + ":" + ss : mm + ":" + ss;
 }
 
-export default function FocusTimerBar({ jobs, onLogSession }) {
+export default function FocusTimerBar(props) {
+  const { user } = useStore();
+  const userId = user?.id ?? null;
+  return (
+    <FocusTimerBarForUser
+      key={userId === null ? "guest" : "user:" + userId}
+      {...props}
+      userId={userId}
+    />
+  );
+}
+
+function FocusTimerBarForUser({ jobs, onLogSession, userId }) {
   const liveJobs = useMemo(
     () => (Array.isArray(jobs) ? jobs.filter((j) => j && !j.smazano && j.id) : []),
     [jobs]
   );
 
   const [state, setState] = useState(() => {
-    const saved = readTimerState();
+    const saved = readTimerState(userId);
     return {
       mode: saved?.mode || "25m",
       jobId: saved?.jobId || "",
@@ -77,8 +91,8 @@ export default function FocusTimerBar({ jobs, onLogSession }) {
   }, [state.jobId, liveJobs]);
 
   useEffect(() => {
-    writeTimerState({ ...state, jobId: activeJobId });
-  }, [state, activeJobId]);
+    writeTimerState({ ...state, jobId: activeJobId }, userId);
+  }, [state, activeJobId, userId]);
 
   useEffect(() => {
     if (!state.running) return undefined;

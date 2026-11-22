@@ -1,44 +1,24 @@
 /* D88 - market store: watchlist a cenové alerty, uloženo v localStorage. */
 import React, { createContext, useContext, useState } from "react";
 import { checkAlerts } from "../data/alerts";
+import { useStore } from "./store";
+import { readMarketState, writeMarketState } from "./marketStorage";
 
 const MarketContext = createContext(null);
 
-/* Počáteční stav je prázdný. Žádná předvyplněná data. */
-const EMPTY = {
-  watchlist: [],
-  alerts: [],
-};
-
-const STORAGE_KEY = "papayai-market-v1";
-
-/* Čtení stavu z localStorage. Try/catch kryje private mode, kde je
-   localStorage nedostupný - pak zůstává stav jen v paměti. */
-function readState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return EMPTY;
-    const data = JSON.parse(raw);
-    return {
-      watchlist: Array.isArray(data.watchlist) ? data.watchlist : [],
-      alerts: Array.isArray(data.alerts) ? data.alerts : [],
-    };
-  } catch {
-    return EMPTY;
-  }
-}
-
-/* Zápis stavu do localStorage. Chyba v private mode se ignoruje. */
-function writeState(state) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    /* private mode - jen v paměti */
-  }
-}
-
 export function MarketProvider({ children }) {
-  const [state, setState] = useState(readState);
+  const { user } = useStore();
+  const userId = user?.id ?? null;
+  const key = userId === null ? "guest" : "user:" + userId;
+  return (
+    <MarketStateProvider key={key} userId={userId}>
+      {children}
+    </MarketStateProvider>
+  );
+}
+
+function MarketStateProvider({ children, userId }) {
+  const [state, setState] = useState(() => readMarketState(userId));
 
   /* Přidání nebo odebrání mince z watchlistu podle jejího id. */
   const toggleWatch = (id) => {
@@ -51,7 +31,7 @@ export function MarketProvider({ children }) {
           ? prev.watchlist.filter((item) => item !== id)
           : [...prev.watchlist, id],
       };
-      writeState(next);
+      writeMarketState(next, userId);
       return next;
     });
   };
@@ -71,7 +51,7 @@ export function MarketProvider({ children }) {
     };
     setState((prev) => {
       const next = { ...prev, alerts: [alert, ...prev.alerts] };
-      writeState(next);
+      writeMarketState(next, userId);
       return next;
     });
     return alert;
@@ -81,7 +61,7 @@ export function MarketProvider({ children }) {
   const removeAlert = (id) => {
     setState((prev) => {
       const next = { ...prev, alerts: prev.alerts.filter((item) => item.id !== id) };
-      writeState(next);
+      writeMarketState(next, userId);
       return next;
     });
   };
@@ -91,7 +71,7 @@ export function MarketProvider({ children }) {
   const clearTriggered = () => {
     setState((prev) => {
       const next = { ...prev, alerts: prev.alerts.filter((item) => item.triggered !== true) };
-      writeState(next);
+      writeMarketState(next, userId);
       return next;
     });
   };
@@ -112,7 +92,7 @@ export function MarketProvider({ children }) {
       const changed = nextAlerts.some((alert, i) => alert !== prev.alerts[i]);
       if (!changed) return prev;
       const next = { ...prev, alerts: nextAlerts };
-      writeState(next);
+      writeMarketState(next, userId);
       return next;
     });
   };

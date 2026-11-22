@@ -8,35 +8,50 @@ import { money, percent } from "../data/format";
 import { downloadText } from "../data/export";
 import { localDate } from "../data/records";
 import { COMPANY_PROFILE_EVENT, readCompanyProfile } from "../data/companyProfile";
+import { useStore } from "../data/store";
+import { scopedStorage } from "../data/storageScope";
 import { buildMonthlyExecutiveReport, formatExecutiveReportMarkdown } from "../data/report";
 
 const TAX_MODE_KEY = "papayai-tax-mode-v1";
 
-function readTaxMode() {
+function readTaxMode(userId) {
   try {
-    const saved = localStorage.getItem(TAX_MODE_KEY);
+    const saved = scopedStorage(localStorage, userId).getItem(TAX_MODE_KEY);
     return TAX_RESERVE_MODES.some((m) => m.id === saved) ? saved : "pct_20";
   } catch {
     return "pct_20";
   }
 }
 
-export default function ExecutiveReportModal({
+export default function ExecutiveReportModal(props) {
+  const { user } = useStore();
+  const userId = user?.id ?? null;
+  return (
+    <ExecutiveReportModalForUser
+      key={userId === null ? "guest" : "user:" + userId}
+      {...props}
+      userId={userId}
+    />
+  );
+}
+
+function ExecutiveReportModalForUser({
   data,
   initialMonth,
   initialTaxMode,
   onClose,
   onNotify,
+  userId,
 }) {
   const [month, setMonth] = useState(
     () => initialMonth || localDate().slice(0, 7)
   );
-  const [taxMode, setTaxMode] = useState(() => initialTaxMode || readTaxMode());
-  const [companyProfile, setCompanyProfile] = useState(() => readCompanyProfile());
+  const [taxMode, setTaxMode] = useState(() => initialTaxMode || readTaxMode(userId));
+  const [companyProfile, setCompanyProfile] = useState(() => readCompanyProfile(undefined, userId));
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const sync = () => setCompanyProfile(readCompanyProfile());
+    const sync = () => setCompanyProfile(readCompanyProfile(undefined, userId));
     window.addEventListener(COMPANY_PROFILE_EVENT, sync);
     window.addEventListener("storage", sync);
     return () => {

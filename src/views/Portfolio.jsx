@@ -66,9 +66,19 @@ function PerformerStat({ label, performer }) {
 }
 
 export default function Portfolio() {
+  const { user } = useStore();
+  const userId = user?.id ?? null;
+  return (
+    <PortfolioForUser
+      key={userId === null ? "guest" : "user:" + userId}
+      userId={userId}
+    />
+  );
+}
+
+function PortfolioForUser({ userId }) {
   const { notify } = useStore();
-  /* Lazy inicializace cte drzby z localStorage jen jednou pri mountu. */
-  const [holdings, setHoldings] = useState(readHoldings);
+  const [holdings, setHoldings] = useState(() => readHoldings(userId));
   const { markets } = useMarkets();
 
   /* Souhrn i alokace vychazeji ze stejnych dat, zadny prepocet ve view. */
@@ -80,14 +90,14 @@ export default function Portfolio() {
   const onAdd = (drzba) => {
     const dalsi = addHolding(holdings, drzba);
     setHoldings(dalsi);
-    writeHoldings(dalsi);
+    writeHoldings(dalsi, userId);
   };
 
   /* Odebrani: row.id sedi na id, ktere ocekava removeHolding. */
   const onRemove = (id) => {
     const dalsi = removeHolding(holdings, id);
     setHoldings(dalsi);
-    writeHoldings(dalsi);
+    writeHoldings(dalsi, userId);
   };
 
   const exportCsv = () => {

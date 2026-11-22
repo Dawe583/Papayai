@@ -4,6 +4,8 @@
    jsou ASCII, zakazane pomlcky U+2010 az U+2015 a U+2212 se do souboru
    nedostanou. Komentare cesky, vystupy anglicky. */
 
+import { scopedStorage } from "./storageScope.js";
+
 const STORAGE_KEY = "papayai-portfolio-v1";
 
 /* Vstupni pole muze chybet nebo mit jiny typ, vzdy vratime pole. */
@@ -20,9 +22,10 @@ function kladneCislo(hodnota) {
 /* Cteni drzeb z localStorage. Chybi-li zaznam nebo je poskozeny, vratime
    prazdne pole. Try/catch kryje private mode, kde je localStorage
    nedostupny. Zadna predvyplnena data. */
-export function readHoldings() {
+export function readHoldings(userId, explicitStorage) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const storage = scopedStorage(explicitStorage || localStorage, userId);
+    const raw = storage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const data = JSON.parse(raw);
     return Array.isArray(data) ? data : [];
@@ -32,9 +35,10 @@ export function readHoldings() {
 }
 
 /* Zapis drzeb do localStorage. Chyba v private mode se ignoruje. */
-export function writeHoldings(list) {
+export function writeHoldings(list, userId, explicitStorage) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(seznam(list)));
+    const storage = scopedStorage(explicitStorage || localStorage, userId);
+    storage.setItem(STORAGE_KEY, JSON.stringify(seznam(list)));
   } catch {
     /* private mode - jen v pameti */
   }

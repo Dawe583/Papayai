@@ -4,7 +4,32 @@
    Spusteni: node --test src/data/portfolio.test.js */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addHolding, removeHolding, portfolioStats } from "./portfolio.js";
+import { addHolding, readHoldings, removeHolding, portfolioStats, writeHoldings } from "./portfolio.js";
+import { accountStorageKey } from "./storageScope.js";
+
+function memoryStorage(initial = {}) {
+  const values = new Map(Object.entries(initial));
+  return {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, String(value)); },
+  };
+}
+
+test("portfolio holdings are isolated by account and ignore the legacy key", () => {
+  const legacy = [{ id: "legacy" }];
+  const storage = memoryStorage({ ["papayai-portfolio-v1"]: JSON.stringify(legacy) });
+  const accountA = [{ id: "a" }];
+  const accountB = [{ id: "b" }];
+
+  assert.deepEqual(readHoldings("user-a", storage), []);
+  writeHoldings(accountA, "user-a", storage);
+  writeHoldings(accountB, "user-b", storage);
+
+  assert.deepEqual(readHoldings("user-a", storage), accountA);
+  assert.deepEqual(readHoldings("user-b", storage), accountB);
+  assert.deepEqual(JSON.parse(storage.getItem("papayai-portfolio-v1")), legacy);
+  assert.deepEqual(JSON.parse(storage.getItem(accountStorageKey("papayai-portfolio-v1", "user-a"))), accountA);
+});
 
 /* --- addHolding --- */
 

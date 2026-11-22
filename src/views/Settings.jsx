@@ -1,6 +1,6 @@
 /* D95 - nastaveni: vzhled, mistni data a JSON zaloha, ucet, pripojeni.
    UI anglicky, komentare cesky bez diakritiky, zadne zakazane pomlcky ani CJK. */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
 import {
   Bell,
@@ -13,6 +13,9 @@ import {
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { readStorageStatus } from "../data/idb";
+import { readHoldings, writeHoldings } from "../data/portfolio";
+import { readMarketState, writeMarketState, MARKET_STORAGE_KEY } from "../data/marketStorage";
+import { scopedStorage } from "../data/storageScope";
 import { downloadText, toJSON } from "../data/export";
 import { localDate, validateWorkspaceBackup } from "../data/records";
 import AppearanceStudio from "../components/AppearanceStudio";
@@ -21,7 +24,6 @@ import Card from "../components/Card";
 import SupabaseCloudPanel from "../components/SupabaseCloudPanel";
 import MorningBriefCard from "../components/MorningBriefCard";
 
-const MARKET_KEY = "papayai-market-v1";
 const PORTFOLIO_KEY = "papayai-portfolio-v1";
 
 const LOCAL_COLLECTIONS = [
@@ -35,15 +37,6 @@ const LOCAL_COLLECTIONS = [
   { key: "notes", label: "Notes" },
 ];
 
-function nactiJsonKlic(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
 function aktivniPocet(list) {
   return Array.isArray(list) ? list.filter((r) => r && !r.smazano).length : 0;
 }
@@ -53,12 +46,16 @@ export default function Settings() {
     data,
     attentionCount,
     storagePersisted,
+    user,
     notify,
     replaceAllData,
     clearAllData,
   } = useStore();
   const [backupError, setBackupError] = useState("");
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
+  const userId = user?.id ?? null;
+  const currentUserId = useRef(userId);
+  currentUserId.current = userId;
   const [runtime, setRuntime] = useState({
     indexedDBAvailable: typeof indexedDB !== "undefined",
     persisted: null,
@@ -126,8 +123,8 @@ export default function Settings() {
       version: 1,
       exportedAt: new Date().toISOString(),
       storeData: data,
-      marketData: nactiJsonKlic(MARKET_KEY, { watchlist: [], alerts: [] }),
-      portfolioHoldings: nactiJsonKlic(PORTFOLIO_KEY, []),
+      marketData: readMarketState(userId),
+      portfolioHoldings: readHoldings(userId),
     };
     downloadText(
       toJSON(snapshot),
@@ -146,6 +143,10 @@ export default function Settings() {
     reader.onload = () => {
       const content = typeof reader.result === "string" ? reader.result : "";
       const overeno = validateWorkspaceBackup(content);
+      if (currentUserId.current !== userId) {
+        setBackupError("Account changed while the backup was loading. Select the file again.");
+        return;
+      }
       if (!overeno.ok) {
         setBackupError(overeno.error);
         notify(overeno.error, "error");
@@ -154,10 +155,10 @@ export default function Settings() {
       setBackupError("");
       try {
         if (overeno.marketData !== null) {
-          localStorage.setItem(MARKET_KEY, JSON.stringify(overeno.marketData));
+          writeMarketState(overeno.marketData, userId);
         }
         if (overeno.portfolioHoldings !== null) {
-          localStorage.setItem(PORTFOLIO_KEY, JSON.stringify(overeno.portfolioHoldings));
+          writeHoldings(overeno.portfolioHoldings, userId);
         }
       } catch {
         /* soukromy rezim - obnovi se alespon pamet store */
@@ -175,8 +176,9 @@ export default function Settings() {
 
   const potvrditVymazani = () => {
     try {
-      localStorage.removeItem(MARKET_KEY);
-      localStorage.removeItem(PORTFOLIO_KEY);
+      const storage = scopedStorage(localStorage, userId);
+      storage.removeItem(MARKET_STORAGE_KEY);
+      storage.removeItem(PORTFOLIO_KEY);
     } catch {
       /* soukromy rezim */
     }

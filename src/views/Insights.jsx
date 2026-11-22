@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Button } from "@mui/material";
 import { BarChart3, Clock, Compass, FileText, Landmark, TrendingUp } from "lucide-react";
 import { useStore } from "../data/store";
+import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { TAX_RESERVE_MODES, invoiceAging, taxReserveSummary } from "../data/finance";
 import { money } from "../data/format";
@@ -19,9 +20,9 @@ import ExecutiveReportModal from "../components/ExecutiveReportModal";
 const TAX_MODE_KEY = "papayai-tax-mode-v1";
 const TAX_MODE_OPTIONS = TAX_RESERVE_MODES.map((m) => ({ value: m.id, label: m.label }));
 
-function nactenyDanovyRezim() {
+function nactenyDanovyRezim(userId) {
   try {
-    const saved = localStorage.getItem(TAX_MODE_KEY);
+    const saved = scopedStorage(localStorage, userId).getItem(TAX_MODE_KEY);
     return TAX_RESERVE_MODES.some((m) => m.id === saved) ? saved : "pct_20";
   } catch {
     return "pct_20";
@@ -167,8 +168,19 @@ function fazoveRozdeleni(jobs) {
 }
 
 export default function Insights() {
+  const { user } = useStore();
+  const userId = user?.id ?? null;
+  return (
+    <InsightsForUser
+      key={userId === null ? "guest" : "user:" + userId}
+      userId={userId}
+    />
+  );
+}
+
+function InsightsForUser({ userId }) {
   const { data, notify } = useStore();
-  const [taxMode, setTaxMode] = useState(nactenyDanovyRezim);
+  const [taxMode, setTaxMode] = useState(() => nactenyDanovyRezim(userId));
   const [reportOpen, setReportOpen] = useState(false);
 
   /* Tri ringy berou hotove metriky z datoveho modulu, zadny prepocet ve view. */
@@ -206,7 +218,7 @@ export default function Insights() {
   const vybratDanovyRezim = (nextMode) => {
     setTaxMode(nextMode);
     try {
-      localStorage.setItem(TAX_MODE_KEY, nextMode);
+      scopedStorage(localStorage, userId).setItem(TAX_MODE_KEY, nextMode);
     } catch {
       /* soukromy rezim - volba zustava jen v pameti */
     }

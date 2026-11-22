@@ -13,24 +13,27 @@ import {
 } from "../data/qr";
 import { money } from "../data/format";
 import { COMPANY_PROFILE_EVENT, readCompanyProfile } from "../data/companyProfile";
+import { useStore } from "../data/store";
+import { scopedStorage } from "../data/storageScope";
 
 const IBAN_KEY = "papayai-bank-iban";
 const SUPPLIER_NAME_KEY = "papayai-supplier-name";
 const SUPPLIER_ICO_KEY = "papayai-supplier-ico";
 const SUPPLIER_ADDRESS_KEY = "papayai-supplier-address";
 
-function readPref(key, fallback = "") {
+function readPref(key, fallback = "", userId) {
   try {
-    return localStorage.getItem(key) || fallback;
+    return scopedStorage(localStorage, userId).getItem(key) || fallback;
   } catch {
     return fallback;
   }
 }
 
-function writePref(key, val) {
+function writePref(key, val, userId) {
   try {
-    if (val) localStorage.setItem(key, val);
-    else localStorage.removeItem(key);
+    const storage = scopedStorage(localStorage, userId);
+    if (val) storage.setItem(key, val);
+    else storage.removeItem(key);
   } catch {
     /* private mode */
   }
@@ -40,31 +43,43 @@ function text(val) {
   return val === null || val === undefined ? "" : String(val);
 }
 
-export default function InvoiceQrModal({ invoice, client, onClose, onNotify }) {
-  const [companyProfile, setCompanyProfile] = useState(() => readCompanyProfile());
+export default function InvoiceQrModal(props) {
+  const { user } = useStore();
+  const userId = user?.id ?? null;
+  return (
+    <InvoiceQrModalForUser
+      key={userId === null ? "guest" : "user:" + userId}
+      {...props}
+      userId={userId}
+    />
+  );
+}
+
+function InvoiceQrModalForUser({ invoice, client, onClose, onNotify, userId }) {
+  const [companyProfile, setCompanyProfile] = useState(() => readCompanyProfile(undefined, userId));
   const [iban, setIban] = useState(
-    () => readPref(IBAN_KEY, "") || readCompanyProfile().iban || ""
+    () => readPref(IBAN_KEY, "", userId) || readCompanyProfile(undefined, userId).iban || ""
   );
   const [supplierName, setSupplierName] = useState(() => {
-    const p = readCompanyProfile();
-    return readPref(SUPPLIER_NAME_KEY, "") || p.companyName || p.ownerName || "";
+    const p = readCompanyProfile(undefined, userId);
+    return readPref(SUPPLIER_NAME_KEY, "", userId) || p.companyName || p.ownerName || "";
   });
   const [supplierIco, setSupplierIco] = useState(
-    () => readPref(SUPPLIER_ICO_KEY, "") || readCompanyProfile().ico || ""
+    () => readPref(SUPPLIER_ICO_KEY, "", userId) || readCompanyProfile(undefined, userId).ico || ""
   );
   const [supplierAddress, setSupplierAddress] = useState(
-    () => readPref(SUPPLIER_ADDRESS_KEY, "") || readCompanyProfile().address || ""
+    () => readPref(SUPPLIER_ADDRESS_KEY, "", userId) || readCompanyProfile(undefined, userId).address || ""
   );
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const syncProfile = () => {
-      const next = readCompanyProfile();
+      const next = readCompanyProfile(undefined, userId);
       setCompanyProfile(next);
-      if (!readPref(IBAN_KEY, "")) setIban(next.iban || "");
-      if (!readPref(SUPPLIER_NAME_KEY, "")) setSupplierName(next.companyName || next.ownerName || "");
-      if (!readPref(SUPPLIER_ICO_KEY, "")) setSupplierIco(next.ico || "");
-      if (!readPref(SUPPLIER_ADDRESS_KEY, "")) setSupplierAddress(next.address || "");
+      if (!readPref(IBAN_KEY, "", userId)) setIban(next.iban || "");
+      if (!readPref(SUPPLIER_NAME_KEY, "", userId)) setSupplierName(next.companyName || next.ownerName || "");
+      if (!readPref(SUPPLIER_ICO_KEY, "", userId)) setSupplierIco(next.ico || "");
+      if (!readPref(SUPPLIER_ADDRESS_KEY, "", userId)) setSupplierAddress(next.address || "");
     };
     window.addEventListener(COMPANY_PROFILE_EVENT, syncProfile);
     window.addEventListener("storage", syncProfile);
@@ -111,10 +126,10 @@ export default function InvoiceQrModal({ invoice, client, onClose, onNotify }) {
   const handleSaveBankProfile = () => {
     const cleanIban = normalizeIban(iban);
     setIban(cleanIban);
-    writePref(IBAN_KEY, cleanIban);
-    writePref(SUPPLIER_NAME_KEY, supplierName.trim());
-    writePref(SUPPLIER_ICO_KEY, supplierIco.trim());
-    writePref(SUPPLIER_ADDRESS_KEY, supplierAddress.trim());
+    writePref(IBAN_KEY, cleanIban, userId);
+    writePref(SUPPLIER_NAME_KEY, supplierName.trim(), userId);
+    writePref(SUPPLIER_ICO_KEY, supplierIco.trim(), userId);
+    writePref(SUPPLIER_ADDRESS_KEY, supplierAddress.trim(), userId);
     if (typeof onNotify === "function") {
       onNotify("Bank details saved locally", "success");
     }
