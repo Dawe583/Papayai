@@ -1,7 +1,7 @@
 /* D95 - obrazovka Cash: mistni penizni tok, platby, faktury a CSV import/export.
    Vsechna cisla vychazeji jen ze store.data.payments a store.data.invoices,
    zadna vymyslena data. UI anglicky, komentare cesky bez diakritiky. */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
 import {
   ArrowDownLeft,
@@ -20,6 +20,9 @@ import { money } from "../data/format";
 import { toCSV, downloadText } from "../data/export";
 import {
   advanceSubscriptionDate,
+  cashCsvNeedsCzkConfirmation,
+  confirmCashCsvRowsAsCzk,
+  createCashCsvReadGuard,
   localDate,
   monthlySubscriptionBurn,
   paymentFields,
@@ -38,6 +41,7 @@ import CashForecastPanel from "../components/CashForecastPanel";
 
 const PAYMENT_FILTERS = ["All", "Income", "Expenses"];
 const INVOICE_FILTERS = ["All", "Unpaid", "Paid"];
+const MAX_CASH_CSV_FILE_SIZE = 8 * 1024 * 1024;
 
 const CSV_COLUMNS = [
   { key: "date", label: "Date" },
@@ -168,22 +172,37 @@ function CsvImportDialog({ onImport, onClose }) {
   const [fileName, setFileName] = useState("");
   const [preview, setPreview] = useState(null);
   const [readError, setReadError] = useState("");
+  const [confirmedCzk, setConfirmedCzk] = useState(false);
+  const readGuard = useRef(null);
+  if (readGuard.current === null) readGuard.current = createCashCsvReadGuard();
+  const requiresCzkConfirmation = Boolean(preview && cashCsvNeedsCzkConfirmation(preview.rows));
+
+  useEffect(() => () => readGuard.current.invalidate(), []);
 
   const vybratSoubor = (event) => {
+    const readId = readGuard.current.begin();
     const file = event.target.files && event.target.files[0];
     setReadError("");
+    setConfirmedCzk(false);
+    setPreview(null);
     if (!file) {
       setFileName("");
-      setPreview(null);
+      return;
+    }
+    if (file.size > MAX_CASH_CSV_FILE_SIZE) {
+      setFileName("");
+      setReadError("CSV files must be 8 MiB or smaller.");
       return;
     }
     setFileName(file.name);
     const reader = new FileReader();
     reader.onload = () => {
+      if (!readGuard.current.isCurrent(readId)) return;
       const content = typeof reader.result === "string" ? reader.result : "";
       setPreview(parseCashCSV(content));
     };
     reader.onerror = () => {
+      if (!readGuard.current.isCurrent(readId)) return;
       setPreview(null);
       setReadError("Could not read the selected CSV file.");
     };
@@ -191,8 +210,8 @@ function CsvImportDialog({ onImport, onClose }) {
   };
 
   const potvrdit = () => {
-    if (!preview || preview.rows.length === 0) return;
-    onImport(preview.rows);
+    if (!preview || preview.rows.length === 0 || (requiresCzkConfirmation && !confirmedCzk)) return;
+    onImport(confirmCashCsvRowsAsCzk(preview.rows));
   };
 
   return (
@@ -202,7 +221,7 @@ function CsvImportDialog({ onImport, onClose }) {
         <div className="record-form">
           <div className="form-field">
             <label className="form-label" htmlFor="cash-csv-file">
-              Bank or Stripe CSV file
+              Bank or payment CSV (generic format)
             </label>
             <input
               id="cash-csv-file"
@@ -211,8 +230,8 @@ function CsvImportDialog({ onImport, onClose }) {
               accept=".csv,text/csv"
               onChange={vybratSoubor}
             />
-            <span className="app-kpi-hint">
-              Columns matched automatically: date, amount, description (comma or semicolon).
+            <span className="app-kpi-hint" id="cash-csv-currency-note">
+              Columns matched automatically: date, amount, description (comma or semicolon). Only CZK is accepted; no currency conversion is performed.
             </span>
           </div>
 
@@ -239,6 +258,17 @@ function CsvImportDialog({ onImport, onClose }) {
                   ))}
                 </ul>
               ) : null}
+              {requiresCzkConfirmation ? (
+                <label className="form-checkbox-row">
+                  <input
+                    type="checkbox"
+                    checked={confirmedCzk}
+                    aria-describedby="cash-csv-currency-note"
+                    onChange={(event) => setConfirmedCzk(event.target.checked)}
+                  />
+                  <span>I confirm that this statement contains CZK amounts only.</span>
+                </label>
+              ) : null}
             </div>
           ) : null}
         </div>
@@ -247,7 +277,9 @@ function CsvImportDialog({ onImport, onClose }) {
         <Button onClick={onClose}>Cancel</Button>
         <Button
           variant="contained"
-          disabled={!preview || preview.rows.length === 0}
+          disabled={
+            !preview || preview.rows.length === 0 || (requiresCzkConfirmation && !confirmedCzk)
+          }
           onClick={potvrdit}
         >
           Import {preview && preview.rows.length > 0 ? preview.rows.length : ""}

@@ -662,7 +662,7 @@ export function parseCashCSV(csvText) {
     return { rows: [], skipped: 0, errors: [] };
   }
 
-  const hlavicka = neprazdne[0].map((h) => orez(h).toLowerCase());
+  const hlavicka = neprazdne[0].map((h) => orez(h).toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " "));
   const najitSloupec = (aliasy) => hlavicka.findIndex((h) => aliasy.includes(h));
 
   const idxDatum = najitSloupec([
@@ -689,7 +689,9 @@ export function parseCashCSV(csvText) {
   ]);
   const idxDruh = najitSloupec(["type", "druh", "typ", "kind", "direction"]);
   const idxReference = najitSloupec(["reference", "cislo", "number", "invoice", "vs"]);
-  const idxMena = najitSloupec(["currency", "mena", "měna"]);
+  const idxMeny = hlavicka.flatMap((header, index) =>
+    /(currency|ccy|mena|měna|valuta)/i.test(header) ? [index] : []
+  );
 
   if (idxDatum === -1 || idxCastka === -1 || idxPopis === -1) {
     return {
@@ -708,8 +710,11 @@ export function parseCashCSV(csvText) {
     const radek = neprazdne[i];
     const cisloRadku = i + 1;
     const rawAmount = radek[idxCastka];
-    const rawCurrency = idxMena >= 0 ? radek[idxMena] : "";
-    if (maNeCZKMenaCsv(rawAmount) || maNeCZKMenaCsv(rawCurrency) || (orez(rawCurrency) && !maCZKMenaCsv(rawCurrency))) {
+    const rawCurrencies = idxMeny.map((index) => radek[index]);
+    const hasUnsupportedCurrency =
+      maNeCZKMenaCsv(rawAmount) ||
+      rawCurrencies.some((raw) => maNeCZKMenaCsv(raw) || (orez(raw) && !maCZKMenaCsv(raw)));
+    if (hasUnsupportedCurrency) {
       unsupportedCurrency = true;
       skipped += 1;
       errors.push("Row " + cisloRadku + ": unsupported currency. CSV import supports CZK only.");
@@ -747,12 +752,41 @@ export function parseCashCSV(csvText) {
     });
     payment.data.importSource = "cash-csv";
     if (reference) payment.data.importReference = reference;
-    if (maCZKMenaCsv(rawAmount) || maCZKMenaCsv(rawCurrency)) payment.data.mena = "CZK";
+    if (maCZKMenaCsv(rawAmount) || rawCurrencies.some((raw) => maCZKMenaCsv(raw))) {
+      payment.data.mena = "CZK";
+    }
     rows.push(payment);
   }
 
   if (unsupportedCurrency) return { rows: [], skipped: skipped + rows.length, errors };
   return { rows, skipped, errors };
+}
+
+export function cashCsvNeedsCzkConfirmation(rows) {
+  return Array.isArray(rows) && rows.some((row) => !row?.data?.mena);
+}
+
+export function confirmCashCsvRowsAsCzk(rows) {
+  return (Array.isArray(rows) ? rows : []).map((row) => ({
+    ...row,
+    data: { ...(row?.data || {}), mena: "CZK" },
+  }));
+}
+
+export function createCashCsvReadGuard() {
+  let currentRead = 0;
+  return {
+    begin() {
+      currentRead += 1;
+      return currentRead;
+    },
+    isCurrent(readId) {
+      return readId === currentRead;
+    },
+    invalidate() {
+      currentRead += 1;
+    },
+  };
 }
 
 /* Overeni a normalizace JSON zalohy pracovniho prostoru. Prijima bud obalku

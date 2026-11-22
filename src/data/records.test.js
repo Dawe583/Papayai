@@ -27,6 +27,9 @@ import {
   deadlineFields,
   promiseFields,
   parseCashCSV,
+  cashCsvNeedsCzkConfirmation,
+  confirmCashCsvRowsAsCzk,
+  createCashCsvReadGuard,
   validateWorkspaceBackup,
 } from "./records.js";
 import { focusScore, strainScore, runwayScore } from "./metrics.js";
@@ -615,6 +618,32 @@ test("parseCashCSV rejects non-CZK currency rows instead of treating them as CZK
   assert.deepEqual(out.errors, ["Row 2: unsupported currency. CSV import supports CZK only."]);
 });
 
+test("parseCashCSV recognizes Currency Code and rejects the whole mixed-currency file", () => {
+  const out = parseCashCSV(
+    [
+      "Date,Description,Amount,Currency Code",
+      "2026-03-01,Euro purchase,100,EUR",
+      "2026-03-02,Czech fee,50,CZK",
+    ].join("\n")
+  );
+
+  assert.deepEqual(out.rows, []);
+  assert.equal(out.skipped, 2);
+  assert.deepEqual(out.errors, ["Row 2: unsupported currency. CSV import supports CZK only."]);
+});
+
+test("parseCashCSV recognizes compound currency headers", () => {
+  for (const header of ["OriginalCurrency", "CurrencyCode"]) {
+    const out = parseCashCSV(
+      `Date,Description,Amount,${header}\n2026-03-01,Euro purchase,50,EUR`
+    );
+
+    assert.deepEqual(out.rows, []);
+    assert.equal(out.skipped, 1);
+    assert.deepEqual(out.errors, ["Row 2: unsupported currency. CSV import supports CZK only."]);
+  }
+});
+
 test("parseCashCSV rejects compact foreign currency codes and the full mixed file", () => {
   const out = parseCashCSV(
     [
@@ -633,6 +662,20 @@ test("parseCashCSV rejects compact foreign currency codes and the full mixed fil
   ]);
 });
 
+test("parseCashCSV validates every currency-like column", () => {
+  const out = parseCashCSV(
+    [
+      "Date,Description,Amount,Currency,Original Currency",
+      "2026-03-01,Conflicting labels,50,CZK,EUR",
+      "2026-03-02,Czech fee,25,CZK,CZK",
+    ].join("\n")
+  );
+
+  assert.deepEqual(out.rows, []);
+  assert.equal(out.skipped, 2);
+  assert.deepEqual(out.errors, ["Row 2: unsupported currency. CSV import supports CZK only."]);
+});
+
 test("parseCashCSV retains explicit Czech-crown amounts as CZK", () => {
   const out = parseCashCSV("Date,Description,Amount\n2026-03-01,Fee,50 Kč");
 
@@ -640,6 +683,39 @@ test("parseCashCSV retains explicit Czech-crown amounts as CZK", () => {
   assert.equal(out.rows.length, 1);
   assert.equal(out.rows[0].castka, 50);
   assert.equal(out.rows[0].data.mena, "CZK");
+});
+
+test("currencyless CSV rows require explicit CZK confirmation", () => {
+  const explicitCzk = parseCashCSV("Date,Description,Amount,Currency\n2026-03-01,Fee,50,CZK").rows;
+  const noCurrency = parseCashCSV("Date,Description,Amount\n2026-03-01,Fee,50").rows;
+
+  assert.equal(cashCsvNeedsCzkConfirmation(explicitCzk), false);
+  assert.equal(cashCsvNeedsCzkConfirmation(noCurrency), true);
+  assert.equal(cashCsvNeedsCzkConfirmation([]), false);
+});
+
+test("cash CSV read guard ignores completions from previous file selections", () => {
+  const guard = createCashCsvReadGuard();
+  const firstRead = guard.begin();
+  const secondRead = guard.begin();
+
+  assert.equal(guard.isCurrent(firstRead), false);
+  assert.equal(guard.isCurrent(secondRead), true);
+  guard.invalidate();
+  assert.equal(guard.isCurrent(secondRead), false);
+});
+
+test("confirmCashCsvRowsAsCzk returns copied rows and preserves existing metadata", () => {
+  const rows = [{ castka: 50, data: { popis: "Fee", importSource: "cash-csv" } }];
+  const confirmed = confirmCashCsvRowsAsCzk(rows);
+
+  assert.notEqual(confirmed, rows);
+  assert.notEqual(confirmed[0], rows[0]);
+  assert.deepEqual(confirmed[0], {
+    castka: 50,
+    data: { popis: "Fee", importSource: "cash-csv", mena: "CZK" },
+  });
+  assert.equal(rows[0].data.mena, undefined);
 });
 
 test("parseCashCSV: strednik, ceske datum, desetinna carka a sloupec druh", () => {
