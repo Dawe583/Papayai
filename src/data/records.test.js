@@ -601,6 +601,47 @@ test("parseCashCSV keeps external references separate from invoice numbers", () 
   });
 });
 
+test("parseCashCSV rejects non-CZK currency rows instead of treating them as CZK", () => {
+  const out = parseCashCSV(
+    [
+      "Date,Description,Amount,Currency",
+      "2026-03-01,Euro purchase,100,EUR",
+      "2026-03-02,Czech fee,50,CZK",
+    ].join("\n")
+  );
+
+  assert.deepEqual(out.rows, []);
+  assert.equal(out.skipped, 2);
+  assert.deepEqual(out.errors, ["Row 2: unsupported currency. CSV import supports CZK only."]);
+});
+
+test("parseCashCSV rejects compact foreign currency codes and the full mixed file", () => {
+  const out = parseCashCSV(
+    [
+      "Date,Description,Amount",
+      "2026-03-01,Euro suffix,100EUR",
+      "2026-03-02,Euro prefix,EUR200",
+      "2026-03-03,Czech fee,50CZK",
+    ].join("\n")
+  );
+
+  assert.deepEqual(out.rows, []);
+  assert.equal(out.skipped, 3);
+  assert.deepEqual(out.errors, [
+    "Row 2: unsupported currency. CSV import supports CZK only.",
+    "Row 3: unsupported currency. CSV import supports CZK only.",
+  ]);
+});
+
+test("parseCashCSV retains explicit Czech-crown amounts as CZK", () => {
+  const out = parseCashCSV("Date,Description,Amount\n2026-03-01,Fee,50 Kč");
+
+  assert.equal(out.skipped, 0);
+  assert.equal(out.rows.length, 1);
+  assert.equal(out.rows[0].castka, 50);
+  assert.equal(out.rows[0].data.mena, "CZK");
+});
+
 test("parseCashCSV: strednik, ceske datum, desetinna carka a sloupec druh", () => {
   const csv = [
     "Datum;Popis;Castka;Druh",

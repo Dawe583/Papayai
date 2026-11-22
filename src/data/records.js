@@ -600,11 +600,21 @@ function normalizovatDatumCsv(raw) {
   return "";
 }
 
+function maNeCZKMenaCsv(raw) {
+  const text = String(raw ?? "").toUpperCase().replace(/KČ|KC/g, " CZK ");
+  const codes = text.match(/[A-Z]{3}/g) || [];
+  return codes.some((code) => code !== "CZK") || /[€$£¥₹₽₩]/.test(text);
+}
+
+function maCZKMenaCsv(raw) {
+  return /CZK|KČ|KC/i.test(String(raw ?? ""));
+}
+
 function normalizovatCastkuCsv(raw) {
   let s = orez(raw).replace(/[\s\u00A0\u202F]/g, "");
   if (s === "") return null;
-  /* Odstraneni beznych menovych pripon nebo predpon jen kdyz zbytek je cislo. */
-  s = s.replace(/^(CZK|EUR|USD|Kc|\$)/i, "").replace(/(CZK|EUR|USD|Kc)$/i, "");
+  /* Odstraneni korunove predpony/pripony az po kontrole meny. */
+  s = s.replace(/^(CZK|Kč|Kc)/i, "").replace(/(CZK|Kč|Kc)$/i, "");
   if (s.includes(",") && s.includes(".")) {
     if (s.lastIndexOf(",") > s.lastIndexOf(".")) {
       s = s.replace(/\./g, "").replace(",", ".");
@@ -679,6 +689,7 @@ export function parseCashCSV(csvText) {
   ]);
   const idxDruh = najitSloupec(["type", "druh", "typ", "kind", "direction"]);
   const idxReference = najitSloupec(["reference", "cislo", "number", "invoice", "vs"]);
+  const idxMena = najitSloupec(["currency", "mena", "měna"]);
 
   if (idxDatum === -1 || idxCastka === -1 || idxPopis === -1) {
     return {
@@ -691,12 +702,21 @@ export function parseCashCSV(csvText) {
   const rows = [];
   const errors = [];
   let skipped = 0;
+  let unsupportedCurrency = false;
 
   for (let i = 1; i < neprazdne.length; i += 1) {
     const radek = neprazdne[i];
     const cisloRadku = i + 1;
+    const rawAmount = radek[idxCastka];
+    const rawCurrency = idxMena >= 0 ? radek[idxMena] : "";
+    if (maNeCZKMenaCsv(rawAmount) || maNeCZKMenaCsv(rawCurrency) || (orez(rawCurrency) && !maCZKMenaCsv(rawCurrency))) {
+      unsupportedCurrency = true;
+      skipped += 1;
+      errors.push("Row " + cisloRadku + ": unsupported currency. CSV import supports CZK only.");
+      continue;
+    }
     const zaplaceno = normalizovatDatumCsv(radek[idxDatum]);
-    const castkaNum = normalizovatCastkuCsv(radek[idxCastka]);
+    const castkaNum = normalizovatCastkuCsv(rawAmount);
     const popis = orez(radek[idxPopis]);
 
     if (!zaplaceno) {
@@ -727,9 +747,11 @@ export function parseCashCSV(csvText) {
     });
     payment.data.importSource = "cash-csv";
     if (reference) payment.data.importReference = reference;
+    if (maCZKMenaCsv(rawAmount) || maCZKMenaCsv(rawCurrency)) payment.data.mena = "CZK";
     rows.push(payment);
   }
 
+  if (unsupportedCurrency) return { rows: [], skipped: skipped + rows.length, errors };
   return { rows, skipped, errors };
 }
 
