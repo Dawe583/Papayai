@@ -678,7 +678,7 @@ export function parseCashCSV(csvText) {
     "text",
   ]);
   const idxDruh = najitSloupec(["type", "druh", "typ", "kind", "direction"]);
-  const idxCislo = najitSloupec(["reference", "cislo", "number", "invoice", "vs"]);
+  const idxReference = najitSloupec(["reference", "cislo", "number", "invoice", "vs"]);
 
   if (idxDatum === -1 || idxCastka === -1 || idxPopis === -1) {
     return {
@@ -716,17 +716,18 @@ export function parseCashCSV(csvText) {
     }
 
     const druh = urcitDruhCsv(idxDruh >= 0 ? radek[idxDruh] : "", castkaNum);
-    const cislo = idxCislo >= 0 ? radek[idxCislo] : "";
-    rows.push(
-      paymentFields({
-        popis,
-        castka: String(Math.abs(castkaNum)),
-        druh,
-        zaplaceno,
-        zakazka: "",
-        cislo,
-      })
-    );
+    const reference = idxReference >= 0 ? orez(radek[idxReference]) : "";
+    const payment = paymentFields({
+      popis,
+      castka: String(Math.abs(castkaNum)),
+      druh,
+      zaplaceno,
+      zakazka: "",
+      cislo: "",
+    });
+    payment.data.importSource = "cash-csv";
+    if (reference) payment.data.importReference = reference;
+    rows.push(payment);
   }
 
   return { rows, skipped, errors };

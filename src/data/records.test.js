@@ -567,7 +567,7 @@ test("validatePromise a promiseFields: sloupce tabulky sliby", () => {
 
 /* --- CSV import plateb --- */
 
-test("parseCashCSV: carka, uvozovky, ISO cas a znamenko castky", () => {
+test("parseCashCSV keeps external references separate from invoice numbers", () => {
   const csv = [
     "\uFEFFDate,Description,Amount,Reference",
     '2026-03-01T14:22:00Z,"Acme, Inc. - ""Phase 1""",25000,INV-01',
@@ -580,11 +580,16 @@ test("parseCashCSV: carka, uvozovky, ISO cas a znamenko castky", () => {
   assert.equal(out.rows.length, 2);
   assert.deepEqual(out.rows[0], {
     zakazka: null,
-    cislo: "INV-01",
+    cislo: null,
     castka: 25000,
     druh: "income",
     zaplaceno: "2026-03-01",
-    data: { popis: 'Acme, Inc. - "Phase 1"', typ: "income" },
+    data: {
+      popis: 'Acme, Inc. - "Phase 1"',
+      typ: "income",
+      importSource: "cash-csv",
+      importReference: "INV-01",
+    },
   });
   assert.deepEqual(out.rows[1], {
     zakazka: null,
@@ -592,7 +597,7 @@ test("parseCashCSV: carka, uvozovky, ISO cas a znamenko castky", () => {
     castka: -1250.5,
     druh: "expense",
     zaplaceno: "2026-03-02",
-    data: { popis: "Cloud hosting", typ: "expense" },
+    data: { popis: "Cloud hosting", typ: "expense", importSource: "cash-csv" },
   });
 });
 
