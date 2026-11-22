@@ -214,25 +214,35 @@ Vlastník implementačních etap je **maintainer Papayai / implementační agent
 - **Implementace a důkazy (2026-11-22):** `src/data/cashForecast.js` je čistý agregátor; `src/data/cashForecastStorage.js` odděluje settings do UID-scoped `localStorage` mimo Store CRUD/outbox; Cash UI má pole pro datum a CZK/EUR/USD opening balance, lokální odhady a oddělené 13týdenní tabulky. Neexistuje celkový součet ani FX konverze. RED import chybějícího modulu potvrdil test-first; následně `cashForecast.test.js` 8/8 (včetně ISO timestampů), `cashForecastStorage.test.js` 2/2, závěrečný `npm test` v pushnutém feature worktree prošel 485/485; tři testy necommitnutého D109 prototypu `invoiceCurrency` zůstaly mimo větev. PGlite test faktur a build `/tmp/papayai-cashforecast-final-push` prošly. Esbuild syntax `Cash.jsx` a `CashForecastPanel.jsx` prošla. Browser kontrola je blokována uzamčeným Chrome DevTools profilem a zavřeným Playwright MCP spojením; živé auth/sync zůstává neověřeno. GitHub Actions běh [45072967758](https://github.com/Dawe583/Papayai/actions/runs/45072967758) pro `406ee4ca` skončil před spuštěním runneru; anotace uvádí problém s nedávnou platbou účtu nebo limitem výdajů. Vzdálené CI zůstává neověřené: žádný test neběžel, takže nejde o selhání kódu.
 - **Stop:** forecast nelze vysvětlit z uložených zdrojů nebo vyžaduje předstírat bankovní data/účetní jistotu.
 
+### Společné hranice lokálního pokračování E5/E6 (2026-11-22)
+
+- **Schválení:** uživatel schválil pokračování E5 a E6. Platí pouze lokální práce v aktuálním feature worktree; žádné GitHub operace, live Supabase ani produkce.
+- **E5 hranice:** lze připravit lokální návrh/prototyp pouze se syntetickými daty. Výchozí stav je soukromý a bez vybraných sdílených polí. Žádná autentizace, veřejný odkaz, síť, Store CRUD/outbox ani skutečné přílohy. Souhlas uživatele je produktová prioritizace, ne rozhovory s cílovými klienty ani důkaz jejich potřeb; výsledek se nesmí označit za validovaný s uživateli.
+- **E6 vstup:** pro první lokální iteraci použít existující obecný CSV kontrakt Papayai (`date`, `description`, `amount`, volitelně `type`/`reference`, čárka/středník); neprohlašovat kompatibilitu s konkrétní bankou bez jejího exportu.
+- **E6 měna:** platební UI dnes sčítá hodnoty jako CZK a platby bez měny se tak ukládají; první iterace proto přijímá jen CZK, bez FX. Explicitní EUR/USD a jiné měny se odmítnou; soubor bez údaje o měně vyžaduje potvrzení, že je v CZK.
+- **E6 párování:** bankovní reference patří do `data.importReference`, nikdy automaticky do unikátního `payments.cislo`. Shoda s fakturou je pouze návrh; `data.faktura` lze doplnit až po ručním potvrzení a import sám fakturu neoznačí jako zaplacenou. Starší záznamy se nepřepisují.
+- **E6 duplicity/vrácení:** pokud formát neposkytne stabilní ID transakce, kanonický otisk je jen kandidát na duplicitu, ne záruka; nejednoznačné řádky zůstávají k ručnímu posouzení. Vrácení importu smí měkce odstranit pouze řádky vytvořené danou dávkou. Žádný agentní test nesmí volat `addRecords` nebo odeslat outbox.
+- **Browser/ověření:** lokální unit testy a build jsou povolené. Browser MCP je v tuto chvíli nedostupný a dedikovaný Chrome profil je obsazený; nespouštět druhý profil ani neukončovat existující proces. Každý browser-dependent acceptance krok zůstává otevřený, dokud nebude k dispozici jeden bezpečně použitelný tab.
+
 ### E5. Validace Client Portal bez sdílení dat
 
 - **Cíl/výstup:** získat ověřenou potřebu a schválit bezpečný rozsah; výstupem může být rozhodnutí „nestavět“.
-- **Povolené cesty:** nový návrhový podklad v `docs/` nebo neprodukční klikací prototyp v samostatné větvi po samostatném schválení; žádné live přístupy.
-- **Závislosti:** E1/E2 a rozhovor s cílovým uživatelem.
+- **Povolené cesty:** nový návrhový podklad v `docs/` nebo neprodukční klikací prototyp v aktuálním task worktree, se syntetickými daty a bez live přístupů. Uživatel toto lokální pokračování schválil.
+- **Závislosti:** E1/E2. Uživatelská validace je nutná před tvrzením, že potřeby cílových klientů jsou ověřené; výslovná produktová prioritizace maintainerem dovoluje místní syntetický návrh/prototyp, nikoli pilot s reálnými klienty.
 - **Důkaz:** alespoň 3 konkrétní validační rozhovory nebo výslovná produktová prioritizace; seznam sdílených polí, přístupů, revokace a ukládání příloh.
 - **Rozpočet:** 1 výzkumná iterace.
-- **Stop:** není dostupný cílový uživatel/souhlas, nebo přínos nevyvažuje bezpečnostní náklady. Do té doby žádné veřejné sdílecí odkazy.
+- **Stop:** pro tvrzení o potřebách cílových klientů chybí rozhovory či validace; do té doby lze pokračovat jen syntetickým lokálním návrhem/prototypem. Reálná data, autentizace, sdílecí odkaz, úložiště příloh a nasazení zůstávají samostatnými bezpečnostními branami.
 
 ### E6. CSV bankovní import/párování (P4)
 
 - **Cíl/výstup:** bezpečný návrh importu a případně plně potvrzovaný CSV vertikální řez; D109 prototyp zůstává nedotčen do rozhodnutí.
 - **Povolené cesty:** `src/data/records.js`/nový import helper, Cash UI, testy; nové migration jen pokud je schválené explicitní párovací pole. Ne bankovní API, ne produkce.
-- **Závislosti:** E2; výběr bankovního CSV formátu a měnové politiky; E0 decision o `invoiceCurrency.js`.
-- **Důkazy:** náhled před uložením, test deduplikace, ruční potvrzení shody, opakovaný import bez duplicit, undo vazby.
+- **Závislosti:** E2. První generický CSV/CZK řez se řídí schválenou místní politikou výše; podpora konkrétní banky nebo dalších měn zůstává blokovaná na vhodném exportním vzorku a samostatném rozhodnutí. D109 `invoiceCurrency.js` zůstává nezměněn a nezapojen.
+- **Důkazy:** náhled před uložením, měnové odmítnutí bez FX, test deduplikace a ručního potvrzení shody. Opakovaný import má nulové nové řádky při stabilním ID; u fallback otisku se nejednoznačné shody označí k ruční revizi, nebudou vydávány za garantovanou idempotenci. Undo měkce odstraní jen řádky dané dávky.
 - **Rozpočet:** 2–3 focused sessions po výběru jednoho CSV formátu.
-- **Stop:** více neslučitelných formátů bez jasného cílového uživatele, nemožnost idempotence nebo potřeba skutečných bankovních přihlašovacích údajů.
+- **Stop:** více neslučitelných formátů bez jasného cílového uživatele; požadavek na garantovanou idempotenci při chybějícím stabilním ID; nebo potřeba skutečných bankovních přihlašovacích údajů.
 
-**Hrany grafu:** `E0 → E1 → E2 → E3 → E4`; E5 se spouští až po E2 a může končit „nestavět“; E6 závisí na E2 a samostatném rozhodnutí o formátu/měně. Každá etapa má nezávislý výstup a po ověření se znovu projde její diff. Nejsou povoleny automatické migrace/produkční kroky.
+**Hrany grafu:** `E0 → E1 → E2 → E3 → E4`; E5 se spouští až po E2 a může končit „nestavět“; první E6 řez závisí na E2 a na výše zapsané obecné CSV/CZK politice. Podpora konkrétní banky nebo dalších měn zůstává za samostatnou volbou zdrojového vzorku a měnového modelu. Každá etapa má nezávislý výstup a po ověření se znovu projde její diff. Nejsou povoleny automatické migrace/produkční kroky.
 
 ## 7. Doporučený první implementační krok
 
