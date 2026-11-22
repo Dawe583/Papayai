@@ -170,13 +170,39 @@ function sortAttachmentsDesc(rows) {
   });
 }
 
+async function readAttachmentFromIDB(id, idbFactory) {
+  const db = await openVaultDB(idbFactory);
+  if (!db) return null;
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (row) => {
+      if (done) return;
+      done = true;
+      closeVaultDB(db);
+      resolve(row || null);
+    };
+    try {
+      const tx = db.transaction(VAULT_STORE, "readonly");
+      const req = tx.objectStore(VAULT_STORE).get(id);
+      req.onsuccess = () => finish(req.result && typeof req.result === "object" ? req.result : null);
+      req.onerror = () => finish(null);
+      tx.onabort = () => finish(null);
+      tx.onerror = () => finish(null);
+    } catch {
+      finish(null);
+    }
+  });
+}
+
 function resolveOptions(options) {
   const opts = options && typeof options === "object" ? options : {};
+  const userId = cleanStr(opts.userId);
   return {
     idbFactory: Object.prototype.hasOwnProperty.call(opts, "idbFactory")
       ? opts.idbFactory
       : globalThis.indexedDB,
     memoryStore: opts.memoryStore instanceof Map ? opts.memoryStore : DEFAULT_MEMORY_VAULT,
+    accountScope: userId ? "user:" + userId : "guest",
     now: opts.now instanceof Date ? opts.now : opts.now ? new Date(opts.now) : new Date(),
   };
 }
@@ -192,9 +218,10 @@ export async function saveAttachment({ entityType, entityId, file, name } = {}, 
     return { ok: false, error: check.error };
   }
 
-  const { idbFactory, memoryStore, now } = resolveOptions(options);
+  const { idbFactory, memoryStore, accountScope, now } = resolveOptions(options);
   const item = {
     id: "att-" + newId().replace(/^local-/, ""),
+    accountScope,
     entityKey,
     entityType: cleanStr(entityType).toLowerCase(),
     entityId: cleanStr(entityId),
@@ -248,9 +275,9 @@ export async function listAttachments(entityType, entityId, options = {}) {
   const entityKey = makeEntityKey(entityType, entityId);
   if (!entityKey) return [];
 
-  const { idbFactory, memoryStore } = resolveOptions(options);
+  const { idbFactory, memoryStore, accountScope } = resolveOptions(options);
   const memMatches = Array.from(memoryStore.values()).filter(
-    (row) => row && row.entityKey === entityKey
+    (row) => row && row.entityKey === entityKey && row.accountScope === accountScope
   );
 
   const db = await openVaultDB(idbFactory);
@@ -285,7 +312,7 @@ export async function listAttachments(entityType, entityId, options = {}) {
       }
       req.onsuccess = () => {
         const res = Array.isArray(req.result) ? req.result : [];
-        finish(res.filter((row) => row && row.entityKey === entityKey));
+        finish(res.filter((row) => row && row.entityKey === entityKey && row.accountScope === accountScope));
       };
       req.onerror = () => finish([]);
       tx.onabort = () => finish([]);
@@ -306,34 +333,14 @@ export async function getAttachment(id, options = {}) {
   const cleanId = cleanStr(id);
   if (!cleanId) return null;
 
-  const { idbFactory, memoryStore } = resolveOptions(options);
+  const { idbFactory, memoryStore, accountScope } = resolveOptions(options);
   if (memoryStore.has(cleanId)) {
-    return memoryStore.get(cleanId) || null;
+    const row = memoryStore.get(cleanId);
+    return row && row.accountScope === accountScope ? row : null;
   }
 
-  const db = await openVaultDB(idbFactory);
-  if (!db) return null;
-
-  return new Promise((resolve) => {
-    let done = false;
-    const finish = (row) => {
-      if (done) return;
-      done = true;
-      closeVaultDB(db);
-      resolve(row || null);
-    };
-    try {
-      const tx = db.transaction(VAULT_STORE, "readonly");
-      const store = tx.objectStore(VAULT_STORE);
-      const req = store.get(cleanId);
-      req.onsuccess = () => finish(req.result && typeof req.result === "object" ? req.result : null);
-      req.onerror = () => finish(null);
-      tx.onabort = () => finish(null);
-      tx.onerror = () => finish(null);
-    } catch {
-      finish(null);
-    }
-  });
+  const row = await readAttachmentFromIDB(cleanId, idbFactory);
+  return row && row.accountScope === accountScope ? row : null;
 }
 
 /* Smaze prilohu podle id z IndexedDB i pametoveho fallbacku. */
@@ -341,8 +348,16 @@ export async function deleteAttachment(id, options = {}) {
   const cleanId = cleanStr(id);
   if (!cleanId) return false;
 
-  const { idbFactory, memoryStore } = resolveOptions(options);
-  const hadMem = memoryStore.delete(cleanId);
+  const { idbFactory, memoryStore, accountScope } = resolveOptions(options);
+  const memoryRow = memoryStore.get(cleanId);
+  if (memoryRow && memoryRow.accountScope !== accountScope) return false;
+  const idbRow = await readAttachmentFromIDB(cleanId, idbFactory);
+  if (idbRow && idbRow.accountScope !== accountScope) return false;
+  const hadMem = Boolean(memoryRow && memoryRow.accountScope === accountScope);
+  const hadIdb = Boolean(idbRow && idbRow.accountScope === accountScope);
+  if (!hadMem && !hadIdb) return false;
+  if (hadMem) memoryStore.delete(cleanId);
+  if (!hadIdb) return true;
 
   const db = await openVaultDB(idbFactory);
   if (!db) return hadMem;

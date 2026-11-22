@@ -4,6 +4,7 @@
    prohlizece a nikdy nevyhazuji vyjimku. Komentare cesky bez diakritiky. */
 
 import { localDate, mergeCollection } from "./records.js";
+import { accountStorageKey } from "./storageScope.js";
 
 export const IDB_NAME = "papayai-db-v1";
 export const IDB_VERSION = 1;
@@ -76,7 +77,7 @@ function zavritDb(db) {
 }
 
 /* Precte ulozeny zaznam pracovniho prostoru pod klicem "workspace" nebo vrati null. */
-export async function readWorkspaceIDB(idbFactory = globalThis.indexedDB) {
+export async function readWorkspaceIDB(idbFactory = globalThis.indexedDB, workspaceKey = WORKSPACE_KEY) {
   const db = await otevritDb(idbFactory);
   if (!db) return null;
   return new Promise((resolve) => {
@@ -90,7 +91,7 @@ export async function readWorkspaceIDB(idbFactory = globalThis.indexedDB) {
     try {
       const tx = db.transaction(IDB_STORE, "readonly");
       const store = tx.objectStore(IDB_STORE);
-      const req = store.get(WORKSPACE_KEY);
+      const req = store.get(workspaceKey);
       req.onsuccess = () => {
         const res = req.result;
         dokoncit(res && typeof res === "object" ? res : null);
@@ -105,7 +106,7 @@ export async function readWorkspaceIDB(idbFactory = globalThis.indexedDB) {
 }
 
 /* Zapise { data, updatedAt } pod klic "workspace". Vraci true/false bez vyjimky. */
-export async function writeWorkspaceIDB(data, idbFactory = globalThis.indexedDB) {
+export async function writeWorkspaceIDB(data, idbFactory = globalThis.indexedDB, workspaceKey = WORKSPACE_KEY) {
   if (!data || typeof data !== "object") return false;
   const db = await otevritDb(idbFactory);
   if (!db) return false;
@@ -124,7 +125,7 @@ export async function writeWorkspaceIDB(data, idbFactory = globalThis.indexedDB)
     try {
       const tx = db.transaction(IDB_STORE, "readwrite");
       const store = tx.objectStore(IDB_STORE);
-      const req = store.put(payload, WORKSPACE_KEY);
+      const req = store.put(payload, workspaceKey);
       if ("oncomplete" in tx) {
         tx.oncomplete = () => dokoncit(true);
       } else {
@@ -140,7 +141,7 @@ export async function writeWorkspaceIDB(data, idbFactory = globalThis.indexedDB)
 }
 
 /* Odstrani zaznam pod klicem "workspace". Vraci true/false bez vyjimky. */
-export async function clearWorkspaceIDB(idbFactory = globalThis.indexedDB) {
+export async function clearWorkspaceIDB(idbFactory = globalThis.indexedDB, workspaceKey = WORKSPACE_KEY) {
   const db = await otevritDb(idbFactory);
   if (!db) return false;
   return new Promise((resolve) => {
@@ -154,7 +155,7 @@ export async function clearWorkspaceIDB(idbFactory = globalThis.indexedDB) {
     try {
       const tx = db.transaction(IDB_STORE, "readwrite");
       const store = tx.objectStore(IDB_STORE);
-      const req = store.delete(WORKSPACE_KEY);
+      const req = store.delete(workspaceKey);
       if ("oncomplete" in tx) {
         tx.oncomplete = () => dokoncit(true);
       } else {

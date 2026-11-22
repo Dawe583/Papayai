@@ -13,6 +13,7 @@ import {
   pullAllCollections,
   pullReadOnlyLeads,
 } from "./supabaseSync.js";
+import { scopedStorage } from "./storageScope.js";
 import {
   validateSubscription,
   subscriptionFields,
@@ -290,7 +291,7 @@ test("flushOutbox: odesila v striktnim topologickem poradi FK a cisti outbox", a
   }
   writeOutbox(outbox, storage);
 
-  const res = await flushOutbox(mockSupabase, outbox, { storage });
+  const res = await flushOutbox(mockSupabase, outbox, { storage, expectedUserId: "u-1" });
   assert.equal(res.ok, true);
   assert.equal(res.flushedCount, SYNC_ORDER.length);
   assert.deepEqual(callOrder, SYNC_ORDER.map((c) => SYNC_TABLES[c]));
@@ -313,7 +314,7 @@ test("flushOutbox: neautentizovany uzivatel nebo chyba serveru zachova outbox", 
       throw new Error("Should not call from when unauthenticated");
     },
   };
-  const unauthRes = await flushOutbox(anonClient, outbox, { storage });
+  const unauthRes = await flushOutbox(anonClient, outbox, { storage, expectedUserId: "u-1" });
   assert.equal(unauthRes.ok, false);
   assert.equal(unauthRes.reason, "unauthenticated");
   assert.equal(unauthRes.remaining.length, 1);
@@ -325,29 +326,68 @@ test("flushOutbox: neautentizovany uzivatel nebo chyba serveru zachova outbox", 
       upsert: async () => ({ error: new Error("RLS denied") }),
     }),
   };
-  const failRes = await flushOutbox(failingClient, outbox, { storage });
+  const failRes = await flushOutbox(failingClient, outbox, { storage, expectedUserId: "u-1" });
   assert.equal(failRes.ok, false);
   assert.equal(failRes.reason, "partial_failure");
   assert.equal(failRes.remaining.length, 1);
   assert.equal(readOutbox(storage).length, 1);
 });
 
-test("pullAllCollections: stahne vsech 8 tabulek a chybujici vrati jako null", async () => {
+test("flushOutbox: rejects a queue from another user before any upsert", async () => {
+  let upserts = 0;
+  const queue = enqueueOutbox([], {
+    collection: "notes", id: "guest-note", op: "create",
+    record: { id: "guest-note", text: "Guest data" },
+  });
+  const client = {
+    auth: { getSession: async () => ({ data: { session: { user: { id: "user-b" } } }, error: null }) },
+    from: () => ({ upsert: async () => { upserts += 1; return { error: null }; } }),
+  };
+  const result = await flushOutbox(client, queue, { expectedUserId: "user-a" });
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, "user-mismatch");
+  assert.deepEqual(result.remaining, queue);
+  assert.equal(upserts, 0);
+});
+
+test("flushOutbox: does not flush an account-scoped queue when session identity cannot be checked", async () => {
+  let upserts = 0;
+  const queue = enqueueOutbox([], {
+    collection: "notes", id: "account-note", op: "create",
+    record: { id: "account-note", text: "Private" },
+  });
+  const result = await flushOutbox({
+    from: () => ({ upsert: async () => { upserts += 1; return { error: null }; } }),
+  }, queue, { expectedUserId: "user-a" });
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, "user-unverified");
+  assert.deepEqual(result.remaining, queue);
+  assert.equal(upserts, 0);
+});
+
+test("pullAllCollections: stahne vsechny synchronizovane tabulky a chyby vrati jako null", async () => {
+  const queriedTables = [];
   const mockSupabase = {
-    from: (table) => ({
-      select: async () => {
-        if (table === "faktury") return { data: null, error: new Error("timeout") };
-        if (table === "zakazky") {
-          return {
-            data: [{ id: "j-1", nazev: "App", cenatyp: "hourly", dalsikrok: "QA", smazano: false }],
-            error: null,
-          };
-        }
-        return { data: [], error: null };
-      },
-    }),
+    from: (table) => {
+      queriedTables.push(table);
+      return {
+        select: async () => {
+          if (table === "faktury") return { data: null, error: new Error("timeout") };
+          if (table === "zakazky") {
+            return {
+              data: [{ id: "j-1", nazev: "App", cenatyp: "hourly", dalsikrok: "QA", smazano: false }],
+              error: null,
+            };
+          }
+          return { data: [], error: null };
+        },
+      };
+    },
   };
   const pulled = await pullAllCollections(mockSupabase);
+  assert.deepEqual([...SYNC_ORDER].sort(), Object.keys(SYNC_TABLES).sort());
+  assert.deepEqual(SYNC_ORDER.map((collection) => SYNC_TABLES[collection]), queriedTables);
+  assert.deepEqual(Object.keys(pulled.collections), SYNC_ORDER);
   assert.equal(pulled.ok, false);
   assert.equal(pulled.collections.invoices, null);
   assert.equal(pulled.collections.jobs[0].cenaTyp, "hourly");
@@ -366,15 +406,20 @@ test("proposals (nabidky), contracts (smlouvy) & pullReadOnlyLeads (li_leads) ro
     stav: "sent",
     platnost: "2026-12-20",
     poznamka: "Q1 launch",
+    data: { nextContactAt: "2026-11-25", nextContactNote: "Confirm revised scope" },
     smazano: false,
   });
   assert.equal(dbProp.data.nazev, "Growth Retainer");
   assert.equal(dbProp.data.stav, "sent");
+  assert.equal(dbProp.data.nextContactAt, "2026-11-25");
+  assert.equal(dbProp.data.nextContactNote, "Confirm revised scope");
   assert.equal("nazev" in dbProp, false);
   const uiProp = fromDbRow("proposals", dbProp);
   assert.equal(uiProp.nazev, "Growth Retainer");
   assert.equal(uiProp.castka, 55000);
   assert.equal(uiProp.platnost, "2026-12-20");
+  assert.equal(uiProp.data.nextContactAt, "2026-11-25");
+  assert.equal(uiProp.data.nextContactNote, "Confirm revised scope");
 
   const dbContract = toDbRow("contracts", {
     id: "ct-1",
@@ -479,4 +524,54 @@ test("activities (aktivity): round-trip druh/typ, kdy/cas/datum a bezpecne FK", 
 
   const orphanDb = toDbRow("activities", { ...rec, klient: "c-missing" }, { knownIds: { clients: ["c-1"] } });
   assert.equal(orphanDb.klient, null);
+});
+
+test("flushOutbox refuses to send unless the caller binds a user identity", async () => {
+  let upserts = 0;
+  const queue = enqueueOutbox([], {
+    collection: "notes", id: "guest-note", op: "create",
+    record: { id: "guest-note", text: "Guest data" },
+  });
+  const client = {
+    auth: { getSession: async () => ({ data: { session: { user: { id: "user-a" } } }, error: null }) },
+    from: () => ({ upsert: async () => { upserts += 1; return { error: null }; } }),
+  };
+  const result = await flushOutbox(client, queue);
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, "user-unverified");
+  assert.deepEqual(result.remaining, queue);
+  assert.equal(upserts, 0);
+});
+
+test("flushOutbox stops before later table writes if the active UID changes", async () => {
+  const storage = memoryStorage();
+  const userA = scopedStorage(storage, "user-a");
+  const guest = scopedStorage(storage, null);
+  let sessionChecks = 0;
+  const callOrder = [];
+  let queue = [];
+  queue = enqueueOutbox(queue, {
+    collection: "clients", id: "client-a", op: "create", record: { id: "client-a", jmeno: "A" },
+  });
+  queue = enqueueOutbox(queue, {
+    collection: "jobs", id: "job-a", op: "create", record: { id: "job-a", nazev: "A job" },
+  });
+  writeOutbox(queue, userA);
+  const client = {
+    auth: {
+      getSession: async () => ({
+        data: { session: { user: { id: sessionChecks++ < 2 ? "user-a" : "user-b" } } },
+        error: null,
+      }),
+    },
+    from: (table) => ({ upsert: async () => { callOrder.push(table); return { error: null }; } }),
+  };
+
+  const result = await flushOutbox(client, queue, { storage: userA, expectedUserId: "user-a" });
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, "user-mismatch");
+  assert.deepEqual(callOrder, [SYNC_TABLES.clients]);
+  assert.deepEqual(result.remaining.map((item) => item.id), ["job-a"]);
+  assert.deepEqual(readOutbox(userA).map((item) => item.id), ["job-a"]);
+  assert.deepEqual(readOutbox(guest), []);
 });

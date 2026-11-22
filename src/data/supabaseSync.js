@@ -683,27 +683,38 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
     };
   }
 
-  if (supabaseClient.auth && typeof supabaseClient.auth.getSession === "function") {
+  const expectedUserId = options.expectedUserId;
+  if (typeof expectedUserId !== "string" || expectedUserId.length === 0 ||
+      !supabaseClient.auth || typeof supabaseClient.auth.getSession !== "function") {
+    return {
+      ok: false,
+      reason: "user-unverified",
+      flushedCount: 0,
+      remaining: queue,
+      errors: [],
+    };
+  }
+
+  const verifyActiveUser = async () => {
     try {
       const { data, error } = await supabaseClient.auth.getSession();
-      if (error || !data?.session?.user) {
-        return {
-          ok: false,
-          reason: "unauthenticated",
-          flushedCount: 0,
-          remaining: queue,
-          errors: [],
-        };
-      }
+      const activeUserId = data?.session?.user?.id;
+      if (error || !activeUserId) return "unauthenticated";
+      return activeUserId === expectedUserId ? null : "user-mismatch";
     } catch {
-      return {
-        ok: false,
-        reason: "unauthenticated",
-        flushedCount: 0,
-        remaining: queue,
-        errors: [],
-      };
+      return "unauthenticated";
     }
+  };
+
+  const initialIdentityError = await verifyActiveUser();
+  if (initialIdentityError) {
+    return {
+      ok: false,
+      reason: initialIdentityError,
+      flushedCount: 0,
+      remaining: queue,
+      errors: [],
+    };
   }
 
   /* Sloucime zname id z aktualniho store i z aktualni fronty, aby nove vytvoreny
@@ -731,12 +742,23 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
   }
 
   let flushedCount = 0;
+  let stopReason = null;
   const remaining = [];
   const errors = [];
 
-  for (const col of SYNC_ORDER) {
+  for (let index = 0; index < SYNC_ORDER.length; index += 1) {
+    const col = SYNC_ORDER[index];
     const items = byCollection.get(col) || [];
     if (items.length === 0) continue;
+
+    const identityError = await verifyActiveUser();
+    if (identityError) {
+      stopReason = identityError;
+      for (const pendingCol of SYNC_ORDER.slice(index)) {
+        remaining.push(...(byCollection.get(pendingCol) || []));
+      }
+      break;
+    }
 
     const table = SYNC_TABLES[col];
     const rows = items.map((item) => toDbRow(col, item.record, { knownIds: augmentedKnown }));
@@ -762,7 +784,7 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
 
   return {
     ok: remaining.length === 0 && errors.length === 0,
-    reason: remaining.length === 0 ? "synced" : "partial_failure",
+    reason: stopReason || (remaining.length === 0 ? "synced" : "partial_failure"),
     flushedCount,
     remaining,
     errors,

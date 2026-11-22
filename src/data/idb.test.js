@@ -17,6 +17,7 @@ import {
   computeAttentionCount,
   syncAppBadge,
 } from "./idb.js";
+import { accountStorageKey } from "./storageScope.js";
 
 /* Jednoduche pametove IndexedDB pro testy v Node. */
 function vytvoritFakeIDB() {
@@ -169,6 +170,26 @@ test("IndexedDB: zapis, cteni a vymazani v papayai-db-v1 / kv / workspace", asyn
   const okClear = await clearWorkspaceIDB(fake);
   assert.equal(okClear, true);
   assert.equal(await readWorkspaceIDB(fake), null);
+});
+
+test("IndexedDB: workspace records are isolated by account key and legacy data stays quarantined", async () => {
+  const fake = vytvoritFakeIDB();
+  const legacy = { jobs: [{ id: "legacy-private" }] };
+  const keyGuest = accountStorageKey(WORKSPACE_KEY, null);
+  const keyA = accountStorageKey(WORKSPACE_KEY, "user-a");
+  const keyB = accountStorageKey(WORKSPACE_KEY, "user-b");
+  const a = { jobs: [{ id: "a-job" }] };
+  const b = { jobs: [{ id: "b-job" }] };
+  assert.equal(await writeWorkspaceIDB(legacy, fake, WORKSPACE_KEY), true);
+  assert.equal(await readWorkspaceIDB(fake, keyGuest), null);
+  assert.deepEqual((await readWorkspaceIDB(fake, WORKSPACE_KEY)).data, legacy);
+  assert.equal(await writeWorkspaceIDB(a, fake, keyA), true);
+  assert.equal(await writeWorkspaceIDB(b, fake, keyB), true);
+  assert.deepEqual((await readWorkspaceIDB(fake, keyA)).data, a);
+  assert.deepEqual((await readWorkspaceIDB(fake, keyB)).data, b);
+  assert.equal(await clearWorkspaceIDB(fake, keyA), true);
+  assert.equal(await readWorkspaceIDB(fake, keyA), null);
+  assert.deepEqual((await readWorkspaceIDB(fake, keyB)).data, b);
 });
 
 test("reconcileWorkspace: prvni start migruje data z localStorage kdyz IndexedDB je prazdne", () => {

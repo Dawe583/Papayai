@@ -298,6 +298,58 @@ test("vault CRUD over mock IndexedDB (papayai-blobs-v1 / attachments / entityKey
   assert.equal(filePdf.name, "receipt-01.pdf");
 });
 
+test("vault isolates attachments by account and leaves unscoped legacy blobs untouched", async () => {
+  const fakeIdb = createFakeVaultIDB();
+  const entityType = "job";
+  const entityId = "shared-record";
+  const blob = new Blob(["attachment"], { type: "text/plain" });
+  const legacy = await saveAttachment(
+    { entityType, entityId, file: blob, name: "legacy.txt" },
+    { idbFactory: fakeIdb }
+  );
+  const rows = fakeIdb.databases.get(VAULT_DB_NAME).stores.get(VAULT_STORE).rows;
+  const legacyRow = rows.get(legacy.item.id);
+  delete legacyRow.accountScope;
+  rows.set(legacy.item.id, legacyRow);
+
+  const a = await saveAttachment(
+    { entityType, entityId, file: blob, name: "a.txt" },
+    { idbFactory: fakeIdb, userId: "user-a" }
+  );
+  const b = await saveAttachment(
+    { entityType, entityId, file: blob, name: "b.txt" },
+    { idbFactory: fakeIdb, userId: "user-b" }
+  );
+
+  assert.deepEqual((await listAttachments(entityType, entityId, { idbFactory: fakeIdb, userId: "user-a" })).map(row => row.name), ["a.txt"]);
+  assert.deepEqual((await listAttachments(entityType, entityId, { idbFactory: fakeIdb, userId: "user-b" })).map(row => row.name), ["b.txt"]);
+  assert.deepEqual(await listAttachments(entityType, entityId, { idbFactory: fakeIdb }), []);
+  assert.equal(await getAttachment(a.item.id, { idbFactory: fakeIdb, userId: "user-b" }), null);
+  assert.equal(await deleteAttachment(a.item.id, { idbFactory: fakeIdb, userId: "user-b" }), false);
+  assert.equal((await getAttachment(a.item.id, { idbFactory: fakeIdb, userId: "user-a" })).name, "a.txt");
+  assert.equal(await getAttachment(legacy.item.id, { idbFactory: fakeIdb, userId: "user-a" }), null);
+  assert.equal(rows.has(legacy.item.id), true);
+  assert.equal(await deleteAttachment(a.item.id, { idbFactory: fakeIdb, userId: "user-a" }), true);
+  assert.deepEqual((await listAttachments(entityType, entityId, { idbFactory: fakeIdb, userId: "user-a" })).map(row => row.name), []);
+  assert.deepEqual((await listAttachments(entityType, entityId, { idbFactory: fakeIdb, userId: "user-b" })).map(row => row.name), ["b.txt"]);
+
+  const memoryStore = new Map([[
+    "att-old",
+    { id: "att-old", entityKey: "job:shared-record", name: "old-memory.txt", createdAt: "2026-01-01T00:00:00.000Z" },
+  ]]);
+  await saveAttachment({ entityType, entityId, file: blob, name: "memory-a.txt" }, { idbFactory: null, memoryStore, userId: "user-a" });
+  await saveAttachment({ entityType, entityId, file: blob, name: "memory-b.txt" }, { idbFactory: null, memoryStore, userId: "user-b" });
+  assert.deepEqual((await listAttachments(entityType, entityId, { idbFactory: null, memoryStore, userId: "user-a" })).map(row => row.name), ["memory-a.txt"]);
+  assert.deepEqual((await listAttachments(entityType, entityId, { idbFactory: null, memoryStore, userId: "user-b" })).map(row => row.name), ["memory-b.txt"]);
+  assert.equal(await getAttachment("att-old", { idbFactory: null, memoryStore, userId: "user-a" }), null);
+  assert.equal(await deleteAttachment("att-old", { idbFactory: null, memoryStore, userId: "user-a" }), false);
+  assert.equal(memoryStore.has("att-old"), true);
+  const memoryA = (await listAttachments(entityType, entityId, { idbFactory: null, memoryStore, userId: "user-a" }))[0];
+  assert.equal(await deleteAttachment(memoryA.id, { idbFactory: null, memoryStore, userId: "user-a" }), true);
+  assert.deepEqual((await listAttachments(entityType, entityId, { idbFactory: null, memoryStore, userId: "user-a" })).map(row => row.name), []);
+  assert.deepEqual((await listAttachments(entityType, entityId, { idbFactory: null, memoryStore, userId: "user-b" })).map(row => row.name), ["memory-b.txt"]);
+});
+
 test("vault CRUD falls back safely to in-memory Map when IndexedDB is missing or throws", async () => {
   const memoryStore = new Map();
   const throwingIdb = {

@@ -24,7 +24,7 @@ import {
   reconcileWorkspace,
   requestPersistentStorage,
   syncAppBadge,
-  workspacesEqual,
+  WORKSPACE_KEY,
   writeWorkspaceIDB,
 } from "./idb";
 import {
@@ -37,6 +37,7 @@ import {
   writeOutbox,
 } from "./supabaseSync";
 import { buildLeadConversion, buildProposalConversion } from "./growth";
+import { accountStorageKey, scopedStorage } from "./storageScope.js";
 
 const StoreContext = createContext(null);
 
@@ -58,34 +59,49 @@ const EMPTY = {
 const CACHE_KEY = "papayai-cache-v2";
 const LAST_SYNC_KEY = "papayai-last-sync-v1";
 
-function readCache() {
+function scopedLocalStorage(userId) {
   try {
-    const raw = localStorage.getItem(CACHE_KEY);
-    return raw ? { ...EMPTY, ...JSON.parse(raw) } : EMPTY;
-  } catch {
-    return EMPTY;
-  }
-}
-
-function writeCache(data) {
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(data));
-  } catch {
-    /* private mode - jen pamet */
-  }
-}
-
-function readLastSync() {
-  try {
-    return localStorage.getItem(LAST_SYNC_KEY) || null;
+    return scopedStorage(globalThis.localStorage, userId);
   } catch {
     return null;
   }
 }
 
-function writeLastSync(ts) {
+function workspaceStorageKey(userId) {
+  return accountStorageKey(WORKSPACE_KEY, userId);
+}
+
+function readCache(userId = null) {
+  const storage = scopedLocalStorage(userId);
+  if (!storage) return { ...EMPTY };
   try {
-    if (ts) localStorage.setItem(LAST_SYNC_KEY, ts);
+    const raw = storage.getItem(CACHE_KEY);
+    return raw ? { ...EMPTY, ...JSON.parse(raw) } : { ...EMPTY };
+  } catch {
+    return { ...EMPTY };
+  }
+}
+
+function writeCache(data, userId = null) {
+  try {
+    scopedLocalStorage(userId)?.setItem(CACHE_KEY, JSON.stringify(data));
+  } catch {
+    /* private mode - jen pamet */
+  }
+}
+
+function readLastSync(userId = null) {
+  try {
+    return scopedLocalStorage(userId)?.getItem(LAST_SYNC_KEY) || null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLastSync(ts, userId = null) {
+  try {
+    const storage = scopedLocalStorage(userId);
+    if (ts) storage?.setItem(LAST_SYNC_KEY, ts);
   } catch {
     /* private mode */
   }
@@ -108,27 +124,14 @@ const LABELS = {
 
 const EXTRA_IDB_COLLECTIONS = ["subscriptions", "activities", "proposals", "contracts", "leads"];
 
-function extraCollectionsEqual(a, b) {
-  for (const key of EXTRA_IDB_COLLECTIONS) {
-    const listA = Array.isArray(a && a[key]) ? a[key] : [];
-    const listB = Array.isArray(b && b[key]) ? b[key] : [];
-    if (listA.length !== listB.length) return false;
-    for (let i = 0; i < listA.length; i += 1) {
-      if (listA[i] !== listB[i] && JSON.stringify(listA[i]) !== JSON.stringify(listB[i])) {
-        return false;
-      }
-    }
-  }
-  return true;
-}
-
 export function StoreProvider({ children }) {
-  const [data, setData] = useState(readCache);
+  const [data, setData] = useState(() => ({ ...EMPTY }));
   const [user, setUser] = useState(null);
+  const [scopeLoaded, setScopeLoaded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [syncing, setSyncing] = useState(false);
-  const [pendingCount, setPendingCount] = useState(() => readOutbox().length);
-  const [lastSyncedAt, setLastSyncedAt] = useState(readLastSync);
+  const [pendingCount, setPendingCount] = useState(0);
+  const [lastSyncedAt, setLastSyncedAt] = useState(null);
   const [syncError, setSyncError] = useState("");
   const [online, setOnline] = useState(() =>
     typeof navigator !== "undefined" ? navigator.onLine !== false : true
@@ -142,6 +145,13 @@ export function StoreProvider({ children }) {
   const syncInFlight = useRef(false);
   const persistRequested = useRef(false);
   const resetEpoch = useRef(0);
+  const scopeUserId = useRef(undefined);
+  const scopeEpoch = useRef(0);
+  const scopeReady = useRef(false);
+  const scopeActivation = useRef(null);
+  const syncRequested = useRef(false);
+  const syncUserId = useRef(undefined);
+  const authEventEpoch = useRef(0);
 
   const zajistitTrvaleUloziste = useCallback(() => {
     if (persistRequested.current) return;
@@ -152,13 +162,13 @@ export function StoreProvider({ children }) {
   }, []);
 
   const ulozitOdolne = useCallback(
-    (next, userWrite = true) => {
-      writeCache(next);
-      writeWorkspaceIDB(next);
+    (next, userWrite = true, userId = scopeUserId.current ?? null, epoch = scopeEpoch.current) => {
+      if (epoch !== scopeEpoch.current || scopeUserId.current !== userId) return false;
+      writeCache(next, userId);
+      writeWorkspaceIDB(next, undefined, workspaceStorageKey(userId));
       dataRef.current = next;
-      if (userWrite) {
-        zajistitTrvaleUloziste();
-      }
+      if (userWrite) zajistitTrvaleUloziste();
+      return true;
     },
     [zajistitTrvaleUloziste]
   );
@@ -169,60 +179,92 @@ export function StoreProvider({ children }) {
     toastTimer.current = window.setTimeout(() => setToast(null), 3600);
   }, []);
 
-  /* D96 - asynchronni nacteni a slouceni s IndexedDB po prvnim vykresleni. */
-  useEffect(() => {
-    let aktivni = true;
-    const epoch = resetEpoch.current;
-    readWorkspaceIDB().then((idbRecord) => {
-      if (!aktivni || resetEpoch.current !== epoch) return;
-      setData((prev) => {
-        const idbPayload =
-          idbRecord && typeof idbRecord === "object"
-            ? Object.prototype.hasOwnProperty.call(idbRecord, "data")
-              ? idbRecord.data
-              : idbRecord
-            : null;
-        const merged = { ...EMPTY, ...reconcileWorkspace(prev, idbRecord) };
-        for (const key of EXTRA_IDB_COLLECTIONS) {
-          const idbRows =
-            idbPayload && typeof idbPayload === "object" && Array.isArray(idbPayload[key])
-              ? idbPayload[key]
-              : null;
-          merged[key] = mergeCollection(prev[key], idbRows);
-        }
-        const zmeneno = !workspacesEqual(prev, merged) || !extraCollectionsEqual(prev, merged);
-        writeCache(merged);
-        writeWorkspaceIDB(merged);
-        dataRef.current = merged;
-        return zmeneno ? merged : prev;
-      });
+  const activateScope = useCallback((nextUser) => {
+    const userId = nextUser?.id || null;
+    setUser(nextUser || null);
+    if (scopeReady.current && scopeUserId.current === userId) {
+      return Promise.resolve(scopeEpoch.current);
+    }
+    if (scopeActivation.current?.userId === userId) {
+      return scopeActivation.current.promise;
+    }
+
+    const epoch = ++scopeEpoch.current;
+    const resetAtStart = resetEpoch.current;
+    scopeUserId.current = userId;
+    scopeReady.current = false;
+    setScopeLoaded(false);
+    const empty = { ...EMPTY };
+    dataRef.current = empty;
+    setData(empty);
+    setSyncError("");
+    setPendingCount(readOutbox(scopedLocalStorage(userId)).length);
+    setLastSyncedAt(readLastSync(userId));
+    const local = readCache(userId);
+    const idbKey = workspaceStorageKey(userId);
+
+    const promise = (async () => {
+      const idbRecord = await readWorkspaceIDB(undefined, idbKey);
+      if (epoch !== scopeEpoch.current || resetAtStart !== resetEpoch.current) return null;
+
+      const idbPayload = idbRecord && typeof idbRecord === "object"
+        ? Object.prototype.hasOwnProperty.call(idbRecord, "data") ? idbRecord.data : idbRecord
+        : null;
+      const merged = { ...EMPTY, ...reconcileWorkspace(local, idbRecord) };
+      for (const key of EXTRA_IDB_COLLECTIONS) {
+        const idbRows = idbPayload && typeof idbPayload === "object" && Array.isArray(idbPayload[key])
+          ? idbPayload[key]
+          : null;
+        merged[key] = mergeCollection(local[key], idbRows);
+      }
+      const writesDuringLoad = dataRef.current;
+      for (const key of Object.keys(EMPTY)) {
+        merged[key] = mergeCollection(merged[key], writesDuringLoad[key]);
+      }
+      writeCache(merged, userId);
+      writeWorkspaceIDB(merged, undefined, idbKey);
+      dataRef.current = merged;
+      setData(merged);
+      scopeReady.current = true;
+      setScopeLoaded(true);
       if (!persistRequested.current) {
         persistRequested.current = true;
-        requestPersistentStorage().then((granted) => {
-          if (aktivni) setStoragePersisted(granted);
-        });
+        requestPersistentStorage().then((granted) => setStoragePersisted(granted));
       }
-    });
-    return () => {
-      aktivni = false;
-    };
+      return epoch;
+    })();
+    scopeActivation.current = { userId, promise };
+    return promise;
   }, []);
+
+
 
   const syncNow = useCallback(
     async ({ silent = false } = {}) => {
       const client = getSupabase();
       if (!client) return { ok: false, reason: "unconfigured" };
-      if (syncInFlight.current) return { ok: false, reason: "busy" };
+      if (syncInFlight.current) {
+        if ((scopeUserId.current ?? null) !== syncUserId.current) syncRequested.current = true;
+        return { ok: false, reason: "busy" };
+      }
 
       syncInFlight.current = true;
+      syncUserId.current = scopeUserId.current ?? null;
       setSyncing(true);
       setLoading(true);
       setSyncError("");
+      let requestEpoch = null;
 
       try {
         const u = await currentUser();
-        setUser(u);
-        const currentOutbox = readOutbox();
+        const userId = u?.id || null;
+        requestEpoch = await activateScope(u);
+        syncUserId.current = userId;
+        if (requestEpoch === null || requestEpoch !== scopeEpoch.current || scopeUserId.current !== userId) {
+          return { ok: false, reason: "scope-changed" };
+        }
+        const storage = scopedLocalStorage(userId);
+        const currentOutbox = readOutbox(storage);
         setPendingCount(currentOutbox.length);
 
         if (!u) {
@@ -230,14 +272,33 @@ export function StoreProvider({ children }) {
           return { ok: false, reason: "unauthenticated" };
         }
 
-        const flushRes = await flushOutbox(client, currentOutbox, { data: dataRef.current });
+        const flushRes = await flushOutbox(client, currentOutbox, {
+          data: dataRef.current,
+          expectedUserId: userId,
+          storage,
+        });
+        if (requestEpoch !== scopeEpoch.current || scopeUserId.current !== userId) {
+          return { ok: false, reason: "scope-changed" };
+        }
         setPendingCount(flushRes.remaining.length);
+        if (flushRes.reason === "user-mismatch" || flushRes.reason === "user-unverified") {
+          return { ok: false, reason: flushRes.reason };
+        }
 
         const [pulled, pulledLeads] = await Promise.all([
           pullAllCollections(client),
           pullReadOnlyLeads(client),
         ]);
+        const latestUser = await currentUser();
+        if ((latestUser?.id || null) !== userId) {
+          await activateScope(latestUser);
+          return { ok: false, reason: "scope-changed" };
+        }
+        if (requestEpoch !== scopeEpoch.current || scopeUserId.current !== userId) {
+          return { ok: false, reason: "scope-changed" };
+        }
         setData((prev) => {
+          if (requestEpoch !== scopeEpoch.current || scopeUserId.current !== userId) return prev;
           const next = { ...EMPTY, ...prev };
           for (const key of Object.keys(SYNC_TABLES)) {
             next[key] = mergeCollection(prev[key], pulled.collections[key]);
@@ -245,7 +306,7 @@ export function StoreProvider({ children }) {
           if (pulledLeads && pulledLeads.ok && Array.isArray(pulledLeads.leads)) {
             next.leads = mergeCollection(prev.leads, pulledLeads.leads);
           }
-          ulozitOdolne(next, false);
+          ulozitOdolne(next, false, userId, requestEpoch);
           return next;
         });
         zajistitTrvaleUloziste();
@@ -260,7 +321,7 @@ export function StoreProvider({ children }) {
 
         const ts = new Date().toISOString();
         setLastSyncedAt(ts);
-        writeLastSync(ts);
+        writeLastSync(ts, userId);
         if (!silent) {
           const pushed = flushRes.flushedCount || 0;
           notify(
@@ -271,16 +332,23 @@ export function StoreProvider({ children }) {
         return { ok: true, flushedCount: flushRes.flushedCount };
       } catch (err) {
         const msg = (err && err.message) || "Sync failed.";
-        setSyncError(msg);
-        if (!silent) notify(msg, "error");
+        if (requestEpoch === null || requestEpoch === scopeEpoch.current) {
+          setSyncError(msg);
+          if (!silent) notify(msg, "error");
+        }
         return { ok: false, errors: [msg] };
       } finally {
         syncInFlight.current = false;
+        syncUserId.current = undefined;
         setSyncing(false);
         setLoading(false);
+        if (syncRequested.current) {
+          syncRequested.current = false;
+          Promise.resolve().then(() => syncNow({ silent: true }));
+        }
       }
     },
-    [notify, ulozitOdolne, zajistitTrvaleUloziste]
+    [activateScope, notify, ulozitOdolne, zajistitTrvaleUloziste]
   );
 
   const refresh = useCallback(() => syncNow({ silent: true }), [syncNow]);
@@ -288,37 +356,74 @@ export function StoreProvider({ children }) {
   /* Tichy flush outboxu na pozadi pri online mutaci. */
   const scheduleBackgroundFlush = useCallback(() => {
     const client = getSupabase();
-    if (!client) return;
+    const userId = scopeUserId.current;
+    if (!client || !userId || !scopeReady.current) return;
     if (typeof navigator !== "undefined" && navigator.onLine === false) return;
-    if (syncInFlight.current) return;
+
     window.setTimeout(async () => {
-      const u = await currentUser();
-      if (!u) return;
-      const box = readOutbox();
-      if (box.length === 0) return;
-      const res = await flushOutbox(client, box, { data: dataRef.current });
-      setPendingCount(res.remaining.length);
-      if (res.ok) {
-        const ts = new Date().toISOString();
-        setLastSyncedAt(ts);
-        writeLastSync(ts);
-        setSyncError("");
-      } else if (res.errors && res.errors.length > 0) {
-        setSyncError(res.errors[0]);
+      if (scopeUserId.current !== userId || !scopeReady.current) return;
+      if (syncInFlight.current) {
+        syncRequested.current = true;
+        return;
+      }
+      syncInFlight.current = true;
+      syncUserId.current = userId;
+      try {
+        const u = await currentUser();
+        if (u?.id !== userId || scopeUserId.current !== userId) return;
+        const storage = scopedLocalStorage(userId);
+        const box = readOutbox(storage);
+        if (box.length === 0) return;
+        const res = await flushOutbox(client, box, {
+          data: dataRef.current,
+          expectedUserId: userId,
+          storage,
+        });
+        if (scopeUserId.current !== userId) return;
+        setPendingCount(res.remaining.length);
+        if (res.ok) {
+          const ts = new Date().toISOString();
+          setLastSyncedAt(ts);
+          writeLastSync(ts, userId);
+          setSyncError("");
+        } else if (res.errors && res.errors.length > 0) {
+          setSyncError(res.errors[0]);
+        }
+      } finally {
+        syncInFlight.current = false;
+        syncUserId.current = undefined;
+        if (syncRequested.current) {
+          syncRequested.current = false;
+          Promise.resolve().then(() => syncNow({ silent: true }));
+        }
       }
     }, 150);
-  }, []);
+  }, [syncNow]);
 
   useEffect(() => {
-    syncNow({ silent: true });
-
+    let active = true;
+    const startupEpoch = authEventEpoch.current;
     const unsubAuth = onAuthStateChange((event, session) => {
+      const eventEpoch = ++authEventEpoch.current;
       const nextUser = (session && session.user) || null;
-      setUser(nextUser);
-      if (nextUser && (event === "SIGNED_IN" || event === "TOKEN_REFRESHED")) {
-        syncNow({ silent: true });
-      }
+      activateScope(nextUser).then(() => {
+        if (!active || authEventEpoch.current !== eventEpoch || !nextUser) return;
+        if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") {
+          syncNow({ silent: true });
+        }
+      });
     });
+
+    currentUser()
+      .then(async (initialUser) => {
+        if (!active || authEventEpoch.current !== startupEpoch) return;
+        await activateScope(initialUser);
+        if (active && authEventEpoch.current === startupEpoch) syncNow({ silent: true });
+      })
+      .catch(async () => {
+        if (!active || authEventEpoch.current !== startupEpoch) return;
+        await activateScope(null);
+      });
 
     const onOnline = () => {
       setOnline(true);
@@ -329,11 +434,12 @@ export function StoreProvider({ children }) {
     window.addEventListener("online", onOnline);
     window.addEventListener("offline", onOffline);
     return () => {
+      active = false;
       unsubAuth();
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
     };
-  }, [syncNow]);
+  }, [activateScope, syncNow]);
 
   /* D96 - pocet polozek po splatnosti a synchronizace odznaku ikony aplikace. */
   const attentionCount = useMemo(() => computeAttentionCount(data, localDate()), [data]);
@@ -346,13 +452,14 @@ export function StoreProvider({ children }) {
     (collection, op, record) => {
       if (!record || !record.id) return;
       if (!Object.prototype.hasOwnProperty.call(SYNC_TABLES, collection)) return;
-      const nextOutbox = enqueueOutbox(readOutbox(), {
+      const storage = scopedLocalStorage(scopeUserId.current ?? null);
+      const nextOutbox = enqueueOutbox(readOutbox(storage), {
         collection,
         id: record.id,
         op,
         record,
       });
-      writeOutbox(nextOutbox);
+      writeOutbox(nextOutbox, storage);
       setPendingCount(nextOutbox.length);
       scheduleBackgroundFlush();
     },
@@ -360,9 +467,12 @@ export function StoreProvider({ children }) {
   );
 
   const zapsat = (collection, change) => {
+    const userId = scopeUserId.current ?? null;
+    const epoch = scopeEpoch.current;
     setData((prev) => {
+      if (epoch !== scopeEpoch.current || scopeUserId.current !== userId) return prev;
       const next = { ...prev, [collection]: change(prev[collection] || []) };
-      ulozitOdolne(next, true);
+      ulozitOdolne(next, true, userId, epoch);
       return next;
     });
   };
@@ -403,11 +513,12 @@ export function StoreProvider({ children }) {
     const now = new Date();
     const created = fieldsList.map((fields) => createRecord(collection, fields, now));
     zapsat(collection, (rows) => [...created, ...rows]);
-    let box = readOutbox();
+    const storage = scopedLocalStorage(scopeUserId.current ?? null);
+    let box = readOutbox(storage);
     for (const record of created) {
       box = enqueueOutbox(box, { collection, id: record.id, op: "create", record }, now);
     }
-    writeOutbox(box);
+    writeOutbox(box, storage);
     setPendingCount(box.length);
     scheduleBackgroundFlush();
     const singular = LABELS[collection].toLowerCase();
@@ -475,8 +586,12 @@ export function StoreProvider({ children }) {
     const clientCreated = !matchedClient;
     const clientRecord = matchedClient || createRecord("clients", conv.client, now);
     const jobRecord = createRecord("jobs", { ...conv.job, klient: clientRecord.id }, now);
+    const userId = scopeUserId.current ?? null;
+    const epoch = scopeEpoch.current;
+    const storage = scopedLocalStorage(userId);
 
     setData((prev) => {
+      if (epoch !== scopeEpoch.current || scopeUserId.current !== userId) return prev;
       const nextClients = clientCreated ? [clientRecord, ...(prev.clients || [])] : prev.clients || [];
       const nextJobs = [jobRecord, ...(prev.jobs || [])];
       const nextLeads = patchRecord(
@@ -498,18 +613,20 @@ export function StoreProvider({ children }) {
         jobs: nextJobs,
         leads: nextLeads,
       };
-      ulozitOdolne(next, true);
+      ulozitOdolne(next, true, userId, epoch);
       return next;
     });
 
-    let box = readOutbox();
+    let box = readOutbox(storage);
     if (clientCreated) {
       box = enqueueOutbox(box, { collection: "clients", id: clientRecord.id, op: "create", record: clientRecord }, now);
     }
     box = enqueueOutbox(box, { collection: "jobs", id: jobRecord.id, op: "create", record: jobRecord }, now);
-    writeOutbox(box);
-    setPendingCount(box.length);
-    scheduleBackgroundFlush();
+    writeOutbox(box, storage);
+    if (epoch === scopeEpoch.current && scopeUserId.current === userId) {
+      setPendingCount(box.length);
+      scheduleBackgroundFlush();
+    }
     notify("Lead converted to Client & Job", "success");
     return { ok: true, client: clientRecord, job: jobRecord };
   };
@@ -562,7 +679,11 @@ export function StoreProvider({ children }) {
       : null;
 
     let updatedProposal = null;
+    const userId = scopeUserId.current ?? null;
+    const epoch = scopeEpoch.current;
+    const storage = scopedLocalStorage(userId);
     setData((prev) => {
+      if (epoch !== scopeEpoch.current || scopeUserId.current !== userId) return prev;
       const nextJobs = [jobRecord, ...(prev.jobs || [])];
       const nextInvoices = invoiceRecord
         ? [invoiceRecord, ...(prev.invoices || [])]
@@ -588,11 +709,11 @@ export function StoreProvider({ children }) {
         invoices: nextInvoices,
         proposals: nextProposals,
       };
-      ulozitOdolne(next, true);
+      ulozitOdolne(next, true, userId, epoch);
       return next;
     });
 
-    let box = readOutbox();
+    let box = readOutbox(storage);
     box = enqueueOutbox(box, { collection: "jobs", id: jobRecord.id, op: "create", record: jobRecord }, now);
     if (invoiceRecord) {
       box = enqueueOutbox(box, { collection: "invoices", id: invoiceRecord.id, op: "create", record: invoiceRecord }, now);
@@ -600,9 +721,11 @@ export function StoreProvider({ children }) {
     if (updatedProposal) {
       box = enqueueOutbox(box, { collection: "proposals", id: updatedProposal.id, op: "update", record: updatedProposal }, now);
     }
-    writeOutbox(box);
-    setPendingCount(box.length);
-    scheduleBackgroundFlush();
+    writeOutbox(box, storage);
+    if (epoch === scopeEpoch.current && scopeUserId.current === userId) {
+      setPendingCount(box.length);
+      scheduleBackgroundFlush();
+    }
     notify(invoiceRecord ? "Job & deposit invoice created" : "Proposal converted to Job", "success");
     return { ok: true, job: jobRecord, invoice: invoiceRecord };
   };
@@ -632,6 +755,8 @@ export function StoreProvider({ children }) {
     }
     setData(next);
     ulozitOdolne(next, true);
+    scopeReady.current = true;
+    setScopeLoaded(true);
     notify("Backup restored", "success");
     return next;
   };
@@ -640,16 +765,20 @@ export function StoreProvider({ children }) {
     resetEpoch.current += 1;
     const cleared = { ...EMPTY };
     setData(cleared);
-    writeCache(cleared);
-    clearWorkspaceIDB();
+    const userId = scopeUserId.current ?? null;
+    writeCache(cleared, userId);
+    clearWorkspaceIDB(undefined, workspaceStorageKey(userId));
     dataRef.current = cleared;
-    writeOutbox([]);
+    scopeReady.current = true;
+    setScopeLoaded(true);
+    writeOutbox([], scopedLocalStorage(userId));
     setPendingCount(0);
     notify("Workspace cleared", "success");
   };
 
   const value = {
     data,
+    scopeLoaded,
     attentionCount,
     storagePersisted,
     user,
