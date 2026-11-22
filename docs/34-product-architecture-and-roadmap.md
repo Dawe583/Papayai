@@ -232,6 +232,8 @@ Vlastník implementačních etap je **maintainer Papayai / implementační agent
 - **Důkaz:** alespoň 3 konkrétní validační rozhovory nebo výslovná produktová prioritizace; seznam sdílených polí, přístupů, revokace a ukládání příloh.
 - **Rozpočet:** 1 výzkumná iterace.
 - **Stop:** pro tvrzení o potřebách cílových klientů chybí rozhovory či validace; do té doby lze pokračovat jen syntetickým lokálním návrhem/prototypem. Reálná data, autentizace, sdílecí odkaz, úložiště příloh a nasazení zůstávají samostatnými bezpečnostními branami.
+- **Návrh lokálního prototypu (syntetika, nevalidováno):** jedna falešná zakázka a falešný klient; vlastník volí pouze jednu zakázku a vybírá pole pro náhled. Předvybraná pole nejsou žádná; návrhové možnosti jsou název zakázky, termíny a názvy milníků. Kontakt, interní poznámky, cena/faktury/platby, checklist, log práce a soubory zůstávají mimo náhled. Klientský pohled ukáže přesně zvolená pole. Bez komentářů, potvrzení, ukládání, pozvánky, odkazu, autentizace nebo síťových akcí. UI musí viditelně uvádět „Demo — synthetic data only; nothing is shared“.
+- **Akceptační důkazy pro prototyp:** statická kontrola fixture potvrzuje syntetická data; testy ověřují prázdný výchozí výběr a přesné zobrazení allowlistu; negativní testy ověřují, že citlivá pole a soubory nikdy nevstoupí do klientského pohledu. Náhled ani změna výběru nesmí volat Store CRUD/outbox nebo síť. Jde jen o kontrolu UI návrhu, ne o test autorizace nebo bezpečnosti skutečného portálu.
 
 ### E6. CSV bankovní import/párování (P4)
 
