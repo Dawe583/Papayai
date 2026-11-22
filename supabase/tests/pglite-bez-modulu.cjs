@@ -1,4 +1,4 @@
-/* Spolecna hlidka pro ty tri SQL kontrakty, ktere potrebuji PGlite.
+/* Spolecna hlidka pro SQL kontrakty, ktere potrebuji PGlite.
  *
  * PROCH DVA ROZNE POCHOPY BY BYLY NEPRAVIDELNE. `migrace-pg.cjs` pri
  * chybejicim PostgreSQLu vypise SKIP a skonci kodem 0, protoze tam jeste
@@ -20,9 +20,9 @@
  * `prime/brany.js:295` bere do tabulky prave posledni radek vystupu.
  * Chyba `module not found` by se v tabulce neukazala vubec.
  *
- * Pouziti: const { PGlite } = require('./pglite-bez-modulu.cjs').PGlite('li-worker-contract');
+ * Pouziti: const { PGlite } = require('./pglite-bez-modulu.cjs').PGlite('faktury-workspace');
  *
- * VRACI CELY MODUL, NE TRIDU. Vsechny tri volajici si sahaji na
+ * VRACI CELY MODUL, NE TRIDU. Vsechny volajici si sahaji na
  * `{ PGlite }`, tedy na jmenovany export; kdyby helper vracel samotnou
  * tridu, rozpadlo by to na `undefined` a brana skoncila na
  * `PGlite is not a constructor`, coz vypada jako rozbitý modul, ač je

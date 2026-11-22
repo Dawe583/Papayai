@@ -17,7 +17,12 @@ PowerShell is the same three commands with `Join-Path $env:TEMP` and `$env:NODE_
 
 `prime/brany.js` finds that prefix on its own, so the registered gates need
 no environment set by hand. PGlite stays out of the repository's
-`package.json` because only these three tests need it.
+`package.json`; these three gates and the separate `faktury-workspace.cjs` test
+need it. Run the workspace isolation check with the same `NODE_PATH`:
+
+```sh
+node supabase/tests/faktury-workspace.cjs
+```
 
 Without that install the three gates do not pass and do not stay quiet
 about it: `./pglite-bez-modulu.cjs` prints one `SKIP` line naming the
@@ -39,15 +44,17 @@ overridden only inside the test database.
 ## Which tests need PGlite
 
 `li-worker-contract.cjs`, `li-backend-discovery.cjs` and `li-backend-secrets.cjs`
-are the three tests that need `@electric-sql/pglite`. They are registered in
-`prime/brany.js` under their own keys, and the runner finds the prefix itself.
-The remaining tests read migration and source text, or run the code against an
-in-memory client, so plain `node <file>` is enough. Registered under
+are the three registered gates that need `@electric-sql/pglite`. The separate
+`faktury-workspace.cjs` integration test also needs PGlite and is run directly
+with `node supabase/tests/faktury-workspace.cjs` after setting `NODE_PATH` as
+above. The remaining tests read migration and source text, or run the code
+against an in-memory client, so plain `node <file>` is enough. Registered under
 `prime/brany.js`:
 
 | Gate | File | What it holds |
 | --- | --- | --- |
 | `li-worker-contract` | `li-worker-contract.cjs` | 99 checks in isolated PGlite PostgreSQL: account ownership, RLS, stale app writes, queue uniqueness, single-account leases, the stop switch, pre-click reservations, independent message eligibility, uncertain outcomes, idempotent completion, and the hunt lease with its weekly cadence. The migration list is the reason this gate is worth running: a hardcoded list once let it skip the repository's own new migrations and still report a pass. |
+| manual | `faktury-workspace.cjs` | Applies the invoice table and workspace migrations twice in isolated PGlite; checks owner/workspace triggers, cross-owner read/write isolation, removal of the old allowlist policy, and preservation of unassigned legacy invoices. |
 | `li-backend-discovery` | `li-backend-discovery.cjs` | 52 checks that the discovery and source-backed outreach SQL stays server-side and account-bound |
 | `li-backend-secrets` | `li-backend-secrets.cjs` | owner-only secret writes, no browser reads, boolean status, key validation, empty preserves, service-only config, scheduler URL and the Stop gate |
 | `vlastnictvi-dat` | `vlastnictvi-dat.cjs` | owner column and per-user policies, including the account filter for LinkedIn tables |
