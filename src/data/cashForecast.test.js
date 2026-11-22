@@ -1,0 +1,165 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildCashForecast } from "./cashForecast.js";
+
+test("buildCashForecast creates thirteen exclusive date windows and separate currency lanes", () => {
+  const forecast = buildCashForecast({
+    asOfDate: "2026-11-22",
+    openingBalances: { CZK: 1000, EUR: null },
+    invoices: [
+      { id: "today", stav: "unpaid", castka: 50, splatnost: "2026-11-22" },
+      { id: "day-90", stav: "unpaid", castka: 25, splatnost: "2027-02-20" },
+      { id: "day-91", stav: "unpaid", castka: 80, splatnost: "2027-02-21" },
+    ],
+    subscriptions: [
+      { id: "eur-sub", nazev: "Hosting", castka: 10, dalsi: "2026-11-22", data: { cyklus: "monthly", mena: "EUR" } },
+    ],
+    estimates: [
+      { id: "usd-estimate", label: "Project cost", date: "2026-11-23", amount: 5, direction: "expense", currency: "USD" },
+    ],
+  });
+
+  assert.equal(forecast.weeks.length, 13);
+  assert.deepEqual(
+    forecast.weeks.map(({ start, end }) => [start, end]),
+    Array.from({ length: 13 }, (_, index) => {
+      const start = new Date(Date.UTC(2026, 10, 22 + index * 7)).toISOString().slice(0, 10);
+      const end = new Date(Date.UTC(2026, 10, 29 + index * 7)).toISOString().slice(0, 10);
+      return [start, end];
+    })
+  );
+  assert.equal(forecast.openingBalances.CZK.amount, 1000);
+  assert.equal(forecast.openingBalances.CZK.classification, "actual");
+  assert.equal(forecast.weeks[0].totals.CZK.scheduled, 50);
+  assert.equal(forecast.weeks[0].totals.CZK.balance, 1050);
+  assert.equal(forecast.weeks[12].items.some((item) => item.id === "day-90"), true);
+  assert.equal(forecast.weeks.flatMap((week) => week.items).some((item) => item.id === "day-91"), false);
+  assert.equal(forecast.weeks.flatMap((week) => week.items).filter((item) => item.id === "eur-sub").length, 3);
+  assert.equal(forecast.weeks[0].totals.EUR.balance, null);
+  assert.equal(forecast.weeks[0].totals.USD.estimate, -5);
+  assert.equal(forecast.weeks[0].totals.USD.balance, null);
+  assert.equal(forecast.totals, undefined);
+  assert.ok(forecast.warnings.some((warning) => warning.type === "missing-opening-balance" && warning.currency === "EUR"));
+  assert.ok(forecast.warnings.some((warning) => warning.type === "missing-opening-balance" && warning.currency === "USD"));
+});
+
+test("buildCashForecast leaves overdue and undated sources out of the projection", () => {
+  const forecast = buildCashForecast({
+    asOfDate: "2026-11-22",
+    invoices: [
+      { id: "paid", stav: "paid", castka: 50, splatnost: "2026-11-24" },
+      { id: "deleted", stav: "unpaid", castka: 50, splatnost: "2026-11-24", smazano: true },
+      { id: "overdue", stav: "unpaid", castka: 50, splatnost: "2026-11-21" },
+      { id: "undated", stav: "unpaid", castka: 50, splatnost: null },
+    ],
+    subscriptions: [
+      { id: "no-date", nazev: "Unscheduled", castka: 10, dalsi: null, data: { cyklus: "monthly", mena: "CZK" } },
+    ],
+  });
+
+  const items = forecast.weeks.flatMap((week) => week.items);
+  assert.deepEqual(items, []);
+  assert.ok(forecast.warnings.some((warning) => warning.type === "overdue-invoice" && warning.id === "overdue"));
+  assert.ok(forecast.warnings.some((warning) => warning.type === "invoice-missing-due-date" && warning.id === "undated"));
+  assert.ok(forecast.warnings.some((warning) => warning.type === "subscription-missing-date" && warning.id === "no-date"));
+});
+
+test("buildCashForecast rejects an invalid as-of date", () => {
+  assert.throws(() => buildCashForecast({ asOfDate: "2026-02-30" }), /valid date/);
+});
+
+test("buildCashForecast follows Cash defaults for legacy signed records", () => {
+  const forecast = buildCashForecast({
+    asOfDate: "2026-11-22",
+    openingBalances: { CZK: 50 },
+    invoices: [{ id: "credit-signed", stav: "unpaid", castka: -60, splatnost: "2026-11-22" }],
+    subscriptions: [{ id: "legacy-monthly", castka: -10, dalsi: "2026-11-22" }],
+  });
+  assert.equal(forecast.weeks[0].totals.CZK.scheduled, 50);
+  assert.equal(forecast.weeks[0].totals.CZK.balance, 100);
+  assert.equal(forecast.weeks[0].items.find((item) => item.id === "credit-signed").amount, 60);
+  assert.equal(forecast.weeks[0].items.find((item) => item.id === "legacy-monthly").amount, -10);
+});
+
+test("buildCashForecast honors Cash date aliases and warns on unusable inputs", () => {
+  const forecast = buildCashForecast({
+    asOfDate: "2026-11-22",
+    openingBalances: { CZK: "not-a-number" },
+    payments: [{ id: "cash-date", date: "2026-11-22T14:20:00Z", castka: 10 }],
+    invoices: [{ id: "due-alias", status: "unpaid", castka: 10, dueDate: "2026-11-23T14:20:00Z" }],
+    estimates: [
+      { id: "late-estimate", label: "Later", date: "2027-02-21", amount: 10, direction: "income", currency: "CZK" },
+    ],
+  });
+  assert.equal(forecast.weeks[0].totals.CZK.scheduled, 10);
+  assert.equal(forecast.weeks[0].totals.CZK.balance, null);
+  assert.ok(forecast.warnings.some((warning) => warning.type === "invalid-opening-balance" && warning.currency === "CZK"));
+  assert.ok(forecast.warnings.some((warning) => warning.type === "payment-after-opening-balance" && warning.id === "cash-date"));
+  assert.ok(forecast.warnings.some((warning) => warning.type === "estimate-outside-horizon" && warning.id === "late-estimate"));
+});
+
+test("buildCashForecast matches Cash unpaid-status rules and keeps currency totals to cents", () => {
+  const forecast = buildCashForecast({
+    asOfDate: "2026-11-22",
+    openingBalances: { CZK: 0 },
+    invoices: [
+      { id: "status-unpaid", status: "unpaid", castka: 10.25, splatnost: "2026-11-22" },
+      { id: "fallback-unpaid", castka: 0.1, splatnost: "2026-11-22" },
+      { id: "status-paid", status: "paid", castka: 1000, splatnost: "2026-11-22" },
+    ],
+    estimates: [
+      { id: "estimate-a", date: "2026-11-22", amount: 0.1, direction: "income", currency: "CZK" },
+      { id: "estimate-b", date: "2026-11-22", amount: 0.2, direction: "income", currency: "CZK" },
+    ],
+  });
+
+  assert.equal(forecast.weeks[0].totals.CZK.scheduled, 10.35);
+  assert.equal(forecast.weeks[0].totals.CZK.estimate, 0.3);
+  assert.equal(forecast.weeks[0].totals.CZK.balance, 10.65);
+  assert.equal(forecast.weeks.flatMap((week) => week.items).some((item) => item.id === "status-paid"), false);
+});
+
+test("buildCashForecast preserves explicit zero and accepts negative opening balances", () => {
+  const zero = buildCashForecast({
+    asOfDate: "2026-11-22",
+    openingBalances: { CZK: 0 },
+    estimates: [
+      { id: "income", label: "One-off income", date: "2026-11-22", amount: 0.1, direction: "income", currency: "CZK" },
+      { id: "expense", label: "One-off cost", date: "2026-11-22", amount: 0.2, direction: "expense", currency: "CZK" },
+    ],
+  });
+  assert.equal(zero.openingBalances.CZK.amount, 0);
+  assert.equal(zero.weeks[0].totals.CZK.balance, -0.1);
+  assert.equal(zero.warnings.some((warning) => warning.type === "missing-opening-balance"), false);
+
+  const negative = buildCashForecast({ asOfDate: "2026-11-22", openingBalances: { CZK: -25 } });
+  assert.equal(negative.weeks[0].totals.CZK.balance, -25);
+});
+
+test("buildCashForecast excludes dated payments already covered by opening cash and deleted sources", () => {
+  const forecast = buildCashForecast({
+    asOfDate: "2026-11-22",
+    openingBalances: { CZK: 1000 },
+    payments: [
+      { id: "historical", zaplaceno: "2026-11-21", castka: 50 },
+      { id: "same-day", zaplaceno: "2026-11-22", castka: -15 },
+      { id: "malformed", zaplaceno: "not-a-date", castka: 20 },
+    ],
+    invoices: [
+      { id: "deleted-invoice", stav: "unpaid", castka: 10, splatnost: "2026-11-24", smazano: true },
+    ],
+    subscriptions: [
+      { id: "yearly", nazev: "Annual service", castka: 120, dalsi: "2026-12-22", data: { cyklus: "yearly", mena: "USD" } },
+      { id: "deleted-subscription", nazev: "Cancelled", castka: 25, dalsi: "2026-11-24", data: { cyklus: "monthly", mena: "CZK" }, smazano: true },
+    ],
+  });
+  const items = forecast.weeks.flatMap((week) => week.items);
+  assert.equal(items.some((item) => item.id === "same-day" || item.id === "malformed"), false);
+  assert.equal(items.some((item) => item.id === "deleted-invoice" || item.id === "deleted-subscription"), false);
+  assert.equal(items.filter((item) => item.id === "yearly").length, 1);
+  assert.equal(items.find((item) => item.id === "yearly").classification, "scheduled");
+  assert.equal(items.find((item) => item.id === "yearly").amount, -120);
+  assert.ok(forecast.warnings.some((warning) => warning.type === "payment-after-opening-balance" && warning.id === "same-day"));
+  assert.ok(forecast.warnings.some((warning) => warning.type === "payment-invalid-date" && warning.id === "malformed"));
+  assert.equal(forecast.weeks[4].totals.USD.balance, null);
+});
