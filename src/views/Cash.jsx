@@ -34,6 +34,7 @@ import InvoiceForm from "../components/InvoiceForm";
 import InvoiceQrModal from "../components/InvoiceQrModal";
 import SubscriptionForm from "../components/SubscriptionForm";
 import ExecutiveReportModal from "../components/ExecutiveReportModal";
+import CashForecastPanel from "../components/CashForecastPanel";
 
 const PAYMENT_FILTERS = ["All", "Income", "Expenses"];
 const INVOICE_FILTERS = ["All", "Unpaid", "Paid"];
@@ -256,9 +257,22 @@ function CsvImportDialog({ onImport, onClose }) {
   );
 }
 
-export default function Cash({ intent, onConsumeIntent }) {
+export default function Cash(props) {
+  const { user } = useStore();
+  const userId = user?.id ?? null;
+  return (
+    <CashForUser
+      key={userId === null ? "guest" : "user:" + userId}
+      userId={userId}
+      {...props}
+    />
+  );
+}
+
+function CashForUser({ intent, onConsumeIntent, userId }) {
   const {
     data,
+    scopeLoaded,
     addRecord,
     addRecords,
     updateRecord,
@@ -278,7 +292,7 @@ export default function Cash({ intent, onConsumeIntent }) {
   const [reportOpen, setReportOpen] = useState(false);
 
   useEffect(() => {
-    if (!intent) return;
+    if (!intent || !scopeLoaded) return;
     if (intent.type === "newInvoice") {
       setInvoiceForm({ invoice: null });
       if (typeof onConsumeIntent === "function") onConsumeIntent();
@@ -291,7 +305,7 @@ export default function Cash({ intent, onConsumeIntent }) {
       }
       if (typeof onConsumeIntent === "function") onConsumeIntent();
     }
-  }, [intent, onConsumeIntent, data]);
+  }, [intent, onConsumeIntent, data, scopeLoaded]);
 
   const payments = useMemo(() => seznam(data && data.payments).filter(jeZivy), [data]);
   const invoices = useMemo(() => seznam(data && data.invoices).filter(jeZivy), [data]);
@@ -573,6 +587,14 @@ export default function Cash({ intent, onConsumeIntent }) {
           </div>
         </section>
       ) : null}
+
+      <CashForecastPanel
+        userId={userId}
+        scopeLoaded={scopeLoaded}
+        payments={payments}
+        invoices={invoices}
+        subscriptions={subscriptions}
+      />
 
       {/* Sekce plateb s filtrem All / Income / Expenses a upravou po kliknuti. */}
       <section className="app-section" aria-labelledby="payments-heading">
