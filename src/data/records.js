@@ -773,6 +773,65 @@ export function confirmCashCsvRowsAsCzk(rows) {
   }));
 }
 
+function cashCsvDuplicateDetails(payment) {
+  const currency = String(payment?.data?.mena ?? payment?.mena ?? "").trim();
+  if (currency && (maNeCZKMenaCsv(currency) || !maCZKMenaCsv(currency))) return null;
+
+  const date = String(payment?.zaplaceno ?? payment?.date ?? payment?.datum ?? "").slice(0, 10);
+  const amount = Number(payment?.castka ?? payment?.amount);
+  const description = String(
+    payment?.data?.popis ?? payment?.popis ?? payment?.description ?? ""
+  ).trim().replace(/\s+/g, " ");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(amount) || amount === 0 || !description) {
+    return null;
+  }
+
+  const type = String(payment?.druh ?? payment?.type ?? payment?.kind ?? payment?.data?.typ ?? "")
+    .trim()
+    .toLowerCase();
+  const direction = ["expense", "out", "vydaj", "naklad", "debit", "payout", "fee"].includes(type)
+    ? "expense"
+    : ["income", "in", "prijem", "credit"].includes(type)
+      ? "income"
+      : amount < 0
+        ? "expense"
+        : "income";
+  const normalizedDescription = description
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+  return {
+    key: JSON.stringify([date, direction, Math.abs(amount).toFixed(2), normalizedDescription]),
+    match: { date, amount: Math.abs(amount), direction, description },
+  };
+}
+
+export function findCashCsvDuplicateCandidates(rows, existingPayments) {
+  const existingByKey = new Map();
+  for (const payment of Array.isArray(existingPayments) ? existingPayments : []) {
+    if (!payment || payment.smazano) continue;
+    const details = cashCsvDuplicateDetails(payment);
+    if (!details) continue;
+    const matches = existingByKey.get(details.key) || [];
+    matches.push(details.match);
+    existingByKey.set(details.key, matches);
+  }
+
+  const importsByKey = new Map();
+  return (Array.isArray(rows) ? rows : []).map((row, rowIndex) => {
+    const details = cashCsvDuplicateDetails(row);
+    if (!details) return { rowIndex, existingMatches: [], earlierImportIndexes: [] };
+
+    const earlierImportIndexes = [...(importsByKey.get(details.key) || [])];
+    const currentIndexes = importsByKey.get(details.key) || [];
+    currentIndexes.push(rowIndex);
+    importsByKey.set(details.key, currentIndexes);
+    const existingMatches = (existingByKey.get(details.key) || []).map((match) => ({ ...match }));
+    return { rowIndex, existingMatches, earlierImportIndexes };
+  });
+}
+
 export function createCashCsvReadGuard() {
   let currentRead = 0;
   return {

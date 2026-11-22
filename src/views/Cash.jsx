@@ -23,6 +23,7 @@ import {
   cashCsvNeedsCzkConfirmation,
   confirmCashCsvRowsAsCzk,
   createCashCsvReadGuard,
+  findCashCsvDuplicateCandidates,
   localDate,
   monthlySubscriptionBurn,
   paymentFields,
@@ -168,14 +169,25 @@ function znamenkoCastky(rad) {
   return (vydaj ? "-" : "+") + money(abs);
 }
 
-function CsvImportDialog({ onImport, onClose }) {
+function CsvImportDialog({ onImport, onClose, existingPayments }) {
   const [fileName, setFileName] = useState("");
   const [preview, setPreview] = useState(null);
   const [readError, setReadError] = useState("");
   const [confirmedCzk, setConfirmedCzk] = useState(false);
+  const [skippedDuplicates, setSkippedDuplicates] = useState(() => new Set());
   const readGuard = useRef(null);
   if (readGuard.current === null) readGuard.current = createCashCsvReadGuard();
-  const requiresCzkConfirmation = Boolean(preview && cashCsvNeedsCzkConfirmation(preview.rows));
+  const duplicateCandidates = useMemo(
+    () => (preview ? findCashCsvDuplicateCandidates(preview.rows, existingPayments) : []),
+    [preview, existingPayments]
+  );
+  const candidateRows = duplicateCandidates.filter(
+    (candidate) => candidate.existingMatches.length > 0 || candidate.earlierImportIndexes.length > 0
+  );
+  const rowsToImport = preview
+    ? preview.rows.filter((_, index) => !skippedDuplicates.has(index))
+    : [];
+  const requiresCzkConfirmation = cashCsvNeedsCzkConfirmation(rowsToImport);
 
   useEffect(() => () => readGuard.current.invalidate(), []);
 
@@ -184,6 +196,7 @@ function CsvImportDialog({ onImport, onClose }) {
     const file = event.target.files && event.target.files[0];
     setReadError("");
     setConfirmedCzk(false);
+    setSkippedDuplicates(new Set());
     setPreview(null);
     if (!file) {
       setFileName("");
@@ -210,8 +223,8 @@ function CsvImportDialog({ onImport, onClose }) {
   };
 
   const potvrdit = () => {
-    if (!preview || preview.rows.length === 0 || (requiresCzkConfirmation && !confirmedCzk)) return;
-    onImport(confirmCashCsvRowsAsCzk(preview.rows));
+    if (rowsToImport.length === 0 || (requiresCzkConfirmation && !confirmedCzk)) return;
+    onImport(confirmCashCsvRowsAsCzk(rowsToImport));
   };
 
   return (
@@ -242,21 +255,75 @@ function CsvImportDialog({ onImport, onClose }) {
           ) : null}
 
           {preview ? (
-            <div className="csv-preview" role="status" aria-live="polite">
+            <div className="csv-preview">
               <div>
                 <strong>{fileName || "Selected file"}</strong>
               </div>
-              <div className="app-kpi-hint">
-                Ready to import: <strong>{preview.rows.length}</strong> payment
-                {preview.rows.length === 1 ? "" : "s"} | Skipped rows:{" "}
-                <strong>{preview.skipped}</strong>
+              <div className="app-kpi-hint" role="status" aria-live="polite">
+                Ready to import: <strong>{rowsToImport.length}</strong> of {preview.rows.length} valid
+                payments. Parser skipped: <strong>{preview.skipped}</strong>.
+                {skippedDuplicates.size > 0 ? (
+                  <> Possible duplicates skipped: <strong>{skippedDuplicates.size}</strong>.</>
+                ) : null}
               </div>
               {preview.errors.length > 0 ? (
-                <ul className="csv-preview__errors">
+                <ul className="csv-preview__errors" role="alert">
                   {preview.errors.slice(0, 6).map((err, index) => (
                     <li key={index}>{err}</li>
                   ))}
                 </ul>
+              ) : null}
+              {candidateRows.length > 0 ? (
+                <div className="csv-preview__duplicates">
+                  <strong>Possible duplicates</strong>
+                  <span className="app-kpi-hint">
+                    Matches use date, direction, amount, and description. They are hints only; nothing is skipped unless you select it.
+                  </span>
+                  <ul className="csv-preview__duplicate-list">
+                    {candidateRows.map((candidate) => {
+                      const row = preview.rows[candidate.rowIndex];
+                      const existingMatches = candidate.existingMatches
+                        .map(
+                          (match) =>
+                            `${match.date} · ${match.direction} · ${money(match.amount)} · ${match.description}`
+                        )
+                        .join("; ");
+                      const earlierItems = candidate.earlierImportIndexes
+                        .map((index) => index + 1)
+                        .join(", ");
+                      return (
+                        <li className="csv-preview__duplicate" key={candidate.rowIndex}>
+                          <strong>
+                            Imported item {candidate.rowIndex + 1} · {row.zaplaceno} · {row.druh} ·{" "}
+                            {money(Math.abs(row.castka))}
+                          </strong>
+                          <span>{row.data?.popis}</span>
+                          {existingMatches ? (
+                            <span className="app-kpi-hint">Possible existing match: {existingMatches}</span>
+                          ) : null}
+                          {earlierItems ? (
+                            <span className="app-kpi-hint">Also matches imported item(s): {earlierItems}</span>
+                          ) : null}
+                          <label className="form-checkbox-row">
+                            <input
+                              type="checkbox"
+                              checked={skippedDuplicates.has(candidate.rowIndex)}
+                              onChange={() =>
+                                setSkippedDuplicates((current) => {
+                                  const next = new Set(current);
+                                  if (next.has(candidate.rowIndex)) next.delete(candidate.rowIndex);
+                                  else next.add(candidate.rowIndex);
+                                  return next;
+                                })
+                              }
+                            />
+                            <span>Skip this possible duplicate</span>
+                          </label>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
               ) : null}
               {requiresCzkConfirmation ? (
                 <label className="form-checkbox-row">
@@ -277,12 +344,10 @@ function CsvImportDialog({ onImport, onClose }) {
         <Button onClick={onClose}>Cancel</Button>
         <Button
           variant="contained"
-          disabled={
-            !preview || preview.rows.length === 0 || (requiresCzkConfirmation && !confirmedCzk)
-          }
+          disabled={rowsToImport.length === 0 || (requiresCzkConfirmation && !confirmedCzk)}
           onClick={potvrdit}
         >
-          Import {preview && preview.rows.length > 0 ? preview.rows.length : ""}
+          Import {rowsToImport.length > 0 ? rowsToImport.length : ""}
         </Button>
       </DialogActions>
     </Dialog>
@@ -586,6 +651,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           <Button
             variant="outlined"
             startIcon={<Upload size={18} aria-hidden="true" />}
+            disabled={!scopeLoaded}
             onClick={() => setCsvOpen(true)}
           >
             Import CSV
@@ -907,7 +973,11 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       ) : null}
 
       {csvOpen ? (
-        <CsvImportDialog onImport={importovatCsv} onClose={() => setCsvOpen(false)} />
+        <CsvImportDialog
+          existingPayments={payments}
+          onImport={importovatCsv}
+          onClose={() => setCsvOpen(false)}
+        />
       ) : null}
 
       {reportOpen ? (

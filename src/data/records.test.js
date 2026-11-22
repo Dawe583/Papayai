@@ -30,6 +30,7 @@ import {
   cashCsvNeedsCzkConfirmation,
   confirmCashCsvRowsAsCzk,
   createCashCsvReadGuard,
+  findCashCsvDuplicateCandidates,
   validateWorkspaceBackup,
 } from "./records.js";
 import { focusScore, strainScore, runwayScore } from "./metrics.js";
@@ -716,6 +717,47 @@ test("confirmCashCsvRowsAsCzk returns copied rows and preserves existing metadat
     data: { popis: "Fee", importSource: "cash-csv", mena: "CZK" },
   });
   assert.equal(rows[0].data.mena, undefined);
+});
+
+test("findCashCsvDuplicateCandidates flags matching existing and repeated imported rows only", () => {
+  const rows = [
+    { zaplaceno: "2026-03-01", castka: -50, druh: "expense", data: { popis: "Nájem" } },
+    { zaplaceno: "2026-03-01", castka: -50, druh: "expense", data: { popis: "Najem" } },
+    { zaplaceno: "2026-03-02", castka: 50, druh: "income", data: { popis: "Client A" } },
+  ];
+  const existing = [
+    { id: "existing-1", zaplaceno: "2026-03-01", castka: -50, druh: "expense", data: { popis: "Najem" } },
+    { id: "existing-2", zaplaceno: "2026-03-02", castka: 50, druh: "income", data: { popis: "Other client" } },
+  ];
+  const candidates = findCashCsvDuplicateCandidates(rows, existing);
+
+  assert.deepEqual(candidates, [
+    {
+      rowIndex: 0,
+      existingMatches: [{ date: "2026-03-01", amount: 50, direction: "expense", description: "Najem" }],
+      earlierImportIndexes: [],
+    },
+    {
+      rowIndex: 1,
+      existingMatches: [{ date: "2026-03-01", amount: 50, direction: "expense", description: "Najem" }],
+      earlierImportIndexes: [0],
+    },
+    { rowIndex: 2, existingMatches: [], earlierImportIndexes: [] },
+  ]);
+  assert.equal(rows[0].data.popis, "Nájem");
+});
+
+test("findCashCsvDuplicateCandidates ignores deleted and explicitly non-CZK payments", () => {
+  const rows = [{ zaplaceno: "2026-03-01", castka: 50, druh: "income", data: { popis: "Fee" } }];
+  const existing = [
+    { zaplaceno: "2026-03-01", castka: 50, druh: "income", smazano: "2026-03-02", data: { popis: "Fee" } },
+    { zaplaceno: "2026-03-01", castka: 50, druh: "income", data: { popis: "Fee", mena: "EUR" } },
+    { zaplaceno: "2026-03-01", castka: -50, druh: "expense", data: { popis: "Fee" } },
+  ];
+
+  assert.deepEqual(findCashCsvDuplicateCandidates(rows, existing), [
+    { rowIndex: 0, existingMatches: [], earlierImportIndexes: [] },
+  ]);
 });
 
 test("parseCashCSV: strednik, ceske datum, desetinna carka a sloupec druh", () => {

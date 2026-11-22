@@ -304,6 +304,25 @@
   overflow-y: auto;
 }
 
+.csv-preview__duplicates {
+  display: grid;
+  gap: var(--s1);
+  border-top: 1px solid var(--border, var(--separator));
+  padding-top: var(--s1);
+}
+.csv-preview__duplicate-list {
+  margin: 0;
+  padding-left: var(--s2);
+  max-height: 14rem;
+  overflow-y: auto;
+}
+.csv-preview__duplicate {
+  display: grid;
+  gap: var(--s1);
+  padding: var(--s1) 0;
+  border-bottom: 1px solid var(--border, var(--separator));
+}
+
 /* Pole formulare v dialogu. Horni odsazeni chrani popisek prvniho pole. */
 .record-form {
   display: grid;
