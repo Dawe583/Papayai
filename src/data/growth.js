@@ -66,6 +66,17 @@ function addDays(dateStr, days) {
   return new Date(baseMs + days * MS_PER_DAY).toISOString().slice(0, 10);
 }
 
+function followUpFields(input, existingData) {
+  const data = copyObj(existingData);
+  const nextContactAt = dateOrNull(input.nextContactAt);
+  const nextContactNote = textOrNull(input.nextContactNote);
+  if (nextContactAt) data.nextContactAt = nextContactAt;
+  else delete data.nextContactAt;
+  if (nextContactNote) data.nextContactNote = nextContactNote;
+  else delete data.nextContactNote;
+  return data;
+}
+
 /* Pocet kalendarnich dnu mezi today a dateStr (kladne = v budoucnu). */
 export function daysUntilDate(dateStr, today = localDate()) {
   const targetMs = parseUtcDay(trimStr(dateStr).slice(0, 10));
@@ -99,6 +110,11 @@ export function validateProposal(input) {
     errors.platnost = "Valid until must be a valid date in the format YYYY-MM-DD.";
   }
 
+  const nextContactAt = trimStr(v.nextContactAt);
+  if (nextContactAt !== "" && !isCalendarDate(nextContactAt)) {
+    errors.nextContactAt = "Next contact must be a valid date in the format YYYY-MM-DD.";
+  }
+
   return errors;
 }
 
@@ -112,8 +128,7 @@ export function proposalFields(input, existingData) {
   const platnost = dateOrNull(v.platnost);
   const poznamka = textOrNull(v.poznamka);
   const nazev = trimStr(v.nazev);
-
-  const data = copyObj(existingData);
+  const data = followUpFields(v, existingData);
   data.nazev = nazev;
   data.castka = castka;
   data.stav = stav;
@@ -152,6 +167,8 @@ export function normalizeProposal(row) {
     stav,
     platnost: dateOrNull(row.platnost ?? d.platnost),
     poznamka: textOrNull(row.poznamka ?? d.poznamka),
+    nextContactAt: dateOrNull(d.nextContactAt),
+    nextContactNote: textOrNull(d.nextContactNote),
     data: d,
     smazano: Boolean(row.smazano),
     zmeneno: row.zmeneno ?? null,
@@ -279,6 +296,11 @@ export function validateLead(input) {
     errors.hodnota = "Estimated value must be a number, 0 or more.";
   }
 
+  const nextContactAt = trimStr(v.nextContactAt);
+  if (nextContactAt !== "" && !isCalendarDate(nextContactAt)) {
+    errors.nextContactAt = "Next contact must be a valid date in the format YYYY-MM-DD.";
+  }
+
   return errors;
 }
 
@@ -288,6 +310,7 @@ export function leadFields(input, existingData) {
   const stav = LEAD_STATUSES.includes(stavRaw) ? stavRaw : "new";
   const valueNum = nonNegativeNumber(v.hodnota);
   const hodnota = valueNum === null ? 0 : valueNum;
+  const data = followUpFields(v, existingData);
 
   return {
     jmeno: trimStr(v.jmeno),
@@ -298,7 +321,7 @@ export function leadFields(input, existingData) {
     hodnota,
     zdroj: textOrNull(v.zdroj),
     poznamka: textOrNull(v.poznamka),
-    data: copyObj(existingData),
+    data,
   };
 }
 
@@ -367,6 +390,8 @@ export function normalizeLead(row) {
     hodnota,
     zdroj: textOrNull(row.zdroj ?? d.zdroj),
     poznamka: textOrNull(row.poznamka ?? d.poznamka),
+    nextContactAt: dateOrNull(d.nextContactAt),
+    nextContactNote: textOrNull(d.nextContactNote),
     data: d,
     smazano: Boolean(row.smazano),
     zmeneno: row.zmeneno ?? null,
@@ -507,6 +532,48 @@ export function leadFunnelStats(leads) {
     totalValue,
     stages,
   };
+}
+
+export function buildFollowUpQueue(leads, proposals, today = localDate()) {
+  const queue = [];
+  const add = (type, row) => {
+    const date = row.nextContactAt;
+    const days = daysUntilDate(date, today);
+    if (row.id == null || !date || days === null) return;
+    queue.push({
+      type,
+      id: row.id,
+      date,
+      days,
+      bucket: days < 0 ? "overdue" : days === 0 ? "due" : "upcoming",
+      title: type === "lead" ? row.jmeno || row.firma || "Lead" : row.nazev || "Proposal",
+      record: row,
+    });
+  };
+
+  for (const row of Array.isArray(leads) ? leads : []) {
+    const lead = normalizeLead(row);
+    if (
+      !lead || lead.smazano || lead.data.sourceTable === "li_leads" ||
+      lead.stav === "won" || lead.stav === "lost"
+    ) continue;
+    add("lead", lead);
+  }
+
+  for (const row of Array.isArray(proposals) ? proposals : []) {
+    const proposal = normalizeProposal(row);
+    if (!proposal || proposal.smazano || !["draft", "sent"].includes(proposal.stav)) continue;
+    add("proposal", proposal);
+  }
+
+  return queue.sort((a, b) =>
+    a.date.localeCompare(b.date) || a.type.localeCompare(b.type) || String(a.id).localeCompare(String(b.id))
+  );
+}
+
+export function snoozeFollowUpDate(today = localDate(), scheduledDate = today) {
+  const baseDate = isCalendarDate(scheduledDate) && scheduledDate > today ? scheduledDate : today;
+  return addDays(baseDate, 7);
 }
 
 /* --- Konverzni buildery (Lead -> Client + Job, Proposal -> Job + Deposit Invoice) --- */

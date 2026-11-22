@@ -32,6 +32,8 @@ import {
   contractFields,
   contractMetrics,
   daysUntilDate,
+  buildFollowUpQueue,
+  snoozeFollowUpDate,
   leadFields,
   leadFunnelStats,
   normalizeContract,
@@ -95,6 +97,7 @@ function statusChipClass(status) {
 }
 
 function LeadDialog({ lead, onSave, onDelete, onClose }) {
+  const isImportedLead = lead?.data?.sourceTable === "li_leads";
   const [values, setValues] = useState(() => ({
     jmeno: (lead && lead.jmeno) || "",
     firma: (lead && lead.firma) || "",
@@ -104,6 +107,8 @@ function LeadDialog({ lead, onSave, onDelete, onClose }) {
     hodnota: lead && Number(lead.hodnota) > 0 ? String(lead.hodnota) : "",
     zdroj: (lead && lead.zdroj) || "",
     poznamka: (lead && lead.poznamka) || "",
+    nextContactAt: (lead && lead.nextContactAt) || "",
+    nextContactNote: (lead && lead.nextContactNote) || "",
   }));
   const [submitted, setSubmitted] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -115,13 +120,19 @@ function LeadDialog({ lead, onSave, onDelete, onClose }) {
     e.preventDefault();
     const found = validateLead(values);
     setSubmitted(true);
-    const first = ["jmeno", "stav", "hodnota"].find((k) => found[k]);
+    const first = ["jmeno", "stav", "hodnota", "nextContactAt"].find((k) => found[k]);
     if (first) {
       const el = e.currentTarget.elements.namedItem(first);
       if (el && el.focus) el.focus();
       return;
     }
-    onSave(leadFields(values, lead && lead.data));
+    const fields = leadFields(values, lead && lead.data);
+    if (isImportedLead) {
+      for (const key of ["nextContactAt", "nextContactNote"]) {
+        if (Object.hasOwn(lead.data, key)) fields.data[key] = lead.data[key];
+      }
+    }
+    onSave(fields);
   };
 
   return (
@@ -192,6 +203,28 @@ function LeadDialog({ lead, onSave, onDelete, onClose }) {
             value={values.poznamka}
             onChange={set("poznamka")}
           />
+          {!isImportedLead ? (
+            <>
+              <TextField
+                type="date"
+                name="nextContactAt"
+                label="Next contact"
+                value={values.nextContactAt}
+                onChange={set("nextContactAt")}
+                error={Boolean(errors.nextContactAt)}
+                helperText={errors.nextContactAt}
+                slotProps={{ inputLabel: { shrink: true } }}
+              />
+              <TextField
+                name="nextContactNote"
+                label="Next step / follow-up note"
+                multiline
+                minRows={2}
+                value={values.nextContactNote}
+                onChange={set("nextContactNote")}
+              />
+            </>
+          ) : null}
         </div>
       </DialogContent>
       <DialogActions className="record-form__actions">
@@ -231,6 +264,8 @@ function ProposalDialog({ proposal, clients, onSave, onDelete, onClose }) {
     stav: (proposal && proposal.stav) || "draft",
     platnost: (proposal && proposal.platnost) || "",
     poznamka: (proposal && proposal.poznamka) || "",
+    nextContactAt: (proposal && proposal.nextContactAt) || "",
+    nextContactNote: (proposal && proposal.nextContactNote) || "",
   }));
   const [submitted, setSubmitted] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -242,7 +277,7 @@ function ProposalDialog({ proposal, clients, onSave, onDelete, onClose }) {
     e.preventDefault();
     const found = validateProposal(values);
     setSubmitted(true);
-    const first = ["nazev", "castka", "stav", "platnost"].find((k) => found[k]);
+    const first = ["nazev", "castka", "stav", "platnost", "nextContactAt"].find((k) => found[k]);
     if (first) {
       const el = e.currentTarget.elements.namedItem(first);
       if (el && el.focus) el.focus();
@@ -327,6 +362,24 @@ function ProposalDialog({ proposal, clients, onSave, onDelete, onClose }) {
             minRows={2}
             value={values.poznamka}
             onChange={set("poznamka")}
+          />
+          <TextField
+            type="date"
+            name="nextContactAt"
+            label="Next contact"
+            value={values.nextContactAt}
+            onChange={set("nextContactAt")}
+            error={Boolean(errors.nextContactAt)}
+            helperText={errors.nextContactAt}
+            slotProps={{ inputLabel: { shrink: true } }}
+          />
+          <TextField
+            name="nextContactNote"
+            label="Next step / follow-up note"
+            multiline
+            minRows={2}
+            value={values.nextContactNote}
+            onChange={set("nextContactNote")}
           />
         </div>
       </DialogContent>
@@ -580,6 +633,7 @@ export default function Growth({ onNavigate }) {
   const propStats = useMemo(() => proposalMetrics(proposals), [proposals]);
   const contractStats = useMemo(() => contractMetrics(contracts, today), [contracts, today]);
   const funnelStats = useMemo(() => leadFunnelStats(leads), [leads]);
+  const followUps = useMemo(() => buildFollowUpQueue(leads, proposals, today), [leads, proposals, today]);
 
   const filteredLeads = useMemo(() => {
     if (leadFilter === "all") return leads;
@@ -623,6 +677,18 @@ export default function Growth({ onNavigate }) {
   const deleteProposal = () => {
     if (proposalForm && proposalForm.proposal) removeRecord("proposals", proposalForm.proposal.id);
     setProposalForm(null);
+  };
+
+  const openFollowUp = (item) => {
+    if (item.type === "lead") setLeadForm({ lead: item.record });
+    else setProposalForm({ proposal: item.record });
+  };
+
+  const setFollowUpDate = (item, nextContactAt) => {
+    const data = { ...(item.record.data || {}) };
+    if (nextContactAt) data.nextContactAt = nextContactAt;
+    else delete data.nextContactAt;
+    updateRecord(item.type === "lead" ? "leads" : "proposals", item.id, { data });
   };
 
   const saveContract = (fields) => {
@@ -695,6 +761,61 @@ export default function Growth({ onNavigate }) {
           icon={Users}
         />
       </div>
+
+      <section className="growth-funnel-card" aria-label="Follow-up queue">
+        <div className="growth-toolbar">
+          <h2 className="section-title">Follow-up queue</h2>
+          <span className="growth-chip">{followUps.length} scheduled</span>
+        </div>
+        {followUps.length === 0 ? (
+          <EmptyState
+            title="No follow-ups scheduled."
+            detail="Set a next contact date on an active lead or proposal."
+            icon={Clock}
+          />
+        ) : (
+          <div className="app-list">
+            {followUps.map((item) => (
+              <div className="growth-row" key={item.type + ":" + item.id}>
+                <button type="button" className="growth-row__main" onClick={() => openFollowUp(item)}>
+                  <span className="growth-row__title">{item.title}</span>
+                  <span className="growth-row__sub">
+                    <span className={statusChipClass(item.bucket === "overdue" ? "lost" : item.bucket === "due" ? "meeting" : "contacted")}>
+                      {item.bucket === "due" ? "Due today" : labelCase(item.bucket)}
+                    </span>
+                    <span>{item.type === "lead" ? "Lead" : "Proposal"}</span>
+                    <span>{dateLabel(item.date)}</span>
+                    {item.record.nextContactNote ? <span>{item.record.nextContactNote}</span> : null}
+                  </span>
+                </button>
+                <div className="growth-row__actions">
+                  <Button
+                    size="small"
+                    aria-label={`Open follow-up for ${item.title}`}
+                    onClick={() => openFollowUp(item)}
+                  >
+                    Open
+                  </Button>
+                  <Button
+                    size="small"
+                    aria-label={`Snooze follow-up for ${item.title} by 7 days`}
+                    onClick={() => setFollowUpDate(item, snoozeFollowUpDate(today, item.date))}
+                  >
+                    Snooze 7 days
+                  </Button>
+                  <Button
+                    size="small"
+                    aria-label={`Mark ${item.title} follow-up done`}
+                    onClick={() => setFollowUpDate(item, null)}
+                  >
+                    Done
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* Prepinac sekci Leads | Proposals | Contracts */}
       <div className="growth-toolbar">

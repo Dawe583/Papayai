@@ -21,6 +21,8 @@ import {
   proposalMetrics,
   contractMetrics,
   leadFunnelStats,
+  buildFollowUpQueue,
+  snoozeFollowUpDate,
   buildLeadConversion,
   buildProposalConversion,
 } from "./growth.js";
@@ -296,4 +298,57 @@ test("buildProposalConversion: pripravi job ve fazi 2 a volitelnou 50% nebo 100%
   const withoutInvoice = buildProposalConversion(proposal, { withDepositInvoice: false }, now);
   assert.equal(withoutInvoice.invoice, null);
   assert.equal(withoutInvoice.job.faze, 2);
+});
+
+test("buildFollowUpQueue: sorts overdue, due, and upcoming own records; skips closed and read-only leads", () => {
+  const queue = buildFollowUpQueue(
+    [
+      { id: "lead-late", data: { jmeno: "Late lead", stav: "new", nextContactAt: "2026-11-20" } },
+      { id: "lead-today", data: { jmeno: "Today lead", stav: "meeting", nextContactAt: "2026-11-22" } },
+      { id: "lead-soon", data: { jmeno: "Soon lead", stav: "contacted", nextContactAt: "2026-11-25" } },
+      { id: "lead-linked", data: { jmeno: "Read only", nextContactAt: "2026-11-21", sourceTable: "li_leads" } },
+      { id: "lead-won", data: { jmeno: "Closed", stav: "won", nextContactAt: "2026-11-21" } },
+      { id: "lead-deleted", data: { jmeno: "Deleted", stav: "new", nextContactAt: "2026-11-21" }, smazano: true },
+    ],
+    [
+      { id: "proposal-today", data: { nazev: "Proposal due", stav: "sent", nextContactAt: "2026-11-22" } },
+      { id: "proposal-closed", data: { nazev: "Approved", stav: "approved", nextContactAt: "2026-11-21" } },
+    ],
+    "2026-11-22"
+  );
+
+  assert.deepEqual(
+    queue.map(({ type, id, date, bucket }) => ({ type, id, date, bucket })),
+    [
+      { type: "lead", id: "lead-late", date: "2026-11-20", bucket: "overdue" },
+      { type: "lead", id: "lead-today", date: "2026-11-22", bucket: "due" },
+      { type: "proposal", id: "proposal-today", date: "2026-11-22", bucket: "due" },
+      { type: "lead", id: "lead-soon", date: "2026-11-25", bucket: "upcoming" },
+    ]
+  );
+});
+
+test("leadFields and proposalFields preserve follow-up details in existing data", () => {
+  const lead = leadFields(
+    { jmeno: "Lead", nextContactAt: "2026-11-25", nextContactNote: "Send an estimate" },
+    { source: "manual", keep: true }
+  );
+  assert.equal(lead.data.keep, true);
+  assert.equal(normalizeLead({ id: "lead-1", ...lead }).nextContactAt, "2026-11-25");
+  assert.equal(normalizeLead({ id: "lead-1", ...lead }).nextContactNote, "Send an estimate");
+
+  const proposal = proposalFields(
+    { nazev: "Offer", nextContactAt: "2026-11-25", nextContactNote: "Confirm scope" },
+    { custom: true }
+  );
+  assert.equal(proposal.data.custom, true);
+  assert.equal(normalizeProposal({ id: "proposal-1", ...proposal }).nextContactAt, "2026-11-25");
+  assert.equal(normalizeProposal({ id: "proposal-1", ...proposal }).nextContactNote, "Confirm scope");
+  assert.equal(validateLead({ jmeno: "Lead", nextContactAt: "2026-02-30" }).nextContactAt,
+    "Next contact must be a valid date in the format YYYY-MM-DD.");
+  assert.equal(validateProposal({ nazev: "Offer", nextContactAt: "2026-02-30" }).nextContactAt,
+    "Next contact must be a valid date in the format YYYY-MM-DD.");
+  assert.equal(snoozeFollowUpDate("2026-11-27"), "2026-12-04");
+  assert.equal(snoozeFollowUpDate("2026-11-27", "2026-12-03"), "2026-12-10");
+  assert.equal(snoozeFollowUpDate("2026-11-27", "2026-11-25"), "2026-12-04");
 });
