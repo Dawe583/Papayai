@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
 import {
+  Bell,
   Cloud,
   Download,
   HardDrive,
@@ -18,6 +19,7 @@ import AppearanceStudio from "../components/AppearanceStudio";
 import CompanyProfileCard from "../components/CompanyProfileCard";
 import Card from "../components/Card";
 import SupabaseCloudPanel from "../components/SupabaseCloudPanel";
+import MorningBriefCard from "../components/MorningBriefCard";
 
 const MARKET_KEY = "papayai-market-v1";
 const PORTFOLIO_KEY = "papayai-portfolio-v1";
@@ -283,6 +285,15 @@ export default function Settings() {
             </div>
           </div>
         </Card>
+      </section>
+
+      <section className="app-section" aria-labelledby="morning-brief-heading">
+        <div className="app-section-head">
+          <h2 id="morning-brief-heading">
+            <Bell size={20} aria-hidden="true" /> Morning Brief
+          </h2>
+        </div>
+        <MorningBriefCard />
       </section>
 
       <section className="app-section" aria-labelledby="cloud-sync-heading">

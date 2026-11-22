@@ -40,6 +40,7 @@ export { default as FiatRates } from "./FiatRates";
 export { default as IndicatorPanel } from "./IndicatorPanel";
 export { default as NewsStrip } from "./NewsStrip";
 export { default as NotificationToggle } from "./NotificationToggle";
+export { default as MorningBriefCard } from "./MorningBriefCard";
 export { default as PortfolioForm } from "./PortfolioForm";
 export { default as PortfolioRow } from "./PortfolioRow";
 export { default as PortfolioSummary } from "./PortfolioSummary";
