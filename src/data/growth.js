@@ -368,6 +368,10 @@ export function mapLiLeadToLead(liRow) {
   };
 }
 
+export function isReadOnlyImportedLead(lead) {
+  return lead?.data?.sourceTable === "li_leads";
+}
+
 export function normalizeLead(row) {
   if (!row || typeof row !== "object") return null;
   if ("full_name" in row || "company_id" in row || "linkedin_url" in row) {

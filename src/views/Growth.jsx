@@ -35,6 +35,7 @@ import {
   buildFollowUpQueue,
   snoozeFollowUpDate,
   leadFields,
+  isReadOnlyImportedLead,
   leadFunnelStats,
   normalizeContract,
   normalizeLead,
@@ -97,7 +98,7 @@ function statusChipClass(status) {
 }
 
 function LeadDialog({ lead, onSave, onDelete, onClose }) {
-  const isImportedLead = lead?.data?.sourceTable === "li_leads";
+  const isImportedLead = isReadOnlyImportedLead(lead);
   const [values, setValues] = useState(() => ({
     jmeno: (lead && lead.jmeno) || "",
     firma: (lead && lead.firma) || "",
@@ -118,6 +119,7 @@ function LeadDialog({ lead, onSave, onDelete, onClose }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (isImportedLead) return;
     const found = validateLead(values);
     setSubmitted(true);
     const first = ["jmeno", "stav", "hodnota", "nextContactAt"].find((k) => found[k]);
@@ -144,24 +146,43 @@ function LeadDialog({ lead, onSave, onDelete, onClose }) {
       aria-labelledby="lead-dialog-title"
       PaperProps={{ component: "form", onSubmit: handleSubmit, noValidate: true }}
     >
-      <DialogTitle id="lead-dialog-title">{lead ? "Edit lead" : "Add lead"}</DialogTitle>
+      <DialogTitle id="lead-dialog-title">
+        {isImportedLead ? "Imported lead (read-only)" : lead ? "Edit lead" : "Add lead"}
+      </DialogTitle>
       <DialogContent>
         <div className="record-form">
+          {isImportedLead ? (
+            <p className="app-kpi-hint">Imported LinkedIn lead details cannot be changed here.</p>
+          ) : null}
           <TextField
             name="jmeno"
             label="Contact name"
             required
+            disabled={isImportedLead}
             autoFocus={!lead}
             value={values.jmeno}
             onChange={set("jmeno")}
             error={Boolean(errors.jmeno)}
             helperText={errors.jmeno}
           />
-          <TextField name="firma" label="Company" value={values.firma} onChange={set("firma")} />
-          <TextField name="role" label="Role" value={values.role} onChange={set("role")} />
+          <TextField
+            name="firma"
+            label="Company"
+            value={values.firma}
+            onChange={set("firma")}
+            disabled={isImportedLead}
+          />
+          <TextField
+            name="role"
+            label="Role"
+            value={values.role}
+            onChange={set("role")}
+            disabled={isImportedLead}
+          />
           <TextField
             name="kontakt"
             label="Email / LinkedIn"
+            disabled={isImportedLead}
             value={values.kontakt}
             onChange={set("kontakt")}
           />
@@ -169,6 +190,7 @@ function LeadDialog({ lead, onSave, onDelete, onClose }) {
             select
             name="stav"
             label="Stage"
+            disabled={isImportedLead}
             value={values.stav}
             onChange={set("stav")}
             slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
@@ -182,6 +204,7 @@ function LeadDialog({ lead, onSave, onDelete, onClose }) {
           <TextField
             name="hodnota"
             label="Estimated value (CZK)"
+            disabled={isImportedLead}
             value={values.hodnota}
             onChange={set("hodnota")}
             error={Boolean(errors.hodnota)}
@@ -192,6 +215,7 @@ function LeadDialog({ lead, onSave, onDelete, onClose }) {
             name="zdroj"
             label="Source"
             placeholder="LinkedIn, Referral, Inbound..."
+            disabled={isImportedLead}
             value={values.zdroj}
             onChange={set("zdroj")}
           />
@@ -199,6 +223,7 @@ function LeadDialog({ lead, onSave, onDelete, onClose }) {
             name="poznamka"
             label="Note"
             multiline
+            disabled={isImportedLead}
             minRows={2}
             value={values.poznamka}
             onChange={set("poznamka")}
@@ -228,7 +253,9 @@ function LeadDialog({ lead, onSave, onDelete, onClose }) {
         </div>
       </DialogContent>
       <DialogActions className="record-form__actions">
-        {confirming ? (
+        {isImportedLead ? (
+          <Button onClick={onClose}>Close</Button>
+        ) : confirming ? (
           <>
             <p className="record-form__confirm" role="alert">
               Delete this lead from your funnel?
@@ -658,13 +685,15 @@ export default function Growth({ onNavigate }) {
   }, [contracts, contractFilter, today]);
 
   const saveLead = (fields) => {
+    if (leadForm?.lead && isReadOnlyImportedLead(leadForm.lead)) return;
     if (leadForm && leadForm.lead) updateRecord("leads", leadForm.lead.id, fields);
     else addRecord("leads", fields);
     setLeadForm(null);
   };
 
   const deleteLead = () => {
-    if (leadForm && leadForm.lead) removeRecord("leads", leadForm.lead.id);
+    if (!leadForm?.lead || isReadOnlyImportedLead(leadForm.lead)) return;
+    removeRecord("leads", leadForm.lead.id);
     setLeadForm(null);
   };
 
@@ -703,6 +732,7 @@ export default function Growth({ onNavigate }) {
   };
 
   const handleAdvanceLead = (lead) => {
+    if (isReadOnlyImportedLead(lead)) return;
     const nextStage = NEXT_LEAD_STAGE[lead.stav];
     if (!nextStage) return;
     updateRecord("leads", lead.id, { stav: nextStage });
@@ -937,7 +967,8 @@ export default function Growth({ onNavigate }) {
           ) : (
             <div className="app-list">
               {filteredLeads.map((lead) => {
-                const nextStage = NEXT_LEAD_STAGE[lead.stav];
+                const isImportedLead = isReadOnlyImportedLead(lead);
+                const nextStage = isImportedLead ? null : NEXT_LEAD_STAGE[lead.stav];
                 const convertedJobId = lead.data && lead.data.convertedJobId;
                 return (
                   <div className="growth-row" key={lead.id}>
@@ -945,7 +976,9 @@ export default function Growth({ onNavigate }) {
                       type="button"
                       className="growth-row__main"
                       onClick={() => setLeadForm({ lead })}
-                      aria-label={"Edit lead " + (lead.jmeno || lead.firma)}
+                      aria-label={
+                        (isImportedLead ? "View imported lead " : "Edit lead ") + (lead.jmeno || lead.firma)
+                      }
                     >
                       <span className="growth-row__title">
                         {lead.jmeno || lead.firma || "Unnamed lead"}
@@ -987,15 +1020,19 @@ export default function Growth({ onNavigate }) {
                           <Check size={13} aria-hidden="true" />
                           Converted
                         </button>
-                      ) : (
+                      ) : !isImportedLead ? (
                         <button
                           type="button"
                           className="growth-step-btn growth-step-btn--primary"
-                          onClick={() => convertLeadToJob(lead.id)}
+                          onClick={() => {
+                            if (!isReadOnlyImportedLead(lead)) convertLeadToJob(lead.id);
+                          }}
                         >
                           <BriefcaseBusiness size={14} aria-hidden="true" />
                           Convert to Client & Job
                         </button>
+                      ) : (
+                        <span className="app-kpi-hint">Imported (read-only)</span>
                       )}
                     </div>
                   </div>
