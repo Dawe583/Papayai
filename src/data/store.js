@@ -15,6 +15,7 @@ import {
   localDate,
   mergeCollection,
   softDeleteRecord,
+  softDeleteRecords,
   updateRecord as patchRecord,
 } from "./records";
 import {
@@ -553,6 +554,23 @@ export function StoreProvider({ children }) {
     return true;
   };
 
+  const removePaymentRecords = (ids) => {
+    if (!scopeReady.current || !Array.isArray(ids) || ids.length === 0) return [];
+    const userId = scopeUserId.current ?? null;
+    const epoch = scopeEpoch.current;
+    const { rows, deleted } = softDeleteRecords(dataRef.current.payments, ids);
+    if (deleted.length === 0) return [];
+
+    const next = { ...dataRef.current, payments: rows };
+    if (!ulozitOdolne(next, true, userId, epoch)) return [];
+    setData((prev) =>
+      epoch === scopeEpoch.current && scopeUserId.current === userId ? next : prev
+    );
+    for (const record of deleted) queueMutation("payments", "remove", record);
+    notify(deleted.length === 1 ? "Payment deleted" : `${deleted.length} payments deleted`, "success");
+    return deleted;
+  };
+
   const createSubscription = (fields) => addRecord("subscriptions", fields);
   const updateSubscription = (id, patch) => updateRecord("subscriptions", id, patch);
   const deleteSubscription = (id) => removeRecord("subscriptions", id);
@@ -798,6 +816,7 @@ export function StoreProvider({ children }) {
     addRecords,
     updateRecord,
     removeRecord,
+    removePaymentRecords,
     createSubscription,
     updateSubscription,
     deleteSubscription,

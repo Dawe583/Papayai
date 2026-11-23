@@ -68,6 +68,22 @@ export function softDeleteRecord(list, id, now = new Date()) {
   return updateRecord(list, id, { smazano: true }, now);
 }
 
+export function softDeleteRecords(list, ids, now = new Date()) {
+  const rows = seznam(list);
+  const targets = new Set(Array.isArray(ids) ? ids : []);
+  if (targets.size === 0) return { rows, deleted: [] };
+
+  const changedAt = iso(now);
+  const deleted = [];
+  const nextRows = rows.map((row) => {
+    if (!row || row.smazano || !targets.has(row.id)) return row;
+    const updated = { ...row, smazano: true, zmeneno: changedAt };
+    deleted.push(updated);
+    return updated;
+  });
+  return deleted.length > 0 ? { rows: nextRows, deleted } : { rows, deleted };
+}
+
 /* Cas zmeny jako cislo. Chybejici nebo necitelny cas je nejstarsi mozny. */
 function casZmeny(row) {
   const t = Date.parse(row && row.zmeneno);
@@ -830,6 +846,12 @@ export function findCashCsvDuplicateCandidates(rows, existingPayments) {
     const existingMatches = (existingByKey.get(details.key) || []).map((match) => ({ ...match }));
     return { rowIndex, existingMatches, earlierImportIndexes };
   });
+}
+
+export function cashCsvUndoIds(createdPayments) {
+  return (Array.isArray(createdPayments) ? createdPayments : [])
+    .map((payment) => payment?.id)
+    .filter((id) => id !== null && id !== undefined && id !== "");
 }
 
 export function createCashCsvReadGuard() {

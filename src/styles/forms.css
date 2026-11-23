@@ -304,6 +304,22 @@
   overflow-y: auto;
 }
 
+.csv-import-undo {
+  display: grid;
+  gap: var(--s1);
+  margin-bottom: var(--s2);
+}
+.csv-import-undo__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1);
+  flex-wrap: wrap;
+  padding: var(--s2);
+  border: 1px solid var(--border, var(--separator));
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
 .csv-preview__duplicates {
   display: grid;
   gap: var(--s1);

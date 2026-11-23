@@ -23,6 +23,7 @@ import {
   cashCsvNeedsCzkConfirmation,
   confirmCashCsvRowsAsCzk,
   createCashCsvReadGuard,
+  cashCsvUndoIds,
   findCashCsvDuplicateCandidates,
   localDate,
   monthlySubscriptionBurn,
@@ -374,6 +375,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     addRecords,
     updateRecord,
     removeRecord,
+    removePaymentRecords,
     createSubscription,
     updateSubscription,
     deleteSubscription,
@@ -386,6 +388,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   const [subscriptionForm, setSubscriptionForm] = useState(null);
   const [qrInvoice, setQrInvoice] = useState(null);
   const [csvOpen, setCsvOpen] = useState(false);
+  const [csvImportUndoBatches, setCsvImportUndoBatches] = useState([]);
   const [reportOpen, setReportOpen] = useState(false);
 
   useEffect(() => {
@@ -587,16 +590,58 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   };
 
   const importovatCsv = (rows) => {
-    if (typeof addRecords === "function") {
-      addRecords("payments", rows);
-    } else {
-      for (const row of rows) addRecord("payments", row);
-    }
+    const created =
+      typeof addRecords === "function"
+        ? addRecords("payments", rows)
+        : rows.map((row) => addRecord("payments", row));
+    const ids = cashCsvUndoIds(created);
+    if (ids.length > 0) setCsvImportUndoBatches((current) => [{ ids }, ...current]);
     setCsvOpen(false);
+  };
+
+  const undoCsvImport = (batch) => {
+    if (!scopeLoaded || typeof removePaymentRecords !== "function") return;
+    const activeIds = new Set(payments.map((payment) => payment.id));
+    const idsToRemove = batch.ids.filter((id) => activeIds.has(id));
+    const removedIds = new Set(cashCsvUndoIds(removePaymentRecords(idsToRemove)));
+    const remainingIds = idsToRemove.filter((id) => !removedIds.has(id));
+    const removedCount = removedIds.size;
+
+    if (remainingIds.length === 0) {
+      setCsvImportUndoBatches((current) => current.filter((item) => item !== batch));
+    }
+    const message =
+      remainingIds.length > 0
+        ? removedCount > 0
+          ? `Undid ${removedCount} payment${removedCount === 1 ? "" : "s"}; retry for the ${remainingIds.length} remaining.`
+          : `Could not undo ${remainingIds.length} payment${remainingIds.length === 1 ? "" : "s"}. Retry.`
+        : removedCount > 0
+          ? `Undid import of ${removedCount} payment${removedCount === 1 ? "" : "s"}.`
+          : "Those imported payments were already removed.";
+    notify(message, remainingIds.length > 0 ? "warning" : "success");
   };
 
   return (
     <div>
+      {csvImportUndoBatches.length > 0 ? (
+        <div className="csv-import-undo">
+          {csvImportUndoBatches.map((batch) => (
+            <div className="csv-import-undo__item" key={batch.ids[0]}>
+              <span className="app-kpi-hint" role="status" aria-live="polite">
+                Imported {batch.ids.length} payment{batch.ids.length === 1 ? "" : "s"}. Undo affects only this batch.
+              </span>
+              <Button
+                size="small"
+                variant="outlined"
+                disabled={!scopeLoaded}
+                onClick={() => undoCsvImport(batch)}
+              >
+                Undo this import
+              </Button>
+            </div>
+          ))}
+        </div>
+      ) : null}
       {/* Tri KPI karty odvozene z mistnich plateb bez jakekoli zelene barvy. */}
       <div
         className="app-grid"

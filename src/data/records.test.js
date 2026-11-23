@@ -8,6 +8,7 @@ import {
   createRecord,
   updateRecord,
   softDeleteRecord,
+  softDeleteRecords,
   mergeCollection,
   validateJob,
   validateClient,
@@ -30,6 +31,7 @@ import {
   cashCsvNeedsCzkConfirmation,
   confirmCashCsvRowsAsCzk,
   createCashCsvReadGuard,
+  cashCsvUndoIds,
   findCashCsvDuplicateCandidates,
   validateWorkspaceBackup,
 } from "./records.js";
@@ -137,6 +139,24 @@ test("softDeleteRecord: radek zustava, jen smazano a zmeneno", () => {
   assert.equal(next[1].nazev, "B");
   assert.equal(next[0], list[0]);
   assert.equal(list[1].smazano, false);
+});
+
+test("softDeleteRecords removes only selected active IDs in one immutable batch", () => {
+  const list = [
+    { id: "keep", zmeneno: T1.toISOString(), smazano: false },
+    { id: "import-1", zmeneno: T1.toISOString(), smazano: false },
+    { id: "import-2", zmeneno: T1.toISOString(), smazano: false },
+    { id: "already-deleted", zmeneno: T1.toISOString(), smazano: true },
+  ];
+  const result = softDeleteRecords(list, ["import-1", "import-2", "missing"], T2);
+
+  assert.deepEqual(result.deleted.map((row) => row.id), ["import-1", "import-2"]);
+  assert.deepEqual(result.deleted.map((row) => row.zmeneno), [T2.toISOString(), T2.toISOString()]);
+  assert.equal(result.rows[0], list[0]);
+  assert.equal(result.rows[3], list[3]);
+  assert.equal(list[1].smazano, false);
+  assert.equal(result.rows[1].smazano, true);
+  assert.equal(result.rows[2].smazano, true);
 });
 
 test("softDeleteRecord: nezname id vraci stejny seznam", () => {
@@ -717,6 +737,15 @@ test("confirmCashCsvRowsAsCzk returns copied rows and preserves existing metadat
     data: { popis: "Fee", importSource: "cash-csv", mena: "CZK" },
   });
   assert.equal(rows[0].data.mena, undefined);
+});
+
+test("cashCsvUndoIds returns only IDs from records created by the import", () => {
+  const created = [{ id: "payment-1" }, null, {}, { id: "payment-2" }, { id: "" }];
+  const before = structuredClone(created);
+
+  assert.deepEqual(cashCsvUndoIds(created), ["payment-1", "payment-2"]);
+  assert.deepEqual(cashCsvUndoIds(null), []);
+  assert.deepEqual(created, before);
 });
 
 test("findCashCsvDuplicateCandidates flags matching existing and repeated imported rows only", () => {
