@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Client portal preview | Papayai demo</title>
+    <link rel="stylesheet" href="./portal-demo.css" />
+  </head>
+  <body>
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">PAPAYAI / LOCAL PROTOTYPE</p>
+        <h1>Choose what a client can see.</h1>
+        <p class="lede">A private project snapshot, shaped by the project owner.</p>
+      </div>
+      <p class="demo-disclaimer" role="note">
+        Demo: synthetic data only. Nothing is shared. Not user-validated.
+      </p>
+    </header>
+
+    <main class="prototype-layout">
+      <section class="panel owner-panel" aria-labelledby="owner-title">
+        <div class="panel-heading">
+          <p class="step-label">01 / OWNER SETUP</p>
+          <h2 id="owner-title">Prepare a project snapshot</h2>
+        </div>
+
+        <label class="field-label" for="demo-project">Demo project</label>
+        <select id="demo-project" class="project-select">
+          <option value="demo-project-1">Website refresh / Willow Studio</option>
+        </select>
+        <p class="field-hint">One synthetic project is available in this prototype.</p>
+
+        <fieldset class="share-fields">
+          <legend>Fields visible in the client view</legend>
+          <label class="share-option">
+            <input type="checkbox" value="projectName" data-share-field />
+            <span>Project name</span>
+          </label>
+          <label class="share-option">
+            <input type="checkbox" value="timeline" data-share-field />
+            <span>Start and end dates</span>
+          </label>
+          <label class="share-option">
+            <input type="checkbox" value="milestones" data-share-field />
+            <span>Milestone names</span>
+          </label>
+        </fieldset>
+
+        <button id="clear-selection" class="clear-button" type="button">Clear selection</button>
+
+        <aside class="never-shared" aria-labelledby="never-shared-title">
+          <h3 id="never-shared-title">Never included</h3>
+          <p>Contacts, internal notes, pricing, invoices, payments, checklists, work logs, and files.</p>
+        </aside>
+      </section>
+
+      <section class="panel client-panel" aria-labelledby="client-title">
+        <div class="panel-heading preview-heading">
+          <div>
+            <p class="step-label">02 / CLIENT VIEW</p>
+            <h2 id="client-title">Project update</h2>
+          </div>
+          <span class="preview-label">LOCAL PREVIEW</span>
+        </div>
+        <div id="client-preview" class="client-preview" role="status" aria-live="polite">
+          <p class="preview-empty">Choose one or more fields to build this local preview.</p>
+        </div>
+        <p class="preview-footnote">This is a design prototype. It does not save, send, or publish anything.</p>
+      </section>
+    </main>
+
+    <script src="./portal-model.js"></script>
+    <script src="./portal-demo.js"></script>
+  </body>
+</html>
