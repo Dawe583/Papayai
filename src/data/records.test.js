@@ -2,6 +2,7 @@
    Spusteni: node --test src/data/records.test.js */
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   newId,
   localDate,
@@ -592,6 +593,31 @@ test("validatePromise a promiseFields: sloupce tabulky sliby", () => {
 });
 
 /* --- CSV import plateb --- */
+
+test("synthetic generic CSV sample parses as explicit CZK rows", () => {
+  const csv = readFileSync(
+    new URL("../../docs/examples/cash-import-synthetic-generic.csv", import.meta.url),
+    "utf8"
+  );
+  const out = parseCashCSV(csv);
+
+  assert.deepEqual(out.errors, []);
+  assert.equal(out.skipped, 0);
+  assert.deepEqual(
+    out.rows.map((row) => [
+      row.castka,
+      row.druh,
+      row.zaplaceno,
+      row.data.importReference,
+      row.data.mena,
+    ]),
+    [
+      [12500.5, "income", "2026-11-20", "SYN-IN-001", "CZK"],
+      [-349.9, "expense", "2026-11-21", "SYN-OUT-001", "CZK"],
+    ]
+  );
+  assert.equal(cashCsvNeedsCzkConfirmation(out.rows), false);
+});
 
 test("parseCashCSV keeps external references separate from invoice numbers", () => {
   const csv = [

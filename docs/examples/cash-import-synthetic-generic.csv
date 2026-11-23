@@ -1,0 +1,3 @@
+Date;Description;Amount;Type;Reference;Currency
+2026-11-20;"Synthetic client; phase 1";12500,50;income;SYN-IN-001;CZK
+2026-11-21;Synthetic software subscription;-349,90;expense;SYN-OUT-001;CZK
