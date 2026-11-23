@@ -33,7 +33,7 @@ Proměnné `VITE_SUPABASE_URL` a `VITE_SUPABASE_ANON_KEY` se předávají v čas
 
 ## Data
 
-Supabase je jediný zdroj dat. localStorage slouží jen jako cache (`papayai-cache-v2`) pro offline režim. Aplikace netvoří ukázková ani vymyšlená data.
+Supabase je kanonický zdroj synchronizovaných pracovních záznamů. Pro offline práci se jejich lokální kopie ukládá do IndexedDB a do cache v localStorage (`papayai-cache-v2`); čekající změny drží outbox. Tržní watchlist, cenové alerty a portfolio jsou oddělená lokální data ukládaná v localStorage (viz výše). Aplikace netvoří ukázková ani vymyšlená data.
 
 ## Design
 
