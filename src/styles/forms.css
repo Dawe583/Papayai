@@ -320,19 +320,22 @@
   border-radius: var(--radius-control);
   background: var(--surface);
 }
-.csv-preview__duplicates {
+.csv-preview__duplicates,
+.csv-preview__invoice-matches {
   display: grid;
   gap: var(--s1);
   border-top: 1px solid var(--border, var(--separator));
   padding-top: var(--s1);
 }
-.csv-preview__duplicate-list {
+.csv-preview__duplicate-list,
+.csv-preview__invoice-match-list {
   margin: 0;
   padding-left: var(--s2);
   max-height: 14rem;
   overflow-y: auto;
 }
-.csv-preview__duplicate {
+.csv-preview__duplicate,
+.csv-preview__invoice-match {
   display: grid;
   gap: var(--s1);
   padding: var(--s1) 0;

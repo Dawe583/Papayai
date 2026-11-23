@@ -25,6 +25,8 @@ import {
   createCashCsvReadGuard,
   cashCsvUndoIds,
   findCashCsvDuplicateCandidates,
+  findCashCsvInvoiceCandidates,
+  linkCashCsvRowToInvoice,
   localDate,
   monthlySubscriptionBurn,
   paymentFields,
@@ -170,12 +172,13 @@ function znamenkoCastky(rad) {
   return (vydaj ? "-" : "+") + money(abs);
 }
 
-function CsvImportDialog({ onImport, onClose, existingPayments }) {
+function CsvImportDialog({ onImport, onClose, existingPayments, existingInvoices }) {
   const [fileName, setFileName] = useState("");
   const [preview, setPreview] = useState(null);
   const [readError, setReadError] = useState("");
   const [confirmedCzk, setConfirmedCzk] = useState(false);
   const [skippedDuplicates, setSkippedDuplicates] = useState(() => new Set());
+  const [invoiceLinks, setInvoiceLinks] = useState(() => new Map());
   const readGuard = useRef(null);
   if (readGuard.current === null) readGuard.current = createCashCsvReadGuard();
   const duplicateCandidates = useMemo(
@@ -185,9 +188,20 @@ function CsvImportDialog({ onImport, onClose, existingPayments }) {
   const candidateRows = duplicateCandidates.filter(
     (candidate) => candidate.existingMatches.length > 0 || candidate.earlierImportIndexes.length > 0
   );
-  const rowsToImport = preview
-    ? preview.rows.filter((_, index) => !skippedDuplicates.has(index))
+  const invoiceCandidates = useMemo(
+    () => (preview ? findCashCsvInvoiceCandidates(preview.rows, existingInvoices) : []),
+    [preview, existingInvoices]
+  );
+  const invoiceCandidatesByRow = useMemo(
+    () => new Map(invoiceCandidates.map((candidate) => [candidate.rowIndex, candidate])),
+    [invoiceCandidates]
+  );
+  const importRowEntries = preview
+    ? preview.rows
+        .map((row, rowIndex) => ({ row, rowIndex }))
+        .filter(({ rowIndex }) => !skippedDuplicates.has(rowIndex))
     : [];
+  const rowsToImport = importRowEntries.map(({ row }) => row);
   const requiresCzkConfirmation = cashCsvNeedsCzkConfirmation(rowsToImport);
 
   useEffect(() => () => readGuard.current.invalidate(), []);
@@ -198,6 +212,7 @@ function CsvImportDialog({ onImport, onClose, existingPayments }) {
     setReadError("");
     setConfirmedCzk(false);
     setSkippedDuplicates(new Set());
+    setInvoiceLinks(new Map());
     setPreview(null);
     if (!file) {
       setFileName("");
@@ -225,7 +240,15 @@ function CsvImportDialog({ onImport, onClose, existingPayments }) {
 
   const potvrdit = () => {
     if (rowsToImport.length === 0 || (requiresCzkConfirmation && !confirmedCzk)) return;
-    onImport(confirmCashCsvRowsAsCzk(rowsToImport));
+    const linkedRows = importRowEntries.map(({ row, rowIndex }) => {
+      const invoiceId = invoiceLinks.get(rowIndex);
+      const candidate = invoiceCandidatesByRow.get(rowIndex);
+      const selectedInvoice = candidate?.invoices.find(
+        (invoice) => String(invoice.id) === String(invoiceId)
+      );
+      return selectedInvoice ? linkCashCsvRowToInvoice(row, selectedInvoice.id) : row;
+    });
+    onImport(confirmCashCsvRowsAsCzk(linkedRows));
   };
 
   return (
@@ -320,6 +343,65 @@ function CsvImportDialog({ onImport, onClose, existingPayments }) {
                             />
                             <span>Skip this possible duplicate</span>
                           </label>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ) : null}
+              {invoiceCandidates.length > 0 ? (
+                <div className="csv-preview__invoice-matches">
+                  <strong>Possible invoice matches</strong>
+                  <span className="app-kpi-hint">
+                    Only exact trimmed CSV references and invoice numbers are suggested. Nothing links unless you choose an invoice. Linking does not change its paid status or date.
+                  </span>
+                  <ul className="csv-preview__invoice-match-list">
+                    {invoiceCandidates.map((candidate) => {
+                      const selected = invoiceLinks.get(candidate.rowIndex) || "";
+                      const selectedId = candidate.invoices.some(
+                        (invoice) => String(invoice.id) === String(selected)
+                      )
+                        ? String(selected)
+                        : "";
+                      return (
+                        <li className="csv-preview__invoice-match" key={candidate.rowIndex}>
+                          <strong>Imported item {candidate.rowIndex + 1}</strong>
+                          <span className="app-kpi-hint">CSV reference: {candidate.reference}</span>
+                          <div className="form-field">
+                            <label
+                              className="form-label"
+                              htmlFor={`cash-csv-invoice-${candidate.rowIndex}`}
+                            >
+                              Link to an invoice (optional)
+                            </label>
+                            <select
+                              id={`cash-csv-invoice-${candidate.rowIndex}`}
+                              className="form-input"
+                              value={selectedId}
+                              disabled={skippedDuplicates.has(candidate.rowIndex)}
+                              onChange={(event) => {
+                                const invoiceId = event.target.value;
+                                setInvoiceLinks((current) => {
+                                  const next = new Map(current);
+                                  if (invoiceId) next.set(candidate.rowIndex, invoiceId);
+                                  else next.delete(candidate.rowIndex);
+                                  return next;
+                                });
+                              }}
+                            >
+                              <option value="">No invoice link</option>
+                              {candidate.invoices.map((match) => {
+                                const invoice = existingInvoices.find(
+                                  (item) => String(item.id) === String(match.id)
+                                );
+                                return (
+                                  <option key={match.id} value={String(match.id)}>
+                                    {invoice ? popisFaktury(invoice) : `Invoice ${match.cislo}`}
+                                  </option>
+                                );
+                              })}
+                            </select>
+                          </div>
                         </li>
                       );
                     })}
@@ -1020,6 +1102,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       {csvOpen ? (
         <CsvImportDialog
           existingPayments={payments}
+          existingInvoices={invoices}
           onImport={importovatCsv}
           onClose={() => setCsvOpen(false)}
         />

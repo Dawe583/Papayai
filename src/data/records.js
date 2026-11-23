@@ -848,6 +848,47 @@ export function findCashCsvDuplicateCandidates(rows, existingPayments) {
   });
 }
 
+export function findCashCsvInvoiceCandidates(rows, invoices) {
+  const invoicesByNumber = new Map();
+  for (const invoice of Array.isArray(invoices) ? invoices : []) {
+    if (
+      !invoice ||
+      invoice.smazano ||
+      invoice.id === null ||
+      invoice.id === undefined ||
+      invoice.id === "" ||
+      invoice.cislo === null ||
+      invoice.cislo === undefined
+    ) {
+      continue;
+    }
+    const invoiceNumber = String(invoice.cislo).trim();
+    if (!invoiceNumber) continue;
+    const matches = invoicesByNumber.get(invoiceNumber) || [];
+    matches.push({ id: invoice.id, cislo: invoiceNumber });
+    invoicesByNumber.set(invoiceNumber, matches);
+  }
+
+  return (Array.isArray(rows) ? rows : []).flatMap((row, rowIndex) => {
+    const reference = String(row?.data?.importReference ?? "").trim();
+    const matches = reference ? invoicesByNumber.get(reference) || [] : [];
+    return matches.length > 0 ? [{ rowIndex, reference, invoices: matches.map((item) => ({ ...item })) }] : [];
+  });
+}
+
+export function linkCashCsvRowToInvoice(row, invoiceId) {
+  if (
+    !row ||
+    typeof row !== "object" ||
+    invoiceId === null ||
+    invoiceId === undefined ||
+    invoiceId === ""
+  ) {
+    return row;
+  }
+  return { ...row, data: { ...(row.data || {}), faktura: invoiceId } };
+}
+
 export function cashCsvUndoIds(createdPayments) {
   return (Array.isArray(createdPayments) ? createdPayments : [])
     .map((payment) => payment?.id)

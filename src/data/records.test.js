@@ -33,6 +33,8 @@ import {
   createCashCsvReadGuard,
   cashCsvUndoIds,
   findCashCsvDuplicateCandidates,
+  findCashCsvInvoiceCandidates,
+  linkCashCsvRowToInvoice,
   validateWorkspaceBackup,
 } from "./records.js";
 import { focusScore, strainScore, runwayScore } from "./metrics.js";
@@ -737,6 +739,49 @@ test("confirmCashCsvRowsAsCzk returns copied rows and preserves existing metadat
     data: { popis: "Fee", importSource: "cash-csv", mena: "CZK" },
   });
   assert.equal(rows[0].data.mena, undefined);
+});
+
+test("findCashCsvInvoiceCandidates suggests only exact trimmed references to active invoices", () => {
+  const rows = [
+    { data: { importReference: " INV-001 " } },
+    { data: { importReference: "inv-001" } },
+    { data: { importReference: "REF-OTHER" } },
+    { data: {} },
+  ];
+  const invoices = [
+    { id: "invoice-1", cislo: "INV-001", smazano: false },
+    { id: "invoice-deleted", cislo: "INV-001", smazano: true },
+    { id: "invoice-2", cislo: "REF-OTHER", smazano: false },
+    { cislo: "INV-001", smazano: false },
+  ];
+  const beforeRows = structuredClone(rows);
+  const beforeInvoices = structuredClone(invoices);
+
+  assert.deepEqual(findCashCsvInvoiceCandidates(rows, invoices), [
+    { rowIndex: 0, reference: "INV-001", invoices: [{ id: "invoice-1", cislo: "INV-001" }] },
+    { rowIndex: 2, reference: "REF-OTHER", invoices: [{ id: "invoice-2", cislo: "REF-OTHER" }] },
+  ]);
+  assert.deepEqual(rows, beforeRows);
+  assert.deepEqual(invoices, beforeInvoices);
+});
+
+test("linkCashCsvRowToInvoice changes only the explicitly selected invoice reference", () => {
+  const row = {
+    zaplaceno: "2026-04-12",
+    castka: "50",
+    data: { importReference: "INV-001", mena: "CZK" },
+  };
+  const before = structuredClone(row);
+  const linked = linkCashCsvRowToInvoice(row, "invoice-1");
+
+  assert.deepEqual(linked, {
+    ...row,
+    data: { ...row.data, faktura: "invoice-1" },
+  });
+  assert.equal(linked.zaplaceno, row.zaplaceno);
+  assert.equal(linked.status, undefined);
+  assert.deepEqual(row, before);
+  assert.equal(linkCashCsvRowToInvoice(row, ""), row);
 });
 
 test("cashCsvUndoIds returns only IDs from records created by the import", () => {
