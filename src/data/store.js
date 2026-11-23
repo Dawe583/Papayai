@@ -37,7 +37,11 @@ import {
   readOutbox,
   writeOutbox,
 } from "./supabaseSync";
-import { buildLeadConversion, buildProposalConversion } from "./growth";
+import {
+  buildLeadConversion,
+  buildProposalConversion,
+  shouldBlockLeadMutation,
+} from "./growth";
 import { accountStorageKey, scopedStorage } from "./storageScope.js";
 
 const StoreContext = createContext(null);
@@ -530,6 +534,8 @@ export function StoreProvider({ children }) {
 
   const updateRecord = (collection, id, patch) => {
     if (!existuje(collection, id)) return false;
+    const currentRecord = (dataRef.current[collection] || []).find((row) => row && row.id === id);
+    if (shouldBlockLeadMutation(collection, currentRecord)) return false;
     let updatedRow = null;
     zapsat(collection, (rows) => {
       const nextRows = patchRecord(rows, id, patch);
@@ -543,6 +549,8 @@ export function StoreProvider({ children }) {
 
   const removeRecord = (collection, id) => {
     if (!existuje(collection, id)) return false;
+    const currentRecord = (dataRef.current[collection] || []).find((row) => row && row.id === id);
+    if (shouldBlockLeadMutation(collection, currentRecord)) return false;
     let deletedRow = null;
     zapsat(collection, (rows) => {
       const nextRows = softDeleteRecord(rows, id);
@@ -579,6 +587,9 @@ export function StoreProvider({ children }) {
   const convertLeadToJob = (leadId) => {
     const lead = (dataRef.current.leads || []).find((l) => l && !l.smazano && l.id === leadId);
     if (!lead) return { ok: false, error: "Lead not found." };
+    if (shouldBlockLeadMutation("leads", lead)) {
+      return { ok: false, error: "Imported LinkedIn leads are read-only." };
+    }
 
     const existingJobId = lead.data && lead.data.convertedJobId;
     if (

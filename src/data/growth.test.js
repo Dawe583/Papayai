@@ -18,6 +18,7 @@ import {
   leadFields,
   mapLiLeadToLead,
   isReadOnlyImportedLead,
+  shouldBlockLeadMutation,
   normalizeLead,
   proposalMetrics,
   contractMetrics,
@@ -131,6 +132,15 @@ test("validateContract & contractFields: validace cyklu, rozsahu dat a normaliza
   assert.equal(fromSmlouvy.klient, "Beta s.r.o.");
   assert.equal(fromSmlouvy.castka, 15000);
   assert.equal(fromSmlouvy.cyklus, "monthly");
+});
+
+test("shouldBlockLeadMutation protects imported leads in the writable collection only", () => {
+  const imported = mapLiLeadToLead({ full_name: "LinkedIn contact" });
+  const manual = normalizeLead({ id: "manual", jmeno: "Local contact" });
+
+  assert.equal(shouldBlockLeadMutation("leads", imported), true);
+  assert.equal(shouldBlockLeadMutation("leads", manual), false);
+  assert.equal(shouldBlockLeadMutation("clients", imported), false);
 });
 
 test("isReadOnlyImportedLead only marks mapped LinkedIn records", () => {
