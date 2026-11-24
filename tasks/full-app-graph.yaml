@@ -1,8 +1,8 @@
 graph:
   id: papayai.full-app-development
   schema_version: 1
-  revision: 7
-  updated_at: '2026-11-24T00:15:12.821059+00:00'
+  revision: 8
+  updated_at: '2026-11-24T00:21:18.305669+00:00'
   owner: root-agent
   workspace: /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/feature-account-scope-growth-cashforecast
   base_revision: cd4d6a1f83c8dfc6d0fabd3d990a6b37ba8e8171
@@ -164,11 +164,11 @@ nodes:
     swap used 8,857.31 MiB of 10,240 MiB. A command-name-only process snapshot counted 28 Node processes,
     one at 39.6% CPU; no Papayai test, build, or browser job was launched.'
   learning:
-    observation: Dashboard reads Store data via useStore().data; the current deadline queue skips completed/no-date
+    observation: Dashboard reads Store data via useStore().data; its current deadline queue skips completed/no-date
       items, sorts by due date then numeric priority, caps at five, and opens Tasks. Growth follow-ups classify
-      overdue/due/upcoming, exclude soft-deleted/closed and read-only li_leads, and include only draft/sent proposals;
-      the Growth route exists in App.jsx. Dashboard CSS styles only overdue/today/upcoming badges, so Growth's due
-      bucket must map to the existing today badge.
+      overdue/due/upcoming, exclude soft-deleted/closed and read-only li_leads, and include only draft/sent proposals.
+      Growth renders its own follow-up queue before its tabs; clicking a row opens the matching lead/proposal form.
+      Dashboard CSS styles only overdue/today/upcoming badges, so Growth's due bucket must map to the today badge.
     expected_vs_actual: The new feature can reuse existing domain filtering; it does not need new persistence.
     lesson: Keep the feature read-only and re-use existing queue semantics.
     decision: Feature design is the bounded default from the user request; implementation waits for TDD capacity.
