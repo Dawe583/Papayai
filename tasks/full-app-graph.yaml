@@ -1,8 +1,8 @@
 graph:
   id: papayai.full-app-development
   schema_version: 1
-  revision: 8
-  updated_at: '2026-11-24T00:21:18.305669+00:00'
+  revision: 9
+  updated_at: '2026-11-24T00:24:06.062585+00:00'
   owner: root-agent
   workspace: /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/feature-account-scope-growth-cashforecast
   base_revision: cd4d6a1f83c8dfc6d0fabd3d990a6b37ba8e8171
@@ -77,22 +77,25 @@ nodes:
   expected_output: Use current src app and current assigned feature worktree; do not resume legacy Vision branch.
   acceptance_evidence:
   - command: wt list
-    result: Three worktrees; active task worktree is feature/account-scope-growth-cashforecast at cd4d6a1f; main
-      and D108 remain separate.
+    result: At discovery (base cd4d6a1f), three worktrees were listed; the active task worktree was
+      feature/account-scope-growth-cashforecast; main and D108 remained separate.
   - command: git status --short --branch
-    result: Current branch ahead 4; only untracked .ua/ and graphify-out/ are present; both preserved.
+    result: At the discovery snapshot, the branch was ahead 4 with only untracked .ua/ and graphify-out/;
+      both artifacts remain preserved. Subsequent graph commits are local-only.
   - command: git ls-tree main; git ls-tree origin/feature/vision-ui-rebuild
     result: main has top-level src/; legacy Vision ref has preview/ only.
   - command: git rev-list --left-right --count main...origin/feature/vision-ui-rebuild
     result: 954 commits unique to main, 96 unique to Vision ref.
-  - source: docs/34-product-architecture-and-roadmap.md
-    result: Current roadmap names Growth follow-ups and 13-week cash forecast; browser/user validation, representative
-      bank CSV, and authorized staging remain distinct gates.
+  - source: docs/34-product-architecture-and-roadmap.md sections 15-18
+    result: E3 Growth follow-ups and E4 13-week forecast are already locally implemented and have historical test/build
+      evidence; browser/user validation, representative bank CSV, and authorized staging remain distinct open gates.
   verifier: Read-only comparison of refs, worktree inventory, and current roadmap.
   budget: One read-only discovery pass; no branch changes or external service calls.
   stop_condition: No branch switch, merge, remote operation, or code change during discovery.
   learning:
     observation: The Vision branch is an older preview-only architecture, not a safe base for the current src app.
+      The current roadmap already records E3 Growth follow-ups and E4 cash forecast as implemented; remaining roadmap
+      gaps are chiefly browser/user, sample, staging, and product-validation gates.
     expected_vs_actual: Initial Vision UI assumption did not match current main/current feature architecture.
     lesson: Follow the current src worktree and do not revive the legacy Vision ref without an explicit integration
       decision.
