@@ -295,6 +295,34 @@
   border-radius: var(--radius-control);
   background: var(--surface);
 }
+.csv-review {
+  display: grid;
+  gap: var(--s1);
+  max-height: 320px;
+  overflow-y: auto;
+}
+.csv-review__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(150px, 0.7fr);
+  align-items: center;
+  gap: var(--s1);
+  padding: var(--s1);
+  border-bottom: 1px solid var(--border, var(--separator));
+  font-size: 0.8125rem;
+}
+.csv-review__row > span:first-child { overflow-wrap: anywhere; }
+.csv-review__row select {
+  min-width: 0;
+  padding: var(--s1);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border, var(--separator));
+  color: var(--text);
+  background: var(--surface);
+}
+@media (max-width: 640px) {
+  .csv-review__row { grid-template-columns: 1fr auto; }
+  .csv-review__row select { grid-column: 1 / -1; }
+}
 .csv-preview__errors {
   margin: 0;
   padding-left: var(--s2);

@@ -605,7 +605,7 @@ test("parseCashCSV: carka, uvozovky, ISO cas a znamenko castky", () => {
     castka: 25000,
     druh: "income",
     zaplaceno: "2026-03-01",
-    data: { popis: 'Acme, Inc. - "Phase 1"', typ: "income" },
+    data: { popis: 'Acme, Inc. - "Phase 1"', typ: "income", mena: "CZK", importKey: out.rows[0].data.importKey },
   });
   assert.deepEqual(out.rows[1], {
     zakazka: null,
@@ -613,7 +613,7 @@ test("parseCashCSV: carka, uvozovky, ISO cas a znamenko castky", () => {
     castka: -1250.5,
     druh: "expense",
     zaplaceno: "2026-03-02",
-    data: { popis: "Cloud hosting", typ: "expense" },
+    data: { popis: "Cloud hosting", typ: "expense", mena: "CZK", importKey: out.rows[1].data.importKey },
   });
 });
 
@@ -633,6 +633,37 @@ test("parseCashCSV: strednik, ceske datum, desetinna carka a sloupec druh", () =
   assert.equal(out.rows[1].zaplaceno, "2026-03-05");
   assert.equal(out.rows[1].castka, -3200.5);
   assert.equal(out.rows[1].druh, "expense");
+});
+
+test("parseCashCSV: uchova menu a identifikator bankovni transakce pro opakovany import", () => {
+  const csv = [
+    "Transaction ID,Date,Description,Amount,Currency,Reference",
+    "tx-123,2026-03-01,Retainer,100,EUR,INV-1",
+  ].join("\n");
+  const [row] = parseCashCSV(csv).rows;
+  assert.equal(row.castka, 100);
+  assert.equal(row.data.mena, "EUR");
+  assert.equal(row.data.importKey, "bank:tx-123");
+  assert.equal(row.cislo, "INV-1");
+});
+
+test("parseCashCSV: fallback identity is deterministic but keeps repeated same-day transactions distinct", () => {
+  const csv = [
+    "date,description,amount,currency",
+    "2026-03-01,Same transfer,100,USD",
+    "2026-03-01,Same transfer,100,USD",
+  ].join("\n");
+  const first = parseCashCSV(csv).rows.map((row) => row.data.importKey);
+  const second = parseCashCSV(csv).rows.map((row) => row.data.importKey);
+  assert.deepEqual(first, second);
+  assert.equal(new Set(first).size, 2);
+});
+
+test("parseCashCSV: unsupported currency is rejected instead of treated as CZK", () => {
+  const out = parseCashCSV("date,description,amount,currency\n2026-03-01,Payment,100,GBP");
+  assert.equal(out.rows.length, 0);
+  assert.equal(out.skipped, 1);
+  assert.match(out.errors[0], /unsupported currency/i);
 });
 
 test("parseCashCSV: preskoci vadne radky a nikdy nevymysli popis ani castku", () => {

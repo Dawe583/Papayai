@@ -715,6 +715,10 @@ export function parseCashCSV(csvText) {
   ]);
   const idxDruh = najitSloupec(["type", "druh", "typ", "kind", "direction"]);
   const idxCislo = najitSloupec(["reference", "cislo", "number", "invoice", "vs"]);
+  const idxCurrency = najitSloupec(["currency", "mena", "ccy"]);
+  const idxTransactionId = najitSloupec([
+    "transaction id", "transaction_id", "transactionid", "booking id", "bank transaction id", "end-to-end id",
+  ]);
 
   if (idxDatum === -1 || idxCastka === -1 || idxPopis === -1) {
     return {
@@ -726,6 +730,7 @@ export function parseCashCSV(csvText) {
 
   const rows = [];
   const errors = [];
+  const fallbackOccurrences = new Map();
   let skipped = 0;
 
   for (let i = 1; i < neprazdne.length; i += 1) {
@@ -734,6 +739,9 @@ export function parseCashCSV(csvText) {
     const zaplaceno = normalizovatDatumCsv(radek[idxDatum]);
     const castkaNum = normalizovatCastkuCsv(radek[idxCastka]);
     const popis = orez(radek[idxPopis]);
+    const rawCurrency = idxCurrency >= 0 ? orez(radek[idxCurrency]).toUpperCase() : "CZK";
+    const mena = rawCurrency || "CZK";
+    const transactionId = idxTransactionId >= 0 ? orez(radek[idxTransactionId]) : "";
 
     if (!zaplaceno) {
       skipped += 1;
@@ -751,18 +759,31 @@ export function parseCashCSV(csvText) {
       continue;
     }
 
+    if (!["CZK", "EUR", "USD"].includes(mena)) {
+      skipped += 1;
+      errors.push("Row " + cisloRadku + ": unsupported currency " + mena + ".");
+      continue;
+    }
+
     const druh = urcitDruhCsv(idxDruh >= 0 ? radek[idxDruh] : "", castkaNum);
     const cislo = idxCislo >= 0 ? radek[idxCislo] : "";
-    rows.push(
-      paymentFields({
-        popis,
-        castka: String(Math.abs(castkaNum)),
-        druh,
-        zaplaceno,
-        zakazka: "",
-        cislo,
-      })
-    );
+    const signature = JSON.stringify([zaplaceno, castkaNum, mena, orez(cislo).toLowerCase(), popis.toLowerCase()]);
+    const occurrence = (fallbackOccurrences.get(signature) || 0) + 1;
+    fallbackOccurrences.set(signature, occurrence);
+    const importKey = transactionId
+      ? "bank:" + encodeURIComponent(transactionId)
+      : "bank-row:" + encodeURIComponent(signature) + ":" + occurrence;
+    const row = paymentFields({
+      popis,
+      castka: String(Math.abs(castkaNum)),
+      druh,
+      zaplaceno,
+      zakazka: "",
+      cislo,
+    });
+    row.data.mena = mena;
+    row.data.importKey = importKey;
+    rows.push(row);
   }
 
   return { rows, skipped, errors };
