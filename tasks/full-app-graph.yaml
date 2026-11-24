@@ -1,8 +1,8 @@
 graph:
   id: papayai.full-app-development
   schema_version: 1
-  revision: 5
-  updated_at: '2026-11-24T00:07:18.743381+00:00'
+  revision: 6
+  updated_at: '2026-11-24T00:13:37.293855+00:00'
   owner: root-agent
   workspace: /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/feature-account-scope-growth-cashforecast
   base_revision: cd4d6a1f83c8dfc6d0fabd3d990a6b37ba8e8171
@@ -159,13 +159,14 @@ nodes:
   resource_budget: No browser work until a safe browser profile and resource headroom are available.
   stop_condition: Do not write production code until a failing focused test can be run. Do not start Node/build/browser
     under severe memory pressure. One targeted repair per failed check.
-  current_blocker: 'Latest host snapshot: memory_pressure reports 60% system-wide free; 4,004 free 16-KiB pages (~62.6 MiB);
-    swap used 8,937.31 MiB of 10,240 MiB. Multiple pre-existing Node/MCP/Playwright/Chrome processes are active.
-    No additional Node, build, or browser job was launched.'
+  current_blocker: 'Latest host snapshot: memory_pressure reports 58% system-wide free; 8,923 free 16-KiB pages (~139.4 MiB);
+    swap used 8,857.31 MiB of 10,240 MiB. A command-name-only process snapshot counted 28 Node processes,
+    one at 39.6% CPU; no Papayai test, build, or browser job was launched.'
   learning:
-    observation: Existing deadlines skip completed/no-date items, sort by due date then numeric priority, and cap at
-      five. Growth follow-ups classify overdue/due/upcoming, exclude soft-deleted and closed leads plus read-only
-      li_leads, and include only draft/sent non-deleted proposals; Dashboard currently shows only deadlines.
+    observation: Dashboard reads Store data via useStore().data; the current deadline queue skips completed/no-date
+      items, sorts by due date then numeric priority, caps at five, and opens Tasks. Growth follow-ups classify
+      overdue/due/upcoming, exclude soft-deleted/closed and read-only li_leads, and include only draft/sent proposals;
+      the Growth route exists in App.jsx.
     expected_vs_actual: The new feature can reuse existing domain filtering; it does not need new persistence.
     lesson: Keep the feature read-only and re-use existing queue semantics.
     decision: Feature design is the bounded default from the user request; implementation waits for TDD capacity.
@@ -316,8 +317,10 @@ nodes:
   budget: One incremental update and one query verification; diagnose before any retry.
   stop_condition: Do not mutate generated graph artifacts manually. Defer graphify update while host resources are
     constrained or other Node/Playwright workloads are active; preserve existing output.
-  current_blocker: Existing graphify-out graph was built at aa34d5e3; current source graph has only doc-level changes
-    since; refresh is deferred until resource headroom is safe.
+  current_blocker: Existing graphify-out graph was built at aa34d5e3; task graph is now tracked at 0d5b470e.
+    Graphify update treats this YAML as a documentation change requiring semantic extraction. Host snapshot reports
+    58% system-wide free, 8,857.31 MiB swap used of 10,240 MiB, and 28 Node processes (one at 39.6% CPU); defer
+    refresh until the host is less contended.
   learning:
     observation: The repository has a generated Graphify knowledge graph and no designated execution graph.
     expected_vs_actual: Manually editing graphify-out would corrupt generated output.
