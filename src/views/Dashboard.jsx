@@ -371,11 +371,12 @@ export default function Dashboard({ onNavigate, onOpenSpotlight }) {
       computeUnifiedNetWorth({
         cashBalance,
         invoices,
+        payments,
         portfolioHoldings: holdings,
         marketCoins: mergedMarketCoins,
         usdToCzk: effectiveUsdToCzk,
       }),
-    [cashBalance, invoices, holdings, mergedMarketCoins, effectiveUsdToCzk]
+    [cashBalance, invoices, payments, holdings, mergedMarketCoins, effectiveUsdToCzk]
   );
 
   const cashSeries = useMemo(() => computeMonthlyCashSeries(payments, 6), [payments]);

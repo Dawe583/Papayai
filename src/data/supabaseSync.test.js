@@ -114,6 +114,22 @@ test("invoices: popis do data.popis, prazdne FK na null, paid vs unpaid", () => 
   assert.equal(ui.stav, "unpaid");
 });
 
+test("invoices and payments: currency, locked FX, import keys, and reconciliation IDs survive Supabase round-trip", () => {
+  const invoiceData = { mena: "EUR", kurzDatum: "2026-02-27", kurzProDatum: "2026-03-01", kurzCzk: 25.2, castkaCzk: 2520 };
+  const invoice = fromDbRow("invoices", toDbRow("invoices", {
+    id: "inv-fx", cislo: "INV-FX", castka: 100, stav: "unpaid", vystaveno: "2026-03-01",
+    data: invoiceData, smazano: false, zmeneno: "2026-03-01T10:00:00.000Z",
+  }));
+  assert.deepEqual(invoice.data, invoiceData);
+
+  const paymentData = { mena: "EUR", kurzDatum: "2026-10-02", kurzProDatum: "2026-10-02", kurzCzk: 26, castkaCzk: 1040, importKey: "bank:tx-123", faktura: "inv-fx" };
+  const payment = fromDbRow("payments", toDbRow("payments", {
+    id: "pay-fx", castka: 40, druh: "income", zaplaceno: "2026-10-02", data: paymentData,
+    smazano: false, zmeneno: "2026-10-02T10:00:00.000Z",
+  }));
+  for (const [key, value] of Object.entries(paymentData)) assert.equal(payment.data[key], value);
+});
+
 test("payments: round-trip popis/kategorie/typ/datum a kompatibilita s metrics.js", () => {
   const outRec = {
     id: "p-out",

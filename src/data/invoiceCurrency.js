@@ -1,0 +1,75 @@
+const SUPPORTED_CURRENCIES = new Set(["CZK", "EUR", "USD"]);
+
+export function normalizeInvoiceCurrency(value) {
+  const code = String(value ?? "CZK").trim().toUpperCase();
+  return SUPPORTED_CURRENCIES.has(code) ? code : "CZK";
+}
+
+function validDate(value) {
+  const date = String(value || "");
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!match) return false;
+  const parsed = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  return parsed.toISOString().slice(0, 10) === date;
+}
+
+/* Zachova dolozeny kurz k datu; pro CZK je kurz presne 1. */
+export function lockInvoiceFx(invoice, quote) {
+  const amount = Number(invoice && invoice.castka);
+  const rawCurrency = String(invoice && invoice.mena || "CZK").trim().toUpperCase();
+  if (!SUPPORTED_CURRENCIES.has(rawCurrency)) return null;
+  const currency = rawCurrency;
+  const rate = Number(quote && quote.rate);
+  const date = String(quote && quote.date || "");
+  const forDate = String(quote && (quote.forDate || quote.date) || "");
+  if (!Number.isFinite(amount) || amount <= 0 || !Number.isFinite(rate) || rate <= 0 || !validDate(date) || !validDate(forDate)) return null;
+  if (currency === "CZK" && rate !== 1) return null;
+  const castkaCzk = Math.round((amount * rate + Number.EPSILON) * 100) / 100;
+  if (!Number.isFinite(castkaCzk)) return null;
+  return { mena: currency, kurzDatum: date, kurzProDatum: forDate, kurzCzk: rate, castkaCzk };
+}
+
+/* Nezamenuje chybejici FX kurz za nulu; znaminko plateb zachova. */
+export function amountInCzk(record) {
+  if (!record || typeof record !== "object") return null;
+  const rawAmount = Number(record.castka ?? record.amount);
+  if (!Number.isFinite(rawAmount)) return null;
+  const data = record.data && typeof record.data === "object" ? record.data : {};
+  const rawCurrency = data.mena ?? record.mena;
+  if (rawCurrency != null && String(rawCurrency).trim() !== "" && !SUPPORTED_CURRENCIES.has(String(rawCurrency).trim().toUpperCase())) return null;
+  const currency = normalizeInvoiceCurrency(rawCurrency);
+  if (currency === "CZK") return rawAmount;
+  const rate = Number(data.kurzCzk ?? record.kurzCzk);
+  const rateDate = data.kurzDatum ?? record.kurzDatum;
+  if (!Number.isFinite(rate) || rate <= 0 || !validDate(rateDate)) return null;
+  const converted = Math.round((Math.abs(rawAmount) * rate + Number.EPSILON) * 100) / 100;
+  return Number.isFinite(converted) ? Math.sign(rawAmount) * converted : null;
+}
+
+export function outstandingInvoiceInCzk(invoice, payments = []) {
+  const gross = amountInCzk(invoice);
+  if (gross === null || gross <= 0) return gross;
+  const invoiceId = String(invoice && invoice.id || "");
+  const invoiceNumber = String(invoice && invoice.cislo || "");
+  const invoiceData = invoice && invoice.data && typeof invoice.data === "object" ? invoice.data : {};
+  const invoiceCurrency = normalizeInvoiceCurrency(invoiceData.mena ?? (invoice && invoice.mena));
+  const invoiceRate = Number(invoiceData.kurzCzk ?? (invoice && invoice.kurzCzk));
+  const linked = (Array.isArray(payments) ? payments : []).reduce((total, payment) => {
+    if (!payment || payment.smazano) return total;
+    const paymentData = payment.data && typeof payment.data === "object" ? payment.data : {};
+    const matches = paymentData.faktura != null && String(paymentData.faktura) !== ""
+      ? Boolean(invoiceId && String(paymentData.faktura) === invoiceId)
+      : Boolean(invoiceNumber && String(payment.cislo || "") === invoiceNumber);
+    if (!matches) return total;
+    const paymentCurrency = normalizeInvoiceCurrency(paymentData.mena ?? payment.mena);
+    const amount = Math.abs(Number(payment.castka ?? payment.amount));
+    if (!Number.isFinite(amount)) return total;
+    if (paymentCurrency === invoiceCurrency) {
+      const rate = invoiceCurrency === "CZK" ? 1 : invoiceRate;
+      return total + (Number.isFinite(rate) && rate > 0 ? amount * rate : 0);
+    }
+    const converted = amountInCzk(payment);
+    return total + (converted === null ? 0 : Math.abs(converted));
+  }, 0);
+  return Math.max(0, Math.round((gross - Math.min(gross, linked) + Number.EPSILON) * 100) / 100);
+}

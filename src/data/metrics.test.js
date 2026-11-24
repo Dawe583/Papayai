@@ -110,6 +110,15 @@ test("strainScore: reads the Czech column names", () => {
   assert.equal(strainScore({ payments }), 50);
 });
 
+test("strainScore: converts locked foreign payments and ignores unpriced foreign amounts", () => {
+  const date = tentoMesic();
+  assert.equal(strainScore({ payments: [
+    { castka: 10, druh: "income", zaplaceno: date, data: { mena: "EUR", kurzDatum: date, kurzCzk: 25 } },
+    { castka: -5, druh: "expense", zaplaceno: date, data: { mena: "EUR", kurzDatum: date, kurzCzk: 25 } },
+    { castka: -100, druh: "expense", zaplaceno: date, data: { mena: "USD" } },
+  ] }), 33);
+});
+
 test("strainScore: without a type the sign of the amount decides", () => {
   const date = tentoMesic();
   const payments = [

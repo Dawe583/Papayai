@@ -1,8 +1,10 @@
 /* D95 - cista logika mistnich zaznamu: vytvoreni, uprava, mekke smazani,
-   slouceni se serverem a validace vstupu. Zadny React, zadny DOM, zadne
-   importy - soubor nacte prosty node --test.
+   slouceni se serverem a validace vstupu. Zadny React ani DOM; soubor
+   nacte prosty node --test.
    Tvar radku kopiruje sloupce tabulek v supabase/migrations/0001_zaklad.sql,
    aby budouci sync byl obycejny upsert. */
+
+import { lockInvoiceFx, normalizeInvoiceCurrency } from "./invoiceCurrency.js";
 
 const FAZE_MAX = 7;
 
@@ -390,6 +392,18 @@ export function validateInvoice(input) {
     errors.stav = "Choose unpaid or paid.";
   }
 
+  const mena = orez(v.mena || "CZK").toUpperCase();
+  if (!["CZK", "EUR", "USD"].includes(mena)) {
+    errors.mena = "Choose CZK, EUR, or USD.";
+  } else if (mena !== "CZK" && (
+    !lockInvoiceFx(
+      { castka: v.castka, mena },
+      { date: v.kurzDatum, forDate: v.kurzProDatum, rate: v.kurzCzk }
+    ) || String(v.kurzProDatum || v.kurzDatum || "") !== String(v.vystaveno || "")
+  )) {
+    errors.mena = "Historical CZK rate for the invoice date is required.";
+  }
+
   const vystaveno = orez(v.vystaveno);
   if (vystaveno !== "" && !jeDatum(vystaveno)) {
     errors.vystaveno = "Issue date must be a valid date in the format YYYY-MM-DD.";
@@ -416,6 +430,28 @@ export function invoiceFields(input, existingData) {
   const data = kopieDat(existingData);
   if (popis === null) delete data.popis;
   else data.popis = popis;
+  const mena = normalizeInvoiceCurrency(v.mena);
+  if (mena === "CZK") {
+    delete data.mena;
+    delete data.kurzDatum;
+    delete data.kurzProDatum;
+    delete data.kurzCzk;
+    delete data.castkaCzk;
+  } else {
+    const fx = lockInvoiceFx({ castka: v.castka, mena }, { date: v.kurzDatum, forDate: v.kurzProDatum, rate: v.kurzCzk });
+    data.mena = mena;
+    if (fx) {
+      data.kurzDatum = fx.kurzDatum;
+      data.kurzProDatum = fx.kurzProDatum;
+      data.kurzCzk = fx.kurzCzk;
+      data.castkaCzk = fx.castkaCzk;
+    } else {
+      delete data.kurzDatum;
+      delete data.kurzProDatum;
+      delete data.kurzCzk;
+      delete data.castkaCzk;
+    }
+  }
   return {
     cislo: textNeboNull(v.cislo),
     popis,

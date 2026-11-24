@@ -3,6 +3,8 @@
    textech jsou vzdy ASCII (U+002D), zakazane znaky U+2010 az U+2015 a
    U+2212 se do souboru nedostanou. */
 
+import { amountInCzk } from "./invoiceCurrency.js";
+
 const FAZE_HANDOVER = 5; // predani dila, v UI "In delivery"
 const PLNE_MESICU = 12; // platny cil pro plny runway ring, ne data
 
@@ -63,6 +65,10 @@ function mesicDnes() {
 }
 
 /* Prijem versus vydaj urci explicitni typ, jinak znamenko castky. */
+function castkaCzk(rad) {
+  return amountInCzk(rad);
+}
+
 function jeVydaj(rad) {
   const typ = text(pole(rad, "type", "typ", "kind")).toLowerCase();
   if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
@@ -78,7 +84,9 @@ function penizniTok(payments) {
   let expense = 0;
   const mesic = mesicDnes();
   for (const p of payments) {
-    const n = Math.abs(castka(p));
+    const converted = castkaCzk(p);
+    if (converted === null) continue;
+    const n = Math.abs(converted);
     const vydaj = jeVydaj(p);
     balance += vydaj ? -n : n;
     if (klicMesice(datum(p)) === mesic) {

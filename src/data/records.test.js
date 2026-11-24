@@ -482,6 +482,14 @@ test("validateInvoice: nezaplacena i zaplacena faktura", () => {
   );
 });
 
+test("validateInvoice: foreign currency requires a valid locked historical rate", () => {
+  assert.ok(validateInvoice({ ...OK_INVOICE, mena: "GBP" }).mena);
+  assert.ok(validateInvoice({ ...OK_INVOICE, mena: "EUR" }).mena);
+  assert.deepEqual(validateInvoice({
+    ...OK_INVOICE, mena: "EUR", kurzDatum: "2026-02-27", kurzProDatum: "2026-03-01", kurzCzk: 25.2,
+  }), {});
+});
+
 test("validateInvoice: chybejici cislo i popis, spatna castka a chybejici datum uhrady", () => {
   const bad = validateInvoice({
     cislo: " ",
@@ -494,6 +502,19 @@ test("validateInvoice: chybejici cislo i popis, spatna castka a chybejici datum 
   });
   assert.deepEqual(Object.keys(bad).sort(), ["castka", "cislo", "splatnost", "vystaveno", "zaplaceno"]);
   assert.ok(validateInvoice({ ...OK_INVOICE, stav: "draft" }).stav);
+});
+
+test("invoiceFields: persists original currency and locked CZK conversion in data", () => {
+  const fields = invoiceFields({
+    ...OK_INVOICE, mena: "EUR", kurzDatum: "2026-02-27", kurzProDatum: "2026-03-01", kurzCzk: 25.2,
+  }, { note: "keep" });
+  assert.equal(fields.castka, 32000);
+  assert.equal(fields.data.mena, "EUR");
+  assert.equal(fields.data.kurzDatum, "2026-02-27");
+  assert.equal(fields.data.kurzProDatum, "2026-03-01");
+  assert.equal(fields.data.kurzCzk, 25.2);
+  assert.equal(fields.data.castkaCzk, 806400);
+  assert.equal(fields.data.note, "keep");
 });
 
 test("invoiceFields: nezaplacena faktura vynuluje zaplaceno, zaplacena je zachova", () => {

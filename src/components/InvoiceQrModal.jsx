@@ -75,6 +75,7 @@ export default function InvoiceQrModal({ invoice, client, onClose, onNotify }) {
   }, []);
 
   const amount = Math.abs(Number(invoice?.castka ?? invoice?.amount ?? 0));
+  const currency = (invoice?.data?.mena || "CZK").toUpperCase();
   const invNo = text(invoice?.cislo || invoice?.number).trim();
   const invDesc = text(
     (invoice?.data && invoice.data.popis) || invoice?.popis || invoice?.description || ""
@@ -95,7 +96,7 @@ export default function InvoiceQrModal({ invoice, client, onClose, onNotify }) {
       const spd = buildSpdString({
         acc: iban,
         amount,
-        currency: "CZK",
+        currency,
         vs: vsDigits,
         msg: invNo ? "Invoice " + invNo + (invDesc ? " " + invDesc : "") : invDesc,
         dt: dueDate,
@@ -106,7 +107,7 @@ export default function InvoiceQrModal({ invoice, client, onClose, onNotify }) {
     } catch (err) {
       return { spd: "", svg: null, error: (err && err.message) || "Cannot generate QR." };
     }
-  }, [iban, ibanValid, amount, vsDigits, invNo, invDesc, dueDate]);
+  }, [iban, ibanValid, amount, currency, vsDigits, invNo, invDesc, dueDate]);
 
   const handleSaveBankProfile = () => {
     const cleanIban = normalizeIban(iban);
@@ -174,7 +175,7 @@ export default function InvoiceQrModal({ invoice, client, onClose, onNotify }) {
           <div className="form-stats">
             <div className="form-stat">
               <span className="form-stat__label">Amount</span>
-              <span className="form-stat__value">{money(amount)}</span>
+              <span className="form-stat__value">{money(amount, currency)}</span>
             </div>
             <div className="form-stat">
               <span className="form-stat__label">Variable symbol</span>
@@ -187,6 +188,12 @@ export default function InvoiceQrModal({ invoice, client, onClose, onNotify }) {
               </span>
             </div>
           </div>
+
+          {currency !== "CZK" && invoice?.data?.kurzCzk ? (
+            <div className="app-kpi-hint">
+              Historical rate: 1 {currency} = {invoice.data.kurzCzk} CZK on {invoice.data.kurzDatum}; invoice equivalent {money(invoice.data.castkaCzk)}.
+            </div>
+          ) : null}
 
           {invDesc ? (
             <div className="app-card app-card--flat">

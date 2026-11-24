@@ -1,10 +1,11 @@
 /* D95 - formular faktury v MUI Dialogu: vytvoreni, uprava, prepnuti uhrazeni
    a smazani s potvrzenim. UI anglicky, komentare cesky bez diakritiky. */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { localDate, validateInvoice, invoiceFields } from "../data/records";
+import { fetchHistoricalCzkRate } from "../data/fiat";
 
-const FIELDS = ["cislo", "popis", "klient", "zakazka", "castka", "stav", "vystaveno", "splatnost", "zaplaceno"];
+const FIELDS = ["cislo", "popis", "klient", "zakazka", "castka", "mena", "stav", "vystaveno", "splatnost", "zaplaceno"];
 
 function text(value) {
   return value === null || value === undefined ? "" : String(value);
@@ -41,6 +42,7 @@ export default function InvoiceForm({
       klient: text(invoice && invoice.klient),
       zakazka: text(invoice && invoice.zakazka),
       castka: vychoziCastka(invoice),
+      mena: text(invoice && invoice.data && invoice.data.mena) || "CZK",
       stav,
       vystaveno: invoice ? text(invoice.vystaveno).slice(0, 10) : localDate(),
       splatnost: text(invoice && (invoice.splatnost || invoice.dueDate || invoice.due)).slice(0, 10),
@@ -48,10 +50,59 @@ export default function InvoiceForm({
     };
   });
   const [recordPayment, setRecordPayment] = useState(() => !hasLinkedPayment);
+  const [fx, setFx] = useState(() => {
+    const data = invoice && invoice.data;
+    return data && data.mena && data.kurzDatum && data.kurzCzk
+      ? { mena: data.mena, date: data.kurzDatum, forDate: data.kurzProDatum || data.kurzDatum, rate: data.kurzCzk }
+      : null;
+  });
+  const [fxLoading, setFxLoading] = useState(false);
+  const [fxError, setFxError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [confirming, setConfirming] = useState(false);
 
-  const errors = submitted ? validateInvoice(values) : {};
+  const fxActive = fx && fx.mena === values.mena && fx.forDate === values.vystaveno ? fx : null;
+  const valuesWithFx = {
+    ...values,
+    kurzDatum: fxActive && fxActive.date,
+    kurzProDatum: fxActive && fxActive.forDate,
+    kurzCzk: fxActive && fxActive.rate,
+  };
+  const errors = submitted ? validateInvoice(valuesWithFx) : {};
+
+  useEffect(() => {
+    let cancelled = false;
+    const currency = values.mena;
+    const issueDate = values.vystaveno;
+    setFxError("");
+    if (currency === "CZK" || !issueDate) {
+      setFxLoading(false);
+      if (currency === "CZK") setFx(null);
+      return () => { cancelled = true; };
+    }
+
+    const saved = invoice && invoice.data;
+    const savedForDate = saved && (saved.kurzProDatum || saved.kurzDatum);
+    if (
+      saved && saved.mena === currency && savedForDate === issueDate &&
+      Number.isFinite(Number(saved.kurzCzk)) && Number(saved.kurzCzk) > 0
+    ) {
+      setFx({ mena: currency, date: saved.kurzDatum, forDate: issueDate, rate: Number(saved.kurzCzk) });
+      setFxLoading(false);
+      return () => { cancelled = true; };
+    }
+
+    setFx(null);
+    setFxLoading(true);
+    fetchHistoricalCzkRate(currency, issueDate).then((quote) => {
+      if (!cancelled) setFx({ mena: currency, date: quote.date, forDate: quote.forDate, rate: quote.rate });
+    }).catch(() => {
+      if (!cancelled) setFxError("Historical exchange rate unavailable. Check the issue date and try again.");
+    }).finally(() => {
+      if (!cancelled) setFxLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [values.mena, values.vystaveno, invoice]);
 
   const set = (key) => (event) => {
     const nextVal = event.target.value;
@@ -88,7 +139,7 @@ export default function InvoiceForm({
 
   const odeslat = (event) => {
     event.preventDefault();
-    const found = validateInvoice(values);
+    const found = validateInvoice(valuesWithFx);
     setSubmitted(true);
     const first = FIELDS.find((key) => found[key]);
     if (first) {
@@ -96,7 +147,7 @@ export default function InvoiceForm({
       if (input && input.focus) input.focus();
       return;
     }
-    const fields = invoiceFields(values, invoice && invoice.data);
+    const fields = invoiceFields(valuesWithFx, invoice && invoice.data);
     const vytvoritPlatbu = fields.stav === "paid" && !hasLinkedPayment && recordPayment;
     onSave(fields, vytvoritPlatbu);
   };
@@ -162,8 +213,22 @@ export default function InvoiceForm({
             ))}
           </TextField>
           <TextField
+            select
+            name="mena"
+            label="Currency"
+            value={values.mena}
+            onChange={set("mena")}
+            error={Boolean(errors.mena)}
+            helperText={errors.mena || (values.mena === "CZK" ? "" : fxLoading ? "Loading historical exchange rate…" : fxError || (fxActive ? `1 ${values.mena} = ${fxActive.rate} CZK (rate date ${fxActive.date})` : ""))}
+            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
+          >
+            <option value="CZK">CZK</option>
+            <option value="EUR">EUR</option>
+            <option value="USD">USD</option>
+          </TextField>
+          <TextField
             name="castka"
-            label="Amount (CZK)"
+            label={`Amount (${values.mena})`}
             required
             autoComplete="off"
             value={values.castka}
@@ -253,7 +318,7 @@ export default function InvoiceForm({
               </Button>
             ) : null}
             <Button onClick={onClose}>Cancel</Button>
-            <Button type="submit" variant="contained">
+            <Button type="submit" variant="contained" disabled={fxLoading || (values.mena !== "CZK" && !fxActive)}>
               Save invoice
             </Button>
           </>

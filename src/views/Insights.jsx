@@ -187,7 +187,7 @@ export default function Insights() {
     () => taxReserveSummary(platby, { mode: taxMode }),
     [platby, taxMode]
   );
-  const starnutiFaktur = useMemo(() => invoiceAging(faktury), [faktury]);
+  const starnutiFaktur = useMemo(() => invoiceAging(faktury, undefined, platby), [faktury, platby]);
 
   const pasmaFaktur = useMemo(() => {
     const base = starnutiFaktur.totalUnpaid;
