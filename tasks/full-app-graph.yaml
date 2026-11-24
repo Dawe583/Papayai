@@ -1,8 +1,8 @@
 graph:
   id: papayai.full-app-development
   schema_version: 1
-  revision: 10
-  updated_at: '2026-11-24T00:28:07.014392+00:00'
+  revision: 11
+  updated_at: '2026-11-24T00:28:58.274801+00:00'
   owner: root-agent
   workspace: /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/feature-account-scope-growth-cashforecast
   base_revision: cd4d6a1f83c8dfc6d0fabd3d990a6b37ba8e8171
@@ -174,7 +174,9 @@ nodes:
       items, sorts by due date then numeric priority, caps at five, and opens Tasks. Growth follow-ups classify
       overdue/due/upcoming, exclude soft-deleted/closed and read-only li_leads, and include only draft/sent proposals.
       Growth renders its own follow-up queue before its tabs; clicking a row opens the matching lead/proposal form.
-      Dashboard CSS styles only overdue/today/upcoming badges, so Growth's due bucket must map to the today badge.
+      Tasks consumes the existing openTask intent and resolves taskId to the active task modal, so both destinations are
+      actionable without adding navigation behavior. Dashboard CSS styles only overdue/today/upcoming badges, so
+      Growth's due bucket must map to the today badge.
       Existing deadline helper truncates to five before returning; a combined queue must merge every valid candidate
       before sorting and applying the global top-five limit, or an earlier Growth row can be incorrectly hidden.
     expected_vs_actual: Existing domain filtering and Growth sorting are reusable; deadline candidates need an untruncated
