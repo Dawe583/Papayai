@@ -1,0 +1,348 @@
+graph:
+  id: papayai.full-app-development
+  schema_version: 1
+  revision: 5
+  updated_at: '2026-11-24T00:07:18.743381+00:00'
+  owner: root-agent
+  workspace: /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/feature-account-scope-growth-cashforecast
+  base_revision: cd4d6a1f83c8dfc6d0fabd3d990a6b37ba8e8171
+  purpose: Bounded, evidence-backed continuation of the current Papayai src application; record discoveries, dependencies,
+    verification, and lessons.
+state_contract:
+  statuses:
+  - ready
+  - in_progress
+  - blocked
+  - waiting
+  - deferred
+  - completed
+  - failed
+  - cancelled
+  state_writer: root-agent only; one writer per file
+  retention: Keep this YAML as the single execution graph; append evidence and lessons at each node transition.
+  confidentiality: Repository metadata and non-sensitive findings only. Never store credentials, personal records,
+    raw production payloads, or private transcripts.
+  concurrency_limit: 1
+  retry_policy: At most one targeted repair for a failed deterministic check; diagnose first. Do not retry uncertain
+    external effects.
+  allowed_effects:
+  - local read/write in the assigned feature worktree
+  - local deterministic tests/builds when host resources permit
+  - local staging/commit of this graph after validation; no remote write
+  forbidden_effects:
+  - switching or modifying main or feature/D108-morning-brief
+  - push, PR, merge, GitHub API/Actions
+  - live Supabase or production access
+  - deploy or release
+  - Store CRUD/outbox in tests
+  acceptance_authority: Deterministic checks decide code properties; user owns subjective acceptance, sample provision,
+    staging authorization, and release decisions.
+loop_contract:
+  cycle:
+  - Discover
+  - Specify
+  - Change
+  - Verify
+  - Review
+  - Record
+  learning_record_fields:
+  - observation
+  - expected_vs_actual
+  - lesson
+  - decision
+  - next_node
+  routing: Create or activate a node only from observed evidence or the user request. No speculative feature expansion.
+  resume: Resume from this file at the current node; re-check repository head and worktree status before writing.
+  terminal_states:
+  - completed
+  - failed
+  - blocked
+  - waiting
+  - cancelled
+nodes:
+- id: DISC-01
+  status: completed
+  owner: root-agent
+  goal: Identify the current app source, worktree ownership, product roadmap, and existing external gates.
+  inputs:
+  - current Git refs and worktrees
+  - docs/34-product-architecture-and-roadmap.md
+  - existing graphify/Understand artifacts
+  allowed_paths: []
+  allowed_actions:
+  - read-only git metadata
+  - read-only source/document inspection
+  - graphify query/explain against existing graph
+  dependencies: []
+  expected_output: Use current src app and current assigned feature worktree; do not resume legacy Vision branch.
+  acceptance_evidence:
+  - command: wt list
+    result: Three worktrees; active task worktree is feature/account-scope-growth-cashforecast at cd4d6a1f; main
+      and D108 remain separate.
+  - command: git status --short --branch
+    result: Current branch ahead 4; only untracked .ua/ and graphify-out/ are present; both preserved.
+  - command: git ls-tree main; git ls-tree origin/feature/vision-ui-rebuild
+    result: main has top-level src/; legacy Vision ref has preview/ only.
+  - command: git rev-list --left-right --count main...origin/feature/vision-ui-rebuild
+    result: 954 commits unique to main, 96 unique to Vision ref.
+  - source: docs/34-product-architecture-and-roadmap.md
+    result: Current roadmap names Growth follow-ups and 13-week cash forecast; browser/user validation, representative
+      bank CSV, and authorized staging remain distinct gates.
+  verifier: Read-only comparison of refs, worktree inventory, and current roadmap.
+  budget: One read-only discovery pass; no branch changes or external service calls.
+  stop_condition: No branch switch, merge, remote operation, or code change during discovery.
+  learning:
+    observation: The Vision branch is an older preview-only architecture, not a safe base for the current src app.
+    expected_vs_actual: Initial Vision UI assumption did not match current main/current feature architecture.
+    lesson: Follow the current src worktree and do not revive the legacy Vision ref without an explicit integration
+      decision.
+    decision: Keep Vision inspection-only/deferred.
+    next_node: DSH-FU-01
+- id: GRAPH-BASE-01
+  status: completed
+  owner: root-agent
+  goal: Create and validate the durable task graph requested for ongoing Papayai development.
+  inputs:
+  - current repository/worktree evidence
+  - existing product roadmap and validation blockers
+  allowed_paths:
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - local task-graph documentation write
+  dependencies:
+  - DISC-01
+  expected_output: A single durable YAML execution graph with bounded nodes, evidence-backed edges, safety constraints, and per-node learning records.
+  acceptance_evidence:
+  - PyYAML safe_load parsed the graph successfully.
+  - Structural validation found 8 unique nodes, 7 valid edges, no missing dependencies, no invalid statuses, and no trailing whitespace.
+  - Contract validation confirms every node has an owner, goal, inputs, allowed paths/actions, dependencies, expected output, acceptance evidence, verifier, budget, stop condition, and learning record.
+  verifier: Python YAML parser and graph-reference/status validator.
+  budget: One authoring pass and one structural validation; no speculative graph expansion.
+  stop_condition: Keep one writer and do not let graph topology expand without new evidence or an explicit request.
+  learning:
+    observation: The repository had a generated knowledge graph but no designated execution graph.
+    expected_vs_actual: The existing graphify output cannot safely be edited by hand to record task state.
+    lesson: Keep the execution graph as a tracked source file and refresh generated knowledge output only through Graphify.
+    decision: Use this YAML as the single execution graph and record discoveries, blockers, and verified lessons here.
+    next_node: DSH-FU-01
+- id: DSH-FU-01
+  status: blocked
+  owner: root-agent
+  goal: Add a read-only combined Dashboard action queue for open deadlines and scheduled Growth follow-ups.
+  inputs:
+  - Dashboard Store data
+  - src/data/growth.js buildFollowUpQueue
+  - existing deadline ordering in src/views/Dashboard.jsx
+  allowed_paths:
+  - src/views/Dashboard.jsx
+  - src/data/dashboardActions.js
+  - src/data/dashboardActions.test.js
+  allowed_actions:
+  - local test-first code changes after test execution is safe
+  forbidden_effects:
+  - Store CRUD
+  - outbox writes
+  - schema or backend changes
+  - network calls
+  - external notifications
+  dependencies:
+  - DISC-01
+  expected_output: Top five actions ordered by due date/priority; deadline rows navigate to Tasks, Growth rows navigate
+    to Growth; empty state when none.
+  acceptance_evidence_required:
+  - Focused test fails for the missing combined behavior, then passes after minimal implementation.
+  - Tests cover ordering, due status mapping, deleted/closed filtering, and imported li_leads exclusion.
+  - npm test and npm run build pass in the project environment.
+  - No writes are triggered by queue rendering or tests.
+  verifier: node --test src/data/dashboardActions.test.js; npm test; npm run build; source diff review.
+  budget: One feature cycle; one Node task at a time; at most one targeted repair per failed check.
+  resource_budget: No browser work until a safe browser profile and resource headroom are available.
+  stop_condition: Do not write production code until a failing focused test can be run. Do not start Node/build/browser
+    under severe memory pressure. One targeted repair per failed check.
+  current_blocker: 'Latest host snapshot: memory_pressure reports 60% system-wide free; 4,004 free 16-KiB pages (~62.6 MiB);
+    swap used 8,937.31 MiB of 10,240 MiB. Multiple pre-existing Node/MCP/Playwright/Chrome processes are active.
+    No additional Node, build, or browser job was launched.'
+  learning:
+    observation: Existing deadlines skip completed/no-date items, sort by due date then numeric priority, and cap at
+      five. Growth follow-ups classify overdue/due/upcoming, exclude soft-deleted and closed leads plus read-only
+      li_leads, and include only draft/sent non-deleted proposals; Dashboard currently shows only deadlines.
+    expected_vs_actual: The new feature can reuse existing domain filtering; it does not need new persistence.
+    lesson: Keep the feature read-only and re-use existing queue semantics.
+    decision: Feature design is the bounded default from the user request; implementation waits for TDD capacity.
+    next_node: DSH-FU-01
+- id: E5-BROWSER-USER
+  status: blocked
+  owner: root-agent plus user for subjective acceptance
+  goal: Complete browser/runtime and user acceptance for the current E5 UI scope.
+  inputs:
+  - existing E5 static checks
+  - safe browser profile
+  - user validation
+  allowed_paths:
+  - docs/34-product-architecture-and-roadmap.md
+  - task evidence in this graph
+  allowed_actions:
+  - read-only browser/runtime validation when safe
+  - collect user acceptance without storing personal data
+  dependencies:
+  - DISC-01
+  expected_output: Reproducible browser evidence plus explicit user acceptance for the relevant flows.
+  acceptance_evidence_required:
+  - Safe browser run with console/network evidence
+  - user acceptance of visual and interaction behavior
+  verifier: Browser/runtime checks and user judgment; static checks alone are not acceptance.
+  budget: One safe browser/runtime session and one user acceptance pass; no retries without new evidence.
+  stop_condition: Wait for browser availability and user validation; do not launch a browser or claim completion
+    without them.
+  current_blocker: Browser/runtime and user-validation gate remains open.
+  learning:
+    observation: Static checks and contrast review exist, but browser/runtime acceptance is not complete.
+    expected_vs_actual: Static evidence does not prove runtime behavior or user acceptance.
+    lesson: Keep deterministic, browser, and human evidence separate.
+    decision: Remain blocked until both inputs are available.
+    next_node: E5-BROWSER-USER
+- id: E6-BANK-SAMPLE
+  status: blocked
+  owner: root-agent; user supplies representative sample
+  goal: Verify bank-specific cash CSV compatibility using a representative bank export.
+  inputs:
+  - generic synthetic CSV audit
+  - representative bank CSV without sensitive data
+  allowed_paths:
+  - src/data/csv import logic
+  - focused tests
+  - task evidence in this graph
+  allowed_actions:
+  - inspect a sanitized representative CSV
+  - add focused parser tests using a sanitized fixture
+  dependencies:
+  - DISC-01
+  expected_output: Verified parser compatibility for the named bank format, with sanitized fixtures only.
+  acceptance_evidence_required:
+  - Representative sample provenance and sanitized fixture
+  - focused parser regression tests
+  verifier: Project-native focused test plus source review.
+  budget: One sanitized sample and one focused parser test cycle; at most one targeted repair.
+  stop_condition: Do not invent bank formats or claim bank compatibility without a sample; never store personal
+    or banking secrets in the graph.
+  current_blocker: Only docs/examples/cash-import-synthetic-generic.csv (193 bytes) was found; no representative
+    bank CSV.
+  learning:
+    observation: Generic synthetic CSV checks passed but establish no bank-specific support.
+    expected_vs_actual: No bank export exists in the inspected repository.
+    lesson: Keep generic parser evidence separate from bank compatibility claims.
+    decision: Wait for a representative, sanitized sample.
+    next_node: E6-BANK-SAMPLE
+- id: RLS-STAGING
+  status: blocked
+  owner: root-agent; user authorizes staging access
+  goal: Verify live account-scoped RLS behavior in authorized staging.
+  inputs:
+  - staging project and test identities authorized by the user
+  - current RLS policies
+  allowed_paths:
+  - supabase/tests
+  - task evidence in this graph
+  allowed_actions:
+  - run staging-only positive and negative isolation tests after explicit authorization
+  - inspect current RLS policy source
+  dependencies:
+  - DISC-01
+  expected_output: Evidence for allowed and denied cross-account operations in staging.
+  acceptance_evidence_required:
+  - Authorized staging/auth context
+  - positive and negative account-isolation checks
+  verifier: Staging-only deterministic tests; never production.
+  budget: One authorized staging verification session; stop if authority or credentials are missing.
+  stop_condition: No live Supabase/production actions without explicit staging authorization and safe credentials.
+  current_blocker: No authorized staging/auth access available.
+  learning:
+    observation: Local account-scoped storage and policy tests do not establish live RLS behavior.
+    expected_vs_actual: Staging credentials/authorization are absent.
+    lesson: Keep local evidence distinct from deployed-policy evidence.
+    decision: Wait; do not infer live security from local tests.
+    next_node: RLS-STAGING
+- id: NEXT-FEATURE-01
+  status: waiting
+  owner: root-agent; user retains product acceptance
+  goal: Select the next feature from verified user value after the current bounded action-queue node.
+  inputs:
+  - user request for additional useful features
+  - docs/34 product roadmap
+  - completed feature and validation evidence
+  allowed_paths:
+  - docs/34-product-architecture-and-roadmap.md
+  - task evidence in this graph
+  allowed_actions:
+  - review product roadmap and observed user feedback
+  - specify one feature; no speculative implementation
+  dependencies:
+  - DSH-FU-01
+  expected_output: One bounded feature specification with user value, path scope, verifier, and stop condition.
+  acceptance_evidence_required:
+  - Observed use/feedback or explicit user request tied to a concrete pain point
+  - No duplication of existing routes or data flows
+  verifier: Source review plus user judgment where priorities are ambiguous.
+  budget: One feature selection; do not implement until scope and acceptance criteria are explicit.
+  stop_condition: Do not create speculative modules. Client portal requires demand and permission validation; bank
+    matching requires a sample; multicurrency remains a separate explicit product choice.
+  current_blocker: No measured usage or more specific feature pain point is recorded yet; the current user request
+    authorizes one grounded feature at DSH-FU-01.
+  learning:
+    observation: The roadmap cautions against isolated calculators and requires validated needs.
+    expected_vs_actual: Broad feature intent exists, but no additional specific pain point is evidenced.
+    lesson: Ship one small integration, then use evidence before expanding.
+    decision: Do not pre-populate speculative feature backlog.
+    next_node: NEXT-FEATURE-01
+- id: KG-REFRESH-01
+  status: waiting
+  owner: root-agent
+  goal: Refresh the generated Graphify knowledge graph so it indexes the new task graph and current evidence.
+  inputs:
+  - tasks/full-app-graph.yaml
+  - existing graphify-out/graph.json and manifest
+  allowed_paths:
+  - graphify-out/**
+  allowed_actions:
+  - run supported incremental Graphify update after resource review
+  - verify one task-graph query result
+  dependencies:
+  - GRAPH-BASE-01
+  expected_output: Graphify output contains this task graph and is pinned to the correct source revision.
+  acceptance_evidence_required:
+  - Graphify update completes in the project environment
+  - built_at_commit and indexed task graph are verified
+  verifier: graphify --update --no-viz followed by graphify query/explain for a node in this graph.
+  budget: One incremental update and one query verification; diagnose before any retry.
+  stop_condition: Do not mutate generated graph artifacts manually. Defer graphify update while host resources are
+    constrained or other Node/Playwright workloads are active; preserve existing output.
+  current_blocker: Existing graphify-out graph was built at aa34d5e3; current source graph has only doc-level changes
+    since; refresh is deferred until resource headroom is safe.
+  learning:
+    observation: The repository has a generated Graphify knowledge graph and no designated execution graph.
+    expected_vs_actual: Manually editing graphify-out would corrupt generated output.
+    lesson: Use a tracked task graph as source, then refresh Graphify through its supported update path.
+    decision: Record execution state in this YAML; refresh generated knowledge graph later.
+    next_node: KG-REFRESH-01
+edges:
+- from: DISC-01
+  to: DSH-FU-01
+  condition: current src architecture and existing Growth helper verified
+- from: DISC-01
+  to: E5-BROWSER-USER
+  condition: browser/user validation is an outstanding roadmap gate
+- from: DISC-01
+  to: E6-BANK-SAMPLE
+  condition: repository audit found no representative bank CSV
+- from: DISC-01
+  to: RLS-STAGING
+  condition: live RLS requires authorized staging/auth
+- from: DSH-FU-01
+  to: NEXT-FEATURE-01
+  condition: feature implementation and local verification complete
+- from: DISC-01
+  to: GRAPH-BASE-01
+  condition: user requested a durable development graph and no execution graph existed
+- from: GRAPH-BASE-01
+  to: KG-REFRESH-01
+  condition: task graph is durable and resource pressure is safe
