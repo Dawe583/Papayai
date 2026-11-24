@@ -1,8 +1,8 @@
 graph:
   id: papayai.full-app-development
   schema_version: 1
-  revision: 6
-  updated_at: '2026-11-24T00:13:37.293855+00:00'
+  revision: 7
+  updated_at: '2026-11-24T00:15:12.821059+00:00'
   owner: root-agent
   workspace: /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/feature-account-scope-growth-cashforecast
   base_revision: cd4d6a1f83c8dfc6d0fabd3d990a6b37ba8e8171
@@ -151,7 +151,8 @@ nodes:
     to Growth; empty state when none.
   acceptance_evidence_required:
   - Focused test fails for the missing combined behavior, then passes after minimal implementation.
-  - Tests cover ordering, due status mapping, deleted/closed filtering, and imported li_leads exclusion.
+  - Tests cover due-date/priority ordering, map Growth's due bucket to the existing today badge, and filter soft-deleted/closed records plus imported li_leads.
+  - Tests cover deadline and Growth route targets plus the combined queue empty state.
   - npm test and npm run build pass in the project environment.
   - No writes are triggered by queue rendering or tests.
   verifier: node --test src/data/dashboardActions.test.js; npm test; npm run build; source diff review.
@@ -166,7 +167,8 @@ nodes:
     observation: Dashboard reads Store data via useStore().data; the current deadline queue skips completed/no-date
       items, sorts by due date then numeric priority, caps at five, and opens Tasks. Growth follow-ups classify
       overdue/due/upcoming, exclude soft-deleted/closed and read-only li_leads, and include only draft/sent proposals;
-      the Growth route exists in App.jsx.
+      the Growth route exists in App.jsx. Dashboard CSS styles only overdue/today/upcoming badges, so Growth's due
+      bucket must map to the existing today badge.
     expected_vs_actual: The new feature can reuse existing domain filtering; it does not need new persistence.
     lesson: Keep the feature read-only and re-use existing queue semantics.
     decision: Feature design is the bounded default from the user request; implementation waits for TDD capacity.
