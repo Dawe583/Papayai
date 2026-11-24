@@ -1,8 +1,8 @@
 graph:
   id: papayai.full-app-development
   schema_version: 1
-  revision: 11
-  updated_at: '2026-11-24T00:28:58.274801+00:00'
+  revision: 12
+  updated_at: '2026-11-24T00:30:08.922620+00:00'
   owner: root-agent
   workspace: /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/feature-account-scope-growth-cashforecast
   base_revision: cd4d6a1f83c8dfc6d0fabd3d990a6b37ba8e8171
@@ -166,9 +166,9 @@ nodes:
   resource_budget: No browser work until a safe browser profile and resource headroom are available.
   stop_condition: Do not write production code until a failing focused test can be run. Do not start Node/build/browser
     under severe memory pressure. One targeted repair per failed check.
-  current_blocker: 'Latest host snapshot: memory_pressure reports 58% system-wide free; 8,923 free 16-KiB pages (~139.4 MiB);
-    swap used 8,857.31 MiB of 10,240 MiB. A command-name-only process snapshot counted 28 Node processes,
-    one at 39.6% CPU; no Papayai test, build, or browser job was launched.'
+  current_blocker: 'Latest host snapshot: memory_pressure reports 65% system-wide free, but only 8,991 free 16-KiB pages
+    (~140.5 MiB); swap used 8,569.31 MiB of 10,240 MiB. A command-name-only snapshot counted 28 Node processes
+    totaling 3.1% CPU. No Papayai test, build, or browser job was launched.'
   learning:
     observation: Dashboard reads Store data via useStore().data; its current deadline queue skips completed/no-date
       items, sorts by due date then numeric priority, caps at five, and opens Tasks. Growth follow-ups classify
