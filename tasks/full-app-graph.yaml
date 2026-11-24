@@ -1,8 +1,8 @@
 graph:
   id: papayai.full-app-development
   schema_version: 1
-  revision: 9
-  updated_at: '2026-11-24T00:24:06.062585+00:00'
+  revision: 10
+  updated_at: '2026-11-24T00:28:07.014392+00:00'
   owner: root-agent
   workspace: /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/feature-account-scope-growth-cashforecast
   base_revision: cd4d6a1f83c8dfc6d0fabd3d990a6b37ba8e8171
@@ -150,12 +150,15 @@ nodes:
   - external notifications
   dependencies:
   - DISC-01
-  expected_output: Top five actions ordered by due date/priority; deadline rows navigate to Tasks, Growth rows navigate
-    to Growth; empty state when none.
+  expected_output: Globally ranked top five actions after merging all eligible deadlines and Growth follow-ups; order
+    by due date/priority with deterministic tie-breaks; deadlines navigate to Tasks/openTask, Growth rows to Growth;
+    show the existing empty state when no actions exist.
   acceptance_evidence_required:
   - Focused test fails for the missing combined behavior, then passes after minimal implementation.
-  - Tests cover due-date/priority ordering, map Growth's due bucket to the existing today badge, and filter soft-deleted/closed records plus imported li_leads.
-  - Tests cover deadline and Growth route targets plus the combined queue empty state.
+  - Tests cover global due-date/priority ordering and top-five truncation after merging, including a Growth action ranked
+    ahead of a deadline that was previously sixth; ties have deterministic order.
+  - Tests map Growth's due bucket to the existing today badge and filter soft-deleted/closed records plus imported li_leads.
+  - Tests cover deadline Tasks/openTask and Growth route targets, empty output, and unchanged inputs.
   - npm test and npm run build pass in the project environment.
   - No writes are triggered by queue rendering or tests.
   verifier: node --test src/data/dashboardActions.test.js; npm test; npm run build; source diff review.
@@ -172,8 +175,11 @@ nodes:
       overdue/due/upcoming, exclude soft-deleted/closed and read-only li_leads, and include only draft/sent proposals.
       Growth renders its own follow-up queue before its tabs; clicking a row opens the matching lead/proposal form.
       Dashboard CSS styles only overdue/today/upcoming badges, so Growth's due bucket must map to the today badge.
-    expected_vs_actual: The new feature can reuse existing domain filtering; it does not need new persistence.
-    lesson: Keep the feature read-only and re-use existing queue semantics.
+      Existing deadline helper truncates to five before returning; a combined queue must merge every valid candidate
+      before sorting and applying the global top-five limit, or an earlier Growth row can be incorrectly hidden.
+    expected_vs_actual: Existing domain filtering and Growth sorting are reusable; deadline candidates need an untruncated
+      path. The feature needs no new persistence.
+    lesson: Keep the feature read-only; merge all candidates before one global sort/limit and reuse existing queue semantics.
     decision: Feature design is the bounded default from the user request; implementation waits for TDD capacity.
     next_node: DSH-FU-01
 - id: E5-BROWSER-USER
