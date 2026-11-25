@@ -9,8 +9,11 @@ import { useStore } from "../data/store";
 import { buildAttentionFeed } from "../data/scenarios";
 import {
   buildMorningBrief,
+  claimBriefDelivery,
+  evaluateBriefTimer,
   nextBriefAt,
   readBriefPreference,
+  updateBriefTime,
   writeBriefPreference,
 } from "../data/brief";
 import {
@@ -19,15 +22,163 @@ import {
   showNotification,
 } from "../data/notify";
 
+const PREFERENCE_EVENT = "papayai:brief-preference-change";
+function browserLocalStorage() {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+function browserLocks() {
+  if (typeof navigator === "undefined") return null;
+  return navigator.locks || null;
+}
+function readBrowserBriefPreference() {
+  return readBriefPreference(browserLocalStorage());
+}
+
+export function MorningBriefScheduler() {
+  const { data } = useStore();
+  const [preference, setPreference] = useState(readBrowserBriefPreference);
+  const [permission, setPermission] = useState(() =>
+    notificationsSupported() ? window.Notification.permission : "unsupported"
+  );
+  const brief = useMemo(
+    () =>
+      buildMorningBrief(
+        buildAttentionFeed({
+          deadlines: data && data.deadlines,
+          promises: data && data.promises,
+          invoices: data && data.invoices,
+        }),
+      ),
+    [data && data.deadlines, data && data.promises, data && data.invoices]
+  );
+  const briefRef = useRef(brief);
+  briefRef.current = brief;
+  const deliveredDateRef = useRef(null);
+
+  useEffect(() => {
+    const onPreferenceChange = () => {
+      setPreference(readBrowserBriefPreference());
+      setPermission(
+        notificationsSupported() ? window.Notification.permission : "unsupported"
+      );
+    };
+    window.addEventListener(PREFERENCE_EVENT, onPreferenceChange);
+    window.addEventListener("storage", onPreferenceChange);
+    return () => {
+      window.removeEventListener(PREFERENCE_EVENT, onPreferenceChange);
+      window.removeEventListener("storage", onPreferenceChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!preference.enabled || permission !== "granted") return undefined;
+    const readTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+    let active = true;
+    let timer;
+    let scheduledTimeZone;
+    let scheduledTarget;
+    let catchUpInFlight = false;
+
+    const deliverIfDue = async (targetTimeZone, target) => {
+      const currentTimeZone = readTimeZone();
+      const decision = evaluateBriefTimer(
+        preference,
+        new Date(),
+        targetTimeZone,
+        currentTimeZone,
+        deliveredDateRef.current,
+        target
+      );
+      if (decision.deliveryKey) {
+        const claimed = await claimBriefDelivery(
+          browserLocalStorage(),
+          browserLocks(),
+          decision.deliveryKey
+        );
+        /* Po teardown uz nic neposilat: uzivatel mohl brief mezitim vypnout. */
+        if (!active) return decision;
+        /* Claimova zona se uz dorucila nebo ji ma jiny tab; v kazdem pripade
+           tento tab uz pro tento klic znovu neposila. */
+        deliveredDateRef.current = decision.deliveryKey;
+        if (claimed) {
+          const current = briefRef.current;
+          showNotification(current.title, current.body);
+        }
+      }
+      return decision;
+    };
+
+    const scheduleNext = () => {
+      /* Vzdy jen jeden zivy timer: paralelni re-army si predaji vytizeni
+         a zadny timer neutika mimo clearTimeout. */
+      clearTimeout(timer);
+      scheduledTimeZone = readTimeZone();
+      scheduledTarget = nextBriefAt(
+        new Date(),
+        preference.hour,
+        preference.minute
+      );
+      timer = setTimeout(async () => {
+        if (!active) return;
+        await deliverIfDue(scheduledTimeZone, new Date(scheduledTarget));
+        scheduleNext();
+      }, Math.max(0, scheduledTarget - Date.now()));
+    };
+
+    const checkTimeZone = () => {
+      if (!active || catchUpInFlight || readTimeZone() === scheduledTimeZone) return;
+      catchUpInFlight = true;
+      clearTimeout(timer);
+      void deliverIfDue(scheduledTimeZone, null).then((decision) => {
+        catchUpInFlight = false;
+        if (active && decision.shouldReschedule) scheduleNext();
+      });
+    };
+    const checkVisibility = () => {
+      if (document.visibilityState === "visible") checkTimeZone();
+    };
+
+    /* Boot catch-up: aplikace spustena az po planovanem case jeste dnes
+       doruci brief, pokud ho zadny tab nevzal. Bez targetu plati jen
+       wall-clock floor v aktualni zone. */
+    void deliverIfDue(readTimeZone(), null);
+    scheduleNext();
+    window.addEventListener("focus", checkTimeZone);
+    document.addEventListener("visibilitychange", checkVisibility);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      window.removeEventListener("focus", checkTimeZone);
+      document.removeEventListener("visibilitychange", checkVisibility);
+    };
+  }, [preference.enabled, preference.hour, preference.minute, permission]);
+
+  return null;
+}
+
+
 export default function MorningBriefCard() {
   const { data } = useStore();
   const supported = notificationsSupported();
   const [permission, setPermission] = useState(() =>
     supported ? window.Notification.permission : "unsupported"
   );
-  const [preference, setPreference] = useState(() =>
-    readBriefPreference(typeof window === "undefined" ? null : window.localStorage)
-  );
+  const [preference, setPreference] = useState(readBrowserBriefPreference);
+
+  useEffect(() => {
+    const sync = () => setPreference(readBrowserBriefPreference());
+    window.addEventListener(PREFERENCE_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(PREFERENCE_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
 
   const brief = useMemo(
     () =>
@@ -41,25 +192,13 @@ export default function MorningBriefCard() {
     [data && data.deadlines, data && data.promises, data && data.invoices]
   );
 
-  /* Aktualni brief drzime v refu, aby zmena dat neplanovala znova. */
-  const briefRef = useRef(brief);
-  briefRef.current = brief;
-
-  useEffect(() => {
-    if (!preference.enabled || permission !== "granted") return undefined;
-    const delay =
-      nextBriefAt(new Date(), preference.hour, preference.minute) - Date.now();
-    const timer = setTimeout(() => {
-      const current = briefRef.current;
-      showNotification(current.title, current.body);
-    }, delay);
-    return () => clearTimeout(timer);
-  }, [preference.enabled, preference.hour, preference.minute, permission]);
-
   function savePreference(next) {
     setPreference(next);
-    if (typeof window !== "undefined")
-      writeBriefPreference(window.localStorage, next);
+    const storage = browserLocalStorage();
+    writeBriefPreference(storage, next);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event(PREFERENCE_EVENT));
+    }
   }
 
   async function toggleEnabled() {
@@ -74,8 +213,8 @@ export default function MorningBriefCard() {
   }
 
   function updateTime(field, raw) {
-    const value = Number(raw);
-    savePreference({ ...preference, [field]: value });
+    const next = updateBriefTime(preference, field, raw);
+    if (next !== preference) savePreference(next);
   }
 
   const canSend =
