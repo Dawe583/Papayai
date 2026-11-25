@@ -66,6 +66,45 @@ function linkedToInvoice(invoice) {
   return (payment) => String(payment && payment.data && payment.data.faktura || "") === String(invoice && invoice.id);
 }
 
+/* Prevod jedne platby do meny faktury. Pravidla jsou konzervativni:
+   - stejna mena projde beze zmeny,
+   - CZK platba se deli zamcenym kurzem faktury,
+   - jina cizi platba muze jen pres vlastni dokladovany kurzCzk (most pres CZK),
+   - cokoliv bez dokladu kurzu vraci null a nic se nedomysli. */
+export function paymentInInvoiceCurrency(payment, invoice) {
+  const invoiceCurrency = currency(invoice);
+  const paymentCurrency = currency(payment);
+  const value = amount(payment);
+  if (value <= 0) return null;
+  if (paymentCurrency === invoiceCurrency) {
+    const rounded = Math.round((value + Number.EPSILON) * 10000) / 10000;
+    return rounded;
+  }
+  const invoiceRate = invoiceCurrency === "CZK" ? null : lockedFxRate(invoice);
+  if (paymentCurrency === "CZK" && Number.isFinite(invoiceRate) && invoiceRate > 0) {
+    return Math.round((value / invoiceRate + Number.EPSILON) * 10000) / 10000;
+  }
+  /* Most pres CZK: cizi platba s vlastnim dokladovanym kurzem. */
+  if (
+    paymentCurrency !== "CZK" &&
+    invoiceCurrency !== "CZK" &&
+    Number.isFinite(invoiceRate) &&
+    invoiceRate > 0
+  ) {
+    const paymentData = payment && payment.data && typeof payment.data === "object" ? payment.data : {};
+    const paymentRate = Number(paymentData.kurzCzk ?? payment.kurzCzk);
+    const paymentRateDate = paymentData.kurzDatum ?? payment.kurzDatum;
+    if (
+      Number.isFinite(paymentRate) && paymentRate > 0 &&
+      typeof paymentRateDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(paymentRateDate)
+    ) {
+      const czk = value * paymentRate;
+      return Math.round((czk / invoiceRate + Number.EPSILON) * 10000) / 10000;
+    }
+  }
+  return null;
+}
+
 /* Zbytek faktury v jeji vlastni mene. Platby ve mene faktury se scitaji
    primo, CZK platby pres zamceny kurz faktury. Bez kurzu se nic nedopocita. */
 export function invoiceRemainingInOwnCurrency(invoice, existingPayments) {
@@ -78,15 +117,10 @@ export function invoiceRemainingInOwnCurrency(invoice, existingPayments) {
   );
   let paid = 0;
   for (const payment of payments) {
-    const paymentCurrency = currency(payment);
-    const value = amount(payment);
-    if (paymentCurrency === invoiceCurrency) {
-      paid += value;
-    } else if (paymentCurrency === "CZK" && Number.isFinite(rate) && rate > 0) {
-      paid += value / rate;
-    }
-    /* Ostatni menove dvojice bez vlastniho dokladu kurzu se nepocitaji;
-       zbytek zustava konzervativne vetsi, nikdy mensi. */
+    const converted = paymentInInvoiceCurrency(payment, invoice);
+    /* Platby bez dokladu kurzu se nepocitaji; zbytek zustava konzervativne
+       vetsi, nikdy mensi. */
+    if (converted !== null) paid += converted;
   }
   const remaining = Math.round((total - paid + Number.EPSILON) * 10000) / 10000;
   return Math.max(0, remaining);

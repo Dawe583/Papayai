@@ -195,3 +195,47 @@ test("cross-currency: linked payments in invoice currency count toward remainder
   );
   assert.deepEqual(result.candidateInvoiceIds, ["ie"]);
 });
+
+/* P4: konverze pro mark-paid musi byt konzistentni s matcherem.
+   paymentInInvoiceCurrency je sdileny prevodnik jedne platby do meny faktury. */
+
+test("paymentInInvoiceCurrency: same currency passes through", async () => {
+  const { paymentInInvoiceCurrency } = await import("./bankReconciliation.js");
+  const inv = fxInvoice("i", "X", 100, "EUR", 25);
+  assert.equal(paymentInInvoiceCurrency(payment("p", 40, "", "EUR"), inv), 40);
+});
+
+test("paymentInInvoiceCurrency: CZK payment converts at invoice locked rate", async () => {
+  const { paymentInInvoiceCurrency } = await import("./bankReconciliation.js");
+  const inv = fxInvoice("i", "X", 100, "EUR", 25);
+  assert.equal(paymentInInvoiceCurrency(payment("p", 1000, ""), inv), 40);
+});
+
+test("paymentInInvoiceCurrency: foreign payment without bridge returns null", async () => {
+  const { paymentInInvoiceCurrency } = await import("./bankReconciliation.js");
+  const inv = fxInvoice("i", "X", 100, "EUR", 25);
+  assert.equal(paymentInInvoiceCurrency(payment("p", 50, "", "USD"), inv), null);
+});
+
+test("paymentInInvoiceCurrency: CZK payment without invoice FX lock returns null", async () => {
+  const { paymentInInvoiceCurrency } = await import("./bankReconciliation.js");
+  const inv = { id: "i", cislo: "X", castka: 100, data: { mena: "EUR" } };
+  assert.equal(paymentInInvoiceCurrency(payment("p", 1000, ""), inv), null);
+});
+
+test("paymentInInvoiceCurrency: foreign payment converts via documented CZK bridge", async () => {
+  const { paymentInInvoiceCurrency } = await import("./bankReconciliation.js");
+  const inv = fxInvoice("i", "X", 100, "EUR", 25);
+  /* USD platba 50 s dokladovanym kurzem 23 CZK/USD = 1150 CZK = 46 EUR pri kurzu 25. */
+  const usd = payment("p", 50, "", "USD");
+  usd.data.kurzCzk = 23;
+  usd.data.kurzDatum = "2026-11-20";
+  assert.equal(paymentInInvoiceCurrency(usd, inv), 46);
+});
+
+test("paymentInInvoiceCurrency: CZK invoice accepts only CZK payments", async () => {
+  const { paymentInInvoiceCurrency } = await import("./bankReconciliation.js");
+  const inv = invoice("i", "X", 100, "CZK");
+  assert.equal(paymentInInvoiceCurrency(payment("p", 40, ""), inv), 40);
+  assert.equal(paymentInInvoiceCurrency(payment("p", 40, "", "EUR"), inv), null);
+});

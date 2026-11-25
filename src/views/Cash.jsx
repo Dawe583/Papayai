@@ -19,7 +19,7 @@ import { useStore } from "../data/store";
 import { money } from "../data/format";
 import { amountInCzk } from "../data/invoiceCurrency";
 import { fetchHistoricalCzkRate } from "../data/fiat";
-import { deduplicateImportedPayments, matchImportedPayments } from "../data/bankReconciliation";
+import { deduplicateImportedPayments, matchImportedPayments, paymentInInvoiceCurrency } from "../data/bankReconciliation";
 import { toCSV, downloadText } from "../data/export";
 import {
   advanceSubscriptionDate,
@@ -291,13 +291,11 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
       /* Cross-currency: CZK platby se proti zamcenemu kurzu faktury prepoctou
          do jeji meny, stejne jako v matcheru. Bez kurzu konverze neexistuje
          a guard pocita vse v mene platby jako drive (konzervativni). */
-      const lockedRate = currency !== "CZK" ? Number(invoice.data && invoice.data.kurzCzk) : 1;
-      const hasFx = Number.isFinite(lockedRate) && lockedRate > 0;
       const toInvoiceCurrency = (payment) => {
-        const paymentCurrency = (payment.data && payment.data.mena) || "CZK";
-        if (paymentCurrency === currency) return Math.abs(castka(payment));
-        if (paymentCurrency === "CZK" && hasFx) return Math.abs(castka(payment)) / lockedRate;
-        return Math.abs(castka(payment));
+        const converted = paymentInInvoiceCurrency(payment, invoice);
+        /* Platby bez dokladu kurzu pocitame v nominalu: guard zustane
+           konzervativni a radsi zablokuje, nez by preplatek propustil. */
+        return converted === null ? Math.abs(castka(payment)) : converted;
       };
       /* selectedAmount je v mene platby; prepocitame na menu faktury stejnym pravidlem. */
       const selectedRows = linkedEntries.filter((entry) => entry.linkedInvoiceId === invoiceId);
@@ -346,7 +344,7 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
               onChange={vybratSoubor}
             />
             <span className="app-kpi-hint" id="cash-csv-currency-note">
-              Columns matched automatically: date, amount, description (comma or semicolon). Only CZK is accepted; no currency conversion is performed.
+              Columns matched automatically: date, amount, description (comma or semicolon). CZK, EUR and USD rows are accepted; foreign rows keep their currency and a documented CZK rate.
             </span>
           </div>
 
@@ -863,13 +861,19 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       for (const [invoiceId, matchedRows] of matchedAmounts) {
         const invoice = invoices.find((item) => String(item.id) === invoiceId);
         if (!invoice || jeZaplacenaFaktura(invoice)) continue;
-        const currency = (invoice.data && invoice.data.mena) || "CZK";
+        /* Cross-currency: existujici i nove platby se prevedou do meny faktury
+           stejnym prevodnikem jako matcher. Bez dokladu kurzu se nepocitaji,
+           takze auto-paid nikdy nevznikne z nedomyslene konverze. */
         const alreadyLinked = payments
-          .filter((payment) => String(payment.data && payment.data.faktura || "") === invoiceId && ((payment.data && payment.data.mena) || "CZK") === currency)
-          .reduce((sum, payment) => sum + Math.abs(castka(payment)), 0);
-        const matchedTotal = matchedRows
-          .filter((row) => ((row.data && row.data.mena) || "CZK") === currency)
-          .reduce((sum, row) => sum + Math.abs(castka(row)), 0);
+          .filter((payment) => String(payment.data && payment.data.faktura || "") === invoiceId)
+          .reduce((sum, payment) => {
+            const converted = paymentInInvoiceCurrency(payment, invoice);
+            return converted === null ? sum : sum + converted;
+          }, 0);
+        const matchedTotal = matchedRows.reduce((sum, row) => {
+          const converted = paymentInInvoiceCurrency(row, invoice);
+          return converted === null ? sum : sum + converted;
+        }, 0);
         if (alreadyLinked + matchedTotal >= Math.abs(castka(invoice)) - 0.009) {
           const paidDate = matchedRows.map((row) => row.zaplaceno).sort().at(-1) || dnes;
           updateRecord("invoices", invoice.id, { stav: "paid", zaplaceno: paidDate });

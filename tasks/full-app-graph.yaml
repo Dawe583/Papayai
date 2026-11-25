@@ -1626,6 +1626,21 @@ nodes:
   - 'Integration bug found by browser verify and fixed: overpayment guard in Cash.jsx computed cross-currency amounts without conversion, blocking
     valid imports; guard now converts at invoice locked rate, npm test 573/573 stays green'
   - 'Conservative boundaries preserved: no auto-confirm, no live conversion at match time, no foreign-to-foreign matching without own rate document'
+- id: P4-MULTICURRENCY-IMPORT-01
+  owner: root-agent
+  goal: EUR/USD CSV bank import end-to-end with documented FX rates and consistent cross-currency reconciliation
+  status: completed
+  evidence:
+  - 'paymentInInvoiceCurrency shared converter test-first (6 new tests, 19/19 total): same-currency passthrough, CZK via invoice locked rate,
+    foreign via documented CZK bridge, null without documented rate — nothing guessed'
+  - 'import guard, matcher and auto-paid marking all use the same converter: browser-verified EUR invoice settled by 60 EUR + 1000 CZK mixed payments,
+    auto-paid on 2026-11-21 (latest payment date)'
+  - 'browser end-to-end: EUR payment stored with mena=EUR kurzCzk=24.45 castkaCzk=1467, USD expense with documented rate, FX rates fetched live
+    from Frankfurter historical API'
+  - 'undo verified: batch undo soft-deletes exactly the 3 imported rows, invisible in UI, tombstones preserved per ratified sync conflict policy'
+  - 'browser verification caught a UX dead-end candidate: rows without embedded currency codes correctly require the CZK confirmation checkbox
+    (guard behavior confirmed, not a bug)'
+  - npm test 579/579 green; dialog copy updated to reflect actual multi-currency acceptance
 edges:
 - from: DISC-01
   to: DSH-FU-01
