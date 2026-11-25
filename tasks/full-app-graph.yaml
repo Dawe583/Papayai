@@ -1,8 +1,8 @@
 graph:
   id: papayai.full-app-development
   schema_version: 1
-  revision: 110
-  updated_at: '2026-11-25T21:00:24.433932+00:00'
+  revision: 112
+  updated_at: '2026-11-25T21:46:56.613399+00:00'
   owner: root-agent
   workspace: /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/feature-account-scope-growth-cashforecast
   base_revision: cd4d6a1f83c8dfc6d0fabd3d990a6b37ba8e8171
@@ -157,8 +157,7 @@ nodes:
 - id: P2-FORECAST-BROWSER-VERIFY-01
   status: blocked
   owner: root agent
-  goal: Verify the approved 13-week Cash forecast flow in one safe local browser context
-    using synthetic data only.
+  goal: Verify the approved 13-week Cash forecast flow in one safe local browser context using synthetic data only.
   inputs:
   - P2-FORECAST-STATIC-REVIEW-01 evidence
   - docs/34-product-architecture-and-roadmap.md §5 P2 and §6 E4
@@ -174,46 +173,40 @@ nodes:
   - src/data/cashForecastStorage.test.js
   - tasks/full-app-graph.yaml
   allowed_actions:
-  - after all host thresholds pass, start one local app/browser flow in an isolated
-    disposable browser context
-  - verify 13 weekly buckets, opening balances/date by currency, estimate editing/persistence,
-    forecast warnings and source labels
-  - inspect console/network for unexpected errors or remote writes; do not use live
-    Supabase, real user data, or Store/outbox writes
+  - after all host thresholds pass, start one local app/browser flow in an isolated disposable browser context
+  - verify 13 weekly buckets, opening balances/date by currency, estimate editing/persistence, forecast warnings and source
+    labels
+  - inspect console/network for unexpected errors or remote writes; do not use live Supabase, real user data, or Store/outbox
+    writes
   dependencies:
   - P2-FORECAST-TRACEABILITY-01
   - P2-FORECAST-ACTUALS-COMPARISON-01
-  expected_output: 'Captured local browser evidence for the complete P2 Cash flow:
-    source drill-down, forecast-only estimate editing, explicit baseline comparison,
-    or a precisely recorded blocker.'
+  expected_output: 'Captured local browser evidence for the complete P2 Cash flow: source drill-down, forecast-only estimate
+    editing, explicit baseline comparison, or a precisely recorded blocker.'
   acceptance_evidence_required:
   - Safe disposable local browser context; no user profile data
   - Visible separate currency series and exactly 13 weekly buckets
   - Opening balance/as-of and estimate edit flow behaves as specified
-  - Forecast remains estimate-only and does not mutate Store/outbox or mark invoices
-    paid
+  - Forecast remains estimate-only and does not mutate Store/outbox or mark invoices paid
   - No unexpected remote request, console error, or data loss
-  - User explicitly saves/replaces/deletes the local UID-scoped baseline; only weekly
-    CZK recorded-payment variance is shown, without FX or row matching.
-  - Actuals are labeled recorded/incomplete and no accounting reconciliation or prediction
-    accuracy claim is made.
-  verifier: Independent source/browser observation; preserve screenshots/logs only
-    if secret-free and synthetic.
-  budget: One local browser session after the same host gate used for Node/browser
-    work; one targeted repair if a deterministic check fails.
-  stop_condition: Do not launch Node/server/browser unless memory >=60%, free pages
-    >=10,000, free swap >=1 GiB, unrelated CPU <10%, and one safe browser context
-    is available; stop if live data/auth is required.
-  current_blocker: 'Latest host snapshot (2026-11-25T21:00:24.211859+00:00): 49% memory
-    free, 5,311 free pages, 1,383.38 MiB swap, CPU up to 81.6%. Memory, page, and
-    unrelated CPU gates fail; no Node/build/browser. Recheck safe isolated browser
-    only after host gates clear.'
+  - User explicitly saves/replaces/deletes the local UID-scoped baseline; only weekly CZK recorded-payment variance is shown,
+    without FX or row matching.
+  - Actuals are labeled recorded/incomplete and no accounting reconciliation or prediction accuracy claim is made.
+  verifier: Independent source/browser observation; preserve screenshots/logs only if secret-free and synthetic.
+  budget: One local browser session after the same host gate used for Node/browser work; one targeted repair if a deterministic
+    check fails.
+  stop_condition: Do not launch Node/server/browser unless memory >=60%, free pages >=10,000, free swap >=1 GiB, unrelated CPU
+    <10%, and one safe browser context is available; stop if live data/auth is required.
+  current_blocker: 'Latest discovery (2026-11-25T21:46:06.747160+00:00): assigned worktree has staged changes and unmerged conflicts
+    at src/data/records.js, src/data/records.test.js, and src/views/Cash.jsx. `git diff --check` exited 2 and reported unresolved
+    conflict markers in src/views/Cash.jsx at lines 181, 183, 185, 190, 220, 223, 235, 241, 244, 268, 280, 318, 353, 360, 395,
+    534, 539, 544, 801, 810, 873, 1297, 1302, and 1307. Host snapshot: 42% memory free, 5,077 free pages, 1,291.38 MiB swap,
+    CPU up to 44.6%; resource gates fail. Preserve the in-progress worktree state; no Node/build/browser. Browser verification
+    is also deferred until worktree is stable and host gates pass.'
   learning:
-    observation: P2 is implemented locally according to the roadmap, but its browser
-      flow was previously blocked; no browser claim is inferred from unit tests or
-      build evidence.
-    decision: Track P2 browser acceptance separately from P1 Dashboard runtime and
-      E5 user validation.
+    observation: P2 is implemented locally according to the roadmap, but its browser flow was previously blocked; no browser
+      claim is inferred from unit tests or build evidence.
+    decision: Track P2 browser acceptance separately from P1 Dashboard runtime and E5 user validation.
     next_node: P2-FORECAST-BROWSER-VERIFY-01
 - id: DISC-01
   status: completed
@@ -1625,9 +1618,8 @@ nodes:
 - id: P2-FORECAST-TRACEABILITY-01
   status: blocked
   owner: root agent
-  goal: 'Complete the approved P2 source-traceability flow: expose weekly forecast
-    contributors and let users inspect/edit the existing source record or adjust a
-    forecast-only estimate without changing payment/invoice truth.'
+  goal: 'Complete the approved P2 source-traceability flow: expose weekly forecast contributors and let users inspect/edit the
+    existing source record or adjust a forecast-only estimate without changing payment/invoice truth.'
   inputs:
   - docs/34-product-architecture-and-roadmap.md §5 P2 and §6 E4
   - P2-FORECAST-STATIC-REVIEW-01 outcome
@@ -1642,42 +1634,38 @@ nodes:
   - src/styles/forms.css
   - tasks/full-app-graph.yaml
   allowed_actions:
-  - when the host Node gate passes, use test-first development and implement only
-    source-level forecast traceability and local estimate editing
-  - reuse existing invoice and subscription forms; opening a form must not submit
-    automatically, and existing writes occur only after the user explicitly submits
-    that form
-  - do not add direct Store CRUD/outbox calls to CashForecastPanel or any new backend/schema/external-service
-    path
-  - use one safe isolated local browser context for final UI verification after host
-    and browser gates pass
+  - when the host Node gate passes, use test-first development and implement only source-level forecast traceability and local
+    estimate editing
+  - reuse existing invoice and subscription forms; opening a form must not submit automatically, and existing writes occur only
+    after the user explicitly submits that form
+  - do not add direct Store CRUD/outbox calls to CashForecastPanel or any new backend/schema/external-service path
+  - use one safe isolated local browser context for final UI verification after host and browser gates pass
   dependencies:
   - P2-FORECAST-STATIC-REVIEW-01
-  expected_output: Weekly rows expose their source items, scheduled items link to
-    existing edit flows, manual estimates can be edited (and removed), and all currency/provenance
-    separation remains explicit.
+  expected_output: Weekly rows expose their source items, scheduled items link to existing edit flows, manual estimates can
+    be edited (and removed), and all currency/provenance separation remains explicit.
   acceptance_evidence_required:
   - Focused tests cover week item provenance and estimate edit/update behavior
-  - A safe local browser flow shows weekly source items and opens existing edit forms
-    without submitting them or triggering writes
+  - A safe local browser flow shows weekly source items and opens existing edit forms without submitting them or triggering
+    writes
   - Manual estimate changes persist only in the current UID-scoped forecast setting
   - No automatic invoice/payment updates, cross-currency totals, or FX conversion
   - Full applicable test/build gates pass after resource thresholds are met
-  verifier: Test output plus independent source review; final UI behavior verified
-    in a single safe isolated browser context.
-  budget: One implementation pass with at most one targeted repair; defer all runtime/build/browser
-    work while the recorded host resource gate fails.
-  stop_condition: Do not implement or run Node/build/browser until free memory >=60%,
-    free 16-KiB pages >=10,000, free swap >=1 GiB and unrelated CPU <10%; stop if
-    the existing form semantics would need a new financial reconciliation policy.
-  current_blocker: 'Latest host snapshot (2026-11-25T21:00:24.211859+00:00): 49% memory
-    free, 5,311 free pages, 1,383.38 MiB swap, CPU up to 81.6%. Memory, page, and
-    unrelated CPU gates fail; no Node/build/browser.'
+  verifier: Test output plus independent source review; final UI behavior verified in a single safe isolated browser context.
+  budget: One implementation pass with at most one targeted repair; defer all runtime/build/browser work while the recorded
+    host resource gate fails.
+  stop_condition: Do not implement or run Node/build/browser until free memory >=60%, free 16-KiB pages >=10,000, free swap
+    >=1 GiB and unrelated CPU <10%; stop if the existing form semantics would need a new financial reconciliation policy.
+  current_blocker: 'Latest discovery (2026-11-25T21:46:06.747160+00:00): assigned worktree has staged changes and unmerged conflicts
+    at src/data/records.js, src/data/records.test.js, and src/views/Cash.jsx. `git diff --check` exited 2 and reported unresolved
+    conflict markers in src/views/Cash.jsx at lines 181, 183, 185, 190, 220, 223, 235, 241, 244, 268, 280, 318, 353, 360, 395,
+    534, 539, 544, 801, 810, 873, 1297, 1302, and 1307. Host snapshot: 42% memory free, 5,077 free pages, 1,291.38 MiB swap,
+    CPU up to 44.6%; resource gates fail. Preserve the in-progress worktree state; no Node/build/browser.'
   learning:
-    observation: Aggregator retains source-level week.items, but the UI only renders
-      totals; the approved P2 flow requires source inspection/adjustment.
-    decision: Reuse existing edit forms and local-only estimate state; keep actual-vs-forecast
-      baseline semantics separate until defined.
+    observation: Aggregator retains source-level week.items, but the UI only renders totals; the approved P2 flow requires source
+      inspection/adjustment.
+    decision: Reuse existing edit forms and local-only estimate state; keep actual-vs-forecast baseline semantics separate until
+      defined.
     next_node: P2-FORECAST-BROWSER-VERIFY-01
 - id: P2-FORECAST-ACTUALS-SPEC-01
   status: completed
@@ -1765,8 +1753,8 @@ nodes:
 - id: P2-FORECAST-ACTUALS-COMPARISON-01
   status: blocked
   owner: root agent
-  goal: Implement a minimal, read-only comparison between an explicitly saved P2 forecast
-    baseline and recorded weekly CZK payment movements.
+  goal: Implement a minimal, read-only comparison between an explicitly saved P2 forecast baseline and recorded weekly CZK payment
+    movements.
   inputs:
   - P2-FORECAST-ACTUALS-SPEC-01 completed policy proposal
   - P2-FORECAST-TRACEABILITY-01 verified source flow
@@ -1784,46 +1772,40 @@ nodes:
   - src/styles/forms.css
   - tasks/full-app-graph.yaml
   allowed_actions:
-  - after resource gate passes, use test-first development for pure weekly comparison
-    and baseline storage
-  - store only one explicit user-saved baseline per UID using the existing scoped
-    local-storage path; allow explicit replace/delete
-  - aggregate only recorded CZK payment rows by paid date and signed amount; label
-    as recorded payments only
-  - do not mutate payment/invoice records, Store/outbox, add FX, link rows to invoices/subscriptions,
-    or call the result accounting reconciliation
+  - after resource gate passes, use test-first development for pure weekly comparison and baseline storage
+  - store only one explicit user-saved baseline per UID using the existing scoped local-storage path; allow explicit replace/delete
+  - aggregate only recorded CZK payment rows by paid date and signed amount; label as recorded payments only
+  - do not mutate payment/invoice records, Store/outbox, add FX, link rows to invoices/subscriptions, or call the result accounting
+    reconciliation
   dependencies:
   - P2-FORECAST-TRACEABILITY-01
   - P2-FORECAST-ACTUALS-SPEC-01
-  expected_output: A visibly labeled weekly CZK variance of recorded cash movements
-    vs a frozen forecast baseline, with explicit save/replace/delete and no automatic
-    accounting writes.
+  expected_output: A visibly labeled weekly CZK variance of recorded cash movements vs a frozen forecast baseline, with explicit
+    save/replace/delete and no automatic accounting writes.
   acceptance_evidence_required:
-  - Focused tests prove an explicit baseline is immutable until user replace/delete
-    and stays UID-scoped
-  - Actual values use only live non-deleted payment rows with valid paid dates and
-    signed amounts; unknown/non-CZK data is excluded with a warning, no FX
-  - Variance compares week-aligned net movement in the frozen forecast to recorded
-    payments; no payment-to-invoice/subscription matching
-  - No automatic Store/outbox, payment, or invoice writes; UI labels actuals as recorded/incomplete
-    and does not claim prediction accuracy
-  - Full applicable tests/build pass after resource thresholds; one safe synthetic
-    browser flow confirms save, compare, replace, delete
-  verifier: Pure unit tests, storage isolation tests, source review, then one safe
-    isolated browser flow.
-  budget: One bounded local implementation pass after P2 traceability; at most one
-    targeted repair per failed check; one Node/build task at a time.
-  stop_condition: Do not run code until host gate passes. Stop if actual payment currency
-    semantics differ from the documented CZK policy or if comparison would require
-    automatic record matching or live bank data.
-  current_blocker: 'Latest host snapshot (2026-11-25T21:00:24.211859+00:00): 49% memory
-    free, 5,311 free pages, 1,383.38 MiB swap, CPU up to 81.6%. Memory, page, and
-    unrelated CPU gates fail; no Node/build/browser.'
+  - Focused tests prove an explicit baseline is immutable until user replace/delete and stays UID-scoped
+  - Actual values use only live non-deleted payment rows with valid paid dates and signed amounts; unknown/non-CZK data is excluded
+    with a warning, no FX
+  - Variance compares week-aligned net movement in the frozen forecast to recorded payments; no payment-to-invoice/subscription
+    matching
+  - No automatic Store/outbox, payment, or invoice writes; UI labels actuals as recorded/incomplete and does not claim prediction
+    accuracy
+  - Full applicable tests/build pass after resource thresholds; one safe synthetic browser flow confirms save, compare, replace,
+    delete
+  verifier: Pure unit tests, storage isolation tests, source review, then one safe isolated browser flow.
+  budget: One bounded local implementation pass after P2 traceability; at most one targeted repair per failed check; one Node/build
+    task at a time.
+  stop_condition: Do not run code until host gate passes. Stop if actual payment currency semantics differ from the documented
+    CZK policy or if comparison would require automatic record matching or live bank data.
+  current_blocker: 'Latest discovery (2026-11-25T21:46:06.747160+00:00): assigned worktree has staged changes and unmerged conflicts
+    at src/data/records.js, src/data/records.test.js, and src/views/Cash.jsx. `git diff --check` exited 2 and reported unresolved
+    conflict markers in src/views/Cash.jsx at lines 181, 183, 185, 190, 220, 223, 235, 241, 244, 268, 280, 318, 353, 360, 395,
+    534, 539, 544, 801, 810, 873, 1297, 1302, and 1307. Host snapshot: 42% memory free, 5,077 free pages, 1,291.38 MiB swap,
+    CPU up to 44.6%; resource gates fail. Preserve the in-progress worktree state; no Node/build/browser.'
   learning:
-    observation: Current payment form stores signed CZK amounts and date; baseline
-      data is absent and current forecast warns rather than comparing actual movement.
-    decision: Use aggregate-only weekly CZK comparison against one explicit local
-      baseline; no FX, matching, or record mutation.
+    observation: Current payment form stores signed CZK amounts and date; baseline data is absent and current forecast warns
+      rather than comparing actual movement.
+    decision: Use aggregate-only weekly CZK comparison against one explicit local baseline; no FX, matching, or record mutation.
     next_node: P2-FORECAST-BROWSER-VERIFY-01
 - id: RLS-MEMBERSHIP-REPAIR-DESIGN-01
   status: completed
