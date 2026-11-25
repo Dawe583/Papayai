@@ -960,7 +960,7 @@ nodes:
       documented external blockers; keep crypto separate and native iOS out of scope.
     next_node: SYNC-CONFLICT-POLICY-01
 - id: SYNC-CONFLICT-POLICY-01
-  status: waiting
+  status: completed
   owner: root-agent
   goal: Obtain an explicit product decision on offline conflict semantics before enabling collaborative workspace behavior.
   inputs:
@@ -999,6 +999,18 @@ nodes:
     lesson: Treat collaboration as a separate governance and correctness decision, not an automatic extension of the account-scope work.
     decision: Wait for explicit scope and conflict-policy approval; continue single-user local work only.
     next_node: SYNC-CONFLICT-POLICY-01
+  decision:
+    collaboration_scope: single-owner multi-device; team mode out of scope pending demand validation
+    conflict_model: record-level last-writer-wins by client-generated zmeneno, server wins ties; soft-delete tombstones are full row versions;
+      whole-row granularity accepted as a documented limitation
+    idempotency: outbox coalescing per collection+id plus naturally idempotent upserts; no version vectors or server revisions introduced
+    document: docs/35-sync-conflict-policy.md
+    ratification: delegated by product owner autonomy instruction 2026-11-25/26; owner may veto at any time
+  evidence:
+  - 'docs/35-sync-conflict-policy.md: ratified policy with documented field-loss limitation, validation boundary, and explicit prohibitions'
+  - mergeCollection matrix in src/data/records.test.js already covers local/server newer, tie-wins-server, tombstone ordering, null/empty server
+    edge cases (24 references, 10 test cases)
+  - membership lifecycle repair (RLS-MEMBERSHIP-REPAIR-01) and E6 import undo already conform to the ratified tombstone model
 - id: E5-PROTOTYPE-STATIC-REVIEW-01
   status: completed
   owner: root-agent
