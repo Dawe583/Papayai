@@ -123,6 +123,19 @@ export function writeBriefPreference(storage, preference) {
   }
 }
 
+export function updateBriefTime(preference, field, raw) {
+  if (
+    !preference ||
+    (field !== "hour" && field !== "minute") ||
+    typeof raw !== "string" ||
+    !/^\d+$/.test(raw)
+  ) return preference;
+  const value = Number(raw);
+  const max = field === "hour" ? 23 : 59;
+  if (!wholeInRange(value, 0, max)) return preference;
+  return { ...preference, [field]: value };
+}
+
 /* Vrati mistni datum, kdyz je brief podle preference splatny a jeste nebyl
    dorucen. Explicitni zona drzi vypocet nezavisly na hostitelskem case. */
 export function getBriefDeliveryDate(

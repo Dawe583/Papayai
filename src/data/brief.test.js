@@ -7,6 +7,7 @@ import {
   nextBriefAt,
   readBriefPreference,
   getBriefDeliveryDate,
+  updateBriefTime,
   writeBriefPreference,
 } from "./brief.js";
 
@@ -32,6 +33,30 @@ test("delivery date prevents duplicate delivery during DST fallback", () => {
   const second = new Date("2026-11-01T06:30:00Z");
   assert.equal(getBriefDeliveryDate(preference, first, "America/New_York"), "2026-11-01");
   assert.equal(getBriefDeliveryDate(preference, second, "America/New_York", "2026-11-01"), null);
+});
+
+test("updateBriefTime rejects invalid input without changing preference", () => {
+  const preference = { enabled: true, hour: 8, minute: 0 };
+  for (const [field, raw] of [
+    ["hour", ""],
+    ["hour", "8.5"],
+    ["hour", "-1"],
+    ["hour", "24"],
+    ["minute", "60"],
+    ["second", "1"],
+  ]) {
+    assert.equal(updateBriefTime(preference, field, raw), preference);
+  }
+});
+
+test("updateBriefTime returns a copy for valid integer hour and minute", () => {
+  const preference = { enabled: true, hour: 8, minute: 0 };
+  const hour = updateBriefTime(preference, "hour", "9");
+  const minute = updateBriefTime(preference, "minute", "30");
+  assert.deepEqual(hour, { enabled: true, hour: 9, minute: 0 });
+  assert.deepEqual(minute, { enabled: true, hour: 8, minute: 30 });
+  assert.notEqual(hour, preference);
+  assert.notEqual(minute, preference);
 });
 
 function memoryStorage() {

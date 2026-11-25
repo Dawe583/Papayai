@@ -12,6 +12,7 @@ import {
   getBriefDeliveryDate,
   nextBriefAt,
   readBriefPreference,
+  updateBriefTime,
   writeBriefPreference,
 } from "../data/brief";
 import {
@@ -98,8 +99,8 @@ export default function MorningBriefCard() {
   }
 
   function updateTime(field, raw) {
-    const value = Number(raw);
-    savePreference({ ...preference, [field]: value });
+    const next = updateBriefTime(preference, field, raw);
+    if (next !== preference) savePreference(next);
   }
 
   const canSend =
