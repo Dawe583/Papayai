@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildCashForecast } from "./cashForecast.js";
+import { buildCashForecast, weekContributors } from "./cashForecast.js";
 
 test("buildCashForecast creates thirteen exclusive date windows and separate currency lanes", () => {
   const forecast = buildCashForecast({
@@ -162,4 +162,52 @@ test("buildCashForecast excludes dated payments already covered by opening cash 
   assert.ok(forecast.warnings.some((warning) => warning.type === "payment-after-opening-balance" && warning.id === "same-day"));
   assert.ok(forecast.warnings.some((warning) => warning.type === "payment-invalid-date" && warning.id === "malformed"));
   assert.equal(forecast.weeks[4].totals.USD.balance, null);
+});
+
+test("weekContributors groups items per week with source routing metadata", () => {
+  const forecast = buildCashForecast({
+    asOfDate: "2026-11-22",
+    openingBalances: { CZK: 1000 },
+    invoices: [
+      { id: "inv-1", cislo: "INV-01", stav: "unpaid", castka: 100, splatnost: "2026-11-23" },
+    ],
+    subscriptions: [
+      { id: "sub-1", nazev: "Hosting", castka: 20, dalsi: "2026-11-24", data: { cyklus: "monthly", mena: "CZK" } },
+    ],
+    estimates: [
+      { id: "est-1", label: "Cost", date: "2026-11-25", amount: 50, direction: "expense", currency: "CZK" },
+    ],
+  });
+
+  const contributors = weekContributors(forecast, 0, "CZK");
+  assert.equal(contributors.length, 3);
+  const invoice = contributors.find((c) => c.source === "invoice");
+  const subscription = contributors.find((c) => c.source === "subscription");
+  const estimate = contributors.find((c) => c.source === "assumption");
+  assert.equal(invoice.sourceKind, "invoice");
+  assert.equal(invoice.id, "inv-1");
+  assert.equal(invoice.label, "INV-01");
+  assert.equal(invoice.amount, 100);
+  assert.equal(subscription.sourceKind, "subscription");
+  assert.equal(subscription.amount, -20);
+  assert.equal(estimate.sourceKind, "estimate");
+  assert.equal(estimate.amount, -50);
+  assert.deepEqual(
+    contributors.map((c) => c.date),
+    [...contributors.map((c) => c.date)].sort()
+  );
+});
+
+test("weekContributors filters by currency and handles empty weeks", () => {
+  const forecast = buildCashForecast({
+    asOfDate: "2026-11-22",
+    invoices: [
+      { id: "inv-eur", cislo: "INV-EUR", stav: "unpaid", castka: 100, splatnost: "2026-11-23", mena: "EUR" },
+    ],
+  });
+  assert.deepEqual(weekContributors(forecast, 0, "CZK"), []);
+  assert.equal(weekContributors(forecast, 0, "EUR").length, 1);
+  assert.deepEqual(weekContributors(forecast, -1, "EUR"), []);
+  assert.deepEqual(weekContributors(forecast, 99, "EUR"), []);
+  assert.deepEqual(weekContributors(null, 0, "EUR"), []);
 });

@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
-import { buildCashForecast } from "../data/cashForecast.js";
-import { readCashForecastState, writeCashForecastState } from "../data/cashForecastStorage.js";
+import { Fragment, useEffect, useMemo, useState } from "react";
+import { buildCashForecast, weekContributors, compareForecastBaseline } from "../data/cashForecast.js";
+import { readCashForecastState, writeCashForecastState, readForecastBaseline, writeForecastBaseline, deleteForecastBaseline } from "../data/cashForecastStorage.js";
 
 const CURRENCIES = ["CZK", "EUR", "USD"];
 const EMPTY_DRAFT = { label: "", date: "", amount: "", direction: "", currency: "" };
@@ -58,13 +58,17 @@ function estimateSummary(estimate) {
   return `${date} | ${label} | ${direction}${cashAmount(amount, currency)}`;
 }
 
-export default function CashForecastPanel({ userId, scopeLoaded, payments, invoices, subscriptions }) {
+export default function CashForecastPanel({ userId, scopeLoaded, payments, invoices, subscriptions, onOpenInvoice, onOpenSubscription }) {
   const [inputs, setInputs] = useState(null);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
+  const [expandedWeek, setExpandedWeek] = useState(null);
+  const [editingEstimateId, setEditingEstimateId] = useState(null);
+  const [baseline, setBaseline] = useState(null);
 
   useEffect(() => {
     if (!scopeLoaded) return;
     setInputs(readCashForecastState(userId));
+    setBaseline(readForecastBaseline(userId));
   }, [scopeLoaded, userId]);
 
   useEffect(() => {
@@ -102,20 +106,88 @@ export default function CashForecastPanel({ userId, scopeLoaded, payments, invoi
     }));
   };
 
-  const addEstimate = (event) => {
+  const submitEstimate = (event) => {
     event.preventDefault();
     const amount = Number(draft.amount);
     if (!inputs || !draft.label.trim() || !draft.date || !Number.isFinite(amount) || amount <= 0 || !draft.direction || !draft.currency) return;
-    const estimate = {
-      id: `estimate-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      label: draft.label.trim(),
-      date: draft.date,
-      amount,
-      direction: draft.direction,
-      currency: draft.currency,
-    };
-    setInputs((current) => ({ ...current, estimates: [...current.estimates, estimate] }));
+    if (editingEstimateId) {
+      /* Editace lokalniho odhadu: zaznam se nahradi v původnim poradi, id zustava. */
+      setInputs((current) => ({
+        ...current,
+        estimates: current.estimates.map((estimate) =>
+          estimate.id === editingEstimateId
+            ? { ...estimate, label: draft.label.trim(), date: draft.date, amount, direction: draft.direction, currency: draft.currency }
+            : estimate
+        ),
+      }));
+      setEditingEstimateId(null);
+    } else {
+      const estimate = {
+        id: `estimate-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        label: draft.label.trim(),
+        date: draft.date,
+        amount,
+        direction: draft.direction,
+        currency: draft.currency,
+      };
+      setInputs((current) => ({ ...current, estimates: [...current.estimates, estimate] }));
+    }
     setDraft(EMPTY_DRAFT);
+  };
+
+  const startEditEstimate = (estimate) => {
+    setEditingEstimateId(estimate.id);
+    setDraft({
+      label: estimate.label || "",
+      date: estimate.date || "",
+      amount: String(estimate.amount ?? ""),
+      direction: estimate.direction || "",
+      currency: estimate.currency || "",
+    });
+  };
+
+  const cancelEditEstimate = () => {
+    setEditingEstimateId(null);
+    setDraft(EMPTY_DRAFT);
+  };
+
+  const saveBaseline = () => {
+    if (!forecast) return;
+    /* Explicitni snapshot: uzivatel vedi, ze prepise existujici baseline. */
+    const snapshot = {
+      savedAt: new Date().toISOString(),
+      asOfDate: forecast.asOfDate,
+      openingBalances: Object.fromEntries(
+        Object.entries(forecast.openingBalances).map(([currency, entry]) => [currency, entry.amount])
+      ),
+      weeks: forecast.weeks.map((week) => ({
+        start: week.start,
+        totals: Object.fromEntries(
+          Object.entries(week.totals).map(([currency, totals]) => [
+            currency,
+            { netChange: totals.netChange, balance: totals.balance },
+          ])
+        ),
+      })),
+    };
+    if (writeForecastBaseline(snapshot, userId)) setBaseline(snapshot);
+  };
+
+  const removeBaseline = () => {
+    if (deleteForecastBaseline(userId)) setBaseline(null);
+  };
+
+  const comparison = useMemo(() => {
+    if (!baseline) return null;
+    return compareForecastBaseline(baseline, payments);
+  }, [baseline, payments]);
+
+  const toggleWeek = (weekIndex, currency) => {
+    setExpandedWeek((current) =>
+      current && current.weekIndex === weekIndex && current.currency === currency
+        ? null
+        : { weekIndex, currency }
+    );
   };
 
   const removeEstimate = (id) => {
@@ -167,8 +239,8 @@ export default function CashForecastPanel({ userId, scopeLoaded, payments, invoi
             </fieldset>
           </div>
 
-          <form className="cash-forecast__estimate-form" onSubmit={addEstimate}>
-            <h3>Add forecast-only estimate</h3>
+          <form className="cash-forecast__estimate-form" onSubmit={submitEstimate}>
+            <h3>{editingEstimateId ? "Edit forecast-only estimate" : "Add forecast-only estimate"}</h3>
             <div className="cash-forecast__estimate-fields">
               <label className="form-field">
                 <span className="form-label">Description</span>
@@ -227,7 +299,12 @@ export default function CashForecastPanel({ userId, scopeLoaded, payments, invoi
                   {CURRENCIES.map((currency) => <option value={currency} key={currency}>{currency}</option>)}
                 </select>
               </label>
-              <button className="cash-forecast__button" type="submit">Add estimate</button>
+              <button className="cash-forecast__button" type="submit">{editingEstimateId ? "Save estimate" : "Add estimate"}</button>
+              {editingEstimateId ? (
+                <button className="cash-forecast__button cash-forecast__button--secondary" type="button" onClick={cancelEditEstimate}>
+                  Cancel edit
+                </button>
+              ) : null}
             </div>
           </form>
 
@@ -238,6 +315,14 @@ export default function CashForecastPanel({ userId, scopeLoaded, payments, invoi
                   <span>
                     {estimateSummary(estimate)}
                   </span>
+                  <button
+                    className="cash-forecast__remove"
+                    type="button"
+                    onClick={() => startEditEstimate(estimate)}
+                    aria-label={`Edit estimate: ${estimate.label}`}
+                  >
+                    Edit
+                  </button>
                   <button
                     className="cash-forecast__remove"
                     type="button"
@@ -293,15 +378,85 @@ export default function CashForecastPanel({ userId, scopeLoaded, payments, invoi
                             </tr>
                           </thead>
                           <tbody>
-                            {forecast.weeks.map((week) => {
+                            {forecast.weeks.map((week, weekIndex) => {
                               const totals = week.totals[currency];
+                              const expanded = expandedWeek && expandedWeek.weekIndex === weekIndex && expandedWeek.currency === currency;
+                              const contributors = expanded ? weekContributors(forecast, weekIndex, currency) : [];
                               return (
-                                <tr key={week.start}>
-                                  <th scope="row">{week.start}</th>
-                                  <td>{cashAmount(totals.scheduled, currency)}</td>
-                                  <td>{cashAmount(totals.estimate, currency)}</td>
-                                  <td>{totals.balance === null ? "Incomplete" : cashAmount(totals.balance, currency)}</td>
-                                </tr>
+                                <Fragment key={week.start}>
+                                  <tr className="cash-forecast__week-row">
+                                    <th scope="row">
+                                      <button
+                                        type="button"
+                                        className="cash-forecast__week-toggle"
+                                        aria-expanded={expanded}
+                                        aria-label={`Show contributors for week of ${week.start}`}
+                                        onClick={() => toggleWeek(weekIndex, currency)}
+                                      >
+                                        {week.start}
+                                      </button>
+                                    </th>
+                                    <td>{cashAmount(totals.scheduled, currency)}</td>
+                                    <td>{cashAmount(totals.estimate, currency)}</td>
+                                    <td>{totals.balance === null ? "Incomplete" : cashAmount(totals.balance, currency)}</td>
+                                  </tr>
+                                  {expanded ? (
+                                    <tr className="cash-forecast__contributors">
+                                      <td colSpan={4}>
+                                        {contributors.length === 0 ? (
+                                          <span className="app-kpi-hint">No contributors this week.</span>
+                                        ) : (
+                                          <ul className="cash-forecast__contributor-list">
+                                            {contributors.map((contributor) => (
+                                              <li key={`${contributor.source}-${contributor.id}-${contributor.date}`}>
+                                                <span className={`cash-forecast__chip cash-forecast__chip--${contributor.sourceKind}`}>
+                                                  {contributor.sourceKind}
+                                                </span>
+                                                <span>{contributor.date}</span>
+                                                <span>{contributor.label}</span>
+                                                <strong>{cashAmount(contributor.amount, currency)}</strong>
+                                                {contributor.sourceKind === "invoice" && typeof onOpenInvoice === "function" ? (
+                                                  <button
+                                                    type="button"
+                                                    className="cash-forecast__open-source"
+                                                    onClick={(event) => { event.stopPropagation(); onOpenInvoice(contributor.id); }}
+                                                    aria-label={`Open invoice ${contributor.label}`}
+                                                  >
+                                                    Open invoice
+                                                  </button>
+                                                ) : null}
+                                                {contributor.sourceKind === "subscription" && typeof onOpenSubscription === "function" ? (
+                                                  <button
+                                                    type="button"
+                                                    className="cash-forecast__open-source"
+                                                    onClick={(event) => { event.stopPropagation(); onOpenSubscription(contributor.id); }}
+                                                    aria-label={`Open subscription ${contributor.label}`}
+                                                  >
+                                                    Open subscription
+                                                  </button>
+                                                ) : null}
+                                                {contributor.sourceKind === "estimate" ? (
+                                                  <button
+                                                    type="button"
+                                                    className="cash-forecast__open-source"
+                                                    onClick={(event) => {
+                                                      event.stopPropagation();
+                                                      const estimate = inputs.estimates.find((item) => item.id === contributor.id);
+                                                      if (estimate) startEditEstimate(estimate);
+                                                    }}
+                                                    aria-label={`Edit estimate ${contributor.label}`}
+                                                  >
+                                                    Edit estimate
+                                                  </button>
+                                                ) : null}
+                                              </li>
+                                            ))}
+                                          </ul>
+                                        )}
+                                      </td>
+                                    </tr>
+                                  ) : null}
+                                </Fragment>
                               );
                             })}
                           </tbody>
@@ -312,6 +467,55 @@ export default function CashForecastPanel({ userId, scopeLoaded, payments, invoi
                 })}
                 </div>
               )}
+
+              {forecast ? (
+                <div className="cash-forecast__baseline">
+                  <button type="button" className="cash-forecast__button" onClick={saveBaseline}>
+                    {baseline ? "Replace saved baseline" : "Save forecast as baseline"}
+                  </button>
+                  {baseline ? (
+                    <>
+                      <span className="app-kpi-hint">
+                        Baseline saved {baseline.savedAt ? baseline.savedAt.slice(0, 10) : ""} for opening date {baseline.asOfDate}.
+                      </span>
+                      <button type="button" className="cash-forecast__remove" onClick={removeBaseline}>
+                        Delete baseline
+                      </button>
+                    </>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {comparison && comparison.weeks.length > 0 ? (
+                <div className="cash-forecast__comparison" aria-label="Baseline comparison">
+                  <h3>Baseline vs recorded payments</h3>
+                  <p className="app-kpi-hint">{comparison.label}. Positive difference means more cash than planned.</p>
+                  <div className="cash-forecast__table-wrap">
+                    <table className="cash-forecast__table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Week of</th>
+                          <th scope="col">Planned net</th>
+                          <th scope="col">Recorded net</th>
+                          <th scope="col">Difference</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {comparison.weeks.map((week) => (
+                          <tr key={week.start}>
+                            <th scope="row">{week.start}</th>
+                            <td>{cashAmount(week.plannedNet, "CZK")}</td>
+                            <td>{cashAmount(week.actualNet, "CZK")}</td>
+                            <td className={week.difference >= 0 ? "cash-forecast__diff--positive" : "cash-forecast__diff--negative"}>
+                              {cashAmount(week.difference, "CZK")}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ) : null}
             </>
           )}
         </>

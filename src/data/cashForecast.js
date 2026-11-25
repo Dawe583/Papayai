@@ -269,3 +269,75 @@ export function buildCashForecast({
     warnings,
   };
 }
+
+/* Cisty pohled na prispevky jednoho tydne v jedne mene: nic nemení, jen mapuje
+   polozky forecastu na routing metadata pro UI (invoice/subscription = zdrojovy
+   zaznam, estimate = lokalni editovatelný odhad). */
+export function weekContributors(forecast, weekIndex, currency) {
+  if (!forecast || !Array.isArray(forecast.weeks)) return [];
+  const week = forecast.weeks[weekIndex];
+  if (!week || !Array.isArray(week.items)) return [];
+  return week.items
+    .filter((item) => item.currency === currency)
+    .map((item) => ({
+      id: item.id,
+      date: item.date,
+      label: item.label,
+      amount: item.amount,
+      currency: item.currency,
+      classification: item.classification,
+      source: item.source,
+      sourceKind: item.source === "assumption" ? "estimate" : item.source,
+    }))
+    .sort((a, b) => a.date.localeCompare(b.date) || String(a.id).localeCompare(String(b.id)));
+}
+
+/* Tydenni pohyb zaznamenanych plateb: jen CZK radky, jen zaplacena data, jen zive
+   zaznamy. Neni to ucetni rekonziliace - slouzi jen pro srovnani s forecast baseline. */
+export function weeklyActuals(payments, asOfDate, weekCount = FORECAST_WEEKS) {
+  const list = Array.isArray(payments) ? payments : [];
+  const buckets = Array.from({ length: Math.max(0, weekCount) }, (_, index) => ({
+    start: addDays(asOfDate, index * DAYS_PER_WEEK),
+    end: addDays(asOfDate, (index + 1) * DAYS_PER_WEEK),
+    amount: 0,
+  }));
+  for (const payment of list) {
+    if (!payment || payment.smazano) continue;
+    const currency = String((payment.data && payment.data.mena) || payment.mena || "CZK").trim().toUpperCase();
+    if (currency !== "CZK") continue;
+    const date = dateOnly(payment.zaplaceno || payment.date || payment.datum || payment.paidAt);
+    if (!date) continue;
+    const index = dateIndex(date, asOfDate);
+    if (index < 0 || index >= buckets.length) continue;
+    const amount = Number(payment.castka);
+    if (!Number.isFinite(amount)) continue;
+    buckets[index].amount = Math.round((buckets[index].amount + amount) * 100) / 100;
+  }
+  return buckets;
+}
+
+/* Srovnani ulozene baseline s nahranymi tydennimi pohyby plateb. Read-only,
+   nic nemení. difference = actualNet - plannedNet (kladne = lepsi nez plan). */
+export function compareForecastBaseline(baseline, payments) {
+  if (!baseline || typeof baseline !== "object" || typeof baseline.asOfDate !== "string" || !isCalendarDate(baseline.asOfDate)) {
+    return null;
+  }
+  const weeks = Array.isArray(baseline.weeks) ? baseline.weeks : [];
+  const actuals = weeklyActuals(payments, baseline.asOfDate, weeks.length);
+  return {
+    currency: "CZK",
+    label: "Recorded CZK payments only",
+    asOfDate: baseline.asOfDate,
+    savedAt: typeof baseline.savedAt === "string" ? baseline.savedAt : null,
+    weeks: weeks.map((week, index) => {
+      const planned = week && week.totals && week.totals.CZK ? Number(week.totals.CZK.netChange) || 0 : 0;
+      const actual = actuals[index] ? actuals[index].amount : 0;
+      return {
+        start: week && typeof week.start === "string" ? week.start : (actuals[index] ? actuals[index].start : null),
+        plannedNet: planned,
+        actualNet: actual,
+        difference: Math.round((actual - planned) * 100) / 100,
+      };
+    }),
+  };
+}

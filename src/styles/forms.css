@@ -636,3 +636,79 @@
   .cash-forecast__settings { grid-template-columns: 1fr; }
   .cash-forecast__balances { grid-template-columns: 1fr; }
 }
+
+.cash-forecast__button--secondary {
+  background: transparent;
+  color: var(--text-secondary);
+  text-decoration: underline;
+}
+.cash-forecast__week-toggle {
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cash-forecast__week-toggle:focus-visible,
+.cash-forecast__open-source:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.cash-forecast__contributors td {
+  padding: var(--s1) var(--s2) var(--s2);
+  background: var(--surface-2, rgba(255, 255, 255, 0.03));
+  text-align: left;
+}
+.cash-forecast__contributor-list {
+  display: grid;
+  gap: var(--s1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cash-forecast__contributor-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+}
+.cash-forecast__chip {
+  padding: 0 var(--s1);
+  border-radius: var(--radius-control);
+  font-size: 0.75rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  background: var(--surface-3, rgba(255, 255, 255, 0.08));
+  color: var(--text-secondary);
+}
+.cash-forecast__chip--invoice { color: var(--accent); }
+.cash-forecast__chip--subscription { color: var(--accent-cyan, var(--accent)); }
+.cash-forecast__chip--estimate { color: var(--warning); }
+.cash-forecast__open-source {
+  min-height: var(--touch);
+  padding: 0 var(--s1);
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cash-forecast__baseline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+  margin-top: var(--s2);
+}
+.cash-forecast__comparison { margin-top: var(--s3); }
+.cash-forecast__comparison h3 { margin-bottom: var(--s1); }
+.cash-forecast__diff--positive { color: var(--success); }
+.cash-forecast__diff--negative { color: var(--error, var(--warning)); }
