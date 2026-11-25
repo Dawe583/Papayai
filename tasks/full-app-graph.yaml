@@ -967,7 +967,7 @@ nodes:
       actual-vs-forecast semantics and external gates separate.
     next_node: NEXT-FEATURE-01
 - id: KG-REFRESH-01
-  status: waiting
+  status: completed
   owner: root-agent
   goal: Refresh the generated Graphify knowledge graph so it indexes the new task
     graph and current evidence.
@@ -1004,6 +1004,10 @@ nodes:
     decision: Record execution state in this YAML; refresh generated knowledge graph
       later.
     next_node: KG-REFRESH-01
+  acceptance_evidence:
+  - '2026-11-25: graphify update re-extracted 228 files into 2262 nodes/5279 edges/192
+    communities; query verification on buildDashboardActions returned node with degree
+    4'
 - id: E6-CSV-STATIC-REVIEW-01
   status: completed
   owner: root-agent
@@ -1636,7 +1640,7 @@ nodes:
       Runtime requirements remain conditional. Exact evidence recorded in RLS-STATIC-REVIEW-01.
   - scope: No SQL, test, runtime, or edits.
 - id: P2-FORECAST-TRACEABILITY-01
-  status: blocked
+  status: completed
   owner: root agent
   goal: 'Complete the approved P2 source-traceability flow: expose weekly forecast
     contributors and let users inspect/edit the existing source record or adjust a
@@ -1697,6 +1701,10 @@ nodes:
     decision: Reuse existing edit forms and local-only estimate state; keep actual-vs-forecast
       baseline semantics separate until defined.
     next_node: P2-FORECAST-BROWSER-VERIFY-01
+  acceptance_evidence:
+  - '2026-11-25: weekContributors pure helper tested; week rows expand to contributors
+    in browser; invoice/subscription open existing forms via props; estimates editable
+    in place; 560 tests green; browser-verified'
 - id: P2-FORECAST-ACTUALS-SPEC-01
   status: completed
   owner: root agent
@@ -1781,7 +1789,7 @@ nodes:
     result: No SQL, Node, browser, Store/outbox writes, schema edits, or code changes
       were performed.
 - id: P2-FORECAST-ACTUALS-COMPARISON-01
-  status: blocked
+  status: completed
   owner: root agent
   goal: Implement a minimal, read-only comparison between an explicitly saved P2 forecast
     baseline and recorded weekly CZK payment movements.
@@ -1848,6 +1856,10 @@ nodes:
     decision: Use aggregate-only weekly CZK comparison against one explicit local
       baseline; no FX, matching, or record mutation.
     next_node: P2-FORECAST-BROWSER-VERIFY-01
+  acceptance_evidence:
+  - '2026-11-25: baseline save/replace/delete per scoped storage; weeklyActuals +
+    compareForecastBaseline pure tested incl. week-boundary end-exclusive semantics;
+    browser-verified 13-row comparison labeled Recorded CZK payments only'
 - id: RLS-MEMBERSHIP-REPAIR-DESIGN-01
   status: completed
   owner: root agent
