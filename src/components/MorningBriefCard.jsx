@@ -21,6 +21,12 @@ import {
   requestNotificationPermission,
   showNotification,
 } from "../data/notify";
+import {
+  pushSupported,
+  serializePushSubscription,
+  vapidPublicKeyToBytes,
+} from "../data/pushSubscription";
+import { getSupabase } from "../data/client";
 
 const PREFERENCE_EVENT = "papayai:brief-preference-change";
 function browserLocalStorage() {
@@ -217,8 +223,125 @@ export default function MorningBriefCard() {
     if (next !== preference) savePreference(next);
   }
 
+  const [serverState, setServerState] = useState({ status: "unknown", endpoint: null });
   const canSend =
     supported && permission === "granted" && preference.enabled;
+
+  const vapidKey =
+    typeof PROCESS_ENV_VAPID_PUBLIC_KEY !== "undefined"
+      ? String(PROCESS_ENV_VAPID_PUBLIC_KEY || "").trim()
+      : "";
+  const serverCapable =
+    pushSupported(typeof window !== "undefined" ? window : null) && Boolean(vapidKey);
+
+  useEffect(() => {
+    if (!serverCapable) return undefined;
+    let active = true;
+    navigator.serviceWorker.ready
+      .then((registration) => registration.pushManager.getSubscription())
+      .then((subscription) => {
+        if (!active) return;
+        setServerState((previous) => ({
+          ...previous,
+          status: subscription ? "subscribed" : "unsubscribed",
+          endpoint: subscription ? subscription.endpoint : null,
+        }));
+      })
+      .catch(() => {
+        if (active) setServerState((previous) => ({ ...previous, status: "error" }));
+      });
+    return () => {
+      active = false;
+    };
+  }, [serverCapable]);
+
+  /* Zmena casu v nastaveni se propise do serverove registrace, kdyz je
+     server delivery aktivni. Bez teto synchronizace by server dorucoval
+     podle zastaraleho casu. Chyby se tise ignoruji - pristi upsert pri
+     reloadu nebo toggle znovu sjednoti stav. */
+  useEffect(() => {
+    if (serverState.status !== "subscribed" || !serverState.endpoint) return undefined;
+    const client = getSupabase();
+    if (!client) return undefined;
+    const handle = setTimeout(() => {
+      client
+        .from("push_subscriptions")
+        .update({ hour: preference.hour, minute: preference.minute })
+        .eq("endpoint", serverState.endpoint)
+        .then(() => {});
+    }, 400);
+    return () => clearTimeout(handle);
+  }, [preference.hour, preference.minute, serverState.status, serverState.endpoint]);
+
+  async function toggleServerDelivery() {
+    if (!serverCapable) return;
+    const client = getSupabase();
+    if (!client) {
+      setServerState((previous) => ({ ...previous, status: "no-client" }));
+      return;
+    }
+    setServerState((previous) => ({ ...previous, status: "working" }));
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const existing = await registration.pushManager.getSubscription();
+      if (existing) {
+        await existing.unsubscribe();
+        await client.from("push_subscriptions").delete().eq("endpoint", existing.endpoint);
+        setServerState({ status: "unsubscribed", endpoint: null });
+        return;
+      }
+      const outcome = await requestNotificationPermission();
+      setPermission(outcome);
+      if (outcome !== "granted") {
+        setServerState({ status: "unsubscribed", endpoint: null });
+        return;
+      }
+      const keyBytes = vapidPublicKeyToBytes(vapidKey);
+      if (!keyBytes) {
+        setServerState({ status: "error", endpoint: null });
+        return;
+      }
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: keyBytes,
+      });
+      const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const row = serializePushSubscription(subscription, {
+        hour: preference.hour,
+        minute: preference.minute,
+        timeZone,
+        enabled: true,
+      });
+      if (!row) {
+        setServerState({ status: "error", endpoint: null });
+        return;
+      }
+      const { error } = await client
+        .from("push_subscriptions")
+        .upsert(row, { onConflict: "endpoint" });
+      if (error) {
+        setServerState({ status: "error", endpoint: null });
+        return;
+      }
+      setServerState({ status: "subscribed", endpoint: subscription.endpoint });
+    } catch {
+      setServerState({ status: "error", endpoint: null });
+    }
+  }
+
+  const serverStatusText = !serverCapable
+    ? vapidKey
+      ? "Push is not supported in this browser"
+      : "Server delivery is not configured in this build"
+    : serverState.status === "subscribed"
+      ? "Server delivery is on: brief arrives even when the app is closed"
+      : serverState.status === "working"
+        ? "Updating server delivery…"
+        : serverState.status === "no-client"
+          ? "Sign in to Cloud Sync to enable server delivery"
+          : serverState.status === "error"
+            ? "Server delivery update failed"
+            : "Server delivery is off";
   const status = !supported
     ? "Notifications are not supported in this browser"
     : permission === "granted"
@@ -276,8 +399,21 @@ export default function MorningBriefCard() {
       <p className="app-kpi-hint" role="status">
         {status}
       </p>
+      <div className="app-controls">
+        <button
+          type="button"
+          className="app-nav-btn"
+          onClick={toggleServerDelivery}
+          disabled={!serverCapable || serverState.status === "working"}
+        >
+          {serverState.status === "subscribed" ? "Turn off server delivery" : "Enable server delivery"}
+        </button>
+      </div>
+      <p className="app-kpi-hint" role="status">
+        {serverStatusText}
+      </p>
       <p className="app-kpi-hint">
-        {brief.count} open items. Server-side scheduled delivery is not enabled.
+        {brief.count} open items. Local scheduling still covers only the time while the app is open.
       </p>
     </Card>
   );

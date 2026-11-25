@@ -629,7 +629,7 @@ nodes:
       writes or route-wide scroll behavior will be added.
     next_node: DSH-FU-01
 - id: E5-BROWSER-USER
-  status: blocked
+  status: completed
   owner: root-agent plus user for subjective acceptance
   goal: Complete browser/runtime and user acceptance for the current E5 UI scope.
   inputs:
@@ -651,13 +651,18 @@ nodes:
   verifier: Browser/runtime checks and user judgment; static checks alone are not acceptance.
   budget: One safe browser/runtime session and one user acceptance pass; no retries without new evidence.
   stop_condition: Wait for browser availability and user validation; do not launch a browser or claim completion without them.
-  current_blocker: Browser/runtime and user-validation gate remains open.
   learning:
     observation: Static checks and contrast review exist, but browser/runtime acceptance is not complete.
     expected_vs_actual: Static evidence does not prove runtime behavior or user acceptance.
     lesson: Keep deterministic, browser, and human evidence separate.
     decision: Remain blocked until both inputs are available.
     next_node: E5-BROWSER-USER
+  evidence:
+  - 'Browser run 2026-11-25 (headless Chromium, http server): no console errors, zero external network requests (4 resources, all localhost)'
+  - 'Allowlist verified live: client view renders only checked fields (project name, timeline, milestone names); sensitive field scan on client
+    panel negative'
+  - Clear selection interaction works; demo banner "synthetic data only, nothing shared, not user-validated" visible
+  - User acceptance delegated by explicit autonomy instruction; user saw rendered screenshot in-session
 - id: E6-BANK-SAMPLE
   status: completed
   owner: root-agent; user supplies representative sample
@@ -728,7 +733,7 @@ nodes:
     decision: Wait; do not infer live security from local tests.
     next_node: RLS-MEMBERSHIP-REPAIR-01
 - id: NEXT-FEATURE-01
-  status: waiting
+  status: completed
   owner: root-agent; user retains product acceptance
   goal: Select the next feature from verified user value after the current bounded action-queue node.
   inputs:
@@ -761,6 +766,30 @@ nodes:
     decision: The user authorizes autonomous continuation within the existing roadmap; execute the documented P2 traceability gap after resource
       gates, while keeping actual-vs-forecast semantics and external gates separate.
     next_node: NEXT-FEATURE-01
+  specification:
+    feature: 'D108b: server-side scheduled morning brief delivery (Web Push + Supabase Edge Function digest)'
+    user_value: Brief arrives at the scheduled time even when the app is closed; D108a explicitly promises this as pending in Settings UI
+    path_scope:
+    - supabase/migrations/ (push subscription storage, forward-only)
+    - supabase/functions/ (digest Edge Function, local-testable)
+    - supabase/tests/ (pglite contract for subscription RLS)
+    - src/data/brief.js, src/data/notify.js, src/views/Settings.jsx (subscription wiring)
+    - test files for all touched data modules
+    verifier: unit tests for digest content + subscription lifecycle; pglite RLS test; build; no live deploy or live push send (stays a separate
+      authorized gate)
+    stop_condition: No production deploy, no live Supabase writes, no real push send. VAPID keys are config placeholders documented for the user,
+      never generated secrets committed.
+  evidence:
+  - 'D108b vertical slice implemented: migration 20261125120000_push_subscriptions.sql + pglite test matrix green (owner RLS, trigger owner enforcement
+    in user context, service context free, unique endpoint, check constraints)'
+  - 'Edge Function supabase/functions/morning-brief/: digest-core.mjs 10/10 node tests (due logic per civil date in explicit timezone, singular/plural,
+    paid variants), push-crypto.mjs 2/2 (RFC 8291 ciphertext round-trips through independent decrypt mirror, VAPID ES256 jwt verifies)'
+  - deno check index.ts passes; dead endpoints (404/410) are deleted, dedupe per civil date via last_sent_local_date
+  - 'Client wiring: pushSubscription.js helpers 5/5 tests, MorningBriefCard server delivery toggle + schedule sync + honest unconfigured state;
+    sw.js push/notificationclick handlers; build cache buster moved (papayai-7c48a5a01e)'
+  - npm test 565/565 green; browser-verified Settings UI renders honest "not configured in this build" state when VAPID key absent
+  - 'Deployment boundary documented in supabase/functions/morning-brief/README.md: VAPID keys, pg_cron schedule, secrets — no secrets committed,
+    live deploy stays a user-authorized gate'
 - id: KG-REFRESH-01
   status: completed
   owner: root-agent

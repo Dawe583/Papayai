@@ -1,6 +1,6 @@
 /* D94 - offline service worker. Vsechny znaky jsou ASCII, zakazane pomlcky
    U+2010 az U+2015 a U+2212 se sem nedostanou. Komentare cesky. */
-const CACHE = "papayai-a434683069";
+const CACHE = "papayai-7c48a5a01e";
 const SHELL = ["/", "/index.html", "/app.js", "/app.css", "/manifest.json", "/icon.svg"];
 
 /* Instalace predcacheje aplikanec shell a ihned se ujme kontroly. */
@@ -20,6 +20,43 @@ self.addEventListener("activate", (event) => {
         keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
+  );
+});
+
+/* D108b - push doruceni ze serveru, kdyz aplikace nebezi. Payload je json
+   s title/body; poskozena data se tise ignoruji, zadne vymyslene texty. */
+self.addEventListener("push", (event) => {
+  let title = "Papayai";
+  let body = "";
+  try {
+    const data = event.data ? event.data.json() : null;
+    if (data && typeof data === "object") {
+      if (typeof data.title === "string" && data.title) title = data.title;
+      if (typeof data.body === "string") body = data.body;
+    }
+  } catch {
+    /* Poskozeny payload neblokuje doruceni - titulek zustava vychozi. */
+  }
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: "/icon.svg",
+      badge: "/icon.svg",
+      data: { url: "/" },
+    })
+  );
+});
+
+/* Klik na oznameni otevre nebo zfokusuje aplikaci. */
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ("focus" in client) return client.focus();
+      }
+      return self.clients.openWindow("/");
+    })
   );
 });
 

@@ -23,6 +23,43 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+/* D108b - push doruceni ze serveru, kdyz aplikace nebezi. Payload je json
+   s title/body; poskozena data se tise ignoruji, zadne vymyslene texty. */
+self.addEventListener("push", (event) => {
+  let title = "Papayai";
+  let body = "";
+  try {
+    const data = event.data ? event.data.json() : null;
+    if (data && typeof data === "object") {
+      if (typeof data.title === "string" && data.title) title = data.title;
+      if (typeof data.body === "string") body = data.body;
+    }
+  } catch {
+    /* Poskozeny payload neblokuje doruceni - titulek zustava vychozi. */
+  }
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: "/icon.svg",
+      badge: "/icon.svg",
+      data: { url: "/" },
+    })
+  );
+});
+
+/* Klik na oznameni otevre nebo zfokusuje aplikaci. */
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ("focus" in client) return client.focus();
+      }
+      return self.clients.openWindow("/");
+    })
+  );
+});
+
 /* Site: network-first, pri vypadku cache. Cizorode API volani (trhy) vzdy
    propustime na sit a nikdy je necachujeme - data musi byt cerstva. */
 self.addEventListener("fetch", (event) => {

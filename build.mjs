@@ -22,6 +22,7 @@ await build({
     "process.env.NODE_ENV": '"production"',
     PROCESS_ENV_SUPABASE_URL: JSON.stringify(process.env.VITE_SUPABASE_URL || ""),
     PROCESS_ENV_SUPABASE_ANON_KEY: JSON.stringify(process.env.VITE_SUPABASE_ANON_KEY || ""),
+    PROCESS_ENV_VAPID_PUBLIC_KEY: JSON.stringify(process.env.VITE_VAPID_PUBLIC_KEY || ""),
   },
   jsx: "automatic",
   loader: { ".js": "jsx", ".jsx": "jsx", ".woff2": "dataurl", ".svg": "dataurl" },
