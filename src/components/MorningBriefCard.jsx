@@ -143,6 +143,10 @@ export function MorningBriefScheduler() {
       if (document.visibilityState === "visible") checkTimeZone();
     };
 
+    /* Boot catch-up: aplikace spustena az po planovanem case jeste dnes
+       doruci brief, pokud ho zadny tab nevzal. Bez targetu plati jen
+       wall-clock floor v aktualni zone. */
+    void deliverIfDue(readTimeZone(), null);
     scheduleNext();
     window.addEventListener("focus", checkTimeZone);
     document.addEventListener("visibilitychange", checkVisibility);
