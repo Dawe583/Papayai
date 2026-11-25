@@ -122,3 +122,48 @@ export function writeBriefPreference(storage, preference) {
     /* Storage muze byt v soukromem rezimu nedostupny. */
   }
 }
+
+/* Vrati mistni datum, kdyz je brief podle preference splatny a jeste nebyl
+   dorucen. Explicitni zona drzi vypocet nezavisly na hostitelskem case. */
+export function getBriefDeliveryDate(
+  preference,
+  now,
+  timeZone,
+  deliveredLocalDate = null
+) {
+  if (
+    !preference ||
+    preference.enabled !== true ||
+    !wholeInRange(preference.hour, 0, 23) ||
+    !wholeInRange(preference.minute, 0, 59) ||
+    !(now instanceof Date) ||
+    !Number.isFinite(now.getTime()) ||
+    typeof timeZone !== "string" ||
+    !timeZone
+  ) return null;
+
+  let parts;
+  try {
+    parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(now);
+  } catch {
+    return null;
+  }
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  const localDate = `${values.year}-${values.month}-${values.day}`;
+  const hour = Number(values.hour);
+  const minute = Number(values.minute);
+  if (
+    localDate === deliveredLocalDate ||
+    hour < preference.hour ||
+    (hour === preference.hour && minute < preference.minute)
+  ) return null;
+  return localDate;
+}

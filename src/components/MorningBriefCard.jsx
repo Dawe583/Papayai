@@ -9,6 +9,7 @@ import { useStore } from "../data/store";
 import { buildAttentionFeed } from "../data/scenarios";
 import {
   buildMorningBrief,
+  getBriefDeliveryDate,
   nextBriefAt,
   readBriefPreference,
   writeBriefPreference,
@@ -40,20 +41,43 @@ export default function MorningBriefCard() {
       ),
     [data && data.deadlines, data && data.promises, data && data.invoices]
   );
-
   /* Aktualni brief drzime v refu, aby zmena dat neplanovala znova. */
   const briefRef = useRef(brief);
   briefRef.current = brief;
 
+
+  /* Ref this component only; it does not coordinate tabs or server runs. */
+  const deliveredDateRef = useRef(null);
+
   useEffect(() => {
     if (!preference.enabled || permission !== "granted") return undefined;
-    const delay =
-      nextBriefAt(new Date(), preference.hour, preference.minute) - Date.now();
-    const timer = setTimeout(() => {
-      const current = briefRef.current;
-      showNotification(current.title, current.body);
-    }, delay);
-    return () => clearTimeout(timer);
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    let active = true;
+    let timer;
+    const scheduleNext = () => {
+      const delay =
+        nextBriefAt(new Date(), preference.hour, preference.minute) - Date.now();
+      timer = setTimeout(() => {
+        if (!active) return;
+        const deliveredDate = getBriefDeliveryDate(
+          preference,
+          new Date(),
+          timeZone,
+          deliveredDateRef.current
+        );
+        if (deliveredDate) {
+          deliveredDateRef.current = deliveredDate;
+          const current = briefRef.current;
+          showNotification(current.title, current.body);
+        }
+        scheduleNext();
+      }, delay);
+    };
+    scheduleNext();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [preference.enabled, preference.hour, preference.minute, permission]);
 
   function savePreference(next) {

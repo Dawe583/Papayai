@@ -6,8 +6,33 @@ import {
   buildMorningBrief,
   nextBriefAt,
   readBriefPreference,
+  getBriefDeliveryDate,
   writeBriefPreference,
 } from "./brief.js";
+
+test("delivery date is returned only once the configured local wall time is due", () => {
+  const preference = { enabled: true, hour: 9, minute: 0 };
+  const instant = new Date("2026-06-04T12:00:00Z");
+  assert.equal(getBriefDeliveryDate(preference, instant, "America/New_York"), null);
+  assert.equal(getBriefDeliveryDate(preference, instant, "Asia/Tokyo"), "2026-06-04");
+  assert.equal(getBriefDeliveryDate(preference, new Date("2026-06-04T13:00:00Z"), "America/New_York"), "2026-06-04");
+  assert.equal(getBriefDeliveryDate(preference, instant, "Asia/Tokyo", "2026-06-04"), null);
+});
+
+test("delivery date rejects invalid timezone, disabled preference, and invalid time", () => {
+  const instant = new Date("2026-06-04T12:00:00Z");
+  assert.equal(getBriefDeliveryDate({ enabled: true, hour: 8, minute: 0 }, instant, "Not/AZone"), null);
+  assert.equal(getBriefDeliveryDate({ enabled: false, hour: 8, minute: 0 }, instant, "UTC"), null);
+  assert.equal(getBriefDeliveryDate({ enabled: true, hour: 24, minute: 0 }, instant, "UTC"), null);
+});
+
+test("delivery date prevents duplicate delivery during DST fallback", () => {
+  const preference = { enabled: true, hour: 1, minute: 30 };
+  const first = new Date("2026-11-01T05:30:00Z");
+  const second = new Date("2026-11-01T06:30:00Z");
+  assert.equal(getBriefDeliveryDate(preference, first, "America/New_York"), "2026-11-01");
+  assert.equal(getBriefDeliveryDate(preference, second, "America/New_York", "2026-11-01"), null);
+});
 
 function memoryStorage() {
   const data = new Map();
