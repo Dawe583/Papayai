@@ -17,6 +17,8 @@ import {
   Wallet,
 } from "lucide-react";
 import { useStore } from "../data/store";
+import { buildDashboardActions } from "../data/dashboardActions";
+import { buildFollowUpQueue } from "../data/growth";
 import { fetchCrypto, money } from "../data/crypto";
 import { fetchFiatRates } from "../data/fiat";
 import { useMarkets } from "../data/marketHooks";
@@ -42,7 +44,7 @@ const BENTO_WIDGETS = [
   { key: "scores", label: "Focus, Strain & Runway" },
   { key: "cashflow", label: "6-Month Cash Flow" },
   { key: "kpi", label: "Workspace KPIs" },
-  { key: "deadlines", label: "Urgent Deadlines" },
+  { key: "deadlines", label: "Action Queue" },
   { key: "crypto", label: "Crypto Tracker" },
   { key: "activity", label: "Recent Activity" },
 ];
@@ -353,6 +355,14 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
   const urgentniTerminy = useMemo(
     () => seraditUrgentniTerminy(deadlines, today),
     [deadlines, today]
+  );
+  const growthFollowUps = useMemo(
+    () => buildFollowUpQueue(seznam(data && data.leads), seznam(data && data.proposals), today),
+    [data, today]
+  );
+  const dashboardActions = useMemo(
+    () => buildDashboardActions(urgentniTerminy, growthFollowUps),
+    [urgentniTerminy, growthFollowUps]
   );
 
   const metriky = useMemo(() => deriveMetrics(data), [data]);
@@ -667,7 +677,7 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
         </section>
       ) : null}
 
-      {/* Stredni Bento rada: 6-mesicni Cash Flow SVG graf + Urgentni terminy */}
+      {/* Stredni Bento rada: 6-mesicni Cash Flow SVG graf + Action Queue */}
       {layout.cashflow || layout.deadlines ? (
         <div
           className={
@@ -683,12 +693,12 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
           ) : null}
 
           {layout.deadlines ? (
-            <section className="bento-card bento-deadlines" aria-labelledby="urgent-title">
+            <section className="bento-card bento-deadlines" aria-labelledby="action-queue-title">
               <div className="bento-card__head">
                 <div>
                   <span className="bento-eyebrow">Action Queue</span>
-                  <h2 id="urgent-title" className="bento-title">
-                    Urgent Deadlines
+                  <h2 id="action-queue-title" className="bento-title">
+                    Next Actions
                   </h2>
                 </div>
                 <button
@@ -701,14 +711,14 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
                 </button>
               </div>
 
-              {urgentniTerminy.length > 0 ? (
+              {dashboardActions.length > 0 ? (
                 <div className="bento-list">
-                  {urgentniTerminy.map((item) => (
+                  {dashboardActions.map((item) => (
                     <button
-                      key={item.id || item.title + item.due}
+                      key={item.kind + ":" + (item.type || "") + ":" + String(item.id ?? item.title + item.due)}
                       type="button"
                       className="bento-list-row"
-                      onClick={() => navigate("tasks", { type: "openTask", taskId: item.id })}
+                      onClick={() => navigate(item.route.screen, item.route.intent)}
                     >
                       <span className="bento-list-row__main">
                         <span className="bento-list-row__title">{item.title}</span>
@@ -726,8 +736,8 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
                 </div>
               ) : (
                 <EmptyState
-                  title="No urgent deadlines"
-                  detail="Open deadlines with a due date appear here in priority order."
+                  title="No open actions"
+                  detail="Open deadlines and Growth follow-ups appear here by due date."
                   action={{
                     label: "Add deadline",
                     onClick: () => navigate("tasks", { type: "newTask" }),

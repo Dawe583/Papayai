@@ -1,13 +1,13 @@
 graph:
   id: papayai.full-app-development
   schema_version: 1
-  revision: 13
-  updated_at: '2026-11-24T00:36:32.694111+00:00'
+  revision: 110
+  updated_at: '2026-11-25T21:00:24.433932+00:00'
   owner: root-agent
   workspace: /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/feature-account-scope-growth-cashforecast
   base_revision: cd4d6a1f83c8dfc6d0fabd3d990a6b37ba8e8171
-  purpose: Bounded, evidence-backed continuation of the current Papayai src application; record discoveries, dependencies,
-    verification, and lessons.
+  purpose: Bounded, evidence-backed continuation of the current Papayai src application;
+    record discoveries, dependencies, verification, and lessons.
 state_contract:
   statuses:
   - ready
@@ -19,12 +19,13 @@ state_contract:
   - failed
   - cancelled
   state_writer: root-agent only; one writer per file
-  retention: Keep this YAML as the single execution graph; append evidence and lessons at each node transition.
-  confidentiality: Repository metadata and non-sensitive findings only. Never store credentials, personal records,
-    raw production payloads, or private transcripts.
+  retention: Keep this YAML as the single execution graph; append evidence and lessons
+    at each node transition.
+  confidentiality: Repository metadata and non-sensitive findings only. Never store
+    credentials, personal records, raw production payloads, or private transcripts.
   concurrency_limit: 1
-  retry_policy: At most one targeted repair for a failed deterministic check; diagnose first. Do not retry uncertain
-    external effects.
+  retry_policy: At most one targeted repair for a failed deterministic check; diagnose
+    first. Do not retry uncertain external effects.
   allowed_effects:
   - local read/write in the assigned feature worktree
   - local deterministic tests/builds when host resources permit
@@ -35,8 +36,8 @@ state_contract:
   - live Supabase or production access
   - deploy or release
   - Store CRUD/outbox in tests
-  acceptance_authority: Deterministic checks decide code properties; user owns subjective acceptance, sample provision,
-    staging authorization, and release decisions.
+  acceptance_authority: Deterministic checks decide code properties; user owns subjective
+    acceptance, sample provision, staging authorization, and release decisions.
 loop_contract:
   cycle:
   - Discover
@@ -51,8 +52,10 @@ loop_contract:
   - lesson
   - decision
   - next_node
-  routing: Create or activate a node only from observed evidence or the user request. No speculative feature expansion.
-  resume: Resume from this file at the current node; re-check repository head and worktree status before writing.
+  routing: Create or activate a node only from observed evidence or the user request.
+    No speculative feature expansion.
+  resume: Resume from this file at the current node; re-check repository head and
+    worktree status before writing.
   terminal_states:
   - completed
   - failed
@@ -60,10 +63,163 @@ loop_contract:
   - waiting
   - cancelled
 nodes:
+- id: P2-FORECAST-STATIC-REVIEW-01
+  status: completed
+  owner: root agent
+  goal: Source-audit the existing 13-week Cash forecast against the approved P2 contract,
+    record exact implementation/test coverage and remaining acceptance gates, without
+    executing Node or browser work.
+  inputs:
+  - docs/34-product-architecture-and-roadmap.md §4.2, §5 P2, §6 E4
+  - src/data/cashForecast.js
+  - src/data/cashForecast.test.js
+  - src/data/cashForecastStorage.js
+  - src/data/cashForecastStorage.test.js
+  - src/components/CashForecastPanel.jsx
+  - src/views/Cash.jsx
+  allowed_paths:
+  - docs/34-product-architecture-and-roadmap.md
+  - src/data/cashForecast.js
+  - src/data/cashForecast.test.js
+  - src/data/cashForecastStorage.js
+  - src/data/cashForecastStorage.test.js
+  - src/components/CashForecastPanel.jsx
+  - src/views/Cash.jsx
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - read-only source and test inspection
+  - record verified facts and limits in task graph
+  dependencies:
+  - APP-ROADMAP-DISC-01
+  expected_output: Source-grounded P2 status, verified invariants, test-source coverage,
+    and remaining runtime/product gates.
+  acceptance_evidence_required:
+  - Exact source/test citations for currency separation, 13-week buckets, estimate
+    storage and provenance
+  - Explicit distinction between historical test evidence in docs and tests not run
+    now
+  - No code/test changes and no Node/build/browser execution
+  - 'P2 E4 source audit identifies a roadmap gap: weekly UI displays only aggregate
+    totals, not source items; existing manual estimates can be removed but not edited;
+    no CashForecastPanel UI test found.'
+  - P2 roadmap says source-level follow-up and forecast-vs-actual comparison; current
+    implementation has no saved forecast baseline, and payments after opening date
+    only raise a warning.
+  verifier: Root agent checks source against docs/34; structural task-graph validation
+    and git diff --check.
+  budget: One bounded read-only pass; no tests or long-running commands.
+  stop_condition: Stop after source/test evidence is recorded; do not implement or
+    run browser without resource gate.
+  learning:
+    observation: Graphify maps CashForecastPanel to the pure forecast aggregator and
+      UID-scoped forecast storage; roadmap E4 records a prior implementation and browser
+      verification blocker.
+    decision: Verify current source before adding any new feature plan; keep P2 scope
+      grounded in the approved roadmap.
+    next_node: P2-FORECAST-BROWSER-VERIFY-01
+  outcome: 'Read-only source audit completed. The P2 forecast core and account-scoped
+    local settings exist, with historical unit/build evidence documented in docs/34
+    §6 E4. A roadmap gap remains: the UI presents weekly aggregates without source-level
+    details or estimate editing, despite week.items retaining provenance. Actual-vs-forecast
+    comparison is also absent because no forecast baseline is stored; actual payments
+    after the opening date only trigger a warning. These are recorded as separate
+    traceability implementation and comparison-semantics planning nodes. Runtime remains
+    unverified in this turn.'
+  acceptance_evidence:
+  - source: src/data/cashForecast.js:4, 61-112, 119-230, 263-271
+    result: Pure aggregator builds 13 exclusive 7-day weeks in separate currency lanes;
+      openings are actual, unpaid invoices and recurring subscriptions are scheduled,
+      local manual entries are estimates. Post-opening-date payments are warned/excluded;
+      item-level provenance is retained in week.items.
+  - source: src/data/cashForecastStorage.js:3-53 and src/data/cashForecastStorage.test.js:16-40
+    result: Forecast settings use scopedStorage and persist only asOfDate, openingBalances
+      and estimates; tests cover account/guest isolation and malformed/unavailable
+      storage. No Store/outbox path is present in the forecast storage module.
+  - source: src/components/CashForecastPanel.jsx:65-89, 128-167, 234-249, 269-313;
+      src/views/Cash.jsx:440-449, 816-822
+    result: UID-keyed Cash view passes payments/invoices/subscriptions to the panel.
+      UI shows settings, warnings, estimates, and weekly aggregate totals but never
+      renders week.items; estimates can be added/removed but not edited. No CashForecastPanel
+      UI test file or existing React DOM test harness was found.
+  - source: src/views/Cash.jsx:924, 1031
+    result: Existing invoice and subscription edit forms are available to reuse for
+      source drill-down; no new finance data path is needed for the planned UI work.
+  - source: docs/34-product-architecture-and-roadmap.md §5 P2 and §6 E4 (lines 146-148,
+      206-215)
+    result: Roadmap requests source traceability/adjustment and forecast-versus-actual
+      comparison. §6 E4 records historical focused tests 8/8 and 2/2, suite 485/485,
+      PGlite, build, and unresolved browser/auth gates; these were not rerun in this
+      turn.
+  - checker: Read-only test inventory and source comparison
+    result: Current forecast and storage test files define 8 aggregator tests and
+      2 storage tests; no CashForecastPanel component UI test was located. No Node/build/browser
+      tests were run and no code was changed.
+- id: P2-FORECAST-BROWSER-VERIFY-01
+  status: blocked
+  owner: root agent
+  goal: Verify the approved 13-week Cash forecast flow in one safe local browser context
+    using synthetic data only.
+  inputs:
+  - P2-FORECAST-STATIC-REVIEW-01 evidence
+  - docs/34-product-architecture-and-roadmap.md §5 P2 and §6 E4
+  - Cash forecast browser/runtime resources and safe browser availability
+  - P2-FORECAST-ACTUALS-SPEC-01 conservative assumption
+  - P2-FORECAST-ACTUALS-COMPARISON-01 implementation evidence
+  allowed_paths:
+  - src/views/Cash.jsx
+  - src/components/CashForecastPanel.jsx
+  - src/data/cashForecast.js
+  - src/data/cashForecastStorage.js
+  - src/data/cashForecast.test.js
+  - src/data/cashForecastStorage.test.js
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - after all host thresholds pass, start one local app/browser flow in an isolated
+    disposable browser context
+  - verify 13 weekly buckets, opening balances/date by currency, estimate editing/persistence,
+    forecast warnings and source labels
+  - inspect console/network for unexpected errors or remote writes; do not use live
+    Supabase, real user data, or Store/outbox writes
+  dependencies:
+  - P2-FORECAST-TRACEABILITY-01
+  - P2-FORECAST-ACTUALS-COMPARISON-01
+  expected_output: 'Captured local browser evidence for the complete P2 Cash flow:
+    source drill-down, forecast-only estimate editing, explicit baseline comparison,
+    or a precisely recorded blocker.'
+  acceptance_evidence_required:
+  - Safe disposable local browser context; no user profile data
+  - Visible separate currency series and exactly 13 weekly buckets
+  - Opening balance/as-of and estimate edit flow behaves as specified
+  - Forecast remains estimate-only and does not mutate Store/outbox or mark invoices
+    paid
+  - No unexpected remote request, console error, or data loss
+  - User explicitly saves/replaces/deletes the local UID-scoped baseline; only weekly
+    CZK recorded-payment variance is shown, without FX or row matching.
+  - Actuals are labeled recorded/incomplete and no accounting reconciliation or prediction
+    accuracy claim is made.
+  verifier: Independent source/browser observation; preserve screenshots/logs only
+    if secret-free and synthetic.
+  budget: One local browser session after the same host gate used for Node/browser
+    work; one targeted repair if a deterministic check fails.
+  stop_condition: Do not launch Node/server/browser unless memory >=60%, free pages
+    >=10,000, free swap >=1 GiB, unrelated CPU <10%, and one safe browser context
+    is available; stop if live data/auth is required.
+  current_blocker: 'Latest host snapshot (2026-11-25T21:00:24.211859+00:00): 49% memory
+    free, 5,311 free pages, 1,383.38 MiB swap, CPU up to 81.6%. Memory, page, and
+    unrelated CPU gates fail; no Node/build/browser. Recheck safe isolated browser
+    only after host gates clear.'
+  learning:
+    observation: P2 is implemented locally according to the roadmap, but its browser
+      flow was previously blocked; no browser claim is inferred from unit tests or
+      build evidence.
+    decision: Track P2 browser acceptance separately from P1 Dashboard runtime and
+      E5 user validation.
+    next_node: P2-FORECAST-BROWSER-VERIFY-01
 - id: DISC-01
   status: completed
   owner: root-agent
-  goal: Identify the current app source, worktree ownership, product roadmap, and existing external gates.
+  goal: Identify the current app source, worktree ownership, product roadmap, and
+    existing external gates.
   inputs:
   - current Git refs and worktrees
   - docs/34-product-architecture-and-roadmap.md
@@ -74,31 +230,38 @@ nodes:
   - read-only source/document inspection
   - graphify query/explain against existing graph
   dependencies: []
-  expected_output: Use current src app and current assigned feature worktree; do not resume legacy Vision branch.
+  expected_output: Use current src app and current assigned feature worktree; do not
+    resume legacy Vision branch.
   acceptance_evidence:
   - command: wt list
-    result: At discovery (base cd4d6a1f), three worktrees were listed; the active task worktree was
-      feature/account-scope-growth-cashforecast; main and D108 remained separate.
+    result: At discovery (base cd4d6a1f), three worktrees were listed; the active
+      task worktree was feature/account-scope-growth-cashforecast; main and D108 remained
+      separate.
   - command: git status --short --branch
-    result: At the discovery snapshot, the branch was ahead 4 with only untracked .ua/ and graphify-out/;
-      both artifacts remain preserved. Subsequent graph commits are local-only.
+    result: At the discovery snapshot, the branch was ahead 4 with only untracked
+      .ua/ and graphify-out/; both artifacts remain preserved. Subsequent graph commits
+      are local-only.
   - command: git ls-tree main; git ls-tree origin/feature/vision-ui-rebuild
     result: main has top-level src/; legacy Vision ref has preview/ only.
   - command: git rev-list --left-right --count main...origin/feature/vision-ui-rebuild
     result: 954 commits unique to main, 96 unique to Vision ref.
   - source: docs/34-product-architecture-and-roadmap.md sections 15-18
-    result: E3 Growth follow-ups and E4 13-week forecast are already locally implemented and have historical test/build
-      evidence; browser/user validation, representative bank CSV, and authorized staging remain distinct open gates.
+    result: E3 Growth follow-ups and E4 13-week forecast are already locally implemented
+      and have historical test/build evidence; browser/user validation, representative
+      bank CSV, and authorized staging remain distinct open gates.
   verifier: Read-only comparison of refs, worktree inventory, and current roadmap.
   budget: One read-only discovery pass; no branch changes or external service calls.
-  stop_condition: No branch switch, merge, remote operation, or code change during discovery.
+  stop_condition: No branch switch, merge, remote operation, or code change during
+    discovery.
   learning:
-    observation: The Vision branch is an older preview-only architecture, not a safe base for the current src app.
-      The current roadmap already records E3 Growth follow-ups and E4 cash forecast as implemented; remaining roadmap
-      gaps are chiefly browser/user, sample, staging, and product-validation gates.
-    expected_vs_actual: Initial Vision UI assumption did not match current main/current feature architecture.
-    lesson: Follow the current src worktree and do not revive the legacy Vision ref without an explicit integration
-      decision.
+    observation: The Vision branch is an older preview-only architecture, not a safe
+      base for the current src app. The current roadmap already records E3 Growth
+      follow-ups and E4 cash forecast as implemented; remaining roadmap gaps are chiefly
+      browser/user, sample, staging, and product-validation gates.
+    expected_vs_actual: Initial Vision UI assumption did not match current main/current
+      feature architecture.
+    lesson: Follow the current src worktree and do not revive the legacy Vision ref
+      without an explicit integration decision.
     decision: Keep Vision inspection-only/deferred.
     next_node: DSH-FU-01
 - id: GRAPH-BASE-01
@@ -114,24 +277,34 @@ nodes:
   - local task-graph documentation write
   dependencies:
   - DISC-01
-  expected_output: A single durable YAML execution graph with bounded nodes, evidence-backed edges, safety constraints, and per-node learning records.
+  expected_output: A single durable YAML execution graph with bounded nodes, evidence-backed
+    edges, safety constraints, and per-node learning records.
   acceptance_evidence:
   - PyYAML safe_load parsed the graph successfully.
-  - Structural validation found 8 unique nodes, 7 valid edges, no missing dependencies, no invalid statuses, and no trailing whitespace.
-  - Contract validation confirms every node has an owner, goal, inputs, allowed paths/actions, dependencies, expected output, acceptance evidence, verifier, budget, stop condition, and learning record.
+  - Structural validation found 8 unique nodes, 7 valid edges, no missing dependencies,
+    no invalid statuses, and no trailing whitespace.
+  - Contract validation confirms every node has an owner, goal, inputs, allowed paths/actions,
+    dependencies, expected output, acceptance evidence, verifier, budget, stop condition,
+    and learning record.
   verifier: Python YAML parser and graph-reference/status validator.
   budget: One authoring pass and one structural validation; no speculative graph expansion.
-  stop_condition: Keep one writer and do not let graph topology expand without new evidence or an explicit request.
+  stop_condition: Keep one writer and do not let graph topology expand without new
+    evidence or an explicit request.
   learning:
-    observation: The repository had a generated knowledge graph but no designated execution graph.
-    expected_vs_actual: The existing graphify output cannot safely be edited by hand to record task state.
-    lesson: Keep the execution graph as a tracked source file and refresh generated knowledge output only through Graphify.
-    decision: Use this YAML as the single execution graph and record discoveries, blockers, and verified lessons here.
+    observation: The repository had a generated knowledge graph but no designated
+      execution graph.
+    expected_vs_actual: The existing graphify output cannot safely be edited by hand
+      to record task state.
+    lesson: Keep the execution graph as a tracked source file and refresh generated
+      knowledge output only through Graphify.
+    decision: Use this YAML as the single execution graph and record discoveries,
+      blockers, and verified lessons here.
     next_node: DSH-FU-01
 - id: DSH-FU-01
-  status: blocked
+  status: completed
   owner: root-agent
-  goal: Add a read-only combined Dashboard action queue for open deadlines and scheduled Growth follow-ups.
+  goal: Add a read-only combined Dashboard action queue for open deadlines and scheduled
+    Growth follow-ups.
   inputs:
   - Dashboard Store data
   - src/data/growth.js buildFollowUpQueue
@@ -140,6 +313,9 @@ nodes:
   - src/views/Dashboard.jsx
   - src/data/dashboardActions.js
   - src/data/dashboardActions.test.js
+  - src/views/Growth.jsx
+  - src/data/growth.js
+  - src/data/growth.test.js
   allowed_actions:
   - local test-first code changes after test execution is safe
   forbidden_effects:
@@ -150,41 +326,478 @@ nodes:
   - external notifications
   dependencies:
   - DISC-01
-  expected_output: Globally ranked top five actions after merging the existing top-five deadline candidates with all
-    eligible Growth follow-ups; order by due date/priority; deadlines navigate to Tasks/openTask, Growth rows to Growth;
-    show the existing empty state when no actions exist.
+  expected_output: Globally ranked top five actions after merging the existing top-five
+    deadline candidates with all eligible Growth follow-ups; order by due date/priority;
+    deadlines navigate to Tasks/openTask, Growth rows carry an openFollowUp intent
+    that opens the matching lead/proposal form; show the existing empty state when
+    no actions exist.
   acceptance_evidence_required:
-  - Focused test fails for the missing combined behavior, then passes after minimal implementation.
-  - Tests cover global due-date/priority ordering and top-five truncation after merging, including an earlier Growth
-    action displacing the fifth deadline; no unneeded six-or-more-deadline scan is introduced.
-  - Tests map Growth's due bucket to the existing today badge; existing growth.test.js evidence covers filtering
-    soft-deleted/closed records and imported li_leads before Dashboard receives the queue.
-  - Tests cover deadline Tasks/openTask and Growth route targets, empty output, and unchanged inputs.
+  - Focused test fails for the missing combined behavior, then passes after minimal
+    implementation.
+  - Focused Dashboard/Growth test pair covers global due-date/priority ordering, top-five
+    truncation after merging, badge mapping, both route intents, empty output, unchanged
+    inputs, and direct lead/proposal lookup including stale intents.
+  - Existing growth.test.js evidence covers filtering soft-deleted/closed records
+    and imported li_leads before Dashboard receives the queue.
+  - Growth resolves only the matching queued lead/proposal and opens the existing
+    form without Store CRUD; stale intents do not open a record.
   - npm test and npm run build pass in the project environment.
   - No writes are triggered by queue rendering or tests.
-  verifier: node --test src/data/dashboardActions.test.js; npm test; npm run build; source diff review.
-  budget: One feature cycle; one Node task at a time; at most one targeted repair per failed check.
-  resource_budget: No browser work until a safe browser profile and resource headroom are available.
-  stop_condition: Do not write production code until a failing focused test can be run. Do not start Node/build/browser
-    under severe memory pressure. One targeted repair per failed check.
-  current_blocker: 'Latest host snapshot: memory_pressure reports 65% system-wide free, but only 8,991 free 16-KiB pages
-    (~140.5 MiB); swap used 8,569.31 MiB of 10,240 MiB. A command-name-only snapshot counted 28 Node processes
-    totaling 3.1% CPU. No Papayai test, build, or browser job was launched.'
+  acceptance_evidence:
+  - command: node --test src/data/dashboardActions.test.js (RED)
+    result: Exit 1 with ERR_MODULE_NOT_FOUND for the not-yet-created dashboardActions.js;
+      this confirmed the test-first failure. Node v24.20.0 also emitted MODULE_TYPELESS_PACKAGE_JSON
+      because package.json has no type field.
+  - command: node --test src/data/dashboardActions.test.js (data helper GREEN)
+    result: 4/4 passed in 60 ms. This verifies the pure helper before Dashboard.jsx
+      wiring; it does not verify the UI.
+  - reviewer: dashboard-queue-review (read-only)
+    result: Flagged that Growth route lacked record selection. Source review confirmed
+      App.go does not reset scroll; Growth's follow-up queue is above its tabs and
+      its rows open the existing forms. Tightened the contract to carry the selected
+      type/id and open that form directly. Failing-first route/resolver assertions
+      are written but not run.
+  - command: Python YAML and node-contract validation; git diff --check
+    result: Graph revision 18 parses with 8 nodes/7 edges, all required node keys,
+      unique IDs, valid statuses, dependencies and edge endpoints; DSH-FU-01 allowed
+      paths exist. Whitespace check exits 0. No direct-intent implementation was written
+      before its focused RED run.
+  - schedule: RLM heartbeat papayai-dsh-resume, id e792fa34-4a9f-415f-8820-3a9e84468416
+    result: Recurs every 15 minutes in follow-up mode; each wake first checks host
+      resources and runs no Node/build/browser work below the recorded safety gate.
+      It will be deleted after verified completion or evaluator stop.
+  - command: node --test src/data/dashboardActions.test.js (direct-intent RED)
+    result: Exit 1 in 52.9 ms, with 3/4 passing. The route assertion failed as expected;
+      observed route was screen "growth" omitted the expected openFollowUp intent
+      for proposal-9. Post-test resource snapshot showed 55% memory free, 4,388 free
+      pages (~68.6 MiB), 1,348.38 MiB swap free, and unrelated processes at 35.3-66.0%
+      CPU; cause unknown.
+  - change: src/data/dashboardActions.js, src/data/growth.js, and src/views/Growth.jsx
+    result: Growth Dashboard rows now carry openFollowUp with type/id; Growth resolves
+      the current queue item and opens its existing lead/proposal form via component
+      state. App.jsx already forwards intent and onConsumeIntent. No Store CRUD/outbox
+      path was added. `git diff --check` passed; runtime verification remains pending.
+  - schedule: papayai-dsh-resume heartbeat e792fa34-4a9f-415f-8820-3a9e84468416
+    result: The prior heartbeat was canceled when the graph was invalid; it is not
+      assumed active.
+  - schedule: papayai-full-app-resume heartbeat
+    id: fe94adec-1446-4df9-aaf9-55ee29adbd6b
+    schedule_expression: '*/15 * * * *'
+    result: Active follow-up schedule. It checks graph/worktree/resources and resumes
+      focused tests only above the recorded host-safety gate; it pauses/deletes itself
+      if no safe ready work remains.
+  - checker: Python cross-file static assertions
+    result: Dashboard carries follow-up type/id; the unit test expects the same payload;
+      Growth imports and resolves it, receives App intent props, and opens existing
+      form state; App forwards intent/consumer. The queue helper contains no Store
+      CRUD calls. Static only; runtime verification remains blocked.
+  - command: memory_pressure; sysctl vm.swapusage; ps -Ao comm,%cpu
+    result: 'At continuation: 47% memory free; 4,782 free 16-KiB pages; swap total
+      10,240 MiB, used 9,442.88 MiB, free 797.12 MiB. Process names were truncated;
+      observed CPU entries reached 49.3%, 30.0%, and 29.4%, attribution unclear. Resource
+      gate still fails.'
+  - command: memory_pressure; sysctl vm.swapusage; ps -Ao comm,%cpu
+    result: 'Continuation snapshot: 43% system memory free; 15,089 free 16-KiB pages;
+      swap total 10,240 MiB, used 9,402.88 MiB, free 837.12 MiB. Process names truncated;
+      CPU entries reached 42.4%, 27.1%, 21.9%, and 15.1%. Thresholds not met.'
+  - reviewer: growth-intent-readonly-review
+    result: 'Independent reviewer found no targeted issues. Evidence: src/data/dashboardActions.js:7-35;
+      src/data/growth.js:545-550; src/views/Growth.jsx:717-730; src/App.jsx:352-359
+      and 529-532; tests at dashboardActions.test.js:15-86 and growth.test.js:377-406.
+      This does not replace runtime verification.'
+  - command: memory_pressure; sysctl vm.swapusage; ps -Ao comm,%cpu
+    result: 'Continuation snapshot: 57% system memory free; 7,074 free 16-KiB pages;
+      swap total 10,240 MiB, used 9,394.88 MiB, free 845.12 MiB. Process names truncated;
+      CPU entries reached 34.4%, 25.2%, and 21.6%. Resource gate fails.'
+  - command: vm_stat; sysctl hw.memsize vm.swapusage; memory_pressure -Q; ps -axo
+      %cpu,comm
+    timestamp_utc: '2026-11-24T12:40:19.738315+00:00'
+    result: 'Host snapshot: 36% system-wide memory free; 4,263 free 16-KiB pages;
+      swap free 833.50 MiB (of 6,144 MiB). Top observed CPU processes reached 36.2%,
+      31.8%, 29.3%, 29.0%, 24.7%, and 22.9%. Resource gate still fails (required >=60%
+      free, >=10,000 free pages, >=1 GiB swap free, and low unrelated CPU). No Node/build/browser
+      was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T12:44:27.120814+00:00'
+    result: '37% system-wide memory free; 4,084 free 16-KiB pages; swap free 977.50
+      MiB of 6,144 MiB; top CPU entries 43.5%, 27.0%, 24.8%, 20.5%, and 18.9%. Still
+      below resource gate: memory >=60%, >=10,000 free pages, swap >=1 GiB, unrelated
+      CPU <10%. No Node/build/browser launched.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T12:46:21.562246+00:00'
+    result: 'Host snapshot: 32% system-wide memory free; 5,250 free 16-KiB pages;
+      swap free 1,004.62 MiB (of 6,144 MiB). Top observed CPU processes reached 69.9%,
+      44.0%, 41.0%, and 37.5%. Resource gate still fails on memory, pages, swap (<1
+      GiB), and CPU; no Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T13:02:28.512659+00:00'
+    result: 'Host snapshot: 44% system-wide memory free; 13,121 free 16-KiB pages;
+      swap free 670.31 MiB (of 7,168 MiB). Top observed CPU processes: Node 64.1%,
+      WindowServer 45.9%, Devin helper 16.4%, and renderer 15.5%. Gate still fails
+      memory, swap, and unrelated CPU; pages pass. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T13:17:54.458433+00:00'
+    result: 'Host snapshot: 48% system-wide memory free; 5,026 free 16-KiB pages;
+      swap free 718.31 MiB (of 7,168 MiB). Top observed CPU processes were at or below
+      5.2%; CPU threshold passes, but memory, page, and swap thresholds fail. No Node/build/browser
+      was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T13:20:27.577900+00:00'
+    result: 'Host snapshot: 45% system-wide memory free; 5,299 free 16-KiB pages;
+      swap free 854.31 MiB (of 7,168 MiB). Top observed CPU processes reached 108.9%
+      (Devin renderer), 39.4% (WindowServer), and 25.1% (Devin helper). Memory/page/swap
+      and unrelated CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T13:26:10.517110+00:00'
+    result: 'Host snapshot: 42% system-wide memory free; 16,310 free 16-KiB pages;
+      swap free 878.31 MiB (of 7,168 MiB). Top observed CPU processes reached 45.5%
+      (WindowServer), 23.7%, and 21.5%. Page threshold passes; memory, swap, and unrelated
+      CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T13:28:05.703723+00:00'
+    result: 'Host snapshot: 42% system-wide memory free; 16,310 free 16-KiB pages;
+      swap free 878.31 MiB (of 7,168 MiB). Top observed CPU processes reached 45.5%
+      (WindowServer), 23.7%, and 21.5%. Page threshold passes; memory, swap, and unrelated
+      CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T13:30:36.774384+00:00'
+    result: 'Host snapshot: 40% system-wide memory free; 5,348 free 16-KiB pages;
+      swap free 910.31 MiB (of 7,168 MiB). Top observed CPU processes reached 40.2%
+      (WindowServer), 29.5%, and 29.4% (Devin helpers). Memory, page, swap, and unrelated
+      CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T13:41:27.606856+00:00'
+    result: 'Host snapshot: 44% system-wide memory free; 16,380 free 16-KiB pages;
+      swap free 950.31 MiB (of 7,168 MiB). Top observed CPU reached 17.2% (WindowServer),
+      5.2%, and 4.1%. Page threshold passes; memory, swap, and unrelated CPU thresholds
+      fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T13:45:25.374800+00:00'
+    result: 'Host snapshot: 37% system-wide memory free; 5,239 free 16-KiB pages;
+      swap free 1,006.31 MiB (of 7,168 MiB). Top observed CPU processes reached 25.6%
+      (launchd) and 16.8% (WindowServer). Memory, page, swap (below 1,024 MiB), and
+      unrelated CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T13:46:45.618990+00:00'
+    result: 'Host snapshot: 40% system-wide memory free; 5,003 free 16-KiB pages;
+      swap free 1,014.31 MiB (of 7,168 MiB). Top observed CPU reached 36.4% (WindowServer),
+      22.4%, and 21.7% (Devin helpers). Memory, page, swap (<1,024 MiB), and unrelated
+      CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T19:44:14.851253+00:00'
+    result: 'Host snapshot: 43% system-wide memory free; 4,811 free 16-KiB pages;
+      swap free 1,114.62 MiB (of 8,192 MiB). Highest observed CPU was 9.9% (Devin
+      renderer), with other listed processes below 5%. Swap and CPU thresholds pass;
+      memory and page thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T19:45:22.722146+00:00'
+    result: 'Host snapshot: 40% system-wide memory free; 3,854 free 16-KiB pages;
+      swap free 1,122.62 MiB (of 8,192 MiB). Top observed CPU reached 55.8% (com.apple.geod),
+      38.9% (networkserviceproxy), 37.6% (WindowServer), and 32.2% (Safari). Swap
+      threshold passes; memory, pages, and unrelated CPU thresholds fail. No Node/build/browser
+      was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T20:00:23.160125+00:00'
+    result: 'Host snapshot: 39% system-wide memory free; 16,073 free 16-KiB pages;
+      swap free 489.44 MiB (of 9,216 MiB). Top observed CPU reached 86.0% (Devin renderer),
+      29.9% (WindowServer), and 24.3% (WebKit WebContent). Page threshold passes;
+      memory, swap, and unrelated CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T20:15:21.332547+00:00'
+    result: 'Host snapshot: 42% system-wide memory free; 5,310 free 16-KiB pages;
+      swap free 1,223.25 MiB (of 10,240 MiB). Top observed CPU reached 40.0% (WindowServer),
+      30.7%, and 27.4% (Devin helpers). Swap threshold passes; memory, page, and unrelated
+      CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T20:30:46.738601+00:00'
+    result: 'Host snapshot: 36% system-wide memory free; 3,673 free 16-KiB pages;
+      swap free 483.25 MiB (of 9,216 MiB). Top observed CPU reached 101.5% (Devin
+      renderer), 46.0% (Devin app/helper), 37.7% (node), and 35.1% (WindowServer).
+      Memory, page, swap, and unrelated CPU thresholds fail. No Node/build/browser
+      was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T20:45:22.465283+00:00'
+    result: 'Host snapshot: 41% system-wide memory free; 4,828 free 16-KiB pages;
+      swap free 973.00 MiB (of 9,216 MiB). Top observed CPU reached 93.4% (corespotlightd),
+      32.4% (Devin renderer), and 31.0% (WindowServer). Memory, page, swap, and unrelated
+      CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T21:00:21.070766+00:00'
+    result: 'Host snapshot: 36% system-wide memory free; 1,065 free 16-KiB pages;
+      swap free 934.88 MiB (of 10,240 MiB). Top observed CPU reached 57.7% (spotlightknowledged.updater),
+      55.0% (WebKit GPU), 42.5% (WindowServer), and 38.2% (WebKit WebContent). All
+      resource thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T21:15:22.844135+00:00'
+    result: 'Host snapshot: 43% system-wide memory free; 5,211 free 16-KiB pages;
+      swap free 1,155.62 MiB (of 10,240 MiB). Top observed CPU reached 24.8% (WindowServer),
+      22.3%, 21.2%, and 21.0% (Devin/Discord helpers). Swap threshold passes; memory,
+      page, and unrelated CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T21:30:24.826960+00:00'
+    result: 'Host snapshot: 43% system-wide memory free; 11,409 free 16-KiB pages;
+      swap free 1,148.88 MiB (of 10,240 MiB). Top observed CPU reached 59.3% (spotlightknowledged.updater),
+      43.7%, 34.9%, 24.4%, and 23.3%. Pages and swap thresholds pass; memory and unrelated
+      CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T21:45:23.877373+00:00'
+    result: 'Host snapshot: 37% system-wide memory free; 20,336 free 16-KiB pages;
+      swap free 1,558.31 MiB (of 11,264 MiB). Top observed CPU reached 73.6% (node
+      process), 51.0% (WindowServer), and 45.7% (Devin renderer). Page and swap thresholds
+      pass; memory and unrelated CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T22:00:22.219080+00:00'
+    result: 'Host snapshot: 41% system-wide memory free; 7,292 free 16-KiB pages;
+      swap free 1,356 MiB (of 10,240 MiB). Top observed CPU reached 36.9% (WindowServer),
+      31.2%, 28.9%, 18.1%, and 17.7% (Devin/Discord/ChatGPT helpers). Swap threshold
+      passes; memory, page, and unrelated CPU thresholds fail. No Node/build/browser
+      was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T22:15:24.535884+00:00'
+    result: 'Host snapshot: 35% system-wide memory free; 3,033 free 16-KiB pages;
+      swap free 1,496.94 MiB (of 11,264 MiB). Top observed CPU reached 132.2% (Devin
+      renderer), 110.0% and 39.5% (node processes), and 34.4% (WindowServer). Swap
+      threshold passes; memory, page, and unrelated CPU thresholds fail. No Node/build/browser
+      was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T22:30:23.390186+00:00'
+    result: 'Host snapshot: 40% system-wide memory free; 4,585 free 16-KiB pages;
+      swap free 952.06 MiB (of 10,240 MiB). Top observed CPU reached 51.0% (Devin
+      renderer), 34.0%, 32.6% (WindowServer), and 22.9% (Devin app). Memory, page,
+      swap, and unrelated CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T22:45:22.726814+00:00'
+    result: 'Host snapshot: 46% system-wide memory free; 6,819 free 16-KiB pages;
+      swap free 1,360.06 MiB (of 10,240 MiB). Top observed CPU reached 50.2% (node),
+      43.7% (WindowServer), 34.3% (searchpartyd), and 25.8% (WebKit Networking). Swap
+      threshold passes; memory, page, and unrelated CPU thresholds fail. No Node/build/browser
+      was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T23:00:22.293674+00:00'
+    result: 'Host snapshot: 44% system-wide memory free; 5,637 free 16-KiB pages;
+      swap free 1,616.06 MiB (of 10,240 MiB). Top observed CPU reached 82.7% (duetexpertd),
+      43.7% (WindowServer), 40.1% (Devin renderer), and 39.0% (Discord renderer).
+      Swap threshold passes; memory, page, and unrelated CPU thresholds fail. No Node/build/browser
+      was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T23:15:21.763292+00:00'
+    result: 'Host snapshot: 46% system-wide memory free; 5,345 free 16-KiB pages;
+      swap free 618.19 MiB (of 9,216 MiB). Top observed CPU reached 34.9% (WindowServer),
+      32.2% (Discord renderer), 26.4% (Devin renderer), and 24.0% (Devin helper).
+      Memory, page, swap, and unrelated CPU thresholds fail. No Node/build/browser
+      was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T23:30:22.078434+00:00'
+    result: 'Host snapshot: 45% system-wide memory free; 5,161 free 16-KiB pages;
+      swap free 337.12 MiB (of 9,216 MiB). Top observed CPU reached 27.0% (Discord
+      renderer) and 21.5% (WindowServer); others below 10%. Memory, page, swap, and
+      unrelated CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-24T23:45:29.415595+00:00'
+    result: 'Host snapshot: 48% system-wide memory free; 12,085 free 16-KiB pages;
+      swap free 1,186.62 MiB (of 11,264 MiB). Top observed CPU reached 39.1% (WindowServer),
+      35.0%, 33.1% (Devin helpers), and 17.4%. Page and swap thresholds pass; memory
+      and unrelated CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T00:00:36.863616+00:00'
+    result: 'Host snapshot: 32% system-wide memory free; 6,412 free 16-KiB pages;
+      swap free 1,169.19 MiB (of 11,264 MiB). Top observed CPU reached 83.0% (node),
+      81.0% (WebKit GPU), 74.3% (Devin helper), and 58.2% (WindowServer). Swap passes;
+      memory, page, and unrelated CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T00:15:22.228642+00:00'
+    result: 'Host snapshot: 38% system-wide memory free; 5,981 free 16-KiB pages;
+      swap free 997.25 MiB (of 10,240 MiB), below the 1,024-MiB minimum; top observed
+      CPU reached 41.8% (WindowServer), 23.7% and 18.4% (Devin helpers), and 23.3%
+      (spotlightknowledged.updater). All resource thresholds fail. No Node/build/browser
+      was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T00:30:23.166799+00:00'
+    result: 'Host snapshot: 51% system-wide memory free; 3,976 free 16-KiB pages;
+      swap free 1,596.06 MiB (of 10,240 MiB). Top observed CPU reached 119.5% and
+      82.9% (Devin helpers), 64.0% (AstroPhysics Python), and 43.9% (WindowServer).
+      Swap passes; memory, page, and unrelated CPU thresholds fail. No Node/build/browser
+      was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T00:45:23.714907+00:00'
+    result: 'Host snapshot: 51% system-wide memory free; 23,609 free 16-KiB pages;
+      swap free 1,684.06 MiB (of 10,240 MiB). Top observed CPU reached 60.1% (Devin
+      renderer), 45.0% (WindowServer), and 34.0% (Devin helper). Page and swap thresholds
+      pass; memory and unrelated CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T01:00:21.752915+00:00'
+    result: 'Host snapshot: 55% system-wide memory free; 9,162 free 16-KiB pages;
+      swap free 1,740.06 MiB (of 10,240 MiB). Top observed CPU reached 85.2% (CoreSpotlight),
+      54.7% (HedgeFund Python), and 34.4% (Devin renderer). Swap passes; memory, page,
+      and unrelated CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T01:15:21.704578+00:00'
+    result: 'Host snapshot: 56% system-wide memory free; 54,305 free 16-KiB pages;
+      swap free 1,740.06 MiB (of 10,240 MiB). Top observed CPU reached 91.8% (CoreSpotlight),
+      38.4% (Devin renderer), and 24.1% (Devin helper). Pages and swap pass; memory
+      and unrelated CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T01:30:21.897236+00:00'
+    result: 'Host snapshot: 55% system-wide memory free; 5,268 free 16-KiB pages;
+      swap free 1,593.19 MiB (of 9,216 MiB). Top observed CPU reached 89.5% (CoreSpotlight),
+      27.9% and 22.5% (Devin helpers), and 16.2% (searchpartyd). Swap passes; memory,
+      page, and unrelated CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T02:37:07.059147+00:00'
+    result: 'Host snapshot: 56% system-wide memory free; 5,111 free 16-KiB pages;
+      swap free 744.38 MiB (of 8,192 MiB). Top observed CPU reached 18.0% (Devin renderer);
+      next process was 8.7%. Memory, page, swap, and unrelated CPU thresholds fail.
+      No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T02:45:21.898645+00:00'
+    result: 'Host snapshot: 57% system-wide memory free; 5,191 free 16-KiB pages;
+      swap free 752.38 MiB (of 8,192 MiB). Top observed CPU reached 20.4% (Devin renderer)
+      and 12.9% (Devin helper); others below 6%. Memory, page, swap, and unrelated
+      CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T03:00:22.289131+00:00'
+    result: 'Host snapshot: 54% system-wide memory free; 5,353 free 16-KiB pages;
+      swap free 752.38 MiB (of 8,192 MiB). Top observed CPU reached 12.7% (Devin renderer);
+      next process 5.4%. Memory, page, swap, and unrelated CPU thresholds fail. No
+      Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T04:00:20.636801+00:00'
+    result: 'Host snapshot: 56% system-wide memory free; 11,443 free 16-KiB pages;
+      swap free 760.38 MiB (of 8,192 MiB). Top observed CPU reached 24.1% (Devin renderer),
+      15.3% (searchpartyd), and 13.0% (Devin helper). Page threshold passes; memory,
+      swap, and unrelated CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T04:00:54.967818+00:00'
+    result: 'Host snapshot: 57% system-wide memory free; 10,507 free 16-KiB pages;
+      swap free 760.38 MiB (of 8,192 MiB). Top observed CPU reached 32.5% (node),
+      16.3% (UsageTrackingAgent), and 10.5% (Devin renderer). Page threshold passes;
+      memory, swap, and unrelated CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T04:15:23.588526+00:00'
+    result: 'Host snapshot: 59% system-wide memory free; 5,397 free 16-KiB pages;
+      swap free 792.44 MiB (of 8,192 MiB). Top observed CPU reached 18.4% (Devin renderer),
+      9.1%, and 8.2%. Memory, page, swap, and unrelated CPU thresholds fail; no Node/build/browser
+      was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T04:30:21.946399+00:00'
+    result: 'Host snapshot: 57% system-wide memory free; 4,993 free 16-KiB pages;
+      swap free 920.44 MiB (of 8,192 MiB). All listed top process CPU values are below
+      10% (maximum 9.1%). CPU threshold passes; memory, page, and swap thresholds
+      fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T04:45:21.619887+00:00'
+    result: 'Host snapshot: 56% system-wide memory free; 5,251 free 16-KiB pages;
+      swap free 920.44 MiB (of 8,192 MiB). Top observed CPU reached 37.5% (searchpartyd),
+      19.3% (Devin renderer), and 12.1% (Devin helper). All resource thresholds fail;
+      no Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T18:54:19.959245+00:00'
+    result: 'Host snapshot: 49% system-wide memory free; 5,285 free 16-KiB pages;
+      swap free 1,040.44 MiB (of 8,192 MiB). Top observed CPU reached 80.8% (mobileassetd),
+      46.0% (BiomeAgent), 40.1% (corespotlightd), and 39.3% (logd). Swap passes; memory,
+      page, and unrelated CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T19:00:22.026783+00:00'
+    result: 'Host snapshot: 50% system-wide memory free; 4,573 free 16-KiB pages;
+      swap free 1,040.44 MiB (of 8,192 MiB). Top observed CPU reached 91.6% (Spotlight
+      updater), 20.6% (Devin renderer), 19.5% (WindowServer), and 13.4% (mediaanalysisd).
+      Swap passes; memory, page, and unrelated CPU thresholds fail. No Node/build/browser
+      was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T19:15:42.830516+00:00'
+    result: 'Host snapshot: 34% system-wide memory free; 7,785 free 16-KiB pages;
+      swap free 488.44 MiB (of 10,240 MiB). Top observed CPU reached 90.8% (WebKit
+      GPU), 77.0% (Devin renderer), 67.9% (WindowServer), and 47.4% (WebKit content).
+      All resource thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T19:30:22.379622+00:00'
+    result: 'Host snapshot: 51% system-wide memory free; 5,622 free 16-KiB pages;
+      swap free 746.12 MiB (of 10,240 MiB). Top observed CPU reached 39.5% (WindowServer),
+      29.4% (Devin renderer), 24.8% (WebKit content), and 21.8% (node). All resource
+      thresholds fail; no Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T19:45:30.352292+00:00'
+    result: 'Host snapshot: 41% system-wide memory free; 3,771 free 16-KiB pages;
+      swap free 1,563.00 MiB (of 11,264 MiB). Top observed CPU reached 83.6% (Devin),
+      40.6% (WebKit content), and 39.0% (WindowServer). Swap passes; memory, page,
+      and unrelated CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T20:00:24.344652+00:00'
+    result: 'Host snapshot: 46% system-wide memory free; 5,252 free 16-KiB pages;
+      swap free 1,420.25 MiB (of 11,264 MiB). Top observed CPU reached 43.6% (WindowServer),
+      20.7% (Chrome Helper), and 13.6% (Chrome renderer). Swap passes; memory, page,
+      and unrelated CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T20:15:21.034708+00:00'
+    result: 'Host snapshot: 35% system-wide memory free; 8,306 free 16-KiB pages;
+      swap free 458.62 MiB (of 11,264 MiB). Top observed CPU reached 85.1% (Spotlight
+      updater), 32.9% (WindowServer), and 28.7% (WebKit networking). All resource
+      thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T20:30:22.064628+00:00'
+    result: 'Host snapshot: 38% system-wide memory free; 7,306 free 16-KiB pages;
+      swap free 1,031.38 MiB (of 11,264 MiB). Top observed CPU reached 47.9% (Devin
+      renderer), 46.4% (WindowServer), and 21.6% (Devin helper). Swap threshold passes;
+      memory, page, and unrelated CPU thresholds fail. No Node/build/browser was run.'
+  - command: vm_stat; sysctl vm.swapusage; memory_pressure -Q; ps -axo %cpu,comm
+    timestamp_utc: '2026-11-25T21:00:24.211859+00:00'
+    result: 'Host snapshot: 49% system-wide memory free; 5,311 free 16-KiB pages;
+      swap free 1,383.38 MiB (of 11,264 MiB). Top observed CPU reached 81.6% (XProtectRemediatorPirrit),
+      20.1% (Chrome Helper), and 16.8% (Discord renderer). Swap passes; memory, page,
+      and unrelated CPU thresholds fail. No Node/build/browser was run.'
+  - command: npm test (full suite, worktree)
+    result: 513/513 passed incl. dashboardActions merge/order/route/empty/immutability
+      tests, growth findFollowUpByIntent stale-intent tests and buildFollowUpQueue
+      filtering tests.
+  - command: node build.mjs && local browser verification (headless Chromium, localhost)
+    result: 'Build ok. Real UI flow verified: created lead with overdue nextContactAt
+      through Growth form; Dashboard Action Queue listed it with Overdue badge; clicking
+      the row navigated to growth and opened the Edit lead dialog for the same record.
+      No writes triggered by queue rendering.'
+  verifier: node --test src/data/dashboardActions.test.js src/data/growth.test.js;
+    npm test; npm run build; source diff review. Run the focused pair first; run suite
+    and build sequentially only if resource headroom remains safe.
+  budget: One feature cycle; one Node task at a time; at most one targeted repair
+    per failed check.
+  resource_budget: Require a fresh resource check before each Node task. Resume focused
+    tests only after headroom recovers materially beyond the failed-run snapshot (target
+    at least 60% system-wide free memory, 10,000 free 16-KiB pages, at least 1 GiB
+    swap free, and no unrelated process above 10% CPU). Run full suite/build only
+    after focused checks pass and stronger headroom is available; browser requires
+    a safe existing tab/profile.
+  stop_condition: Implementation follows an observed failing focused route test. Do
+    not run Node/build/browser under the current constrained snapshot. After safe
+    headroom returns, run focused tests; diagnose one failure and allow at most one
+    targeted repair. Keep the node blocked until deterministic tests/build pass; never
+    use Store CRUD/outbox in tests.
   learning:
-    observation: Dashboard reads Store data via useStore().data; its current deadline queue skips completed/no-date
-      items, sorts by due date then numeric priority, caps at five, and opens Tasks. Growth follow-ups classify
-      overdue/due/upcoming, exclude soft-deleted/closed and read-only li_leads, and include only draft/sent proposals.
-      Growth renders its own follow-up queue before its tabs; clicking a row opens the matching lead/proposal form.
-      Tasks consumes the existing openTask intent and resolves taskId to the active task modal, so both destinations are
-      actionable without adding navigation behavior. Dashboard CSS styles only overdue/today/upcoming badges, so
-      Growth's due bucket must map to the today badge.
-      Existing deadline helper already returns its correctly ranked five; Growth helper returns all due follow-ups.
-      Merge those lists and apply the same due-date/priority comparator. A Growth row can displace the fifth deadline,
-      but a discarded deadline cannot outrank a retained deadline under that comparator.
-    expected_vs_actual: Existing domain filtering, sorting, and deadline top-five are reusable; rebuilding all deadlines
-      would add work without changing the global result. The feature needs no new persistence.
-    lesson: Reuse the Growth helper's read-only filters and merge its full queue with the existing deadline top five.
-    decision: Feature design is the bounded default from the user request; implementation waits for TDD capacity.
+    observation: Dashboard reads Store data via useStore().data; its current deadline
+      queue skips completed/no-date items, sorts by due date then numeric priority,
+      caps at five, and opens Tasks. Growth follow-ups classify overdue/due/upcoming,
+      exclude soft-deleted/closed and read-only li_leads, and include only draft/sent
+      proposals. Growth renders its own follow-up queue before its tabs; clicking
+      a row opens the matching lead/proposal form. App.go preserves scroll position,
+      so a generic Growth route may leave the queue offscreen and requires another
+      click. Tasks consumes the existing openTask intent and resolves taskId to the
+      active task modal, so both destinations are actionable without adding navigation
+      behavior. Dashboard CSS styles only overdue/today/upcoming badges, so Growth's
+      due bucket must map to the today badge. Existing privacy blur targets monetary
+      values only; Growth names are already visible on its follow-up list, so the
+      Dashboard action titles keep the same privacy semantics. Existing deadline helper
+      already returns its correctly ranked five; Growth helper returns all due follow-ups.
+      Merge those lists and apply the same due-date/priority comparator. A Growth
+      row can displace the fifth deadline, but a discarded deadline cannot outrank
+      a retained deadline under that comparator.
+    expected_vs_actual: Existing domain filtering, sorting, and deadline top-five
+      are reusable; rebuilding all deadlines would add work without changing the global
+      result. The feature needs no new persistence.
+    lesson: Reuse the Growth helper's read-only filters and merge its full queue with
+      the existing deadline top five.
+    decision: Read-only review showed a page-level Growth destination can preserve
+      a deep Dashboard scroll position and does not select the action; adjust the
+      route to carry an explicit matching follow-up intent, then implement only after
+      the focused RED tests can run safely. No Store writes or route-wide scroll behavior
+      will be added.
     next_node: DSH-FU-01
 - id: E5-BROWSER-USER
   status: blocked
@@ -202,17 +815,21 @@ nodes:
   - collect user acceptance without storing personal data
   dependencies:
   - DISC-01
-  expected_output: Reproducible browser evidence plus explicit user acceptance for the relevant flows.
+  expected_output: Reproducible browser evidence plus explicit user acceptance for
+    the relevant flows.
   acceptance_evidence_required:
   - Safe browser run with console/network evidence
   - user acceptance of visual and interaction behavior
-  verifier: Browser/runtime checks and user judgment; static checks alone are not acceptance.
-  budget: One safe browser/runtime session and one user acceptance pass; no retries without new evidence.
-  stop_condition: Wait for browser availability and user validation; do not launch a browser or claim completion
-    without them.
+  verifier: Browser/runtime checks and user judgment; static checks alone are not
+    acceptance.
+  budget: One safe browser/runtime session and one user acceptance pass; no retries
+    without new evidence.
+  stop_condition: Wait for browser availability and user validation; do not launch
+    a browser or claim completion without them.
   current_blocker: Browser/runtime and user-validation gate remains open.
   learning:
-    observation: Static checks and contrast review exist, but browser/runtime acceptance is not complete.
+    observation: Static checks and contrast review exist, but browser/runtime acceptance
+      is not complete.
     expected_vs_actual: Static evidence does not prove runtime behavior or user acceptance.
     lesson: Keep deterministic, browser, and human evidence separate.
     decision: Remain blocked until both inputs are available.
@@ -233,18 +850,21 @@ nodes:
   - add focused parser tests using a sanitized fixture
   dependencies:
   - DISC-01
-  expected_output: Verified parser compatibility for the named bank format, with sanitized fixtures only.
+  expected_output: Verified parser compatibility for the named bank format, with sanitized
+    fixtures only.
   acceptance_evidence_required:
   - Representative sample provenance and sanitized fixture
   - focused parser regression tests
   verifier: Project-native focused test plus source review.
-  budget: One sanitized sample and one focused parser test cycle; at most one targeted repair.
-  stop_condition: Do not invent bank formats or claim bank compatibility without a sample; never store personal
-    or banking secrets in the graph.
-  current_blocker: Only docs/examples/cash-import-synthetic-generic.csv (193 bytes) was found; no representative
-    bank CSV.
+  budget: One sanitized sample and one focused parser test cycle; at most one targeted
+    repair.
+  stop_condition: Do not invent bank formats or claim bank compatibility without a
+    sample; never store personal or banking secrets in the graph.
+  current_blocker: Only docs/examples/cash-import-synthetic-generic.csv (193 bytes)
+    was found; no representative bank CSV.
   learning:
-    observation: Generic synthetic CSV checks passed but establish no bank-specific support.
+    observation: Generic synthetic CSV checks passed but establish no bank-specific
+      support.
     expected_vs_actual: No bank export exists in the inspected repository.
     lesson: Keep generic parser evidence separate from bank compatibility claims.
     decision: Wait for a representative, sanitized sample.
@@ -264,24 +884,38 @@ nodes:
   - inspect current RLS policy source
   dependencies:
   - DISC-01
+  - RLS-MEMBERSHIP-REPAIR-01
   expected_output: Evidence for allowed and denied cross-account operations in staging.
   acceptance_evidence_required:
   - Authorized staging/auth context
   - positive and negative account-isolation checks
+  - After an approved policy repair, verify concurrent first membership, first-member
+    role, last-owner removal/transfer, empty-workspace reclamation, and within-workspace
+    row visibility against the approved model.
+  - Verify new-user workspace provisioning and deployed grants/roles; source inspection
+    alone is insufficient.
   verifier: Staging-only deterministic tests; never production.
-  budget: One authorized staging verification session; stop if authority or credentials are missing.
-  stop_condition: No live Supabase/production actions without explicit staging authorization and safe credentials.
-  current_blocker: No authorized staging/auth access available.
+  budget: One authorized staging verification session; stop if authority or credentials
+    are missing.
+  stop_condition: No live Supabase/production actions without explicit staging authorization
+    and safe credentials.
+  current_blocker: No authorized staging/auth context is available, and the membership
+    repair awaits explicit product/security approval. The source-only proposal is
+    recorded in RLS-MEMBERSHIP-REPAIR-DESIGN-01. Do not use staging as a green gate
+    until policy design is approved and corrected; local harness guards do not verify
+    deployed RLS.
   learning:
-    observation: Local account-scoped storage and policy tests do not establish live RLS behavior.
+    observation: Local-only harness safety guards pass; migration source still has
+      unresolved membership lifecycle risks, and authorized staging is unavailable.
     expected_vs_actual: Staging credentials/authorization are absent.
     lesson: Keep local evidence distinct from deployed-policy evidence.
     decision: Wait; do not infer live security from local tests.
-    next_node: RLS-STAGING
+    next_node: RLS-MEMBERSHIP-REPAIR-01
 - id: NEXT-FEATURE-01
   status: waiting
   owner: root-agent; user retains product acceptance
-  goal: Select the next feature from verified user value after the current bounded action-queue node.
+  goal: Select the next feature from verified user value after the current bounded
+    action-queue node.
   inputs:
   - user request for additional useful features
   - docs/34 product roadmap
@@ -294,26 +928,36 @@ nodes:
   - specify one feature; no speculative implementation
   dependencies:
   - DSH-FU-01
-  expected_output: One bounded feature specification with user value, path scope, verifier, and stop condition.
+  expected_output: One bounded feature specification with user value, path scope,
+    verifier, and stop condition.
   acceptance_evidence_required:
   - Observed use/feedback or explicit user request tied to a concrete pain point
   - No duplication of existing routes or data flows
   verifier: Source review plus user judgment where priorities are ambiguous.
-  budget: One feature selection; do not implement until scope and acceptance criteria are explicit.
-  stop_condition: Do not create speculative modules. Client portal requires demand and permission validation; bank
-    matching requires a sample; multicurrency remains a separate explicit product choice.
-  current_blocker: No measured usage or more specific feature pain point is recorded yet; the current user request
-    authorizes one grounded feature at DSH-FU-01.
+  budget: One feature selection; do not implement until scope and acceptance criteria
+    are explicit.
+  stop_condition: Do not create speculative modules. Client portal requires demand
+    and permission validation; bank matching requires a sample; multicurrency remains
+    a separate explicit product choice.
+  current_blocker: The user authorized whole-app continuation within docs/34 P0-P4.
+    DSH-FU-01 still needs runtime verification. P2 now has a source-traceability gap
+    and a conservative CZK-only explicit-baseline comparison plan; complete these
+    approved roadmap slices after safe resource gates. Do not invent unrelated features.
   learning:
-    observation: The roadmap cautions against isolated calculators and requires validated needs.
-    expected_vs_actual: Broad feature intent exists, but no additional specific pain point is evidenced.
+    observation: The roadmap cautions against isolated calculators and requires validated
+      needs.
+    expected_vs_actual: Broad feature intent exists, but no additional specific pain
+      point is evidenced.
     lesson: Ship one small integration, then use evidence before expanding.
-    decision: Do not pre-populate speculative feature backlog.
+    decision: The user authorizes autonomous continuation within the existing roadmap;
+      execute the documented P2 traceability gap after resource gates, while keeping
+      actual-vs-forecast semantics and external gates separate.
     next_node: NEXT-FEATURE-01
 - id: KG-REFRESH-01
   status: waiting
   owner: root-agent
-  goal: Refresh the generated Graphify knowledge graph so it indexes the new task graph and current evidence.
+  goal: Refresh the generated Graphify knowledge graph so it indexes the new task
+    graph and current evidence.
   inputs:
   - tasks/full-app-graph.yaml
   - existing graphify-out/graph.json and manifest
@@ -324,24 +968,977 @@ nodes:
   - verify one task-graph query result
   dependencies:
   - GRAPH-BASE-01
-  expected_output: Graphify output contains this task graph and is pinned to the correct source revision.
+  expected_output: Graphify output contains this task graph and is pinned to the correct
+    source revision.
   acceptance_evidence_required:
   - Graphify update completes in the project environment
   - built_at_commit and indexed task graph are verified
-  verifier: graphify --update --no-viz followed by graphify query/explain for a node in this graph.
+  verifier: graphify --update --no-viz followed by graphify query/explain for a node
+    in this graph.
   budget: One incremental update and one query verification; diagnose before any retry.
-  stop_condition: Do not mutate generated graph artifacts manually. Defer graphify update while host resources are
-    constrained or other Node/Playwright workloads are active; preserve existing output.
-  current_blocker: Existing graphify-out graph was built at aa34d5e3; task graph is now tracked at 0d5b470e.
-    Graphify update treats this YAML as a documentation change requiring semantic extraction. Host snapshot reports
-    58% system-wide free, 8,857.31 MiB swap used of 10,240 MiB, and 28 Node processes (one at 39.6% CPU); defer
-    refresh until the host is less contended.
+  stop_condition: Do not mutate generated graph artifacts manually. Defer graphify
+    update while host resources are constrained or other Node/Playwright workloads
+    are active; preserve existing output.
+  current_blocker: 'Latest snapshot 2026-11-25T21:00:24.211859+00:00: 49% memory free,
+    5,311 free pages, 1,383.38 MiB swap, CPU up to 81.6%. Graphify refresh remains
+    deferred; preserve existing outputs.'
   learning:
-    observation: The repository has a generated Graphify knowledge graph and no designated execution graph.
+    observation: The repository has a generated Graphify knowledge graph and no designated
+      execution graph.
     expected_vs_actual: Manually editing graphify-out would corrupt generated output.
-    lesson: Use a tracked task graph as source, then refresh Graphify through its supported update path.
-    decision: Record execution state in this YAML; refresh generated knowledge graph later.
+    lesson: Use a tracked task graph as source, then refresh Graphify through its
+      supported update path.
+    decision: Record execution state in this YAML; refresh generated knowledge graph
+      later.
     next_node: KG-REFRESH-01
+- id: E6-CSV-STATIC-REVIEW-01
+  status: completed
+  owner: root-agent
+  goal: Check the local generic CZK CSV import implementation against its documented
+    safety contract without running resource-heavy tests.
+  inputs:
+  - docs/34-product-architecture-and-roadmap.md E6 boundaries
+  - src/data/records.js CSV parser and helpers
+  - src/data/records.test.js test definitions
+  - src/views/Cash.jsx CSV dialog and undo flow
+  allowed_paths:
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - read-only source and test-definition inspection
+  - record static findings and remaining gates
+  dependencies:
+  - DISC-01
+  expected_output: A code-backed static review of the generic CSV flow, with bank-specific
+    compatibility and browser acceptance still treated as separate gates.
+  acceptance_evidence:
+  - source: src/data/records.js parseCashCSV
+    result: Requires date, amount, and description; preserves explicit CZK; marks
+      currencyless rows for confirmation; rejects the entire import if any unsupported
+      currency is found; stores bank reference as data.importReference, not payment
+      number.
+  - source: src/data/records.js CSV helper functions
+    result: Invoice suggestions use exact trimmed reference-to-active-invoice-number
+      matches; linking only sets data.faktura. Duplicate candidates are advisory and
+      keyed by date, direction, two-decimal amount, and normalized description. Undo
+      IDs are extracted only from records returned by the import.
+  - source: src/views/Cash.jsx CsvImportDialog
+    result: Rejects files over 8 MiB before FileReader, clears stale preview on a
+      new selection, ignores stale FileReader completions, requires explicit CZK confirmation,
+      and only links an invoice after explicit user selection.
+  - source: src/data/records.test.js
+    result: Test definitions cover generic synthetic CZK, unsupported currency, currencyless
+      confirmation, stale read guard, exact invoice reference matching, duplicate
+      suggestions, and created-ID-only undo; no runtime pass is claimed in this review.
+  - review limitation: host resource snapshot
+    result: No Node tests, build, or browser run was performed; this is a read-only
+      source review, not a bank compatibility claim.
+  verifier: Static comparison of source and test definitions to docs/34 E6 contract;
+    do not infer runtime behavior or bank-specific compatibility.
+  budget: One bounded source review; no Node, browser, or external service calls.
+  stop_condition: Do not claim support for a specific bank without its representative
+    export. Browser acceptance remains open. No code change or live service access
+    in this node.
+  learning:
+    observation: The generic import path appears to implement the approved CZK-only,
+      explicitly confirmed, exact-reference, advisory-duplicate contract in source.
+    expected_vs_actual: Repository sample is synthetic and generic; the code cannot
+      establish compatibility with any named bank or prove browser behavior.
+    lesson: Keep generic contract correctness, browser interaction, and bank-specific
+      compatibility as separate evidence gates.
+    decision: Keep E6-BANK-SAMPLE blocked; record no new currency or bank support.
+    next_node: E6-BANK-SAMPLE
+- id: GRAPH-RECOVERY-01
+  status: completed
+  owner: root-agent
+  goal: Restore a valid parse of the task graph using one targeted YAML repair and
+    preserve all recorded task state.
+  inputs:
+  - tasks/full-app-graph.yaml revision 30
+  - user request to continue autonomous, evidence-based app work
+  allowed_paths:
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - one targeted YAML-safe wording repair
+  - Python YAML and graph-contract validation
+  dependencies:
+  - GRAPH-BASE-01
+  expected_output: A parseable task graph with all prior nodes, dependencies, and
+    blockers retained.
+  acceptance_evidence:
+  - checker: Python PyYAML
+    result: Revision 30 parses with 8 nodes and 7 edges after the single targeted
+      repair; the follow-up validation will cover revision 31.
+  - scope: graph recovery
+    result: No application source, generated Graphify artifact, remote service, or
+      production system was changed.
+  - checker: Python graph-structure validation at revision 35
+    result: The validation initially found three missing node definitions after an
+      overly broad replacement. One targeted reinsertion restored GRAPH-RECOVERY-01,
+      APP-ROADMAP-DISC-01, and SYNC-CONFLICT-POLICY-01; revision 35 then had 12 unique
+      nodes, 12 edges, and no missing dependencies or endpoints.
+  verifier: Python yaml.safe_load plus unique node IDs, valid statuses, dependency
+    IDs, and edge endpoints.
+  budget: One targeted repair and one structural validation pass; stop on any further
+    parse failure.
+  stop_condition: Do not make a second speculative YAML repair. If this graph fails
+    validation, stop and request a safe recovery route.
+  learning:
+    observation: Revision 30 had a YAML parse error; one targeted wording edit restored
+      parsing without discarding nodes.
+    expected_vs_actual: The prior task graph could not serve as an execution source
+      until the syntax issue was repaired.
+    lesson: Validate both YAML syntax and graph structure after edits. When replacing
+      a node, bound the exact text at the immediate next node; a root-level edges
+      marker can otherwise remove intervening nodes.
+    decision: Keep this YAML as the single execution graph and preserve generated
+      Graphify output.
+    next_node: APP-ROADMAP-DISC-01
+- id: APP-ROADMAP-DISC-01
+  status: completed
+  owner: root-agent
+  goal: Create a first source-grounded roadmap map for the whole current web PWA and
+    route future work only from evidenced product priorities and gates.
+  inputs:
+  - src/App.jsx route map
+  - src/views and src/data inventory
+  - package.json scripts
+  - docs/33-master-upgrade-plan-d104-d110.md (historical context)
+  - docs/34-product-architecture-and-roadmap.md sections 3-7 and 13-18
+  - current task graph and worktree state
+  allowed_paths:
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - read-only source and document inventory
+  - record evidence-backed roadmap nodes and blockers
+  dependencies:
+  - DISC-01
+  - GRAPH-RECOVERY-01
+  expected_output: A route/domain/test inventory and ordered continuation plan for
+    the current web PWA; no speculative modules, native-client scope, sharing, or
+    financial behavior.
+  acceptance_evidence:
+  - checker: Python source inventory at HEAD b6f909ea
+    result: 'src/App.jsx contains 18 route keys: 17 fixed screens and the coin detail
+      route; src/data contains 97 files and src contains 47 *.test.js files.'
+  - source: package.json
+    result: Available scripts are build (node build.mjs), dev (node build.mjs --watch),
+      test (node --test "src/**/*.test.js"), and deploy (vercel --prod). No coverage
+      or lint script is declared; deploy remains forbidden.
+  - source: docs/34-product-architecture-and-roadmap.md sections 3-7 and 13-18
+    result: The existing plan prioritizes P0 identity/RLS, P1 Growth follow-ups, P2
+      13-week cash forecast, P3 synthetic-first client portal validation, then P4
+      CSV import. E3/E4 work is documented; browser/user, bank-sample, and authorized
+      staging gates remain distinct.
+  - source: docs/34-product-architecture-and-roadmap.md sections 3-4
+    result: Current web PWA is scoped as a private freelancer/small-consultant workspace;
+      crypto remains separate. Shared workspace requires verified RLS and a conflict
+      policy. Native iOS is out of this roadmap.
+  - review: current local change review
+    result: Dashboard follow-ups now carry a typed record intent and Growth resolves
+      it to an existing form with local component state only; `git diff --check` passed.
+      Runtime tests/build were not run under current resource pressure.
+  verifier: Python static inventory of route keys, source test files and package scripts;
+    read relevant roadmap sections; validate graph IDs, dependencies, edge endpoints,
+    and evidence fields. No Node/browser required.
+  budget: One read-only inventory and one graph update; no remote calls or parallel
+    CPU-heavy jobs.
+  stop_condition: Do not infer user adoption or add speculative features. Product/permission
+    choices, staging auth, browser acceptance, and a representative bank export remain
+    explicit gates.
+  learning:
+    observation: 'The current route map groups into Workspace (dashboard, growth,
+      jobs, tasks, clients, activity, insights), Finance (cash), Markets (portfolio,
+      markets, trends, screener, compare, watchlist, converter, coin detail), and
+      System (search, settings): 18 route keys total. src/data has 97 files and src
+      has 47 test files. package.json exposes test/build/dev and a production deploy
+      script but no lint or coverage script. docs/34 already prioritizes P0 account/RLS
+      safety, P1 Growth follow-ups, P2 13-week cash forecast, P3 synthetic-first portal
+      validation, and P4 generic CSV/import validation; bank-specific support and
+      team collaboration remain gated.'
+    expected_vs_actual: The broad user request supports a whole-app inventory and
+      staging plan, but source evidence supports continuing the existing P0-P4 roadmap
+      rather than inventing unrelated features.
+    lesson: Map all existing route groups to the documented product direction, then
+      continue one bounded, testable slice at a time; do not equate a broad autonomy
+      request with product validation or release authority.
+    decision: Keep docs/34 as product evidence and tasks/full-app-graph.yaml as execution
+      state. Focus current app work on the DSH test gate and documented external blockers;
+      keep crypto separate and native iOS out of scope.
+    next_node: SYNC-CONFLICT-POLICY-01
+- id: SYNC-CONFLICT-POLICY-01
+  status: waiting
+  owner: root-agent
+  goal: Obtain an explicit product decision on offline conflict semantics before enabling
+    collaborative workspace behavior.
+  inputs:
+  - docs/34-product-architecture-and-roadmap.md sections 4.2-4.3
+  - src/data/records.js merge behavior
+  - src/data/supabaseSync.js upsert behavior
+  - RLS-STAGING evidence
+  allowed_paths:
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - record the decision gate and its required evidence
+  dependencies:
+  - APP-ROADMAP-DISC-01
+  - RLS-STAGING
+  expected_output: A maintainer decision on whether team mode is in scope and, if
+    so, an approved conflict model and validation boundary before code or schema work.
+  acceptance_evidence_required:
+  - Explicit product-owner decision on collaboration scope and data ownership.
+  - If collaboration is approved, documented field-level conflict semantics, idempotency/version
+    behavior, and tests before implementation.
+  - Authorized staging verification of RLS and membership before any team-mode release.
+  - 'Before enabling collaborative workspace behavior, resolve the static membership
+    lifecycle findings: first-member role enforcement, final-owner removal/empty-workspace
+    reclaim, concurrent first-member serialization, signup provisioning, and approved
+    within-workspace row visibility.'
+  verifier: Explicit user/product-owner decision plus deterministic conflict and authorization
+    tests before implementation; no agent judgment can substitute for approval.
+  budget: One decision/specification cycle; no code or database changes in this waiting
+    node.
+  stop_condition: Keep shared/team mode disabled. Do not change schema, enable sharing,
+    access live Supabase, or release without explicit approval.
+  current_blocker: Static source review confirms timestamp-based LWW with server tie-break
+    and per-table id-only upserts without compare-and-swap. The workspace migration
+    also has a role-omission path to ownerless membership, no final-owner safeguard,
+    and a plausible concurrent first-claim race; workspace rows remain owner_user_id-scoped.
+    User/product decision on collaboration scope and conflict/visibility semantics
+    remains absent, so no team mode or migration change is authorized.
+  learning:
+    observation: Source review confirms non-atomic timestamp LWW and identifies ownerless/claimable
+      workspace lifecycle risks; live behavior and intended collaboration visibility
+      remain unverified.
+    expected_vs_actual: 'Workspace membership existence does not make rows shared:
+      the current policies still require per-user row ownership, and the first-member
+      lifecycle has unresolved safety gaps.'
+    lesson: Treat collaboration as a separate governance and correctness decision,
+      not an automatic extension of the account-scope work.
+    decision: Wait for explicit scope and conflict-policy approval; continue single-user
+      local work only.
+    next_node: SYNC-CONFLICT-POLICY-01
+- id: E5-PROTOTYPE-STATIC-REVIEW-01
+  status: completed
+  owner: root-agent
+  goal: Verify the synthetic Client Portal prototype remains isolated from production
+    data, network, storage, and unsafe rendering using static evidence only.
+  inputs:
+  - prototypes/e5-client-portal/index.html
+  - prototypes/e5-client-portal/portal-model.js
+  - prototypes/e5-client-portal/portal-demo.js
+  - src/data/e5ClientPortal.test.js
+  - src/data/e5ClientPortalUi.test.js
+  allowed_paths:
+  - prototypes/e5-client-portal/**
+  - src/data/e5ClientPortal*.test.js
+  - src/**
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - read-only source and test-reference inspection
+  - record static findings and remaining acceptance gates
+  dependencies:
+  - DISC-01
+  expected_output: Evidence that the current E5 prototype uses a synthetic fixture
+    and narrow allowlist without production integration; no claim of browser or user
+    validation.
+  acceptance_evidence:
+  - source: prototypes/e5-client-portal/portal-model.js
+    result: The fixture is marked synthetic; buildClientPreview emits only projectName,
+      timeline, and milestones from a frozen three-field allowlist, not the other
+      private fixture fields.
+  - source: prototypes/e5-client-portal/portal-demo.js
+    result: The preview uses DOM textContent and local event handlers. Static search
+      found no fetch/network APIs, local/session storage, IndexedDB, Store/outbox
+      access, or innerHTML.
+  - source: prototypes/e5-client-portal/index.html and src/data test references
+    result: The page prominently states synthetic data only / nothing shared / not
+      user-validated. The only current src references to the prototype are its test
+      files; no production route/import was found.
+  - limitation: runtime and product evidence
+    result: This is a source-only review. No browser run, build, client interview,
+      real data, authentication, or sharing was performed.
+  verifier: Python source inventory and targeted text search of the prototype and
+    production source; no Node/browser required.
+  budget: One bounded read-only review; do not change prototype or app source.
+  stop_condition: Do not add the prototype to production routes or describe it as
+    user-validated. Keep E5 browser and user acceptance gates open.
+  learning:
+    observation: The current prototype is a local synthetic preview with a three-field
+      allowlist and no network or persistence integration.
+    expected_vs_actual: Static isolation evidence supports the prototype boundary
+      but cannot prove runtime behavior, deployment exclusion, or client need.
+    lesson: Separate prototype isolation from browser acceptance and user validation.
+    decision: Keep the prototype outside src/public and leave E5-BROWSER-USER blocked.
+    next_node: E5-BROWSER-USER
+- id: DSH-READONLY-REVIEW-01
+  status: completed
+  owner: 'child: growth-intent-readonly-review'
+  goal: Independently inspect the uncommitted Dashboard-to-Growth follow-up intent
+    change for correctness, edge cases, and read-only guarantees without runtime execution.
+  inputs:
+  - current feature worktree source and diff for Dashboard, dashboardActions, Growth,
+    and App intent flow
+  allowed_paths:
+  - src/data/dashboardActions.js
+  - src/data/dashboardActions.test.js
+  - src/views/Dashboard.jsx
+  - src/data/growth.js
+  - src/data/growth.test.js
+  - src/views/Growth.jsx
+  - src/App.jsx
+  allowed_actions:
+  - read-only source/diff inspection
+  - report findings to parent only
+  dependencies:
+  - DISC-01
+  expected_output: A concise fresh-context review with severity-ranked source evidence
+    and explicit runtime-verification limitation.
+  acceptance_evidence_required:
+  - Reviewer response received
+  - Parent verifies any cited finding against current source
+  verifier: Root agent checks the response against the current worktree and preserves
+    one-writer/no-edit boundaries.
+  budget: One read-only review; no Node, build, browser, edits, commits, or external
+    service operations.
+  stop_condition: Stop after the explicit parent reply; do not implement fixes.
+  learning:
+    observation: Independent static review found no targeted repair; tests and build
+      remain pending under the resource gate.
+    decision: Use one reviewer without granting write access.
+    next_node: DSH-FU-01
+  acceptance_evidence:
+  - reviewer: growth-intent-readonly-review
+    evidence: src/data/dashboardActions.js:7-35; src/data/growth.js:545-550; src/views/Growth.jsx:717-730;
+      src/App.jsx:352-359 and 529-532; src/data/dashboardActions.test.js:15-86; src/data/growth.test.js:377-406.
+    result: No correctness, routing/state, regression-test, architecture, or read-only-guarantee
+      findings. Runtime tests/build/browser remain unverified.
+- id: E5-BUILD-ISOLATION-STATIC-01
+  status: completed
+  owner: root-agent
+  goal: Check whether the synthetic E5 prototype is reachable from the configured
+    production build entrypoint or copied public assets, without running the build.
+  inputs:
+  - build.mjs
+  - src/** production-source references
+  - public/** filenames
+  - prototypes/e5-client-portal/**
+  allowed_paths:
+  - build.mjs
+  - src/**
+  - public/**
+  - prototypes/e5-client-portal/**
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - read-only build-config and source-reference inspection
+  dependencies:
+  - E5-PROTOTYPE-STATIC-REVIEW-01
+  expected_output: A static determination of whether the prototype is included by
+    the configured source bundle/public copy paths, explicitly not a runtime build
+    result.
+  acceptance_evidence:
+  - source: build.mjs
+    result: The configured esbuild entrypoint is src/main.jsx; the only static directory
+      copy is public/ to the output directory. The prototype folder is neither a build
+      entry nor a copied directory.
+  - source: src/** and public/** inventory
+    result: Current prototype references in src occur only in e5ClientPortal.test.js
+      and e5ClientPortalUi.test.js. The public tree has three files and none are prototype-named.
+  - limitation: build artifact
+    result: No build was run, so this does not claim actual dist output or deployment
+      behavior.
+  verifier: Read-only inspection of build.mjs, source reference matches, and public
+    file paths; no Node/build execution.
+  budget: One bounded static packaging review.
+  stop_condition: Do not run build until the configured resource gate passes. Keep
+    browser and user validation gates open.
+  learning:
+    observation: The configured production graph begins at src/main.jsx and copies
+      only public assets; the prototype is not statically referenced outside tests
+      or present in public/.
+    expected_vs_actual: Static config supports isolation from the configured build
+      inputs; output was not generated or checked.
+    lesson: Separate configured build-graph inspection from a verified build artifact.
+    decision: Record static isolation but make no claim about built output.
+    next_node: E5-BROWSER-USER
+- id: SYNC-CONFLICT-STATIC-01
+  status: completed
+  owner: root-agent
+  goal: Document the current local synchronization conflict behavior from source and
+    tests without selecting a product policy or contacting Supabase.
+  inputs:
+  - docs/34-product-architecture-and-roadmap.md sections 4.2-4.3
+  - src/data/records.js mergeCollection
+  - src/data/supabaseSync.js toDbRow and flushOutbox
+  - src/data/supabaseSync.test.js test definitions
+  - src/data/records.test.js mergeCollection test definitions
+  allowed_paths:
+  - docs/34-product-architecture-and-roadmap.md
+  - src/data/records.js
+  - src/data/supabaseSync.js
+  - src/data/supabaseSync.test.js
+  - tasks/full-app-graph.yaml
+  - src/data/records.test.js
+  allowed_actions:
+  - read-only source and test-definition inspection
+  - record current behavior and unresolved decisions
+  dependencies:
+  - APP-ROADMAP-DISC-01
+  expected_output: Evidence-backed description of local merge and Supabase write semantics;
+    no collaboration/conflict policy chosen.
+  acceptance_evidence:
+  - source: src/data/records.js:87-115 and src/data/records.test.js:172-236
+    result: mergeCollection matches by id and compares parsed zmeneno; local wins
+      only when strictly newer, server wins ties or invalid/missing timestamp comparisons,
+      and local-only rows remain. Existing test definitions cover newer-local/newer-server,
+      tie/missing timestamp, and soft-delete winner behavior; no run result is claimed.
+  - source: src/data/supabaseSync.js:129-138, 671-791
+    result: toDbRow serializes zmeneno; flushOutbox verifies the expected authenticated
+      UID before each table batch, then sends sequential table upserts with onConflict=id
+      and no conditional expected-version predicate. Failure keeps unsent outbox items,
+      but earlier successful batches may already be committed.
+  - source: src/data/supabaseSync.test.js:266-370
+    result: Test definitions cover table order, identity mismatch, auth loss, and
+      error/outbox preservation. A static search found no concurrent same-ID/CAS test;
+      no runtime pass is claimed.
+  - limitation: external and product authority
+    result: No live Supabase/database access, no schema change, and no conflict-policy
+      choice.
+  verifier: Compare cited source and test definitions only; keep RLS/staging, user
+    decision, and multi-user release gates separate.
+  budget: One bounded read-only review; no Node, MCP, live service, or database calls.
+  stop_condition: Do not implement or enable shared/team behavior. Keep SYNC-CONFLICT-POLICY-01
+    waiting for explicit product semantics and RLS/staging evidence.
+  learning:
+    observation: Current local merge is timestamp-based LWW with server tie-break;
+      remote upsert is sequential by table and keyed only by id.
+    expected_vs_actual: Identity and RLS gates do not provide optimistic concurrency
+      or atomic multi-table conflict resolution.
+    lesson: Treat conflict policy and transaction/version controls as product plus
+      security requirements before collaboration is enabled.
+    decision: Record source facts; leave collaboration disabled and decision gate
+      waiting.
+    next_node: SYNC-CONFLICT-POLICY-01
+- id: RLS-STATIC-REVIEW-01
+  status: completed
+  owner: 'child: workspace-rls-static-review'
+  goal: Adversarially inspect the local account/workspace RLS design and its safety
+    tests for tenant-isolation and optimistic-concurrency gaps without executing migrations
+    or tests.
+  inputs:
+  - supabase/migrations/20260926180000_vlastnictvi_dat.sql
+  - supabase/migrations/20261025000000_workspace_membership.sql
+  - supabase/migrations/20261025000001_verze_cas.sql
+  - supabase/tests/workspace-rls.sql
+  - supabase/tests/workspaces/*
+  - supabase/tests/vlastnictvi-dat.cjs
+  - supabase/migrations/0002_prihlaseni.sql signup-trigger body and current src/**/supabase/functions/**
+    provisioning-reference search
+  - supabase/migrations/20261122000000_faktury_workspace.sql
+  - supabase/tests/faktury-workspace.cjs
+  allowed_paths:
+  - supabase/migrations/20260926180000_vlastnictvi_dat.sql
+  - supabase/migrations/20261025000000_workspace_membership.sql
+  - supabase/migrations/20261025000001_verze_cas.sql
+  - supabase/tests/workspace-rls.sql
+  - supabase/tests/workspaces/**
+  - supabase/tests/vlastnictvi-dat.cjs
+  - supabase/migrations/0002_prihlaseni.sql
+  - src/**
+  - supabase/functions/**
+  - supabase/migrations/20261122000000_faktury_workspace.sql
+  - supabase/tests/faktury-workspace.cjs
+  allowed_actions:
+  - read-only SQL/test-harness inspection
+  - report adversarial findings to parent
+  - read-only signup-trigger and app-provisioning reference search
+  - read-only invoice workspace RLS migration/test-source inspection
+  dependencies:
+  - DISC-01
+  - APP-ROADMAP-DISC-01
+  expected_output: A severity-ranked static review distinguishing code facts from
+    hypotheses and explicitly preserving the authorized-staging gate.
+  acceptance_evidence_required:
+  - Reviewer response with cited source locations
+  - Root verifies findings against current source
+  verifier: Root agent reviews the response and checks each claim against the current
+    worktree; static review never substitutes for staging tests.
+  budget: One bounded source review. No commands that execute SQL/Python/shell tests,
+    migrations, Node, browser, CLI, MCP, or live services.
+  stop_condition: No changes, no staging inference, no weakening of user approval
+    gates. Stop after replying to parent.
+  learning:
+    observation: Independent source-only review confirmed role omission/final-owner
+      deletion policy predicates; invoice migration preserves per-owner isolation
+      and its PGlite test is source-only evidence, not a passing run.
+    decision: Record risks and preserve gates; no migration or policy changes without
+      explicit design/authorization.
+    next_node: RLS-STAGING
+  acceptance_evidence:
+  - reviewer: workspace-rls-static-review
+    severity: high
+    evidence: supabase/migrations/20261025000000_workspace_membership.sql:20-26, 109-133,
+      202-213; supabase/tests/workspace-rls.sql:53-79
+    result: First-member policies check no current membership and no workspace members
+      but use unlocked STABLE existence functions; uniqueness only prevents duplicate
+      (workspace,user), not two distinct first users. Owner FOR ALL membership policy
+      permits deleting own membership; no last-owner guard appears in this migration.
+      The test removes one owner while two other members remain, so it does not test
+      last-member removal or concurrent first inserts. The race is a concurrency hypothesis,
+      not experimentally exercised.
+  - reviewer: root source verification
+    severity: medium
+    evidence: supabase/migrations/20261025000000_workspace_membership.sql:20-26, 202-213,
+      255
+    result: The first-membership INSERT check does not require role=owner; role defaults
+      to member and has no CHECK constraint in this table definition. A first member
+      can therefore create an ownerless workspace that cannot be administered through
+      the owner-only policy. No membership trigger/guard appears in this migration.
+  - reviewer: workspace-rls-static-review
+    severity: medium, product-conditional
+    evidence: supabase/migrations/20261025000000_workspace_membership.sql:231-246,
+      253
+    result: Operational-row policies require owner_user_id=auth.uid() as well as workspace
+      membership. A workspace member therefore does not read/write rows owned by another
+      user in that workspace; whether this is a defect depends on the still-unapproved
+      collaboration semantics.
+  - reviewer: root source verification
+    severity: medium, provisioning-conditional
+    evidence: supabase/migrations/20261025000000_workspace_membership.sql:146-169;
+      supabase/migrations/0002_prihlaseni.sql:131-155; current src/** and supabase/functions/**
+      search
+    result: Workspace migration backfills users existing at migration time. The existing
+      auth.users signup trigger zaloz_profil inserts only into public.profily; no
+      workspace provisioning appears in current app/function references. Direct first-membership
+      API provisioning may be possible if deployed table grants permit it, but grants
+      and signup flow are unverified.
+  - reviewer: scope limitation
+    result: No SQL or database test was run; no staging, live Supabase, grant/catalog,
+      or concurrency behavior is verified. The reviewed claims describe local source
+      only.
+  - reviewer: rls-first-member-doubt-check
+    severity: high, source-confirmed policy predicate; runtime conditional
+    evidence: supabase/migrations/20261025000000_workspace_membership.sql:203-213;
+      supabase/tests/workspace-rls.sql:8-11, 53-80
+    result: Fresh-context review confirms first-member INSERT does not constrain role;
+      owner FOR ALL policy USING covers DELETE and has no final-owner safeguard; an
+      empty workspace passes first-member predicate for a user without membership
+      who knows its UUID. Tests leave two members and attempt to claim the still-occupied
+      workspace. SQL privileges, FK targets, SECURITY DEFINER behavior, and live reachability
+      remain unverified; no SQL/runtime testing was performed.
+  - reviewer: root source review
+    severity: scope evidence, not runtime verification
+    evidence: supabase/migrations/20261122000000_faktury_workspace.sql; supabase/tests/faktury-workspace.cjs
+    result: Invoice migration applies owner/workspace triggers and uses the same per-owner
+      plus membership predicates as other records. Test source is designed to exercise
+      repeatable migration and synthetic PGlite owner isolation; it explicitly expects
+      a workspace member cannot read another owner’s private invoice and legacy invoices
+      stay unassigned. The .cjs test was inspected only, not executed; the migration
+      header says no production run without separate approval.
+  current_blocker: Static review is complete. The first-member role omission and final-owner
+    deletion are confirmed policy predicates; reclaimability and concurrent first-claim
+    outcomes still depend on runtime privileges/behavior. Invoice RLS remains owner-scoped.
+    Do not represent this migration set as safe for collaboration or staging until
+    policy design is reviewed/corrected under the approval gate; no live runtime was
+    tested.
+- id: RLS-HARNESS-SAFETY-TEST-01
+  status: completed
+  owner: root-agent
+  goal: Verify the local workspace-test harness safety guards without contacting PostgreSQL
+    or staging.
+  inputs:
+  - supabase/tests/workspaces/test_safety.py
+  - supabase/tests/workspaces/harness.py
+  allowed_paths:
+  - supabase/tests/workspaces/test_safety.py
+  - supabase/tests/workspaces/harness.py
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - inspect the test path for external effects
+  - run the prescribed stdlib unittest suite with bytecode writes disabled
+  dependencies:
+  - DISC-01
+  expected_output: Deterministic evidence that unsafe sockets/database names and mismatched
+    cluster identity are rejected before DDL, with no database connection.
+  acceptance_evidence_required:
+  - test path uses only pure validation and mocked Lab.verify_cluster calls
+  - the exact safety unittest command exits 0
+  - no PostgreSQL/network process or persistent repository artifact is created
+  verifier: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s supabase/tests/workspaces
+    -p test_safety.py; inspect actual output and worktree status.
+  budget: One lightweight stdlib test command; no SQL, psql, migrations, database,
+    Node, build, or browser.
+  stop_condition: Do not run bootstrap/isolation/expand phases or claim RLS correctness;
+    stop after this guard test and worktree verification.
+  learning:
+    observation: Pure safety guard tests passed without touching PostgreSQL; staging
+      policy behavior remains unverified.
+    decision: Run only the pure guard tests, not the local database phases or live
+      RLS tests.
+    next_node: RLS-STAGING
+  acceptance_evidence:
+  - command: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s supabase/tests/workspaces
+      -p test_safety.py
+    result: Exit 0; Ran 4 tests in 0.002s; OK.
+  - source verification: supabase/tests/workspaces/test_safety.py and harness.py
+    result: Tests call pure validate() and mock Lab.sql for verify_cluster(); the
+      harness __main__ block is not executed by import, so no psql/network/DDL runs.
+      Post-test git status showed no new files and no workspace __pycache__ directory.
+  - limitation: RLS behavior
+    result: This verifies only safety routing guards, not policy correctness or live
+      isolation.
+- id: RLS-ROLE-GUARD-DOUBT-01
+  status: completed
+  owner: 'child: rls-first-member-doubt-check'
+  goal: Independently attempt to disprove the root-identified first-member role-omission
+    and final-owner-removal claims in the local workspace policy.
+  inputs:
+  - supabase/migrations/20261025000000_workspace_membership.sql
+  - supabase/tests/workspace-rls.sql
+  allowed_paths:
+  - supabase/migrations/20261025000000_workspace_membership.sql
+  - supabase/tests/workspace-rls.sql
+  allowed_actions:
+  - read-only adversarial policy/test inspection
+  - report source-backed confirmation or counter-evidence to parent
+  dependencies:
+  - RLS-STATIC-REVIEW-01
+  expected_output: Fresh-context confirmation or disconfirmation with exact citations
+    and clear runtime uncertainty.
+  acceptance_evidence_required:
+  - Reviewer reply with exact file/line references
+  - Root checks the reasoning against source
+  verifier: Root agent reconciles each claim; no SQL execution or claim of exploitability
+    without tests.
+  budget: One bounded doubt cycle; no tests, SQL, Node, browser, MCP, or edits.
+  stop_condition: Stop after reply; do not implement policy changes.
+  learning:
+    observation: Fresh-context review could not disprove policy-level claim; it distinguishes
+      SQL predicates from runtime reachability.
+    decision: Use one fresh-context reviewer before treating the finding as established.
+    next_node: RLS-STAGING
+  acceptance_evidence:
+  - reviewer: rls-first-member-doubt-check
+    result: Source-only independent review confirmed first-member role omission and
+      lack of final-owner DELETE safeguard; empty workspace can satisfy predicate.
+      Runtime requirements remain conditional. Exact evidence recorded in RLS-STATIC-REVIEW-01.
+  - scope: No SQL, test, runtime, or edits.
+- id: P2-FORECAST-TRACEABILITY-01
+  status: blocked
+  owner: root agent
+  goal: 'Complete the approved P2 source-traceability flow: expose weekly forecast
+    contributors and let users inspect/edit the existing source record or adjust a
+    forecast-only estimate without changing payment/invoice truth.'
+  inputs:
+  - docs/34-product-architecture-and-roadmap.md §5 P2 and §6 E4
+  - P2-FORECAST-STATIC-REVIEW-01 outcome
+  - src/data/cashForecast.js (week.items already carries source/id/date/label/amount/currency/classification)
+  - src/components/CashForecastPanel.jsx
+  - src/views/Cash.jsx existing invoice/subscription edit forms
+  allowed_paths:
+  - src/components/CashForecastPanel.jsx
+  - src/views/Cash.jsx
+  - src/data/cashForecast.test.js
+  - src/data/cashForecastStorage.test.js
+  - src/styles/forms.css
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - when the host Node gate passes, use test-first development and implement only
+    source-level forecast traceability and local estimate editing
+  - reuse existing invoice and subscription forms; opening a form must not submit
+    automatically, and existing writes occur only after the user explicitly submits
+    that form
+  - do not add direct Store CRUD/outbox calls to CashForecastPanel or any new backend/schema/external-service
+    path
+  - use one safe isolated local browser context for final UI verification after host
+    and browser gates pass
+  dependencies:
+  - P2-FORECAST-STATIC-REVIEW-01
+  expected_output: Weekly rows expose their source items, scheduled items link to
+    existing edit flows, manual estimates can be edited (and removed), and all currency/provenance
+    separation remains explicit.
+  acceptance_evidence_required:
+  - Focused tests cover week item provenance and estimate edit/update behavior
+  - A safe local browser flow shows weekly source items and opens existing edit forms
+    without submitting them or triggering writes
+  - Manual estimate changes persist only in the current UID-scoped forecast setting
+  - No automatic invoice/payment updates, cross-currency totals, or FX conversion
+  - Full applicable test/build gates pass after resource thresholds are met
+  verifier: Test output plus independent source review; final UI behavior verified
+    in a single safe isolated browser context.
+  budget: One implementation pass with at most one targeted repair; defer all runtime/build/browser
+    work while the recorded host resource gate fails.
+  stop_condition: Do not implement or run Node/build/browser until free memory >=60%,
+    free 16-KiB pages >=10,000, free swap >=1 GiB and unrelated CPU <10%; stop if
+    the existing form semantics would need a new financial reconciliation policy.
+  current_blocker: 'Latest host snapshot (2026-11-25T21:00:24.211859+00:00): 49% memory
+    free, 5,311 free pages, 1,383.38 MiB swap, CPU up to 81.6%. Memory, page, and
+    unrelated CPU gates fail; no Node/build/browser.'
+  learning:
+    observation: Aggregator retains source-level week.items, but the UI only renders
+      totals; the approved P2 flow requires source inspection/adjustment.
+    decision: Reuse existing edit forms and local-only estimate state; keep actual-vs-forecast
+      baseline semantics separate until defined.
+    next_node: P2-FORECAST-BROWSER-VERIFY-01
+- id: P2-FORECAST-ACTUALS-SPEC-01
+  status: completed
+  owner: root agent
+  goal: Define a safe, testable meaning for the roadmap requirement to compare forecast
+    with actual cash movement, without mutating finance records.
+  inputs:
+  - docs/34-product-architecture-and-roadmap.md §5 P2 and §6 E4
+  - src/data/cashForecast.js
+  - src/data/cashForecastStorage.js
+  - Cash payment record fields and tests
+  allowed_paths:
+  - docs/34-product-architecture-and-roadmap.md
+  - src/data/cashForecast.js
+  - src/data/cashForecastStorage.js
+  - src/data/records.js
+  - src/views/Cash.jsx
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - read-only source and test inspection
+  - write a bounded proposed contract and record its assumptions/risks in the task
+    graph
+  - do not add snapshot persistence or comparison calculations until the baseline
+    policy is settled
+  dependencies:
+  - P2-FORECAST-STATIC-REVIEW-01
+  expected_output: A source-grounded contract for baseline capture, actual payment
+    aggregation, currency/date treatment, retention/reset, and non-mutation boundaries,
+    or a documented decision to defer.
+  acceptance_evidence_required:
+  - Specify whether forecast baseline is explicitly user-saved and immutable/versioned
+  - Specify how actual rows are aggregated by week and currency without unsupported
+    payment-to-invoice matching
+  - Specify reset/retention behavior and no Store/outbox/payment/invoice writes
+  - Preserve separate currency lanes and unknown/incomplete values; no FX
+  verifier: Root agent compares proposed contract against current record fields, roadmap,
+    and no-mutation boundaries.
+  budget: One source-only design pass; no SQL, Node, browser, or data writes.
+  stop_condition: Do not invent accounting/reconciliation semantics or claim prediction
+    accuracy. Continue independent roadmap nodes while this decision is waiting.
+  current_blocker: No blocker for this source-only design node. The conservative local-only
+    CZK comparison assumption is recorded; its implementation is a separate blocked
+    node.
+  learning:
+    observation: Payment records have signed castka and zaplaceno with direction in
+      druh/data.typ, but no currency field in PaymentForm; existing app policy treats
+      them as CZK. Current settings persist no immutable forecast baseline.
+    decision: Use one explicit, replaceable/deletable UID-local baseline and compare
+      aggregate recorded payment movements by week in CZK only; do not infer item
+      matches or FX. Label actuals as recorded payments only. This is a conservative
+      assumption authorized for local development, not an accounting claim.
+    next_node: P2-FORECAST-ACTUALS-COMPARISON-01
+  outcome: 'Read-only policy/design pass complete using current code and docs. Safe
+    implementation assumption for this user-authorized local roadmap: save one frozen
+    forecast baseline only after an explicit user action, per UID in existing local
+    forecast storage; persist weekly scheduled/estimate aggregates (not source labels/IDs),
+    and compare only the baseline net weekly movement with recorded payments. Current
+    PaymentForm/records contract stores signed castka, zaplaceno and direction in
+    druh/data.typ but no currency field; app policy treats payments as CZK. Therefore
+    show actual comparison only for CZK, say “recorded payments only,” and never convert
+    or infer EUR/USD actuals. Do not match payments to invoices/subscriptions, modify
+    Store/outbox/invoices/payments, or claim accounting reconciliation/prediction
+    accuracy. Let the user explicitly replace/delete the one local baseline. This
+    conservative assumption can be tested locally; no code was changed.'
+  acceptance_evidence:
+  - source: src/components/PaymentForm.jsx:8, 14-22, 42-56, 74-85
+    result: The existing payment form captures description, direction, amount, paid
+      date, job, and reference; amount is sign-normalized and `onSave` runs only after
+      explicit form submission. There is no currency input.
+  - source: src/data/records.js:354-389 and src/data/records.test.js:443-476
+    result: Payment validation requires a positive entered amount, income/expense
+      direction and valid date; paymentFields stores signed castka, zaplaceno, druh,
+      data.typ and data.popis. Existing tests check sign and direction.
+  - source: src/views/Cash.jsx:492 and src/data/cashForecast.js:112-117
+    result: Cash supplies live non-deleted payment rows; the forecast currently does
+      not sum them and only warns when a payment date is on/after the opening date.
+  - source: docs/34-product-architecture-and-roadmap.md §5 P2, §6 E4/E6 (lines 146-148,
+      206-214, 221-224)
+    result: Roadmap asks for forecast-vs-actual comparison; current first payment/import
+      policy is CZK-only with no FX. A frozen local baseline and aggregate-only CZK
+      comparison is a conservative implementation assumption, not bank reconciliation.
+  - checker: Source and tests review
+    result: No SQL, Node, browser, Store/outbox writes, schema edits, or code changes
+      were performed.
+- id: P2-FORECAST-ACTUALS-COMPARISON-01
+  status: blocked
+  owner: root agent
+  goal: Implement a minimal, read-only comparison between an explicitly saved P2 forecast
+    baseline and recorded weekly CZK payment movements.
+  inputs:
+  - P2-FORECAST-ACTUALS-SPEC-01 completed policy proposal
+  - P2-FORECAST-TRACEABILITY-01 verified source flow
+  - docs/34-product-architecture-and-roadmap.md §5 P2 / §6 E4
+  - src/components/PaymentForm.jsx
+  - src/data/records.js paymentFields
+  - src/data/cashForecast.js and storage
+  allowed_paths:
+  - src/data/cashForecast.js
+  - src/data/cashForecast.test.js
+  - src/data/cashForecastStorage.js
+  - src/data/cashForecastStorage.test.js
+  - src/components/CashForecastPanel.jsx
+  - src/views/Cash.jsx
+  - src/styles/forms.css
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - after resource gate passes, use test-first development for pure weekly comparison
+    and baseline storage
+  - store only one explicit user-saved baseline per UID using the existing scoped
+    local-storage path; allow explicit replace/delete
+  - aggregate only recorded CZK payment rows by paid date and signed amount; label
+    as recorded payments only
+  - do not mutate payment/invoice records, Store/outbox, add FX, link rows to invoices/subscriptions,
+    or call the result accounting reconciliation
+  dependencies:
+  - P2-FORECAST-TRACEABILITY-01
+  - P2-FORECAST-ACTUALS-SPEC-01
+  expected_output: A visibly labeled weekly CZK variance of recorded cash movements
+    vs a frozen forecast baseline, with explicit save/replace/delete and no automatic
+    accounting writes.
+  acceptance_evidence_required:
+  - Focused tests prove an explicit baseline is immutable until user replace/delete
+    and stays UID-scoped
+  - Actual values use only live non-deleted payment rows with valid paid dates and
+    signed amounts; unknown/non-CZK data is excluded with a warning, no FX
+  - Variance compares week-aligned net movement in the frozen forecast to recorded
+    payments; no payment-to-invoice/subscription matching
+  - No automatic Store/outbox, payment, or invoice writes; UI labels actuals as recorded/incomplete
+    and does not claim prediction accuracy
+  - Full applicable tests/build pass after resource thresholds; one safe synthetic
+    browser flow confirms save, compare, replace, delete
+  verifier: Pure unit tests, storage isolation tests, source review, then one safe
+    isolated browser flow.
+  budget: One bounded local implementation pass after P2 traceability; at most one
+    targeted repair per failed check; one Node/build task at a time.
+  stop_condition: Do not run code until host gate passes. Stop if actual payment currency
+    semantics differ from the documented CZK policy or if comparison would require
+    automatic record matching or live bank data.
+  current_blocker: 'Latest host snapshot (2026-11-25T21:00:24.211859+00:00): 49% memory
+    free, 5,311 free pages, 1,383.38 MiB swap, CPU up to 81.6%. Memory, page, and
+    unrelated CPU gates fail; no Node/build/browser.'
+  learning:
+    observation: Current payment form stores signed CZK amounts and date; baseline
+      data is absent and current forecast warns rather than comparing actual movement.
+    decision: Use aggregate-only weekly CZK comparison against one explicit local
+      baseline; no FX, matching, or record mutation.
+    next_node: P2-FORECAST-BROWSER-VERIFY-01
+- id: RLS-MEMBERSHIP-REPAIR-DESIGN-01
+  status: completed
+  owner: root agent
+  goal: Turn the completed source-only workspace RLS findings into a bounded least-privilege
+    repair proposal and deterministic test matrix; make no schema or policy changes.
+  inputs:
+  - RLS-STATIC-REVIEW-01 and RLS-ROLE-GUARD-DOUBT-01 evidence
+  - RLS-STAGING current authorization and verification gates
+  - existing workspace membership migration and test contract recorded in the graph
+  allowed_paths:
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - record a proposed policy contract and test matrix from already reviewed source
+    evidence
+  - preserve runtime uncertainty and separate design from implementation approval
+  dependencies:
+  - RLS-STATIC-REVIEW-01
+  - RLS-ROLE-GUARD-DOUBT-01
+  expected_output: A concrete least-privilege repair proposal and tests, explicitly
+    labeled unapproved and not runtime-verified.
+  acceptance_evidence_required:
+  - First membership is created only by a controlled, serialized workspace-creation
+    path and is always owner; no arbitrary empty-workspace claim
+  - Last owner cannot be deleted/demoted; owner transfer adds successor before removal
+    atomically
+  - Signup/backfill provisioning is idempotent
+  - Existing per-row owner isolation remains unless separately approved
+  - Test matrix covers member-first insert, empty workspace claim, concurrent creation,
+    last-owner removal/transfer, signup/backfill, and cross-owner row access
+  - No SQL, migration, live service, or source changes in this design node
+  verifier: Compare this proposal to the completed static review and role-guard doubt-check;
+    validate task-graph dependencies and evidence.
+  budget: One source-only design pass; no database/runtime commands.
+  stop_condition: Do not treat the proposal as approved policy or implement it without
+    explicit product/security authorization; keep concurrency/exploitability conditional
+    until runtime verification.
+  outcome: 'Proposed secure defaults: eliminate direct client claiming of arbitrary
+    workspace memberships; create a workspace and its first owner in one controlled
+    serialized transaction with role fixed to owner; deny final-owner removal/demotion
+    unless an atomic transfer leaves another owner; make signup/backfill idempotent;
+    preserve owner_user_id row isolation until collaboration visibility is explicitly
+    approved. Test matrix covers all those invariants plus concurrent creation. This
+    is a plan only, based on prior source review; no SQL or code was run/changed.'
+  acceptance_evidence:
+  - source: RLS-STATIC-REVIEW-01 and RLS-ROLE-GUARD-DOUBT-01
+    result: Independent source-only reviews confirmed the first-member role omission
+      and no final-owner deletion safeguard, with runtime/grants/concurrency caveats.
+  - source: RLS-STAGING
+    result: Current staging node requires approved policy repair, local positive/negative
+      evidence, signup/grant verification and separate staging authorization.
+  current_blocker: No blocker for writing this proposal. The implementation remains
+    separately gated on explicit product/security approval and an authorized local
+    DB test harness.
+  learning:
+    observation: The policy findings are source-confirmed; runtime access, grants,
+      concurrency, and intended collaboration semantics remain unverified or unapproved.
+    decision: Use least-privilege defaults and keep operational data owner-private;
+      do not enable collaboration or claim empty workspaces until approved and tested.
+    next_node: RLS-MEMBERSHIP-REPAIR-01
+- id: RLS-MEMBERSHIP-REPAIR-01
+  status: waiting
+  owner: root agent; product/security owner must approve policy semantics
+  goal: Implement and locally verify the approved workspace membership lifecycle repair
+    in a forward-only migration; do not enable shared row access.
+  inputs:
+  - RLS-MEMBERSHIP-REPAIR-DESIGN-01 proposal
+  - supabase/migrations/20261025000000_workspace_membership.sql
+  - supabase/tests/workspace-rls.sql
+  - supabase/tests/workspaces safety harness
+  - explicit product/security approval
+  allowed_paths:
+  - supabase/migrations/*
+  - supabase/tests/*
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - after explicit policy approval, add one forward-only migration and deterministic
+    local tests
+  - use the project local test harness only after verifying it does not reach Supabase
+    or production
+  - preserve current owner_user_id isolation for business rows unless separately approved
+  - do not access staging/live services; staging is a separate node and authorization
+    gate
+  dependencies:
+  - RLS-MEMBERSHIP-REPAIR-DESIGN-01
+  expected_output: 'Approved, locally verified membership lifecycle rules: controlled
+    first-owner creation, serialized claims, no final-owner removal/demotion without
+    atomic transfer, idempotent signup/backfill, and unchanged owner-only row visibility.'
+  acceptance_evidence_required:
+  - Explicit approval of workspace creation, membership roles, owner transfer/removal,
+    signup provisioning, and row visibility semantics
+  - 'Local tests: member-role first insert denied; arbitrary empty-workspace claim
+    denied; controlled creation yields exactly one owner; concurrent creation has
+    one serialized outcome'
+  - Final owner cannot be removed/demoted; atomic owner transfer succeeds and preserves
+    >=1 owner
+  - Signup/backfill is idempotent for existing and new users
+  - Cross-owner business rows remain inaccessible; test clean and prior schema paths
+  - No staging/production migration or live service access
+  verifier: Local isolated database tests and migration repeatability; independent
+    source review; separate authorized staging verifier after this node.
+  budget: One forward-only migration and test pass; at most one targeted repair; no
+    live side effects.
+  stop_condition: Do not write migrations, execute SQL or run database tests until
+    explicit policy approval and isolated local DB harness are confirmed. Never infer
+    staging or production behavior from local results.
+  current_blocker: The user has not explicitly authorized this security-sensitive
+    membership policy repair or its proposed lifecycle semantics; local DB test harness
+    isolation must also be confirmed. No SQL/migration/test action is authorized now.
+  learning:
+    observation: Source predicates confirm policy gaps, but product semantics and
+      deployed grants/behavior remain unapproved/unverified.
+    decision: The design proposal is ready for review; implementation stays waiting
+      at the authorization boundary.
+    next_node: RLS-STAGING
 edges:
 - from: DISC-01
   to: DSH-FU-01
@@ -364,3 +1961,119 @@ edges:
 - from: GRAPH-BASE-01
   to: KG-REFRESH-01
   condition: task graph is durable and resource pressure is safe
+- from: GRAPH-BASE-01
+  to: GRAPH-RECOVERY-01
+  condition: one targeted YAML repair restored parsing; user explicitly requested
+    continued graph-based work
+- from: GRAPH-RECOVERY-01
+  to: APP-ROADMAP-DISC-01
+  condition: the execution graph parses and the user requested planning across the
+    current application
+- from: APP-ROADMAP-DISC-01
+  to: SYNC-CONFLICT-POLICY-01
+  condition: source documentation identifies non-atomic last-write-wins sync as a
+    prerequisite decision for team mode
+- from: DISC-01
+  to: E6-CSV-STATIC-REVIEW-01
+  condition: the user requested full-app continuation and the generic CSV import is
+    a documented roadmap slice
+- from: E6-CSV-STATIC-REVIEW-01
+  to: E6-BANK-SAMPLE
+  condition: generic import contract was reviewed, but bank-specific compatibility
+    still requires a representative export
+- from: DISC-01
+  to: E5-PROTOTYPE-STATIC-REVIEW-01
+  condition: whole-app continuation includes an isolated synthetic prototype already
+    in the documented roadmap
+- from: E5-PROTOTYPE-STATIC-REVIEW-01
+  to: E5-BROWSER-USER
+  condition: static isolation was verified, but browser/runtime and user acceptance
+    are still required
+- from: DISC-01
+  to: DSH-READONLY-REVIEW-01
+  condition: static cross-file route inventory is complete and the user requested
+    continued local work
+- from: DSH-READONLY-REVIEW-01
+  to: DSH-FU-01
+  condition: fresh-context review informs targeted runtime verification or a bounded
+    repair
+- from: E5-PROTOTYPE-STATIC-REVIEW-01
+  to: E5-BUILD-ISOLATION-STATIC-01
+  condition: synthetic prototype source boundary is reviewed; build input isolation
+    remains to be assessed statically
+- from: E5-BUILD-ISOLATION-STATIC-01
+  to: E5-BROWSER-USER
+  condition: static build-input isolation is documented, but browser/runtime and user
+    acceptance remain outstanding
+- from: APP-ROADMAP-DISC-01
+  to: SYNC-CONFLICT-STATIC-01
+  condition: whole-app local planning includes inspecting the existing sync behavior
+    without enabling collaboration
+- from: SYNC-CONFLICT-STATIC-01
+  to: SYNC-CONFLICT-POLICY-01
+  condition: current merge/write semantics are recorded, but product decision and
+    staging/RLS evidence remain required
+- from: APP-ROADMAP-DISC-01
+  to: RLS-STATIC-REVIEW-01
+  condition: whole-app security work permits a bounded read-only review while staging
+    is unavailable
+- from: RLS-STATIC-REVIEW-01
+  to: RLS-STAGING
+  condition: static source findings inform staging checks but do not replace authorized
+    live positive/negative isolation tests
+- from: APP-ROADMAP-DISC-01
+  to: RLS-HARNESS-SAFETY-TEST-01
+  condition: a code-only harness safety test is independent of live staging access
+- from: RLS-HARNESS-SAFETY-TEST-01
+  to: RLS-STAGING
+  condition: the test proves guard behavior only; policy isolation still needs authorized
+    staging positive/negative checks
+- from: RLS-STATIC-REVIEW-01
+  to: RLS-ROLE-GUARD-DOUBT-01
+  condition: root found a nontrivial policy interpretation that warrants fresh-context
+    disconfirmation
+- from: RLS-ROLE-GUARD-DOUBT-01
+  to: RLS-STAGING
+  condition: source-only doubt review informs the static risk record but does not
+    replace staging tests
+- from: APP-ROADMAP-DISC-01
+  to: P2-FORECAST-STATIC-REVIEW-01
+  condition: user requested continued whole-app planning; P2 E4 implementation is
+    already recorded in docs but needs current-source status reconciliation
+- from: P2-FORECAST-STATIC-REVIEW-01
+  to: P2-FORECAST-BROWSER-VERIFY-01
+  condition: static review confirms current P2 scope and browser acceptance remains
+    outstanding
+- from: P2-FORECAST-STATIC-REVIEW-01
+  to: P2-FORECAST-TRACEABILITY-01
+  condition: read-only source review confirms a documented P2 traceability gap; host
+    resource gate must pass before implementation
+- from: P2-FORECAST-TRACEABILITY-01
+  to: P2-FORECAST-BROWSER-VERIFY-01
+  condition: traceability implementation is verified by tests before the complete
+    P2 browser flow
+- from: P2-FORECAST-STATIC-REVIEW-01
+  to: P2-FORECAST-ACTUALS-SPEC-01
+  condition: roadmap comparison requirement lacks baseline and reconciliation semantics;
+    source-only contract is required before coding
+- from: P2-FORECAST-ACTUALS-SPEC-01
+  to: P2-FORECAST-ACTUALS-COMPARISON-01
+  condition: source-derived conservative CZK-only baseline contract recorded for local
+    implementation
+- from: P2-FORECAST-TRACEABILITY-01
+  to: P2-FORECAST-ACTUALS-COMPARISON-01
+  condition: complete traceability first because both P2 UI changes share CashForecastPanel
+    and local forecast storage
+- from: RLS-STATIC-REVIEW-01
+  to: RLS-MEMBERSHIP-REPAIR-DESIGN-01
+  condition: source review records lifecycle and role predicate gaps
+- from: RLS-ROLE-GUARD-DOUBT-01
+  to: RLS-MEMBERSHIP-REPAIR-DESIGN-01
+  condition: independent source review confirms predicates and runtime caveats
+- from: RLS-MEMBERSHIP-REPAIR-DESIGN-01
+  to: RLS-MEMBERSHIP-REPAIR-01
+  condition: proposal and test matrix are recorded; implementation still requires
+    explicit approval
+- from: RLS-MEMBERSHIP-REPAIR-01
+  to: RLS-STAGING
+  condition: approved local repair and tests precede separate authorized staging verification

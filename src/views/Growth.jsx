@@ -1,6 +1,6 @@
 /* D104 - Growth Studio (#growth): Outreach Leads, Proposals & Contracts/Retainers.
    Pouze Apple CSS tokeny bez zelene barvy, pouze ASCII pomlcky, UI anglicky. */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Button,
   Dialog,
@@ -33,6 +33,7 @@ import {
   contractMetrics,
   daysUntilDate,
   buildFollowUpQueue,
+  findFollowUpByIntent,
   snoozeFollowUpDate,
   leadFields,
   isReadOnlyImportedLead,
@@ -601,7 +602,7 @@ function ContractDialog({ contract, clients, onSave, onDelete, onClose }) {
   );
 }
 
-export default function Growth({ onNavigate }) {
+export default function Growth({ intent, onConsumeIntent, onNavigate }) {
   const {
     data,
     addRecord,
@@ -712,6 +713,21 @@ export default function Growth({ onNavigate }) {
     if (item.type === "lead") setLeadForm({ lead: item.record });
     else setProposalForm({ proposal: item.record });
   };
+
+  useEffect(() => {
+    if (intent?.type !== "openFollowUp") return;
+    const item = findFollowUpByIntent(followUps, intent);
+    if (item) {
+      if (item.type === "lead") {
+        setTab("leads");
+        setLeadForm({ lead: item.record });
+      } else {
+        setTab("proposals");
+        setProposalForm({ proposal: item.record });
+      }
+    }
+    if (typeof onConsumeIntent === "function") onConsumeIntent();
+  }, [intent, onConsumeIntent, followUps]);
 
   const setFollowUpDate = (item, nextContactAt) => {
     const data = { ...(item.record.data || {}) };

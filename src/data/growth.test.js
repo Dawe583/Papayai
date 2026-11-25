@@ -24,6 +24,7 @@ import {
   contractMetrics,
   leadFunnelStats,
   buildFollowUpQueue,
+  findFollowUpByIntent,
   snoozeFollowUpDate,
   buildLeadConversion,
   buildProposalConversion,
@@ -372,4 +373,36 @@ test("leadFields and proposalFields preserve follow-up details in existing data"
   assert.equal(snoozeFollowUpDate("2026-11-27"), "2026-12-04");
   assert.equal(snoozeFollowUpDate("2026-11-27", "2026-12-03"), "2026-12-10");
   assert.equal(snoozeFollowUpDate("2026-11-27", "2026-11-25"), "2026-12-04");
+});
+
+test("findFollowUpByIntent selects the matching lead or proposal and ignores stale intents", () => {
+  const lead = { type: "lead", id: "lead-1", record: { id: "lead-1" } };
+  const proposal = { type: "proposal", id: "proposal-1", record: { id: "proposal-1" } };
+  const queue = [lead, proposal];
+
+  assert.equal(
+    findFollowUpByIntent(queue, {
+      type: "openFollowUp",
+      followUpType: "proposal",
+      followUpId: "proposal-1",
+    }),
+    proposal
+  );
+  assert.equal(
+    findFollowUpByIntent(queue, {
+      type: "openFollowUp",
+      followUpType: "lead",
+      followUpId: "lead-1",
+    }),
+    lead
+  );
+  assert.equal(findFollowUpByIntent(queue, { type: "openTask", taskId: "lead-1" }), null);
+  assert.equal(
+    findFollowUpByIntent(queue, {
+      type: "openFollowUp",
+      followUpType: "proposal",
+      followUpId: "missing",
+    }),
+    null
+  );
 });

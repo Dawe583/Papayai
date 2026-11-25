@@ -542,6 +542,13 @@ export function leadFunnelStats(leads) {
   };
 }
 
+export function findFollowUpByIntent(queue, intent) {
+  if (!Array.isArray(queue) || intent?.type !== "openFollowUp") return null;
+  return queue.find((item) =>
+    item.type === intent.followUpType && item.id === intent.followUpId
+  ) || null;
+}
+
 export function buildFollowUpQueue(leads, proposals, today = localDate()) {
   const queue = [];
   const add = (type, row) => {
