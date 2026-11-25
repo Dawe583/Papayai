@@ -790,6 +790,12 @@ nodes:
   - npm test 565/565 green; browser-verified Settings UI renders honest "not configured in this build" state when VAPID key absent
   - 'Deployment boundary documented in supabase/functions/morning-brief/README.md: VAPID keys, pg_cron schedule, secrets — no secrets committed,
     live deploy stays a user-authorized gate'
+  - 'Edge Function end-to-end orchestrace overena v Node (index.e2e.test.mjs, 6/6): Deno shim + esbuild bundling skutecneho index.ts, mock Supabase
+    REST + push endpointu. Overeno: due selection s UTC timezone, dedupe last_sent_local_date (druhy beh nic neposle), budouci cas neni due, zasifrovany
+    aes128gcm payload s vapid Authorization hlavickou a TTL 86400, PATCH dedupe markeru po odeslani, 410/404 mrtvy endpoint se maze z DB misto
+    opakovaneho selhavani, cross-owner faktury se nenacitaji, OPTIONS/405 method handling. Dva realne test-artifact bugs opraveny: Fetch spec
+    zakazuje body u 204 (mock), UA klice musi byt validni P-256+auth.'
+  - 'npm test nyni zahrnuje supabase/functions/**/*.test.mjs: celkem 597/597 zelenych vcetne digest-core, push-crypto a e2e orchestrace.'
 - id: KG-REFRESH-01
   status: completed
   owner: root-agent
