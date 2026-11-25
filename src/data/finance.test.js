@@ -82,6 +82,15 @@ test("jobFinancials: scita faktury a platby bez dvojiteho zapocteni propojene fa
   });
 });
 
+test("jobFinancials: converts foreign invoices and payments using locked rates and subtracts partial payments", () => {
+  const result = jobFinancials(
+    { id: "j-eur", cena: 2500 },
+    [{ id: "inv-eur", zakazka: "j-eur", castka: 100, stav: "unpaid", data: { mena: "EUR", kurzDatum: "2026-02-27", kurzCzk: 25 } }],
+    [{ id: "p-eur", castka: 40, data: { mena: "EUR", kurzDatum: "2026-02-27", kurzCzk: 25, faktura: "inv-eur" } }]
+  );
+  assert.deepEqual(result, { price: 2500, invoiced: 2500, paid: 1000, unpaid: 1500, progressPct: 40 });
+});
+
 test("jobFinancials: bez ceny zakazky pocita progressPct vuci vyfakturovane castce", () => {
   const job = { id: "j2", cena: null };
   const invoices = [
@@ -158,6 +167,14 @@ test("invoiceAging: prazdny vstup nebo jen zaplacene faktury vraci same nuly", (
   );
   assert.equal(paidOnly.totalUnpaid, 0);
   assert.equal(paidOnly.overdueCount, 0);
+});
+
+test("invoiceAging: subtracts confirmed partial payments from foreign-currency receivables", () => {
+  const invoice = { id: "i-eur", castka: 100, stav: "unpaid", splatnost: "2026-10-01", data: { mena: "EUR", kurzDatum: "2026-03-01", kurzCzk: 25 } };
+  const payment = { castka: 40, data: { faktura: "i-eur", mena: "EUR", kurzDatum: "2026-10-02", kurzCzk: 26 } };
+  const result = invoiceAging([invoice], "2026-11-01", [payment]);
+  assert.equal(result.totalUnpaid, 1500);
+  assert.equal(result.overdueAmount, 1500);
 });
 
 test("invoiceAging: presne hrany splatnosti (0, 1, 30, 31, 60, 61 dnu) i faktury bez data", () => {

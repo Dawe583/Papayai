@@ -95,3 +95,20 @@ scratchpad/brany-batch/*.txt
 scratchpad/brany-batch/*.log
 scratchpad/brany-batch/*.marker
 scratchpad/brany-batch/vysledky.md
+
+# Osobni nastaveni editoru Obsidian jednoho cloveka; do repozitare nepatri,
+# stejne jako xcuserdata. Pokud ma existovat sdilene pravidlo pro vault,
+# patri do docs/, ne do konfigurace editoru.
+.obsidian/
+
+# Lokalni konfigurace watchdog agentu tohoto pocitace (model advisoru).
+# Neni vlastnost projektu: kazdy stroj si ji nastavi sam.
+WATCHDOG.yml
+
+# Znalostni graf .ua: do repozitare patri knowledge-graph.json, meta.json
+# a research/ - ty dokumentuji zaver a umozni inkrementalni aktualizaci.
+# Cache, otisky a docasne soubory jsou strojove artefakty a dopocitaji se.
+.ua/cache/
+.ua/tmp/
+.ua/intermediate/
+.ua/fingerprints.json

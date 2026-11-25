@@ -3,6 +3,7 @@
    Komentare cesky bez diakritiky, pouze ASCII znaky. */
 
 import { localDate } from "./records.js";
+import { amountInCzk } from "./invoiceCurrency.js";
 
 const FAZE_PAID = 6;
 const MS_PER_DAY = 86400000;
@@ -77,6 +78,11 @@ function castka(rad) {
   return Number.isFinite(n) ? n : 0;
 }
 
+function castkaCzk(rad) {
+  const value = amountInCzk(rad);
+  return value === null ? 0 : value;
+}
+
 function jeVydaj(rad) {
   const typ = text(
     pole(rad, "druh", "typ", "type", "kind") || (rad && rad.data && rad.data.typ)
@@ -129,13 +135,25 @@ function diffCalendarDays(fromStr, toStr) {
   return Math.round((toDt.getTime() - fromDt.getTime()) / MS_PER_DAY);
 }
 
-function maPropojenouPlatbu(invoice, incomePayments) {
-  if (!invoice) return false;
-  return incomePayments.some(
-    (p) =>
-      (p.data && p.data.faktura && invoice.id && p.data.faktura === invoice.id) ||
-      (invoice.cislo && p.cislo && String(p.cislo) === String(invoice.cislo))
-  );
+function platbyFaktury(invoice, incomePayments) {
+  if (!invoice) return [];
+  return incomePayments.filter((p) => {
+    if (p.data && p.data.faktura) return String(p.data.faktura) === String(invoice.id || "");
+    return Boolean(invoice.cislo && p.cislo && String(p.cislo) === String(invoice.cislo));
+  });
+}
+
+function uhrazenoFaktury(invoice, incomePayments) {
+  const invoiceCurrency = String(invoice && invoice.data && invoice.data.mena || "CZK").toUpperCase();
+  const invoiceRate = Number(invoice && invoice.data && invoice.data.kurzCzk);
+  return platbyFaktury(invoice, incomePayments).reduce((total, payment) => {
+    const paymentCurrency = String(payment.data && payment.data.mena || "CZK").toUpperCase();
+    if (paymentCurrency === invoiceCurrency) {
+      const rate = invoiceCurrency === "CZK" ? 1 : invoiceRate;
+      return total + (Number.isFinite(rate) && rate > 0 ? Math.abs(castka(payment)) * rate : 0);
+    }
+    return total + Math.abs(castkaCzk(payment));
+  }, 0);
 }
 
 /* Financi souhrn jedne zakazky pro JobInspector a prehledy.
@@ -160,27 +178,29 @@ export function jobFinancials(job, invoicesOrData = [], paymentsArg = []) {
   }
 
   const jobInvoices = allInvoices.filter((inv) => inv.zakazka === jobId);
-  const jobIncomePayments = allPayments.filter((p) => p.zakazka === jobId && !jeVydaj(p));
+  const jobInvoiceIds = new Set(jobInvoices.map((inv) => String(inv.id || "")));
+  const jobIncomePayments = allPayments.filter((p) =>
+    !jeVydaj(p) && (p.zakazka === jobId || (p.data && jobInvoiceIds.has(String(p.data.faktura || ""))))
+  );
 
   let invoiced = 0;
   let unpaid = 0;
   let paidWithoutPayment = 0;
 
   for (const inv of jobInvoices) {
-    const amt = Math.abs(castka(inv));
+    const amt = Math.abs(castkaCzk(inv));
+    const linked = Math.min(amt, uhrazenoFaktury(inv, jobIncomePayments));
     invoiced += amt;
     if (jeZaplacenaFaktura(inv)) {
-      if (!maPropojenouPlatbu(inv, jobIncomePayments)) {
-        paidWithoutPayment += amt;
-      }
+      paidWithoutPayment += amt - linked;
     } else {
-      unpaid += amt;
+      unpaid += Math.max(0, amt - linked);
     }
   }
 
   let paymentsTotal = 0;
   for (const p of jobIncomePayments) {
-    paymentsTotal += Math.abs(castka(p));
+    paymentsTotal += Math.abs(castkaCzk(p));
   }
 
   const paid = paymentsTotal + paidWithoutPayment;
@@ -237,30 +257,30 @@ export function clientFinancials(clientOrId, dataOrJobs = [], invoicesArg = [], 
   const clientInvoices = allInvoices.filter(
     (inv) => inv.klient === clientId || (inv.zakazka != null && clientJobIds.has(inv.zakazka))
   );
+  const clientInvoiceIds = new Set(clientInvoices.map((inv) => String(inv.id || "")));
   const clientIncomePayments = allPayments.filter(
     (p) =>
       !jeVydaj(p) &&
       ((p.zakazka != null && clientJobIds.has(p.zakazka)) ||
         p.klient === clientId ||
-        (p.data && p.data.klient === clientId))
+        (p.data && (p.data.klient === clientId || clientInvoiceIds.has(String(p.data.faktura || "")))) )
   );
 
   let unpaidTotal = 0;
   let paidWithoutPayment = 0;
   for (const inv of clientInvoices) {
-    const amt = Math.abs(castka(inv));
+    const amt = Math.abs(castkaCzk(inv));
+    const linked = Math.min(amt, uhrazenoFaktury(inv, clientIncomePayments));
     if (jeZaplacenaFaktura(inv)) {
-      if (!maPropojenouPlatbu(inv, clientIncomePayments)) {
-        paidWithoutPayment += amt;
-      }
+      paidWithoutPayment += amt - linked;
     } else {
-      unpaidTotal += amt;
+      unpaidTotal += Math.max(0, amt - linked);
     }
   }
 
   let paymentsTotal = 0;
   for (const p of clientIncomePayments) {
-    paymentsTotal += Math.abs(castka(p));
+    paymentsTotal += Math.abs(castkaCzk(p));
   }
 
   return {
@@ -281,7 +301,7 @@ export function checklistStats(checklist) {
 
 /* Rozpad otevrenych (nezaplacenych) faktur podle poctu dnu po splatnosti:
    Current (splatne dnes nebo v budoucnu), 1-30d, 31-60d, 60d+ a bez splatnosti. */
-export function invoiceAging(invoices = [], todayStr = localDate()) {
+export function invoiceAging(invoices = [], todayStr = localDate(), payments = []) {
   const zero = () => ({ count: 0, amount: 0 });
   const result = {
     current: zero(),
@@ -300,7 +320,9 @@ export function invoiceAging(invoices = [], todayStr = localDate()) {
   for (const inv of aktivni(invoices)) {
     if (jeZaplacenaFaktura(inv)) continue;
 
-    const amt = Math.abs(castka(inv));
+    const gross = Math.abs(castkaCzk(inv));
+    const amt = Math.max(0, gross - Math.min(gross, uhrazenoFaktury(inv, aktivni(payments))));
+    if (amt <= 0.009) continue;
     result.unpaidCount += 1;
     result.totalUnpaid += amt;
 
@@ -392,7 +414,7 @@ export function taxReserveSummary(payments = [], options = {}, todayArg = undefi
   let ytdExpense = 0;
 
   for (const p of rows) {
-    const amt = Math.abs(castka(p));
+    const amt = Math.abs(castkaCzk(p));
     const expense = jeVydaj(p);
     balance += expense ? -amt : amt;
 

@@ -65,6 +65,30 @@ test("computeUnifiedNetWorth: sums cash, unpaid active invoices, and crypto valu
   }
 });
 
+test("computeCashBalance: converts foreign payments and skips currencies without a locked rate", () => {
+  assert.equal(computeCashBalance([
+    { castka: 10, druh: "income", data: { mena: "EUR", kurzDatum: "2026-03-01", kurzCzk: 25 } },
+    { castka: 100, druh: "income", data: { mena: "USD" } },
+  ]), 250);
+});
+
+test("computeUnifiedNetWorth: converts foreign receivables with their locked invoice-date rate", () => {
+  const result = computeUnifiedNetWorth({
+    cashBalance: 500,
+    invoices: [{ castka: 100, stav: "unpaid", data: { mena: "EUR", kurzDatum: "2026-02-27", kurzCzk: 25 } }],
+  });
+  assert.equal(result.openReceivables, 2500);
+  assert.equal(result.totalNetWorth, 3000);
+});
+
+test("computeUnifiedNetWorth: subtracts confirmed partial payments from open foreign invoices", () => {
+  const result = computeUnifiedNetWorth({
+    invoices: [{ id: "i-eur", castka: 100, stav: "unpaid", data: { mena: "EUR", kurzDatum: "2026-03-01", kurzCzk: 25 } }],
+    payments: [{ castka: 40, data: { faktura: "i-eur", mena: "EUR", kurzDatum: "2026-10-02", kurzCzk: 26 } }],
+  });
+  assert.equal(result.openReceivables, 1500);
+});
+
 test("computeUnifiedNetWorth: empty or missing inputs produce zeroes without NaN", () => {
   const empty = computeUnifiedNetWorth();
   assert.equal(empty.cash, 0);

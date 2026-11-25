@@ -2,6 +2,8 @@
    Vsechna cisla vychazeji vyhradne ze skutecnych dat (store.data, portfolio,
    trzni ceny). Zadne vymyslene hodnoty, zadne zelene barvy, pouze ASCII. */
 
+import { amountInCzk, outstandingInvoiceInCzk } from "./invoiceCurrency.js";
+
 const SHORT_MONTHS = [
   "Jan",
   "Feb",
@@ -44,6 +46,11 @@ function datum(rad) {
   return String(hodnota).slice(0, 10);
 }
 
+function amountCzk(rad) {
+  const value = amountInCzk(rad);
+  return value === null ? null : value;
+}
+
 function jeVydaj(rad) {
   const typ = text(
     pole(rad, "type", "typ", "kind", "druh") || (rad && rad.data && rad.data.typ)
@@ -65,7 +72,9 @@ export function computeCashBalance(payments) {
   let balance = 0;
   for (const p of seznam(payments)) {
     if (!p || p.smazano) continue;
-    const n = Math.abs(castka(p));
+    const converted = amountCzk(p);
+    if (converted === null) continue;
+    const n = Math.abs(converted);
     if (!Number.isFinite(n) || n === 0) continue;
     balance += jeVydaj(p) ? -n : n;
   }
@@ -129,6 +138,7 @@ function buildCzkPriceMaps(marketCoins, usdToCzk) {
 export function computeUnifiedNetWorth({
   cashBalance = 0,
   invoices = [],
+  payments = [],
   portfolioHoldings = [],
   marketCoins = [],
   usdToCzk = null,
@@ -142,9 +152,9 @@ export function computeUnifiedNetWorth({
     if (!inv || inv.smazano) continue;
     if (jeZaplacenaFaktura(inv)) continue;
     unpaidInvoiceCount += 1;
-    const n = Math.abs(Number(pole(inv, "castka", "amount")));
-    if (Number.isFinite(n) && n > 0) {
-      openReceivables += n;
+    const converted = outstandingInvoiceInCzk(inv, payments);
+    if (converted !== null && Number.isFinite(converted) && converted > 0) {
+      openReceivables += converted;
     }
   }
 
@@ -256,7 +266,9 @@ export function computeMonthlyCashSeries(payments, months = 6, now = new Date())
     if (!p || p.smazano) continue;
     const mKey = datum(p).slice(0, 7);
     if (!byMonth.has(mKey)) continue;
-    const amt = Math.abs(castka(p));
+    const converted = amountCzk(p);
+    if (converted === null) continue;
+    const amt = Math.abs(converted);
     if (!Number.isFinite(amt) || amt === 0) continue;
     const bucket = byMonth.get(mKey);
     if (jeVydaj(p)) bucket.outflow += amt;

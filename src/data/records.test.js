@@ -35,7 +35,6 @@ import {
   cashCsvUndoIds,
   findCashCsvDuplicateCandidates,
   findCashCsvInvoiceCandidates,
-  linkCashCsvRowToInvoice,
   validateWorkspaceBackup,
 } from "./records.js";
 import { focusScore, strainScore, runwayScore } from "./metrics.js";
@@ -509,6 +508,14 @@ test("validateInvoice: nezaplacena i zaplacena faktura", () => {
   );
 });
 
+test("validateInvoice: foreign currency requires a valid locked historical rate", () => {
+  assert.ok(validateInvoice({ ...OK_INVOICE, mena: "GBP" }).mena);
+  assert.ok(validateInvoice({ ...OK_INVOICE, mena: "EUR" }).mena);
+  assert.deepEqual(validateInvoice({
+    ...OK_INVOICE, mena: "EUR", kurzDatum: "2026-02-27", kurzProDatum: "2026-03-01", kurzCzk: 25.2,
+  }), {});
+});
+
 test("validateInvoice: chybejici cislo i popis, spatna castka a chybejici datum uhrady", () => {
   const bad = validateInvoice({
     cislo: " ",
@@ -521,6 +528,19 @@ test("validateInvoice: chybejici cislo i popis, spatna castka a chybejici datum 
   });
   assert.deepEqual(Object.keys(bad).sort(), ["castka", "cislo", "splatnost", "vystaveno", "zaplaceno"]);
   assert.ok(validateInvoice({ ...OK_INVOICE, stav: "draft" }).stav);
+});
+
+test("invoiceFields: persists original currency and locked CZK conversion in data", () => {
+  const fields = invoiceFields({
+    ...OK_INVOICE, mena: "EUR", kurzDatum: "2026-02-27", kurzProDatum: "2026-03-01", kurzCzk: 25.2,
+  }, { note: "keep" });
+  assert.equal(fields.castka, 32000);
+  assert.equal(fields.data.mena, "EUR");
+  assert.equal(fields.data.kurzDatum, "2026-02-27");
+  assert.equal(fields.data.kurzProDatum, "2026-03-01");
+  assert.equal(fields.data.kurzCzk, 25.2);
+  assert.equal(fields.data.castkaCzk, 806400);
+  assert.equal(fields.data.note, "keep");
 });
 
 test("invoiceFields: nezaplacena faktura vynuluje zaplaceno, zaplacena je zachova", () => {
@@ -632,13 +652,15 @@ test("parseCashCSV keeps external references separate from invoice numbers", () 
   assert.equal(out.rows.length, 2);
   assert.deepEqual(out.rows[0], {
     zakazka: null,
-    cislo: null,
+    cislo: "INV-01",
     castka: 25000,
     druh: "income",
     zaplaceno: "2026-03-01",
     data: {
       popis: 'Acme, Inc. - "Phase 1"',
       typ: "income",
+      mena: "CZK",
+      importKey: out.rows[0].data.importKey,
       importSource: "cash-csv",
       importReference: "INV-01",
     },
@@ -649,36 +671,33 @@ test("parseCashCSV keeps external references separate from invoice numbers", () 
     castka: -1250.5,
     druh: "expense",
     zaplaceno: "2026-03-02",
-    data: { popis: "Cloud hosting", typ: "expense", importSource: "cash-csv" },
+    data: {
+      popis: "Cloud hosting",
+      typ: "expense",
+      mena: "CZK",
+      importKey: out.rows[1].data.importKey,
+      importSource: "cash-csv",
+    },
   });
 });
 
-test("parseCashCSV rejects non-CZK currency rows instead of treating them as CZK", () => {
+test("parseCashCSV imports mixed currencies EUR and USD explicitly", () => {
   const out = parseCashCSV(
     [
       "Date,Description,Amount,Currency",
       "2026-03-01,Euro purchase,100,EUR",
-      "2026-03-02,Czech fee,50,CZK",
+      "2026-03-02,Dollar subscription,25,USD",
+      "2026-03-03,Czech fee,50,CZK",
     ].join("\n")
   );
 
-  assert.deepEqual(out.rows, []);
-  assert.equal(out.skipped, 2);
-  assert.deepEqual(out.errors, ["Row 2: unsupported currency. CSV import supports CZK only."]);
-});
-
-test("parseCashCSV recognizes Currency Code and rejects the whole mixed-currency file", () => {
-  const out = parseCashCSV(
-    [
-      "Date,Description,Amount,Currency Code",
-      "2026-03-01,Euro purchase,100,EUR",
-      "2026-03-02,Czech fee,50,CZK",
-    ].join("\n")
+  assert.deepEqual(out.errors, []);
+  assert.equal(out.skipped, 0);
+  assert.deepEqual(
+    out.rows.map((row) => [row.data.mena, row.castka, !!row.data.currencyExplicit]),
+    [["EUR", 100, true], ["USD", 25, true], ["CZK", 50, true]]
   );
-
-  assert.deepEqual(out.rows, []);
-  assert.equal(out.skipped, 2);
-  assert.deepEqual(out.errors, ["Row 2: unsupported currency. CSV import supports CZK only."]);
+  assert.equal(cashCsvNeedsCzkConfirmation(out.rows), false);
 });
 
 test("parseCashCSV recognizes compound currency headers", () => {
@@ -687,42 +706,73 @@ test("parseCashCSV recognizes compound currency headers", () => {
       `Date,Description,Amount,${header}\n2026-03-01,Euro purchase,50,EUR`
     );
 
-    assert.deepEqual(out.rows, []);
-    assert.equal(out.skipped, 1);
-    assert.deepEqual(out.errors, ["Row 2: unsupported currency. CSV import supports CZK only."]);
+    assert.deepEqual(out.errors, []);
+    assert.equal(out.rows.length, 1);
+    assert.equal(out.rows[0].data.mena, "EUR");
+    assert.equal(out.rows[0].data.currencyExplicit, true);
   }
 });
 
-test("parseCashCSV rejects compact foreign currency codes and the full mixed file", () => {
+test("parseCashCSV parses currency embedded in the amount", () => {
   const out = parseCashCSV(
     [
       "Date,Description,Amount",
       "2026-03-01,Euro suffix,100EUR",
       "2026-03-02,Euro prefix,EUR200",
       "2026-03-03,Czech fee,50CZK",
+      "2026-03-04,Dollar fee,\"$99\"",
     ].join("\n")
   );
 
-  assert.deepEqual(out.rows, []);
-  assert.equal(out.skipped, 3);
-  assert.deepEqual(out.errors, [
-    "Row 2: unsupported currency. CSV import supports CZK only.",
-    "Row 3: unsupported currency. CSV import supports CZK only.",
-  ]);
+  assert.deepEqual(out.errors, []);
+  assert.equal(out.rows.length, 4);
+  assert.deepEqual(
+    out.rows.map((row) => [row.data.mena, row.castka]),
+    [["EUR", 100], ["EUR", 200], ["CZK", 50], ["USD", 99]]
+  );
+  assert.ok(out.rows.every((row) => row.data.currencyExplicit));
 });
 
-test("parseCashCSV validates every currency-like column", () => {
+test("parseCashCSV skips rows with unsupported currency individually", () => {
   const out = parseCashCSV(
     [
-      "Date,Description,Amount,Currency,Original Currency",
-      "2026-03-01,Conflicting labels,50,CZK,EUR",
-      "2026-03-02,Czech fee,25,CZK,CZK",
+      "Date,Description,Amount,Currency",
+      "2026-03-01,Pound purchase,100,GBP",
+      "2026-03-02,Czech fee,50,CZK",
+    ].join("\n")
+  );
+
+  assert.equal(out.rows.length, 1);
+  assert.equal(out.rows[0].data.mena, "CZK");
+  assert.equal(out.skipped, 1);
+  assert.deepEqual(out.errors, ["Row 2: unsupported currency GBP."]);
+});
+
+test("parseCashCSV rejects rows with conflicting currency labels", () => {
+  const out = parseCashCSV(
+    [
+      "Date,Description,Amount,Currency",
+      "2026-03-01,Conflicting labels,50EUR,CZK",
     ].join("\n")
   );
 
   assert.deepEqual(out.rows, []);
-  assert.equal(out.skipped, 2);
-  assert.deepEqual(out.errors, ["Row 2: unsupported currency. CSV import supports CZK only."]);
+  assert.equal(out.skipped, 1);
+  assert.deepEqual(out.errors, ["Row 2: conflicting currency labels CZK and EUR."]);
+});
+
+test("parseCashCSV dedupe key separates currencies and uses transaction ids", () => {
+  const out = parseCashCSV(
+    [
+      "Date,Description,Amount,Currency,Transaction ID",
+      "2026-03-01,Fee,50,CZK,tx-1",
+      "2026-03-01,Fee,50,CZK,tx-1",
+    ].join("\n")
+  );
+
+  assert.equal(out.rows.length, 2);
+  assert.equal(out.rows[0].data.importKey, "bank:tx-1");
+  assert.equal(out.rows[1].data.importKey, "bank:tx-1");
 });
 
 test("parseCashCSV retains explicit Czech-crown amounts as CZK", () => {
@@ -791,24 +841,6 @@ test("findCashCsvInvoiceCandidates suggests only exact trimmed references to act
   assert.deepEqual(invoices, beforeInvoices);
 });
 
-test("linkCashCsvRowToInvoice changes only the explicitly selected invoice reference", () => {
-  const row = {
-    zaplaceno: "2026-04-12",
-    castka: "50",
-    data: { importReference: "INV-001", mena: "CZK" },
-  };
-  const before = structuredClone(row);
-  const linked = linkCashCsvRowToInvoice(row, "invoice-1");
-
-  assert.deepEqual(linked, {
-    ...row,
-    data: { ...row.data, faktura: "invoice-1" },
-  });
-  assert.equal(linked.zaplaceno, row.zaplaceno);
-  assert.equal(linked.status, undefined);
-  assert.deepEqual(row, before);
-  assert.equal(linkCashCsvRowToInvoice(row, ""), row);
-});
 
 test("cashCsvUndoIds returns only IDs from records created by the import", () => {
   const created = [{ id: "payment-1" }, null, {}, { id: "payment-2" }, { id: "" }];
@@ -834,12 +866,16 @@ test("findCashCsvDuplicateCandidates flags matching existing and repeated import
   assert.deepEqual(candidates, [
     {
       rowIndex: 0,
-      existingMatches: [{ date: "2026-03-01", amount: 50, direction: "expense", description: "Najem" }],
+      existingMatches: [
+        { date: "2026-03-01", amount: 50, direction: "expense", description: "Najem", currency: "CZK" },
+      ],
       earlierImportIndexes: [],
     },
     {
       rowIndex: 1,
-      existingMatches: [{ date: "2026-03-01", amount: 50, direction: "expense", description: "Najem" }],
+      existingMatches: [
+        { date: "2026-03-01", amount: 50, direction: "expense", description: "Najem", currency: "CZK" },
+      ],
       earlierImportIndexes: [0],
     },
     { rowIndex: 2, existingMatches: [], earlierImportIndexes: [] },
@@ -847,8 +883,8 @@ test("findCashCsvDuplicateCandidates flags matching existing and repeated import
   assert.equal(rows[0].data.popis, "Nájem");
 });
 
-test("findCashCsvDuplicateCandidates ignores deleted and explicitly non-CZK payments", () => {
-  const rows = [{ zaplaceno: "2026-03-01", castka: 50, druh: "income", data: { popis: "Fee" } }];
+test("findCashCsvDuplicateCandidates ignores deleted payments and separates currencies", () => {
+  const rows = [{ zaplaceno: "2026-03-01", castka: 50, druh: "income", data: { popis: "Fee", mena: "CZK" } }];
   const existing = [
     { zaplaceno: "2026-03-01", castka: 50, druh: "income", smazano: "2026-03-02", data: { popis: "Fee" } },
     { zaplaceno: "2026-03-01", castka: 50, druh: "income", data: { popis: "Fee", mena: "EUR" } },
@@ -876,6 +912,37 @@ test("parseCashCSV: strednik, ceske datum, desetinna carka a sloupec druh", () =
   assert.equal(out.rows[1].zaplaceno, "2026-03-05");
   assert.equal(out.rows[1].castka, -3200.5);
   assert.equal(out.rows[1].druh, "expense");
+});
+
+test("parseCashCSV: uchova menu a identifikator bankovni transakce pro opakovany import", () => {
+  const csv = [
+    "Transaction ID,Date,Description,Amount,Currency,Reference",
+    "tx-123,2026-03-01,Retainer,100,EUR,INV-1",
+  ].join("\n");
+  const [row] = parseCashCSV(csv).rows;
+  assert.equal(row.castka, 100);
+  assert.equal(row.data.mena, "EUR");
+  assert.equal(row.data.importKey, "bank:tx-123");
+  assert.equal(row.cislo, "INV-1");
+});
+
+test("parseCashCSV: fallback identity is deterministic but keeps repeated same-day transactions distinct", () => {
+  const csv = [
+    "date,description,amount,currency",
+    "2026-03-01,Same transfer,100,USD",
+    "2026-03-01,Same transfer,100,USD",
+  ].join("\n");
+  const first = parseCashCSV(csv).rows.map((row) => row.data.importKey);
+  const second = parseCashCSV(csv).rows.map((row) => row.data.importKey);
+  assert.deepEqual(first, second);
+  assert.equal(new Set(first).size, 2);
+});
+
+test("parseCashCSV: unsupported currency is rejected instead of treated as CZK", () => {
+  const out = parseCashCSV("date,description,amount,currency\n2026-03-01,Payment,100,GBP");
+  assert.equal(out.rows.length, 0);
+  assert.equal(out.skipped, 1);
+  assert.match(out.errors[0], /unsupported currency/i);
 });
 
 test("parseCashCSV: preskoci vadne radky a nikdy nevymysli popis ani castku", () => {

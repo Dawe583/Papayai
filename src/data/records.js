@@ -1,8 +1,10 @@
 /* D95 - cista logika mistnich zaznamu: vytvoreni, uprava, mekke smazani,
-   slouceni se serverem a validace vstupu. Zadny React, zadny DOM, zadne
-   importy - soubor nacte prosty node --test.
+   slouceni se serverem a validace vstupu. Zadny React ani DOM; soubor
+   nacte prosty node --test.
    Tvar radku kopiruje sloupce tabulek v supabase/migrations/0001_zaklad.sql,
    aby budouci sync byl obycejny upsert. */
+
+import { lockInvoiceFx, normalizeInvoiceCurrency } from "./invoiceCurrency.js";
 
 const FAZE_MAX = 7;
 
@@ -406,6 +408,18 @@ export function validateInvoice(input) {
     errors.stav = "Choose unpaid or paid.";
   }
 
+  const mena = orez(v.mena || "CZK").toUpperCase();
+  if (!["CZK", "EUR", "USD"].includes(mena)) {
+    errors.mena = "Choose CZK, EUR, or USD.";
+  } else if (mena !== "CZK" && (
+    !lockInvoiceFx(
+      { castka: v.castka, mena },
+      { date: v.kurzDatum, forDate: v.kurzProDatum, rate: v.kurzCzk }
+    ) || String(v.kurzProDatum || v.kurzDatum || "") !== String(v.vystaveno || "")
+  )) {
+    errors.mena = "Historical CZK rate for the invoice date is required.";
+  }
+
   const vystaveno = orez(v.vystaveno);
   if (vystaveno !== "" && !jeDatum(vystaveno)) {
     errors.vystaveno = "Issue date must be a valid date in the format YYYY-MM-DD.";
@@ -432,6 +446,28 @@ export function invoiceFields(input, existingData) {
   const data = kopieDat(existingData);
   if (popis === null) delete data.popis;
   else data.popis = popis;
+  const mena = normalizeInvoiceCurrency(v.mena);
+  if (mena === "CZK") {
+    delete data.mena;
+    delete data.kurzDatum;
+    delete data.kurzProDatum;
+    delete data.kurzCzk;
+    delete data.castkaCzk;
+  } else {
+    const fx = lockInvoiceFx({ castka: v.castka, mena }, { date: v.kurzDatum, forDate: v.kurzProDatum, rate: v.kurzCzk });
+    data.mena = mena;
+    if (fx) {
+      data.kurzDatum = fx.kurzDatum;
+      data.kurzProDatum = fx.kurzProDatum;
+      data.kurzCzk = fx.kurzCzk;
+      data.castkaCzk = fx.castkaCzk;
+    } else {
+      delete data.kurzDatum;
+      delete data.kurzProDatum;
+      delete data.kurzCzk;
+      delete data.castkaCzk;
+    }
+  }
   return {
     cislo: textNeboNull(v.cislo),
     popis,
@@ -616,16 +652,25 @@ function normalizovatDatumCsv(raw) {
   return "";
 }
 
-function maNeCZKMenaCsv(raw) {
-  const text = String(raw ?? "").toUpperCase().replace(/KČ|KC/g, " CZK ");
-  const codes = text.match(/[A-Z]{3}/g) || [];
-  return codes.some((code) => code !== "CZK") || /[€$£¥₹₽₩]/.test(text);
+
+/* Kod meny zabudovany primo v hodnote castky, napr. "50CZK", "EUR 120,50" nebo "$99". */
+function menaZCastkyCsv(raw) {
+  const text = String(raw ?? "").trim().toUpperCase().replace(/KČ|KC/g, "CZK");
+  if (!text) return null;
+  if (text.includes("€")) return "EUR";
+  if (text.includes("$")) return "USD";
+  const match = text.match(/^(CZK|EUR|USD)(?![A-Z])|(?<![A-Z])(CZK|EUR|USD)$/);
+  return match ? match[1] || match[2] : null;
 }
 
-function maCZKMenaCsv(raw) {
-  return /CZK|KČ|KC/i.test(String(raw ?? ""));
+/* Odstraneni menovych znaku z hodnoty castky, aby slo o ciste cislo. */
+function stripMenaZCastkyCsv(raw, mena) {
+  if (!mena) return raw;
+  return String(raw ?? "")
+    .replace(/€|\$/g, "")
+    .replace(/Kč|KC|KČ/g, "")
+    .replace(/CZK|EUR|USD/gi, "");
 }
-
 function normalizovatCastkuCsv(raw) {
   let s = orez(raw).replace(/[\s\u00A0\u202F]/g, "");
   if (s === "") return null;
@@ -704,10 +749,15 @@ export function parseCashCSV(csvText) {
     "text",
   ]);
   const idxDruh = najitSloupec(["type", "druh", "typ", "kind", "direction"]);
-  const idxReference = najitSloupec(["reference", "cislo", "number", "invoice", "vs"]);
+  const idxCislo = najitSloupec(["reference", "cislo", "number", "invoice", "vs"]);
+  const idxCurrency = najitSloupec(["currency", "mena", "ccy"]);
+  /* Vetvove slozitelsi nazvy sloupcu (Currency Code, Original Currency). */
   const idxMeny = hlavicka.flatMap((header, index) =>
     /(currency|ccy|mena|měna|valuta)/i.test(header) ? [index] : []
   );
+  const idxTransactionId = najitSloupec([
+    "transaction id", "transaction_id", "transactionid", "booking id", "bank transaction id", "end-to-end id",
+  ]);
 
   if (idxDatum === -1 || idxCastka === -1 || idxPopis === -1) {
     return {
@@ -718,27 +768,28 @@ export function parseCashCSV(csvText) {
   }
 
   const rows = [];
+
   const errors = [];
+  const fallbackOccurrences = new Map();
   let skipped = 0;
-  let unsupportedCurrency = false;
 
   for (let i = 1; i < neprazdne.length; i += 1) {
     const radek = neprazdne[i];
     const cisloRadku = i + 1;
     const rawAmount = radek[idxCastka];
     const rawCurrencies = idxMeny.map((index) => radek[index]);
-    const hasUnsupportedCurrency =
-      maNeCZKMenaCsv(rawAmount) ||
-      rawCurrencies.some((raw) => maNeCZKMenaCsv(raw) || (orez(raw) && !maCZKMenaCsv(raw)));
-    if (hasUnsupportedCurrency) {
-      unsupportedCurrency = true;
-      skipped += 1;
-      errors.push("Row " + cisloRadku + ": unsupported currency. CSV import supports CZK only.");
-      continue;
-    }
     const zaplaceno = normalizovatDatumCsv(radek[idxDatum]);
-    const castkaNum = normalizovatCastkuCsv(rawAmount);
     const popis = orez(radek[idxPopis]);
+    /* Mena se resi v poradi: explicitni sloupec, potom kod zabudovany v castce.
+       Kdyz chybi oboji, fallback je CZK a dialog vyzada potvrzeni uzivatelem. */
+    const columnCurrencyRaw = idxCurrency >= 0
+      ? orez(radek[idxCurrency]).toUpperCase()
+      : orez(rawCurrencies.find((raw) => orez(raw) !== "") || "").toUpperCase();
+    const embedded = menaZCastkyCsv(rawAmount);
+    const mena = columnCurrencyRaw || embedded || "CZK";
+    const currencyExplicit = Boolean(columnCurrencyRaw) || Boolean(embedded);
+    const castkaNum = normalizovatCastkuCsv(embedded ? stripMenaZCastkyCsv(rawAmount, embedded) : rawAmount);
+    const transactionId = idxTransactionId >= 0 ? orez(radek[idxTransactionId]) : "";
 
     if (!zaplaceno) {
       skipped += 1;
@@ -756,42 +807,68 @@ export function parseCashCSV(csvText) {
       continue;
     }
 
+    if (!["CZK", "EUR", "USD"].includes(mena)) {
+      skipped += 1;
+      errors.push("Row " + cisloRadku + ": unsupported currency " + mena + ".");
+      continue;
+    }
+    if (columnCurrencyRaw && embedded && columnCurrencyRaw !== embedded) {
+      skipped += 1;
+      errors.push("Row " + cisloRadku + ": conflicting currency labels " + columnCurrencyRaw + " and " + embedded + ".");
+      continue;
+    }
     const druh = urcitDruhCsv(idxDruh >= 0 ? radek[idxDruh] : "", castkaNum);
-    const reference = idxReference >= 0 ? orez(radek[idxReference]) : "";
-    const payment = paymentFields({
+    /* Bankovni reference se uklada jak do cisla platby (VS pro matching v main),
+       tak do data.importReference (vetvove doporuceni navazani na fakturu). */
+    const reference = idxCislo >= 0 ? orez(radek[idxCislo]) : "";
+    const signature = JSON.stringify([zaplaceno, castkaNum, mena, reference.toLowerCase(), popis.toLowerCase()]);
+    const occurrence = (fallbackOccurrences.get(signature) || 0) + 1;
+    fallbackOccurrences.set(signature, occurrence);
+    const importKey = transactionId
+      ? "bank:" + encodeURIComponent(transactionId)
+      : "bank-row:" + encodeURIComponent(signature) + ":" + occurrence;
+    const row = paymentFields({
       popis,
       castka: String(Math.abs(castkaNum)),
       druh,
       zaplaceno,
       zakazka: "",
-      cislo: "",
+      cislo: reference,
     });
-    payment.data.importSource = "cash-csv";
-    if (reference) payment.data.importReference = reference;
-    if (maCZKMenaCsv(rawAmount) || rawCurrencies.some((raw) => maCZKMenaCsv(raw))) {
-      payment.data.mena = "CZK";
-    }
-    rows.push(payment);
+    row.data.mena = mena;
+    row.data.importKey = importKey;
+    row.data.importSource = "cash-csv";
+    if (reference) row.data.importReference = reference;
+    if (currencyExplicit) row.data.currencyExplicit = true;
+    rows.push(row);
   }
 
-  if (unsupportedCurrency) return { rows: [], skipped: skipped + rows.length, errors };
   return { rows, skipped, errors };
 }
 
+/* Potvrzeni je potreba jen u radku bez jakehokoliv dukladu o mene: importované radky
+   bez sloupce meny a bez kodu v castce padaji na default CZK. */
 export function cashCsvNeedsCzkConfirmation(rows) {
-  return Array.isArray(rows) && rows.some((row) => !row?.data?.mena);
+  return (
+    Array.isArray(rows) &&
+    rows.some((row) => {
+      const mena = String(row?.data?.mena ?? "").trim().toUpperCase();
+      return (!mena || mena === "CZK") && !row?.data?.currencyExplicit;
+    })
+  );
 }
 
+/* Potvrzení použije CZK tam, kde měna nebyla explicitně uvedena. */
 export function confirmCashCsvRowsAsCzk(rows) {
-  return (Array.isArray(rows) ? rows : []).map((row) => ({
-    ...row,
-    data: { ...(row?.data || {}), mena: "CZK" },
-  }));
+  return (Array.isArray(rows) ? rows : []).map((row) => {
+    if (row?.data?.currencyExplicit) return row;
+    return { ...row, data: { ...(row?.data || {}), mena: "CZK" } };
+  });
 }
 
 function cashCsvDuplicateDetails(payment) {
-  const currency = String(payment?.data?.mena ?? payment?.mena ?? "").trim();
-  if (currency && (maNeCZKMenaCsv(currency) || !maCZKMenaCsv(currency))) return null;
+  const currency = String(payment?.data?.mena ?? payment?.mena ?? "").trim().toUpperCase() || "CZK";
+  if (!["CZK", "EUR", "USD"].includes(currency)) return null;
 
   const date = String(payment?.zaplaceno ?? payment?.date ?? payment?.datum ?? "").slice(0, 10);
   const amount = Number(payment?.castka ?? payment?.amount);
@@ -818,8 +895,8 @@ function cashCsvDuplicateDetails(payment) {
     .toLowerCase();
 
   return {
-    key: JSON.stringify([date, direction, Math.abs(amount).toFixed(2), normalizedDescription]),
-    match: { date, amount: Math.abs(amount), direction, description },
+    key: JSON.stringify([date, direction, Math.abs(amount).toFixed(2), normalizedDescription, currency]),
+    match: { date, amount: Math.abs(amount), direction, description, currency },
   };
 }
 
@@ -874,19 +951,6 @@ export function findCashCsvInvoiceCandidates(rows, invoices) {
     const matches = reference ? invoicesByNumber.get(reference) || [] : [];
     return matches.length > 0 ? [{ rowIndex, reference, invoices: matches.map((item) => ({ ...item })) }] : [];
   });
-}
-
-export function linkCashCsvRowToInvoice(row, invoiceId) {
-  if (
-    !row ||
-    typeof row !== "object" ||
-    invoiceId === null ||
-    invoiceId === undefined ||
-    invoiceId === ""
-  ) {
-    return row;
-  }
-  return { ...row, data: { ...(row.data || {}), faktura: invoiceId } };
 }
 
 export function cashCsvUndoIds(createdPayments) {

@@ -17,6 +17,9 @@ import {
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { money } from "../data/format";
+import { amountInCzk } from "../data/invoiceCurrency";
+import { fetchHistoricalCzkRate } from "../data/fiat";
+import { deduplicateImportedPayments, matchImportedPayments } from "../data/bankReconciliation";
 import { toCSV, downloadText } from "../data/export";
 import {
   advanceSubscriptionDate,
@@ -26,7 +29,6 @@ import {
   cashCsvUndoIds,
   findCashCsvDuplicateCandidates,
   findCashCsvInvoiceCandidates,
-  linkCashCsvRowToInvoice,
   localDate,
   monthlySubscriptionBurn,
   paymentFields,
@@ -52,6 +54,7 @@ const CSV_COLUMNS = [
   { key: "description", label: "Description" },
   { key: "type", label: "Type" },
   { key: "amount", label: "Amount" },
+  { key: "currency", label: "Currency" },
   { key: "job", label: "Job" },
   { key: "reference", label: "Reference" },
 ];
@@ -106,7 +109,8 @@ function denniPlatby(platby) {
   for (const p of platby) {
     const klic = datum(p);
     if (soucty.has(klic)) {
-      soucty.set(klic, soucty.get(klic) + Math.abs(castka(p)));
+      const converted = amountInCzk(p);
+      if (converted !== null) soucty.set(klic, soucty.get(klic) + Math.abs(converted));
     }
   }
   return dny.map((k) => soucty.get(k));
@@ -169,16 +173,22 @@ function sestupneFaktury(a, b) {
 function znamenkoCastky(rad) {
   const vydaj = jeVydaj(rad);
   const abs = Math.abs(castka(rad));
-  return (vydaj ? "-" : "+") + money(abs);
+  const currency = (rad && rad.data && rad.data.mena) || "CZK";
+  return (vydaj ? "-" : "+") + money(abs, currency);
 }
 
-function CsvImportDialog({ onImport, onClose, existingPayments, existingInvoices }) {
+function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
+  /* Vetvovy nazev existingInvoices: invoices prop z main je totiz kolekce. */
+  const existingInvoices = invoices;
   const [fileName, setFileName] = useState("");
   const [preview, setPreview] = useState(null);
+  const [matches, setMatches] = useState({});
   const [readError, setReadError] = useState("");
   const [confirmedCzk, setConfirmedCzk] = useState(false);
   const [skippedDuplicates, setSkippedDuplicates] = useState(() => new Set());
   const [invoiceLinks, setInvoiceLinks] = useState(() => new Map());
+  const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState("");
   const readGuard = useRef(null);
   if (readGuard.current === null) readGuard.current = createCashCsvReadGuard();
   const duplicateCandidates = useMemo(
@@ -216,11 +226,15 @@ function CsvImportDialog({ onImport, onClose, existingPayments, existingInvoices
     setPreview(null);
     if (!file) {
       setFileName("");
+      setPreview(null);
+      setMatches({});
       return;
     }
     if (file.size > MAX_CASH_CSV_FILE_SIZE) {
       setFileName("");
       setReadError("CSV files must be 8 MiB or smaller.");
+      setPreview(null);
+      setMatches({});
       return;
     }
     setFileName(file.name);
@@ -228,7 +242,13 @@ function CsvImportDialog({ onImport, onClose, existingPayments, existingInvoices
     reader.onload = () => {
       if (!readGuard.current.isCurrent(readId)) return;
       const content = typeof reader.result === "string" ? reader.result : "";
-      setPreview(parseCashCSV(content));
+      const parsed = parseCashCSV(content);
+      const deduped = deduplicateImportedPayments(parsed.rows, existingPayments);
+      const nextPreview = { ...parsed, rows: deduped.rows, duplicateCount: deduped.duplicateCount };
+      setPreview(nextPreview);
+      const reviewed = matchImportedPayments(nextPreview.rows, invoices, existingPayments);
+      setMatches(Object.fromEntries(reviewed.map((row, index) => [index, row.suggestedInvoiceId || ""])));
+      setImportError("");
     };
     reader.onerror = () => {
       if (!readGuard.current.isCurrent(readId)) return;
@@ -238,21 +258,65 @@ function CsvImportDialog({ onImport, onClose, existingPayments, existingInvoices
     reader.readAsText(file);
   };
 
-  const potvrdit = () => {
-    if (rowsToImport.length === 0 || (requiresCzkConfirmation && !confirmedCzk)) return;
-    const linkedRows = importRowEntries.map(({ row, rowIndex }) => {
-      const invoiceId = invoiceLinks.get(rowIndex);
+  const potvrdit = async () => {
+    if (!preview || rowsToImport.length === 0 || importing) return;
+    if (requiresCzkConfirmation && !confirmedCzk) return;
+    /* Rucni vetvove napojeni vyhrava; jinak automaticky navrh z main pro radky
+       zvolene uzivatelem v radkovem selectu. */
+    const reviewed = matchImportedPayments(rowsToImport, invoices, existingPayments);
+    const reviewByRowIndex = new Map(importRowEntries.map(({ rowIndex }, reviewIndex) => [rowIndex, reviewed[reviewIndex]]));
+    const linkedEntries = importRowEntries.map(({ row, rowIndex }) => {
+      const manualId = invoiceLinks.get(rowIndex);
       const candidate = invoiceCandidatesByRow.get(rowIndex);
-      const selectedInvoice = candidate?.invoices.find(
-        (invoice) => String(invoice.id) === String(invoiceId)
-      );
-      return selectedInvoice ? linkCashCsvRowToInvoice(row, selectedInvoice.id) : row;
+      const manualInvoice = candidate?.invoices.find((invoice) => String(invoice.id) === String(manualId));
+      let linkedInvoiceId = manualInvoice ? String(manualInvoice.id) : null;
+      if (!linkedInvoiceId) {
+        const selected = String(matches[rowIndex] || "");
+        const rowReview = reviewByRowIndex.get(rowIndex);
+        if (rowReview && rowReview.candidateInvoiceIds.includes(selected)) linkedInvoiceId = selected;
+      }
+      return { row, rowIndex, linkedInvoiceId };
     });
-    onImport(confirmCashCsvRowsAsCzk(linkedRows));
+    /* Preplatkovy guard z main: soucet vybranych plateb nesmi prekrocit zbytek faktury. */
+    const invoiceById = new Map(seznam(invoices).map((invoice) => [String(invoice.id), invoice]));
+    const selectedTotals = new Map();
+    for (const { row, linkedInvoiceId } of linkedEntries) {
+      if (!linkedInvoiceId) continue;
+      selectedTotals.set(linkedInvoiceId, (selectedTotals.get(linkedInvoiceId) || 0) + Math.abs(castka(row)));
+    }
+    for (const [invoiceId, selectedAmount] of selectedTotals) {
+      const invoice = invoiceById.get(invoiceId);
+      if (!invoice) continue;
+      const currency = (invoice.data && invoice.data.mena) || "CZK";
+      const alreadyLinked = seznam(existingPayments)
+        .filter((payment) => String(payment.data && payment.data.faktura || "") === invoiceId && ((payment.data && payment.data.mena) || "CZK") === currency)
+        .reduce((sum, payment) => sum + Math.abs(castka(payment)), 0);
+      if (selectedAmount + alreadyLinked > Math.abs(castka(invoice)) + 0.009) {
+        setImportError(`Selected payments exceed the remaining amount on invoice ${invoice.cislo || invoiceId}.`);
+        return;
+      }
+    }
+    const rows = linkedEntries.map(({ row, linkedInvoiceId }) => {
+      const data = { ...(row.data || {}) };
+      if (linkedInvoiceId) data.faktura = linkedInvoiceId;
+      else delete data.faktura;
+      return { ...row, data };
+    });
+    setImporting(true);
+    setImportError("");
+    try {
+      if (!(await onImport(confirmCashCsvRowsAsCzk(rows)))) {
+        setImportError("Import could not be completed. No rows were added.");
+      }
+    } catch {
+      setImportError("Import could not be completed. No rows were added.");
+    } finally {
+      setImporting(false);
+    }
   };
 
   return (
-    <Dialog open onClose={onClose} fullWidth maxWidth="xs" aria-labelledby="csv-import-title">
+    <Dialog open onClose={importing ? undefined : onClose} fullWidth maxWidth="md" aria-labelledby="csv-import-title">
       <DialogTitle id="csv-import-title">Import payments from CSV</DialogTitle>
       <DialogContent>
         <div className="record-form">
@@ -272,9 +336,9 @@ function CsvImportDialog({ onImport, onClose, existingPayments, existingInvoices
             </span>
           </div>
 
-          {readError ? (
+          {readError || importError ? (
             <p className="form-error" role="alert">
-              {readError}
+              {readError || importError}
             </p>
           ) : null}
 
@@ -285,10 +349,47 @@ function CsvImportDialog({ onImport, onClose, existingPayments, existingInvoices
               </div>
               <div className="app-kpi-hint" role="status" aria-live="polite">
                 Ready to import: <strong>{rowsToImport.length}</strong> of {preview.rows.length} valid
-                payments. Parser skipped: <strong>{preview.skipped}</strong>.
+                payments. Parser skipped: <strong>{preview.skipped}</strong> | Already imported:{" "}
+                <strong>{preview.duplicateCount || 0}</strong>.
                 {skippedDuplicates.size > 0 ? (
                   <> Possible duplicates skipped: <strong>{skippedDuplicates.size}</strong>.</>
                 ) : null}
+              </div>
+              <p className="app-kpi-hint">Review each suggested invoice link; importing confirms the selected matches. Partial payments remain partial.</p>
+              <div className="csv-review">
+                {preview.rows.map((row, index) => {
+                  const reviewed = matchImportedPayments([row], invoices, existingPayments)[0];
+                  const currency = (row.data && row.data.mena) || "CZK";
+                  const invoiceById = new Map(seznam(invoices).map((invoice) => [String(invoice.id), invoice]));
+                  const skipped = skippedDuplicates.has(index);
+                  const manualLink = invoiceLinks.get(index);
+                  return (
+                    <div className="csv-review__row" key={row.data && row.data.importKey || index}>
+                      <span>{row.zaplaceno} · {row.data && row.data.popis}</span>
+                      <strong>{money(row.castka, currency)}</strong>
+                      {skipped ? <span className="app-kpi-hint">Skipped as duplicate</span> : null}
+                      {manualLink ? (
+                        <span className="app-kpi-hint">Linked manually below</span>
+                      ) : reviewed.candidateInvoiceIds.length > 0 ? (
+                        <select
+                          aria-label={`Match ${row.data && row.data.popis || "payment"} to invoice`}
+                          value={matches[index] || ""}
+                          disabled={skipped}
+                          onChange={(event) => setMatches((current) => ({ ...current, [index]: event.target.value }))}
+                        >
+                          <option value="">No invoice match</option>
+                          {reviewed.candidateInvoiceIds.map((id) => {
+                            const invoice = invoiceById.get(id);
+                            const label = invoice
+                              ? `${invoice.cislo || invoice.data?.popis || id} — ${money(invoice.castka, (invoice.data && invoice.data.mena) || "CZK")}`
+                              : id;
+                            return <option key={id} value={id}>{label}</option>;
+                          })}
+                        </select>
+                      ) : <span className="app-kpi-hint">No matching invoice</span>}
+                    </div>
+                  );
+                })}
               </div>
               {preview.errors.length > 0 ? (
                 <ul className="csv-preview__errors" role="alert">
@@ -416,7 +517,7 @@ function CsvImportDialog({ onImport, onClose, existingPayments, existingInvoices
                     aria-describedby="cash-csv-currency-note"
                     onChange={(event) => setConfirmedCzk(event.target.checked)}
                   />
-                  <span>I confirm that this statement contains CZK amounts only.</span>
+                  <span>I confirm that rows without explicit currency in this statement are CZK amounts.</span>
                 </label>
               ) : null}
             </div>
@@ -424,13 +525,13 @@ function CsvImportDialog({ onImport, onClose, existingPayments, existingInvoices
         </div>
       </DialogContent>
       <DialogActions className="record-form__actions">
-        <Button onClick={onClose}>Cancel</Button>
+        <Button onClick={onClose} disabled={importing}>Cancel</Button>
         <Button
           variant="contained"
-          disabled={rowsToImport.length === 0 || (requiresCzkConfirmation && !confirmedCzk)}
+          disabled={!preview || rowsToImport.length === 0 || importing || (requiresCzkConfirmation && !confirmedCzk)}
           onClick={potvrdit}
         >
-          Import {rowsToImport.length > 0 ? rowsToImport.length : ""}
+          {importing ? "Importing…" : `Import ${rowsToImport.length > 0 ? rowsToImport.length : ""}`}
         </Button>
       </DialogActions>
     </Dialog>
@@ -523,8 +624,14 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     let balance = 0;
     let income = 0;
     let expense = 0;
+    let unpriced = 0;
     for (const p of payments) {
-      const n = Math.abs(castka(p));
+      const converted = amountInCzk(p);
+      if (converted === null) {
+        unpriced += 1;
+        continue;
+      }
+      const n = Math.abs(converted);
       const vydaj = jeVydaj(p);
       balance += vydaj ? -n : n;
       if (klicMesice(datum(p)) === mesic) {
@@ -532,7 +639,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         else income += n;
       }
     }
-    return { balance, income, expense };
+    return { balance, income, expense, unpriced };
   }, [payments, mesic]);
 
   const denni = useMemo(() => denniPlatby(payments), [payments]);
@@ -604,6 +711,15 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     const popis = fields.cislo
       ? "Invoice " + fields.cislo + (fields.popis ? " - " + fields.popis : "")
       : fields.popis || "Invoice payment";
+    const sourceData = fields.data || {};
+    const paymentData = { faktura: invoiceId };
+    if (sourceData.mena && sourceData.mena !== "CZK") {
+      paymentData.mena = sourceData.mena;
+      paymentData.kurzDatum = sourceData.kurzDatum;
+      paymentData.kurzProDatum = sourceData.kurzProDatum;
+      paymentData.kurzCzk = sourceData.kurzCzk;
+      paymentData.castkaCzk = sourceData.castkaCzk;
+    }
     addRecord(
       "payments",
       paymentFields(
@@ -615,7 +731,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           zakazka: fields.zakazka || "",
           cislo: fields.cislo || "",
         },
-        { faktura: invoiceId }
+        paymentData
       )
     );
   };
@@ -663,6 +779,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       description: popisPlatby(p),
       type: jeVydaj(p) ? "expense" : "income",
       amount: jeVydaj(p) ? -Math.abs(castka(p)) : Math.abs(castka(p)),
+      currency: (p.data && p.data.mena) || "CZK",
       job: jmenoZakazky(p.zakazka),
       reference: text(p.cislo),
     }));
@@ -671,14 +788,73 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     notify("Cash CSV exported", "success");
   };
 
-  const importovatCsv = (rows) => {
-    const created =
-      typeof addRecords === "function"
-        ? addRecords("payments", rows)
-        : rows.map((row) => addRecord("payments", row));
-    const ids = cashCsvUndoIds(created);
-    if (ids.length > 0) setCsvImportUndoBatches((current) => [{ ids }, ...current]);
-    setCsvOpen(false);
+  const importovatCsv = async (rows) => {
+    try {
+      const quoteKeys = [...new Set(rows
+        .filter((row) => row.data && row.data.mena && row.data.mena !== "CZK")
+        .map((row) => `${row.data.mena}:${row.zaplaceno}`))];
+      const quotes = new Map(await Promise.all(quoteKeys.map(async (key) => {
+        const [currency, date] = key.split(":");
+        return [key, await fetchHistoricalCzkRate(currency, date)];
+      })));
+      const withRates = rows.map((row) => {
+        const data = { ...(row.data || {}) };
+        const currency = data.mena || "CZK";
+        if (currency !== "CZK") {
+          const quote = quotes.get(`${currency}:${row.zaplaceno}`);
+          const converted = Math.round((Math.abs(castka(row)) * quote.rate + Number.EPSILON) * 100) / 100;
+          data.kurzDatum = quote.date;
+          data.kurzProDatum = quote.forDate;
+          data.kurzCzk = quote.rate;
+          data.castkaCzk = jeVydaj(row) ? -converted : converted;
+        }
+        return { ...row, data };
+      });
+      const unique = deduplicateImportedPayments(withRates, payments);
+      if (unique.rows.length === 0) {
+        notify("All selected transactions were already imported");
+        setCsvOpen(false);
+        return true;
+      }
+      /* Vetvove undo: vznikla ids se zaznamenaji pro moznost odebrani importu. */
+      const created =
+        typeof addRecords === "function"
+          ? addRecords("payments", unique.rows)
+          : unique.rows.map((row) => addRecord("payments", row));
+      const undoIds = cashCsvUndoIds(created);
+      if (undoIds.length > 0) setCsvImportUndoBatches((current) => [{ ids: undoIds }, ...current]);
+
+      const matchedAmounts = new Map();
+      for (const row of unique.rows) {
+        const invoiceId = row.data && row.data.faktura;
+        if (invoiceId) {
+          const selected = matchedAmounts.get(String(invoiceId)) || [];
+          selected.push(row);
+          matchedAmounts.set(String(invoiceId), selected);
+        }
+      }
+      for (const [invoiceId, matchedRows] of matchedAmounts) {
+        const invoice = invoices.find((item) => String(item.id) === invoiceId);
+        if (!invoice || jeZaplacenaFaktura(invoice)) continue;
+        const currency = (invoice.data && invoice.data.mena) || "CZK";
+        const alreadyLinked = payments
+          .filter((payment) => String(payment.data && payment.data.faktura || "") === invoiceId && ((payment.data && payment.data.mena) || "CZK") === currency)
+          .reduce((sum, payment) => sum + Math.abs(castka(payment)), 0);
+        const matchedTotal = matchedRows
+          .filter((row) => ((row.data && row.data.mena) || "CZK") === currency)
+          .reduce((sum, row) => sum + Math.abs(castka(row)), 0);
+        if (alreadyLinked + matchedTotal >= Math.abs(castka(invoice)) - 0.009) {
+          const paidDate = matchedRows.map((row) => row.zaplaceno).sort().at(-1) || dnes;
+          updateRecord("invoices", invoice.id, { stav: "paid", zaplaceno: paidDate });
+        }
+      }
+      notify(`Imported ${unique.rows.length} payment${unique.rows.length === 1 ? "" : "s"}; skipped ${unique.duplicateCount} duplicate${unique.duplicateCount === 1 ? "" : "s"}`, "success");
+      setCsvOpen(false);
+      return true;
+    } catch {
+      notify("Historical exchange rate unavailable. No payments were imported.");
+      return false;
+    }
   };
 
   const undoCsvImport = (batch) => {
@@ -732,7 +908,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         <BigNumber
           value={money(kpi.balance)}
           label="Balance"
-          hint="All recorded payments"
+          hint={kpi.unpriced ? `${kpi.unpriced} foreign payment${kpi.unpriced === 1 ? "" : "s"} missing FX rate` : "All recorded payments, converted to CZK"}
           icon={Wallet}
         />
         <BigNumber
@@ -915,7 +1091,8 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
               const due = splatnost(f);
               const zaplaceno = jeZaplacenaFaktura(f);
               const poSplatnosti = !zaplaceno && Boolean(due) && due < dnes;
-              const cena = money(Math.abs(castka(f)));
+              const currency = (f.data && f.data.mena) || "CZK";
+              const cena = money(Math.abs(castka(f)), currency);
               return (
                 <div className="app-list-item record-item" key={(f && (f.id || f.cislo)) || i}>
                   <button
@@ -1101,10 +1278,10 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
 
       {csvOpen ? (
         <CsvImportDialog
-          existingPayments={payments}
-          existingInvoices={invoices}
           onImport={importovatCsv}
           onClose={() => setCsvOpen(false)}
+          invoices={invoices}
+          existingPayments={payments}
         />
       ) : null}
 

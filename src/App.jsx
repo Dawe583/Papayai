@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 
 import { CommandPalette, ShortcutsModal, TabBar, TopBar, Sidebar, Toast } from "./components";
+import { MorningBriefScheduler } from "./components/MorningBriefCard";
 import MenuSheet from "./components/MenuSheet";
 import Dashboard from "./views/Dashboard";
 import Growth from "./views/Growth";
@@ -505,6 +506,7 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
 
   return (
     <div className="app-shell">
+      <MorningBriefScheduler />
       <Sidebar
         route={route}
         onGo={go}

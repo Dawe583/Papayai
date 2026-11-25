@@ -3,6 +3,7 @@
    Komentare cesky bez diakritiky, pouze ASCII a zadne zakazane pomlcky. */
 
 import { invoiceAging, taxReserveSummary } from "./finance.js";
+import { amountInCzk } from "./invoiceCurrency.js";
 import { money, percent } from "./format.js";
 import { localDate } from "./records.js";
 import { normalizeCompanyProfile } from "./companyProfile.js";
@@ -47,6 +48,11 @@ function text(hodnota) {
 function castka(rad) {
   const n = Number(pole(rad, "castka", "amount"));
   return Number.isFinite(n) ? n : 0;
+}
+
+function castkaCzk(rad) {
+  const value = amountInCzk(rad);
+  return value === null ? 0 : value;
 }
 
 function jeVydaj(rad) {
@@ -195,7 +201,7 @@ export function buildMonthlyExecutiveReport({
       paymentsUpToMonth.push(p);
     }
     if (pYm === targetMonth) {
-      const amt = Math.abs(castka(p));
+      const amt = Math.abs(castkaCzk(p));
       if (jeVydaj(p)) {
         expenses += amt;
       } else {
@@ -249,7 +255,7 @@ export function buildMonthlyExecutiveReport({
   const effectiveHourlyRate =
     focusMinutes > 0 && income > 0 ? Math.round(income / (focusMinutes / 60)) : null;
 
-  const aging = invoiceAging(invoices, refToday);
+  const aging = invoiceAging(invoices, refToday, paymentsUpToMonth);
 
   /* Top 5 klientu podle uhrazenych a vyfakturovanych castek v danem mesici. */
   const clientTotals = new Map();
@@ -279,7 +285,7 @@ export function buildMonthlyExecutiveReport({
       (p.zakazka != null && jobClientMap.get(String(p.zakazka))) ||
       null;
     if (!cid) continue;
-    ensureClient(cid).paid += Math.abs(castka(p));
+    ensureClient(cid).paid += Math.abs(castkaCzk(p));
   }
 
   for (const inv of invoices) {
@@ -289,7 +295,7 @@ export function buildMonthlyExecutiveReport({
       null;
     if (!cid) continue;
 
-    const amt = Math.abs(castka(inv));
+    const amt = Math.abs(castkaCzk(inv));
     if (amt <= 0) continue;
 
     const paidYm = text(pole(inv, "zaplaceno", "paidAt")).slice(0, 7);
