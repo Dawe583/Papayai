@@ -2,11 +2,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  BRIEF_DELIVERY_KEY,
   BRIEF_KEY,
   buildMorningBrief,
+  claimBriefDelivery,
   nextBriefAt,
   readBriefPreference,
   getBriefDeliveryDate,
+  evaluateBriefTimer,
   updateBriefTime,
   writeBriefPreference,
 } from "./brief.js";
@@ -15,9 +18,21 @@ test("delivery date is returned only once the configured local wall time is due"
   const preference = { enabled: true, hour: 9, minute: 0 };
   const instant = new Date("2026-06-04T12:00:00Z");
   assert.equal(getBriefDeliveryDate(preference, instant, "America/New_York"), null);
-  assert.equal(getBriefDeliveryDate(preference, instant, "Asia/Tokyo"), "2026-06-04");
-  assert.equal(getBriefDeliveryDate(preference, new Date("2026-06-04T13:00:00Z"), "America/New_York"), "2026-06-04");
-  assert.equal(getBriefDeliveryDate(preference, instant, "Asia/Tokyo", "2026-06-04"), null);
+  assert.deepEqual(getBriefDeliveryDate(preference, instant, "Asia/Tokyo"), {
+    timeZone: "Asia/Tokyo",
+    date: "2026-06-04",
+  });
+  assert.deepEqual(getBriefDeliveryDate(preference, new Date("2026-06-04T13:00:00Z"), "America/New_York"), {
+    timeZone: "America/New_York",
+    date: "2026-06-04",
+  });
+  assert.equal(
+    getBriefDeliveryDate(preference, instant, "Asia/Tokyo", {
+      timeZone: "Asia/Tokyo",
+      date: "2026-06-04",
+    }),
+    null
+  );
 });
 
 test("delivery date rejects invalid timezone, disabled preference, and invalid time", () => {
@@ -31,20 +46,35 @@ test("delivery date prevents duplicate delivery during DST fallback", () => {
   const preference = { enabled: true, hour: 1, minute: 30 };
   const first = new Date("2026-11-01T05:30:00Z");
   const second = new Date("2026-11-01T06:30:00Z");
-  assert.equal(getBriefDeliveryDate(preference, first, "America/New_York"), "2026-11-01");
-  assert.equal(getBriefDeliveryDate(preference, second, "America/New_York", "2026-11-01"), null);
+  assert.deepEqual(getBriefDeliveryDate(preference, first, "America/New_York"), {
+    timeZone: "America/New_York",
+    date: "2026-11-01",
+  });
+  assert.equal(
+    getBriefDeliveryDate(preference, second, "America/New_York", {
+      timeZone: "America/New_York",
+      date: "2026-11-01",
+    }),
+    null
+  );
 });
 
 test("late scheduled delivery deduplicates by the actual local date", () => {
   const preference = { enabled: true, hour: 23, minute: 50 };
   const target = new Date("2026-06-04T06:50:00Z");
   const fired = new Date("2026-06-04T07:10:00Z");
-  assert.equal(
+  assert.deepEqual(
     getBriefDeliveryDate(preference, fired, "America/Los_Angeles", null, target),
-    "2026-06-04"
+    { timeZone: "America/Los_Angeles", date: "2026-06-04" }
   );
   assert.equal(
-    getBriefDeliveryDate(preference, fired, "America/Los_Angeles", "2026-06-04", target),
+    getBriefDeliveryDate(
+      preference,
+      fired,
+      "America/Los_Angeles",
+      { timeZone: "America/Los_Angeles", date: "2026-06-04" },
+      target
+    ),
     null
   );
 });
@@ -53,6 +83,37 @@ test("delivery after timezone change is evaluated against current local time", (
   const preference = { enabled: true, hour: 23, minute: 50 };
   const fired = new Date("2026-06-04T07:10:00Z");
   assert.equal(getBriefDeliveryDate(preference, fired, "America/Phoenix"), null);
+});
+
+test("delivery dedupe is scoped to timezone as well as civil date", () => {
+  const preference = { enabled: true, hour: 8, minute: 0 };
+  const now = new Date("2026-06-04T12:00:00Z");
+  const delivered = { timeZone: "America/Los_Angeles", date: "2026-06-04" };
+  assert.deepEqual(
+    getBriefDeliveryDate(preference, now, "America/New_York", delivered),
+    { timeZone: "America/New_York", date: "2026-06-04" }
+  );
+  assert.equal(
+    getBriefDeliveryDate(preference, now, "America/Los_Angeles", delivered),
+    null
+  );
+});
+
+test("timer timezone shift catches up in the new zone and requests re-arming there", () => {
+  const decision = evaluateBriefTimer(
+    { enabled: true, hour: 8, minute: 0 },
+    new Date("2026-06-04T14:00:00Z"),
+    "America/Los_Angeles",
+    "America/New_York",
+    null,
+    new Date("2026-06-04T15:00:00Z")
+  );
+  assert.deepEqual(decision, {
+    timeZone: "America/New_York",
+    timeZoneChanged: true,
+    shouldReschedule: true,
+    deliveryKey: { timeZone: "America/New_York", date: "2026-06-04" },
+  });
 });
 
 test("updateBriefTime rejects invalid input without changing preference", () => {
@@ -169,4 +230,92 @@ test("poskozena preference vrati bezpecny vychozi stav", () => {
     hour: 8,
     minute: 0,
   });
+});
+
+test("claimBriefDelivery povoli doruceni jen jednou pro stejnou zonu a datum", async () => {
+  const storage = memoryStorage();
+  const key = { timeZone: "America/New_York", date: "2026-06-04" };
+  assert.equal(await claimBriefDelivery(storage, null, key), true);
+  assert.equal(await claimBriefDelivery(storage, null, key), false);
+  assert.equal(
+    await claimBriefDelivery(storage, null, { timeZone: "America/New_York", date: "2026-06-05" }),
+    true,
+  );
+  assert.equal(
+    await claimBriefDelivery(storage, null, { timeZone: "America/New_York", date: "2026-06-05" }),
+    false,
+  );
+});
+
+test("claimBriefDelivery neduplikuje doruceni v jine zone, ale povoli zpetny let", async () => {
+  const storage = memoryStorage();
+  assert.equal(
+    await claimBriefDelivery(storage, null, { timeZone: "America/New_York", date: "2026-06-04" }),
+    true,
+  );
+  assert.equal(
+    await claimBriefDelivery(storage, null, { timeZone: "America/Los_Angeles", date: "2026-06-04" }),
+    true,
+  );
+  assert.equal(
+    await claimBriefDelivery(storage, null, { timeZone: "America/New_York", date: "2026-06-04" }),
+    false,
+  );
+});
+
+test("claimBriefDelivery zamitne neplatny klic a chybne storage", async () => {
+  const storage = memoryStorage();
+  assert.equal(await claimBriefDelivery(storage, null, null), false);
+  assert.equal(await claimBriefDelivery(storage, null, {}), false);
+  assert.equal(
+    await claimBriefDelivery(storage, null, { timeZone: 5, date: "2026-06-04" }),
+    false,
+  );
+  assert.equal(
+    await claimBriefDelivery(null, null, { timeZone: "Europe/Prague", date: "2026-06-04" }),
+    false,
+  );
+  const broken = {
+    getItem: () => null,
+    setItem: () => {
+      throw new Error("quota");
+    },
+  };
+  assert.equal(
+    await claimBriefDelivery(broken, null, { timeZone: "Europe/Prague", date: "2026-06-04" }),
+    false,
+  );
+});
+
+test("claimBriefDelivery serializuje soubezne claimy pres Web Locks a jen jeden uspeje", async () => {
+  const storage = memoryStorage();
+  const calls = [];
+  let chain = Promise.resolve();
+  const locks = {
+    request: (name, callback) => {
+      calls.push(name);
+      chain = chain.then(() => callback());
+      return chain;
+    },
+  };
+  const key = { timeZone: "Europe/Prague", date: "2026-06-04" };
+  const [first, second] = await Promise.all([
+    claimBriefDelivery(storage, locks, key),
+    claimBriefDelivery(storage, locks, key),
+  ]);
+  assert.deepEqual([first, second].sort(), [false, true]);
+  assert.deepEqual(calls, ["papayai:brief-delivery", "papayai:brief-delivery"]);
+});
+
+test("claimBriefDelivery se zotavi z poskozeneho uloziste", async () => {
+  const storage = memoryStorage();
+  storage.setItem(BRIEF_DELIVERY_KEY, "{not-json");
+  assert.equal(
+    await claimBriefDelivery(storage, null, { timeZone: "Europe/Prague", date: "2026-06-04" }),
+    true,
+  );
+  assert.equal(
+    await claimBriefDelivery(storage, null, { timeZone: "Europe/Prague", date: "2026-06-04" }),
+    false,
+  );
 });

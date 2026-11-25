@@ -123,6 +123,56 @@ export function writeBriefPreference(storage, preference) {
   }
 }
 
+export const BRIEF_DELIVERY_KEY = "papayai-morning-brief-delivery-v1";
+
+/* Atomicky claim doruceni napric taby. Bez Web Locks je localStorage
+   check-write jen best-effort; mezi ctenim a zapisem v jinem tabu muze
+   vzniknout zavod a obe okna by dorucila. Perzistentni zaznam prezije
+   reload. Pri chybe storage se nedorucuje - fail closed, protoze duplicitni
+   oznameni ve vsech tabech je pravdepodobnejsi skoda nez jedno vynechane. */
+export async function claimBriefDelivery(storage, locks, deliveryKey) {
+  if (
+    !storage ||
+    typeof storage.getItem !== "function" ||
+    typeof storage.setItem !== "function" ||
+    !deliveryKey ||
+    typeof deliveryKey.timeZone !== "string" ||
+    typeof deliveryKey.date !== "string"
+  ) return false;
+  const tryClaim = () => {
+    /* Klicem je nazev casove zony. Bezprototypova mapa: "__proto__" zapis
+       do bezneho objektu meni prototyp a vlastni zaznam se nikdy nevytvori. */
+    const claims = Object.create(null);
+    try {
+      const raw = storage.getItem(BRIEF_DELIVERY_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed === "object") {
+        for (const zone of Object.keys(parsed)) {
+          if (typeof parsed[zone] === "string") claims[zone] = parsed[zone];
+        }
+      }
+    } catch {
+      /* Poskozeny zaznam ignorujeme a prepsiseme. */
+    }
+    if (claims[deliveryKey.timeZone] === deliveryKey.date) return false;
+    claims[deliveryKey.timeZone] = deliveryKey.date;
+    try {
+      storage.setItem(BRIEF_DELIVERY_KEY, JSON.stringify(claims));
+    } catch {
+      return false;
+    }
+    return true;
+  };
+  if (locks && typeof locks.request === "function") {
+    try {
+      return await locks.request("papayai:brief-delivery", tryClaim);
+    } catch {
+      return false;
+    }
+  }
+  return tryClaim();
+}
+
 export function updateBriefTime(preference, field, raw) {
   if (
     !preference ||
@@ -136,8 +186,7 @@ export function updateBriefTime(preference, field, raw) {
   return { ...preference, [field]: value };
 }
 
-/* Vrati mistni datum, kdyz je brief splatny a jeste nebyl dorucen.
-   Zona je vzdy explicitni, i kdyz je klic datum lokalni. */
+/* Delivery identity is scoped to the civil date in its explicit timezone. */
 export function getBriefDeliveryDate(
   preference,
   now,
@@ -178,11 +227,39 @@ export function getBriefDeliveryDate(
   const localDate = `${values.year}-${values.month}-${values.day}`;
   const hour = Number(values.hour);
   const minute = Number(values.minute);
-  if (localDate === deliveredLocalDate) return null;
-  if (scheduledTarget) return localDate;
   if (
-    hour < preference.hour ||
-    (hour === preference.hour && minute < preference.minute)
+    deliveredLocalDate &&
+    deliveredLocalDate.timeZone === timeZone &&
+    deliveredLocalDate.date === localDate
   ) return null;
-  return localDate;
+  if (
+    !scheduledTarget &&
+    (hour < preference.hour ||
+      (hour === preference.hour && minute < preference.minute))
+  ) return null;
+  return { timeZone, date: localDate };
+}
+
+/* A zone change invalidates the old target and asks the caller to re-arm. */
+export function evaluateBriefTimer(
+  preference,
+  now,
+  scheduledTimeZone,
+  currentTimeZone,
+  deliveredLocalDate = null,
+  scheduledTarget = null
+) {
+  const timeZoneChanged = currentTimeZone !== scheduledTimeZone;
+  return {
+    timeZone: currentTimeZone,
+    timeZoneChanged,
+    shouldReschedule: timeZoneChanged,
+    deliveryKey: getBriefDeliveryDate(
+      preference,
+      now,
+      currentTimeZone,
+      deliveredLocalDate,
+      timeZoneChanged ? null : scheduledTarget
+    ),
+  };
 }
