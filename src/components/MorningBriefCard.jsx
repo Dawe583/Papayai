@@ -52,19 +52,27 @@ export default function MorningBriefCard() {
 
   useEffect(() => {
     if (!preference.enabled || permission !== "granted") return undefined;
-    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const readTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
     let active = true;
     let timer;
     const scheduleNext = () => {
-      const delay =
-        nextBriefAt(new Date(), preference.hour, preference.minute) - Date.now();
+      const scheduledTarget = nextBriefAt(
+        new Date(),
+        preference.hour,
+        preference.minute
+      );
+      const scheduledTimeZone = readTimeZone();
       timer = setTimeout(() => {
         if (!active) return;
+        const now = new Date();
+        const currentTimeZone = readTimeZone();
+        const timeZoneChanged = currentTimeZone !== scheduledTimeZone;
         const deliveredDate = getBriefDeliveryDate(
           preference,
-          new Date(),
-          timeZone,
-          deliveredDateRef.current
+          now,
+          currentTimeZone,
+          deliveredDateRef.current,
+          timeZoneChanged ? null : new Date(scheduledTarget)
         );
         if (deliveredDate) {
           deliveredDateRef.current = deliveredDate;
@@ -72,7 +80,7 @@ export default function MorningBriefCard() {
           showNotification(current.title, current.body);
         }
         scheduleNext();
-      }, delay);
+      }, scheduledTarget - Date.now());
     };
     scheduleNext();
     return () => {

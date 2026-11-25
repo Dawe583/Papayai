@@ -136,13 +136,14 @@ export function updateBriefTime(preference, field, raw) {
   return { ...preference, [field]: value };
 }
 
-/* Vrati mistni datum, kdyz je brief podle preference splatny a jeste nebyl
-   dorucen. Explicitni zona drzi vypocet nezavisly na hostitelskem case. */
+/* Vrati mistni datum, kdyz je brief splatny a jeste nebyl dorucen.
+   Zona je vzdy explicitni, i kdyz je klic datum lokalni. */
 export function getBriefDeliveryDate(
   preference,
   now,
   timeZone,
-  deliveredLocalDate = null
+  deliveredLocalDate = null,
+  scheduledTarget = null
 ) {
   if (
     !preference ||
@@ -152,7 +153,11 @@ export function getBriefDeliveryDate(
     !(now instanceof Date) ||
     !Number.isFinite(now.getTime()) ||
     typeof timeZone !== "string" ||
-    !timeZone
+    !timeZone ||
+    (scheduledTarget !== null &&
+      (!(scheduledTarget instanceof Date) ||
+        !Number.isFinite(scheduledTarget.getTime()) ||
+        now.getTime() < scheduledTarget.getTime()))
   ) return null;
 
   let parts;
@@ -173,8 +178,9 @@ export function getBriefDeliveryDate(
   const localDate = `${values.year}-${values.month}-${values.day}`;
   const hour = Number(values.hour);
   const minute = Number(values.minute);
+  if (localDate === deliveredLocalDate) return null;
+  if (scheduledTarget) return localDate;
   if (
-    localDate === deliveredLocalDate ||
     hour < preference.hour ||
     (hour === preference.hour && minute < preference.minute)
   ) return null;

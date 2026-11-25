@@ -35,6 +35,26 @@ test("delivery date prevents duplicate delivery during DST fallback", () => {
   assert.equal(getBriefDeliveryDate(preference, second, "America/New_York", "2026-11-01"), null);
 });
 
+test("late scheduled delivery deduplicates by the actual local date", () => {
+  const preference = { enabled: true, hour: 23, minute: 50 };
+  const target = new Date("2026-06-04T06:50:00Z");
+  const fired = new Date("2026-06-04T07:10:00Z");
+  assert.equal(
+    getBriefDeliveryDate(preference, fired, "America/Los_Angeles", null, target),
+    "2026-06-04"
+  );
+  assert.equal(
+    getBriefDeliveryDate(preference, fired, "America/Los_Angeles", "2026-06-04", target),
+    null
+  );
+});
+
+test("delivery after timezone change is evaluated against current local time", () => {
+  const preference = { enabled: true, hour: 23, minute: 50 };
+  const fired = new Date("2026-06-04T07:10:00Z");
+  assert.equal(getBriefDeliveryDate(preference, fired, "America/Phoenix"), null);
+});
+
 test("updateBriefTime rejects invalid input without changing preference", () => {
   const preference = { enabled: true, hour: 8, minute: 0 };
   for (const [field, raw] of [
