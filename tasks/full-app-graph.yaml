@@ -1613,6 +1613,19 @@ nodes:
   - 'supabase/tests/membership-lifecycle.cjs: deterministic PGlite matrix passed — member-role first denied, arbitrary claim denied, final owner
     removal/demotion denied, atomic transfer keeps exactly one owner, cross-owner rows inaccessible, idempotent provision'
   - faktury-workspace.cjs + li-worker-contract.cjs (99 checks) still green; no regression in prior schema paths
+- id: D109-MULTICURRENCY-01
+  owner: root-agent
+  goal: Multi-currency invoice FX lock and smart payment-to-invoice reconciliation (D109)
+  status: completed
+  evidence:
+  - FX lock infrastructure pre-existed in main (invoiceCurrency.js 6/6 tests, InvoiceForm locked-rate capture via Frankfurter historical API)
+  - 'Smart matching extended test-first: bankReconciliation.test.js 13/13 — cross-currency CZK→FX-locked invoice conversion, overpayment exclusion,
+    missing-FX yields no candidate (nothing guessed), paid-down remainder windows, auto-suggest stays reference-only'
+  - 'Browser verify end-to-end: seeded FX-locked EUR invoice, CZK payment CSV import shows "≈ 40 of 100 EUR remaining" candidate, cross-currency
+    hint rendered, import confirms linked payment (data.faktura=inv-eur-1, mena=CZK)'
+  - 'Integration bug found by browser verify and fixed: overpayment guard in Cash.jsx computed cross-currency amounts without conversion, blocking
+    valid imports; guard now converts at invoice locked rate, npm test 573/573 stays green'
+  - 'Conservative boundaries preserved: no auto-confirm, no live conversion at match time, no foreign-to-foreign matching without own rate document'
 edges:
 - from: DISC-01
   to: DSH-FU-01

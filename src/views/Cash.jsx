@@ -288,10 +288,24 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
       const invoice = invoiceById.get(invoiceId);
       if (!invoice) continue;
       const currency = (invoice.data && invoice.data.mena) || "CZK";
+      /* Cross-currency: CZK platby se proti zamcenemu kurzu faktury prepoctou
+         do jeji meny, stejne jako v matcheru. Bez kurzu konverze neexistuje
+         a guard pocita vse v mene platby jako drive (konzervativni). */
+      const lockedRate = currency !== "CZK" ? Number(invoice.data && invoice.data.kurzCzk) : 1;
+      const hasFx = Number.isFinite(lockedRate) && lockedRate > 0;
+      const toInvoiceCurrency = (payment) => {
+        const paymentCurrency = (payment.data && payment.data.mena) || "CZK";
+        if (paymentCurrency === currency) return Math.abs(castka(payment));
+        if (paymentCurrency === "CZK" && hasFx) return Math.abs(castka(payment)) / lockedRate;
+        return Math.abs(castka(payment));
+      };
+      /* selectedAmount je v mene platby; prepocitame na menu faktury stejnym pravidlem. */
+      const selectedRows = linkedEntries.filter((entry) => entry.linkedInvoiceId === invoiceId);
+      const selectedInInvoiceCurrency = selectedRows.reduce((sum, entry) => sum + toInvoiceCurrency(entry.row), 0);
       const alreadyLinked = seznam(existingPayments)
-        .filter((payment) => String(payment.data && payment.data.faktura || "") === invoiceId && ((payment.data && payment.data.mena) || "CZK") === currency)
-        .reduce((sum, payment) => sum + Math.abs(castka(payment)), 0);
-      if (selectedAmount + alreadyLinked > Math.abs(castka(invoice)) + 0.009) {
+        .filter((payment) => String(payment.data && payment.data.faktura || "") === invoiceId)
+        .reduce((sum, payment) => sum + toInvoiceCurrency(payment), 0);
+      if (selectedInInvoiceCurrency + alreadyLinked > Math.abs(castka(invoice)) + 0.009) {
         setImportError(`Selected payments exceed the remaining amount on invoice ${invoice.cislo || invoiceId}.`);
         return;
       }
@@ -371,6 +385,7 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
                       {manualLink ? (
                         <span className="app-kpi-hint">Linked manually below</span>
                       ) : reviewed.candidateInvoiceIds.length > 0 ? (
+                        <>
                         <select
                           aria-label={`Match ${row.data && row.data.popis || "payment"} to invoice`}
                           value={matches[index] || ""}
@@ -380,12 +395,24 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
                           <option value="">No invoice match</option>
                           {reviewed.candidateInvoiceIds.map((id) => {
                             const invoice = invoiceById.get(id);
-                            const label = invoice
+                            const detail = (reviewed.candidates || []).find((candidate) => candidate.invoiceId === id);
+                            const base = invoice
                               ? `${invoice.cislo || invoice.data?.popis || id} — ${money(invoice.castka, (invoice.data && invoice.data.mena) || "CZK")}`
                               : id;
-                            return <option key={id} value={id}>{label}</option>;
+                            const fxNote = detail && detail.crossCurrency
+                              ? ` (≈ ${Math.round(detail.paymentInInvoiceCurrency * 100) / 100} of ${Math.round(detail.remainingInInvoiceCurrency * 100) / 100} ${(invoice?.data?.mena) || ""} remaining)`
+                              : "";
+                            return <option key={id} value={id}>{base}{fxNote}</option>;
                           })}
                         </select>
+                        {matches[index] && (reviewed.candidates || []).some(
+                          (candidate) => candidate.invoiceId === matches[index] && candidate.crossCurrency
+                        ) ? (
+                          <span className="app-kpi-hint">
+                            Cross-currency match: payment converts at the invoice&apos;s locked rate; no live conversion.
+                          </span>
+                        ) : null}
+                        </>
                       ) : <span className="app-kpi-hint">No matching invoice</span>}
                     </div>
                   );

@@ -75,3 +75,123 @@ test("matchImportedPayments does not suggest fully paid invoices", () => {
   assert.equal(result.suggestedInvoiceId, null);
   assert.deepEqual(result.candidateInvoiceIds, []);
 });
+
+/* D109 cross-currency smart matching. Pravidla:
+   - same-currency kandidati zustavaji beze zmeny (regrese),
+   - cross-currency kandidat existuje jen se zamcenym FX kurzem na fakture,
+   - bez FX dat se nic nedomysli: zadny kandidat, zadny navrh,
+   - preplatek nad zbytek faktury kandidata vylouci,
+   - auto-suggest nadale jen presna reference; cross-currency sam o sobe
+     auto-suggest nevytvari. */
+
+const fxInvoice = (id, number, amount, currency, rate) => ({
+  id,
+  cislo: number,
+  castka: amount,
+  stav: "unpaid",
+  data: {
+    mena: currency,
+    kurzCzk: rate,
+    kurzDatum: "2026-11-01",
+    kurzProDatum: "2026-11-01",
+  },
+});
+
+test("cross-currency: CZK payment settles FX-locked EUR invoice", () => {
+  /* 100 EUR * 25 = 2500 CZK gross; 1000 CZK payment = 40 EUR in invoice terms. */
+  const [result] = matchImportedPayments(
+    [payment("czk-pay", 1000, "INV-EUR")],
+    [fxInvoice("ie", "INV-EUR", 100, "EUR", 25)],
+    []
+  );
+  assert.deepEqual(result.candidateInvoiceIds, ["ie"]);
+  assert.equal(result.suggestedInvoiceId, "ie");
+  assert.equal(result.candidates[0].crossCurrency, true);
+  assert.equal(result.candidates[0].paymentInInvoiceCurrency, 40);
+});
+
+test("cross-currency: overpayment beyond remaining excludes the candidate", () => {
+  /* 100 EUR * 25 = 2500 CZK; 3000 CZK preplati zbytek. */
+  const [result] = matchImportedPayments(
+    [payment("czk-pay", 3000, "INV-EUR")],
+    [fxInvoice("ie", "INV-EUR", 100, "EUR", 25)],
+    []
+  );
+  assert.deepEqual(result.candidateInvoiceIds, []);
+});
+
+test("cross-currency: missing FX lock yields no candidate, nothing is guessed", () => {
+  const plain = {
+    id: "ie", cislo: "INV-EUR", castka: 100, stav: "unpaid",
+    data: { mena: "EUR" },
+  };
+  const [result] = matchImportedPayments(
+    [payment("czk-pay", 1000, "INV-EUR")],
+    [plain],
+    []
+  );
+  assert.deepEqual(result.candidateInvoiceIds, []);
+  assert.equal(result.suggestedInvoiceId, null);
+});
+
+test("cross-currency: foreign-to-foreign without own rates is not matched", () => {
+  /* USD platba na EUR fakturu: platba nema vlastni kurz, konverze neexistuje. */
+  const [result] = matchImportedPayments(
+    [payment("usd-pay", 50, "INV-EUR", "USD")],
+    [fxInvoice("ie", "INV-EUR", 100, "EUR", 25)],
+    []
+  );
+  assert.deepEqual(result.candidateInvoiceIds, []);
+});
+
+test("cross-currency: paid down remainder shrinks the matchable window", () => {
+  /* 100 EUR faktura, 60 EUR uz zaplaceno (1500 CZK). Zbytek 1000 CZK:
+     platba 900 projde, platba 1100 ne. */
+  const paid = payment("old", 1500, "INV-EUR");
+  paid.data.faktura = "ie";
+  const [fits] = matchImportedPayments(
+    [payment("p1", 900, "INV-EUR")],
+    [fxInvoice("ie", "INV-EUR", 100, "EUR", 25)],
+    [paid]
+  );
+  assert.deepEqual(fits.candidateInvoiceIds, ["ie"]);
+  const [overflows] = matchImportedPayments(
+    [payment("p2", 1100, "INV-EUR")],
+    [fxInvoice("ie", "INV-EUR", 100, "EUR", 25)],
+    [paid]
+  );
+  assert.deepEqual(overflows.candidateInvoiceIds, []);
+});
+
+test("same-currency regression: candidates expose amounts and reference flag", () => {
+  const [result] = matchImportedPayments(
+    [payment("new", 100, "INV-1")],
+    [invoice("i1", "INV-1", 100)],
+    []
+  );
+  assert.equal(result.candidates[0].crossCurrency, false);
+  assert.equal(result.candidates[0].referenceMatch, true);
+  assert.equal(result.candidates[0].paymentInInvoiceCurrency, 100);
+});
+
+test("cross-currency does not auto-suggest without exact reference", () => {
+  const [result] = matchImportedPayments(
+    [payment("czk-pay", 1000, "")],
+    [fxInvoice("ie", "INV-EUR", 100, "EUR", 25)],
+    []
+  );
+  assert.deepEqual(result.candidateInvoiceIds, ["ie"]);
+  assert.equal(result.suggestedInvoiceId, null);
+});
+
+test("cross-currency: linked payments in invoice currency count toward remainder", () => {
+  /* 60 EUR z 100 EUR zaplaceno primo v EUR -> zbytek 40 EUR = 1000 CZK. */
+  const eurPayment = payment("old-eur", 60, "INV-EUR", "EUR");
+  eurPayment.data.faktura = "ie";
+  const [result] = matchImportedPayments(
+    [payment("p1", 1000, "INV-EUR")],
+    [fxInvoice("ie", "INV-EUR", 100, "EUR", 25)],
+    [eurPayment]
+  );
+  assert.deepEqual(result.candidateInvoiceIds, ["ie"]);
+});

@@ -48,6 +48,50 @@ export function deduplicateImportedPayments(rows, existingPayments) {
   return { rows: unique, duplicateCount };
 }
 
+function lockedFxRate(invoice) {
+  const data = invoice && invoice.data && typeof invoice.data === "object" ? invoice.data : {};
+  const rate = Number(data.kurzCzk ?? invoice.kurzCzk);
+  const rateDate = data.kurzDatum ?? invoice.kurzDatum;
+  if (!Number.isFinite(rate) || rate <= 0) return null;
+  if (typeof rateDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(rateDate)) return null;
+  return rate;
+}
+
+function isPaidState(invoice) {
+  const state = String(invoice && (invoice.stav || invoice.status) || "unpaid").toLowerCase();
+  return state === "paid" || state === "zaplaceno" || state === "zaplacena";
+}
+
+function linkedToInvoice(invoice) {
+  return (payment) => String(payment && payment.data && payment.data.faktura || "") === String(invoice && invoice.id);
+}
+
+/* Zbytek faktury v jeji vlastni mene. Platby ve mene faktury se scitaji
+   primo, CZK platby pres zamceny kurz faktury. Bez kurzu se nic nedopocita. */
+export function invoiceRemainingInOwnCurrency(invoice, existingPayments) {
+  const invoiceCurrency = currency(invoice);
+  const total = amount(invoice);
+  if (total <= 0) return null;
+  const rate = invoiceCurrency === "CZK" ? 1 : lockedFxRate(invoice);
+  const payments = (Array.isArray(existingPayments) ? existingPayments : []).filter(
+    (payment) => payment && !payment.smazano && linkedToInvoice(invoice)(payment)
+  );
+  let paid = 0;
+  for (const payment of payments) {
+    const paymentCurrency = currency(payment);
+    const value = amount(payment);
+    if (paymentCurrency === invoiceCurrency) {
+      paid += value;
+    } else if (paymentCurrency === "CZK" && Number.isFinite(rate) && rate > 0) {
+      paid += value / rate;
+    }
+    /* Ostatni menove dvojice bez vlastniho dokladu kurzu se nepocitaji;
+       zbytek zustava konzervativne vetsi, nikdy mensi. */
+  }
+  const remaining = Math.round((total - paid + Number.EPSILON) * 10000) / 10000;
+  return Math.max(0, remaining);
+}
+
 export function matchImportedPayments(rows, invoices, existingPayments) {
   const liveInvoices = list(invoices).filter((invoice) => invoice && !invoice.smazano);
   const livePayments = list(existingPayments).filter((payment) => payment && !payment.smazano);
@@ -55,33 +99,65 @@ export function matchImportedPayments(rows, invoices, existingPayments) {
   return list(rows).map((row) => {
     const rowAmount = amount(row);
     const rowCurrency = currency(row);
+    const empty = { ...row, candidateInvoiceIds: [], candidates: [], suggestedInvoiceId: null };
     if (!isIncome(row) || rowAmount <= 0) {
-      return { ...row, candidateInvoiceIds: [], suggestedInvoiceId: null };
+      return empty;
     }
 
-    const candidates = liveInvoices.filter((invoice) => {
-      if (currency(invoice) !== rowCurrency) return false;
-      const state = String(invoice.stav || invoice.status || "unpaid").toLowerCase();
-      if (state === "paid" || state === "zaplaceno") return false;
-      const total = amount(invoice);
-      const linked = livePayments
-        .filter((payment) =>
-          String(payment.data && payment.data.faktura || "") === String(invoice.id) &&
-          currency(payment) === currency(invoice)
-        )
-        .reduce((sum, payment) => sum + amount(payment), 0);
-      const remaining = Math.max(0, total - linked);
-      return remaining > 0.009 && rowAmount <= remaining + 0.009;
-    });
+    const candidates = [];
+    for (const invoice of liveInvoices) {
+      if (isPaidState(invoice)) continue;
+      const invoiceCurrency = currency(invoice);
+      const sameCurrency = invoiceCurrency === rowCurrency;
+      const rate = invoiceCurrency === "CZK" ? 1 : lockedFxRate(invoice);
+      /* Cross-currency kandidatura existuje jen pro CZK platbu vuci FX zamcene
+         faktury; jine dvojice nemaji spolehlivou konverzi a vypadavaji. */
+      if (!sameCurrency && !(rowCurrency === "CZK" && Number.isFinite(rate) && rate > 0)) continue;
+
+      const remaining = invoiceRemainingInOwnCurrency(invoice, livePayments);
+      if (remaining === null || remaining <= 0.009) continue;
+
+      const paymentInInvoiceCurrency = sameCurrency
+        ? rowAmount
+        : Math.round((rowAmount / rate + Number.EPSILON) * 10000) / 10000;
+      /* Preplatek nad zbytek kandidata vylouci; toleruje se haléřové zaokrouhleni. */
+      if (paymentInInvoiceCurrency > remaining + 0.009) continue;
+
+      candidates.push({
+        invoice,
+        crossCurrency: !sameCurrency,
+        referenceMatch: false,
+        paymentInInvoiceCurrency,
+        remainingInInvoiceCurrency: remaining,
+      });
+    }
 
     const rowReference = reference(row);
-    const byReference = rowReference
-      ? candidates.filter((invoice) => reference(invoice) === rowReference)
-      : [];
-    const suggested = byReference.length === 1 ? byReference[0] : candidates.length === 1 ? candidates[0] : null;
+    for (const candidate of candidates) {
+      candidate.referenceMatch = Boolean(rowReference) && reference(candidate.invoice) === rowReference;
+    }
+    const byReference = candidates.filter((candidate) => candidate.referenceMatch);
+    /* Auto-suggest zustava konzervativni: jen presna reference, nikdy sama
+       cross-currency ani amount-only shoda. */
+    const suggested =
+      byReference.length === 1
+        ? byReference[0].invoice
+        : rowReference
+          ? null
+          : candidates.filter((candidate) => !candidate.crossCurrency).length === 1 &&
+              candidates.length === 1
+            ? candidates[0].invoice
+            : null;
     return {
       ...row,
-      candidateInvoiceIds: candidates.map((invoice) => String(invoice.id)),
+      candidateInvoiceIds: candidates.map((candidate) => String(candidate.invoice.id)),
+      candidates: candidates.map((candidate) => ({
+        invoiceId: String(candidate.invoice.id),
+        crossCurrency: candidate.crossCurrency,
+        referenceMatch: candidate.referenceMatch,
+        paymentInInvoiceCurrency: candidate.paymentInInvoiceCurrency,
+        remainingInInvoiceCurrency: candidate.remainingInInvoiceCurrency,
+      })),
       suggestedInvoiceId: suggested ? String(suggested.id) : null,
     };
   });
