@@ -105,3 +105,17 @@ napric org). Uzivatel zalozil novy Supabase ucet a backend se komplet premigrova
   privilege na org QuantX. Rucne: dashboard.quantx -> project settings -> general -> delete.
   Obsahuje jen prazdnou db + funkce, zadna user data.
 - Test data uklizena (klienti/users/workspace = 0). DB ceka na prvni realne uzivatele.
+
+
+## Finalni stav (2026-11-26 pozde vecer) - SYSTEM PLNE FUNKCNI
+
+- Uzivatelsky ucet dsak5@email.cz zalozen pres SQL (email_confirmed_at=now, heslo bcrypt),
+  provisioning trigger vytvoril workspace 4079f6ca-98a6-4dea-a0b7-ccf77a8d86ec s owner rolí.
+- Browser live verifikace: signin Connected, klient z UI syncovan do remote DB (1 row v klienti),
+  smazani test dat, 16/16 views renderuje na produkci.
+- Cron: 3+ bezchybnych vykonani net.http_post na morning-brief (pg_net aktivni).
+- Pozn. k JWT: session prezije smazani uzivatele az do expirace tokenu (std Supabase),
+  zombie rows z restart syncu jsou artefakt manualniho mazani, ne bezneho toku - viz docs/35-sync-conflict-policy.md.
+- Pristup k novemu backendu pro CLI operace: SUPABASE_ACCESS_TOKEN=sbp_... env var
+  (interaktivni CLI zustava prihlasene na stary ucet kvuli zbyvajicim projektum VOID apod.).
+- Deploy pipeline: ~/.papayai-deploy/redeploy-backend.sh + redeploy-client.sh.
