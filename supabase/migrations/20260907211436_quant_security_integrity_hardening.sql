@@ -57,9 +57,17 @@ alter function public.dotkni_se() set search_path = pg_catalog;
 -- These routines are invoked by database/auth event triggers, not by the
 -- client. Their API execution is removed only where it cannot affect the
 -- trigger invocation path; the event-trigger contract itself is retained.
-revoke execute on function public.rls_auto_enable() from anon, authenticated;
+-- rls_auto_enable existed only as a manual addition in the former Quant project
+-- and is not part of the migration chain; revokes are conditional so the chain
+-- stays self-contained on a fresh database.
+do $$
+begin
+  if to_regprocedure('public.rls_auto_enable()') is not null then
+    revoke execute on function public.rls_auto_enable() from anon, authenticated;
+    revoke execute on function public.rls_auto_enable() from public;
+  end if;
+end $$;
 revoke execute on function public.zaloz_profil() from anon, authenticated;
-revoke execute on function public.rls_auto_enable() from public;
 revoke execute on function public.zaloz_profil() from public;
 
 

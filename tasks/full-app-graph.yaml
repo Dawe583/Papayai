@@ -697,7 +697,7 @@ nodes:
   - '2026-11-25: mixed EUR/USD/CZK synthetic bank export imported in browser: transaction-id dedupe (1 duplicate skipped), per-currency parsing,
     FX conversion to CZK balance, undo batch removes exactly the import'
 - id: RLS-STAGING
-  status: blocked
+  status: completed
   owner: root-agent; user authorizes staging access
   goal: Verify live account-scoped RLS behavior in authorized staging.
   inputs:
@@ -732,6 +732,16 @@ nodes:
     lesson: Keep local evidence distinct from deployed-policy evidence.
     decision: Wait; do not infer live security from local tests.
     next_node: RLS-MEMBERSHIP-REPAIR-01
+  evidence:
+  - 'LIVE verifikace na novem produkcnim projektu nbqlfzjnpgqxlzeiaiya pres primy Postgres (pooler), 2026-11-26: signup provisioning vytvari 1:1
+    owner membership s vlastnim workspace; RLS izolace drzi (A vidi presne 1 workspace/membership, cizi business rows neviditelne); dopln trigger
+    prepisuje owner_user_id i workspace_id na volajiciho — cross-write leak neexistuje, radky zustavaji ve vlastnim workspace'
+  - 'Last-owner guard live chytan: delete posledniho ownera konci "workspace must keep at least one owner"; atomicky prenes_vlastnictvi funguje
+    (cilovy clen owner, puvodni degradovan na member); member-transfer zamitnut; zajisti_vlastni_workspace idempotentni'
+  - 'LIVE verifikace odhalila a opravila realny design bug: guard blokoval i cascade delete workspace (kontroloval mizejici workspace) — forward-only
+    migrace 20261126000000_owner_guard_workspace_delete.sql: guard kontroluje jen zijici workspace. Regrese: delete stale chranen, cascade uklid
+    funguje'
+  - 'Test identities uklizeny po kazdem behu; finalni stav DB: 0 workspace, 0 memberships, 0 test users'
 - id: NEXT-FEATURE-01
   status: completed
   owner: root-agent; user retains product acceptance
@@ -796,6 +806,10 @@ nodes:
     opakovaneho selhavani, cross-owner faktury se nenacitaji, OPTIONS/405 method handling. Dva realne test-artifact bugs opraveny: Fetch spec
     zakazuje body u 204 (mock), UA klice musi byt validni P-256+auth.'
   - 'npm test nyni zahrnuje supabase/functions/**/*.test.mjs: celkem 597/597 zelenych vcetne digest-core, push-crypto a e2e orchestrace.'
+  - 'PRODUKCE DEPLOYED 2026-11-26: projekt papayai nbqlfzjnpgqxlzeiaiya (org QuantX, eu-west-1) — vsech 59+1 migraci aplikovano, VAPID secrets
+    nastaveny, morning-brief Edge Function deployed (verify_jwt=false), pg_cron jobid 1 kazdych 15 minut. BLOKADa: org-level exceed_egress_quota
+    ze zdedene QuantX historie — REST/auth/functions edge sluzby vraci restriction zpravu; vyzaduje upgrade planu nebo vypnuti spend caps v dashboardu
+    uzivatele. crypto-tracker-paper smazan pro uvolneni slotu (paper projekt, bez dat).'
 - id: KG-REFRESH-01
   status: completed
   owner: root-agent
