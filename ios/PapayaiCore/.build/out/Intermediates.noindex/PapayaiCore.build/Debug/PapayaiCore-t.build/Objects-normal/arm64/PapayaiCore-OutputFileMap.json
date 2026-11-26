@@ -6,6 +6,16 @@
     "pch" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/PapayaiCore-primary-Bridging-header.pch",
     "swift-dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/PapayaiCore-primary.swiftdeps"
   },
+  "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/Sources/PapayaiCore/BankReconciliation.swift" : {
+    "const-values" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/BankReconciliation.swiftconstvalues",
+    "dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/BankReconciliation.d",
+    "diagnostics" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/BankReconciliation.dia",
+    "index-unit-output-path" : "/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/BankReconciliation.o",
+    "llvm-bc" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/BankReconciliation.bc",
+    "object" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/BankReconciliation.o",
+    "swift-dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/BankReconciliation.swiftdeps",
+    "swiftmodule" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/BankReconciliation~partial.swiftmodule"
+  },
   "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/Sources/PapayaiCore/DomainModels.swift" : {
     "const-values" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/DomainModels.swiftconstvalues",
     "dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/DomainModels.d",

@@ -250,5 +250,81 @@ do {
           "unsupported currency nil")
 }
 
+
+// MARK: - bank reconciliation 1:1 s bankReconciliation.js (D109)
+
+do {
+    // dedupe: opakovany import = nula novych
+    let existing = [PaymentRow(id: "e1", importKey: "bank-1")]
+    let rows = [PaymentRow(importKey: "bank-1"), PaymentRow(importKey: "bank-2")]
+    let (unique, dupes) = deduplicateImportedPayments(rows, existingPayments: existing)
+    check(unique.count == 1 && dupes == 1, "dedupe drops known import keys")
+    let (unique2, dupes2) = deduplicateImportedPayments(rows, existingPayments: existing + unique)
+    check(unique2.isEmpty && dupes2 == 2, "repeated import is zero new rows")
+}
+
+do {
+    // paymentInInvoiceCurrency: stejna mena projde primo
+    let invoice = InvoiceRow(id: "inv1", castka: 100, mena: "EUR", kurzCzk: 25.0, kurzDatum: "2026-06-01")
+    let eurPayment = PaymentRow(castka: 50, mena: "EUR")
+    check(paymentInInvoiceCurrency(eurPayment, invoice) == 50, "same currency passthrough")
+    // CZK platba deli kurzem
+    let czkPayment = PaymentRow(castka: 1250, mena: "CZK")
+    let converted = paymentInInvoiceCurrency(czkPayment, invoice)
+    check(converted != nil && abs(converted! - 50.0) < 0.001, "czk divides by locked rate")
+    // bez kurzu nil
+    let noRateInvoice = InvoiceRow(id: "inv2", castka: 100, mena: "EUR")
+    check(paymentInInvoiceCurrency(czkPayment, noRateInvoice) == nil, "no rate means nil not zero")
+    // cizi-cizi most jen s vlastnim kurzem platby
+    let usdPayment = PaymentRow(castka: 100, mena: "USD", kurzCzk: 22.0, kurzDatum: "2026-06-01")
+    let bridged = paymentInInvoiceCurrency(usdPayment, invoice)
+    check(bridged != nil && abs(bridged! - 88.0) < 0.01, "usd-eur bridge via documented rates")
+    let usdNoRate = PaymentRow(castka: 100, mena: "USD")
+    check(paymentInInvoiceCurrency(usdNoRate, invoice) == nil, "usd without own rate nil")
+}
+
+do {
+    // invoiceRemaining: platby bez dokladu kurzu se nepocitaji
+    let invoice = InvoiceRow(id: "inv1", castka: 100, mena: "EUR", kurzCzk: 25.0, kurzDatum: "2026-06-01")
+    let payments = [
+        PaymentRow(id: "p1", castka: 40, mena: "EUR", faktura: "inv1"),
+        PaymentRow(id: "p2", castka: 500, mena: "CZK", faktura: "inv1"),
+        PaymentRow(id: "p3", castka: 999, mena: "USD", faktura: "inv1"), // bez kurzu - nepocita se
+    ]
+    let remaining = invoiceRemainingInOwnCurrency(invoice, existingPayments: payments)
+    check(remaining != nil && abs(remaining! - 40.0) < 0.001, "remaining counts only documented payments (100-40-20)")
+}
+
+do {
+    // matching: reference match auto-suggest
+    let invoice = InvoiceRow(id: "inv1", cislo: "INV-1", castka: 1000, mena: "CZK")
+    let rows = [PaymentRow(castka: 1000, cislo: "INV-1", druh: "income")]
+    let results = matchImportedPayments(rows, invoices: [invoice], existingPayments: [])
+    check(results[0].suggestedInvoiceId == "inv1", "exact reference auto-suggests")
+    // expense rows se nematchuji
+    let expense = [PaymentRow(castka: -100, druh: "expense")]
+    let expResults = matchImportedPayments(expense, invoices: [invoice], existingPayments: [])
+    check(expResults[0].candidates.isEmpty && expResults[0].suggestedInvoiceId == nil, "expenses never match")
+    // overpayment vylouci kandidata
+    let big = [PaymentRow(castka: 2000, cislo: "INV-1", druh: "income")]
+    let bigResults = matchImportedPayments(big, invoices: [invoice], existingPayments: [])
+    check(bigResults[0].candidates.isEmpty, "overpayment excludes candidate")
+    // amount-only same-currency single candidate suggestuje
+    let noRef = [PaymentRow(castka: 900, druh: "income")]
+    let noRefResults = matchImportedPayments(noRef, invoices: [invoice], existingPayments: [])
+    check(noRefResults[0].suggestedInvoiceId == "inv1", "single same-currency candidate suggests")
+    // cross-currency nikdy nesuggestuje samo
+    let eurInvoice = InvoiceRow(id: "inv2", cislo: "INV-2", castka: 40, mena: "EUR", kurzCzk: 25.0, kurzDatum: "2026-06-01")
+    let crossRows = [PaymentRow(castka: 1000, druh: "income")]
+    let crossResults = matchImportedPayments(crossRows, invoices: [eurInvoice], existingPayments: [])
+    check(crossResults[0].candidates.count == 1 && crossResults[0].candidates[0].crossCurrency,
+          "czk payment matches eur invoice via locked rate")
+    check(crossResults[0].suggestedInvoiceId == nil, "cross-currency never auto-suggests alone")
+    // paid invoice se nematchuje
+    let paidInvoice = InvoiceRow(id: "inv3", cislo: "INV-3", castka: 100, mena: "CZK", stav: "paid")
+    let paidResults = matchImportedPayments(rows, invoices: [paidInvoice], existingPayments: [])
+    check(paidResults[0].candidates.isEmpty, "paid invoices never match")
+}
+
 print("\(passes) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)

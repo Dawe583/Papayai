@@ -10,12 +10,15 @@ Kompiluje a testuje se **bez Xcode** přes Command Line Tools (Swift 6.4).
 | `SyncMerge.swift` | `src/data/records.js` `mergeCollection` | LWW merge 1:1 — lokál jen při striktně novějším zmeneno, při shodě server, nil server = lokal beze změny |
 | `DomainModels.swift` | `supabase/migrations/0001_zaklad.sql` | Codable+Sendable: Klient, Zakazka, Platba, Slib; camelCase klíče = sloupce DB |
 | `Validation.swift` | `validateJob`/`validateClient`/`jeDatum`/`orez` | včetně FAZE_MAX=7 a kalendářské validity (Feb 30 zamítnut) |
+| `MorningBrief.swift` | `src/data/brief.js` `buildMorningBrief`/`nextBriefAt` | severity fallback, limit, plurály, DST-aware scheduling |
+| `InvoiceCurrency.swift` | `src/data/invoiceCurrency.js` (D109) | FX lock, EPSILON rounding, nil-never-zero pro chybějící kurz |
+| `BankReconciliation.swift` | `src/data/bankReconciliation.js` (D109) | dedupe, konzervativní matching, cross-currency most přes CZK |
 
 ## Testy
 
 ```bash
 cd ios/PapayaiCore && swift run PapayaiCoreTests
-# 34 passed, 0 failed
+# 78 passed, 0 failed
 ```
 
 Executable runner proto, že Command Line Tools nemají XCTest/swift-testing macro pluginy
