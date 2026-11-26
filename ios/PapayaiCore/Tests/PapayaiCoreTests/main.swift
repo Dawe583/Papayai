@@ -713,5 +713,47 @@ do {
     check(once.first { $0.key == "clients:c1" }?.op == "remove", "latest op survives coalesce")
 }
 
+
+// MARK: - QR platby SPD*1.0 1:1 s qr.js (D100)
+
+do {
+    // IBAN validace: realny cesky IBAN
+    check(validateIban("CZ6508000000192000145399"), "valid czech iban")
+    check(validateIban("CZ65 0800 0000 1920 0014 5399"), "iban with spaces normalizes")
+    check(!validateIban("CZ6508000000192000145398"), "wrong checksum rejected")
+    check(!validateIban(""), "empty rejected")
+    check(!validateIban("XX"), "too short rejected")
+    check(formatIbanPretty("CZ6508000000192000145399") == "CZ65 0800 0000 1920 0014 5399", "pretty format groups of 4")
+}
+
+do {
+    // SPD string: full build
+    let spd = try? buildSpdString(acc: "CZ6508000000192000145399", amount: 1500.5, currency: "CZK",
+                                  vs: "1234567890", msg: "Faktura c. 42 - webové stránky*", dt: "2026-11-27")
+    check(spd != nil, "spd builds")
+    check(spd?.contains("SPD*1.0*ACC:CZ6508000000192000145399") == true, "acc part")
+    check(spd?.contains("AM:1500.50") == true, "amount formatted 2dp")
+    check(spd?.contains("CC:CZK") == true, "currency")
+    check(spd?.contains("X-VS:1234567890") == true, "variable symbol")
+    // diakritika a hvezdicky odstranene z MSG
+    check(spd?.contains("MSG:Faktura c. 42 - webove stranky") == true, "msg diacritics stripped, star removed")
+    check(spd?.contains("DT:20261127") == true, "date format")
+    // null vs/optional parts absent
+    let minimal = try? buildSpdString(acc: "CZ6508000000192000145399", amount: 100)
+    check(minimal?.contains("X-VS") == false && minimal?.contains("MSG") == false && minimal?.contains("DT") == false,
+          "minimal spd has no optional parts")
+    // errors
+    check((try? buildSpdString(acc: "invalid", amount: 100)) == nil, "invalid iban throws")
+    check((try? buildSpdString(acc: "CZ6508000000192000145399", amount: 0)) == nil, "zero amount throws")
+    check((try? buildSpdString(acc: "CZ6508000000192000145399", amount: -5)) == nil, "negative amount throws")
+    check((try? buildSpdString(acc: "CZ6508000000192000145399", amount: 100, currency: "KORUNA")) == nil, "long currency throws")
+    // vs over 10 digits truncated
+    let longVs = try? buildSpdString(acc: "CZ6508000000192000145399", amount: 1, vs: "123456789012345")
+    check(longVs?.contains("X-VS:1234567890") == true && !(longVs?.contains("12345*") ?? true || longVs!.hasSuffix("123456789012345")), "vs truncated to 10 digits")
+    // msg over 60 chars truncated
+    let longMsg = try? buildSpdString(acc: "CZ6508000000192000145399", amount: 1, msg: String(repeating: "a", count: 80))
+    check(longMsg?.contains("MSG:" + String(repeating: "a", count: 60) + "*") == true || longMsg?.hasSuffix(String(repeating: "a", count: 60)) == true, "msg truncated to 60")
+}
+
 print("\(passes) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)
