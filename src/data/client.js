@@ -2,8 +2,8 @@
    lokalnim prekrytim konfigurace. Pouze verejny publishable klic, zadny secret. */
 import { createClient } from "@supabase/supabase-js";
 
-export const DEFAULT_SUPABASE_URL = "https://nbqlfzjnpgqxlzeiaiya.supabase.co";
-export const DEFAULT_SUPABASE_KEY = "sb_publishable_0cEeTN8Ja6OVijuI3ks9Cg_H38wmMMZ";
+export const DEFAULT_SUPABASE_URL = "https://joibquoxyefqvhfiywem.supabase.co";
+export const DEFAULT_SUPABASE_KEY = "sb_publishable_2SiG6ENpSljxxxaOmVj1Iw_y17deAtr";
 export const SUPABASE_CONFIG_KEY = "papayai-supabase-config";
 
 function bezpecnyStorage() {
