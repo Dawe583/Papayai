@@ -810,6 +810,9 @@ nodes:
     nastaveny, morning-brief Edge Function deployed (verify_jwt=false), pg_cron jobid 1 kazdych 15 minut. BLOKADa: org-level exceed_egress_quota
     ze zdedene QuantX historie — REST/auth/functions edge sluzby vraci restriction zpravu; vyzaduje upgrade planu nebo vypnuti spend caps v dashboardu
     uzivatele. crypto-tracker-paper smazan pro uvolneni slotu (paper projekt, bez dat).'
+  - 'APLIKACE LIVE 2026-11-26: https://dawe583.github.io/Papayai/ (GitHub Pages, branch gh-pages) — browser verify: dashboard se renderuje, Settings
+    ukazuje produkcni projekt. Opravena chyba: DEFAULT_SUPABASE_URL ukazoval na mrtvy Quant projekt (fresh klienti by syncovali do neexistujiciho
+    backendu). Sync/signup nefunguji dokud org nepovoli egress (uzivatel zvolil wait — lokalni rezim).'
 - id: KG-REFRESH-01
   status: completed
   owner: root-agent

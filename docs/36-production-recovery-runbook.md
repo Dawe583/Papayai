@@ -59,3 +59,28 @@
   jako first-sync a nahraje lokální kolekce (merge policy: record-level LWW,
   viz docs/35-sync-conflict-policy.md). Duplicitní ids zůstávají stabilní,
   protože jsou klientem generované UUID.
+
+
+## Stav po obnove (2026-11-26 vecer) — FAKTICKY
+
+- **Projekt**: papayai `nbqlfzjnpgqxlzeiaiya` (org QuantX, eu-west-1). Vsech 60
+  migraci aplikovano vcetne opravy owner guardu pro cascade delete.
+- **Hosting**: GitHub Pages `https://dawe583.github.io/Papayai/` — branch
+  `gh-pages` (worktree `.worktrees/gh-pages`), build lokalni pres
+  `node build.mjs` s env VITE_SUPABASE_URL/ANON_KEY/VAPID_PUBLIC_KEY. Vercel je
+  nepristupny: ulozeny token je SAML-vycleneny z tymu, device login ceka na
+  uzivatelovo potvrzeni.
+- **Secrets**: VAPID trojice nastavena; morning-brief Edge Function deployed
+  (verify_jwt=false); pg_cron jobid 1 kazdych 15 minut.
+- **Zablokovano**: org-level `exceed_egress_quota` z minule QuantX historie —
+  REST/auth/functions edge vraci restriction; resi upgrade Pro planu nebo
+  vypnuti spend caps uzivatelem. Databaze pres pooler funguje normalne.
+- **Lekce z obnovy**:
+  - crypto-tracker-paper smazan pro slot (paper projekt).
+  - Pause projektu pres CLI neexistuje; delete vyzaduje `--yes`.
+  - `orgs create` pres API vytvori org bez clenstvi — nepouzitelne.
+  - Live RLS verifikace odhalila: guard blokoval cascade delete workspace
+    (opraveno v 20261126000000), PGlite harness pouziva `request.jwt.claim.sub`
+    zatimco produkce `request.jwt.claims` — test kontexty nejsou zamenitelne.
+  - Transaction pooler zahazuje session-level `set_config` mezi statements —
+    RLS testy musi byt v jedne transakci.
