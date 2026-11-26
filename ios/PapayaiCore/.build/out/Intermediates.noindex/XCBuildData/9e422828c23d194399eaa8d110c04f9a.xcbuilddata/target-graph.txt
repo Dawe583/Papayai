@@ -1,0 +1,10 @@
+Target dependency graph (4 targets)
+Target 'AllExcludingTests' in project 'Aggregate'
+➜ Explicit dependency on target 'PapayaiCore-product' in project 'PapayaiCore'
+➜ Explicit dependency on target 'PapayaiCoreTests-product' in project 'PapayaiCore'
+➜ Explicit dependency on target 'PapayaiCore' in project 'PapayaiCore'
+Target 'PapayaiCoreTests-product' in project 'PapayaiCore'
+➜ Explicit dependency on target 'PapayaiCore' in project 'PapayaiCore'
+Target 'PapayaiCore-product' in project 'PapayaiCore'
+➜ Explicit dependency on target 'PapayaiCore' in project 'PapayaiCore'
+Target 'PapayaiCore' in project 'PapayaiCore' (no dependencies)

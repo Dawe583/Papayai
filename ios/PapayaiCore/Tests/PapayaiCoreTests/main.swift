@@ -636,5 +636,82 @@ do {
     check(daysUntilDate("invalid", today: "2026-11-27") == nil, "invalid date nil")
 }
 
+
+// MARK: - mergeCollection parity: JS (records.js) vs Swift na 12 generated vectors
+
+do {
+    struct MergeRow: Decodable, SyncRecord {
+        var id: String?
+        var zmeneno: String?
+        var tag: String?
+    }
+    struct MergeVector: Decodable {
+        let name: String
+        let local: [MergeRow]?
+        let server: [MergeRow]?
+        let expected: [MergeRow]
+    }
+    if let data = FileManager.default.contents(atPath: "Fixtures/merge-parity.json"),
+       let vectors = try? JSONDecoder().decode([MergeVector].self, from: data) {
+        var mergeFails = 0
+        for v in vectors {
+            let merged = mergeCollection(local: v.local ?? [], server: v.server)
+            let match = merged.count == v.expected.count && zip(merged, v.expected).allSatisfy { actual, expected in
+                actual.id == expected.id && actual.zmeneno == expected.zmeneno && actual.tag == expected.tag
+            }
+            if !match {
+                mergeFails += 1
+                print("MERGE PARITY FAIL: \(v.name) swift=\(merged.map { ($0.id ?? "nil", $0.tag ?? "nil") }) js=\(v.expected.map { ($0.id ?? "nil", $0.tag ?? "nil") }))")
+            }
+        }
+        check(mergeFails == 0, "merge parity JS vs Swift on \(vectors.count) vectors incl. ties, null ids, duplicates")
+    } else {
+        check(false, "merge parity fixtures load")
+    }
+}
+
+
+// MARK: - outbox write-path 1:1 s supabaseSync.js
+
+do {
+    var outbox: [OutboxItem] = []
+    // zakladni enqueue
+    outbox = enqueueOutbox(outbox, entry: OutboxEntry(collection: "clients", id: "c1", op: "create"))
+    check(outbox.count == 1 && outbox[0].key == "clients:c1" && outbox[0].op == "create", "basic enqueue")
+    // replace by key: update stejneho zaznamu nahrazuje
+    outbox = enqueueOutbox(outbox, entry: OutboxEntry(collection: "clients", id: "c1", op: "update"))
+    check(outbox.count == 1 && outbox[0].op == "update", "same key replaces not appends")
+    // jiny zaznam prida
+    outbox = enqueueOutbox(outbox, entry: OutboxEntry(collection: "jobs", id: "j1", op: "create"))
+    check(outbox.count == 2, "different record appends")
+    // remove op nese smazano=true
+    outbox = enqueueOutbox(outbox, entry: OutboxEntry(collection: "clients", id: "c1", op: "remove"))
+    check(outbox.count == 2 && outbox[0].op == "remove" && outbox[0].record.smazano == true, "remove forces smazano true")
+    // invalid entries beze zmeny
+    let before = outbox.count
+    outbox = enqueueOutbox(outbox, entry: OutboxEntry(collection: "bogus", id: "x", op: "create"))
+    check(outbox.count == before, "unknown collection ignored")
+    outbox = enqueueOutbox(outbox, entry: OutboxEntry(collection: "clients", id: nil, op: "create"))
+    check(outbox.count == before, "nil id ignored")
+    outbox = enqueueOutbox(outbox, entry: OutboxEntry(collection: "", id: "x", op: "create"))
+    check(outbox.count == before, "empty collection ignored")
+    // op normalize: cokoliv mimo create/remove je update
+    outbox = enqueueOutbox(outbox, entry: OutboxEntry(collection: "jobs", id: "j1", op: "whatever"))
+    check(outbox[1].op == "update", "unknown op normalizes to update")
+}
+
+do {
+    // coalesce idempotentni: replay cele fronty nic nemeni
+    var outbox: [OutboxItem] = []
+    outbox = enqueueOutbox(outbox, entry: OutboxEntry(collection: "clients", id: "c1", op: "create"))
+    outbox = enqueueOutbox(outbox, entry: OutboxEntry(collection: "clients", id: "c1", op: "remove"))
+    outbox = enqueueOutbox(outbox, entry: OutboxEntry(collection: "jobs", id: "j1", op: "create"))
+    let once = coalesceOutbox(outbox)
+    let twice = coalesceOutbox(once)
+    check(once.count == 2 && twice.count == 2, "coalesce stable size")
+    check(once.map { $0.key } == twice.map { $0.key }, "coalesce idempotent keys")
+    check(once.first { $0.key == "clients:c1" }?.op == "remove", "latest op survives coalesce")
+}
+
 print("\(passes) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)
