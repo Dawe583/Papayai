@@ -159,5 +159,96 @@ check(validateClient([:]).keys.contains("jmeno"), "validateClient requires jmeno
 check(validateClient(["jmeno": "Studio North"]).isEmpty, "validateClient valid passes")
 check(validateClient(["jmeno": "   "]).keys.contains("jmeno"), "validateClient whitespace-only fails")
 
+
+// MARK: - morning brief 1:1 s brief.js
+
+do {
+    let brief = buildMorningBrief(feed: [])
+    check(brief.body == "No open items for today.", "empty feed body")
+    check(brief.title == "Papayai morning brief", "empty feed title")
+    check(brief.count == 0 && brief.high == 0, "empty feed counts")
+}
+
+do {
+    let brief = buildMorningBrief(feed: [
+        BriefItem(id: "1", title: "Invoice overdue", detail: "3 days", severity: "high"),
+        BriefItem(id: "2", title: "", detail: "", severity: "nonsense"),
+    ])
+    check(brief.high == 1, "high count one")
+    check(brief.title == "Papayai: 1 urgent item", "singular urgent title")
+    check(brief.items[1].title == "Untitled", "empty title becomes Untitled")
+    check(brief.items[1].severity == "low", "unknown severity becomes low")
+}
+
+do {
+    let brief = buildMorningBrief(feed: [
+        BriefItem(id: "1", title: "a", severity: "high"),
+        BriefItem(id: "2", title: "b", severity: "high"),
+        BriefItem(id: "3", title: "c", severity: "high"),
+    ])
+    check(brief.title == "Papayai: 3 urgent items", "plural urgent title")
+}
+
+do {
+    let items = (1...6).map { BriefItem(id: "\($0)", title: "t\($0)", detail: "d") }
+    let brief = buildMorningBrief(feed: items)
+    check(brief.items.count == 3, "default limit 3")
+    check(brief.count == 6, "count unaffected by limit")
+    let brief5 = buildMorningBrief(feed: items, limit: 5)
+    check(brief5.items.count == 5, "explicit limit 5")
+    check(brief.body.contains("- t1 (d)"), "body line format with detail")
+}
+
+do {
+    // nextBriefAt: minuly cas se posune na zitrek
+    var comps = DateComponents()
+    comps.year = 2026; comps.month = 6; comps.day = 1; comps.hour = 10; comps.minute = 0
+    let now = Calendar.current.date(from: comps)!
+    let next = nextBriefAt(now: now, hour: 8, minute: 0)
+    let day = Calendar.current.component(.day, from: next)
+    check(day == 2, "past time moves to next day")
+    let future = nextBriefAt(now: now, hour: 18, minute: 30)
+    let fday = Calendar.current.component(.day, from: future)
+    check(fday == 1, "future time stays same day")
+    let invalid = nextBriefAt(now: now, hour: 99, minute: 99)
+    let ihour = Calendar.current.component(.hour, from: invalid)
+    check(ihour == 8, "invalid hour falls back to 8")
+}
+
+
+// MARK: - invoice currency 1:1 s invoiceCurrency.js (D109)
+
+check(normalizeInvoiceCurrency(nil) == "CZK", "nil currency defaults CZK")
+check(normalizeInvoiceCurrency(" eur ") == "EUR", "trims and uppercases")
+check(normalizeInvoiceCurrency("GBP") == "CZK", "unsupported falls to CZK")
+
+do {
+    let locked = lockInvoiceFx(castka: 100, mena: "USD", rate: 22.267, date: "2026-06-01", forDate: nil)
+    check(locked != nil && abs(locked!.castkaCzk - 2226.7) < 0.01, "usd locks with rate")
+    check(lockInvoiceFx(castka: 100, mena: "CZK", rate: 22.0, date: "2026-06-01", forDate: nil) == nil,
+          "czk with non-1 rate rejected")
+    check(lockInvoiceFx(castka: 100, mena: "CZK", rate: 1.0, date: "2026-06-01", forDate: nil) != nil,
+          "czk with rate 1 accepted")
+    check(lockInvoiceFx(castka: -50, mena: "USD", rate: 22.0, date: "2026-06-01", forDate: nil) == nil,
+          "negative amount rejected")
+    check(lockInvoiceFx(castka: 100, mena: "USD", rate: 22.0, date: "2026-02-30", forDate: nil) == nil,
+          "impossible fx date rejected")
+    check(lockInvoiceFx(castka: 100, mena: "GBP", rate: 29.0, date: "2026-06-01", forDate: nil) == nil,
+          "unsupported currency rejected")
+}
+
+do {
+    // amountInCzk: nikdy nula misto chybejiciho kurzu
+    check(amountInCzk(castka: 100, mena: "CZK", kurzCzk: nil, kurzDatum: nil) == 100, "czk passthrough")
+    check(amountInCzk(castka: 100, mena: "USD", kurzCzk: nil, kurzDatum: nil) == nil,
+          "usd without rate is nil not zero")
+    check(amountInCzk(castka: 100, mena: "USD", kurzCzk: 22.267, kurzDatum: nil) == nil,
+          "usd without rate date is nil")
+    check(amountInCzk(castka: -100, mena: "USD", kurzCzk: 22.0, kurzDatum: "2026-06-01") == -2200,
+          "negative keeps sign")
+    check(amountInCzk(castka: 100, mena: "XYZ", kurzCzk: 1, kurzDatum: "2026-06-01") == nil,
+          "unsupported currency nil")
+}
+
 print("\(passes) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)
