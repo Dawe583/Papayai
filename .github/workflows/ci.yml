@@ -17,6 +17,9 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  # NOTE: pages currently use legacy gh-pages branch deploys because GitHub Actions
+  # billing is blocked on this account. Once billing is fixed, switch pages
+  # build_type back to "workflow" and this job takes over deploys.
   deploy-pages:
     needs: test-and-build
     runs-on: ubuntu-latest
