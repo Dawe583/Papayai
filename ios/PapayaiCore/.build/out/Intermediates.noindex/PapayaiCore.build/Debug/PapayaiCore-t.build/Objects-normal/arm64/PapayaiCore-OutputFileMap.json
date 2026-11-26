@@ -65,5 +65,15 @@
     "object" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/Validation.o",
     "swift-dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/Validation.swiftdeps",
     "swiftmodule" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/Validation~partial.swiftmodule"
+  },
+  "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/Sources/PapayaiCore/ValidationExtra.swift" : {
+    "const-values" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/ValidationExtra.swiftconstvalues",
+    "dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/ValidationExtra.d",
+    "diagnostics" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/ValidationExtra.dia",
+    "index-unit-output-path" : "/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/ValidationExtra.o",
+    "llvm-bc" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/ValidationExtra.bc",
+    "object" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/ValidationExtra.o",
+    "swift-dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/ValidationExtra.swiftdeps",
+    "swiftmodule" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/ValidationExtra~partial.swiftmodule"
   }
 }

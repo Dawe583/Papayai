@@ -25,7 +25,8 @@ public struct LockedFx: Sendable, Equatable {
 public func lockInvoiceFx(castka: Double, mena: String, rate: Double, date: String, forDate: String?) -> LockedFx? {
     let currency = mena.trimmingCharacters(in: .whitespaces).uppercased()
     guard SUPPORTED_CURRENCIES.contains(currency) else { return nil }
-    let forD = forDate ?? date
+    // JS: quote.forDate || quote.date - prazdny string je falsy a fallbackne.
+    let forD = (forDate != nil && !forDate!.isEmpty) ? forDate! : date
     guard castka.isFinite, castka > 0, rate.isFinite, rate > 0,
           validFxDate(date), validFxDate(forD) else { return nil }
     if currency == "CZK" && rate != 1 { return nil }

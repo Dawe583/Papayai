@@ -385,5 +385,60 @@ do {
     }
 }
 
+
+// MARK: - validatePayment/Invoice/Deadline/Promise/Subscription 1:1 s records.js
+
+do {
+    check(validatePayment(["popis": "Web", "castka": "100", "druh": "income", "zaplaceno": "2026-01-15"]).isEmpty, "valid payment passes")
+    let bad = validatePayment(["popis": "", "castka": "-5", "druh": "other", "zaplaceno": "nope"])
+    check(bad["popis"] != nil && bad["castka"] != nil && bad["druh"] != nil && bad["zaplaceno"] != nil, "all payment errors surface")
+    // kladneCisloText edge: "0" je chyba, "0.01" projde
+    check(validatePayment(["popis": "x", "castka": "0", "druh": "income", "zaplaceno": "2026-01-15"])["castka"] != nil, "zero amount rejected")
+    check(validatePayment(["popis": "x", "castka": "0.01", "druh": "income", "zaplaceno": "2026-01-15"]).isEmpty, "0.01 amount passes")
+}
+
+do {
+    // invoice CZK: staci cislo nebo popis
+    check(validateInvoice(["cislo": "INV-1", "castka": "100", "stav": "unpaid", "mena": "CZK"]).isEmpty, "czk invoice passes")
+    check(validateInvoice(["popis": "desc only", "castka": "100", "stav": "unpaid"]).isEmpty, "mena defaults to CZK on empty")
+    check(validateInvoice(["castka": "100", "stav": "unpaid"])["cislo"] != nil, "cislo or popis required")
+    // paid vyzaduje zaplaceno datum
+    check(validateInvoice(["cislo": "INV-1", "castka": "100", "stav": "paid", "mena": "CZK"])["zaplaceno"] != nil, "paid requires paid date")
+    check(validateInvoice(["cislo": "INV-1", "castka": "100", "stav": "paid", "mena": "CZK", "zaplaceno": "2026-01-20"]).isEmpty, "paid with date passes")
+    // cizi mena bez kurzu k datu vystaveni je chyba
+    let fxMissing = validateInvoice(["cislo": "INV-2", "castka": "100", "stav": "unpaid", "mena": "EUR", "vystaveno": "2026-06-01"])
+    check(fxMissing["mena"] != nil, "foreign currency without rate rejected")
+    let fxOk = validateInvoice(["cislo": "INV-2", "castka": "100", "stav": "unpaid", "mena": "EUR",
+                                "vystaveno": "2026-06-01", "kurzCzk": "24.5", "kurzDatum": "2026-06-01"])
+    check(fxOk["mena"] == nil, "foreign currency with dated rate passes")
+    // kurz k jinemu datu nez vystaveno nevyhovuje
+    let fxWrongDate = validateInvoice(["cislo": "INV-2", "castka": "100", "stav": "unpaid", "mena": "EUR",
+                                       "vystaveno": "2026-06-01", "kurzCzk": "24.5", "kurzDatum": "2026-06-02"])
+    check(fxWrongDate["mena"] != nil, "rate for wrong date rejected")
+}
+
+do {
+    check(validateDeadline(["text": "Ship it", "deadline": "2026-12-01", "priorita": "2"]).isEmpty, "valid deadline passes")
+    check(validateDeadline(["nazev": "fallback title"]).isEmpty, "nazev fallback works")
+    check(validateDeadline([:])["text"] != nil, "title required")
+    check(validateDeadline(["text": "x", "priorita": "4"])["priorita"] != nil, "priority 4 rejected")
+    check(validateDeadline(["text": "x", "priorita": "2.0"]).isEmpty, "priority '2.0' passes like JS Number.isInteger")
+    check(validateDeadline(["text": "x", "deadline": "2026-02-30"])["deadline"] != nil, "feb 30 rejected")
+}
+
+do {
+    check(validatePromise(["text": "Deliver report"]).isEmpty, "valid promise passes")
+    check(validatePromise([:])["text"] != nil, "promise text required")
+    check(validatePromise(["text": "x", "splneno": "bad"])["splneno"] != nil, "invalid fulfilled date rejected")
+}
+
+do {
+    check(validateSubscription(["nazev": "Netflix", "castka": "299"]).isEmpty, "valid subscription passes, cyklus defaults")
+    check(validateSubscription(["nazev": "", "castka": "299"])["nazev"] != nil, "subscription name required")
+    check(validateSubscription(["nazev": "x", "castka": "299", "cyklus": "weekly"])["cyklus"] != nil, "weekly rejected")
+    check(validateSubscription(["nazev": "x", "castka": "299", "mena": "GBP"])["mena"] != nil, "GBP rejected")
+    check(validateSubscription(["nazev": "x", "castka": "299", "dalsi": "2026-02-29"])["dalsi"] != nil, "feb 29 2026 rejected (not a leap year)")
+}
+
 print("\(passes) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)
