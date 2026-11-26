@@ -440,5 +440,56 @@ do {
     check(validateSubscription(["nazev": "x", "castka": "299", "dalsi": "2026-02-29"])["dalsi"] != nil, "feb 29 2026 rejected (not a leap year)")
 }
 
+
+// MARK: - attention feed 1:1 s scenarios.js
+
+do {
+    let deadlines = [
+        AttentionInputRow(id: "d1", fields: ["text": "Overdue task", "deadline": "2026-11-20"]),
+        AttentionInputRow(id: "d2", fields: ["text": "Today task", "deadline": "2026-11-26"]),
+        AttentionInputRow(id: "d3", fields: ["text": "Future task", "deadline": "2026-12-01"]),
+        AttentionInputRow(id: "d4", fields: ["text": "Done task", "deadline": "2026-11-20"], flags: ["hotovo": true]),
+    ]
+    let invoices = [
+        AttentionInputRow(id: "i1", fields: ["cislo": "INV-1", "stav": "unpaid", "splatnost": "2026-11-10"], numbers: ["castka": 25000]),
+        AttentionInputRow(id: "i2", fields: ["cislo": "INV-2", "stav": "paid", "splatnost": "2026-11-10"], numbers: ["castka": 1000]),
+    ]
+    let promises = [
+        AttentionInputRow(id: "p1", fields: ["text": "Promise to client", "termin": "2026-11-15", "komu": "Klient X"]),
+    ]
+    let feed = buildAttentionFeed(deadlines: deadlines, invoices: invoices, promises: promises, marketAlerts: [], today: "2026-11-26")
+    check(feed.count == 4, "feed has 4 items: 3 overdue highs + today medium (no future, no done, no paid)")
+    check(feed[0].type == "invoice_overdue" && feed[0].severity == "high", "invoice overdue first (16d > 6d)")
+    check(feed[0].daysOverdue == 16, "invoice days overdue")
+    check(feed[1].type == "promise_overdue" && feed[1].severity == "high", "promise 11d overdue is high severity")
+    check(feed[2].type == "deadline_overdue" && feed[2].daysOverdue == 6, "deadline 6d overdue")
+    check(feed[3].type == "deadline_today" && feed[3].severity == "medium", "today deadline is medium ranked after highs")
+    // detail formaty
+    check(feed[0].detail == "16d overdue - CZK\u{a0}25,000", "invoice detail money format (NBSP like Intl)")
+    check(feed[1].detail == "To Klient X - 11d overdue", "promise detail with recipient")
+    // today deadline se zaradi jako medium
+    let feedWithToday = buildAttentionFeed(deadlines: deadlines, invoices: [], promises: [], marketAlerts: [], today: "2026-11-26")
+    check(feedWithToday.count == 2 && feedWithToday[1].severity == "medium" && feedWithToday[1].type == "deadline_today", "deadline_today medium after high")
+}
+
+do {
+    // computeAttentionCount: jen overdue
+    let deadlines = [AttentionInputRow(id: "d1", fields: ["deadline": "2026-11-20"])]
+    let invoices = [AttentionInputRow(id: "i1", fields: ["stav": "unpaid", "splatnost": "2026-11-10"])]
+    check(computeAttentionCount(deadlines: deadlines, invoices: invoices, today: "2026-11-26") == 2, "attention count counts overdue only")
+    check(computeAttentionCount(deadlines: deadlines, invoices: invoices, today: "2026-11-15") == 1, "attention count before invoice due is 1")
+}
+
+do {
+    // feb 30 v deadlines se ignoruje (parseUtcDate nil)
+    let deadlines = [AttentionInputRow(id: "dx", fields: ["deadline": "2026-02-30"])]
+    let feed = buildAttentionFeed(deadlines: deadlines, invoices: [], promises: [], marketAlerts: [], today: "2026-11-26")
+    check(feed.isEmpty, "invalid date deadline skipped")
+    // diffCalendarDays: sibilantni UTC prechod DST se netyka (kalendarni dny v UTC)
+    let dl = [AttentionInputRow(id: "dst", fields: ["deadline": "2026-03-28"])]
+    let feedDst = buildAttentionFeed(deadlines: dl, invoices: [], promises: [], marketAlerts: [], today: "2026-03-30")
+    check(feedDst.count == 1 && feedDst[0].daysOverdue == 2, "calendar days across DST boundary")
+}
+
 print("\(passes) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)
