@@ -755,5 +755,70 @@ do {
     check(longMsg?.contains("MSG:" + String(repeating: "a", count: 60) + "*") == true || longMsg?.hasSuffix(String(repeating: "a", count: 60)) == true, "msg truncated to 60")
 }
 
+
+// MARK: - metrics 1:1 s metrics.js (D87)
+
+do {
+    // focus: 2/4 done = 50
+    let jobs = [
+        MetricsJob(faze: 6),
+        MetricsJob(faze: 2),
+        MetricsJob(hotovo: true),
+    ]
+    let deadlines = [MetricsDeadline(hotovo: false)]
+    check(focusScore(jobs: jobs, deadlines: deadlines) == 50, "focus 2/4 done")
+    check(focusScore(jobs: [], deadlines: []) == nil, "focus nil without records")
+    check(focusScore(jobs: [MetricsJob(smazano: true)], deadlines: []) == nil, "smazano excluded from universe")
+    // faze boundary: 4 not done, 5 done
+    check(focusScore(jobs: [MetricsJob(faze: 4)], deadlines: []) == 0, "faze 4 not done")
+    check(focusScore(jobs: [MetricsJob(faze: 5)], deadlines: []) == 100, "faze 5 done")
+}
+
+do {
+    // strain: mesicni income 3000, expense 1000 -> 25%
+    let payments = [
+        MetricsPayment(castka: 3000, typ: "income", date: "2026-11-05"),
+        MetricsPayment(castka: -1000, typ: "expense", date: "2026-11-10"),
+        MetricsPayment(castka: 99999, typ: "income", date: "2025-01-01"), // jiny mesic - jen do balance
+    ]
+    check(strainScore(payments: payments, currentMonth: "2026-11") == 25, "strain 1000/(3000+1000)")
+    check(strainScore(payments: [], currentMonth: "2026-11") == nil, "strain nil without flow")
+    // fx conversion counts in czk
+    let fxPayments = [
+        MetricsPayment(castka: 100, mena: "USD", kurzCzk: 22.0, kurzDatum: "2026-06-01", typ: "expense", date: "2026-11-01"),
+    ]
+    check(strainScore(payments: fxPayments, currentMonth: "2026-11") == 100, "fx expense converts to czk")
+    // payments bez kurzu se skipuji (amountInCzk nil)
+    let noRate = [MetricsPayment(castka: 100, mena: "USD", typ: "income", date: "2026-11-01")]
+    check(strainScore(payments: noRate, currentMonth: "2026-11") == nil, "undocumented fx skipped not zeroed")
+}
+
+do {
+    // runway: balance 24000, monthly burn 2000 -> 12 months = 100
+    let burnPayments = [
+        MetricsPayment(castka: 24000, typ: "income", date: "2026-11-01"),
+        MetricsPayment(castka: -2000, typ: "expense", date: "2026-11-05"),
+    ]
+    // balance 22000, burn 2000 -> 11 months -> 11/12*100 = 92
+    let result = runwayScore(payments: burnPayments, currentMonth: "2026-11")
+    check(result == 92, "runway 11/12 ring")
+    check(runwayScore(payments: [], currentMonth: "2026-11") == nil, "runway nil without burn")
+    let noBurn = [MetricsPayment(castka: 5000, typ: "income", date: "2026-11-01")]
+    check(runwayScore(payments: noBurn, currentMonth: "2026-11") == nil, "runway nil without expense")
+}
+
+do {
+    // bands boundaries 1:1
+    let m = deriveMetrics(
+        jobs: [MetricsJob(faze: 5), MetricsJob(faze: 5), MetricsJob(faze: 1)],
+        deadlines: [],
+        payments: [MetricsPayment(castka: 1000, typ: "expense", date: "2026-11-01")],
+        currentMonth: "2026-11"
+    )
+    check(m.focus.value == 67 && m.focus.hint == "Most work delivered", "focus band boundary 67")
+    check(m.strain.value == 100 && m.strain.hint == "Heavy outflow", "strain band heavy")
+    check(m.runway.hint == "No data", "runway no-data band")
+}
+
 print("\(passes) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)
