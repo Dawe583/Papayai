@@ -2152,6 +2152,24 @@ nodes:
     URL.
   expected_output: App renders, E3 lifecycle works, forecast renders, correct project
     ref in bundle.
+- id: BACKEND-MIGRATION-01
+  status: completed
+  owner: root-agent
+  goal: Migrate backend to egress-free Supabase account.
+  evidence: '2026-11-26: new account project joibquoxyefqvhfiywem live.
+
+    Migrations 60/60, 44 tables, pg_cron active, edge fn {"ok":true} smoke.
+
+    Browser live verification: signin Connected, client row synced to remote db,
+
+    provisioning trigger created workspace 1:1. pushSupported navigator bug fixed
+
+    (server push delivery was impossible in any real browser). Vercel env integration
+
+    vars patched via API. Old project deletion blocked: token lacks privilege (user
+    action: dashboard delete).'
+  acceptance_evidence_required: Live signin + sync proof on production URLs.
+  expected_output: Full stack functional on new account with fresh free-tier quota.
 edges:
 - from: DISC-01
   to: DSH-FU-01

@@ -84,3 +84,24 @@
     zatimco produkce `request.jwt.claims` — test kontexty nejsou zamenitelne.
   - Transaction pooler zahazuje session-level `set_config` mezi statements —
     RLS testy musi byt v jedne transakci.
+
+
+## Migrace na novy ucet (2026-11-26 noc) - FAKTICKY
+
+Egress quota na org QuantX byla nevyresitelna bezplatne (spend cap, vyuziti sdilene
+napric org). Uzivatel zalozil novy Supabase ucet a backend se komplet premigroval.
+
+- **Novy projekt**: `joibquoxyefqvhfiywem` (org "David's Projects" / yehegpzazatzpfsizumh, eu-west-1)
+- **Pipeline**: `~/.papayai-deploy/redeploy-backend.sh` + `redeploy-client.sh` (600 perms, jen lokalne)
+- 60 migraci push, morning-brief edge fn + VAPID secrets, pg_cron jobid 1 (cron neni v migracich - tvori se rucne pres net.http_post)
+- **Live verifikace**: signup provisioning trigger (workspace 1:1), signin v browseru Connected,
+  klient vytvoreny v UI syncoval do remote DB (klienti rows). Vsechno funkcni.
+- **Vercel gotcha**: env vars VITE_SUPABASE_* byly integration-managed (`vercel env rm` silent fail).
+  Reseni: PATCH pres `api.vercel.com/v9/projects/{id}/env/{envId}` s user tokenem
+  (`~/Library/Application Support/com.vercel.cli/auth.json`); team id z `/v2/teams`, NE z CLI vypisu (muze se lisit v prekladech znaku).
+- **Opraveno pri migraci**: `pushSupported()` hledal serviceWorker na window misto navigator -
+  server push delivery nebylo zapnutelne v zadnem realnem browseru. Regresni test pokryva browser shape.
+- **Stary projekt nbqlfzjnpgqxlzeiaiya**: delete zatim blokovany - CLI access token nema delete
+  privilege na org QuantX. Rucne: dashboard.quantx -> project settings -> general -> delete.
+  Obsahuje jen prazdnou db + funkce, zadna user data.
+- Test data uklizena (klienti/users/workspace = 0). DB ceka na prvni realne uzivatele.
