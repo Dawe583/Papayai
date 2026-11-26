@@ -820,5 +820,85 @@ do {
     check(m.runway.hint == "No data", "runway no-data band")
 }
 
+
+// MARK: - integration: cely kernel pipeline na realistickem freelancer scenari
+
+do {
+    // Scenar: freelancer na 2026-11-27
+    // - prosly deadline "Dodat web" (5 dni po terminu)
+    // - nezaplacena faktura 25 000 CZK po splatnosti 10 dni, druha 1000 EUR splatna za tyden
+    // - slib klientovi 9 dni po terminu (high severity)
+    // - subscription Netflix 299/mesic, future income invoice
+    // - payments: prijem 50k, vydaje 20k tento mesic
+
+    let deadlines = [
+        AttentionInputRow(id: "d1", fields: ["text": "Dodat web", "deadline": "2026-11-22"]),
+    ]
+    let invoicesFeed = [
+        AttentionInputRow(id: "i1", fields: ["cislo": "INV-5", "stav": "unpaid", "splatnost": "2026-11-17"], numbers: ["castka": 25000]),
+    ]
+    let promises = [
+        AttentionInputRow(id: "p1", fields: ["text": "Poslat revize", "termin": "2026-11-18", "komu": "Klient A"]),
+    ]
+
+    // 1. attention feed -> brief pipeline
+    let feed = buildAttentionFeed(deadlines: deadlines, invoices: invoicesFeed, promises: promises, marketAlerts: [], today: "2026-11-27")
+    check(feed.count == 3, "integration feed 3 items")
+    let briefInput = feed.map { BriefItem(id: $0.id, title: $0.title, detail: $0.detail, severity: $0.severity) }
+    let brief = buildMorningBrief(feed: briefInput, limit: 3)
+    check(brief.count == 3, "integration brief count")
+    check(brief.high == 3, "integration brief high count: invoice+promise+deadline all overdue (matches JS)")
+    check(brief.items[0].detail.contains("overdue"), "integration brief top item overdue")
+
+    // 2. cash forecast s temi samymi fakturami
+    let forecast = buildCashForecast(
+        asOfDate: "2026-11-27",
+        openingBalances: ["CZK": 30000, "EUR": 500],
+        invoices: [
+            ForecastInputRow(id: "i1", fields: ["stav": "unpaid", "splatnost": "2026-11-17", "mena": "CZK"], amounts: ["castka": 25000]), // overdue - warning
+            ForecastInputRow(id: "i2", fields: ["cislo": "INV-6", "stav": "unpaid", "splatnost": "2026-12-04", "mena": "EUR"], amounts: ["castka": 1000]),
+        ],
+        subscriptions: [
+            ForecastInputRow(id: "s1", fields: ["nazev": "Netflix", "dalsi": "2026-11-28", "cyklus": "monthly", "mena": "CZK"], amounts: ["castka": 299]),
+        ]
+    )
+    check(forecast.warnings.contains { $0.type == "overdue-invoice" }, "integration overdue invoice warned not forecasted")
+    let eurLane = forecast.weeks[1].totals["EUR"]
+    check(eurLane?.balance == 1500, "integration eur lane 500+1000 without conversion")
+    check(forecast.weeks[0].totals["CZK"]?.scheduled == -299, "integration netflix negative week0")
+
+    // 3. metriky ze stejnych plateb
+    let payments = [
+        MetricsPayment(castka: 50000, typ: "income", date: "2026-11-03"),
+        MetricsPayment(castka: -20000, typ: "expense", date: "2026-11-10"),
+    ]
+    let metrics = deriveMetrics(
+        jobs: [MetricsJob(faze: 6), MetricsJob(faze: 3)],
+        deadlines: [MetricsDeadline(hotovo: false)],
+        payments: payments,
+        currentMonth: "2026-11"
+    )
+    check(metrics.focus.value == 33, "integration focus 1/3")
+    check(metrics.strain.value == 29, "integration strain 20000/(50000+20000)=29")
+    check(metrics.runway.value != nil, "integration runway computed")
+
+    // 4. sync merge: server ma novejsi verzi klienta, lokal novejsi zakazku
+    struct ClientRec: SyncRecord {
+        var id: String?; var zmeneno: String?; var jmeno: String
+    }
+    let localRows = [ClientRec(id: "c1", zmeneno: "2026-11-27T10:00:00.000Z", jmeno: "Lokal")]
+    let serverRows = [ClientRec(id: "c1", zmeneno: "2026-11-27T11:00:00.000Z", jmeno: "Server")]
+    let merged = mergeCollection(local: localRows, server: serverRows)
+    check(merged.count == 1 && merged[0].jmeno == "Server", "integration merge server newer wins")
+
+    // 5. outbox: create -> update -> remove collapse
+    var outbox: [OutboxItem] = []
+    outbox = enqueueOutbox(outbox, entry: OutboxEntry(collection: "clients", id: "c1", op: "create"))
+    outbox = enqueueOutbox(outbox, entry: OutboxEntry(collection: "clients", id: "c1", op: "update"))
+    outbox = enqueueOutbox(outbox, entry: OutboxEntry(collection: "clients", id: "c1", op: "remove"))
+    check(outbox.count == 1 && outbox[0].op == "remove" && outbox[0].record.smazano == true,
+          "integration outbox collapses to final remove")
+}
+
 print("\(passes) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)
