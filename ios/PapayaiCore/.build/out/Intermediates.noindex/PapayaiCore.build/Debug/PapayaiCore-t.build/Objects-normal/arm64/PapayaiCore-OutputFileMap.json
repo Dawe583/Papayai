@@ -1,0 +1,39 @@
+{
+  "" : {
+    "diagnostics" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/PapayaiCore-primary.dia",
+    "emit-module-dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/PapayaiCore-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/PapayaiCore-primary-emit-module.dia",
+    "pch" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/PapayaiCore-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/PapayaiCore-primary.swiftdeps"
+  },
+  "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/Sources/PapayaiCore/DomainModels.swift" : {
+    "const-values" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/DomainModels.swiftconstvalues",
+    "dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/DomainModels.d",
+    "diagnostics" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/DomainModels.dia",
+    "index-unit-output-path" : "/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/DomainModels.o",
+    "llvm-bc" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/DomainModels.bc",
+    "object" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/DomainModels.o",
+    "swift-dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/DomainModels.swiftdeps",
+    "swiftmodule" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/DomainModels~partial.swiftmodule"
+  },
+  "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/Sources/PapayaiCore/SyncMerge.swift" : {
+    "const-values" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/SyncMerge.swiftconstvalues",
+    "dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/SyncMerge.d",
+    "diagnostics" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/SyncMerge.dia",
+    "index-unit-output-path" : "/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/SyncMerge.o",
+    "llvm-bc" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/SyncMerge.bc",
+    "object" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/SyncMerge.o",
+    "swift-dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/SyncMerge.swiftdeps",
+    "swiftmodule" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/SyncMerge~partial.swiftmodule"
+  },
+  "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/Sources/PapayaiCore/Validation.swift" : {
+    "const-values" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/Validation.swiftconstvalues",
+    "dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/Validation.d",
+    "diagnostics" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/Validation.dia",
+    "index-unit-output-path" : "/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/Validation.o",
+    "llvm-bc" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/Validation.bc",
+    "object" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/Validation.o",
+    "swift-dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/Validation.swiftdeps",
+    "swiftmodule" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/Validation~partial.swiftmodule"
+  }
+}

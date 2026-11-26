@@ -1,0 +1,4 @@
+Target dependency graph (2 targets)
+Target 'PapayaiCoreTests-product' in project 'PapayaiCore'
+➜ Explicit dependency on target 'PapayaiCore' in project 'PapayaiCore'
+Target 'PapayaiCore' in project 'PapayaiCore' (no dependencies)

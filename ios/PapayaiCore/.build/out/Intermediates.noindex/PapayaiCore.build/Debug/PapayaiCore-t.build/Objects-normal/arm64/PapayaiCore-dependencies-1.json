@@ -1,0 +1,330 @@
+[
+  {
+    "isFramework" : true,
+    "moduleName" : "Combine",
+    "modulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/Combine-3J0QKFGV987CC.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "CoreFoundation",
+    "modulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/CoreFoundation-36Y6YQPY6KYTC.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "Darwin",
+    "modulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/Darwin-2ONPLF6BRHHM1.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "Dispatch",
+    "modulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/Dispatch-1V991NMOA417X.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "Foundation",
+    "modulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/Foundation-ZY02IFXNC62K.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "IOKit",
+    "modulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/IOKit-5W4AHV5V7IVC.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "ObjectiveC",
+    "modulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/ObjectiveC-HUXSYUV60J5A.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "Observation",
+    "modulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/Observation-1Q1PATOU1TBU9.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "Swift",
+    "modulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/Swift-3GF7LGO8OJZZ7.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "SwiftOnoneSupport",
+    "modulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftOnoneSupport-3OIBLRBOBLKD5.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "System",
+    "modulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/System-3F96KN5GU4459.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "XPC",
+    "modulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/XPC-2V67TAUS715CJ.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "_Builtin_float",
+    "modulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_float-2CHLKOQNDLBVY.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "_Concurrency",
+    "modulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/_Concurrency-239AO0XJWYLUS.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "_DarwinFoundation1",
+    "modulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation1-1BNGWMLWGPW5Q.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "_DarwinFoundation2",
+    "modulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation2-LS0VNPM15FE8.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "_DarwinFoundation3",
+    "modulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation3-2YS0F17KPTJAT.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "_StringProcessing",
+    "modulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/_StringProcessing-33NXX96NEF881.swiftmodule"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/CFNetwork.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/CFNetwork-4Q7YTUSXP1E238ROVJ83SG7D6.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CFNetwork"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/CoreFoundation.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/CoreFoundation-EQB6AFR9GXMD9VMA2FUCIGM6.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreFoundation"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/CoreServices.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/CoreServices-19W7XJLD0990AAJ8HF982ZME8.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreServices"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/Darwin.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/Darwin-5A4KYVFOKC39I8HYDGZ9L2FV9.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Darwin"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/DiskArbitration.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/DiskArbitration-1MDI6SVYPQCQXFGS8FOYUHQLN.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "DiskArbitration"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/dispatch.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/Dispatch-AGX0TI1BIMS08CLQ0WPAZDYJI.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Dispatch"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/Foundation.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/Foundation-CEUKED80HNV523CHILH4L4PL4.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Foundation"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/IOKit.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/IOKit-9HLL4KI1AB5LYL53E8YJD83NG.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "IOKit"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/DarwinBasic.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/MachO-WKO1HXFFC8KQ6OWFT7YE6WDQ.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "MachO"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/ObjectiveC.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/ObjectiveC-CQHXAUUCJCEYZLFQO7GQTIH1W.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "ObjectiveC"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/Security.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/Security-31T2L25S8IXCWA0NBY8M9GT16.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Security"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/lib\/swift\/shims\/module.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftShims-561SWFRKTI9EWWF83XS6UL8DM.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "SwiftShims"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/xpc.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/XPC-GWGJL5D6WD4YIB0DAHMGMPJ7.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "XPC"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/DarwinFoundation1.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/_AvailabilityInternal-25RJ8SXTB22GEH4QE0GLFC2EM.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_AvailabilityInternal"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_float-39XS00DBBJ0JVH5FK1SS4I873.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_float"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_inttypes-7HM2B6WBBSST696DC4YMXUZ00.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_inttypes"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_limits-C3MJMVJ4YNRIC0XF3QCLVS95G.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_limits"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdarg-3RXTG4TDXY1UTN7P5U2A7USW1.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_stdarg"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdbool-EV6BDY6PW47A17R2SAIOGHZIM.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_stdbool"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stddef-507VGAV5O0HJQHZUS3LUC0UUH.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_stddef"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdint-53ED4W1CIUCKXMZ96ZY77ZQM2.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_stdint"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/DarwinFoundation1.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation1-9XJ0J627C8WCRZ6L3F4GIUTSN.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_DarwinFoundation1"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/DarwinFoundation2.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation2-3NMK4QWTLAA8WUJ1Z8GZ9TPDO.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_DarwinFoundation2"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/DarwinFoundation3.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation3-360QGWOU1FF9EY2N5FSUK2UJN.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_DarwinFoundation3"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/lib\/swift\/shims\/module.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/_SwiftConcurrencyShims-GPG2N65D090PWTMCPGG1YDGW.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_SwiftConcurrencyShims"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/launch.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/launch-7HMXH2N6FV6RNB1CGDPJATKTY.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "launch"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/libDER\/module.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/libDER-3YBXKFMZJRPW8AZ7KLVGMEN2A.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "libDER"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/libkern.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/libkern-52ZQBWFPNKD9I03KYKCVRERP3.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "libkern"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/os.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/os_object-3BVMTHOQN1MJZI5FKSGYXKPX3.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "os_object"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/os.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/os_workgroup-AOWJ6LASUCXJM6HD8I7CUFY08.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "os_workgroup"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/ptrauth-119LCBUWAPKFB8Q5VXSMNJDKX.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "ptrauth"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/ptrcheck-CFXWBERNQ06IX3CH620LRZM2Q.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "ptrcheck"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/c_standard_library.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/string_h-EMD3G8TJPDEDGI1KV5I4DZHXH.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "string_h"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/DarwinFoundation2.modulemap",
+    "clangModulePath" : "\/Users\/dawe\/Developer\/Claude-Projects\/Papayai\/ios\/PapayaiCore\/.build\/out\/SDKExplicitPrecompiledModules\/sys_types-8MIBJCPLZIN1Y80PWD939WKRW.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "sys_types"
+  }
+]
