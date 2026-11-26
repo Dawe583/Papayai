@@ -272,3 +272,14 @@ test('e2e: OPTIONS a GET metody', async () => {
   const get = await handlerFn(new Request('https://fn.test/', { method: 'GET' }));
   assert.equal(get.status, 405);
 });
+
+// production regression 2026-11-26: REST select v index.ts musi obsahovat sloupec
+// enabled - jinak isSubscriptionDue vidi undefined a zadna subscription neni due.
+// E2e fixtury sloupec vzdy mely, proto testy production bug neodhalily.
+test('e2e regression: select query obsahuje sloupec enabled', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('./index.ts', import.meta.url), 'utf8');
+  const m = src.match(/push_subscriptions\?enabled=eq\.true&select=[^'\s]+/);
+  assert.ok(m, 'select query not found in index.ts');
+  assert.ok(m[0].includes('enabled,'), 'select must include enabled column');
+});

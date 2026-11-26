@@ -119,3 +119,21 @@ napric org). Uzivatel zalozil novy Supabase ucet a backend se komplet premigrova
 - Pristup k novemu backendu pro CLI operace: SUPABASE_ACCESS_TOKEN=sbp_... env var
   (interaktivni CLI zustava prihlasene na stary ucet kvuli zbyvajicim projektum VOID apod.).
 - Deploy pipeline: ~/.papayai-deploy/redeploy-backend.sh + redeploy-client.sh.
+
+
+## Push pipeline live verifikace (2026-11-26 ~23:00) - KOMPLETNI
+
+- Webhook.site test subscription v push_subscriptions, manualni trigger fn:
+  `{"due":1,"sent":1}` a webhook prijal POST s `Authorization: vapid t=<ES256 JWT>`,
+  `Content-Encoding: aes128gcm` (sifrovany payload 156 B), `TTL: 86400`.
+- Dedupe overeno live: druhy trigger tentyz den `due:0` a `last_sent_local_date` PATCHovano.
+- **Dva production bugy opravene pri verifikaci:**
+  1. REST select v index.ts neobsahoval sloupec `enabled` - hodnota undefined znemoznila
+     jakoukoliv due subscription (`due:0` navzdory validni rade). E2E fixtury sloupec mely,
+     proto testy bug neodhalily. Regresni test nyni assertuje select query obsahuje enabled.
+  2. Auto-injektovane `SUPABASE_SECRET_KEYS` sb_secret hodnoty nejsou z management API
+     citelne (redactovane i v create response); rest() fallback resilen pres vlastni secret
+     `SB_SERVICE_ROLE` (legacy service_role JWT). SUPABASE_ prefix je zakazany pro user secrets.
+- Cleanup: test subscription smazana, zadne zbyvajici subscriptions (normal - ceka na realne uzivatele).
+- Zbyvajici neverifikovana hrana: doruceni do skutecneho browseru (FCM/APNs strana) - vyzaduje
+  realny browser session, headless Chromium push backend nema.

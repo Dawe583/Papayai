@@ -2170,6 +2170,27 @@ nodes:
     action: dashboard delete).'
   acceptance_evidence_required: Live signin + sync proof on production URLs.
   expected_output: Full stack functional on new account with fresh free-tier quota.
+- id: PUSH-PIPELINE-LIVE-01
+  status: completed
+  owner: root-agent
+  goal: Live verify the server push pipeline on production.
+  evidence: '2026-11-26: webhook.site received real production push:
+
+    vapid ES256 authorization header, aes128gcm encrypted body (156B), TTL 86400.
+
+    Report {"due":1,"sent":1}; dedupe verified (second trigger due:0, last_sent patched).
+
+    Two production bugs fixed: missing enabled column in REST select (due:0 despite
+    valid row),
+
+    sb_secret unreadable via management API (SB_SERVICE_ROLE custom secret fallback).
+
+    Test subscription cleaned up. Only unverified edge: actual browser receipt (needs
+    real browser).'
+  acceptance_evidence_required: Real HTTP push request observed with correct auth/encryption
+    headers.
+  expected_output: Push pipeline delivers signed+encrypted webpush requests from production
+    edge fn.
 edges:
 - from: DISC-01
   to: DSH-FU-01

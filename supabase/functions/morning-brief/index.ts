@@ -17,7 +17,11 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
 function serviceKey(env: Record<string, string>): string {
-  // sb_secret_ dictionary ma prednost; legacy service_role zustava fallback.
+  /* Vlastni secret SB_SERVICE_ROLE ma prednost: nove projekty redactuji sb_secret
+     hodnoty a auto-injektovany SUPABASE_SECRET_KEYS rest() prijmout nemusi
+     (overeno 2026-11-26 live: due:0 pri validni due subscription). */
+  if (env.SB_SERVICE_ROLE) return env.SB_SERVICE_ROLE;
+  // sb_secret_ dictionary; legacy service_role zustava fallback.
   const dict = env.SUPABASE_SECRET_KEYS;
   if (dict) {
     try {
@@ -98,7 +102,7 @@ Deno.serve(async (request) => {
   const now = new Date();
   const report = { due: 0, sent: 0, gone: 0, failed: 0 };
   try {
-    const subscriptions = await rest(url, key, 'push_subscriptions?enabled=eq.true&select=id,owner_user_id,endpoint,p256dh,auth,hour,minute,timezone,last_sent_local_date');
+    const subscriptions = await rest(url, key, 'push_subscriptions?enabled=eq.true&select=id,owner_user_id,endpoint,p256dh,auth,hour,minute,timezone,enabled,last_sent_local_date');
     const due = selectDueSubscriptions(Array.isArray(subscriptions) ? subscriptions : [], now);
     report.due = due.length;
 
