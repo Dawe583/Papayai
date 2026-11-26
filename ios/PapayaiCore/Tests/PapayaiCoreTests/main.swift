@@ -326,5 +326,64 @@ do {
     check(paidResults[0].candidates.isEmpty, "paid invoices never match")
 }
 
+
+// MARK: - cross-language parity: JS (invoiceCurrency.js) vs Swift na stejnych vstupech
+
+do {
+    // fixture lezi v ios/PapayaiCore/Fixtures/fx-parity.json; cwd je package root pri swift run
+    let fixturePath = "Fixtures/fx-parity.json"
+    struct Vector: Decodable {
+        let kind: String
+        let input: Input
+        let expected: Double?
+        struct Input: Decodable {
+            let castka: Double
+            let mena: String?
+            let rate: Double?
+            let date: String?
+            let kurzCzk: Double?
+            let kurzDatum: String?
+        }
+    }
+    if let data = FileManager.default.contents(atPath: fixturePath),
+       let vectors = try? JSONDecoder().decode([Vector].self, from: data) {
+        var parityFails = 0
+        for v in vectors {
+            let actual: Double?
+            if v.kind == "lock" {
+                actual = lockInvoiceFx(
+                    castka: v.input.castka,
+                    mena: v.input.mena ?? "CZK",
+                    rate: v.input.rate ?? 0,
+                    date: v.input.date ?? "",
+                    forDate: nil
+                )?.castkaCzk
+            } else {
+                actual = amountInCzk(
+                    castka: v.input.castka,
+                    mena: v.input.mena,
+                    kurzCzk: v.input.kurzCzk,
+                    kurzDatum: v.input.kurzDatum
+                )
+            }
+            switch (actual, v.expected) {
+            case (nil, nil):
+                break
+            case let (a?, e?):
+                if abs(a - e) > 0.005 {
+                    parityFails += 1
+                    print("PARITY FAIL: \(v.kind) castka=\(v.input.castka) mena=\(v.input.mena ?? "?") swift=\(a) js=\(e)")
+                }
+            default:
+                parityFails += 1
+                print("PARITY FAIL: \(v.kind) nil mismatch swift=\(String(describing: actual)) js=\(String(describing: v.expected))")
+            }
+        }
+        check(parityFails == 0, "fx parity JS vs Swift on \(vectors.count) vectors")
+    } else {
+        check(false, "fx parity fixtures load")
+    }
+}
+
 print("\(passes) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)

@@ -1,0 +1,92 @@
+[
+ {
+  "kind": "lock",
+  "input": {
+   "castka": 100,
+   "mena": "USD",
+   "rate": 22.267,
+   "date": "2026-06-01"
+  },
+  "expected": 2226.7
+ },
+ {
+  "kind": "lock",
+  "input": {
+   "castka": 1000,
+   "mena": "EUR",
+   "rate": 24.455,
+   "date": "2026-01-15"
+  },
+  "expected": 24455
+ },
+ {
+  "kind": "lock",
+  "input": {
+   "castka": 33.33,
+   "mena": "USD",
+   "rate": 22.281,
+   "date": "2026-11-26"
+  },
+  "expected": 742.63
+ },
+ {
+  "kind": "lock",
+  "input": {
+   "castka": 0.01,
+   "mena": "EUR",
+   "rate": 24.45,
+   "date": "2026-06-01"
+  },
+  "expected": 0.24
+ },
+ {
+  "kind": "lock",
+  "input": {
+   "castka": 999999.99,
+   "mena": "USD",
+   "rate": 22.281,
+   "date": "2026-06-01"
+  },
+  "expected": 22280999.78
+ },
+ {
+  "kind": "lock",
+  "input": {
+   "castka": 1250.005,
+   "mena": "EUR",
+   "rate": 24.5,
+   "date": "2026-06-01"
+  },
+  "expected": 30625.12
+ },
+ {
+  "kind": "amount",
+  "input": {
+   "castka": -100,
+   "mena": "USD",
+   "kurzCzk": 22,
+   "kurzDatum": "2026-06-01"
+  },
+  "expected": -2200
+ },
+ {
+  "kind": "amount",
+  "input": {
+   "castka": 100.555,
+   "mena": "EUR",
+   "kurzCzk": 24.5,
+   "kurzDatum": "2026-06-01"
+  },
+  "expected": 2463.6
+ },
+ {
+  "kind": "amount",
+  "input": {
+   "castka": 1000,
+   "mena": "CZK",
+   "kurzCzk": null,
+   "kurzDatum": null
+  },
+  "expected": 1000
+ }
+]
