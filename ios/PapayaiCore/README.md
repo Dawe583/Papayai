@@ -13,12 +13,18 @@ Kompiluje a testuje se **bez Xcode** přes Command Line Tools (Swift 6.4).
 | `MorningBrief.swift` | `src/data/brief.js` `buildMorningBrief`/`nextBriefAt` | severity fallback, limit, plurály, DST-aware scheduling |
 | `InvoiceCurrency.swift` | `src/data/invoiceCurrency.js` (D109) | FX lock, EPSILON rounding, nil-never-zero pro chybějící kurz |
 | `BankReconciliation.swift` | `src/data/bankReconciliation.js` (D109) | dedupe, konzervativní matching, cross-currency most přes CZK |
+| `AttentionFeed.swift` | `scenarios.js` `buildAttentionFeed` + `idb.js` `computeAttentionCount` | severity rank, UTC calendar days, Intl CZK formát včetně NBSP |
+| `CashForecast.swift` | `cashForecast.js` (E4) | 13-týdenní lanes, month-end clamp chain, nil opening zůstává nil |
+| `GrowthQueue.swift` | `growth.js` (E3) | follow-up queue, snooze +7, exclusion matrix |
+| `Outbox.swift` | `supabaseSync.js` write-path | replace-by-key, coalesce idempotence, remove→smazano |
+| `QrPayment.swift` | `qr.js` (D100) | IBAN mod-97, SPD*1.0 builder |
+| `Metrics.swift` | `metrics.js` (D87) | focus/strain/runway, nil-never-zero |
 
 ## Testy
 
 ```bash
 cd ios/PapayaiCore && swift run PapayaiCoreTests
-# 78 passed, 0 failed
+# 214 passed, 0 failed
 ```
 
 Executable runner proto, že Command Line Tools nemají XCTest/swift-testing macro pluginy
