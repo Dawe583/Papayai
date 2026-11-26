@@ -1,4 +1,0 @@
-module PapayaiCore {
-header "PapayaiCore-Swift.h"
-export *
-}
