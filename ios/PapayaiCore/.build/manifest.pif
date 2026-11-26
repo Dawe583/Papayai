@@ -5,11 +5,11 @@
       "name" : "PapayaiCore",
       "path" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore",
       "projects" : [
-        "eb1382fdf5da8007ae86cb0489d516d9581cd32d23ef7b7d622bc17c04580360",
+        "3f29f9aad87b693fc422f3f8254b5b7418e7b5a5e0c5d95a7a6759cea85b52e5",
         "b8cbb79eb9691c77dd79481218e7dd6c6451137df99ed34b8caedd624a54be0b"
       ]
     },
-    "signature" : "cf285f6d464792f5422844638ec604006ff2b97a48745fa94601b6432853338d",
+    "signature" : "aec2b90a9b02c4a091f97c9a3ed0594c26c76700b984c35385826a43c451ca22",
     "type" : "workspace"
   },
   {
@@ -246,6 +246,14 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_3::REF_2",
+                "name" : "CashForecast.swift",
+                "path" : "CashForecast.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_3::REF_3",
                 "name" : "DomainModels.swift",
                 "path" : "DomainModels.swift",
                 "sourceTree" : "<group>",
@@ -253,7 +261,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_3::REF_3",
+                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_3::REF_4",
                 "name" : "InvoiceCurrency.swift",
                 "path" : "InvoiceCurrency.swift",
                 "sourceTree" : "<group>",
@@ -261,7 +269,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_3::REF_4",
+                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_3::REF_5",
                 "name" : "MorningBrief.swift",
                 "path" : "MorningBrief.swift",
                 "sourceTree" : "<group>",
@@ -269,7 +277,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_3::REF_5",
+                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_3::REF_6",
                 "name" : "SyncMerge.swift",
                 "path" : "SyncMerge.swift",
                 "sourceTree" : "<group>",
@@ -277,7 +285,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_3::REF_6",
+                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_3::REF_7",
                 "name" : "Validation.swift",
                 "path" : "Validation.swift",
                 "sourceTree" : "<group>",
@@ -285,7 +293,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_3::REF_7",
+                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_3::REF_8",
                 "name" : "ValidationExtra.swift",
                 "path" : "ValidationExtra.swift",
                 "sourceTree" : "<group>",
@@ -319,6 +327,14 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_4::REF_2",
+                "name" : "CashForecast.swift",
+                "path" : "CashForecast.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_4::REF_3",
                 "name" : "DomainModels.swift",
                 "path" : "DomainModels.swift",
                 "sourceTree" : "<group>",
@@ -326,7 +342,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_4::REF_3",
+                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_4::REF_4",
                 "name" : "InvoiceCurrency.swift",
                 "path" : "InvoiceCurrency.swift",
                 "sourceTree" : "<group>",
@@ -334,7 +350,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_4::REF_4",
+                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_4::REF_5",
                 "name" : "MorningBrief.swift",
                 "path" : "MorningBrief.swift",
                 "sourceTree" : "<group>",
@@ -342,7 +358,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_4::REF_5",
+                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_4::REF_6",
                 "name" : "SyncMerge.swift",
                 "path" : "SyncMerge.swift",
                 "sourceTree" : "<group>",
@@ -350,7 +366,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_4::REF_6",
+                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_4::REF_7",
                 "name" : "Validation.swift",
                 "path" : "Validation.swift",
                 "sourceTree" : "<group>",
@@ -358,7 +374,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_4::REF_7",
+                "guid" : "PACKAGE:papayaicore::MAINGROUP::REF_4::REF_8",
                 "name" : "ValidationExtra.swift",
                 "path" : "ValidationExtra.swift",
                 "sourceTree" : "<group>",
@@ -404,13 +420,13 @@
         "ed85690d6de60e7ce43d9be0892aa6d3fc40399ce040169ca7c3300858d0be26",
         "14122066790e884a1d6527b832b44ce322f8256889b655132ed415bb4541775f",
         "04c9234fc34debb7606c1a049c2d7fd582b60bad2a03758e6a213abcd2bebf88",
-        "91ddd932c55596af18ffee3083513996cc7a2e564c4e379efb10b33d6fe97b63",
-        "6a8ebc020c8ed9d15b183a664808ffdecc4574b78ad5df8f2b83deef0397d039",
+        "50b9475c39446c82c7eb18a4139eaaec239ab3b316e64aaccbab58c4a159c8c4",
+        "ce451b8f1c19bf3afd585266fe30a6072a4b064d538f49cecbad21e527fd759f",
         "72847487f11743b5f2677f7336bd1f4249b0ad97509e8b091a7f8b26b3dbf755",
         "152722acadedce0d2e293fffefc1664048ff67c218eb6bd2e448ec2f700c281e"
       ]
     },
-    "signature" : "eb1382fdf5da8007ae86cb0489d516d9581cd32d23ef7b7d622bc17c04580360",
+    "signature" : "3f29f9aad87b693fc422f3f8254b5b7418e7b5a5e0c5d95a7a6759cea85b52e5",
     "type" : "project"
   },
   {
@@ -852,6 +868,15 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:papayaicore::MAINGROUP::REF_3::REF_8",
+              "guid" : "PACKAGE-TARGET:PapayaiCore::BUILDPHASE_0::8",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:PapayaiCore::BUILDPHASE_0",
@@ -878,7 +903,7 @@
       "productTypeIdentifier" : "org.swift.product-type.library.static",
       "type" : "standard"
     },
-    "signature" : "91ddd932c55596af18ffee3083513996cc7a2e564c4e379efb10b33d6fe97b63",
+    "signature" : "50b9475c39446c82c7eb18a4139eaaec239ab3b316e64aaccbab58c4a159c8c4",
     "type" : "target"
   },
   {
@@ -1382,6 +1407,15 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:papayaicore::MAINGROUP::REF_4::REF_8",
+              "guid" : "PACKAGE-TARGET:PapayaiCore-1100625CE9156D59-dynamic::BUILDPHASE_0::8",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:PapayaiCore-1100625CE9156D59-dynamic::BUILDPHASE_0",
@@ -1407,7 +1441,7 @@
       "productTypeIdentifier" : "com.apple.product-type.library.dynamic",
       "type" : "standard"
     },
-    "signature" : "6a8ebc020c8ed9d15b183a664808ffdecc4574b78ad5df8f2b83deef0397d039",
+    "signature" : "ce451b8f1c19bf3afd585266fe30a6072a4b064d538f49cecbad21e527fd759f",
     "type" : "target"
   },
   {

@@ -26,6 +26,16 @@
     "swift-dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/BankReconciliation.swiftdeps",
     "swiftmodule" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/BankReconciliation~partial.swiftmodule"
   },
+  "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/Sources/PapayaiCore/CashForecast.swift" : {
+    "const-values" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/CashForecast.swiftconstvalues",
+    "dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/CashForecast.d",
+    "diagnostics" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/CashForecast.dia",
+    "index-unit-output-path" : "/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/CashForecast.o",
+    "llvm-bc" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/CashForecast.bc",
+    "object" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/CashForecast.o",
+    "swift-dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/CashForecast.swiftdeps",
+    "swiftmodule" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/CashForecast~partial.swiftmodule"
+  },
   "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/Sources/PapayaiCore/DomainModels.swift" : {
     "const-values" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/DomainModels.swiftconstvalues",
     "dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/DomainModels.d",

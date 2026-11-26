@@ -491,5 +491,99 @@ do {
     check(feedDst.count == 1 && feedDst[0].daysOverdue == 2, "calendar days across DST boundary")
 }
 
+
+// MARK: - cash forecast 1:1 s cashForecast.js (E4)
+
+do {
+    // advanceSubscriptionDate clamp: Jan 31 + 1 month = Feb 28 (2026 not leap)
+    check(advanceSubscriptionDate("2026-01-31", cyklus: "monthly", fallbackToday: "2026-01-01") == "2026-02-28", "jan 31 clamps to feb 28")
+    check(advanceSubscriptionDate("2024-01-31", cyklus: "monthly", fallbackToday: "2024-01-01") == "2024-02-29", "jan 31 leap year clamps to feb 29")
+    check(advanceSubscriptionDate("2026-01-31", cyklus: "yearly", fallbackToday: "2026-01-01") == "2027-01-31", "yearly keeps day when valid")
+    check(advanceSubscriptionDate("2026-12-15", cyklus: "monthly", fallbackToday: "2026-01-01") == "2027-01-15", "december wraps to january")
+}
+
+do {
+    // separate currency lanes: CZK income + EUR income, no conversion
+    let forecast = buildCashForecast(
+        asOfDate: "2026-11-26",
+        openingBalances: ["CZK": 100000, "EUR": 5000],
+        invoices: [
+            ForecastInputRow(id: "i1", fields: ["cislo": "INV-1", "stav": "unpaid", "splatnost": "2026-12-01", "mena": "CZK"], amounts: ["castka": 25000]),
+            ForecastInputRow(id: "i2", fields: ["cislo": "INV-2", "stav": "unpaid", "splatnost": "2026-12-01", "mena": "EUR"], amounts: ["castka": 1000]),
+            ForecastInputRow(id: "i3", fields: ["cislo": "INV-3", "stav": "paid", "splatnost": "2026-12-01", "mena": "CZK"], amounts: ["castka": 99999]),
+        ]
+    )
+    check(forecast.currencies == ["CZK", "EUR"], "two currency lanes sorted")
+    check(forecast.warnings.isEmpty, "no warnings for clean input")
+    let week0 = forecast.weeks[0]
+    check(week0.totals["CZK"]?.scheduled == 25000, "czk invoice in week0 scheduled")
+    check(week0.totals["EUR"]?.scheduled == 1000, "eur invoice in week0 lane, no conversion")
+    check(week0.totals["CZK"]?.balance == 125000, "opening 100k + 25k")
+    check(week0.totals["EUR"]?.balance == 6000, "eur opening 5k + 1k")
+    check(!week0.items.contains { $0.id == "i3" }, "paid invoice excluded")
+}
+
+do {
+    // subscriptions expand + negative amounts + month-end clamp chain
+    let forecast = buildCashForecast(
+        asOfDate: "2026-11-26",
+        openingBalances: ["CZK": 0],
+        subscriptions: [
+            ForecastInputRow(id: "s1", fields: ["nazev": "Netflix", "dalsi": "2026-11-28", "cyklus": "monthly", "mena": "CZK"], amounts: ["castka": 299]),
+        ]
+    )
+    let subItems = forecast.weeks.flatMap { $0.items }.filter { $0.source == "subscription" }
+    check(subItems.count == 3, "3 occurrences in 13 weeks (nov 28, dec 28, jan 28)")
+    check(subItems[0].amount == -299, "subscription negative")
+    // jan 31 monthly clamp chain: 2026-01-31 -> feb 28 -> mar 28
+    let clamped = buildCashForecast(
+        asOfDate: "2026-01-30",
+        openingBalances: ["CZK": 0],
+        subscriptions: [
+            ForecastInputRow(id: "s2", fields: ["nazev": "X", "dalsi": "2026-01-31", "cyklus": "monthly", "mena": "CZK"], amounts: ["castka": 100]),
+        ]
+    )
+    let dates = clamped.weeks.flatMap { $0.items }.map { $0.date }
+    check(dates.contains("2026-02-28"), "feb occurrence clamped to 28")
+    check(dates.contains("2026-03-28"), "mar occurrence stays 28 (clamped chain)")
+}
+
+do {
+    // warnings: overdue invoice, missing opening, unsupported currency
+    let forecast = buildCashForecast(
+        asOfDate: "2026-11-26",
+        openingBalances: ["GBP": 100],
+        invoices: [
+            ForecastInputRow(id: "ovd", fields: ["stav": "unpaid", "splatnost": "2026-11-01", "mena": "CZK"], amounts: ["castka": 500]),
+        ]
+    )
+    let types = forecast.warnings.map { $0.type }.sorted()
+    check(types.contains("overdue-invoice"), "overdue invoice warned")
+    check(types.contains("unsupported-currency"), "GBP unsupported warned")
+    check(!types.contains("missing-opening-balance"), "overdue invoice never enters lane, no missing-opening warning (matches JS)")
+    // missing-opening-balance: budouci faktura v lane bez opening balance
+    let missingOpen = buildCashForecast(
+        asOfDate: "2026-11-26",
+        openingBalances: [:],
+        invoices: [
+            ForecastInputRow(id: "fut", fields: ["stav": "unpaid", "splatnost": "2026-12-10", "mena": "CZK"], amounts: ["castka": 500]),
+        ]
+    )
+    check(missingOpen.warnings.contains { $0.type == "missing-opening-balance" }, "future invoice lane without opening warns")
+    // estimates: direction gating
+    let est = buildCashForecast(
+        asOfDate: "2026-11-26",
+        openingBalances: ["CZK": 1000],
+        estimates: [
+            ForecastInputRow(id: "e1", fields: ["date": "2026-12-05", "currency": "CZK", "direction": "expense", "label": "Office"], amounts: ["amount": 3000]),
+            ForecastInputRow(id: "e2", fields: ["date": "2026-12-05", "currency": "CZK", "direction": "bogus"], amounts: ["amount": 100]),
+        ]
+    )
+    let week0 = est.weeks[1] // dec 3-10
+    check(week0.totals["CZK"]?.estimate == -3000, "expense estimate negative in lane")
+    check(est.warnings.contains { $0.type == "invalid-estimate" }, "bogus direction estimate warned")
+    check(week0.totals["CZK"]?.balance == -2000, "opening 1000 - 3000 estimate")
+}
+
 print("\(passes) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)

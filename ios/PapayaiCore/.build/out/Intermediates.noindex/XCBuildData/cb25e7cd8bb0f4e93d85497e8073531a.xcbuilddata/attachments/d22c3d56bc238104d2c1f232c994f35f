@@ -6,6 +6,16 @@
     "pch" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/PapayaiCore-primary-Bridging-header.pch",
     "swift-dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/PapayaiCore-primary.swiftdeps"
   },
+  "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/Sources/PapayaiCore/AttentionFeed.swift" : {
+    "const-values" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/AttentionFeed.swiftconstvalues",
+    "dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/AttentionFeed.d",
+    "diagnostics" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/AttentionFeed.dia",
+    "index-unit-output-path" : "/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/AttentionFeed.o",
+    "llvm-bc" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/AttentionFeed.bc",
+    "object" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/AttentionFeed.o",
+    "swift-dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/AttentionFeed.swiftdeps",
+    "swiftmodule" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/AttentionFeed~partial.swiftmodule"
+  },
   "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/Sources/PapayaiCore/BankReconciliation.swift" : {
     "const-values" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/BankReconciliation.swiftconstvalues",
     "dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/BankReconciliation.d",
@@ -15,6 +25,16 @@
     "object" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/BankReconciliation.o",
     "swift-dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/BankReconciliation.swiftdeps",
     "swiftmodule" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/BankReconciliation~partial.swiftmodule"
+  },
+  "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/Sources/PapayaiCore/CashForecast.swift" : {
+    "const-values" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/CashForecast.swiftconstvalues",
+    "dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/CashForecast.d",
+    "diagnostics" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/CashForecast.dia",
+    "index-unit-output-path" : "/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/CashForecast.o",
+    "llvm-bc" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/CashForecast.bc",
+    "object" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/CashForecast.o",
+    "swift-dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/CashForecast.swiftdeps",
+    "swiftmodule" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/CashForecast~partial.swiftmodule"
   },
   "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/Sources/PapayaiCore/DomainModels.swift" : {
     "const-values" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/DomainModels.swiftconstvalues",
@@ -65,5 +85,15 @@
     "object" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/Validation.o",
     "swift-dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/Validation.swiftdeps",
     "swiftmodule" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/Validation~partial.swiftmodule"
+  },
+  "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/Sources/PapayaiCore/ValidationExtra.swift" : {
+    "const-values" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/ValidationExtra.swiftconstvalues",
+    "dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/ValidationExtra.d",
+    "diagnostics" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/ValidationExtra.dia",
+    "index-unit-output-path" : "/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/ValidationExtra.o",
+    "llvm-bc" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/ValidationExtra.bc",
+    "object" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/ValidationExtra.o",
+    "swift-dependencies" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/ValidationExtra.swiftdeps",
+    "swiftmodule" : "/Users/dawe/Developer/Claude-Projects/Papayai/ios/PapayaiCore/.build/out/Intermediates.noindex/PapayaiCore.build/Debug/PapayaiCore-t.build/Objects-normal/arm64/ValidationExtra~partial.swiftmodule"
   }
 }
