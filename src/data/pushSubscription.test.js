@@ -71,5 +71,13 @@ test("pushSupported reports combined browser capability", async () => {
   assert.equal(pushSupported({}), false);
   assert.equal(pushSupported({ serviceWorker: {}, PushManager: {} }), false);
   assert.equal(pushSupported({ serviceWorker: {}, PushManager: {}, Notification: {} }), true);
+  /* Regrese 2026-11-26: realny window ma serviceWorker na navigator, ne primo.
+     Stara kontrola scope.serviceWorker vracela false v kazdem realnem browseru
+     a server delivery nebylo mozne zapnout. */
+  assert.equal(
+    pushSupported({ navigator: { serviceWorker: {} }, PushManager: {}, Notification: {} }),
+    true,
+    "real browser window shape must be supported"
+  );
   assert.equal(pushSupported(null), false);
 });

@@ -14,7 +14,10 @@ function wholeInRange(value, min, max) {
    i Notification. Vstupem je window-like objekt, aby slo testovat. */
 export function pushSupported(scope) {
   if (!scope || typeof scope !== "object") return false;
-  return Boolean(scope.serviceWorker && scope.PushManager && scope.Notification);
+  /* serviceWorker zije na navigator (v realnem browseru window.serviceWorker
+     neexistuje); test doubles ho mohou predat primo na scope. */
+  const sw = scope.serviceWorker || (scope.navigator && scope.navigator.serviceWorker);
+  return Boolean(sw && scope.PushManager && scope.Notification);
 }
 
 /* Serializace browser PushSubscription do db radku. Akceptuje objekt
