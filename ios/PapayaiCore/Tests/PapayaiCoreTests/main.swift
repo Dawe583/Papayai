@@ -585,5 +585,56 @@ do {
     check(week0.totals["CZK"]?.balance == -2000, "opening 1000 - 3000 estimate")
 }
 
+
+// MARK: - follow-up queue 1:1 s growth.js (E3)
+
+do {
+    let leads = [
+        GrowthRow(id: "l1", stav: "new", jmeno: "Adam", nextContactAt: "2026-11-27"),       // due today
+        GrowthRow(id: "l2", stav: "contacted", firma: "Firma X", nextContactAt: "2026-11-20"), // overdue 7d
+        GrowthRow(id: "l3", stav: "won", jmeno: "Won", nextContactAt: "2026-11-20"),         // excluded
+        GrowthRow(id: "l4", stav: "lost", jmeno: "Lost", nextContactAt: "2026-11-20"),       // excluded
+        GrowthRow(id: "l5", stav: "new", jmeno: "LI", nextContactAt: "2026-11-20", sourceTable: "li_leads"), // excluded
+        GrowthRow(id: "l6", smazano: true, stav: "new", jmeno: "Deleted", nextContactAt: "2026-11-20"),      // excluded
+        GrowthRow(stav: "new", jmeno: "NoId", nextContactAt: "2026-11-20"),                  // no id excluded
+        GrowthRow(id: "l7", stav: "new", jmeno: "Future", nextContactAt: "2026-12-05"),      // upcoming
+    ]
+    let proposals = [
+        GrowthRow(id: "p1", stav: "draft", nazev: "Web redesign", nextContactAt: "2026-11-22"),
+        GrowthRow(id: "p2", stav: "sent", nazev: "SEO audit", nextContactAt: "2026-11-27"),
+        GrowthRow(id: "p3", stav: "accepted", nazev: "Accepted", nextContactAt: "2026-11-22"), // excluded
+    ]
+    let queue = buildFollowUpQueue(leads: leads, proposals: proposals, today: "2026-11-27")
+    check(queue.count == 5, "queue has 5 items (exclusions applied)")
+    check(queue[0].id == "l2" && queue[0].bucket == "overdue" && queue[0].days == -7, "overdue first, negative days")
+    check(queue[1].id == "p1" && queue[1].bucket == "overdue", "proposal overdue sorted by date")
+    check(queue.contains { $0.id == "l1" && $0.bucket == "due" }, "today is due bucket")
+    check(queue.contains { $0.id == "l7" && $0.bucket == "upcoming" }, "future is upcoming bucket")
+    // title fallbacks
+    check(queue.first { $0.id == "l2" }?.title == "Firma X", "firma fallback when no jmeno")
+    // sort stability: same date type then id
+    let sameDay = buildFollowUpQueue(
+        leads: [GrowthRow(id: "zz", stav: "new", jmeno: "B", nextContactAt: "2026-11-27"),
+                GrowthRow(id: "aa", stav: "new", jmeno: "A", nextContactAt: "2026-11-27")],
+        proposals: [], today: "2026-11-27")
+    check(sameDay.count == 2 && sameDay[0].id == "aa", "same date sorts by type then id")
+}
+
+do {
+    // snooze 1:1: budouci naplanovane datum se zachova, minuly/today = today + 7
+    check(snoozeFollowUpDate(today: "2026-11-27", scheduledDate: "2026-11-27") == "2026-12-04", "today snooze +7")
+    check(snoozeFollowUpDate(today: "2026-11-27", scheduledDate: "2026-11-20") == "2026-12-04", "past snooze anchors today")
+    check(snoozeFollowUpDate(today: "2026-11-27", scheduledDate: "2026-12-01") == "2026-12-08", "future snooze anchors scheduled")
+    check(snoozeFollowUpDate(today: "2026-12-28", scheduledDate: "2026-12-28") == "2027-01-04", "snooze crosses year boundary")
+}
+
+do {
+    // daysUntilDate UTC calendar days across DST
+    check(daysUntilDate("2026-11-27", today: "2026-11-27") == 0, "same day zero")
+    check(daysUntilDate("2026-11-20", today: "2026-11-27") == -7, "past negative")
+    check(daysUntilDate("2026-03-30", today: "2026-03-28") == 2, "DST crossing exact")
+    check(daysUntilDate("invalid", today: "2026-11-27") == nil, "invalid date nil")
+}
+
 print("\(passes) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)
