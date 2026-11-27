@@ -163,3 +163,27 @@ souboru nabidl 0 novych radku (fallback fingerprint funguje).
 **Auth poznatek:** rucne vytvoreni uzivatele v `auth.users` nestaci - bez `raw_app_meta_data`
 signin pada na "Database error querying schema". Spravna cesta je signup endpoint.
 `example.com` domena je Supabase auth odmítnuta jako nevalidni.
+
+
+## Sync kontrakty: audit a restore sémantika (2026-11-27)
+
+**Kompletni audit client<->DB kontraktu je cisty** (po vcerejsich fixech):
+- CHECK constraints: `platby_money_nonnegative` (castka fixnuta), `zakazky_money_nonnegative`
+  (cena/zaloha/odhad nezaporne - write path pokryva validateJob, zadne zaporne nevznikaji),
+  push_subscriptions hour 0-23/minute 0-59 (serializePushSubscription validuje pred write).
+- NOT NULL bez default: zadna sync tabulka nema problemovy sloupec (jen profily.clovek,
+  ta neni syncovana).
+- Unikatni `platby_cislo_key`: importy uz do cisla nepisi (E6 spec), rucni duplikat zustava
+  povoleny constraint - UI zobrazi sync error v Settings.
+
+**Kriticky bug opraveny v backup restore:**
+`replaceAllData` predtim nic nezarazoval do outboxu a mergeCollection LWW pak pri pristim
+pullu nechal novejsi serverove verzi tise prepsat obnovena data zpet. Katastroficky scenar
+(ztrata zarizeni -> obnova ze zalohy na novem) tak byl end-to-end rozbit. Fix: buildRestoreData
+re-stampuje znemeno na cas obnovy (obnova je explicitni uzivatelska volba pravdy), kazdy radek
+se zaradi do outboxu jako update/remove a background flush ho propsa na server. Regression
+testy pinuji vysledek merge i zachovani obsahu.
+
+**clearAllData je zamerny local-only wipe** - dialog rika explicitne "from this browser".
+Cloud data zustavaji a pri pristim syncu se stahnou zpet. Neni to bug, ale UX znamka:
+uzivatel chtejici "zacit znovu" musi dodatecne promazat ucet pres delete account flow.
