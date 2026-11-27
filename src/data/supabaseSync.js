@@ -221,7 +221,11 @@ export function toDbRow(collection, record, options = {}) {
       ...baseMeta,
       zakazka: fkOrNull(r.zakazka, known.jobs),
       cislo: textOrNull(r.cislo),
-      castka: isOut ? -rawAmount : rawAmount,
+      /* Check constraint platby_money_nonnegative vyzaduje nezapornou castku.
+         Znamenko nese druh/data.typ; fromDbRow ho pri cteni obnovi. Legacy
+         radky bez typu se poznaji zaporne v databazi jen tehdy, kdyz byly
+         zapsane pred touto opravou - ty uz se nepisou, starsi zustanou. */
+      castka: rawAmount,
       druh: typ === "out" ? "vydaj" : "prijem",
       vystaveno: dateOrNull(r.vystaveno),
       splatnost: dateOrNull(r.splatnost),

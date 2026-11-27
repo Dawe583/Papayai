@@ -145,7 +145,10 @@ test("payments: round-trip popis/kategorie/typ/datum a kompatibilita s metrics.j
   };
   const dbOut = toDbRow("payments", outRec);
   assert.equal(dbOut.druh, "vydaj");
-  assert.equal(dbOut.castka, -1200);
+  /* Constraint platby_money_nonnegative: DB nikdy nedostane zapornou castku,
+     znamenko nese druh/data.typ a fromDbRow ho obnovi. */
+  assert.equal(dbOut.castka, 1200);
+  assert.ok(dbOut.castka >= 0, "DB castka must satisfy platby_money_nonnegative");
   assert.equal(dbOut.zaplaceno, "2026-11-18");
   assert.equal(dbOut.zakazka, null);
   assert.equal(dbOut.data.typ, "out");
