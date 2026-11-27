@@ -10,7 +10,7 @@ import { encryptPushPayload, buildVapidJwt } from './push-crypto.mjs';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-brief-secret',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 const json = (body: unknown, status = 200) =>
@@ -81,6 +81,17 @@ async function sendWebPush(endpoint: string, subscription: { p256dh: string; aut
   return response.status;
 }
 
+// Fixed-length digest comparison: scheduler secret nesmi leakovat timingem.
+// Stejny pattern jako li-discovery (review 2026-11, issue #55).
+async function sameSecret(a: string, b: string) {
+  if (!a || !b) return false;
+  const digest = async (s: string) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+  const [x, y] = await Promise.all([digest(a), digest(b)]);
+  let different = 0;
+  for (let i = 0; i < x.length; i++) different |= x[i] ^ y[i];
+  return different === 0;
+}
+
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
   if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);
@@ -89,6 +100,22 @@ Deno.serve(async (request) => {
   const url = env.SUPABASE_URL;
   const key = serviceKey(env);
   if (!url || !key) return json({ error: 'unconfigured: missing supabase credentials' }, 500);
+
+  /* verify_jwt je zrusene, protoze pg_cron vola bez user JWT - ovsem funkce
+     bezi pod service roli, takze bez gate ji muze spustit kdokoliv z internetu
+     (spam push, subscription deletion 404/410 smyckou, DB zatez). Scheduler
+     posila sdileny secret v x-brief-secret (stejny model jako x-discovery-secret
+     u li-discovery); secret zije v li_settings/vault, ne v repozitari.
+     FAIL-CLOSED: chybejici server-side konfigurace = odmitnuto, ne open. */
+  const schedulerSecret = env.BRIEF_SCHEDULER_SECRET || '';
+  if (!schedulerSecret) {
+    return json({ error: 'unconfigured: BRIEF_SCHEDULER_SECRET not set' }, 500);
+  }
+  const callerSecret = request.headers.get('x-brief-secret') || '';
+  if (!(await sameSecret(callerSecret, schedulerSecret))) {
+    return json({ error: 'unauthorized' }, 401);
+  }
+
   if (!env.VAPID_PRIVATE_JWK || !env.VAPID_PUBLIC_KEY || !env.VAPID_SUBJECT) {
     return json({ error: 'unconfigured: missing vapid env' }, 500);
   }
