@@ -1,0 +1,142 @@
+[
+  {
+    "file": "src/data/finance.js",
+    "line": 148,
+    "severity": "high",
+    "axis": "correctness",
+    "title": "Payments in invoice currency are silently dropped when the invoice FX rate is missing",
+    "evidence": "if (paymentCurrency === invoiceCurrency) { const rate = invoiceCurrency === \"CZK\" ? 1 : invoiceRate; return total + (Number.isFinite(rate) && rate > 0 ? Math.abs(castka(payment)) * rate : 0); }",
+    "explanation": "When an invoice in EUR/USD has no valid locked kurzCzk (legacy rows, invoices created before FX locking, or rate lookup failure), uhrazenoFaktury returns 0 for every payment even though payment and invoice share the same currency and could be compared directly with no conversion at all. Consequences cascade: jobFinancials/clientFinancials overstate unpaid, invoiceAging counts fully-paid FX invoices as fully unpaid, and computeUnifiedNetWorth overstates receivables. The same-currency case needs no FX rate at all.",
+    "suggestedFix": "When paymentCurrency === invoiceCurrency, add Math.abs(castka(payment)) * 1 (no rate needed); only cross-currency payments require conversion."
+  },
+  {
+    "file": "src/data/finance.js",
+    "line": 322,
+    "severity": "high",
+    "axis": "correctness",
+    "title": "FX invoices without a locked rate vanish entirely from invoice aging",
+    "evidence": "const gross = Math.abs(castkaCzk(inv)); const amt = Math.max(0, gross - Math.min(gross, uhrazenoFaktury(inv, aktivni(payments)))); if (amt <= 0.009) continue;",
+    "explanation": "castkaCzk maps amountInCzk null to 0. For any unpaid EUR/USD invoice lacking a valid kurzCzk/kurzDatum pair, gross becomes 0, amt becomes 0 and the invoice is skipped altogether: it appears in no bucket, not even noDueDate, and totalUnpaid/unpaidCount understate reality. Users see fewer open invoices than exist.",
+    "suggestedFix": "Track unconvertible invoices separately (e.g. an unpricedCount/unpricedOriginalAmount field) instead of treating conversion failure as zero, or fall back to counting the invoice with its nominal amount flagged."
+  },
+  {
+    "file": "src/data/finance.js",
+    "line": 437,
+    "severity": "high",
+    "axis": "correctness",
+    "title": "Flat tax reserve uses current month number regardless of the evaluated year",
+    "evidence": "const monthNum = Math.max(1, Math.min(12, Number(today.slice(5, 7)) || 1)); if (ytdIncome > 0 || balance > 0) { estimatedReserve = mode.monthlyCzk * monthNum; }",
+    "explanation": "taxReserveSummary accepts an explicit options.year, but the flat-band month count is derived from today's month, not from the evaluated year. Reviewing a past year (e.g. year '2024' in November 2026) yields 11x the monthly band instead of 12x; a future year yields a positive reserve for a year with zero income because the gate also passes on balance > 0, where balance is the all-time balance of every payment ever recorded (no date filter in the accumulation loop), so even a year with no activity at all gets a full reserve whenever the lifetime balance is positive.",
+    "suggestedFix": "Compute months as: year < currentYear ? 12 : year === currentYear ? currentMonth : 0; and gate the reserve on the year's income (ytdIncome > 0), not on the all-time balance."
+  },
+  {
+    "file": "src/data/report.js",
+    "line": 244,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "Invoice aging inside a backdated monthly report uses today's date",
+    "evidence": "const aging = invoiceAging(invoices, refToday, paymentsUpToMonth);",
+    "explanation": "buildMonthlyExecutiveReport computes everything else as of endOfMonthYmd(targetMonth), but passes refToday (the real current date) to invoiceAging. A report regenerated for a past month shows invoices as overdue by the days elapsed since then, inflating overdueCount/d60plus and misrepresenting the historical month; days-overdue is measured against the wrong reference point.",
+    "suggestedFix": "Pass endOfMonthYmd(targetMonth) as the reference date when targetMonth is in the past, and refToday only for the current month."
+  },
+  {
+    "file": "src/data/cashForecast.js",
+    "line": 168,
+    "severity": "high",
+    "axis": "correctness",
+    "title": "Forecast counts gross invoice amounts, ignoring partial payments already received",
+    "evidence": "addItem({ id: invoice.id ?? null, date, label: ..., amount: Math.abs(amount), currency, classification: \"scheduled\", source: \"invoice\" });",
+    "explanation": "buildCashForecast adds the full invoice castka for every unpaid invoice. Invoices that are partially paid (payments exist but stav is not yet 'paid') are scheduled at their gross amount, double-counting cash already received. outstandingInvoiceInCzk in invoiceCurrency.js implements exactly this deduction but is never used here, so the 13-week forecast systematically overstates inflows for partially-paid invoices.",
+    "suggestedFix": "Subtract linked payments (per invoice own-currency logic as in invoiceRemainingInOwnCurrency or outstandingInvoiceInCzk) before scheduling the remaining amount."
+  },
+  {
+    "file": "src/data/cashForecast.js",
+    "line": 215,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "Monthly subscriptions scheduled on the 29th-31st drift earlier every month",
+    "evidence": "occurrence = advanceSubscriptionDate(occurrence, cycle);  // records.js: clampedDay = Math.min(day, lastDayOfTargetMonth)",
+    "explanation": "advanceSubscriptionDate clamps the day to the target month's length and returns the clamped date, which is then fed back as the base for the next iteration. A subscription starting 2025-01-31 becomes 02-28, then 03-28, 04-28... permanently drifting to the 28th (and 27th after a non-leap February in some paths). Both the forecast loop and Cash.jsx posunoutPredplatne share this drift, so billing-day forecasts diverge from reality more each month.",
+    "suggestedFix": "Advance from the original anchor date each iteration (keep the original day-of-month and clamp per month), e.g. advanceSubscriptionDate(originalDate, cycle, monthsAhead)."
+  },
+  {
+    "file": "src/data/bankReconciliation.js",
+    "line": 76,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "Reconciliation remaining-balance ignores payments linked by invoice number",
+    "evidence": "function linkedToInvoice(invoice) { return (payment) => String(payment && payment.data && payment.data.faktura || \"\") === String(invoice && invoice.id); }",
+    "explanation": "invoiceRemainingInOwnCurrency counts only payments linked via data.faktura (invoice id). The parallel matchers used by invoice aging and net worth (platbyFaktury in finance.js, outstandingInvoiceInCzk in invoiceCurrency.js) and the UI check maPropojenouPlatbu in Cash.jsx also match payments by cislo (invoice number) or data.importReference. A payment linked only by invoice number therefore reduces the outstanding amount in aging/net worth but not in reconciliation: invoiceRemainingInOwnCurrency overstates the remainder, matchImportedPayments keeps suggesting invoices that are effectively covered, and the overpayment guard in Cash.jsx (which uses the same id-only filter at line ~304) can let users link more payments than the invoice total.",
+    "suggestedFix": "Use one shared linkage predicate (data.faktura id OR cislo number OR importReference) across bankReconciliation.js, finance.js and invoiceCurrency.js."
+  },
+  {
+    "file": "src/data/finance.js",
+    "line": 425,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "Tax reserve balance includes future-dated payments",
+    "evidence": "for (const p of rows) { const amt = Math.abs(castkaCzk(p)); const expense = jeVydaj(p); balance += expense ? -amt : amt; ... }",
+    "explanation": "The balance feeding spendableCash = balance - estimatedReserve sums every payment regardless of date, including payments dated after today (e.g. imports with wrong dates or forward-dated records). Spendable cash should reflect money actually held as of today; future income inflates it and can suggest spending money that has not arrived.",
+    "suggestedFix": "Skip payments whose datumPlatby is strictly after today in the balance accumulation (keep them out of ytd buckets too, which already happens implicitly by year mismatch only for future years, not future dates within the current year)."
+  },
+  {
+    "file": "src/data/finance.js",
+    "line": 146,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "Expense payments linked to an invoice count as positive payments toward it",
+    "evidence": "return platbyFaktury(invoice, incomePayments).reduce((total, payment) => { ... return total + Math.abs(castkaCzk(payment)); }, 0);",
+    "explanation": "uhrazenoFaktury applies Math.abs to every linked payment without checking direction. Although callers pass income-filtered lists in most paths, invoiceAging passes aktivni(payments) unfiltered by direction, so a refund/expense row linked to the invoice (negative or expense-typed) increases the amount treated as paid, understating the unpaid remainder.",
+    "suggestedFix": "Inside uhrazenoFaktury skip payments where jeVydaj(payment) is true (or subtract them as refunds deliberately)."
+  },
+  {
+    "file": "src/data/metrics.js",
+    "line": 76,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "jeVydaj in metrics.js ignores data.typ unlike all sibling copies",
+    "evidence": "const typ = text(pole(rad, \"type\", \"typ\", \"kind\")).toLowerCase();  // no (rad && rad.data && rad.data.typ) fallback",
+    "explanation": "The copies in finance.js, report.js, networth.js and bankReconciliation.js all fall back to rad.data.typ when top-level type fields are absent; metrics.js does not. records.js stores the type into data.typ for some record shapes (see activityTypeToDb usage), so any payment row whose type lives only in data.typ is classified purely by amount sign, misclassifying zero-or-positive-expense edge rows and skewing strainScore/runwayScore.",
+    "suggestedFix": "Add the same `|| (rad && rad.data && rad.data.typ)` fallback as the other modules."
+  },
+  {
+    "file": "src/data/report.js",
+    "line": 205,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "Payments with missing or invalid dates are included in cumulative cash and tax reserve",
+    "evidence": "const pYm = pDate.slice(0, 7); if (!pYm || pYm <= targetMonth) { paymentsUpToMonth.push(p); }",
+    "explanation": "Rows with no parseable date (datumPlatby returns '') are pushed into paymentsUpToMonth, so they count toward grossCash/spendableCash of every monthly report and toward the tax reserve balance, even though their period is unknown. The monthly income/expense split correctly excludes them (pYm === targetMonth fails), making the report internally inconsistent: balance includes money no month ever received.",
+    "suggestedFix": "Exclude payments whose date fails to parse from paymentsUpToMonth, or surface them as a data-quality warning."
+  },
+  {
+    "file": "src/data/networth.js",
+    "line": 70,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "Payments missing FX rates are silently dropped from cash balance",
+    "evidence": "const converted = amountCzk(p); if (converted === null) continue;",
+    "explanation": "computeCashBalance and computeMonthlyCashSeries skip non-CZK payments that have no valid locked rate, understating both balance and monthly inflow/outflow with no signal in the returned data. The Cash view at least surfaces an unpriced counter (kpi.unpriced in Cash.jsx); the net-worth and cash-series consumers get a silently wrong total.",
+    "suggestedFix": "Return an unpricedCount alongside the totals so callers can warn, mirroring the Cash.jsx KPI behavior."
+  },
+  {
+    "file": "src/data/invoiceCurrency.js",
+    "line": 33,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "amountInCzk rejects conversion when kurzDatum is missing even if a valid rate exists",
+    "evidence": "if (!Number.isFinite(rate) || rate <= 0 || !validDate(rateDate)) return null;",
+    "explanation": "A record carrying a perfectly usable kurzCzk but a missing/malformed kurzDatum converts to null, i.e. zero in every aggregation. The rate date is audit metadata; refusing the conversion because of it conflates documentation with computability and is the root enabler of the silent-zero defects in finance.js/networth.js.",
+    "suggestedFix": "Convert whenever a positive finite rate exists; treat a missing rate date as a data-quality flag rather than a conversion blocker."
+  },
+  {
+    "file": "src/data/categories.js",
+    "line": 30,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "CoinGecko categories field name typo drops top-3 coin ids",
+    "evidence": "top_3_coins_ids: c.top_3_coins_id ?? null,",
+    "explanation": "The CoinGecko /coins/categories response field is top_3_coins (an array); the code reads top_3_coins_id, which does not exist in the API payload, so top_3_coins_ids is always null for live data. Any consumer relying on it silently gets nothing.",
+    "suggestedFix": "Read c.top_3_coins ?? c.top_3_coins_id ?? null (verify against the live API response schema)."
+  }
+]

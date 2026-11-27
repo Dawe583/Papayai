@@ -1,0 +1,182 @@
+[
+  {
+    "file": "src/data/supabaseSync.js",
+    "line": 648,
+    "severity": "critical",
+    "axis": "correctness",
+    "title": "remove op without full record upserts a row that wipes all columns except id/smazano/zmeneno",
+    "evidence": "record = op === \"remove\" && entry.record ? { ...entry.record, id, smazano: true } : entry.record ? { ...entry.record, id } : { id, smazano: op === \"remove\" };",
+    "explanation": "When a removal is enqueued with no record payload (the fallback path `{ id, smazano: true }`), flushOutbox passes that bare record through toDbRow and sends it as an UPSERT (`.upsert(rows, { onConflict: \"id\" })`, line ~771). Postgres upsert with ON CONFLICT writes the full row shape on conflict: every column not present in the payload becomes its default/null. jmeno/nazev/castka/etc. are all written as \"\"/null/0 because toDbRow normalizes missing fields to empty/zero values. The remote row is therefore destroyed, not soft-deleted. If anything ever un-deletes or reads the row (LWW merge pulls smazano rows back through fromDbRow since pullAllCollections selects \"*\" with no smazano filter), all user data in that row is permanently gone server-side.",
+    "suggestedFix": "Either require the full record on remove (enqueue at mutation time when the record is still in store) or perform a targeted `update({ smazano: true, zmeneno })` for remove ops instead of a full-row upsert."
+  },
+  {
+    "file": "src/data/supabaseSync.js",
+    "line": 117,
+    "severity": "high",
+    "axis": "correctness",
+    "title": "fkOrNull silently nullifies valid foreign keys when knownIds is stale or partial",
+    "evidence": "function fkOrNull(value, knownSet) { const s = textOrNull(value); if (s === null) return null; if (knownSet && !knownSet.has(s)) return null; return s; }",
+    "explanation": "If the caller passes a knownIds set that doesn't include the parent (e.g. store was loaded partially, or options.data missing a collection), the FK is silently rewritten to null and upserted — permanently severing the invoice→client, payment→job, deadline→client links server-side. This is silent data corruption of user data: the link existed locally and is destroyed on sync with no error surfaced. The augmented-known fix (lines ~735-745) only covers parents created in the same batch; it does nothing for parents that exist in the DB but are absent from the caller-supplied known set. There is no verification step — a null FK is written even when the target row genuinely exists server-side.",
+    "suggestedFix": "Never nullify an FK for resolvability reasons; write the FK as-is and let the DB constraint report violations (which flushOutbox already retains in the outbox for retry). Or fetch existence from the server instead of trusting a possibly-partial local set."
+  },
+  {
+    "file": "src/data/supabaseSync.js",
+    "line": 66,
+    "severity": "high",
+    "axis": "correctness",
+    "title": "isoOrNow fabricates zmeneno=now for records missing the timestamp, corrupting LWW merge",
+    "evidence": "function isoOrNow(value) { const s = str(value); if (s !== \"\") { ... return parsed.toISOString(); } return new Date().toISOString(); }",
+    "explanation": "baseMeta.zmeneno is built with isoOrNow(r.zmeneno). Any record that lost or never had a zmeneno timestamp (legacy data, import, corrupted local record) is upserted with zmeneno = flush time. In a last-write-wins merge the row now looks like the newest version and will overwrite genuinely newer edits made on other devices — silent data loss across devices. The timestamp should reflect the edit time, not the transport time; fabricating it at flush time is exactly backwards.",
+    "suggestedFix": "If zmeneno is missing, keep it null/omit the column so the server default or existing value applies, or stamp zmeneno at mutation time in the store layer, never in the sync transport."
+  },
+  {
+    "file": "src/data/supabaseSync.js",
+    "line": 813,
+    "severity": "high",
+    "axis": "correctness",
+    "title": "pullAllCollections uses unpaginated select(\"*\") — silently truncated at the default 1000-row limit",
+    "evidence": "const { data, error } = await supabaseClient.from(table).select(\"*\"); ... collections[col] = (data || []).map((row) => fromDbRow(col, row));",
+    "explanation": "PostgREST caps responses (default max-rows 1000). A user with more than 1000 notes/payments/activities gets a silently truncated collection with no error. The caller treats the result as the complete remote state; in an LWW merge, rows missing from the pull can be treated as remotely-deleted (or the local copy diverges), leading to data loss or permanent inconsistency. There is no row-count check, pagination loop, or warning.",
+    "suggestedFix": "Paginate with range() until a short page is returned, or select with an explicit count and verify completeness before exposing the collection as authoritative."
+  },
+  {
+    "file": "src/data/supabaseSync.js",
+    "line": 775,
+    "severity": "high",
+    "axis": "correctness",
+    "title": "Permanently-failing rows retry forever with no poison-message handling and block nothing — errors are reported but the entry never leaves the outbox",
+    "evidence": "if (error) { errors.push(table + \": \" + (error.message || \"upsert failed\")); remaining.push(...items); } else { flushedCount += items.length; }",
+    "explanation": "A row that violates a constraint deterministically (NOT NULL, check constraint — e.g. a deadlines row whose text column collides with some constraint, or any schema mismatch) is re-upserted on every flush forever. Worse, batching is per-collection: ONE bad row in a large batch fails the entire collection batch, so valid rows in the same collection are also never flushed even though they would succeed individually — sync throughput for that collection degrades to zero and the user only sees a generic error string. The comment claims items are never dropped on error, which is safe, but there's no per-row fallback, no retry counter, no quarantine.",
+    "suggestedFix": "On batch failure, retry rows individually so one poison row doesn't block valid ones; after N consecutive failures, quarantine the entry and surface it to the user instead of retrying forever."
+  },
+  {
+    "file": "src/data/supabaseSync.js",
+    "line": 186,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "invoices.castka is Math.abs()'d — negative amounts (credit notes) lose their sign permanently",
+    "evidence": "castka: Math.abs(numOrZero(r.castka ?? r.amount)),",
+    "explanation": "Unlike payments (which encode sign via druh/typ), invoices have no sign channel at all: Math.abs is applied on the way out and fromDbRow does nothing to restore sign. A credit note / refund invoice of -5000 syncs as +5000. Same lossy pattern in subscriptions and contracts (lines ~303, ~392). Financial data silently changing sign is exactly the wrongness users hit in a finance app.",
+    "suggestedFix": "Either preserve sign in castka (if the check constraint allows, like the payments comment suggests) or add an explicit credit-note flag channel like druh/typ for payments."
+  },
+  {
+    "file": "src/data/supabaseSync.js",
+    "line": 462,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "promises splneno=true is materialized to today's date at sync time, not at completion time",
+    "evidence": "if (r.splneno === true) { splnenoDate = new Date().toISOString().slice(0, 10); }",
+    "explanation": "If a promise was marked fulfilled weeks ago while offline and only syncs today, the server records today's date as the fulfillment date — factually wrong user-facing data. Worse, fromDbRow returns the date string; if anything in the UI round-trips boolean true again (since the local record may still hold splneno: true), each flush rewrites the date to the new flush date, so the completion date drifts forward on every sync. The write path should only convert boolean→date once, at mutation time.",
+    "suggestedFix": "Convert splneno=true to a date in the store mutation layer; in the sync layer treat boolean true as 'keep existing server value' or use the record's zmeneno date instead of now."
+  },
+  {
+    "file": "src/data/supabaseSync.js",
+    "line": 441,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "invoices stav 'open' is written to DB but fromDbRow only knows paid/unpaid — round-trip collapses open to unpaid",
+    "evidence": "toDbRow: stavRaw === \"open\" ? \"open\" : \"unpaid\" / fromDbRow: stavRaw === \"paid\" || stavRaw === \"zaplaceno\" ? \"paid\" : \"unpaid\"",
+    "explanation": "toDbRow can emit stav=\"open\" but fromDbRow maps everything that isn't paid/zaplaceno to \"unpaid\". After a pull, an invoice that was 'open' locally comes back as 'unpaid'. If 'open' and 'unpaid' are distinct states in the UI (partially paid vs untouched), state information is lost on every pull cycle. Asymmetric mapping is a defect even if currently both render similarly.",
+    "suggestedFix": "Make fromDbRow mirror the exact three-state mapping of toDbRow, or remove 'open' from the write path if it's not a real state."
+  },
+  {
+    "file": "src/data/supabaseSync.js",
+    "line": 649,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "enqueueOutbox update-after-remove resurrection: last write wins regardless of op order",
+    "evidence": "const idx = list.findIndex(...); if (idx >= 0) { list[idx] = item; return list; }",
+    "explanation": "Coalescing is purely positional — a later op replaces the earlier op for the same collection+id, regardless of semantics. Sequence 'remove then accidental stale update' (e.g. an async autosave that captured the record before deletion firing after the delete) silently resurrects the record as an update, losing the deletion. Conversely create-then-remove leaves an upsert with smazano:true for a row that never existed remotely (harmless but noisy). There is no op-aware merge logic (create+update→create, anything-after-remove→remove should win).",
+    "suggestedFix": "Implement op-aware coalescing: once an entry is op=remove, a subsequent update for the same id should either be dropped or re-create explicitly; never silently overwrite remove with update."
+  },
+  {
+    "file": "src/data/supabaseSync.js",
+    "line": 613,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "writeOutbox swallows serialization/quota errors — outbox silently lives only in memory in private mode or when quota is exceeded",
+    "evidence": "try { ... storage.setItem(OUTBOX_KEY, JSON.stringify(list)); } catch { /* private mode - outbox zustava jen v pameti */ }",
+    "explanation": "If localStorage write fails (quota, private mode, serialization error), mutations queued in this session are lost on tab close with zero signal to the user or the caller — the user believes work is synced-or-queued but it evaporates. The comment acknowledges it but nothing surfaces the condition. For a local-first finance app whose worst outcome is data loss, silent queue loss is a real defect; at minimum enqueueAndSaveOutbox should report persistence failure.",
+    "suggestedFix": "Return/throw a persistence-failure indicator from writeOutbox and surface a persistent 'unsynced changes may be lost' warning in the UI; consider IndexedDB fallback."
+  },
+  {
+    "file": "src/data/supabaseSync.js",
+    "line": 658,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "Single localStorage key with read-modify-write: concurrent tabs overwrite each other's queued mutations",
+    "evidence": "const next = enqueueOutbox(readOutbox(storage), entry, now); writeOutbox(next, storage);",
+    "explanation": "Two open tabs both read the same outbox, append different mutations, and write back — the second write obliterates the first tab's queued entry. There is no storage-event merge, locking, or per-entry append design. In a local-first app users routinely keep multiple tabs open; this is a realistic data-loss path for offline mutations.",
+    "suggestedFix": "Listen to storage events / re-read immediately before write and retry-merge, or move the outbox into the single-owner store with cross-tab BroadcastChannel coordination."
+  },
+  {
+    "file": "src/data/supabaseSync.js",
+    "line": 344,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "activities.zakazka mapped with textOrNull instead of fkOrNull — inconsistent FK handling, and jobs children ordering assumes jobs table has no self-FK",
+    "evidence": "zakazka: textOrNull(r.zakazka),  // in activities; compare jobs.klient: fkOrNull(r.klient, known.clients)",
+    "explanation": "Every other collection validates zakazka/klient via fkOrNull against known ids; activities writes zakazka raw. If the FK column has a database constraint, a dangling reference fails the whole activities batch (poisoning valid rows, see batch finding); if it doesn't, dangling references accumulate silently. Additionally SYNC_ORDER places payments before deadlines/promises/notes/activities — fine — but proposals/contracts carry klient inside data only, meaning a contract referencing a client deleted server-side is never FK-protected at all; soft-delete propagation for referenced clients is unhandled: deleting a client never cascades/co-marks dependent rows, so children keep pointing at a smazano parent with no warning path in sync.",
+    "suggestedFix": "Use fkOrNull consistently for activities.zakazka (validated against known jobs), and decide a policy for referencing smazano parents (block sync of children or auto-restore parent) instead of leaving it implicit."
+  },
+  {
+    "file": "src/data/supabaseSync.js",
+    "line": 671,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "coalesceOutbox rewrites queuedAt to now on every flush and re-stamps all entries",
+    "evidence": "acc = enqueueOutbox(acc, item)  // item passed without its original `now`, so queuedAt = new Date() default",
+    "explanation": "coalesceOutbox passes each item through enqueueOutbox without preserving queuedAt, so the queue ordering metadata is refreshed at every flush attempt. Any logic depending on queuedAt age (ordering fairness, staleness detection) is defeated. Currently nothing consumes queuedAt, so impact is latent only.",
+    "suggestedFix": "Preserve the original queuedAt when re-enqueueing during coalescing."
+  },
+  {
+    "file": "src/data/supabaseSync.js",
+    "line": 477,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "notes.kdy uses zmeneno as fallback for creation time — edit time masquerades as note time",
+    "evidence": "kdy: isoOrNow(r.kdy || r.cas || r.zmeneno),  and fromDbRow: const stamp = row.kdy || row.cas || row.zmeneno",
+    "explanation": "A note whose kdy field is missing gets its semantic timestamp from zmeneno (last modification), and after the first edit the note's displayed date silently changes to the edit time. Round-trip amplifies it since kdy is then persisted. Minor, but it's user-visible data wrongness in timelines/streaks that consume note kdy.",
+    "suggestedFix": "Stamp kdy once at creation in the store layer; never fall back to zmeneno in the sync mapping."
+  },
+  {
+    "file": "src/data/supabaseSync.js",
+    "line": 289,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "subscriptions.mena whitelists only CZK/EUR/USD — other currencies silently rewritten to CZK",
+    "evidence": "const mena = [\"CZK\", \"EUR\", \"USD\"].includes(menaRaw) ? menaRaw : \"CZK\";",
+    "explanation": "A subscription in GBP/PLN/CHF is silently rewritten to CZK with unchanged amount — financially wrong data (amount now interpreted in wrong currency). Silent correction to a wrong value is worse than an error.",
+    "suggestedFix": "Preserve the original currency code or reject explicitly; never rewrite the currency while keeping the amount."
+  },
+  {
+    "file": "src/data/supabaseSync.js",
+    "line": 676,
+    "severity": "low",
+    "axis": "performance",
+    "title": "flushOutbox upserts entire collections in one batch with no chunking",
+    "explanation": "rows = items.map(...) for the whole collection in a single upsert call. Large offline backlogs (hundreds of rows with fat data JSON blobs) produce multi-MB payloads that hit PostgREST payload limits or time out as a unit — the entire collection then stays in the outbox. Combined with the no-poison-handling issue, one big backlog can wedge sync. Low severity because typical batches are small.",
+    "suggestedFix": "Chunk upserts (e.g. 50 rows per call) and flush chunk-wise so partial progress persists.",
+    "evidence": "const { error } = await supabaseClient.from(table).upsert(rows, { onConflict: \"id\" });"
+  },
+  {
+    "file": "src/data/supabaseSync.js",
+    "line": 822,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "pullAllCollections failure signal depends on caller distinguishing null vs []",
+    "evidence": "collections[col] = null; errors.push(...)  vs success: collections[col] = (data || []).map(...)",
+    "explanation": "A failed collection is null, an empty one is []. If any caller merges with `collections[col] || []` or similar falsy handling, a failed pull is indistinguishable from 'server has no rows' — the LWW merge would then treat local-only rows as authoritative or worse, treat remotely-existing rows as deleted. The contract is fragile and undocumented in the return shape. (Whether callers handle it correctly is outside this file — flagged for cross-checking.)",
+    "suggestedFix": "Return an explicit per-collection status ({ ok, rows }) or throw/abort the entire pull so partial state can never be merged as complete."
+  },
+  {
+    "file": "src/data/supabaseSync.js",
+    "line": 599,
+    "severity": "low",
+    "axis": "architecture",
+    "title": "GOOD: defensive design worth keeping",
+    "evidence": "verifyActiveUser() before every collection batch; errors retained in outbox; user-mismatch abort",
+    "explanation": "Positive notes: the per-batch identity re-verification prevents writing one user's rows into another user's tables after account switching — rare and valuable. The never-drop-on-error outbox policy, user-scoped storage key separation via expectedUserId, pure-module testability, and thorough test coverage of mapper asymmetries (596 lines of tests) are all solid. The topological SYNC_ORDER correctly handles create-parent-then-child within one batch via augmentedKnown.",
+    "suggestedFix": ""
+  }
+]

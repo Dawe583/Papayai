@@ -1,0 +1,72 @@
+[
+  {
+    "file": "src/components/CommandPalette.jsx",
+    "line": 70,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "document.body.overflow save/restore corrupts scroll lock when overlays overlap",
+    "evidence": "const prevOverflow = document.body.style.overflow; document.body.style.overflow = \"hidden\"; ... return () => { document.body.style.overflow = prevOverflow; };",
+    "explanation": "Identical save/restore pattern exists in CommandPalette.jsx:70, MenuSheet.jsx:38, ShortcutsModal.jsx:42, ClientInspector.jsx:229, JobInspector.jsx:187. All are independently mounted in App.jsx's Shell. If two overlays are open at once (e.g. ShortcutsModal opened with ? while CommandPalette open, or any transient overlap of mount/unmount), the second overlay saves prevOverflow=\"hidden\" as its restore value; when the first overlay closes it restores \"\" (unlocked) while the second is still open — body scrolls behind the open modal. Order-dependent, but reachable because the keydown handler opens shortcuts while cmdk may still be closing. Restoration must be reference-counted or owned by a single scroll-lock manager.",
+    "suggestedFix": "Implement a shared scroll-lock with a counter (e.g. in a small util used by all five overlays) so overflow is restored only when the last overlay closes."
+  },
+  {
+    "file": "src/main.jsx",
+    "line": 63,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "Service worker registered with root-absolute path breaks under subpath deploys",
+    "evidence": "navigator.serviceWorker.register(\"/sw.js\").catch(() => {",
+    "explanation": "Registration URL \"/sw.js\" is absolute to the domain root. If the PWA is hosted under a subpath (e.g. https://example.com/papayai/, common for static hosting), the fetch for /sw.js 404s or registers a scope outside the app, so offline mode silently never works — the catch swallows the failure with no signal. Same applies implicitly to scope. Using a relative URL \"sw.js\" (or import.meta.env.BASE_URL + \"sw.js\") resolves correctly regardless of mount path.",
+    "suggestedFix": "Register with import.meta.env.BASE_URL + \"sw.js\" and surface registration failure at least in console for diagnosability."
+  },
+  {
+    "file": "src/data/hooks.js",
+    "line": 24,
+    "severity": "low",
+    "axis": "reliability",
+    "title": "usePolling interval ticks overlap when fn is slower than the interval",
+    "evidence": "tick(); const id = window.setInterval(tick, intervalMs);",
+    "explanation": "setInterval fires regardless of whether the previous async tick has settled. Under a slow network, polls pile up concurrently: multiple identical fetches in flight at once, wasted quota against rate-limited APIs, and out-of-order resolution can overwrite newer data with older data (setLast applies whichever promise resolves last). The `alive` guard only covers unmount, not overlap.",
+    "suggestedFix": "Re-arm with setTimeout after each tick completes (recursive scheduling) or skip ticks while one is in flight."
+  },
+  {
+    "file": "src/data/hooks.js",
+    "line": 63,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "useLocalState writes initial value to storage on mount and never syncs across tabs",
+    "evidence": "useEffect(() => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { ... } }, [key, value]);",
+    "explanation": "Two issues: (1) the effect runs on mount, so merely reading a key writes it even when unchanged — clobbering concurrent writes from another tab that landed between readStored and the effect; (2) no \"storage\" event listener, so two open tabs diverge for every preference stored with this hook while other parts of the app (privacy, theme, dock) explicitly sync across tabs, producing inconsistent behavior depending on which hook a feature uses.",
+    "suggestedFix": "Skip the write when the serialized value already matches storage, and subscribe to the storage event to update state when the key changes in another tab."
+  },
+  {
+    "file": "src/App.jsx",
+    "line": 345,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "Keyboard shortcut handler swallows non-mapped keys pressed after G instead of falling through",
+    "evidence": "if (gArmedRef.current) { const targetRoute = G_NAV_MAP[lower]; disarmG(); if (targetRoute) { ... return; } if (lower === \"g\" && !event.shiftKey) { armG(); } return; }",
+    "explanation": "When G is armed, pressing any unmapped key (e.g. \"p\" for privacy toggle) disarms G and returns without processing the key's own binding. Since the privacy toggle branch sits below, the sequence \"g p\" neither navigates nor toggles privacy, contradicting user expectation that a failed G-chord leaves the keypress effective. Minor UX defect inherent to chord design, but the \"p\" binding is documented as global.",
+    "suggestedFix": "After disarming an unmatched G-chord, fall through to evaluate the key's standalone binding instead of returning."
+  },
+  {
+    "file": "src/App.jsx",
+    "line": 660,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "OS dark-mode change is ignored until reload unless theme mode is re-applied",
+    "evidence": "const media = window.matchMedia(\"(prefers-color-scheme: dark)\"); if (media) { ... media.addEventListener(\"change\", apply); }",
+    "explanation": "The media-change listener calls apply(), which re-reads appearance and resolves mode — correct. However readAppearance() mode can be \"system\"-derived only via resolveMode; verify: normalizeAppearance keeps mode as stored, and if user chose \"system\" the apply() path handles it. The actual defect: apply() is also the `storage` handler — the storage event fires for ANY localStorage key (writes from useLocalState, focus timer every 500ms while running, etc.), so applyAppearanceToDom + setAppearance + setMode + useMemo theme rebuild run on every unrelated storage event in other tabs. FocusTimerBar writes scoped storage on every state change; in multi-tab use this triggers a full theme object recreation and MUI ThemeProvider re-render cascade in the other tab each time.",
+    "suggestedFix": "In the storage handler, ignore events whose key is neither APPEARANCE_KEY nor THEME_KEY before re-applying appearance."
+  },
+  {
+    "file": "src/main.jsx",
+    "line": 32,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "Error boundary retry performs full page reload, losing all unsaved in-memory state",
+    "evidence": "retry = () => { window.location.reload(); };",
+    "explanation": "The error boundary's only recovery is a hard reload. A transient render error (e.g. one malformed record crashing a view) permanently discards any draft form state the user had in other parts of the app, and since the error often reproduces on reload (data-driven), the user can land in a crash loop with no way to navigate away — the boundary offers no route reset (e.g. clearing the hash to #dashboard).",
+    "suggestedFix": "Offer a fallback that resets location.hash to \"#dashboard\" before reloading, or reset error state on hashchange so the user can navigate away from the crashing view."
+  }
+]

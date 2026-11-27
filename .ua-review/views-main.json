@@ -1,0 +1,142 @@
+[
+  {
+    "file": "src/views/Settings.jsx",
+    "line": 137,
+    "severity": "high",
+    "axis": "correctness",
+    "title": "Backup import overwrites all workspace data with no confirmation",
+    "evidence": "const importovatZalohu = (event) => { ... if (!overeno.ok) {...} ... replaceAllData(overeno.storeData); window.dispatchEvent(new Event(\"storage\")); };",
+    "explanation": "Picking a valid backup file in the file chooser immediately and irreversibly replaces every local collection (jobs, clients, payments, invoices, ...) via replaceAllData. There is no confirmation dialog (unlike 'Clear local data', which has one). A misclick on the wrong file destroys all current local data, including records created since the backup was exported. Local-first app means there may be no other copy.",
+    "suggestedFix": "After validation, show a confirmation dialog summarizing record counts in the backup vs. current data and require an explicit 'Replace all data' action before calling replaceAllData."
+  },
+  {
+    "file": "src/views/Settings.jsx",
+    "line": 166,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "Import validation checks collection shape only, not record field types",
+    "evidence": "validateWorkspaceBackup: 'if (!kolekce.every(jeProstyObjekt)) return { ok: false, error: ... contains an invalid record. }' — records only need to be plain objects",
+    "explanation": "Any JSON object with array-valued collection keys passes validation. Records with numeric `id`s, non-numeric `castka`, or arbitrary types flow straight into the store and propagate to Supabase sync. Downstream code does strict-type comparisons (e.g. p.data.faktura === invoice.id in Cash.jsx) that silently break with wrong types, and formatters can crash on unexpected shapes.",
+    "suggestedFix": "Validate required fields per collection (id presence/type, numeric amounts) or normalize/coerce records during import."
+  },
+  {
+    "file": "src/views/Cash.jsx",
+    "line": 643,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "maPropojenouPlatbu uses strict === for invoice id while the rest of the file uses String() comparison",
+    "evidence": "(p.data && p.data.faktura && invoice.id && p.data.faktura === invoice.id) — compare line 304: String(payment.data && payment.data.faktura || \"\") === invoiceId and line 864: invoices.find((item) => String(item.id) === invoiceId)",
+    "explanation": "If a payment's data.faktura and invoice.id differ in type (string vs number — plausible after a JSON backup import or sync round-trip, since CSV import always stores String(manualInvoice.id)), the strict equality fails. Consequences: InvoiceForm receives hasLinkedPayment=false for an already-linked invoice and oznacitZaplaceno creates a duplicate payment for an invoice that already has one.",
+    "suggestedFix": "Compare with String(p.data.faktura) === String(invoice.id) consistently."
+  },
+  {
+    "file": "src/views/Cash.jsx",
+    "line": 785,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "oznacitZaplaceno double-click creates duplicate payments",
+    "evidence": "const oznacitZaplaceno = (invoice) => { ... updateRecord(\"invoices\", invoice.id, { stav: \"paid\", ... }); if (!maPropojenouPlatbu(invoice)) { zaznamenatPlatbuZFaktury(...) } };",
+    "explanation": "The 'Mark paid' button has no disabled/pending state. The button is rendered based on the stale invoice prop (zaplaceno=false) until the store update re-renders the list. Two rapid clicks both pass the maPropojenouPlatbu check (the first payment is not yet in the payments array captured in this render) and insert two income payments for one invoice.",
+    "suggestedFix": "Disable the button after first click (local pending state) or make zaznamenatPlatbuZFaktury idempotent by checking the store at write time."
+  },
+  {
+    "file": "src/views/Cash.jsx",
+    "line": 818,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "Undo CSV import does not revert invoices auto-marked as paid",
+    "evidence": "importovatCsv: 'updateRecord(\"invoices\", invoice.id, { stav: \"paid\", zaplaceno: paidDate })' — undoCsvImport only calls removePaymentRecords(idsToRemove)",
+    "explanation": "When a CSV import auto-marks an invoice paid (line 879-882), undoing the import batch removes the payments but leaves the invoice in stav='paid' with a zaplaceno date. The invoice then shows as paid with no supporting payment, corrupting the cash picture; user has no way to know which invoices were auto-flipped.",
+    "suggestedFix": "Record the auto-paid invoice ids (and their previous state) in the undo batch and restore them in undoCsvImport."
+  },
+  {
+    "file": "src/views/Cash.jsx",
+    "line": 832,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "Unhandled NaN when historical FX rate lookup returns no rate",
+    "evidence": "const converted = Math.round((Math.abs(castka(row)) * quote.rate + Number.EPSILON) * 100) / 100; data.kurzCzk = quote.rate;",
+    "explanation": "quote comes from fetchHistoricalCzkRate(currency, date). If it resolves to an object with rate undefined/null (weekend/holiday fallback shapes) rather than throwing, quote.rate * amount is NaN and castkaCzk becomes NaN in stored payment data. NaN then silently contaminates balance KPIs (amountInCzk consumers). The catch block only handles a rejected promise, not a malformed resolved quote.",
+    "suggestedFix": "Validate Number.isFinite(quote.rate) before use and treat invalid rates as import failure for that row."
+  },
+  {
+    "file": "src/views/Cash.jsx",
+    "line": 880,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "Auto-paid date picks lexicographically last zaplaceno, not latest date",
+    "evidence": "const paidDate = matchedRows.map((row) => row.zaplaceno).sort().at(-1) || dnes;",
+    "explanation": "ISO dates sort correctly, but parseCashCSV may emit locale-dependent or mixed formats; if any row's zaplaceno is empty string, sort() order puts it last/first unpredictably. Minor: the invoice's paid date can be wrong. Also empty strings sort before all dates, so this mostly works, but non-ISO formats (DD.MM.YYYY) sort incorrectly.",
+    "suggestedFix": "Filter empty values and compare as parsed dates."
+  },
+  {
+    "file": "src/views/Cash.jsx",
+    "line": 373,
+    "severity": "low",
+    "axis": "performance",
+    "title": "CSV preview re-runs matchImportedPayments and rebuilds invoice Map per row per render",
+    "evidence": "preview.rows.map((row, index) => { const reviewed = matchImportedPayments([row], invoices, existingPayments)[0]; ... const invoiceById = new Map(seznam(invoices).map(...)) ... })",
+    "explanation": "For every row in the preview, the matcher runs over the full invoice/payment lists and a full invoice Map is rebuilt, on every render (each select change re-renders). With a few hundred CSV rows this is O(n^2·invoices) per keystroke. Also matchImportedPayments on a single row loses cross-row context the batch version has, so suggestions shown may differ from what potvrdit actually applies.",
+    "suggestedFix": "Memoize matchImportedPayments(preview.rows, ...) once per preview/invoices/payments and hoist invoiceById out of the row loop."
+  },
+  {
+    "file": "src/views/Cash.jsx",
+    "line": 229,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "CSV file input not reset; re-selecting the same file does nothing",
+    "evidence": "const vybratSoubor = (event) => { const file = event.target.files && event.target.files[0]; ... (no event.target.value reset) }",
+    "explanation": "Unlike the JSON backup input in Settings (which resets event.target.value), the CSV file input keeps its value. After fixing a rejected CSV and re-selecting the same file, the change event does not fire, so the user cannot retry without picking a different file first.",
+    "suggestedFix": "Set event.target.value = \"\" after reading the file reference."
+  },
+  {
+    "file": "src/views/Cash.jsx",
+    "line": 736,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "Math.abs silently converts negative invoice amounts to income",
+    "evidence": "const castkaNum = Math.abs(Number(fields.castka)); if (!Number.isFinite(castkaNum) || castkaNum <= 0) return;",
+    "explanation": "If an invoice is entered with a negative amount (credit note), the auto-created payment silently becomes positive income instead of a negative/corrective payment, inflating income. No validation feedback reaches the user because the function returns silently.",
+    "suggestedFix": "Validate invoice amount sign in InvoiceForm or preserve sign semantics deliberately for credit notes."
+  },
+  {
+    "file": "src/views/Clients.jsx",
+    "line": 36,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "pole() treats falsy-but-valid values as missing",
+    "evidence": "if (hodnota !== null && hodnota !== undefined && hodnota !== \"\") return hodnota; — combined with jmenoKlienta fallback chain",
+    "explanation": "Minor: clients whose name is the string '0' or numeric 0 edge cases aside, the bigger consequence is fallback masking: a client with empty-string jmeno but non-empty data.web works, but a record with `name: 0` falls through inconsistently. Real impact is low; noted because field precedence (name before jmeno) inverts the documented Czech-first schema, so a record with both fields stale-diverges (shows the English key even when jmeno is authoritative).",
+    "suggestedFix": "Prefer Czech keys first (jmeno before name) to match the Supabase schema the comments describe."
+  },
+  {
+    "file": "src/views/Jobs.jsx",
+    "line": 245,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "Kanban phase drag writes raw targetPhase without validation",
+    "evidence": "onMovePhase={(id, targetPhase) => updateRecord(\"jobs\", id, { faze: targetPhase })}",
+    "explanation": "Whatever JobsKanban passes is written verbatim to the record and synced. cisloFaze() defensively handles string/missing phases elsewhere, acknowledging dirty data exists, yet the write path introduces more of it if the kanban emits a string or out-of-range index (e.g. dropped outside a column). Invalid faze then silently un-categorizes the job from all metrics (active/inDelivery/paid counts).",
+    "suggestedFix": "Clamp/coerce targetPhase to a valid numeric phase before updateRecord."
+  },
+  {
+    "file": "src/views/Settings.jsx",
+    "line": 120,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "Export reports success even when snapshot is partially empty",
+    "evidence": "const snapshot = { ... storeData: data, ... }; downloadText(...); notify(\"Backup exported\", \"success\");",
+    "explanation": "If the export happens before scope loading completes (data still empty/default), the user receives a 'successful' backup containing zero records with no warning — dangerous because import of that file would wipe real data (and import has no confirmation, compounding the high-severity issue).",
+    "suggestedFix": "Warn or block export while data scope is still loading, and include record counts in the success notification."
+  },
+  {
+    "file": "src/views/Cash.jsx",
+    "line": 824,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "FX quote cache key split on ':' is fragile",
+    "evidence": "const [currency, date] = key.split(\":\"); — key built as `${row.data.mena}:${row.zaplaceno}`",
+    "explanation": "zaplaceno is sliced to 10 chars in most paths but rows here come straight from the parser; any value containing ':' (e.g. datetime '2024-01-01T10:00') corrupts the key split and the quote lookup mismatches, so rows silently keep stale or wrong rates. Low probability but silent financial-data corruption.",
+    "suggestedFix": "Use a nested Map or a separator that cannot appear in the components, or store [currency, date] tuples instead of joined strings."
+  }
+]

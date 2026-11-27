@@ -1,0 +1,72 @@
+[
+  {
+    "file": "src/views/Dashboard.jsx",
+    "line": 347,
+    "severity": "high",
+    "axis": "correctness",
+    "title": "\"Paid this month\" KPI double-counts invoice amounts that already have a linked payment record",
+    "evidence": "const platby = payments.concat(invoices);\nconst zaplacenoMesic = mesicniSoucet(platby, \"zaplaceno\");",
+    "explanation": "When an invoice is marked paid, Cash.jsx (oznacitZaplaceno / ulozitFakturu with vytvoritPlatbu) creates a payment record carrying the same amount and the same zaplaceno date, while the invoice itself keeps its own castka and zaplaceno. mesicniSoucet then sums BOTH rows: the payment.castka and the invoice.castka, doubling the income in the KPI tile whenever the linked payment was created in the same month. Cash.jsx's own KPI deliberately counts only payments (for (const p of payments) ...) precisely to avoid this. Additionally, invoices in EUR/USD are summed at face value as if they were CZK, because mesicniSoucet reads raw castka instead of data.castkaCzk/amountInCzk.",
+    "suggestedFix": "Compute the KPI from payments only (like Cash.jsx), using amountInCzk() for conversion, or if invoice-level coverage is wanted, include only paid invoices for which no linked payment exists (maPropojenouPlatbu-style check) and convert via castkaCzk."
+  },
+  {
+    "file": "src/views/Insights.jsx",
+    "line": 61,
+    "severity": "high",
+    "axis": "correctness",
+    "title": "Cash-balance trend and tax reserve mix foreign-currency payments at face value as CZK",
+    "evidence": "function castka(rad) {\n  const n = Number(pole(rad, \"amount\", \"castka\"));\n  return Number.isFinite(n) ? n : 0;\n}\n... used by denniZustatek(platby) and taxReserveSummary(platby, ...)",
+    "explanation": "Payments and invoices can be recorded in EUR/USD with a CZK conversion stored in data.castkaCzk / data.kurzCzk (invoiceCurrency.js amountInCzk). Cash.jsx converts every amount with amountInCzk() before summing; Insights.jsx sums raw castka instead, so a 1000 EUR payment inflates the running balance, the 30-day cash sparkline, and the tax reserve by only ~1/25 of its real CZK value (and vice versa for small foreign amounts). The 'Tax Reserve & Spendable Cash' card therefore reports wrong spendable cash whenever any non-CZK payment exists.",
+    "suggestedFix": "Use amountInCzk(payment) from data/invoiceCurrency.js inside castka()/podepsanaCastka() (skipping records where conversion returns null, as Cash.jsx does), and pass converted records into taxReserveSummary or convert inside finance.js."
+  },
+  {
+    "file": "src/views/Activity.jsx",
+    "line": 152,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "\"Jobs finished this week\" counts jobs by their deadline, not by when they were finished",
+    "evidence": "const hotoveJobs = jobs.filter((j) => {\n  if (cisloFaze(j) < 5) return false;\n  const datum = den(j.termin);\n  return Boolean(datum) && datum >= tydnyZacatek && datum <= dnesniKlic;\n}).length;",
+    "explanation": "There is no completion timestamp on jobs; the tile claims 'Jobs finished this week' but actually counts jobs whose termin (planned deadline) falls in the last 7 days and whose phase is >= 5 — regardless of when the phase was advanced. A job finished two months ago with a deadline this week is counted, while a job actually finished this week with a deadline next month is not. The BigNumber hint ('Phase 5 and later') partially discloses this, but the label 'finished this week' is wrong.",
+    "suggestedFix": "Either store/read a completion timestamp (e.g. data.dokonceno set when phase crosses 5) or relabel the tile to what it measures (e.g. 'Deliveries due this week')."
+  },
+  {
+    "file": "src/components/InvoiceForm.jsx",
+    "line": 61,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "Editing an invoice with stav=paid but no zaplaceno silently invents today's payment date",
+    "evidence": "zaplaceno: text(invoice && invoice.zaplaceno).slice(0, 10) || (stav === \"paid\" ? localDate() : \"\"),",
+    "explanation": "For a legacy/imported invoice marked paid without a zaplaceno date, merely opening the edit dialog pre-fills today's date, and pressing Save (even to change an unrelated field) writes that fabricated payment date into the store, backdating nothing and falsifying cash-flow history. Validation requiring a date is fine, but the default should not silently mutate financial data on unrelated edits.",
+    "suggestedFix": "Leave zaplaceno empty in state and surface the validation error on submit so the user consciously picks the real payment date."
+  },
+  {
+    "file": "src/components/PortfolioForm.jsx",
+    "line": 49,
+    "severity": "low",
+    "axis": "validation",
+    "title": "Holding date is never validated; empty or malformed dates enter the store",
+    "evidence": "onAdd({\n  coinId: selectedId,\n  ...\n  date,\n});",
+    "explanation": "amount and price are validated but the date input can be cleared (type=date allows an empty value) or hold garbage when restored from state, and it is passed to onAdd unchecked. Holdings keyed/aggregated by purchase date then sort or display incorrectly. Low impact because the input type=date constrains most input.",
+    "suggestedFix": "Validate date with the same YYYY-MM-DD check used elsewhere (jeDatum in records.js) and show an error before calling onAdd."
+  },
+  {
+    "file": "src/views/Growth.jsx",
+    "line": 134,
+    "severity": "low",
+    "axis": "maintainability",
+    "title": "Dead code in LeadDialog handleSubmit: isImportedLead branch unreachable and would crash on lead.data undefined",
+    "evidence": "if (isImportedLead) return;\n  ...\n  const fields = leadFields(values, lead && lead.data);\n  if (isImportedLead) {\n    for (const key of [\"nextContactAt\", \"nextContactNote\"]) {\n      if (Object.hasOwn(lead.data, key)) fields.data[key] = lead.data[key];",
+    "explanation": "handleSubmit returns early when isImportedLead, so the second isImportedLead block can never execute; if it ever did, Object.hasOwn(lead.data, key) throws when lead.data is undefined. Dead code that misleads future maintainers about intended imported-lead behavior.",
+    "suggestedFix": "Delete the unreachable block, or hoist it before the early return if imported leads are meant to keep their follow-up fields on save (with a lead.data || {} guard)."
+  },
+  {
+    "file": "src/views/Activity.jsx",
+    "line": 102,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "Timeline React keys collide for records sharing a date when id is missing",
+    "evidence": "id: \"job-\" + String((j && j.id) || datum),",
+    "explanation": "If two jobs (or two deadlines/promises) lack an id and share the same date, they produce identical keys (\"job-2026-11-27\"), causing React reconciliation glitches in the timeline list (wrong row reuse/stale rendering after deletion). Records from Supabase normally have ids, but locally created or imported rows can transiently lack them.",
+    "suggestedFix": "Include the array index or another stable unique field in the key fallback, e.g. \"job-\" + (j.id || datum + \"-\" + index)."
+  }
+]

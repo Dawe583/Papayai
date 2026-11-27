@@ -1,0 +1,112 @@
+[
+  {
+    "file": "src/data/export.js",
+    "line": 5,
+    "severity": "high",
+    "axis": "security",
+    "title": "CSV export has no formula-injection protection",
+    "evidence": "function csvCell(value) { if (value == null) return \"\"; const text = String(value); if (/[\",\\n\\r]/.test(text)) { return `\"${text.replace(/\"/g, '\"\"')}\"`; } return text; }",
+    "explanation": "csvCell escapes quotes/commas/newlines but never neutralizes cells beginning with =, +, -, or @ (nor leading tab/CR). Any user-controlled text that is exported to CSV (job/invoice descriptions in Cash.jsx:813, portfolio rows in Portfolio.jsx:109, ExportButtons.jsx) is interpolated verbatim. When the victim opens the CSV in Excel or LibreOffice, a cell like '=HYPERLINK(\"https://evil.example\",\"x\")' or '=-2+3+cmd|...' executes as a formula — a standard CSV-injection exfiltration/RCE vector. Because the app is local-first, the attacker surface is any imported data or shared content, but the defect is real and the fix is one line.",
+    "suggestedFix": "In csvCell (or toCSV), if the trimmed text matches /^[=+\\-@\\t]/, prefix it with a single quote (') before writing, e.g. text = \"'\" + text."
+  },
+  {
+    "file": "src/views/Settings.jsx",
+    "line": 125,
+    "severity": "medium",
+    "axis": "data-loss",
+    "title": "Backup export omits vault attachments entirely",
+    "evidence": "const snapshot = { version: 1, exportedAt: new Date().toISOString(), storeData: data, marketData: readMarketState(userId), portfolioHoldings: readHoldings(userId) };",
+    "explanation": "The 'Backup exported' snapshot covers storeData/marketData/holdings but never includes the Document & Receipt Vault stored in the papayai-blobs-v1 IndexedDB database (src/data/vault.js). Restoring this backup on a fresh device silently loses every attached receipt, invoice PDF and document — the export is presented in Settings as a full backup, so users will trust it and lose files. Admittedly blobs can't trivially fit in JSON, but the export should either embed them (base64/zip) or warn that attachments are not included.",
+    "suggestedFix": "Either iterate the vault object store and embed small attachments as base64 (or produce a zip), or display an explicit warning in the backup UI that documents/receipts are excluded."
+  },
+  {
+    "file": "src/data/vault.js",
+    "line": 266,
+    "severity": "high",
+    "axis": "data-loss",
+    "title": "Failed IndexedDB write silently downgraded to volatile memory, reported as success",
+    "evidence": "if (!written) { memoryStore.set(item.id, item); return { ok: true, item, storage: \"memory\" }; }",
+    "explanation": "When the IndexedDB transaction fails (quota exceeded, transaction abort, private-mode eviction), saveAttachment returns ok:true with the blob only in an in-memory Map that vanishes on reload. The caller AttachmentTray.jsx:123 only checks res.ok and tells the user 'Attachment saved offline' — res.storage is never inspected (grep confirms no caller reads .storage). The user believes a receipt is durably stored; it is gone after refresh. This is silent data loss presented as success.",
+    "suggestedFix": "Surface storage:'memory' in the UI (warning toast), or treat an IDB write failure as ok:false with an error message instead of degrading silently."
+  },
+  {
+    "file": "src/data/vault.js",
+    "line": 48,
+    "severity": "low",
+    "axis": "memory",
+    "title": "Module-level memory vault retains up-to-8MB File objects for session lifetime",
+    "evidence": "const DEFAULT_MEMORY_VAULT = new Map(); ... blob: file,",
+    "explanation": "When IndexedDB is unavailable, every attachment's File/Blob object is pinned in a module-level Map until explicitly deleted. Blobs held in memory can keep their backing data resident; at up to 8 MB per file with no eviction cap, a user batch-attaching receipts in private-browsing mode accumulates unbounded memory for the whole session. Fallback memory is intended, but there is no size/count ceiling.",
+    "suggestedFix": "Cap the memory fallback (e.g. max N items or M bytes, evict oldest) or refuse additional memory-only attachments past the cap."
+  },
+  {
+    "file": "src/data/client.js",
+    "line": 155,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "load() returns [] for missing client but null for query error, contradicting the documented merge-safety contract",
+    "evidence": "/* D95 - chyba vraci null, ne []. Prazdna tabulka a neuspesne nacteni se musi lisit, jinak by slouceni ve store prepsalo mistni data. */ export async function load(table) { const client = getSupabase(); if (!client) return []; ... if (error) return null; return data || []; }",
+    "explanation": "The comment explains the module's core invariant: errors must return null (not []) so merges don't overwrite local data with an empty list. Yet the first branch — no configured client — returns [], i.e. exactly the indistinguishable-from-empty-table value the comment forbids. A sync performed while the client is momentarily unconfigured (e.g. right after clearSupabaseConfig, or a malformed saved config) looks like 'all remote tables are empty' to any merge consumer. Additionally select('*') has no pagination, so tables beyond Supabase's default row cap would be silently truncated in any backup/sync path using load().",
+    "suggestedFix": "Return null when the client is missing, matching the error contract; if load() is used for full-table pulls, paginate with .range() until exhausted."
+  },
+  {
+    "file": "src/data/export.js",
+    "line": 45,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "ObjectURL revoked in next animation frame can race the download start in Firefox",
+    "evidence": "anchor.click(); requestAnimationFrame(() => { anchor.remove(); URL.revokeObjectURL(url); });",
+    "explanation": "Revoking the blob URL one frame after click() is fragile: Firefox is known to fail downloads (empty/cancelled file) when the object URL is revoked before its download implementation has resolved the blob, and one requestAnimationFrame can fire before the browser has even started the fetch in some cases (heavy main thread, background tab throttling where rAF is delayed or, conversely, coalesced). The comment claims the deferral is so the browser 'stihl stazeni spustit' but a single rAF is no such guarantee. Same pattern duplicated in AttachmentTray.jsx handleDownload.",
+    "suggestedFix": "Use setTimeout with a few hundred ms (or a few seconds) delay instead of one rAF before revokeObjectURL — the common, battle-tested pattern."
+  },
+  {
+    "file": "src/data/qr.js",
+    "line": 60,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "SPD due date computed with toISOString() is shifted a day back in UTC+ timezones",
+    "evidence": "if (dt instanceof Date) { if (Number.isNaN(dt.getTime())) return \"\"; return dt.toISOString().slice(0, 10).replace(/-/g, \"\"); }",
+    "explanation": "If a caller passes a Date constructed from local date components (e.g. new Date(2026, 5, 14) or a date input parsed as local midnight), toISOString() converts to UTC; in UTC+1/UTC+2 (Czech time, the target users of a Czech QR-payment app) local midnight is 22:00/23:00 UTC of the PREVIOUS day, so the QR payment's DT field is encoded one day early. Czech banking apps reading the QR will prefill the wrong due date. String inputs are unaffected because they bypass conversion.",
+    "suggestedFix": "Format the Date with getFullYear/getMonth/getDate (local components) instead of toISOString, or document/convert callers to pass YYYY-MM-DD strings only."
+  },
+  {
+    "file": "src/data/qr.js",
+    "line": 412,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "QR mask penalty scoring omits rule 3 (finder-like pattern), making mask selection non-compliant with ISO/IEC 18004",
+    "evidence": "function penaltyScore(modules) { ... linePenalty(true); linePenalty(false); ...2x2 blocks... dark-count proportion... }",
+    "explanation": "penaltyScore implements rule 1 (runs >= 5), rule 2 (2x2 blocks) and rule 4 (dark-module proportion), but the 10111010000 / 00001011101 finder-like pattern rule (N3, 40 points per occurrence in rows and columns) is missing entirely. Masks are still valid QR symbols and will scan in practice (decoders don't care which mask), but the chosen mask can be the wrong one per spec, degrading worst-case scannability in difficult print/lighting conditions — the exact scenario payment QR codes face.",
+    "suggestedFix": "Add the N3 evaluation: scan each row/column for the 1:1:3:1:1 pattern with four light modules on either side and add 40 points per hit."
+  },
+  {
+    "file": "src/data/idb.js",
+    "line": 17,
+    "severity": "medium",
+    "axis": "data-loss",
+    "title": "reconcileWorkspace drops proposals, contracts and leads collections",
+    "evidence": "export const WORKSPACE_COLLECTIONS = [ \"jobs\", \"invoices\", \"clients\", \"notes\", \"promises\", \"deadlines\", \"payments\", \"subscriptions\", \"activities\" ]; ... for (const key of WORKSPACE_COLLECTIONS) { ... merged[key] = mergeCollection(localRows, idbRows); }",
+    "explanation": "WORKSPACE_COLLECTIONS omits 'proposals', 'contracts' and 'leads' even though the store persists all twelve collections (store.js EMPTY + EXTRA_IDB_COLLECTIONS). store.js works around this by re-merging EXTRA_IDB_COLLECTIONS manually after calling reconcileWorkspace, so the current single caller is covered — but any other caller of reconcileWorkspace (and the exported function presents itself as the canonical workspace merge) silently discards those collections: merged[key] stays the empty array from prazdnyProstor() regardless of what is in local cache or IndexedDB. Same omission affects workspacesEqual(), which can report two workspaces equal while their proposals/contracts/leads differ, risking skipped persistence writes in any consumer relying on it.",
+    "suggestedFix": "Add 'proposals', 'contracts', 'leads' to WORKSPACE_COLLECTIONS and prazdnyProstor(), and delete the EXTRA_IDB_COLLECTIONS workaround in store.js."
+  },
+  {
+    "file": "src/data/vault.js",
+    "line": 37,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "Shared memory fallback and orphan blobs when backing entities are deleted",
+    "evidence": "const DEFAULT_MEMORY_VAULT = new Map(); ... memoryStore: opts.memoryStore instanceof Map ? opts.memoryStore : DEFAULT_MEMORY_VAULT,",
+    "explanation": "Two related leaks: (1) callers who do not pass their own memoryStore share one global Map across accounts; entries are scope-filtered on read, so no cross-user disclosure, but attachments of a signed-out/deleted account stay in memory forever since nothing purges by accountScope. (2) There is no cascade: deleting a job/client/invoice entity never deletes its attachments — entityKey is just a string 'job:<id>' and nothing in store.js calls deleteAttachment when a record is removed, so orphaned blobs accumulate in IndexedDB quota permanently (8 MB each, counted against the origin quota the workspace itself needs).",
+    "suggestedFix": "Cascade attachment deletion when an entity is deleted (or offer purge-orphans in Settings), and clear per-scope memory entries on sign-out."
+  },
+  {
+    "file": "src/data/storageScope.js",
+    "line": 8,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "Guest scope is a single shared bucket across all signed-out usage",
+    "evidence": "if (userId === null || userId === undefined || userId === \"\") return `${base}::guest`;",
+    "explanation": "All unauthenticated work shares the fixed '::guest' suffix. That is presumably intentional, but combined with the store's scope-activation flow it means: a user who signs out still has their guest data visible to the NEXT signed-out user of the same browser profile — there is no per-identity separation at all in guest mode. For a finance PWA storing clients, invoices and crypto holdings, stale guest financial data persisting across 'sessions' is a mild privacy concern worth documenting or gating behind a confirmation. Not a leak between authenticated users (those are correctly scoped by user id).",
+    "suggestedFix": "Document the shared-guest behavior in the UI, or clear/confirm migration of guest data on sign-in and sign-out transitions."
+  }
+]

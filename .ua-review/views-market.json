@@ -1,0 +1,142 @@
+[
+  {
+    "file": "src/data/marketHooks.js",
+    "line": 46,
+    "severity": "high",
+    "axis": "polling/stale-data",
+    "title": "usePolledFetch shared aliveRef resurrects cancelled fetches, allowing stale data to overwrite fresh data",
+    "evidence": "aliveRef is a single useRef shared across all effect re-runs. Cleanup sets aliveRef.current=false, but the next effect immediately sets it back to true. A fetch started for the previous coinId/fetcher that resolves after re-run passes the `if (!aliveRef.current) return` guard (true again) and calls setData with the OLD coin's chart.",
+    "explanation": "In useChart, changing coinId re-runs the effect. The in-flight fetch for the previous coin is never truly cancelled because the same aliveRef object is flipped back to true by the new effect. Whichever fetch resolves last wins, so the chart for coin A can overwrite the chart of newly selected coin B. Same race applies to the skip-tick/refresh overlap: overlapping run() invocations have no ordering guard, last-to-resolve wins regardless of when it started.",
+    "suggestedFix": "Use a per-effect invocation token or incrementing request id: capture a local `alive` variable inside the effect closure (the standard pattern used in Trends.jsx) or compare a request sequence number before calling setData."
+  },
+  {
+    "file": "src/data/marketHooks.js",
+    "line": 74,
+    "severity": "high",
+    "axis": "stale-data",
+    "title": "useChart never resets data when coinId changes, so the previous coin's chart is shown for the new coin",
+    "evidence": "useChart(coinId) calls usePolledFetch(fetcher, 0); setData is only called on successful fetch. When coinId changes, `data` still holds the old coin's chart while the new fetch is in flight, and permanently if the fetch fails (error is set but data is not cleared).",
+    "explanation": "CoinDetail renders PriceChart chart={chart} for coinId; after navigating #coin/bitcoin -> #coin/ethereum, the bitcoin price history is displayed under ethereum until the fetch completes, or forever on error. Combined with the aliveRef race, the wrong coin's data is a persistent visible defect. There is also no keying by coinId anywhere.",
+    "suggestedFix": "Reset state when fetcher identity changes (setData(null) at the start of the effect or when run starts), or key the returned data with the coinId it belongs to and let consumers ignore mismatches."
+  },
+  {
+    "file": "src/data/coinlore.js",
+    "line": 24,
+    "severity": "high",
+    "axis": "data-integrity",
+    "title": "CoinLore fallback uses numeric string ids incompatible with CoinGecko ids, breaking coin detail, alerts and watchlist",
+    "evidence": "fetchCoinLoreMarkets maps `id: String(r.id)` producing ids like \"90\" (bitcoin), while CoinGecko path produces \"bitcoin\". Consumers navigate window.location.hash = \"#coin/\" + m.id and useChart/fetchChart call CoinGecko /coins/<id>/market_chart.",
+    "explanation": "When CoinGecko fails and fallback engages, clicking a coin in Markets/Screener/Watchlist navigates to #coin/90; fetchChart('90') then queries CoinGecko which does not know id 90, so the detail/chart always fail. Alerts and watchlist entries keyed by one scheme silently stop matching when markets flip between the two sources (prices map in WatchlistView is keyed by m.id, so alert coinId 'bitcoin' never matches fallback id '90'). Mixed ids across polls make watchlist/alerts flaky depending on which API served the last poll.",
+    "suggestedFix": "Map CoinLore ids to CoinGecko slug ids via a symbol/name lookup table, or keep the fallback data in a separate clearly-flagged namespace and disable navigation/alerting when ids are not CoinGecko-compatible."
+  },
+  {
+    "file": "src/views/Compare.jsx",
+    "line": 66,
+    "severity": "medium",
+    "axis": "error-handling",
+    "title": "Compare view permanently locks out the user when a chart fails to load",
+    "evidence": "if (!chartA || !chartB) { return (<section>...<p>Select coins with history.</p>) } — the early return happens BEFORE the CoinSelect controls are rendered, and useChart exposes no retry/refresh path here.",
+    "explanation": "If either chart fetch errors (rate limit, network, invalid id), chart stays null forever (intervalMs=0, no retry). The user cannot change the selected coins because the selects are only rendered after both charts exist, and there is no error message or retry button — the view is a dead end until a full page reload.",
+    "suggestedFix": "Render the coin selectors unconditionally and only gate the chart area; surface the error from useChart and offer a retry, or re-fetch on coin change failure."
+  },
+  {
+    "file": "src/views/WatchlistView.jsx",
+    "line": 38,
+    "severity": "medium",
+    "axis": "effect-loop",
+    "title": "syncAlerts effect dependency is unstable — function identity changes every store render, effect re-runs on every render",
+    "evidence": "useEffect(..., [markets, syncAlerts]) — syncAlerts is a plain closure recreated on every MarketStateProvider render (defined inline in the component body, no useCallback), so the dependency array never stabilizes and the effect fires on every render of consumers.",
+    "explanation": "Every render of any component using useMarket recreates syncAlerts, retriggering this effect and re-running checkAlerts + setState for every markets consumer. The setState updater bails out with `if (!changed) return prev`, avoiding an infinite loop, but each sync still performs full alert evaluation and the extra renders/effect churn are wasteful; the eslint-disable comment papers over the fact that `prices` is also a fresh object every render. The same missing memoization applies to toggleWatch/addAlert/removeAlert/clearTriggered, invalidating memoized children.",
+    "suggestedFix": "Wrap the store actions (syncAlerts, toggleWatch, addAlert, removeAlert, clearTriggered) in useCallback and the context value in useMemo."
+  },
+  {
+    "file": "src/data/marketStore.js",
+    "line": 48,
+    "severity": "medium",
+    "axis": "validation",
+    "title": "addAlert accepts NaN/invalid target and never invokes validateAlert",
+    "evidence": "target: Number(target) is stored unconditionally; no call to validateAlert from data/alerts.js even though that module exists with proper validation. addAlert({coinId, symbol, target: 'abc'}) stores target: NaN.",
+    "explanation": "An alert with target NaN can never trigger (splneno returns false for non-finite target), so it silently occupies the alert list forever. validateAlert exists in alerts.js precisely for this but the store bypasses it; correctness depends entirely on every caller (AlertForm) validating first — the store itself is unsafe as the persistence boundary.",
+    "suggestedFix": "Run validateAlert (or at minimum Number.isFinite(target) && target > 0) inside addAlert and return null for invalid input."
+  },
+  {
+    "file": "src/data/crypto.js",
+    "line": 55,
+    "severity": "medium",
+    "axis": "error-handling",
+    "title": "CoinGecko fallback treats HTTP-error-shaped-but-valid responses as success and swallows JSON parse edge cases",
+    "evidence": "getJson throws only when !res.ok; fetchMarkets catches ANY error including transient network failure and immediately falls to CoinLore. When CoinGecko returns HTTP 200 with an error payload object (rate-limit body), raw is not an array and `return []` silently yields an empty market list instead of falling back.",
+    "explanation": "CoinGecko's free API sometimes returns 200-class error bodies; `if (!Array.isArray(raw)) return []` then produces an empty markets array, clearing tables/heatmaps/portfolio pricing with no error surfaced — usePolledFetch treats it as a successful fetch and clears the error state, so users see empty UI with no indication of failure. Also mixing: fallback flip-flops between CoinGecko and CoinLore across polls, compounding the id-mismatch defect.",
+    "suggestedFix": "Treat non-array responses as errors (throw) so the fallback engages or error propagates, and keep a `source` flag on results so consumers know which id scheme is active."
+  },
+  {
+    "file": "src/data/marketHooks.js",
+    "line": 54,
+    "severity": "medium",
+    "axis": "polling",
+    "title": "Every useMarkets/useGlobal consumer spawns an independent poller — duplicate API traffic multiplied per mounted view",
+    "evidence": "useMarkets() is called independently in Markets, Portfolio, Screener, CoinDetail, WatchlistView, Compare, ConverterView (and their child components). There is no shared cache or context; each hook instance creates its own setInterval(fetch, 60000) hitting CoinGecko /coins/markets.",
+    "explanation": "Views mounting simultaneously (or sequentially during navigation, plus multiple component-level consumers) multiply requests against CoinGecko's strict free-tier rate limit (roughly 5-15/min), virtually guaranteeing 429s — which then flip users onto the id-incompatible CoinLore fallback, compounding the other defects. The document.hidden check only skips ticks, it does not reduce per-instance duplication.",
+    "suggestedFix": "Hoist market data into a shared context/provider or single-flight cache keyed by endpoint so all consumers share one poller."
+  },
+  {
+    "file": "src/data/marketHooks.js",
+    "line": 20,
+    "severity": "low",
+    "axis": "polling",
+    "title": "Hidden-tab tick skipping makes data arbitrarily stale with no catch-up indicator",
+    "evidence": "tick() returns early when document.hidden; there is no visibilitychange listener to trigger an immediate refresh when the user returns to the tab.",
+    "explanation": "After a long background period, the user sees stale prices for up to a full extra interval (60s) after refocusing; alerts evaluated in WatchlistView use these stale prices, so triggered/missed alerts reflect outdated data with no staleness hint in the UI.",
+    "suggestedFix": "Add a visibilitychange listener that runs an immediate fetch when the document becomes visible again."
+  },
+  {
+    "file": "src/data/crypto.js",
+    "line": 15,
+    "severity": "low",
+    "axis": "error-handling",
+    "title": "fetchCrypto has no fallback and no per-coin resilience; one malformed section nulls prices",
+    "evidence": "fetchCrypto hits simple/price directly with no CoinLore fallback (unlike fetchMarkets). `raw[coin.id] || {}` silently yields null prices when a coin is missing.",
+    "explanation": "Dashboard rates (useRates) show null prices with a generic 'Rates unavailable' only for full failure; partial data silently degrades. Minor since only three coins and they are the most liquid, but inconsistent with the markets fallback strategy.",
+    "suggestedFix": "Surface partial-failure state or reuse the same fallback path."
+  },
+  {
+    "file": "src/views/Trends.jsx",
+    "line": 36,
+    "severity": "low",
+    "axis": "error-handling",
+    "title": "Failed trends fetches leave loading=false with silently empty sections and no error or retry",
+    "evidence": "Promise.allSettled: rejected sources simply never call their setters; sentiment stays null, trending/categories stay []. No error state is surfaced and there is no retry mechanism.",
+    "explanation": "User cannot distinguish 'no data exists' from 'fetch failed'. Low severity because the empty states are at least rendered gracefully by children, but a transient network error requires a full page reload to recover.",
+    "suggestedFix": "Track per-source errors and show a retry affordance."
+  },
+  {
+    "file": "src/views/Portfolio.jsx",
+    "line": 80,
+    "severity": "low",
+    "axis": "stale-data",
+    "title": "Portfolio values silently mix stale/null prices with no staleness or unpriced indication in totals",
+    "evidence": "portfolioStats/analyzePortfolioPro price rows from useMarkets data; unpriced rows are counted (pro.unpricedCount) but costBasis/currentValue totals silently exclude them while the header presents totals as complete. When markets are null (initial load or total failure), all rows are unpriced and totals show 0/Not recorded.",
+    "explanation": "When the poll fails or markets haven't loaded, the summary presents cost basis 0 / empty values with no error banner, even though useMarkets exposes `error` which Portfolio never reads. Users see a misleading zero-value portfolio during outages.",
+    "suggestedFix": "Consume the error/loading fields from useMarkets and display a banner when prices are unavailable or stale."
+  },
+  {
+    "file": "src/data/marketHooks.js",
+    "line": 33,
+    "severity": "low",
+    "axis": "polling",
+    "title": "Overlapping run() invocations have no ordering guard (last-to-resolve wins)",
+    "evidence": "refresh() or a tick can fire while a previous run() is still awaiting fetcher(); there is no request-sequence check — whichever promise settles last calls setData.",
+    "explanation": "Under slow networks a stale response started earlier can overwrite fresher data from a later tick. Lower severity than the coinId race since data is for the same endpoint, but pct/price regressions of one interval are visible flicker.",
+    "suggestedFix": "Track a monotonically increasing request id inside run() and only commit results for the latest id."
+  },
+  {
+    "file": "src/data/crypto.js",
+    "line": 49,
+    "severity": "low",
+    "axis": "api-misuse",
+    "title": "perPage/page interpolated into query without encoding or clamping",
+    "evidence": "\"&per_page=\" + perPage + \"&page=\" + page — callers pass numbers so it works today, but unlike vsCurrency these are not encoded/validated; negative or non-integer input would produce a bad request that silently falls into fallback or [].",
+    "explanation": "Minor robustness issue; also sparkline=true on every 60s poll significantly inflates the response payload for all consumers even though only heatmap/sparkline consumers use it.",
+    "suggestedFix": "Clamp/encode numeric params; consider dropping sparkline for consumers that don't need it."
+  }
+]

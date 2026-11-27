@@ -1,0 +1,142 @@
+[
+  {
+    "file": "supabase/migrations/20261125000000_membership_lifecycle.sql",
+    "line": 148,
+    "severity": "high",
+    "axis": "security",
+    "title": "Signup auto-provisions workspace for any internet stranger, bypassing the povoleni allowlist",
+    "evidence": "create trigger workspace_po_registraci after insert on auth.users for each row execute function private.zajisti_workspace_po_registraci();  -- inserts workspace + workspace_clen role='owner' for every new user, no povoleni check",
+    "explanation": "The whole security model since 0002_prihlaseni.sql is 'registrovat se může kdokoliv, vidět smí jen ten, kdo je v povoleni' — je_nas() gates access by the allowlist. But the workspace/ownership migration chain (20261025000000, 20260926180000) replaced je_nas() with owner_user_id = auth.uid() RLS on all 19 personal tables plus faktury. Any stranger who registers on the public Supabase endpoint now automatically gets an owner-provisioned workspace and can write/read unlimited rows in klienti, zakazky, platby, faktury etc. — the allowlist never gates them. Combined with workspace_vytvor 'with check (true)' there is no quota at all.",
+    "suggestedFix": "Either gate the signup provision and the workspace/ownership policies by je_nas(), or explicitly decide the product is now open registration and remove the povoleni machinery (and stop claiming the allowlist exists in migration headers)."
+  },
+  {
+    "file": "supabase/migrations/20261025000000_workspace_membership.sql",
+    "line": 210,
+    "severity": "high",
+    "axis": "correctness",
+    "title": "Owner cannot see other workspace members — workspace_clen SELECT policy shows only own rows",
+    "evidence": "create policy workspace_clen_cte on public.workspace_clen for select to authenticated using (uzivatel_id = auth.uid());",
+    "explanation": "An owner can insert/update other members' rows (workspace_clen_pis requires role='owner'), but can never list them: the SELECT policy returns only rows where the viewer is the member. So an owner cannot see who is in their workspace, cannot pick a target for private.prenes_vlastnictvi() (the UI can't enumerate members), and can't verify invites. This breaks the entire membership-management feature that 20261125000000 built (atomic ownership transfer needs 'new owner must already be a workspace member').",
+    "suggestedFix": "Extend the SELECT policy: using (uzivatel_id = auth.uid() or private.workspace_role(workspace_id) is not null) — members of the same workspace should see each other."
+  },
+  {
+    "file": "supabase/migrations/20261125000000_membership_lifecycle.sql",
+    "line": 17,
+    "severity": "medium",
+    "axis": "security",
+    "title": "Race in first-membership claim: workspace_bez_clenu check is not serialized, empty workspaces can be hijacked",
+    "evidence": "create policy workspace_clen_prvni ... with check (uzivatel_id = auth.uid() and role = 'owner' and not private.workspace_has_membership() and private.workspace_bez_clenu(public.workspace_clen.workspace_id));",
+    "explanation": "RLS WITH CHECK evaluates the predicate at insert time in each transaction's snapshot. Two concurrent registrations inserting into the same freshly created workspace both see it as memberless, so both become owners; or an attacker watching for victim-created empty workspaces (insert into workspace is unrestricted, ids leak via error/returning paths) can claim one before the victim's own membership insert commits. The advisory-lock path in private.zajisti_vlastni_workspace() avoids this, but the raw insert path remains open and any client bypassing the RPC is exposed.",
+    "suggestedFix": "Make first-membership creation only possible through private.zajisti_vlastni_workspace() (revoke direct INSERT except via the function) or serialize claims with a lock inside a SECURITY DEFINER function; drop the raw insert race window."
+  },
+  {
+    "file": "supabase/migrations/0001_zaklad.sql",
+    "line": 309,
+    "severity": "high",
+    "axis": "security",
+    "title": "profily and firma still use je_nas() FOR ALL — any allowlisted user can rewrite anyone's profile and shared company settings",
+    "evidence": "foreach t in array array['profily','firma','klienti',...] ... create policy pis_%1$s ... for all using (public.je_nas()) with check (public.je_nas())",
+    "explanation": "The ownership migration (20260926180000) owner-scoped the 19 personal tables, but profily and firma were explicitly left out. profily rows are keyed by uid yet any allowlisted member can UPDATE another person's profile (clovek slug, jmeno, gh handle) or DELETE it — deleting a profile row cascades nothing but breaks login-name mapping. firma is intentionally shared, but writes to it have no verze column and no optimistic concurrency: two users editing company settings overwrite each other silently under the LWW sync. The '3 people see everything' rationale in 0001 predates the trust reduction done everywhere else.",
+    "suggestedFix": "Scope profily writes to uid = auth.uid() (select can stay team-wide); add verze + papayai_zvys_verzi trigger to firma or accept/document the concurrent-edit data loss."
+  },
+  {
+    "file": "supabase/migrations/20261119230000_faktury_table.sql",
+    "line": 4,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "faktury table lacks verze column — no CAS conflict detection for the newest sync table",
+    "evidence": "create table if not exists public.faktury (id text primary key, ... zmeneno timestamptz not null default now()); -- no verze column, no papayai_zvys_verzi trigger",
+    "explanation": "20261025000001_verze_cas.sql added verze + increment triggers to all 19 personal tables so concurrent edits across devices raise 'konflikt' instead of silent LWW loss. faktury — created after that migration, and invoices are exactly the rows where concurrent edits hurt (marking paid on one device, editing amount on another) — has neither verze nor the trigger. Sync therefore silently loses invoice edits that other tables would catch.",
+    "suggestedFix": "Add verze integer not null default 0 and the papayai_zvys_verzi before-update trigger to public.faktury (and to any future sync table — the table list is copy-pasted in four migrations and already drifting)."
+  },
+  {
+    "file": "supabase/migrations/20261025000000_workspace_membership.sql",
+    "line": 226,
+    "severity": "medium",
+    "axis": "architecture",
+    "title": "Workspace sharing is dead weight: policies require owner_user_id = auth.uid(), so members never see each other's rows",
+    "evidence": "using (... and owner_user_id = (select auth.uid()) and workspace_id is not null and private.workspace_role(...) is not null)",
+    "explanation": "The workspace_role check is redundant — it only passes for rows the caller already owns, and since every row's owner is in some workspace, the policy is equivalent to plain owner_user_id = auth.uid(). A 'member' added to a workspace sees zero shared business rows in all 19+1 tables. Either the workspace column on rows is pointless complexity, or the intended sharing model (workspace members read/write shared data) is unimplemented. Either way the schema now implies a capability that does not exist, and 20261125000000 documents 'owner-only viditelnost business radku beze zmeny' — i.e., the contradiction is known but unresolved.",
+    "suggestedFix": "Decide: either implement shared visibility (using workspace_role is not null without owner restriction for SELECT, with writes still owner-bound or role-bound) or drop workspace_id from business rows and keep workspace purely as a provisioning artifact."
+  },
+  {
+    "file": "supabase/migrations/20261025000000_workspace_membership.sql",
+    "line": 52,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "dopln_workspace silently files rows into the user's oldest workspace with no client control",
+    "evidence": "select w.id into new.workspace_id from public.workspace w join public.workspace_clen wc ... order by wc.created_at, wc.workspace_id limit 1;",
+    "explanation": "If a user ever ends up in two workspaces (the schema supports it, prenes_vlastnictvi/invites assume it), all their inserts land in whichever membership row is oldest — nondeterministic from the user's perspective and impossible to correct, since the owner-scoped RLS with check then ties visibility of the row to that workspace. Rows written while 'in' workspace B appear under workspace A. There is no client-selectable active workspace and no way to move a row (UPDATE of workspace_id is technically possible but uncontrolled).",
+    "suggestedFix": "Either enforce one-workspace-per-user (unique index on workspace_clen.uzivatel_id) making the ORDER BY harmless, or let the client pass workspace_id explicitly and validate membership in the trigger instead of guessing."
+  },
+  {
+    "file": "supabase/migrations/20261119230000_faktury_table.sql",
+    "line": 20,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "No CHECK constraints on enum-like columns across business tables (faktury.stav, workspace_clen.role, klienti.stav, zakazky.faze...)",
+    "evidence": "stav text not null default 'open', -- faktury; role text not null default 'member' -- workspace_clen",
+    "explanation": "Values like stav='open'/'paid' are free-text. A typo'd value from any client version passes the write path (RLS checks ownership, not content) and then silently mismatches every equality filter ('paid', 'open') in app queries and SQL like workspace_role() = 'owner'. workspace_clen.role is the worst case because it is a security boundary: an owner degrading a member with a misspelled role string, or a client bug writing role='Owner', breaks the owner-guard counting logic's assumptions. The li_* tables did this right (li_jobs_status_check, li_search_usage_source_check) — the business tables never got the same treatment.",
+    "suggestedFix": "Add CHECK constraints for the enum-ish columns, at minimum workspace_clen.role in ('owner','member') and faktury.stav, following the precedent in 0021_li_navrh.sql."
+  },
+  {
+    "file": "supabase/migrations/20260926180000_vlastnictvi_dat.sql",
+    "line": 289,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "smaz_ucet() hard-deletes all personal rows via cascade, bypassing the smazano soft-delete sync model",
+    "evidence": "alter table public.%1$I add column if not exists owner_user_id uuid references auth.users(id) on delete cascade",
+    "explanation": "Documented as intentional in the migration, but worth flagging: the sync model everywhere else is soft-delete (smazano flag) precisely so deletions propagate to other devices. Account deletion instead hard-deletes rows server-side; any offline device still holding those rows will, after the account is gone, be unable to sync at all (auth fails) — acceptable — but if the deletion is partial or retried, the local cache retains personal data with no server counterpart and no tombstone propagation path. Also note deleting a user in the Supabase dashboard (admin action) now destroys their business data with no soft-delete recovery window, which the original 0006 design explicitly avoided ('nesmí odnést firemní knihy').",
+    "suggestedFix": "Accept and document (the migration mostly does), but consider a retention trigger that snapshots rows into an archive table before cascade, since LWW sync gives no recovery path."
+  },
+  {
+    "file": "supabase/migrations/20260919120000_li_worker_contract.sql",
+    "line": 45,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "Global unique index on normalized LinkedIn URL collides across users and leaks lead existence",
+    "evidence": "create unique index li_leads_linkedin_unique on public.li_leads(public.li_profile_url(linkedin_url)) where nullif(btrim(linkedin_url),'') is not null;",
+    "explanation": "After per-owner RLS, two different users cannot both track the same LinkedIn person: the second insert violates the unique index even though the rows would be invisible to each other. Worse, the 23505 error tells the second user that someone already has this lead — a small cross-tenant information leak. The index should be composite with the derived owner (account → owner_user_id) or per-account.",
+    "suggestedFix": "Replace with unique index on (account, li_profile_url(linkedin_url)) so collisions are scoped to the same sending account."
+  },
+  {
+    "file": "supabase/migrations/20260907211436_quant_security_integrity_hardening.sql",
+    "line": 273,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "je_nas() correctness depends on the povoleni SELECT policy existing — coupling across two migrations",
+    "evidence": "create or replace function public.je_nas() ... security invoker ... exists (select 1 from public.povoleni p where lower(p.mail) = lower(...))",
+    "explanation": "Converted to SECURITY INVOKER (good hardening), je_nas() now returns true only if the caller can see their own row in povoleni — which depends entirely on the cte_povoleni policy created in 20260922000000 (own email only). The hardening migration itself first created 'for select to public using (auth.role() = authenticated)' which makes every authenticated user pass je_nas() regardless of allowlist membership — i.e., for the window between these two migrations being applied, the allowlist was effectively off. If anyone ever recreates or widens the povoleni SELECT policy, the allowlist silently disables everywhere. There is no test or guard tying the two together.",
+    "suggestedFix": "Add a comment/test asserting je_nas() semantics against a non-allowlisted user, or keep a private security-definer copy of the allowlist lookup decoupled from the user-facing SELECT policy."
+  },
+  {
+    "file": "supabase/migrations/20261125000000_membership_lifecycle.sql",
+    "line": 148,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "Signup provision trigger swallows all exceptions — users can end up workspaceless and unable to write anything",
+    "evidence": "exception when others then -- Provision nesmi shodit registraci ... return new;",
+    "explanation": "If workspace provisioning fails during signup (e.g. transient constraint violation), the user is created with no membership. Since dopln_workspace sets workspace_id null and the RLS requires workspace_id is not null for both select and write, every insert the user makes is rejected and existing rows are invisible — the app appears completely broken rather than half-provisioned. Recovery depends on the client calling the provision RPC, but that RPC lives in the private schema which PostgREST does not expose by default — verify it is actually reachable, otherwise recovery is impossible without SQL access.",
+    "suggestedFix": "Expose the provision path via a public-schema wrapper (public.zajisti_muj_workspace()) so the client has a guaranteed recovery path, and surface the failure instead of silent catch-all."
+  },
+  {
+    "file": "supabase/migrations/20261125000000_membership_lifecycle.sql",
+    "line": 95,
+    "severity": "low",
+    "axis": "security",
+    "title": "private.prenes_vlastnictvi demotes ALL other owners, not just the caller",
+    "evidence": "update public.workspace_clen set role = 'member' where workspace_id = p_workspace_id and role = 'owner' and uzivatel_id <> p_novy_owner;",
+    "explanation": "Any single owner can unilaterally strip ownership from every other owner in the workspace in one call, without their consent or any audit record. In a workspace with multiple owners this is a denial-of-control attack by a rogue or compromised owner. The function name implies transferring the caller's own ownership; the implementation is a takeover.",
+    "suggestedFix": "Demote only the caller (auth.uid()), leaving other owners intact — or document and gate the multi-owner reset behind a separate explicit function."
+  },
+  {
+    "file": "supabase/migrations/20260926200000_lead_na_zakazku.sql",
+    "line": 76,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "zakazky_leady has no workspace_id / zmeneno / verze / smazano — outside the sync contract entirely",
+    "evidence": "create table if not exists public.zakazky_leady (lead_id text primary key references public.li_leads(id) on delete cascade, zakazka_id text not null references public.zakazky(id) on delete cascade, owner_user_id uuid not null, ...)",
+    "explanation": "The lead→job link table participates in business data but has no zmeneno timestamp, no soft-delete, no verze, and no workspace column. If the client's sync engine treats it as a collection it cannot do incremental sync (no zmeneno index/column); hard cascade delete means a deleted zakazka or lead silently unlinks with no tombstone. Combined with the missing INSERT policy (writes are RPC-only) client code that tries to manage these links directly will fail opaquely.",
+    "suggestedFix": "Add zmeneno + dotkni_se trigger at minimum if clients read this table incrementally; document or enforce the RPC-only write path in client code."
+  }
+]

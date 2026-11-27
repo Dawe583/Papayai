@@ -1,0 +1,92 @@
+[
+  {
+    "file": "supabase/functions/morning-brief/index.ts",
+    "line": 84,
+    "severity": "high",
+    "axis": "security",
+    "title": "Unauthenticated trigger: verify_jwt = false and no in-function authorization check",
+    "evidence": "supabase/config.toml:418-419 `[functions.morning-brief] verify_jwt = false`; the Deno.serve handler checks only method == POST and never validates any caller credential (no authorization/apikey/secret check) before running the digest loop and sending Web Push.",
+    "explanation": "Anyone on the internet can POST to the function URL. Per request this triggers REST reads with the service role key, outbound Web Push sends, and deletion of subscriptions on 404/410 responses. The last_sent_local_date dedup limit prevents same-day repeat notifications, but an attacker can still: (1) trigger push sends at will the moment dedup resets, (2) observe the report counts (due/sent/gone/failed) which leak how many subscriptions exist and are active, (3) generate unbounded service-role database traffic and push-service egress cost at zero cost to themselves. There is no shared secret, no cron JWT validation, nothing. Compare li-discovery, which implements sameSecret() against a scheduler secret for exactly this purpose.",
+    "suggestedFix": "Require a shared scheduler secret header (constant-time comparison like li-discovery's sameSecret) or validate a service_role/anon JWT before proceeding; return 401 otherwise."
+  },
+  {
+    "file": "supabase/functions/morning-brief/index.ts",
+    "line": 120,
+    "severity": "medium",
+    "axis": "reliability",
+    "title": "One failed invoice fetch aborts the entire digest run, starving later subscriptions",
+    "evidence": "const invoices = await rest(url, key, 'faktury?owner_user_id=eq.' + ...) — this await sits inside the for loop but OUTSIDE the inner try/catch (the try only wraps sendWebPush onward). A failure propagates to the outer catch which returns 500 for the whole invocation.",
+    "explanation": "rest() throws on any non-OK response or 15s timeout. If the invoice query for one due subscription fails transiently (postgrest hiccup, timeout), the exception escapes the loop, every remaining due subscription never gets processed, and those users silently miss their morning brief even though the failure had nothing to do with them. The per-send failure handling (try/catch around sendWebPush) shows the intended isolation granularity, but the invoice fetch was left outside it.",
+    "suggestedFix": "Move the invoices rest() call inside the per-subscription try (or wrap it) so a per-user failure increments report.failed and the loop continues."
+  },
+  {
+    "file": "public/sw.js",
+    "line": 75,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "cache.put not wrapped in event.waitUntil — browser may kill the SW before the cache write lands",
+    "evidence": "event.respondWith(fetch(request).then((response) => { if (response && response.ok) { const copy = response.clone(); caches.open(CACHE).then((cache) => cache.put(request, copy)); } return response; }) ...)",
+    "explanation": "The cache write is a floating promise outside both respondWith's lifetime extension and any waitUntil. Once the response is delivered the service worker is eligible for termination; the open/put chain can be interrupted mid-write, so cache entries are silently missing or the write never happens. The offline fallback path then fails for exactly the resources the user already visited, defeating the core purpose of the network-first cache. This is the classic SW caching bug — every async cache update in a fetch handler must extend the event lifetime.",
+    "suggestedFix": "Wrap the write: event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy))) before returning the response."
+  },
+  {
+    "file": "public/sw.js",
+    "line": 73,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "Unbounded cache growth: every same-origin GET is cached with no eviction or filtering",
+    "evidence": "if (response && response.ok) { ... cache.put(request, copy) } — keyed by the full request URL including query strings, no cap, no eviction policy anywhere in the worker.",
+    "explanation": "Any same-origin URL with varying query parameters (share links, cache-busters, future API-on-origin routes) adds a permanent entry. Cache storage is quota-bound and unbounded growth can eventually evict or fail writes for the app shell itself. There is also no content-type or route filtering, so large binary responses are duplicated into cache storage.",
+    "suggestedFix": "Restrict runtime caching to known static asset paths or add a simple LRU/size cap; skip URLs with query strings."
+  },
+  {
+    "file": "build.mjs",
+    "line": 23,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "Missing VITE_ env vars silently bake empty-string Supabase URL/anon key into production builds",
+    "evidence": "PROCESS_ENV_SUPABASE_URL: JSON.stringify(process.env.VITE_SUPABASE_URL || \"\"), PROCESS_ENV_SUPABASE_ANON_KEY: JSON.stringify(process.env.VITE_SUPABASE_ANON_KEY || \"\")",
+    "explanation": "If the CI variables are renamed, expired, or the workflow env block is dropped, the build still succeeds and produces a deployable bundle that fails only at runtime in users' browsers (or silently falls back to the hardcoded DEFAULT_SUPABASE_URL in src/data/client.js, masking a misconfigured deploy entirely). A build whose entire purpose includes wiring config should fail loudly when required config is absent.",
+    "suggestedFix": "Throw when VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are unset in production builds (e.g. when CI=true), rather than substituting empty strings."
+  },
+  {
+    "file": "build.mjs",
+    "line": 44,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "dist/ is never cleaned — stale files from previous builds survive into the deploy artifact",
+    "evidence": "cpSync(publicDir, dist, { recursive: true }) and writeFileSync overwrite known files, but nothing removes pre-existing dist contents; the whole directory is uploaded by actions/upload-pages-artifact (path: dist).",
+    "explanation": "Files removed from public/ or renamed build outputs persist in dist forever and get deployed to GitHub Pages. Old hashed/service-worker variants or deleted assets remain publicly reachable, which is exactly the kind of stale-content exposure the content-hash cache versioning in the same file tries to prevent.",
+    "suggestedFix": "rmSync(dist, { recursive: true, force: true }) at build start (or build into a fresh temp dir and rename)."
+  },
+  {
+    "file": ".github/workflows/ci.yml",
+    "line": 7,
+    "severity": "low",
+    "axis": "security",
+    "title": "No top-level permissions restriction; pull_request runs execute arbitrary repo code with default GITHUB_TOKEN",
+    "evidence": "jobs.test-and-build has no permissions block and there is no workflow-level permissions key; `on: pull_request` runs npm ci && npm test, executing code from the PR (postinstall scripts, test files) with whatever default token permissions the repository settings grant.",
+    "explanation": "If the repository default token permission is permissive (read-write), a malicious fork PR can exfiltrate or abuse the token during npm install/test. Secrets are not exposed here (the deploy job correctly uses only vars, and its `if: github.ref == 'refs/heads/main'` gate prevents PR execution), so the exposure is limited to token abuse, but the fix is one line.",
+    "suggestedFix": "Add top-level `permissions: contents: read` and keep the elevated pages/id-token permissions only on the deploy job."
+  },
+  {
+    "file": "supabase/functions/morning-brief/index.ts",
+    "line": 143,
+    "severity": "low",
+    "axis": "security",
+    "title": "Internal error details returned to unauthenticated callers",
+    "evidence": "return json({ ok: false, error: error instanceof Error ? error.message : 'digest failed' }, 500) — error.message includes e.g. 'rest push_subscriptions?... -> 500' with route names and upstream status codes.",
+    "explanation": "Combined with the missing auth on this function, any internet caller can probe the endpoint and receive internal REST route names, upstream failure statuses, and infrastructure shape information useful for further attacks. Compare li-discovery, which deliberately returns a generic 'Discovery request failed' message.",
+    "suggestedFix": "Log the detailed error server-side (console.error) and return a generic message to the caller."
+  },
+  {
+    "file": "supabase/functions/li-discovery/index.ts",
+    "line": 142,
+    "severity": "low",
+    "axis": "security",
+    "title": "503 response enumerates exactly which secret keys are missing from backend config",
+    "evidence": "const missing = required.filter(key => !runtimeEnv[key]?.trim()); if (missing.length) return json({ error: 'Backend configuration incomplete', missing }, 503);",
+    "explanation": "The missing array discloses internal configuration key names and which of them are absent, to any caller who passes auth (or, for the health path timing, before deep validation). Key names like SERPER_KEY/PLACES_KEY/PAPAYAI_NVIDIA_KEY reveal the exact third-party providers in use, information useful for targeted attacks or cost exploitation. Minor, since it requires an authenticated workspace session, but unnecessary disclosure.",
+    "suggestedFix": "Return a generic configuration error and log the missing keys server-side only."
+  }
+]

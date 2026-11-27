@@ -1,0 +1,122 @@
+[
+  {
+    "file": "src/data/supabaseSync.js + src/data/store.js",
+    "line": 281,
+    "severity": "critical",
+    "axis": "correctness",
+    "title": "Outbox read-modify-write race silently drops mutations enqueued during a flush",
+    "evidence": "store.js:273 `const currentOutbox = readOutbox(storage);` … store.js:281 `flushOutbox(client, currentOutbox, …)` — flushOutbox then does `writeOutbox(remaining, options.storage)` overwriting the whole key; meanwhile queueMutation (store.js:462) does `enqueueOutbox(readOutbox(storage), …)` on whatever the file holds mid-flight.",
+    "explanation": "Both syncNow and scheduleBackgroundFlush snapshot the outbox, flush asynchronously, then rewrite the outbox key wholesale with only the failed remainder. Any mutation the user makes while the flush network round-trip is in flight is enqueued onto the old (or half-written) file content and then overwritten when the flush completes — the entry disappears from the outbox and is never pushed to the server. Because flushOutbox always rewrites the file even on full success (`writeOutbox([], …)`), the window exists on every sync, and the larger/slower the batch the wider the race. This is silent server-sync data loss of user edits.",
+    "suggestedFix": "Serialize all outbox mutations through a single in-memory queue/mutex (flush reads, and before writing `remaining`, re-reads the file and re-appends entries not present in the snapshot it flushed — e.g. merge by key: `remaining + entries-whose-key-is-not-in-original-queue`)."
+  },
+  {
+    "file": "src/data/store.js",
+    "line": 541,
+    "severity": "high",
+    "axis": "correctness",
+    "title": "updateRecord/removeRecord/convertProposalToJob capture rows inside a setState updater and enqueue only if the updater ran synchronously",
+    "evidence": "store.js:541-546 `zapsat(collection, (rows) => { const nextRows = patchRecord(rows, id, patch); updatedRow = nextRows.find(…) || null; return nextRows; }); if (updatedRow) queueMutation(collection, \"update\", updatedRow);` — same pattern at line 556-561 (removeRecord) and 715-753 (convertProposalToJob).",
+    "explanation": "React does not guarantee that a useState updater executes synchronously during the setState call; when updates are batched/deferred (concurrent rendering, or when an update is already pending on the same hook), the updater runs later at render time. In that case `updatedRow`/`deletedRow`/`updatedProposal` is still null when `queueMutation` is evaluated, so the mutation is applied locally but is NEVER written to the outbox — the edit never reaches Supabase. Since zapsat/ulozitOdolne also runs inside the updater, correctness of the whole mutation pipeline rests on an implementation detail (eager-state computation) that React explicitly does not guarantee.",
+    "suggestedFix": "Compute the patched row outside setState from dataRef.current (as removePaymentRecords already does), enqueue the outbox entry unconditionally, then call setData with the precomputed result."
+  },
+  {
+    "file": "src/data/records.js",
+    "line": 114,
+    "severity": "high",
+    "axis": "correctness",
+    "title": "mergeCollection compares client-stamped zmeneno against server-stamped zmeneno; the DB trigger re-stamps zmeneno on every upsert, breaking causality",
+    "evidence": "records.js:128 `return muj && casZmeny(muj) > casZmeny(row) ? muj : row;` vs supabase/migrations/0001_zaklad.sql:64 `new.zmeneno = now();` — the dotkni_se trigger overwrites zmeneno on every server write.",
+    "explanation": "LWW only works if zmeneno reflects the time of the user edit. But every upsert is re-stamped by the server trigger with server now(), so a pulled row's zmeneno is the time it was pushed, not edited. Consequence: a user edits a row offline at 10:00; meanwhile any later server write of that row (another device, or even the echo of an older version pushed at 10:05) gets zmeneno=10:05; the next pull-merge then discards the still-unflushed local 10:00 edit. Client clock skew (a device minutes behind) widens this arbitrarily. Unflushed-outbox entries are not consulted during the merge either (syncNow merges only prev vs pulled, store.js:309-310).",
+    "suggestedFix": "Either preserve client-supplied zmeneno when it is explicitly provided in the upsert payload (trigger only when zmeneno IS NULL or unchanged), or make mergeCollection treat rows with pending outbox entries as always-winning."
+  },
+  {
+    "file": "src/data/store.js",
+    "line": 306,
+    "severity": "high",
+    "axis": "correctness",
+    "title": "restore (replaceAllData) does not invalidate an in-flight syncNow; the sync's pull-merge can overwrite the restored data",
+    "evidence": "store.js:780 `resetEpoch.current += 1;` — but syncNow's completion merge only checks `requestEpoch !== scopeEpoch.current || scopeUserId.current !== userId` (line 307); replaceAllData never bumps scopeEpoch, so the in-flight sync proceeds to `setData((prev) => … mergeCollection(prev[key], pulled.collections[key]) …)`.",
+    "explanation": "activateScope's async load is protected by resetEpoch, but syncNow is not. If a sync is in flight when the user restores a backup, the sync's merge runs over the restored state. Restored rows got a fresh zmeneno so they mostly survive, but rows present on the server and absent from the backup are merged back in, and the flush inside that same in-flight sync may push the pre-restore outbox snapshot. The user's explicit 'file is truth' restore is silently violated.",
+    "suggestedFix": "In replaceAllData also bump scopeEpoch (or make syncNow capture and re-check resetEpoch before applying its merge)."
+  },
+  {
+    "file": "src/data/store.js",
+    "line": 796,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "replaceAllData appends restore entries onto the existing outbox instead of replacing it",
+    "evidence": "store.js:795-812 `let box = readOutbox(storage); for (…of Object.keys(SYNC_TABLES)) { for (const row of next[collection]) … box = enqueueOutbox(box, …) } writeOutbox(box, storage);`",
+    "explanation": "Outbox entries queued before the restore survive the restore. Entries for rows that do not exist in the backup (deleted by the restore) are pushed to the server after the restore completes, re-creating/updating server rows the user intended to wipe — or, for stale pre-restore edits of surviving rows, enqueueOutbox replaces by key so those are fine, but removed rows' entries remain. The restore is then not the truth that reaches the server.",
+    "suggestedFix": "Start from an empty box (`let box = []`) when building the restore queue, since the restored snapshot fully describes desired state for every surviving id; entries for ids absent from the backup can never be valid."
+  },
+  {
+    "file": "src/data/store.js",
+    "line": 779,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "Backup restore is additive: server rows absent from the backup are never deleted and reappear after the next pull",
+    "evidence": "store.js:789-792 `const restored = buildRestoreData(src, Object.keys(EMPTY), now); for (const key of Object.keys(EMPTY)) { next[key] = restored[key]; }` — no tombstones are generated for rows missing from the backup.",
+    "explanation": "The comment claims the backup file is truth, but nothing deletes rows that exist on the server yet are missing from the backup file. On the next pullAllCollections merge, those rows are merged back into the workspace. For a user restoring an old backup to undo recent additions, the additions silently resurrect. (If this is deliberate, the user-facing copy/comment is wrong; if not, it's a correctness gap in the recently-fixed restore path.)",
+    "suggestedFix": "Either document the additive semantics in the restore dialog, or generate synthetic smazano tombstones for ids currently present locally/on-server but missing from the backup."
+  },
+  {
+    "file": "src/data/supabaseSync.js",
+    "line": 770,
+    "severity": "high",
+    "axis": "correctness",
+    "title": "One failing row poisons the entire collection batch — all rows of that table stay stuck in the outbox forever",
+    "evidence": "flushOutbox: `const rows = items.map((item) => toDbRow(col, item.record, …)); const { error } = await supabaseClient.from(table).upsert(rows, { onConflict: \"id\" }); if (error) { errors.push(…); remaining.push(...items); }`",
+    "explanation": "The whole collection is upserted in one batch. A single row violating a constraint — e.g. platby.cislo has a UNIQUE constraint (0001_zaklad.sql:169) and neither validatePayment nor CSV import dedupes user-entered invoice numbers — makes Postgres reject the entire batch, so every other pending payment/invoice row (including unrelated creates) never syncs. validateJob/validateClient are thin (no zaloha/odhad numeric checks, no unique checks), so malformed rows can enter the queue through restore/import paths too. Sync stays permanently degraded with no per-row isolation or surfacing.",
+    "suggestedFix": "On batch failure, fall back to per-row upserts so only the offending rows remain in the outbox, and surface the offending row id in the error."
+  },
+  {
+    "file": "src/data/store.js",
+    "line": 650,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "convertLeadToJob never enqueues the lead conversion patch — conversion state is local-only",
+    "evidence": "store.js:650-655 enqueues only `clients` create and `jobs` create; the patched lead (`convertedClientId`/`convertedJobId` in lead.data, line 627-639) is never written to the outbox (and leads are absent from SYNC_TABLES entirely).",
+    "explanation": "The duplicate-conversion guard depends on lead.data.convertedJobId. Because that patch is local-only, a second device (or a reinstall where li_leads are re-pulled from the server) shows the lead as unconverted; converting again creates a duplicate client/job pair. If leads are intentionally read-only/server-owned, then conversion state should live somewhere synced (e.g. the created job's data.leadId, checked during conversion).",
+    "suggestedFix": "Record the conversion in a synced collection (job record referencing leadId) and check it, or sync lead conversion patches if leads are writable."
+  },
+  {
+    "file": "src/data/store.js",
+    "line": 478,
+    "severity": "medium",
+    "axis": "correctness",
+    "title": "ulozitOdolne performs I/O inside a React state updater",
+    "evidence": "store.js:478-483 `setData((prev) => { … const next = { … }; ulozitOdolne(next, true, userId, epoch); return next; });`",
+    "explanation": "React may invoke updater functions more than once (it is documented that updaters must be pure). patchRecord/createRecord stamp fresh zmeneno timestamps per invocation, so a double invocation writes one version to IDB/cache via ulozitOdolne while state may settle on another invocation's timestamps — the persisted zmeneno can differ from the rendered zmeneno, which corrupts subsequent LWW comparisons. Same anti-pattern in convertLeadToJob/convertProposalToJob (lines 623, 715).",
+    "suggestedFix": "Compute `next` from dataRef.current outside setData, persist it, then setData(next) with the epoch guard (the pattern removePaymentRecords already uses)."
+  },
+  {
+    "file": "src/data/records.js",
+    "line": 57,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "buildRestoreData keeps rows without an id verbatim; they restore locally but can never sync",
+    "evidence": "records.js:63-65 `out[key] = rows.map((row) => row && typeof row === \"object\" && row.id ? { ...row, zmeneno: stamp } : row)` — validateWorkspaceBackup only checks rows are plain objects, not that they have id.",
+    "explanation": "A hand-edited or corrupted backup with id-less rows restores fine (validateWorkspaceBackup passes), the rows render locally, but replaceAllData's enqueue loop skips them (`if (!row || typeof row !== \"object\" || !row.id) continue;` store.js:799) so they exist only on this device and silently diverge from the server.",
+    "suggestedFix": "validateWorkspaceBackup should reject (or repair with fresh ids) records missing a non-empty string id."
+  },
+  {
+    "file": "src/data/records.js",
+    "line": 114,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "mergeCollection propagates duplicate ids and never resolves them",
+    "evidence": "records.js:119-121 `for (const row of mistni) { if (row && row.id != null) podleId.set(row.id, row); }` and line 132 `const jenMistni = mistni.filter((row) => !row || row.id == null || !naServeru.has(row.id));`",
+    "explanation": "If the local collection somehow contains two rows with the same id (ID collision, corrupted backup restore), both survive in jenMistni and are rendered/persisted forever; only the last one participates in server merging. No dedupe or warning exists anywhere in the restore/merge path.",
+    "suggestedFix": "Dedupe by id (keep newest zmeneno) inside mergeCollection or buildRestoreData."
+  },
+  {
+    "file": "src/data/records.js",
+    "line": 149,
+    "severity": "low",
+    "axis": "correctness",
+    "title": "Validator gaps vs database shape: numeric fields zaloha/odhad unvalidated, invoice/payment negative amounts silently absolutized",
+    "evidence": "validateJob validates only nazev/cena/faze/termin while jobFields and the zakazky schema include zaloha/odhad/cenaTyp; paymentFields:396 `Math.abs(Number(orez(v.castka)))` and invoiceFields:492 `Math.abs(Number(orez(v.castka)))` — a negative user input passes validation and is silently sign-flipped instead of rejected.",
+    "explanation": "Validators that pass but transform input (abs()) hide user mistakes (a '-500' typo becomes +500 income). Missing validation for zaloha/odhad means non-numeric values can reach numeric DB columns through paths that bypass validateJob (e.g. quick edit, restore, CSV-derived flows), causing the batch-poisoning failure mode above.",
+    "suggestedFix": "Reject negative amounts in validatePayment/validateInvoice instead of abs()ing them; extend validateJob to cover all numeric fields jobFields emits."
+  }
+]
