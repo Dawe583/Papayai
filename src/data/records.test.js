@@ -1074,3 +1074,33 @@ test("mergeCollection: bez pendingKeys zustava ciste LWW (backward compat)", () 
   const merged = mergeCollection(local, server);
   assert.equal(merged[0].nazev, "Server");
 });
+
+test("buildRestoreOutboxPlan: radky zalohy jdou jako update, chybejici jako tombstone, fronta od nuly", () => {
+  const previous = {
+    clients: [
+      { id: "c-keep", jmeno: "Stary" },
+      { id: "c-gone", jmeno: "Zmizi" },
+    ],
+    jobs: [],
+  };
+  const restored = {
+    clients: [
+      { id: "c-keep", jmeno: "Stary", zmeneno: "2026-11-28T00:00:00.000Z" },
+      { id: "c-new", jmeno: "Novy", zmeneno: "2026-11-28T00:00:00.000Z" },
+    ],
+    jobs: [],
+  };
+  const plan = buildRestoreOutboxPlan(previous, restored, ["clients", "jobs"]);
+  const ops = plan.map((p) => p.op + ":" + p.id);
+  assert.deepEqual(ops.sort(), ["remove:c-gone", "update:c-keep", "update:c-new"].sort());
+  const tombstone = plan.find((p) => p.id === "c-gone");
+  assert.equal(tombstone.op, "remove");
+  assert.equal(tombstone.record.smazano, true);
+  /* Radek oznaceny smazano v zaloze jde jako remove, ne update. */
+  const plan2 = buildRestoreOutboxPlan(
+    { clients: [] },
+    { clients: [{ id: "c-del", smazano: true }] },
+    ["clients"]
+  );
+  assert.equal(plan2[0].op, "remove");
+});

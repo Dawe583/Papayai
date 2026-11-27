@@ -10,6 +10,7 @@ import React, {
 } from "react";
 import { configured, currentUser, getSupabase, onAuthStateChange } from "./client";
 import {
+  buildRestoreOutboxPlan,
   appendFocusSession,
   buildRestoreData,
   createRecord,
@@ -650,16 +651,20 @@ export function StoreProvider({ children }) {
       return { ok: false, error: "Imported LinkedIn leads are read-only." };
     }
 
-    const existingJobId = lead.data && lead.data.convertedJobId;
-    if (
-      existingJobId &&
-      (dataRef.current.jobs || []).some((j) => j && !j.smazano && j.id === existingJobId)
-    ) {
+    /* Konverzni stav se primarne odvozuje z jobu: job.data.sourceLeadId je
+       synchronizovany sloupec zaznamu, zatimco patch lead.data.convertedJobId
+       se nikdy nesyncnu (leads jsou mimo SYNC_TABLES) a na jinem zarizeni
+       neexistuje (review store medium). Lokalni lead patch zustava jen jako
+       cache pro aktualni session. */
+    const existingJob = (dataRef.current.jobs || []).find(
+      (j) => j && !j.smazano && j.data && j.data.sourceLeadId === lead.id
+    );
+    if (existingJob) {
       return {
         ok: true,
         already: true,
-        jobId: existingJobId,
-        clientId: (lead.data && lead.data.convertedClientId) || null,
+        jobId: existingJob.id,
+        clientId: existingJob.klient || (lead.data && lead.data.convertedClientId) || null,
       };
     }
 
@@ -792,22 +797,24 @@ export function StoreProvider({ children }) {
         proposals: patchRecord(base.proposals || [], proposalId, proposalPatchInput, now),
       };
     }
-    setData((prev) => {
-      if (epoch !== scopeEpoch.current || scopeUserId.current !== userId) return prev;
-      const nextJobs = [jobRecord, ...(prev.jobs || [])];
-      const nextInvoices = invoiceRecord
-        ? [invoiceRecord, ...(prev.invoices || [])]
-        : prev.invoices || [];
-      const nextProposals = patchRecord(prev.proposals || [], proposalId, proposalPatchInput, now);
-      const next = {
-        ...prev,
-        jobs: nextJobs,
-        invoices: nextInvoices,
-        proposals: nextProposals,
-      };
-      ulozitOdolne(next, true, userId, epoch);
-      return next;
-    });
+    /* I/O nesmi bezet uvnitr React state updateru - updater muze bezet vicekrat
+       (StrictMode/konkurentni render) a duplikoval by zapisy. Persistence se
+       pocita synchronne z dataRef (stejny pattern jako removePaymentRecords). */
+    const baseState = dataRef.current;
+    const nextState = {
+      ...baseState,
+      jobs: [jobRecord, ...(baseState.jobs || [])],
+      invoices: invoiceRecord
+        ? [invoiceRecord, ...(baseState.invoices || [])]
+        : baseState.invoices || [],
+      proposals: patchRecord(baseState.proposals || [], proposalId, proposalPatchInput, now),
+    };
+    if (!ulozitOdolne(nextState, true, userId, epoch)) {
+      return { ok: false, error: "Workspace changed while converting — try again." };
+    }
+    setData((prev) =>
+      epoch === scopeEpoch.current && scopeUserId.current === userId ? nextState : prev
+    );
 
     let box = readOutbox(storage);
     box = enqueueOutbox(box, { collection: "jobs", id: jobRecord.id, op: "create", record: jobRecord }, now);
@@ -859,21 +866,16 @@ export function StoreProvider({ children }) {
     setData(next);
     ulozitOdolne(next, true);
     const storage = scopedLocalStorage(scopeUserId.current ?? null);
-    let box = readOutbox(storage);
-    for (const collection of Object.keys(SYNC_TABLES)) {
-      for (const row of next[collection]) {
-        if (!row || typeof row !== "object" || !row.id) continue;
-        box = enqueueOutbox(
-          box,
-          {
-            collection,
-            id: row.id,
-            op: row.smazano === true ? "remove" : "update",
-            record: row,
-          },
-          now
-        );
-      }
+    /* Fronta se NEPIPOJUJE k existujici - obnova zalohy je nova pravda a stare
+       pending mutace by ji znehodnotily (review store medium). Zaloha je navic
+       uplny snapshot: radky, ktere lokalne existovaly, ale v zaloze chybi,
+       se maji smazat - jinak by se po pushu objevily zpet na serveru i na
+       ostatnich zarizenich. Generujeme pro ne tombstones. */
+    const previous = dataRef.current;
+    const plan = buildRestoreOutboxPlan(previous, next, Object.keys(SYNC_TABLES));
+    let box = [];
+    for (const entry of plan) {
+      box = enqueueOutbox(box, entry, now);
     }
     persistOutbox(box, storage);
     setPendingCount(box.length);

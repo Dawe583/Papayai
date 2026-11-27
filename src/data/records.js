@@ -151,6 +151,44 @@ export function mergeCollection(local, server, options = {}) {
   return [...jenMistni, ...slouceno];
 }
 
+/* Outbox plan pro obnovu zalohy. Restore je uplny snapshot: kazdy radek
+   zalohy dostane update (nebo remove, je-li oznaceny smazano) a kazdy radek,
+   ktery lokalne existoval, ale v zaloze chybi, dostane tombstone - jinak by
+   se po pushu znovu objevil na serveru i na ostatnich zarizenich. Fronta se
+   buduje od nuly, stare pending mutace se zahazuji (review store medium).
+   Cista funkce: vraci pole {collection, id, op, record} veci k enqueue. */
+export function buildRestoreOutboxPlan(previous, restored, collections) {
+  const plan = [];
+  const keys = Array.isArray(collections) ? collections : [];
+  for (const collection of keys) {
+    const backupIds = new Set(
+      seznam(restored && restored[collection])
+        .filter((row) => row && typeof row === "object" && row.id)
+        .map((row) => String(row.id))
+    );
+    for (const row of seznam(restored && restored[collection])) {
+      if (!row || typeof row !== "object" || !row.id) continue;
+      plan.push({
+        collection,
+        id: row.id,
+        op: row.smazano === true ? "remove" : "update",
+        record: row,
+      });
+    }
+    for (const row of seznam(previous && previous[collection])) {
+      if (!row || typeof row !== "object" || !row.id) continue;
+      if (backupIds.has(String(row.id))) continue;
+      plan.push({
+        collection,
+        id: row.id,
+        op: "remove",
+        record: { id: row.id, smazano: true },
+      });
+    }
+  }
+  return plan;
+}
+
 /* Skutecne kalendarni datum ve tvaru RRRR-MM-DD. */
 function jeDatum(value) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
