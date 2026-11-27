@@ -860,3 +860,34 @@ test("flushOutbox: failed single-row upsert inkrementuje attempts (poison tracki
   assert.equal(finalBox.length, 1);
   assert.equal(finalBox[0].attempts, 1, "jeden failed pokus zapocitan");
 });
+
+test("invoices: zaporna castka (credit note) si zachova znamenko pres round-trip", () => {
+  const db = toDbRow("invoices", {
+    id: "cn-1", cislo: "CN-1", castka: -5000, stav: "unpaid",
+    smazano: false, zmeneno: "2026-11-20T10:00:00.000Z",
+  });
+  assert.equal(db.castka, -5000, "credit note nesmi ztratit znamenko");
+  const ui = fromDbRow("invoices", db);
+  assert.equal(ui.castka, -5000);
+});
+
+test("promises: legacy splneno=true fallbackuje na zmeneno, ne na sync-time now", () => {
+  const db = toDbRow("promises", {
+    id: "pr-1", text: "Dodat report", splneno: true,
+    smazano: false, zmeneno: "2026-10-05T09:00:00.000Z",
+  });
+  assert.equal(db.splneno, "2026-10-05", "deterministicky fallback z zmeneno");
+});
+
+test("activities: zakazka prochazi FK-konzistentni cestou fkOrNull (truthful, ne textOrNull)", () => {
+  const db = toDbRow("activities", {
+    id: "act-1", klient: "c-1", typ: "Call", text: "x", zakazka: "j-1",
+    smazano: false, zmeneno: "2026-11-20T10:00:00.000Z",
+  });
+  assert.equal(db.zakazka, "j-1", "platny FK se zachova");
+  const empty = toDbRow("activities", {
+    id: "act-2", klient: "c-1", typ: "Call", text: "x", zakazka: "",
+    smazano: false, zmeneno: "2026-11-20T10:00:00.000Z",
+  });
+  assert.equal(empty.zakazka, null, "prazdny string je null FK");
+});

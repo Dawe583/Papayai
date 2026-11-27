@@ -193,18 +193,19 @@ export function toDbRow(collection, record, options = {}) {
     const popis = textOrNull(r.popis) ?? textOrNull(baseData.popis);
     if (popis !== null) baseData.popis = popis;
     const stavRaw = str(r.stav || r.status).toLowerCase();
-    const stav =
-      stavRaw === "paid" || stavRaw === "zaplaceno"
-        ? "paid"
-        : stavRaw === "open"
-          ? "open"
-          : "unpaid";
+    /* Stav je dvoustavovy: paid/unpaid. "open" se v UI nikdy nezapisuje
+       (grep prazdny) a psat ho do DB by znamenalo round-trip kolaps -
+       neznamy stav mapujeme konzervativne na unpaid (review sync medium). */
+    const stav = stavRaw === "paid" || stavRaw === "zaplaceno" ? "paid" : "unpaid";
     return {
       ...baseMeta,
       cislo: textOrNull(r.cislo),
       klient: fkOrNull(r.klient, known.clients),
       zakazka: fkOrNull(r.zakazka, known.jobs),
-      castka: Math.abs(numOrZero(r.castka ?? r.amount)),
+      /* Znamenko castky se zachova: credit notes jsou zaporne faktury a
+         numeric sloupec nema CHECK na kladnost. Math.abs by z credit note
+         udelal prijem a rozbil soucty (review sync medium). */
+      castka: numOrZero(r.castka ?? r.amount),
       vystaveno: dateOrNull(r.vystaveno),
       splatnost: dateOrNull(r.splatnost ?? r.dueDate),
       zaplaceno: stav === "paid" ? dateOrNull(r.zaplaceno) : null,
@@ -271,7 +272,11 @@ export function toDbRow(collection, record, options = {}) {
   if (collection === "promises") {
     let splnenoDate = null;
     if (r.splneno === true) {
-      splnenoDate = new Date().toISOString().slice(0, 10);
+      /* Legacy boolean znamena "splneno, datum nezname". Materializace na
+         sync-time now by pri kazdem re-syncu posouvala datum dopredu;
+         zmeneno zaznamu je nejlepsi dostupny odhad a je stabilni. Store
+         zapisuje splneno jako datovy string, boolean je jen defensive cesta. */
+      splnenoDate = dateOrNull(r.zmeneno) ?? new Date().toISOString().slice(0, 10);
     } else if (typeof r.splneno === "string") {
       splnenoDate = dateOrNull(r.splneno);
     }
@@ -356,7 +361,7 @@ export function toDbRow(collection, record, options = {}) {
     return {
       ...baseMeta,
       klient: fkOrNull(r.klient, known.clients),
-      zakazka: textOrNull(r.zakazka),
+      zakazka: fkOrNull(r.zakazka, known.jobs),
       kontakt: textOrNull(r.kontakt),
       druh: dbDruh,
       smer: textOrNull(r.smer),
@@ -454,9 +459,7 @@ export function fromDbRow(collection, row) {
   if (collection === "invoices") {
     const stavRaw = str(row.stav).toLowerCase();
     const stav =
-      stavRaw === "paid" || stavRaw === "zaplaceno"
-        ? "paid"
-        : "unpaid";
+      stavRaw === "paid" || stavRaw === "zaplaceno" ? "paid" : "unpaid";;
     return {
       ...row,
       stav,
@@ -625,13 +628,17 @@ export function readOutbox(storage = defaultStorage()) {
 }
 
 export function writeOutbox(outbox, storage = defaultStorage()) {
-  if (!storage) return;
+  if (!storage) return false;
   try {
     const list = Array.isArray(outbox) ? outbox : [];
     if (list.length === 0) storage.removeItem(OUTBOX_KEY);
     else storage.setItem(OUTBOX_KEY, JSON.stringify(list));
+    return true;
   } catch {
-    /* private mode - outbox zustava jen v pameti */
+    /* private mode nebo quota - zapis selhal, fronta zije jen v pameti.
+       Volajici muze podle false zobrazit trvalou notifikaci, ze neflushnute
+       zmeny se pri zavreni tabu ztrati (review sync medium). */
+    return false;
   }
 }
 

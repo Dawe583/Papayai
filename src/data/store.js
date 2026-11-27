@@ -179,6 +179,19 @@ export function StoreProvider({ children }) {
     [zajistitTrvaleUloziste]
   );
 
+  /* Zapis outboxu s jednorazovym varovanim, kdyz persistence selze
+     (private mode / quota). Bez varovani by uzivatel nevedel, ze neflushnute
+     zmeny zmizi pri zavreni tabu (review sync medium). */
+  const outboxWarned = useRef(false);
+  const persistOutbox = (box, storage) => {
+    const ok = persistOutbox(box, storage);
+    if (!ok && !outboxWarned.current) {
+      outboxWarned.current = true;
+      notify("Changes can't be saved permanently in this browser session — they may be lost when the tab closes.", "error");
+    }
+    return ok;
+  };
+
   const notify = useCallback((message, tone = "info") => {
     setToast({ message, tone, at: Date.now() });
     window.clearTimeout(toastTimer.current);
@@ -499,7 +512,7 @@ export function StoreProvider({ children }) {
         op,
         record,
       });
-      writeOutbox(nextOutbox, storage);
+      persistOutbox(nextOutbox, storage);
       setPendingCount(nextOutbox.length);
       scheduleBackgroundFlush();
     },
@@ -568,7 +581,7 @@ export function StoreProvider({ children }) {
     for (const record of created) {
       box = enqueueOutbox(box, { collection, id: record.id, op: "create", record }, now);
     }
-    writeOutbox(box, storage);
+    persistOutbox(box, storage);
     setPendingCount(box.length);
     scheduleBackgroundFlush();
     const singular = LABELS[collection].toLowerCase();
@@ -697,7 +710,7 @@ export function StoreProvider({ children }) {
       box = enqueueOutbox(box, { collection: "clients", id: clientRecord.id, op: "create", record: clientRecord }, now);
     }
     box = enqueueOutbox(box, { collection: "jobs", id: jobRecord.id, op: "create", record: jobRecord }, now);
-    writeOutbox(box, storage);
+    persistOutbox(box, storage);
     if (epoch === scopeEpoch.current && scopeUserId.current === userId) {
       setPendingCount(box.length);
       scheduleBackgroundFlush();
@@ -804,7 +817,7 @@ export function StoreProvider({ children }) {
     if (updatedProposal) {
       box = enqueueOutbox(box, { collection: "proposals", id: updatedProposal.id, op: "update", record: updatedProposal }, now);
     }
-    writeOutbox(box, storage);
+    persistOutbox(box, storage);
     if (epoch === scopeEpoch.current && scopeUserId.current === userId) {
       setPendingCount(box.length);
       scheduleBackgroundFlush();
@@ -862,7 +875,7 @@ export function StoreProvider({ children }) {
         );
       }
     }
-    writeOutbox(box, storage);
+    persistOutbox(box, storage);
     setPendingCount(box.length);
     scheduleBackgroundFlush();
     scopeReady.current = true;
