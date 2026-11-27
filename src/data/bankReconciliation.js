@@ -66,8 +66,18 @@ function isPaidState(invoice) {
   return state === "paid" || state === "zaplaceno" || state === "zaplacena";
 }
 
-function linkedToInvoice(invoice) {
-  return (payment) => String(payment && payment.data && payment.data.faktura || "") === String(invoice && invoice.id);
+/* Vazba platba->faktura je sdilena pro aging, bankovni parovani i forecast:
+   explicitni data.faktura=id ma prednost, jinak ciselna shoda cislo=cislo
+   (legacy zaznamy bez strukturovane vazby). Rozdilne implementace znamenaly,
+   ze aging odecital platbu, ale forecast ji nezapocital (review PR64, #57). */
+export function linkedToInvoice(invoice) {
+  return (payment) => {
+    if (!payment) return false;
+    if (payment.data && payment.data.faktura) {
+      return String(payment.data.faktura) === String(invoice && invoice.id);
+    }
+    return Boolean(invoice && invoice.cislo && payment.cislo && String(payment.cislo) === String(invoice.cislo));
+  };
 }
 
 /* Prevod jedne platby do meny faktury. Pravidla jsou konzervativni:

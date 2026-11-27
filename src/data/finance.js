@@ -4,6 +4,7 @@
 
 import { localDate } from "./records.js";
 import { amountInCzk } from "./invoiceCurrency.js";
+import { linkedToInvoice } from "./bankReconciliation.js";
 
 const FAZE_PAID = 6;
 const MS_PER_DAY = 86400000;
@@ -137,23 +138,45 @@ function diffCalendarDays(fromStr, toStr) {
 
 function platbyFaktury(invoice, incomePayments) {
   if (!invoice) return [];
-  return incomePayments.filter((p) => {
-    if (p.data && p.data.faktura) return String(p.data.faktura) === String(invoice.id || "");
-    return Boolean(invoice.cislo && p.cislo && String(p.cislo) === String(invoice.cislo));
-  });
+  return incomePayments.filter(linkedToInvoice(invoice));
 }
 
+/* Uhrazeno faktury v CZK. Platby se nejprv scitaji v MENE FAKTURY - platba
+   ve stejne mene jako faktura se odecita 1:1 bez kurzu, protoze primarni
+   otazka je podil uhrazenosti, ne nominalni CZK hodnota (issue #57). Cizomenova
+   platba se prevede do meny faktury pres dolozene kurzy. Teprve vysledek se
+   konvertuje do CZK kurzem faktury; bez nej nelze CZK ekvivalent urcit a
+   vracime 0 (faktura sama je pak neocenena - hlasi ji invoiceAging zvlast). */
 function uhrazenoFaktury(invoice, incomePayments) {
   const invoiceCurrency = String(invoice && invoice.data && invoice.data.mena || "CZK").toUpperCase();
-  const invoiceRate = Number(invoice && invoice.data && invoice.data.kurzCzk);
-  return platbyFaktury(invoice, incomePayments).reduce((total, payment) => {
+  const rawRate = Number(invoice && invoice.data && invoice.data.kurzCzk);
+  /* Kurz k CZK: pro CZK fakturu presne 1, pro FX jen dolozeny. null = nelze
+     czk ekvivalent vubec spocitat. */
+  const czkRate = invoiceCurrency === "CZK" ? 1 : (Number.isFinite(rawRate) && rawRate > 0 ? rawRate : null);
+  let paidOwn = 0;
+  for (const payment of platbyFaktury(invoice, incomePayments)) {
     const paymentCurrency = String(payment.data && payment.data.mena || "CZK").toUpperCase();
+    const amount = Math.abs(castka(payment));
+    if (!Number.isFinite(amount) || amount === 0) continue;
     if (paymentCurrency === invoiceCurrency) {
-      const rate = invoiceCurrency === "CZK" ? 1 : invoiceRate;
-      return total + (Number.isFinite(rate) && rate > 0 ? Math.abs(castka(payment)) * rate : 0);
+      paidOwn += amount;
+      continue;
     }
-    return total + Math.abs(castkaCzk(payment));
-  }, 0);
+    if (czkRate === null) continue;
+    /* Cizomenova platba: CZK platba deli se kurzem faktury; jina mena nejprv
+       do CZK vlastnim dolozenym kurzem, pak kurzem faktury do jeji meny.
+       Platba bez dokladu kurzu se konzervativne nepocita. */
+    if (paymentCurrency === "CZK") {
+      paidOwn += amount / czkRate;
+      continue;
+    }
+    const paymentCzk = amountInCzk(payment);
+    if (paymentCzk !== null && paymentCzk !== 0) {
+      paidOwn += Math.abs(paymentCzk) / czkRate;
+    }
+  }
+  if (czkRate === null) return 0;
+  return paidOwn * czkRate;
 }
 
 /* Financi souhrn jedne zakazky pro JobInspector a prehledy.
@@ -313,6 +336,10 @@ export function invoiceAging(invoices = [], todayStr = localDate(), payments = [
     totalUnpaid: 0,
     overdueCount: 0,
     overdueAmount: 0,
+    /* FX faktury bez dolozeneho kurzu nelze ocenit v CZK. Nesmi zmizet
+       z reportu - hlasi se zvlast v puvodni mene (issue #57). */
+    unpricedCount: 0,
+    unpricedOriginalAmount: 0,
   };
 
   const today = parseUtcDate(todayStr) ? String(todayStr).slice(0, 10) : localDate();
@@ -320,7 +347,15 @@ export function invoiceAging(invoices = [], todayStr = localDate(), payments = [
   for (const inv of aktivni(invoices)) {
     if (jeZaplacenaFaktura(inv)) continue;
 
-    const gross = Math.abs(castkaCzk(inv));
+    /* castkaCzk mapuje null na 0; neocenitelna faktura by bez rozliseni
+       z aging vypadla uplne. Odecita se proto primo amountInCzk. */
+    const grossRaw = amountInCzk(inv);
+    if (grossRaw === null) {
+      result.unpricedCount += 1;
+      result.unpricedOriginalAmount += Math.abs(castka(inv));
+      continue;
+    }
+    const gross = Math.abs(grossRaw);
     const amt = Math.max(0, gross - Math.min(gross, uhrazenoFaktury(inv, aktivni(payments))));
     if (amt <= 0.009) continue;
     result.unpaidCount += 1;
@@ -430,8 +465,15 @@ export function taxReserveSummary(payments = [], options = {}, todayArg = undefi
   let ratePct = mode.kind === "percent" ? mode.ratePct : null;
 
   if (mode.kind === "flat") {
-    const monthNum = Math.max(1, Math.min(12, Number(today.slice(5, 7)) || 1));
-    if (ytdIncome > 0 || balance > 0) {
+    /* Pausalni pasma se pocitaji za mesice HODNOCENEHO roku, ne za mesic
+       dneska: minuly rok ma 12 mesicu, budouci zadny, aktualni ubehnute
+       (issue #57). Bez prijmu v hodnocenem roce rezerva nevznikla - gate
+       je ytdIncome, nikdy all-time balance. */
+    const currentYear = today.slice(0, 4);
+    const currentMonth = Math.max(1, Math.min(12, Number(today.slice(5, 7)) || 1));
+    const monthNum =
+      year < currentYear ? 12 : year === currentYear ? currentMonth : 0;
+    if (ytdIncome > 0 && monthNum > 0) {
       estimatedReserve = mode.monthlyCzk * monthNum;
     }
     if (ytdIncome > 0) {

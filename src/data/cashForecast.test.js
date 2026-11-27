@@ -211,3 +211,41 @@ test("weekContributors filters by currency and handles empty weeks", () => {
   assert.deepEqual(weekContributors(forecast, 99, "EUR"), []);
   assert.deepEqual(weekContributors(null, 0, "EUR"), []);
 });
+
+test("buildCashForecast: castecne zaplacena faktura se planuje jen za zbytek (issue #57)", () => {
+  const result = buildCashForecast({
+    asOfDate: "2026-06-01",
+    openingBalances: { CZK: 0 },
+    invoices: [{
+      id: "inv-1", cislo: "F-1", castka: 10000, smazano: false,
+      stav: "unpaid", splatnost: "2026-06-10",
+      mena: "CZK",
+    }],
+    payments: [{
+      id: "p-1", castka: 4000, smazano: false, zaplaceno: "2026-05-20",
+      data: { mena: "CZK", faktura: "inv-1" },
+    }],
+  });
+  const allItems = result.weeks.flatMap((w) => w.items);
+  const invoiceItems = allItems.filter((i) => i.source === "invoice");
+  assert.equal(invoiceItems.length, 1);
+  assert.equal(invoiceItems[0].amount, 6000, "planuje se zbytek 10000-4000, ne gross");
+});
+
+test("buildCashForecast: plne zaplacena faktura pres platby bez stav=paid se neplanuje vubec", () => {
+  const result = buildCashForecast({
+    asOfDate: "2026-06-01",
+    openingBalances: { CZK: 0 },
+    invoices: [{
+      id: "inv-1", cislo: "F-1", castka: 10000, smazano: false,
+      stav: "unpaid", splatnost: "2026-06-10",
+      mena: "CZK",
+    }],
+    payments: [{
+      id: "p-1", castka: 10000, smazano: false, zaplaceno: "2026-05-20",
+      data: { mena: "CZK", faktura: "inv-1" },
+    }],
+  });
+  const invoiceItems = result.weeks.flatMap((w) => w.items).filter((i) => i.source === "invoice");
+  assert.equal(invoiceItems.length, 0, "zbytek 0 = nic se neplanuje");
+});
