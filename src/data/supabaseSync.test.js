@@ -599,7 +599,10 @@ test("flushOutbox stops before later table writes if the active UID changes", as
 
 /* === Regression testy issue #54 (review 2026-11) === */
 
-test("enqueueOutbox: remove po create se zrusi - server row nikdy neexistoval", () => {
+test("enqueueOutbox: remove po create se degraduje na plain remove - in-flight create nesmi zresurrectovat", () => {
+  /* PR61 review: create muze byt in-flight v bezici flushi; zruseni paru by
+     nechalo zivy zaznam na serveru. Tombstone je bezpecny v obou scenarich:
+     create ve fronte -> no-op UPDATE, create na serveru -> skutecny delete. */
   let box = [];
   box = enqueueOutbox(box, {
     collection: "notes", id: "n-1", op: "create",
@@ -610,7 +613,9 @@ test("enqueueOutbox: remove po create se zrusi - server row nikdy neexistoval", 
     collection: "notes", id: "n-1", op: "remove",
     record: { id: "n-1", text: "x", smazano: true },
   });
-  assert.equal(box.length, 0);
+  assert.equal(box.length, 1);
+  assert.equal(box[0].op, "remove");
+  assert.equal(box[0].record.smazano, true);
 });
 
 test("enqueueOutbox: remove nemuze byt prepsan pozdejsim updatem (resurrection guard)", () => {

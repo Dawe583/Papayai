@@ -638,7 +638,7 @@ export function enqueueOutbox(outbox, entry, now = new Date()) {
   const collection = entry.collection;
   const id = String(entry.id);
   const key = collection + ":" + id;
-  const op = entry.op === "remove" ? "remove" : entry.op === "create" ? "create" : "update";
+  let op = entry.op === "remove" ? "remove" : entry.op === "create" ? "create" : "update";
   const record = entry.record
     ? { ...entry.record, id, ...(op === "remove" ? { smazano: true } : {}) }
     : { id, ...(op === "remove" ? { smazano: true } : {}) };
@@ -646,12 +646,15 @@ export function enqueueOutbox(outbox, entry, now = new Date()) {
   const idx = list.findIndex((x) => x && x.collection === collection && String(x.id) === id);
   const existing = idx >= 0 ? list[idx] : null;
 
-  /* Remove po create (jeste neflushnuty): zaznam server nikdy nevidel,
-     neni co mazat - polozka se z fronty zrusi. Plati bez ohledu na record:
-     dokud je create ve fronte, server row neexistuje. */
+  /* Remove po create NESMI par zrusit: create muze byt prave in-flight v
+     bezici flushi (snapshot uz ho cetl) - zruseni paru by znamenalo, ze na
+     serveru zustane zivy zaznam, ktery se po pullu zresurrectuje. Mistoto se
+     create degraduje na plain remove (tombstone). Je-li create stale jen ve
+     fronte, tombstone UPDATE skonci no-op na neexistujicim radku - korektne.
+     Concurrent flush race (create commit az po tombstone) zustava teoreticky,
+     resi ji az verzovany CAS protokol (review PR61 high). */
   if (op === "remove" && existing && existing.op === "create") {
-    list.splice(idx, 1);
-    return list;
+    op = "remove";
   }
 
   /* Cokoliv po remove: remove zustava. Uzivatel nemuze editovat smazany

@@ -486,6 +486,16 @@ export function StoreProvider({ children }) {
   const zapsat = (collection, change) => {
     const userId = scopeUserId.current ?? null;
     const epoch = scopeEpoch.current;
+    /* Scope guard je synchronni - stejne podminky jako v updateru. Bez nej by
+       mirror mutoval dataRef i po zmene scope, zatimco UI zustala netknuta. */
+    if (epoch !== scopeEpoch.current || scopeUserId.current !== userId) return;
+    /* dataRef se aktualizuje synchronne: React updater se vykonava az batchovane,
+       ale outbox payloady se pocitaji z dataRef. Bez zrcadleni by druha okamzita
+       mutace tehoz radku prisla o zmeny prvni (review PR61). change se NEAPLIKUJE
+       dvakrat na tyz data - mirror a updater pocitaji nezavisle z vlastnich
+       vstupu a oba vedou ke stejnemu vysledku. */
+    const base = dataRef.current[collection] || [];
+    dataRef.current = { ...dataRef.current, [collection]: change(base) };
     setData((prev) => {
       if (epoch !== scopeEpoch.current || scopeUserId.current !== userId) return prev;
       const next = { ...prev, [collection]: change(prev[collection] || []) };
