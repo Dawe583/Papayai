@@ -10,20 +10,28 @@ function usePolledFetch(fetcher, intervalMs = 60000, enabled = true) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState(null);
-  const aliveRef = useRef(false);
+
+  /* Cancellation je per-effect-run token, ne sdileny boolean ref. Drivejsi
+     aliveRef znovuzivil in-flight fetch predchoziho efektu, kdyz se fetcher
+     zmenil (napr. prepnuti coinId): cleanup stareho efektu ho vypnul, novy
+     efekt ho hned zapnul a zastarala odpoved prepsala cerstvou (issue #58). */
+  const tokenRef = useRef({ alive: false });
 
   const run = useCallback(async () => {
-    if (!aliveRef.current) return;
+    const token = tokenRef.current;
+    if (!token.alive) return;
     setLoading(true);
     try {
       const value = await fetcher();
-      if (!aliveRef.current) return;
+      if (tokenRef.current !== token || !token.alive) return;
       setData(value);
       setError(null);
     } catch (err) {
-      if (aliveRef.current) setError(err instanceof Error ? err : new Error(String(err)));
+      if (tokenRef.current === token && token.alive) {
+        setError(err instanceof Error ? err : new Error(String(err)));
+      }
     } finally {
-      if (aliveRef.current) setLoading(false);
+      if (tokenRef.current === token && token.alive) setLoading(false);
     }
   }, [fetcher]);
 
@@ -36,7 +44,12 @@ function usePolledFetch(fetcher, intervalMs = 60000, enabled = true) {
       setLoading(false);
       return undefined;
     }
-    aliveRef.current = true;
+    const token = { alive: true };
+    tokenRef.current = token;
+    /* Fetcher se zmenil -> stara data reprezentuji jiny dotaz (jiny coin,
+       jine obdobi) a nesmi zustat zobrazena do dokonceni noveho fetchu
+       (issue #58 useChart). */
+    setData(null);
     const tick = () => {
       if (typeof document !== "undefined" && document.hidden) return;
       run();
@@ -44,7 +57,7 @@ function usePolledFetch(fetcher, intervalMs = 60000, enabled = true) {
     tick();
     const id = intervalMs > 0 ? window.setInterval(tick, intervalMs) : null;
     return () => {
-      aliveRef.current = false;
+      token.alive = false;
       if (id !== null) window.clearInterval(id);
     };
   }, [enabled, intervalMs, run]);

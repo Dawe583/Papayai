@@ -97,3 +97,28 @@ test("toJSON: empty list and null", () => {
   assert.equal(toJSON([]), "[]");
   assert.equal(toJSON(null), "null");
 });
+
+test("csvCell: formula injection se neutralizuje apostrofem (issue #58)", () => {
+  const rows = [
+    { popis: "=cmd|'/c calc'!A1", castka: -500 },
+    { popis: "+420777123456", castka: 100 },
+    { popis: "@evil.com", castka: 0 },
+    { popis: "- sleva na zakazku", castka: 42 },
+  ];
+  const csv = toCSV(rows, [
+    { key: "popis", label: "Popis" },
+    { key: "castka", label: "Castka" },
+  ]);
+  const lines = csv.split("\n");
+  assert.ok(lines[1].startsWith("'="), "rovnitko prefixovano: " + lines[1]);
+  assert.ok(lines[2].includes("'+420777"), "plus prefixovano");
+  assert.ok(lines[3].includes("'@evil"), "zavinac prefixovan");
+  assert.ok(lines[4].includes("'- sleva"), "minus+text prefixovan");
+  assert.ok(lines[1].includes(",-500"), "zaporne CISLO zustava cislem bez apostrofu");
+});
+
+test("csvCell: cista cisla a bezpecny text projdou beze zmeny", () => {
+  const csv = toCSV([{ a: "normalni text", b: -123.5 }], [{ key: "a" }, { key: "b" }]);
+  const dataLine = csv.split("\n")[1];
+  assert.equal(dataLine, "normalni text,-123.5");
+});

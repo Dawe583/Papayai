@@ -8,6 +8,7 @@ import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { TAX_RESERVE_MODES, invoiceAging, taxReserveSummary } from "../data/finance";
+import { amountInCzk } from "../data/invoiceCurrency";
 import { money } from "../data/format";
 import Card from "../components/Card";
 import Gauge from "../components/Gauge";
@@ -57,8 +58,21 @@ function text(hodnota) {
   return hodnota === null || hodnota === undefined ? "" : String(hodnota);
 }
 
-/* Castka se jen cte z dat, nikdy se nevymysli. */
+/* Castka v CZK pres dolozeny kurz - raw castka je v MENE zaznamu a secist
+   ji primo jako CZK by EUR/USD platby zhodnotilo na zlomek/z nasobek realne
+   hodnoty (issue #58). amountInCzk vraci null pro nedolozeny kurz - takovy
+   zaznam se konzervativne preskoci (stejne jako v Cash.jsx), protoze jeho
+   CZK hodnotu nelze poctive urcit. */
 function castka(rad) {
+  const converted = amountInCzk(rad);
+  /* amountInCzk zachovava znamenko - jeVydaj fallback cte castka(rad) < 0,
+     proto se znamenko NESMI zahodit. */
+  if (converted !== null) return converted;
+  /* Zaznamy bez menoveho kontextu (legacy lokalni data) ctou raw castku;
+     amountInCzk null znamena bud nepodlozenou cizi menu, nebo zcela
+     chybejici castku - rozlisime podle mena. */
+  const mena = rad && rad.data && rad.data.mena;
+  if (mena && String(mena).toUpperCase() !== "CZK") return 0;
   const n = Number(pole(rad, "amount", "castka"));
   return Number.isFinite(n) ? n : 0;
 }
