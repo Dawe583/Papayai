@@ -928,6 +928,20 @@ do {
     failures += r.failures
 }
 
+// MARK: - vault validace 1:1 s vault.js (D106)
+do {
+    let r = runVaultTests()
+    passes += r.passes
+    failures += r.failures
+}
+
+// MARK: - end-to-end sync pipeline (D110)
+do {
+    let r = await runPipelineTests()
+    passes += r.passes
+    failures += r.failures
+}
+
 // MARK: - PostgREST client a sync engine (D110)
 do {
     let r = await runSyncEngineTests()
