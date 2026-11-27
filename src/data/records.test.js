@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  buildRestoreData,
   newId,
   localDate,
   createRecord,
@@ -1015,4 +1016,37 @@ test("validateWorkspaceBackup: odmitne poskozeny JSON, cizi soubor i vadne kolek
   assert.equal(validateWorkspaceBackup({ storeData: { jobs: "not-array" } }).ok, false);
   assert.equal(validateWorkspaceBackup({ storeData: { jobs: [null] } }).ok, false);
   assert.equal(validateWorkspaceBackup({ storeData: {}, portfolioHoldings: "bad" }).ok, false);
+});
+
+test("buildRestoreData: re-stampuje znemeno na cas obnovy a zachova obsah radku", () => {
+  const backup = {
+    jobs: [
+      { id: "j1", nazev: "Web", zmeneno: "2025-01-01T00:00:00.000Z", smazano: false },
+      { id: "j2", nazev: "Logo", zmeneno: "2024-06-15T10:00:00.000Z", smazano: true },
+    ],
+    clients: [{ id: "c1", jmeno: "Acme", zmeneno: "2025-03-01T00:00:00.000Z" }],
+  };
+  const restored = buildRestoreData(backup, ["jobs", "clients", "invoices"], new Date("2026-11-27T12:00:00.000Z"));
+  assert.equal(restored.jobs[0].zmeneno, "2026-11-27T12:00:00.000Z");
+  assert.equal(restored.jobs[1].zmeneno, "2026-11-27T12:00:00.000Z");
+  assert.equal(restored.clients[0].zmeneno, "2026-11-27T12:00:00.000Z");
+  /* obsah radku zustava nedotcen - jen znemeno se prepisuje */
+  assert.equal(restored.jobs[0].nazev, "Web");
+  assert.equal(restored.jobs[1].smazano, true);
+  /* chybejici kolekce v zaloze je prazdne pole, ne chyba */
+  assert.deepEqual(restored.invoices, []);
+  /* radky bez id nechteji zmeny - nemaji co syncovat */
+  const noId = buildRestoreData({ jobs: [{ nazev: "orphan", zmeneno: "2020-01-01T00:00:00.000Z" }] }, ["jobs"], new Date("2026-11-27T12:00:00.000Z"));
+  assert.equal(noId.jobs[0].zmeneno, "2020-01-01T00:00:00.000Z");
+});
+
+test("buildRestoreData: cerstve znemeno vyhraje merge proti starsi serverove verzi", () => {
+  /* presne scenar ztraty pred opravou: server ma novejsi verzi radku nez zaloha,
+     obnova ale musi vyhrat, protoze uzivatel explicitne zvolil obsah zalohy */
+  const backupRow = { id: "x1", text: "from-backup", zmeneno: "2025-01-01T00:00:00.000Z" };
+  const serverRow = { id: "x1", text: "on-server", zmeneno: "2026-06-01T00:00:00.000Z" };
+  const [restored] = buildRestoreData({ jobs: [backupRow] }, ["jobs"], new Date("2026-11-27T12:00:00.000Z")).jobs;
+  const merged = mergeCollection([restored], [serverRow]);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].text, "from-backup");
 });

@@ -11,6 +11,7 @@ import React, {
 import { configured, currentUser, getSupabase, onAuthStateChange } from "./client";
 import {
   appendFocusSession,
+  buildRestoreData,
   createRecord,
   localDate,
   mergeCollection,
@@ -779,11 +780,38 @@ export function StoreProvider({ children }) {
     resetEpoch.current += 1;
     const src = nextData && typeof nextData === "object" ? nextData : {};
     const next = { ...EMPTY };
+    /* Obnova zalohy je explicitni rozhodnuti uzivatele, ze obsah souboru je
+       pravda. Bez re-stampu by pristi pull mergeCollection posuzoval radky
+       podle puvodniho znemeno a novejsi serverove verze by obnovu tise
+       prepsaly; bez outbox fronty by se navic nikdy nepropsala na server.
+       Proto kazdy radek dostane cerstve znemeno a zaradi se jako update. */
+    const now = new Date();
+    const restored = buildRestoreData(src, Object.keys(EMPTY), now);
     for (const key of Object.keys(EMPTY)) {
-      next[key] = Array.isArray(src[key]) ? src[key] : [];
+      next[key] = restored[key];
     }
     setData(next);
     ulozitOdolne(next, true);
+    const storage = scopedLocalStorage(scopeUserId.current ?? null);
+    let box = readOutbox(storage);
+    for (const collection of Object.keys(SYNC_TABLES)) {
+      for (const row of next[collection]) {
+        if (!row || typeof row !== "object" || !row.id) continue;
+        box = enqueueOutbox(
+          box,
+          {
+            collection,
+            id: row.id,
+            op: row.smazano === true ? "remove" : "update",
+            record: row,
+          },
+          now
+        );
+      }
+    }
+    writeOutbox(box, storage);
+    setPendingCount(box.length);
+    scheduleBackgroundFlush();
     scopeReady.current = true;
     setScopeLoaded(true);
     notify("Backup restored", "success");

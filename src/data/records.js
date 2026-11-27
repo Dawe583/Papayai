@@ -51,6 +51,22 @@ export function localDate(now = new Date()) {
 
 /* Novy radek kolekce. Klient dostane datum prvniho kontaktu (sloupec prvni).
    id, zmeneno a smazano urcuje vzdy tato funkce, ne volajici. */
+/* Obnova zalohy: kazdy radek dostane cerstve znemeno. Bez toho by mergeCollection
+   pri pristim pullu posuzoval radky podle puvodniho casu a novejsi serverove
+   verze by obnovu tise prepsaly zpet. Cista funkce, zadny zapis ani sync. */
+export function buildRestoreData(input, keys, now = new Date()) {
+  const src = input && typeof input === "object" ? input : {};
+  const stamp = (now instanceof Date ? now : new Date(now)).toISOString();
+  const out = {};
+  for (const key of Array.isArray(keys) ? keys : []) {
+    const rows = Array.isArray(src[key]) ? src[key] : [];
+    out[key] = rows.map((row) =>
+      row && typeof row === "object" && row.id ? { ...row, zmeneno: stamp } : row
+    );
+  }
+  return out;
+}
+
 export function createRecord(collection, fields, now = new Date()) {
   const base = collection === "clients" ? { prvni: localDate(now) } : {};
   return { ...base, ...fields, id: newId(), zmeneno: iso(now), smazano: false };
