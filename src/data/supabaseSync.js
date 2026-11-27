@@ -56,13 +56,15 @@ function dateOrNull(value) {
   return parsed.toISOString().slice(0, 10);
 }
 
-function isoOrNow(value) {
+/* Null-preserving: pro timestampy, kde je fabricace datova korupce
+   (zmeneno, business datum kdy). Neplatny nebo chybejici vstup = null,
+   validni = ISO retezec. Nefabricuje se nikdy - drivejsi isoOrNow vymyslelo
+   "now" a korumpovalo LWW (issue #54). */
+function isoOrNull(value) {
   const s = str(value);
-  if (s !== "") {
-    const parsed = new Date(s);
-    if (!Number.isNaN(parsed.getTime())) return parsed.toISOString();
-  }
-  return new Date().toISOString();
+  if (s === "") return null;
+  const parsed = new Date(s);
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
 }
 
 function numOrNull(value) {
@@ -109,11 +111,16 @@ function resolveKnownIds(options) {
   };
 }
 
+/* FK se posila pravdive. Drivejsi nullifikace proti knownIds tise zanikala
+   validni vazby, kdyz byl known snapshot zastaraly nebo castecny (napr. parent
+   flushnuty v drivejsim cyklu) - child s orphan FK nikdy nesel opravit.
+   Neexistujici cil odmitne server-side FK constraint; batch fallback to
+   degraduje na poison row ve fronte misto tise ztraty vazby (issue #54).
+   Parametr knownSet zustava v signaturni pozici pro zpetnou kompatibilitu
+   volajicich, ale nepouziva se. */
 function fkOrNull(value, knownSet) {
-  const s = textOrNull(value);
-  if (s === null) return null;
-  if (knownSet && !knownSet.has(s)) return null;
-  return s;
+  void knownSet;
+  return textOrNull(value);
 }
 
 function isExpensePayment(r) {
@@ -134,7 +141,11 @@ export function toDbRow(collection, record, options = {}) {
   const baseMeta = {
     id: str(r.id),
     smazano: Boolean(r.smazano),
-    zmeneno: isoOrNow(r.zmeneno),
+    /* zmeneno neni fabricovane na now: dotkni_se trigger ho na serveru vzdy
+       prepise vlastnim casem a vymysleny "now" by v lokalu pusobil jako
+       nejnovejsi pri LWW merge i pro radky bez realne zmeny (issue #54).
+       Sloupec je NOT NULL DEFAULT now(), takze NULL insert doplni server. */
+    zmeneno: isoOrNull(r.zmeneno),
   };
 
   if (collection === "clients") {
@@ -283,7 +294,10 @@ export function toDbRow(collection, record, options = {}) {
       zdroj: textOrNull(r.zdroj),
       vazba: textOrNull(r.vazba),
       kdo: strOrEmpty(r.kdo),
-      kdy: isoOrNow(r.kdy || r.cas || r.zmeneno),
+      /* kdy je business datum aktivity - nesmi se vymyslet na "dnes".
+       Fallback zmeneno zachovava legacy importy, chybejici = null
+       (sloupec je nullable date, issue #54). */
+      kdy: isoOrNull(r.kdy || r.cas || r.zmeneno),
       data: baseData,
     };
   }
@@ -621,7 +635,15 @@ export function writeOutbox(outbox, storage = defaultStorage()) {
   }
 }
 
-/* Slouci opakovane mutace stejneho collection + id do jedine polozky. */
+/* Slouci opakovane mutace stejneho collection + id do jedine polozky.
+   Koalescencni pravidla (D110 review fix):
+   - remove vzdycky vyhrava: pozdejsi update uzivatelova opravy neexistuje,
+     protoze smazany zaznam uz neni v UI; remove nesmi byt prepsan updatem
+   - create + remove se zrusi: zaznam na serveru nikdy neexistoval
+   - remove po create/update nahradi obsah plnym recordem, kdyz je k dispozici;
+     record se ve fronte drzi jen pro audit/debug, flush posila jen tombstone
+   - queuedAt se pri re-enqueue stejne polozky zachova (snapshot verze fronty
+     tak zustava porovnatelna napric in-flight flushem) */
 export function enqueueOutbox(outbox, entry, now = new Date()) {
   const list = Array.isArray(outbox) ? [...outbox] : [];
   if (!entry || !entry.collection || !entry.id || !SYNC_TABLES[entry.collection]) {
@@ -630,24 +652,40 @@ export function enqueueOutbox(outbox, entry, now = new Date()) {
   const collection = entry.collection;
   const id = String(entry.id);
   const key = collection + ":" + id;
-  const op = entry.op === "remove" ? "remove" : entry.op === "create" ? "create" : "update";
-  const record =
-    op === "remove" && entry.record
-      ? { ...entry.record, id, smazano: true }
-      : entry.record
-        ? { ...entry.record, id }
-        : { id, smazano: op === "remove" };
-
-  const item = {
-    key,
-    collection,
-    id,
-    op,
-    record,
-    queuedAt: (now instanceof Date ? now : new Date(now)).toISOString(),
-  };
+  let op = entry.op === "remove" ? "remove" : entry.op === "create" ? "create" : "update";
+  const record = entry.record
+    ? { ...entry.record, id, ...(op === "remove" ? { smazano: true } : {}) }
+    : { id, ...(op === "remove" ? { smazano: true } : {}) };
 
   const idx = list.findIndex((x) => x && x.collection === collection && String(x.id) === id);
+  const existing = idx >= 0 ? list[idx] : null;
+
+  /* Remove po create NESMI par zrusit: create muze byt prave in-flight v
+     bezici flushi (snapshot uz ho cetl) - zruseni paru by znamenalo, ze na
+     serveru zustane zivy zaznam, ktery se po pullu zresurrectuje. Mistoto se
+     create degraduje na plain remove (tombstone). Je-li create stale jen ve
+     fronte, tombstone UPDATE skonci no-op na neexistujicim radku - korektne.
+     Concurrent flush race (create commit az po tombstone) zustava teoreticky,
+     resi ji az verzovany CAS protokol (review PR61 high). */
+  if (op === "remove" && existing && existing.op === "create") {
+    op = "remove";
+  }
+
+  /* Cokoliv po remove: remove zustava. Uzivatel nemuze editovat smazany
+     zaznam, takze pozdejsi update je bud programaticky omyl, nebo zastarala
+     mutace - obe by zpusobily resurrection tombstonu. */
+  if (existing && existing.op === "remove" && op !== "remove") {
+    return list;
+  }
+
+  const queuedAt = entry.queuedAt
+    ? String(entry.queuedAt)
+    : (now instanceof Date ? now : new Date(now)).toISOString();
+
+  /* Extra pole (attempts poison tracking) se prenaseji pres re-enqueue v
+     coalesce; normalizovana pole prepisuji puvodni hodnoty. */
+  const item = { ...entry, key, collection, id, op, record, queuedAt };
+
   if (idx >= 0) {
     list[idx] = item;
     return list;
@@ -670,10 +708,30 @@ function coalesceOutbox(outbox) {
   return acc;
 }
 
+/* Poison-message handling: polozka, ktera opakovane pada i v single-row
+   upsertu, se po capu prestane zkouset. Bez capu by trvale vadna radka
+   (constraint, schema drift) retryovala nekonecne a zahlcovala errors
+   kanal; uzivatel ji musi opravit nebo smazat v UI, cimz z fronty zmizi
+   sama (issue #54 high). */
+const DEAD_LETTER_ATTEMPT_CAP = 25;
+
+function bumpAttempts(item) {
+  if (!item || typeof item !== "object") return item;
+  return { ...item, attempts: (Number(item.attempts) || 0) + 1 };
+}
+
+function isDeadLetter(item) {
+  return (Number(item && item.attempts) || 0) >= DEAD_LETTER_ATTEMPT_CAP;
+}
+
 /* Odesila davky do Supabase ve striktnim topologickem poradi cizich klicu.
    Pri chybe nebo chybejici session polozky nikdy nezahazuje. */
 export async function flushOutbox(supabaseClient, outbox, options = {}) {
-  const queue = coalesceOutbox(outbox);
+  const coalesced = coalesceOutbox(outbox);
+  /* Dead-letter polozky se neflusuji - zustanou ve fronte (reconcile je
+     neodstrani, protoze nejsou v queue) a vysledek je hlasi v deadLetterCount. */
+  const deadLetters = coalesced.filter(isDeadLetter);
+  const queue = coalesced.filter((x) => !isDeadLetter(x));
   if (queue.length === 0) {
     return { ok: true, reason: "empty", flushedCount: 0, remaining: [], errors: [] };
   }
@@ -765,33 +823,139 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
     }
 
     const table = SYNC_TABLES[col];
-    const rows = items.map((item) => toDbRow(col, item.record, { knownIds: augmentedKnown }));
-    try {
-      const { error } = await supabaseClient.from(table).upsert(rows, { onConflict: "id" });
-      if (error) {
-        errors.push(table + ": " + (error.message || "upsert failed"));
-        remaining.push(...items);
-      } else {
-        flushedCount += items.length;
+
+    /* Remove operace posilame jako tombstone-only UPDATE (jen id/smazano/
+       zmeneno), nikdy ne upsert celeho radku. Upsert tombstone bez plneho
+       recordu by vynuloval vsechny domenove sloupce - kriticka ztrata dat
+       (review 2026-11, issue #54). Update neexistujiciho radku je no-op,
+       coz je spravna semantika. */
+    const removes = items.filter((item) => item.op === "remove");
+    const writes = items.filter((item) => item.op !== "remove");
+
+    for (const item of removes) {
+      const tombstone = {
+        id: item.id,
+        smazano: true,
+        zmeneno: isoOrNull(item.record && item.record.zmeneno),
+      };
+      try {
+        const { error } = await supabaseClient.from(table).update(tombstone).eq("id", item.id);
+        if (error) {
+          errors.push(table + ": " + (error.message || "remove failed"));
+          remaining.push(item);
+        } else {
+          flushedCount += 1;
+        }
+      } catch (err) {
+        errors.push(table + ": " + ((err && err.message) || "network error"));
+        remaining.push(item);
       }
-    } catch (err) {
-      errors.push(table + ": " + ((err && err.message) || "network error"));
-      remaining.push(...items);
+    }
+
+    if (writes.length > 0) {
+      const rows = writes.map((item) => toDbRow(col, item.record, { knownIds: augmentedKnown }));
+      try {
+        const { error } = await supabaseClient.from(table).upsert(rows, { onConflict: "id" });
+        if (error) {
+          /* Batch selhal - pravdepodobne jedna poison row (constraint,
+             validation). Zkusime radky jednotlive, aby vadna polozka
+             neblokovala zbytek davky navzdy. */
+          if (writes.length === 1) {
+            errors.push(table + ": " + (error.message || "upsert failed"));
+            remaining.push(bumpAttempts(writes[0]));
+          } else {
+            for (const item of writes) {
+              try {
+                const singleRow = toDbRow(col, item.record, { knownIds: augmentedKnown });
+                const singleRes = await supabaseClient
+                  .from(table)
+                  .upsert([singleRow], { onConflict: "id" });
+                if (singleRes.error) {
+                  errors.push(table + "/" + item.id + ": " + (singleRes.error.message || "upsert failed"));
+                  remaining.push(item);
+                } else {
+                  flushedCount += 1;
+                }
+              } catch (singleErr) {
+                errors.push(table + "/" + item.id + ": " + ((singleErr && singleErr.message) || "network error"));
+                remaining.push(item);
+              }
+            }
+          }
+        } else {
+          flushedCount += writes.length;
+        }
+      } catch (err) {
+        errors.push(table + ": " + ((err && err.message) || "network error"));
+        remaining.push(...writes);
+      }
     }
   }
 
+  /* Ack-based reconciliace: do fronty se NEZAPISUJE `remaining` wholesale.
+     Misto toho se z aktualniho obsahu fronty odstrani jen polozky, ktere
+     se flushly A od snapshotu se nezmenily (stejne key + queuedAt). Mutace
+     enqueueute behem in-flight flush tak preziji - predtim se ztracely
+     (review 2026-11, issue #54). */
+  const ackKeys = new Set();
+  for (const item of queue) {
+    if (!remaining.some((r) => r.key === item.key && r.queuedAt === item.queuedAt)) {
+      ackKeys.add(item.key + "@" + item.queuedAt);
+    }
+  }
+  const reconcile = (currentOutbox) => {
+    const current = Array.isArray(currentOutbox) ? currentOutbox : [];
+    /* Autoritativni post-flush stav z remaining nese aktualizovane pokusy
+       (poison tracking). Pro kazdy key rozhoduje casova osa:
+       1. uzivatelska mutace behem flushe (aktualni polozka ma nove queuedAt)
+          vyhrava - nesmi se zahodit;
+       2. jinak vyhrava remaining verze - nese bumpnute attempts;
+       3. acked keys (nequeued) se mazou.
+       Polozky v remaining, jez ve fronte chybi uplne (clearAllData/restore
+       behem flushe), se nevraceji - vymaz je uzivatelsky zamer. */
+    const remainingByKey = new Map(remaining.map((x) => [x && x.key, x]));
+    const kept = [];
+    for (const x of current) {
+      if (!x || !x.key) {
+        kept.push(x);
+        continue;
+      }
+      const rem = remainingByKey.get(x.key);
+      if (rem) {
+        /* Stejny key ve fronte: fresh user mutace se pozna podle zmeneneho
+           queuedAt oproti verzi, kterou flush zpracovaval. */
+        if (x.queuedAt !== rem.queuedAt) {
+          kept.push(x);
+        } else {
+          kept.push(rem);
+        }
+        remainingByKey.delete(x.key);
+        continue;
+      }
+      if (ackKeys.has(x.key + "@" + x.queuedAt)) continue;
+      kept.push(x);
+    }
+    return coalesceOutbox(kept);
+  };
   if (typeof options.writeOutbox === "function") {
-    options.writeOutbox(remaining);
+    options.writeOutbox(reconcile);
   } else if (options.persist !== false) {
-    writeOutbox(remaining, options.storage);
+    writeOutbox(reconcile(readOutbox(options.storage)), options.storage);
   }
 
+  if (deadLetters.length > 0) {
+    errors.push(
+      deadLetters.length + " entr(y) permanently failing after " + DEAD_LETTER_ATTEMPT_CAP +
+      " attempts - fix or delete them in the app to clear the queue"
+    );
+  }
   return {
-    ok: remaining.length === 0 && errors.length === 0,
-    reason: stopReason || (remaining.length === 0 ? "synced" : "partial_failure"),
+    ok: remaining.length === 0 && errors.length === 0 && deadLetters.length === 0,
+    reason: stopReason || (remaining.length === 0 && deadLetters.length === 0 ? "synced" : "partial_failure"),
     flushedCount,
     remaining,
     errors,
+    deadLetterCount: deadLetters.length,
   };
 }
 
@@ -807,12 +971,29 @@ export async function pullAllCollections(supabaseClient) {
   for (const col of SYNC_ORDER) {
     const table = SYNC_TABLES[col];
     try {
-      const { data, error } = await supabaseClient.from(table).select("*");
-      if (error) {
+      /* Strankovany select - PostgREST capuje odpoved na 1000 radku,
+         nestrany select('*') by vetsi kolekce tise usekl (review 2026-11). */
+      const PAGE = 1000;
+      const allRows = [];
+      let fetchError = null;
+      for (let from = 0; ; from += PAGE) {
+        const { data, error } = await supabaseClient
+          .from(table)
+          .select("*")
+          .range(from, from + PAGE - 1);
+        if (error) {
+          fetchError = error;
+          break;
+        }
+        const batch = Array.isArray(data) ? data : [];
+        allRows.push(...batch);
+        if (batch.length < PAGE) break;
+      }
+      if (fetchError) {
         collections[col] = null;
-        errors.push(table + ": " + (error.message || "load failed"));
+        errors.push(table + ": " + (fetchError.message || "load failed"));
       } else {
-        collections[col] = (data || []).map((row) => fromDbRow(col, row));
+        collections[col] = allRows.map((row) => fromDbRow(col, row));
       }
     } catch (err) {
       collections[col] = null;

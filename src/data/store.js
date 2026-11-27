@@ -259,6 +259,10 @@ export function StoreProvider({ children }) {
       setSyncing(true);
       setLoading(true);
       setSyncError("");
+      /* Restore/clearAllData inkrementuji resetEpoch, ale scopeEpoch zustava -
+         bez teto kontroly by pull-merge beziciho syncu prepsal obnovena data
+         (issue #54 high). Kazdy guard proto overuje i reset epochu. */
+      const resetAtStart = resetEpoch.current;
       let requestEpoch = null;
 
       try {
@@ -266,7 +270,12 @@ export function StoreProvider({ children }) {
         const userId = u?.id || null;
         requestEpoch = await activateScope(u);
         syncUserId.current = userId;
-        if (requestEpoch === null || requestEpoch !== scopeEpoch.current || scopeUserId.current !== userId) {
+        if (
+          requestEpoch === null ||
+          requestEpoch !== scopeEpoch.current ||
+          scopeUserId.current !== userId ||
+          resetAtStart !== resetEpoch.current
+        ) {
           return { ok: false, reason: "scope-changed" };
         }
         const storage = scopedLocalStorage(userId);
@@ -283,10 +292,14 @@ export function StoreProvider({ children }) {
           expectedUserId: userId,
           storage,
         });
-        if (requestEpoch !== scopeEpoch.current || scopeUserId.current !== userId) {
+        if (
+          requestEpoch !== scopeEpoch.current ||
+          scopeUserId.current !== userId ||
+          resetAtStart !== resetEpoch.current
+        ) {
           return { ok: false, reason: "scope-changed" };
         }
-        setPendingCount(flushRes.remaining.length);
+        setPendingCount(flushRes.remaining.length + (flushRes.deadLetterCount || 0));
         if (flushRes.reason === "user-mismatch" || flushRes.reason === "user-unverified") {
           return { ok: false, reason: flushRes.reason };
         }
@@ -300,14 +313,33 @@ export function StoreProvider({ children }) {
           await activateScope(latestUser);
           return { ok: false, reason: "scope-changed" };
         }
-        if (requestEpoch !== scopeEpoch.current || scopeUserId.current !== userId) {
+        if (
+          requestEpoch !== scopeEpoch.current ||
+          scopeUserId.current !== userId ||
+          resetAtStart !== resetEpoch.current
+        ) {
           return { ok: false, reason: "scope-changed" };
         }
         setData((prev) => {
-          if (requestEpoch !== scopeEpoch.current || scopeUserId.current !== userId) return prev;
+          if (
+            requestEpoch !== scopeEpoch.current ||
+            scopeUserId.current !== userId ||
+            resetAtStart !== resetEpoch.current
+          ) return prev;
           const next = { ...EMPTY, ...prev };
+          /* Outbox-aware merge: radky s pending zapisem ve fronte vyhravaji
+             lokalni verzi, protoze server zmeneno prestempluje trigger v
+             okamziku upsertu a ciste LWW by pending edit prepsalo zpet
+             (review 2026-11, issue #54). */
+          const pendingBox = readOutbox(scopedLocalStorage(userId));
+          const pendingKeys = new Set(
+            pendingBox.filter((x) => x && x.collection && x.id).map((x) => x.key)
+          );
           for (const key of Object.keys(SYNC_TABLES)) {
-            next[key] = mergeCollection(prev[key], pulled.collections[key]);
+            next[key] = mergeCollection(prev[key], pulled.collections[key], {
+              collection: key,
+              pendingKeys,
+            });
           }
           if (pulledLeads && pulledLeads.ok && Array.isArray(pulledLeads.leads)) {
             next.leads = mergeCollection(prev.leads, pulledLeads.leads);
@@ -386,7 +418,9 @@ export function StoreProvider({ children }) {
           storage,
         });
         if (scopeUserId.current !== userId) return;
-        setPendingCount(res.remaining.length);
+        /* Dead-letter polozky zustavaji ve fronte, ale nejsou v remaining
+           (preskocily flush) - pocitaji se do pending countu take. */
+        setPendingCount(res.remaining.length + (res.deadLetterCount || 0));
         if (res.ok) {
           const ts = new Date().toISOString();
           setLastSyncedAt(ts);
@@ -475,6 +509,16 @@ export function StoreProvider({ children }) {
   const zapsat = (collection, change) => {
     const userId = scopeUserId.current ?? null;
     const epoch = scopeEpoch.current;
+    /* Scope guard je synchronni - stejne podminky jako v updateru. Bez nej by
+       mirror mutoval dataRef i po zmene scope, zatimco UI zustala netknuta. */
+    if (epoch !== scopeEpoch.current || scopeUserId.current !== userId) return;
+    /* dataRef se aktualizuje synchronne: React updater se vykonava az batchovane,
+       ale outbox payloady se pocitaji z dataRef. Bez zrcadleni by druha okamzita
+       mutace tehoz radku prisla o zmeny prvni (review PR61). change se NEAPLIKUJE
+       dvakrat na tyz data - mirror a updater pocitaji nezavisle z vlastnich
+       vstupu a oba vedou ke stejnemu vysledku. */
+    const base = dataRef.current[collection] || [];
+    dataRef.current = { ...dataRef.current, [collection]: change(base) };
     setData((prev) => {
       if (epoch !== scopeEpoch.current || scopeUserId.current !== userId) return prev;
       const next = { ...prev, [collection]: change(prev[collection] || []) };
@@ -537,12 +581,15 @@ export function StoreProvider({ children }) {
     if (!existuje(collection, id)) return false;
     const currentRecord = (dataRef.current[collection] || []).find((row) => row && row.id === id);
     if (shouldBlockLeadMutation(collection, currentRecord)) return false;
-    let updatedRow = null;
-    zapsat(collection, (rows) => {
-      const nextRows = patchRecord(rows, id, patch);
-      updatedRow = nextRows.find((r) => r && r.id === id) || null;
-      return nextRows;
-    });
+    /* Radek pro outbox se spocita synchronne z dataRef - ne uvnitr setData
+       updateru. React negarantuje synchronni vykonani updateru (batching,
+       concurrent), takze zachyceni v updateru mohlo enqueue tise vynechat
+       a edit by se nikdy nesyncnul (review 2026-11, issue #54). */
+    const patchedRows = patchRecord(dataRef.current[collection] || [], id, patch);
+    const updatedRow = patchedRows.find((r) => r && r.id === id) || null;
+    /* UI stav aplikujeme funkcionalne (spravne i pri zbatchovanych updaty),
+       outbox payload nese synchronne spocitany radek. */
+    zapsat(collection, (rows) => patchRecord(rows, id, patch));
     if (updatedRow) queueMutation(collection, "update", updatedRow);
     notify(LABELS[collection] + " saved", "success");
     return true;
@@ -552,12 +599,10 @@ export function StoreProvider({ children }) {
     if (!existuje(collection, id)) return false;
     const currentRecord = (dataRef.current[collection] || []).find((row) => row && row.id === id);
     if (shouldBlockLeadMutation(collection, currentRecord)) return false;
-    let deletedRow = null;
-    zapsat(collection, (rows) => {
-      const nextRows = softDeleteRecord(rows, id);
-      deletedRow = nextRows.find((r) => r && r.id === id) || null;
-      return nextRows;
-    });
+    /* Stejny duvod jako updateRecord - tombstone se pocita synchronne. */
+    const nextRows = softDeleteRecord(dataRef.current[collection] || [], id);
+    const deletedRow = nextRows.find((r) => r && r.id === id) || null;
+    zapsat(collection, (rows) => softDeleteRecord(rows, id));
     if (deletedRow) queueMutation(collection, "remove", deletedRow);
     notify(LABELS[collection] + " deleted", "success");
     return true;
@@ -708,31 +753,39 @@ export function StoreProvider({ children }) {
       ? createRecord("invoices", { ...conv.invoice, zakazka: jobRecord.id }, now)
       : null;
 
-    let updatedProposal = null;
     const userId = scopeUserId.current ?? null;
     const epoch = scopeEpoch.current;
     const storage = scopedLocalStorage(userId);
+    /* Proposal patch pro outbox se pocita synchronne z dataRef - capture
+       uvnitr setData updateru podleha React batchingu a enqueue by se mohl
+       tise vynechat (stejny fix jako updateRecord, issue #54). */
+    const proposalPatchInput = {
+      ...conv.proposalPatch,
+      data: {
+        ...(proposal.data || {}),
+        stav: "approved",
+        convertedJobId: jobRecord.id,
+        convertedInvoiceId: invoiceRecord ? invoiceRecord.id : null,
+      },
+    };
+    const patchedProposals = patchRecord(dataRef.current.proposals || [], proposalId, proposalPatchInput, now);
+    const updatedProposal = patchedProposals.find((p) => p && p.id === proposalId) || null;
+    if (epoch === scopeEpoch.current && scopeUserId.current === userId) {
+      const base = dataRef.current;
+      dataRef.current = {
+        ...base,
+        jobs: [jobRecord, ...(base.jobs || [])],
+        invoices: invoiceRecord ? [invoiceRecord, ...(base.invoices || [])] : base.invoices || [],
+        proposals: patchRecord(base.proposals || [], proposalId, proposalPatchInput, now),
+      };
+    }
     setData((prev) => {
       if (epoch !== scopeEpoch.current || scopeUserId.current !== userId) return prev;
       const nextJobs = [jobRecord, ...(prev.jobs || [])];
       const nextInvoices = invoiceRecord
         ? [invoiceRecord, ...(prev.invoices || [])]
         : prev.invoices || [];
-      const nextProposals = patchRecord(
-        prev.proposals || [],
-        proposalId,
-        {
-          ...conv.proposalPatch,
-          data: {
-            ...(proposal.data || {}),
-            stav: "approved",
-            convertedJobId: jobRecord.id,
-            convertedInvoiceId: invoiceRecord ? invoiceRecord.id : null,
-          },
-        },
-        now
-      );
-      updatedProposal = nextProposals.find((p) => p && p.id === proposalId) || null;
+      const nextProposals = patchRecord(prev.proposals || [], proposalId, proposalPatchInput, now);
       const next = {
         ...prev,
         jobs: nextJobs,

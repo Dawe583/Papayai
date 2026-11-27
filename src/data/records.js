@@ -110,10 +110,26 @@ function casZmeny(row) {
 
 /* Slouceni jedne kolekce. Paruje se podle id, radek jen v lokalu zustava,
    pri shode id vyhrava novejsi zmeneno (pri rovnosti server).
-   server === null znamena, ze nacteni selhalo: lokal zustava beze zmeny. */
-export function mergeCollection(local, server) {
+   server === null znamena, ze nacteni selhalo: lokal zustava beze zmeny.
+
+   Volitelny `options.pendingKeys` (Set retezcu "collection:id") implementuje
+   outbox-aware merge: server zmeneno prestempluje trigger dotkni_se v okamziku
+   upsertu, takze z jeho pohledu je radek vzdy "nejnovejsi". Lokalni edit,
+   ktery jeste ceka ve fronte, by se proto pri pullu ztratil. Radek s pending
+   zapisem v outboxu proto vzdycky vyhrava lokalni verzi - po uspesnem flushi
+   pending zanikne a merge se vrati k cistemu LWW (review 2026-11, issue #54). */
+export function mergeCollection(local, server, options = {}) {
   const mistni = seznam(local);
   if (!Array.isArray(server)) return mistni;
+
+  const collection = typeof options.collection === "string" ? options.collection : null;
+  const pendingKeys = options.pendingKeys instanceof Set ? options.pendingKeys : null;
+  const isPending = (row) =>
+    collection !== null &&
+    pendingKeys !== null &&
+    row &&
+    row.id != null &&
+    pendingKeys.has(collection + ":" + String(row.id));
 
   const podleId = new Map();
   for (const row of mistni) {
@@ -125,7 +141,9 @@ export function mergeCollection(local, server) {
     if (!row || row.id == null) return row;
     naServeru.add(row.id);
     const muj = podleId.get(row.id);
-    return muj && casZmeny(muj) > casZmeny(row) ? muj : row;
+    if (!muj) return row;
+    if (isPending(muj)) return muj;
+    return casZmeny(muj) > casZmeny(row) ? muj : row;
   });
 
   /* Mistni radky bez protejsku jdou na zacatek, jsou to nejnovejsi zapisy. */
