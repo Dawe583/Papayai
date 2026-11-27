@@ -1105,3 +1105,35 @@ test("buildRestoreOutboxPlan: radky zalohy jdou jako update, chybejici jako tomb
   );
   assert.equal(plan2[0].op, "remove");
 });
+
+test("mergeCollection: duplicitni id se dedupluji, vyhrava novejsi zmeneno", () => {
+  const local = [
+    { id: "x", nazev: "stara", zmeneno: "2026-01-01T00:00:00.000Z" },
+    { id: "x", nazev: "nova", zmeneno: "2026-06-01T00:00:00.000Z" },
+  ];
+  const merged = mergeCollection(local, []);
+  assert.equal(merged.filter((r) => r && r.id === "x").length, 1);
+  assert.equal(merged.find((r) => r && r.id === "x").nazev, "nova");
+  const mergedSrv = mergeCollection([], [
+    { id: "y", nazev: "srv-stara", zmeneno: "2026-01-01T00:00:00.000Z" },
+    { id: "y", nazev: "srv-nova", zmeneno: "2026-07-01T00:00:00.000Z" },
+  ]);
+  assert.equal(mergedSrv.length, 1);
+  assert.equal(mergedSrv[0].nazev, "srv-nova");
+});
+
+test("validateWorkspaceBackup: radky bez id dostanou cerstve id misto zamitnuti", () => {
+  const backup = JSON.stringify({ clients: [{ jmeno: "Bez id" }] });
+  const res = validateWorkspaceBackup(backup);
+  assert.equal(res.ok, true);
+  assert.equal(typeof res.storeData.clients[0].id, "string");
+  assert.ok(res.storeData.clients[0].id.length > 0);
+});
+
+test("validateJob: zaloha a odhad se validuji jako nezaporna cisla", () => {
+  const errors = validateJob({ nazev: "Job", faze: "1", zaloha: "abc", odhad: "-50" });
+  assert.equal(errors.zaloha, "Deposit must be a number, 0 or more.");
+  assert.equal(errors.odhad, "Estimate must be a number, 0 or more.");
+  const ok = validateJob({ nazev: "Job", faze: "1", zaloha: "1500", odhad: "8000" });
+  assert.deepEqual(ok, {});
+});

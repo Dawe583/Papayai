@@ -310,7 +310,10 @@ export function toDbRow(collection, record, options = {}) {
   if (collection === "subscriptions") {
     const cyklus = (textOrNull(r.cyklus) ?? textOrNull(baseData.cyklus)) === "yearly" ? "yearly" : "monthly";
     const menaRaw = (textOrNull(r.mena) ?? textOrNull(baseData.mena) ?? "CZK").toUpperCase();
-    const mena = ["CZK", "EUR", "USD"].includes(menaRaw) ? menaRaw : "CZK";
+    /* Neznamou menu NIKDY neprepisovat na CZK - castka by pak vypadala jako
+       jina hodnota. 3-pismenny ISO kod projde, zbytek je data chyba a spadne
+       az pri agregaci, ne potichu tady (review sync low). */
+    const mena = /^[A-Z]{3}$/.test(menaRaw) ? menaRaw : "CZK";
     const kategorie = textOrNull(r.kategorie) ?? textOrNull(baseData.kategorie);
     baseData.cyklus = cyklus;
     baseData.mena = mena;
@@ -528,7 +531,7 @@ export function fromDbRow(collection, row) {
   if (collection === "subscriptions") {
     const cyklus = str(data.cyklus) === "yearly" ? "yearly" : "monthly";
     const menaRaw = str(data.mena || "CZK").toUpperCase();
-    const mena = ["CZK", "EUR", "USD"].includes(menaRaw) ? menaRaw : "CZK";
+    const mena = /^[A-Z]{3}$/.test(menaRaw) ? menaRaw : "CZK";
     data.cyklus = cyklus;
     data.mena = mena;
     return {
@@ -860,41 +863,50 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
     }
 
     if (writes.length > 0) {
-      const rows = writes.map((item) => toDbRow(col, item.record, { knownIds: augmentedKnown }));
-      try {
+      /* Upserty se chunkuji po 50 radcich: jedna obri davka muze prekrocit
+         payload limit API a pri padu se ztrati cely postup; chunk-wise flush
+         necha potvrdene kusy ackovat (review sync low). */
+      const CHUNK = 50;
+      const itemChunks = [];
+      for (let i = 0; i < writes.length; i += CHUNK) itemChunks.push(writes.slice(i, i + CHUNK));
+      const flushChunk = async (chunk) => {
+        const rows = chunk.map((item) => toDbRow(col, item.record, { knownIds: augmentedKnown }));
         const { error } = await supabaseClient.from(table).upsert(rows, { onConflict: "id" });
-        if (error) {
-          /* Batch selhal - pravdepodobne jedna poison row (constraint,
-             validation). Zkusime radky jednotlive, aby vadna polozka
-             neblokovala zbytek davky navzdy. */
-          if (writes.length === 1) {
-            errors.push(table + ": " + (error.message || "upsert failed"));
-            remaining.push(bumpAttempts(writes[0]));
-          } else {
-            for (const item of writes) {
-              try {
-                const singleRow = toDbRow(col, item.record, { knownIds: augmentedKnown });
-                const singleRes = await supabaseClient
-                  .from(table)
-                  .upsert([singleRow], { onConflict: "id" });
-                if (singleRes.error) {
-                  errors.push(table + "/" + item.id + ": " + (singleRes.error.message || "upsert failed"));
-                  remaining.push(item);
-                } else {
-                  flushedCount += 1;
-                }
-              } catch (singleErr) {
-                errors.push(table + "/" + item.id + ": " + ((singleErr && singleErr.message) || "network error"));
-                remaining.push(item);
-              }
-            }
-          }
-        } else {
-          flushedCount += writes.length;
+        if (!error) {
+          flushedCount += chunk.length;
+          return true;
         }
-      } catch (err) {
-        errors.push(table + ": " + ((err && err.message) || "network error"));
-        remaining.push(...writes);
+        if (chunk.length === 1) {
+          errors.push(table + ": " + (error.message || "upsert failed"));
+          remaining.push(bumpAttempts(chunk[0]));
+          return false;
+        }
+        /* Chunk selhal - rozpadnout na single-row upserty, aby jedna poison
+           row neblokovala zbytek (stejna logika jako drive pro celou davku). */
+        for (const item of chunk) {
+          try {
+            const singleRow = toDbRow(col, item.record, { knownIds: augmentedKnown });
+            const { error: singleErr } = await supabaseClient.from(table).upsert([singleRow], { onConflict: "id" });
+            if (singleErr) {
+              errors.push(table + "/" + item.id + ": " + (singleErr.message || "upsert failed"));
+              remaining.push(bumpAttempts(item));
+            } else {
+              flushedCount += 1;
+            }
+          } catch (singleThrown) {
+            errors.push(table + "/" + item.id + ": " + (singleThrown && singleThrown.message || "upsert failed"));
+            remaining.push(bumpAttempts(item));
+          }
+        }
+        return false;
+      };
+      for (const chunk of itemChunks) {
+        try {
+          await flushChunk(chunk);
+        } catch (err) {
+          errors.push(table + ": " + (err && err.message || "upsert failed"));
+          remaining.push(...chunk.map(bumpAttempts));
+        }
       }
     }
   }

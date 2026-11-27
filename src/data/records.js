@@ -131,23 +131,47 @@ export function mergeCollection(local, server, options = {}) {
     row.id != null &&
     pendingKeys.has(collection + ":" + String(row.id));
 
+  /* Dedupe podle id: duplicitni id v lokalnich i serverovych datech se
+     propisovaly dal a zdvojovaly radky v UI i agregacich (review store low).
+     Vyhrava zaznam s novejsim zmeneno, pri rovnosti prvni vyskyt. */
+  const dedupe = (rows) => {
+    const byId = new Map();
+    const out = [];
+    for (const row of rows) {
+      if (!row || row.id == null) {
+        out.push(row);
+        continue;
+      }
+      const key = String(row.id);
+      const pos = byId.get(key);
+      if (pos === undefined) {
+        byId.set(key, out.length);
+        out.push(row);
+      } else if (casZmeny(row) > casZmeny(out[pos])) {
+        out[pos] = row;
+      }
+    }
+    return out;
+  };
+  const mistniUniq = dedupe(mistni);
+
   const podleId = new Map();
-  for (const row of mistni) {
-    if (row && row.id != null) podleId.set(row.id, row);
+  for (const row of mistniUniq) {
+    if (row && row.id != null) podleId.set(String(row.id), row);
   }
 
   const naServeru = new Set();
-  const slouceno = server.map((row) => {
+  const slouceno = dedupe(server).map((row) => {
     if (!row || row.id == null) return row;
-    naServeru.add(row.id);
-    const muj = podleId.get(row.id);
+    naServeru.add(String(row.id));
+    const muj = podleId.get(String(row.id));
     if (!muj) return row;
     if (isPending(muj)) return muj;
     return casZmeny(muj) > casZmeny(row) ? muj : row;
   });
 
   /* Mistni radky bez protejsku jdou na zacatek, jsou to nejnovejsi zapisy. */
-  const jenMistni = mistni.filter((row) => !row || row.id == null || !naServeru.has(row.id));
+  const jenMistni = mistniUniq.filter((row) => !row || row.id == null || !naServeru.has(String(row.id)));
   return [...jenMistni, ...slouceno];
 }
 
@@ -223,6 +247,16 @@ export function validateJob(input) {
   const termin = orez(v.termin);
   if (termin !== "" && !jeDatum(termin)) {
     errors.termin = "Deadline must be a valid date in the format YYYY-MM-DD.";
+  }
+
+  /* zaloha/odhad jdou do numerickych DB sloupcu - neciselna hodnota z quick
+     editu nebo importu by poisonovala batch upsert (review store low). */
+  for (const [field, label] of [["zaloha", "Deposit"], ["odhad", "Estimate"]]) {
+    const raw = orez(v[field]);
+    if (raw !== "") {
+      const n = Number(raw);
+      if (!Number.isFinite(n) || n < 0) errors[field] = label + " must be a number, 0 or more.";
+    }
   }
 
   return errors;
@@ -1092,7 +1126,16 @@ export function validateWorkspaceBackup(rawJson) {
     if (!kolekce.every(jeProstyObjekt)) {
       return { ok: false, error: 'Collection "' + key + '" contains an invalid record.' };
     }
-    storeData[key] = kolekce.map((item) => ({ ...item }));
+    /* Radky bez id by se obnovily lokalne, ale nikdy by nesly syncnout
+       (server vyzaduje pk id) a uzivatel by zaznam videl zivym, pritom mrtvym.
+       Opravime je cerstvym id misto zamitnuti cele zalohy (review store low). */
+    storeData[key] = kolekce.map((item) => {
+      const copy = { ...item };
+      if (typeof copy.id !== "string" || copy.id.trim() === "") {
+        copy.id = newId();
+      }
+      return copy;
+    });
   }
 
   let marketData = null;
