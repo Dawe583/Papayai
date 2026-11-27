@@ -187,3 +187,18 @@ testy pinuji vysledek merge i zachovani obsahu.
 **clearAllData je zamerny local-only wipe** - dialog rika explicitne "from this browser".
 Cloud data zustavaji a pri pristim syncu se stahnou zpet. Neni to bug, ale UX znamka:
 uzivatel chtejici "zacit znovu" musi dodatecne promazat ucet pres delete account flow.
+
+
+## RLS audit (2026-11-27) - bezpecny, jedna nekonzistence
+
+Vsechny sync tabulky maji RLS zapnute (zapina se dynamicky execute-format loopmi
+v 0001/0007/0008, proto grep na literaly vypada prazdny). Aktualni model z migrace
+20261025000000: row-level OWNER-ONLY (`owner_user_id = auth.uid()`) plus existence
+role ve workspace. Prakticky: sdileni workspace mezi vice uzivateli na datove vrstve
+nefunguje - member nic nevidi. Pro single-user produkt bezpecne a spravne.
+Konzistence k doladeni az pri multi-user spolupraci: schema workspace_clen/role
+infrastruktura existuje, ale policies ji zatim nevyuzivaji - nezamenne otevreni
+by byl bezpecnostni incident, zamerne otevreni vyzaduje prepis policies.
+
+**Market data freshness**: polling 60s markets/rates, 120s global, document.hidden
+respektovan, fallback pokryva vypadky CoinGecko/CoinLore. Zdrave.
