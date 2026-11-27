@@ -351,6 +351,11 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
   for (const p of payments) {
     if (p && p.data && p.data.faktura) fakturySPlatbou.add("id:" + String(p.data.faktura));
     if (p && p.cislo) fakturySPlatbou.add("cislo:" + String(p.cislo));
+    /* Bankovni import linkuje platbu pres importReference=cislo faktury
+       (bankReconciliation.js), bez nej by se dvojpoctla i tato vetev. */
+    if (p && p.data && p.data.importReference) {
+      fakturySPlatbou.add("cislo:" + String(p.data.importReference));
+    }
   }
   const fakturyBezPlatby = invoices.filter(
     (inv) =>
