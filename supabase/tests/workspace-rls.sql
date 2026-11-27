@@ -37,9 +37,11 @@ do $$ begin
       where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> 1 then
     raise exception 'member cannot read their workspace';
   end if;
+  -- Clenove tehoz workspace se vidi navzajem (issue #56): membership UI
+  -- potrebuje zobrazit, koho owner pozval. Cizi workspace zustava skryty.
   if (select count(*) from public.workspace_clen
-      where workspace_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> 1 then
-    raise exception 'member can read only their own membership';
+      where workspace_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> 3 then
+    raise exception 'member cannot read fellow workspace memberships';
   end if;
   update public.workspace set nazev = 'unauthorized'
     where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
