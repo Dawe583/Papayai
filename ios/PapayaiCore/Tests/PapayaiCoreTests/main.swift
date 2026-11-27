@@ -942,6 +942,20 @@ do {
     failures += r.failures
 }
 
+// MARK: - net worth a cashflow 1:1 s networth.js (D101)
+do {
+    let r = runNetWorthTests()
+    passes += r.passes
+    failures += r.failures
+}
+
+// MARK: - formattery 1:1 s format.js (D87)
+do {
+    let r = runFormatterTests()
+    passes += r.passes
+    failures += r.failures
+}
+
 // MARK: - PostgREST client a sync engine (D110)
 do {
     let r = await runSyncEngineTests()

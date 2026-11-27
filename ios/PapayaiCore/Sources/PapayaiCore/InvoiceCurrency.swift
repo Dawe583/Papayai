@@ -53,3 +53,63 @@ public func amountInCzk(castka: Double?, mena: String?, kurzCzk: Double?, kurzDa
     guard converted.isFinite else { return nil }
     return (raw < 0 ? -1 : 1) * converted
 }
+
+/* jeZaplacenaFaktura 1:1 s webem: stav paid/zaplaceno vyhrava, unpaid prohrava,
+   jinak zaplaceno/paidAt rozhoduje. Radek je netypovy slovnik. */
+public func jeZaplacenaFakturaJson(_ row: [String: JSONValue]) -> Bool {
+    let stav = (row["stav"]?.asString ?? row["status"]?.asString ?? "").lowercased()
+    if ["paid", "zaplaceno"].contains(stav) { return true }
+    if stav == "unpaid" { return false }
+    let zaplaceno = row["zaplaceno"]?.asString ?? row["paidAt"]?.asString ?? row["data"]?.asObject?["zaplaceno"]?.asString ?? ""
+    return !zaplaceno.isEmpty
+}
+
+/* outstandingInvoiceInCzk 1:1 s invoiceCurrency.js: hruba castka faktury minus
+   propojene platby. Propojeni pres data.faktura=id, fallback cislo=cislo.
+   Stejnomerna platba nasobi sazbou faktury, cross-currency pres amountInCzk. */
+public func outstandingInvoiceInCzkJson(invoice: [String: JSONValue], payments: [[String: JSONValue]]) -> Double? {
+    let invCastka = invoice["castka"]?.asNumber ?? invoice["amount"]?.asNumber
+    let invData = invoice["data"]?.asObject ?? [:]
+    let invMena = invoice["mena"]?.asString ?? invData["mena"]?.asString
+    let invKurz = invoice["kurzCzk"]?.asNumber ?? invData["kurzCzk"]?.asNumber
+    let invKurzDatum = invoice["kurzDatum"]?.asString ?? invData["kurzDatum"]?.asString
+    guard let gross = amountInCzk(castka: invCastka, mena: invMena, kurzCzk: invKurz, kurzDatum: invKurzDatum) else { return nil }
+    if gross <= 0 { return gross }
+
+    let invoiceId = invoice["id"]?.asString ?? ""
+    let invoiceNumber = invoice["cislo"]?.asString ?? ""
+    let invoiceCurrency = normalizeInvoiceCurrency(invMena)
+    let invoiceRate = invKurz ?? 0
+
+    var linked = 0.0
+    for payment in payments {
+        if payment["smazano"]?.asBool == true { continue }
+        let paymentData = payment["data"]?.asObject ?? [:]
+        let fakturaRef = paymentData["faktura"]?.asString ?? ""
+        let matches: Bool
+        if !fakturaRef.isEmpty {
+            matches = !invoiceId.isEmpty && fakturaRef == invoiceId
+        } else {
+            matches = !invoiceNumber.isEmpty && (payment["cislo"]?.asString ?? "") == invoiceNumber
+        }
+        if !matches { continue }
+
+        let paymentCurrency = normalizeInvoiceCurrency(paymentData["mena"]?.asString ?? payment["mena"]?.asString)
+        let rawAmount = payment["castka"]?.asNumber ?? payment["amount"]?.asNumber ?? 0
+        let amount = abs(rawAmount)
+        if paymentCurrency == invoiceCurrency {
+            let rate = invoiceCurrency == "CZK" ? 1.0 : invoiceRate
+            if rate.isFinite && rate > 0 {
+                linked += amount * rate
+            }
+        } else {
+            let pKurz = payment["kurzCzk"]?.asNumber ?? paymentData["kurzCzk"]?.asNumber
+            let pDatum = payment["kurzDatum"]?.asString ?? paymentData["kurzDatum"]?.asString
+            if let converted = amountInCzk(castka: rawAmount, mena: paymentData["mena"]?.asString ?? payment["mena"]?.asString, kurzCzk: pKurz, kurzDatum: pDatum) {
+                linked += abs(converted)
+            }
+        }
+    }
+    let remaining = gross - min(gross, linked) + Double.ulpOfOne
+    return max(0, (remaining * 100).rounded() / 100)
+}
