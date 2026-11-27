@@ -1,10 +1,21 @@
 /* D89 - ciste exportni helpery. Zadny trvaly zapis, vsechno probiha v pameti. */
 
 /* Jeden bunka CSV. Carka, uvozovka nebo novy radek vyzaduji uvozovkovani.
-   Vnitri uvozovky se zdvoji podle pravidel CSV. Null a undefined jsou prazdne. */
+   Vnitri uvozovky se zdvoji podle pravidel CSV. Null a undefined jsou prazdne.
+   Formula injection (issue #58): text zacinajici = nebo @ se vzdy neutralizuje
+   apostrofem, plus/minus/tab/CR jen u neciselneho obsahu - cisty numericky
+   text si minus zaslouzi (jde o data, ne vzorec). Excel/Sheets by jinak
+   bunku vykonal jako vzorec pri otevreni exportu. */
 function csvCell(value) {
   if (value == null) return "";
-  const text = String(value);
+  let text = String(value);
+  /* Ciste ciselny text nikdy nezpusobi formula injection (zacina cislici
+     nebo minus+cislici, coz tabulkove procesory ctou jako cislo). */
+  const numeric = /^-?\d+(\.\d+)?$/.test(text);
+  const dangerous = !numeric && /^[=+\-@\t\r]/.test(text);
+  if (dangerous) {
+    text = "'" + text;
+  }
   if (/[",\n\r]/.test(text)) {
     return `"${text.replace(/"/g, '""')}"`;
   }

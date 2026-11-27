@@ -344,7 +344,21 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
   });
   const dnesniZakazky = aktivniZakazky.filter((z) => den(z.termin) === today).length;
 
-  const platby = payments.concat(invoices);
+  /* "Zaplaceno tento mesic" = platby + zaplacene faktury BEZ navazane platby.
+     Faktura oznacena za zaplacenou typicky vytvari payment zaznam se stejnou
+     castkou i datem - secist oboje znamena dvojite zapocitani (issue #58). */
+  const fakturySPlatbou = new Set();
+  for (const p of payments) {
+    if (p && p.data && p.data.faktura) fakturySPlatbou.add("id:" + String(p.data.faktura));
+    if (p && p.cislo) fakturySPlatbou.add("cislo:" + String(p.cislo));
+  }
+  const fakturyBezPlatby = invoices.filter(
+    (inv) =>
+      inv &&
+      !fakturySPlatbou.has("id:" + String(inv.id || "")) &&
+      !(inv.cislo && fakturySPlatbou.has("cislo:" + String(inv.cislo)))
+  );
+  const platby = payments.concat(fakturyBezPlatby);
   const zaplacenoMesic = mesicniSoucet(platby, "zaplaceno");
   const noviKlienti = clients.filter(
     (k) => den(prvni(k, "prvni", "created_at")).slice(0, 7) === today.slice(0, 7)

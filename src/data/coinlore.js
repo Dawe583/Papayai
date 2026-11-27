@@ -22,7 +22,12 @@ export async function fetchCoinLoreMarkets(limit = 50) {
   }
   if (!raw || !Array.isArray(raw.data)) return [];
   return raw.data.map((r) => ({
-    id: String(r.id),
+    /* nameid je slugove id kompatibilni s CoinGecko pro top mince (bitcoin,
+       ethereum) - pouziva se pro navigaci na detail, protoze detail/chart
+       endpointy bezi proti CoinGecko. Numericke coinlore id by na detailu
+       nic nenaslo (issue #58). nameid zustava v raw pod data.coinloreId
+       pro ladeni. */
+    id: r.nameid ? String(r.nameid) : String(r.id),
     symbol: r.symbol ?? null,
     name: r.name ?? null,
     current_price: num(r.price_usd),

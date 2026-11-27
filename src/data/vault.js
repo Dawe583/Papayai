@@ -234,8 +234,16 @@ export async function saveAttachment({ entityType, entityId, file, name } = {}, 
 
   const db = await openVaultDB(idbFactory);
   if (!db) {
+    /* IndexedDB je nedostupna (private mode, blokovana) - trvale ulozeni
+       nelze zarucit. Polozka zustane v pameti pro aktualni session, ale
+       volajici musi vedet, ze prezije jen do zavreni tabu (issue #58). */
     memoryStore.set(item.id, item);
-    return { ok: true, item, storage: "memory" };
+    return {
+      ok: false,
+      item,
+      storage: "memory",
+      error: "Persistent browser storage is unavailable. The attachment will be lost when the tab closes.",
+    };
   }
 
   const written = await new Promise((resolve) => {
@@ -264,8 +272,18 @@ export async function saveAttachment({ entityType, entityId, file, name } = {}, 
   });
 
   if (!written) {
+    /* Silent downgrade do volatile memory byl ztrata dat: blob zmizel po
+       reloadu, ale volajici hlasil uspech a uzivatel veril, ze priloha
+       existuje (issue #58). Pametovy fallback se pouziva jen jako docasny
+       buffer pro aktualni session, ale vysledek je ok:false, aby se
+       uzivateli oznamilo, ze trvale ulozeni selhalo. */
     memoryStore.set(item.id, item);
-    return { ok: true, item, storage: "memory" };
+    return {
+      ok: false,
+      item,
+      storage: "memory",
+      error: "Attachment could not be saved permanently (browser storage is unavailable or full). It will be lost when the tab closes.",
+    };
   }
   return { ok: true, item, storage: "idb" };
 }

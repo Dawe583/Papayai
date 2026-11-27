@@ -53,6 +53,9 @@ export default function Settings() {
   } = useStore();
   const [backupError, setBackupError] = useState("");
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
+  /* Validovana zaloha cekajici na potvrzeni - nahrazeni vsech dat je
+     nevratna operace a nesmi probehnout jen vyberem souboru (issue #58). */
+  const [pendingBackup, setPendingBackup] = useState(null);
   const userId = user?.id ?? null;
   const currentUserId = useRef(userId);
   currentUserId.current = userId;
@@ -153,18 +156,9 @@ export default function Settings() {
         return;
       }
       setBackupError("");
-      try {
-        if (overeno.marketData !== null) {
-          writeMarketState(overeno.marketData, userId);
-        }
-        if (overeno.portfolioHoldings !== null) {
-          writeHoldings(overeno.portfolioHoldings, userId);
-        }
-      } catch {
-        /* soukromy rezim - obnovi se alespon pamet store */
-      }
-      replaceAllData(overeno.storeData);
-      window.dispatchEvent(new Event("storage"));
+      /* Zadne automaticky prepis - uzivatel musi nejdriv potvrdit, protoze
+         operace nahradi vsechna lokalni data (issue #58). */
+      setPendingBackup(overeno);
     };
     reader.onerror = () => {
       const msg = "Could not read backup file.";
@@ -172,6 +166,24 @@ export default function Settings() {
       notify(msg, "error");
     };
     reader.readAsText(file);
+  };
+
+  const potvrditObnovu = () => {
+    const overeno = pendingBackup;
+    setPendingBackup(null);
+    if (!overeno) return;
+    try {
+      if (overeno.marketData !== null) {
+        writeMarketState(overeno.marketData, userId);
+      }
+      if (overeno.portfolioHoldings !== null) {
+        writeHoldings(overeno.portfolioHoldings, userId);
+      }
+    } catch {
+      /* soukromy rezim - obnovi se alespon pamet store */
+    }
+    replaceAllData(overeno.storeData);
+    window.dispatchEvent(new Event("storage"));
   };
 
   const potvrditVymazani = () => {
@@ -306,6 +318,33 @@ export default function Settings() {
         </div>
         <SupabaseCloudPanel />
       </section>
+
+      {pendingBackup ? (
+        <Dialog
+          open
+          onClose={() => setPendingBackup(null)}
+          fullWidth
+          maxWidth="xs"
+          aria-labelledby="restore-backup-title"
+        >
+          <DialogTitle id="restore-backup-title">Restore backup?</DialogTitle>
+          <DialogContent>
+            <p className="record-form__confirm" style={{ paddingInline: 0 }}>
+              This replaces all locally stored jobs, clients, payments, invoices, deadlines,
+              promises, and notes with the contents of the backup file. The current workspace
+              data will be overwritten. Export a fresh backup first if you are unsure.
+            </p>
+          </DialogContent>
+          <DialogActions className="record-form__actions">
+            <Button autoFocus onClick={() => setPendingBackup(null)}>
+              Cancel
+            </Button>
+            <Button color="error" variant="contained" onClick={potvrditObnovu}>
+              Replace data
+            </Button>
+          </DialogActions>
+        </Dialog>
+      ) : null}
 
       {clearDialogOpen ? (
         <Dialog

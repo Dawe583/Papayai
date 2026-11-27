@@ -363,7 +363,11 @@ test("vault CRUD falls back safely to in-memory Map when IndexedDB is missing or
     { entityType: "client", entityId: "c-42", file: blob, name: "ledger.csv" },
     { idbFactory: throwingIdb, memoryStore, now: new Date("2026-11-21T08:00:00.000Z") }
   );
-  assert.equal(saveRes.ok, true);
+  /* Memory fallback je docasne uloziste pro session, ale NE trvale - vysledek
+     musi hlasit selhani permanentniho zapisu, jinak uzivatel veri, ze priloha
+     existuje i po reloadu (issue #58). */
+  assert.equal(saveRes.ok, false);
+  assert.match(saveRes.error || "", /unavailable|permanently/i);
   assert.equal(memoryStore.size, 1);
 
   const list = await listAttachments("client", "c-42", { idbFactory: undefined, memoryStore });
@@ -518,4 +522,31 @@ test("Smart Notes: pinning puts pinned notes first, search filters text, and not
   });
   assert.equal(noteToDeadlinePayload({ id: "n-empty", text: "   " }), null);
   assert.equal(noteToDeadlinePayload(null), null);
+});
+
+test("saveAttachment: selhany IDB write hlasi ok:false, ne tichy downgrade (issue #58)", async () => {
+  const failingFactory = {
+    open: () => {
+      const req = {
+        result: null,
+        error: null,
+        onsuccess: null,
+        onerror: null,
+        onupgradeneeded: null,
+      };
+      setTimeout(() => {
+        req.error = new Error("quota");
+        if (req.onerror) req.onerror();
+      }, 0);
+      return req;
+    },
+  };
+  const memoryStore = new Map();
+  const res = await saveAttachment(
+    { entityType: "job", entityId: "j-1", file: new Blob(["x"], { type: "text/plain" }), name: "a.txt" },
+    { idbFactory: failingFactory, memoryStore, userId: null }
+  );
+  assert.equal(res.ok, false, "trvale ulozeni selhalo - nesmi se tvdarit uspech");
+  assert.match(res.error || "", /permanently|unavailable/i);
+  assert.equal(res.storage, "memory");
 });
