@@ -641,7 +641,9 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     return payments.some(
       (p) =>
         (p.data && p.data.faktura && invoice.id && p.data.faktura === invoice.id) ||
-        (invoice.cislo && p.cislo && String(p.cislo) === String(invoice.cislo))
+        (invoice.cislo &&
+          (String((p.data && p.data.importReference) || "") === String(invoice.cislo) ||
+            (p.cislo && String(p.cislo) === String(invoice.cislo))))
     );
   };
 

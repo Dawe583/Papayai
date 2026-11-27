@@ -15,7 +15,11 @@ function amount(record) {
 }
 
 function reference(record) {
-  return String(record && (record.cislo ?? record.reference) || "").trim().toLowerCase();
+  /* Bankovni reference zije v data.importReference (nikdy v unikatnim cislo);
+     cislo/reference zustavaji fallback pro rucne zadane platby. */
+  const imported = record && record.data && record.data.importReference;
+  const manual = record && (record.cislo ?? record.reference);
+  return String((imported || manual) || "").trim().toLowerCase();
 }
 
 function isIncome(record) {

@@ -650,9 +650,11 @@ test("parseCashCSV keeps external references separate from invoice numbers", () 
   assert.equal(out.skipped, 0);
   assert.deepEqual(out.errors, []);
   assert.equal(out.rows.length, 2);
+  /* platby_cislo_key je unique - importovana reference nesmi do cislo,
+     zije jen v data.importReference (E6 politika). */
   assert.deepEqual(out.rows[0], {
     zakazka: null,
-    cislo: "INV-01",
+    cislo: null,
     castka: 25000,
     druh: "income",
     zaplaceno: "2026-03-01",
@@ -923,7 +925,9 @@ test("parseCashCSV: uchova menu a identifikator bankovni transakce pro opakovany
   assert.equal(row.castka, 100);
   assert.equal(row.data.mena, "EUR");
   assert.equal(row.data.importKey, "bank:tx-123");
-  assert.equal(row.cislo, "INV-1");
+  /* platby_cislo_key unique - reference nikdy v cislo, jen v importReference. */
+  assert.equal(row.cislo, null);
+  assert.equal(row.data.importReference, "INV-1");
 });
 
 test("parseCashCSV: fallback identity is deterministic but keeps repeated same-day transactions distinct", () => {

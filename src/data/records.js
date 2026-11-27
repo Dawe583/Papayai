@@ -818,8 +818,9 @@ export function parseCashCSV(csvText) {
       continue;
     }
     const druh = urcitDruhCsv(idxDruh >= 0 ? radek[idxDruh] : "", castkaNum);
-    /* Bankovni reference se uklada jak do cisla platby (VS pro matching v main),
-       tak do data.importReference (vetvove doporuceni navazani na fakturu). */
+    /* Bankovni reference NIKDY nepatri do cislo: platby_cislo_key je unique
+       a sdileny s cisly vlastnich faktur. Patri jen do data.importReference,
+       kde ji matching pouziva pro navrh navazani na fakturu. */
     const reference = idxCislo >= 0 ? orez(radek[idxCislo]) : "";
     const signature = JSON.stringify([zaplaceno, castkaNum, mena, reference.toLowerCase(), popis.toLowerCase()]);
     const occurrence = (fallbackOccurrences.get(signature) || 0) + 1;
@@ -833,7 +834,7 @@ export function parseCashCSV(csvText) {
       druh,
       zaplaceno,
       zakazka: "",
-      cislo: reference,
+      cislo: "",
     });
     row.data.mena = mena;
     row.data.importKey = importKey;
