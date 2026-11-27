@@ -73,7 +73,10 @@ test("jobs: cenatyp a dalsikrok lowercase pro Postgres + camelCase pro UI + bezp
     zmeneno: "2026-11-19T10:00:00.000Z",
   };
   const db = toDbRow("jobs", rec, { knownIds: { clients: ["c-1"] } });
-  assert.equal(db.klient, null);
+  /* FK se posila pravdive i kdyz cil neni v knownIds - server-side constraint
+     je jediny spravny arbit, tise nullifikovana vazba je neopravitelna
+     ztrata (issue #54). */
+  assert.equal(db.klient, "c-missing");
   assert.equal(db.cenatyp, "fixed");
   assert.equal(db.dalsikrok, "Send draft");
   assert.equal("cenaTyp" in db, false);
@@ -544,7 +547,7 @@ test("activities (aktivity): round-trip druh/typ, kdy/cas/datum a bezpecne FK", 
   assert.equal(ui.datum, "2026-11-20T15:30:00.000Z");
 
   const orphanDb = toDbRow("activities", { ...rec, klient: "c-missing" }, { knownIds: { clients: ["c-1"] } });
-  assert.equal(orphanDb.klient, null);
+  assert.equal(orphanDb.klient, "c-missing");
 });
 
 test("flushOutbox refuses to send unless the caller binds a user identity", async () => {
@@ -799,4 +802,20 @@ test("pullAllCollections: strankuje pres 1000-row cap", async () => {
   const pulled = await pullAllCollections(mockSupabase);
   assert.equal(pulled.collections.notes.length, 1001);
   assert.deepEqual(ranges, [[0, 999], [1000, 1999]]);
+});
+
+test("toDbRow: zmeneno se nefabricuje na now - null pro chybejici/neplatny timestamp (issue #54)", () => {
+  const bezCasu = toDbRow("notes", { id: "n-1", text: "x", smazano: false });
+  assert.equal(bezCasu.zmeneno, null, "chybejici zmeneno nesmi fabricovat now - trigger doplni server-side");
+  const neplatny = toDbRow("notes", { id: "n-2", text: "x", zmeneno: "not-a-date", smazano: false });
+  assert.equal(neplatny.zmeneno, null, "neplatny timestamp nesmi fabricovat now");
+  const validni = toDbRow("notes", { id: "n-3", text: "x", zmeneno: "2026-01-15T10:00:00Z", smazano: false });
+  assert.equal(validni.zmeneno, "2026-01-15T10:00:00.000Z");
+});
+
+test("toDbRow: activities kdy se nefabricuje na dnes - null pro bezdatovou aktivitu", () => {
+  const db = toDbRow("activities", { id: "a-1", typ: "Note", text: "x", smazano: false });
+  assert.equal(db.kdy, null, "business datum nesmi vzniknout ze vzduchu");
+  const legacy = toDbRow("activities", { id: "a-2", typ: "Note", text: "x", datum: "2026-01-15T10:00:00Z", smazano: false });
+  assert.equal(legacy.kdy, "2026-01-15", "datum se mapuje na date-only kdy");
 });

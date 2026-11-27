@@ -56,13 +56,15 @@ function dateOrNull(value) {
   return parsed.toISOString().slice(0, 10);
 }
 
-function isoOrNow(value) {
+/* Null-preserving: pro timestampy, kde je fabricace datova korupce
+   (zmeneno, business datum kdy). Neplatny nebo chybejici vstup = null,
+   validni = ISO retezec. Nefabricuje se nikdy - drivejsi isoOrNow vymyslelo
+   "now" a korumpovalo LWW (issue #54). */
+function isoOrNull(value) {
   const s = str(value);
-  if (s !== "") {
-    const parsed = new Date(s);
-    if (!Number.isNaN(parsed.getTime())) return parsed.toISOString();
-  }
-  return new Date().toISOString();
+  if (s === "") return null;
+  const parsed = new Date(s);
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
 }
 
 function numOrNull(value) {
@@ -109,11 +111,16 @@ function resolveKnownIds(options) {
   };
 }
 
+/* FK se posila pravdive. Drivejsi nullifikace proti knownIds tise zanikala
+   validni vazby, kdyz byl known snapshot zastaraly nebo castecny (napr. parent
+   flushnuty v drivejsim cyklu) - child s orphan FK nikdy nesel opravit.
+   Neexistujici cil odmitne server-side FK constraint; batch fallback to
+   degraduje na poison row ve fronte misto tise ztraty vazby (issue #54).
+   Parametr knownSet zustava v signaturni pozici pro zpetnou kompatibilitu
+   volajicich, ale nepouziva se. */
 function fkOrNull(value, knownSet) {
-  const s = textOrNull(value);
-  if (s === null) return null;
-  if (knownSet && !knownSet.has(s)) return null;
-  return s;
+  void knownSet;
+  return textOrNull(value);
 }
 
 function isExpensePayment(r) {
@@ -134,7 +141,11 @@ export function toDbRow(collection, record, options = {}) {
   const baseMeta = {
     id: str(r.id),
     smazano: Boolean(r.smazano),
-    zmeneno: isoOrNow(r.zmeneno),
+    /* zmeneno neni fabricovane na now: dotkni_se trigger ho na serveru vzdy
+       prepise vlastnim casem a vymysleny "now" by v lokalu pusobil jako
+       nejnovejsi pri LWW merge i pro radky bez realne zmeny (issue #54).
+       Sloupec je NOT NULL DEFAULT now(), takze NULL insert doplni server. */
+    zmeneno: isoOrNull(r.zmeneno),
   };
 
   if (collection === "clients") {
@@ -283,7 +294,10 @@ export function toDbRow(collection, record, options = {}) {
       zdroj: textOrNull(r.zdroj),
       vazba: textOrNull(r.vazba),
       kdo: strOrEmpty(r.kdo),
-      kdy: isoOrNow(r.kdy || r.cas || r.zmeneno),
+      /* kdy je business datum aktivity - nesmi se vymyslet na "dnes".
+       Fallback zmeneno zachovava legacy importy, chybejici = null
+       (sloupec je nullable date, issue #54). */
+      kdy: isoOrNull(r.kdy || r.cas || r.zmeneno),
       data: baseData,
     };
   }
@@ -800,7 +814,7 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
       const tombstone = {
         id: item.id,
         smazano: true,
-        zmeneno: isoOrNow(item.record && item.record.zmeneno),
+        zmeneno: isoOrNull(item.record && item.record.zmeneno),
       };
       try {
         const { error } = await supabaseClient.from(table).update(tombstone).eq("id", item.id);
