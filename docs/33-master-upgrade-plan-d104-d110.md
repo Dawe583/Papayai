@@ -30,8 +30,8 @@
 - **Company Profile & Billing Settings** (`firma`: company name, ICO, DIC, IBAN, address, VAT mode) automatically feeding QR Invoices and Executive Reports.
 - **Portfolio Pro Analytics**: cost basis vs unrealized P&L summary, top/bottom performer chips, and Portfolio CSV export.
 
-## Wave 4 - Next Horizon (D108-D110, before Native Swift iPhone Client)
+## Wave 4 - Next Horizon (D108-D109; nativni klient zrusen 2026-11-27)
 - **D108:** Push Notifications & Scheduled Morning Brief (Web Push + Edge Function digest on Supabase).
   - **D108a landed:** pure morning brief helpers, Notification API opt-in in Settings, local scheduling while the app is open, and a test brief. Server-side Web Push and the Supabase Edge Function digest remain pending; the UI states this explicitly instead of implying background delivery.
 - **D109:** Multi-Currency Invoice & Bank Statement Auto-Reconciliation (CZK / EUR / USD live FX lock on invoice date + smart payment-to-invoice matching).
-- **D110:** Native Swift 6.2 / SwiftUI iOS 26 Client sharing identical Supabase schema, WidgetKit rings, Dynamic Island Focus Timer Live Activity, and VisionKit Receipt OCR.
+- ~~**D110:** Native Swift iOS Client~~ **ZRUSENO 2026-11-27** - nativni iOS aplikace se nestavi, produkt zustava webova PWA. Veskere swift/ios artefakty byly z repozitare odstraneny.

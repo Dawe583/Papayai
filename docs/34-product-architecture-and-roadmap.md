@@ -26,7 +26,7 @@ Tento plán vznikl jako zdrojově podložený návrh; pozdější checkpointy E1
 - **Hypotéza** je návrh k validaci s reálnými uživateli. Repo samo o sobě neobsahuje důkaz o velikosti trhu, používání funkcí ani prioritách zákazníků.
 
 Průzkum zdrojů kódu proběhl na `main`, HEAD `e159e7373591da16f9da01da63d6b324527c21dc`. `wt list` ukázal také samostatný worktree `feature/D108-morning-brief`; ten zůstal nedotčen. Aktuální checkout měl před průzkumem nesledované `.obsidian/`, `.ua/`, `graphify-out/` a prototypové soubory D109; vše zůstalo zachováno. Žádné síťové volání na Supabase, produkční databázi ani deploy nebyly provedeny.
-Repo již obsahuje `docs/31-pwa-apple-architecture.md`, `docs/32-personal-os-and-swift-blueprint.md` a `docs/33-master-upgrade-plan-d104-d110.md`, které jsou datované 19. listopadu a obsahují starší odhady i neprovedené návrhy. Tento dokument je další v pořadí a je jediným aktuálním návrhem produktových priorit webové PWA; historické dokumenty zůstávají beze změny. Jejich dřívější pořadí ani návrhy nativního klienta se nepřebírají jako další krok.
+Repo již obsahuje `docs/31-pwa-apple-architecture.md` a `docs/33-master-upgrade-plan-d104-d110.md`, které jsou datované 19. listopadu a obsahují starší odhady i neprovedené návrhy. Tento dokument je další v pořadí a je jediným aktuálním návrhem produktových priorit webové PWA; historické dokumenty zůstávají beze změny. Jejich dřívější pořadí ani návrhy nativního klienta se nepřebírají jako další krok.
 
 Understand CLI nebylo dostupné. Metadata `.ua/meta.json` uvádějí revizi `6b76b479...` z 19. listopadu, zatímco aktuální HEAD je `e159e737...` z 22. listopadu; existující graf proto není považován za aktuální důkaz. Architektura níže vychází z přímé inspekce zdrojů a testů.
 
