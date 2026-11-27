@@ -819,3 +819,44 @@ test("toDbRow: activities kdy se nefabricuje na dnes - null pro bezdatovou aktiv
   const legacy = toDbRow("activities", { id: "a-2", typ: "Note", text: "x", datum: "2026-01-15T10:00:00Z", smazano: false });
   assert.equal(legacy.kdy, "2026-01-15", "datum se mapuje na date-only kdy");
 });
+
+test("flushOutbox: dead-letter polozka se preskoci, zustane ve fronte a zbytek se flushne (issue #54)", async () => {
+  const storage = memoryStorage();
+  const client = {
+    auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
+    from: () => ({ upsert: async () => ({ error: null }) }),
+  };
+  let box = [];
+  box = enqueueOutbox(box, {
+    collection: "notes", id: "n-dead", op: "create", record: { id: "n-dead", text: "bad" },
+  });
+  box[0] = { ...box[0], attempts: 25 };
+  box = enqueueOutbox(box, {
+    collection: "notes", id: "n-live", op: "create", record: { id: "n-live", text: "ok" },
+  });
+  writeOutbox(box, storage);
+
+  const res = await flushOutbox(client, box, { storage, expectedUserId: "u-1" });
+  assert.equal(res.deadLetterCount, 1);
+  assert.equal(res.flushedCount, 1, "ziva polozka se flushne");
+  const finalBox = readOutbox(storage);
+  assert.equal(finalBox.length, 1);
+  assert.equal(finalBox[0].id, "n-dead", "mrtva polozka zustava ve fronte k oprave");
+});
+
+test("flushOutbox: failed single-row upsert inkrementuje attempts (poison tracking)", async () => {
+  const storage = memoryStorage();
+  const client = {
+    auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
+    from: () => ({ upsert: async () => ({ error: new Error("constraint violation") }) }),
+  };
+  let box = [];
+  box = enqueueOutbox(box, {
+    collection: "notes", id: "n-1", op: "create", record: { id: "n-1", text: "x" },
+  });
+  writeOutbox(box, storage);
+  await flushOutbox(client, box, { storage, expectedUserId: "u-1" });
+  const finalBox = readOutbox(storage);
+  assert.equal(finalBox.length, 1);
+  assert.equal(finalBox[0].attempts, 1, "jeden failed pokus zapocitan");
+});

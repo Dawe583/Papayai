@@ -682,7 +682,9 @@ export function enqueueOutbox(outbox, entry, now = new Date()) {
     ? String(entry.queuedAt)
     : (now instanceof Date ? now : new Date(now)).toISOString();
 
-  const item = { key, collection, id, op, record, queuedAt };
+  /* Extra pole (attempts poison tracking) se prenaseji pres re-enqueue v
+     coalesce; normalizovana pole prepisuji puvodni hodnoty. */
+  const item = { ...entry, key, collection, id, op, record, queuedAt };
 
   if (idx >= 0) {
     list[idx] = item;
@@ -706,10 +708,30 @@ function coalesceOutbox(outbox) {
   return acc;
 }
 
+/* Poison-message handling: polozka, ktera opakovane pada i v single-row
+   upsertu, se po capu prestane zkouset. Bez capu by trvale vadna radka
+   (constraint, schema drift) retryovala nekonecne a zahlcovala errors
+   kanal; uzivatel ji musi opravit nebo smazat v UI, cimz z fronty zmizi
+   sama (issue #54 high). */
+const DEAD_LETTER_ATTEMPT_CAP = 25;
+
+function bumpAttempts(item) {
+  if (!item || typeof item !== "object") return item;
+  return { ...item, attempts: (Number(item.attempts) || 0) + 1 };
+}
+
+function isDeadLetter(item) {
+  return (Number(item && item.attempts) || 0) >= DEAD_LETTER_ATTEMPT_CAP;
+}
+
 /* Odesila davky do Supabase ve striktnim topologickem poradi cizich klicu.
    Pri chybe nebo chybejici session polozky nikdy nezahazuje. */
 export async function flushOutbox(supabaseClient, outbox, options = {}) {
-  const queue = coalesceOutbox(outbox);
+  const coalesced = coalesceOutbox(outbox);
+  /* Dead-letter polozky se neflusuji - zustanou ve fronte (reconcile je
+     neodstrani, protoze nejsou v queue) a vysledek je hlasi v deadLetterCount. */
+  const deadLetters = coalesced.filter(isDeadLetter);
+  const queue = coalesced.filter((x) => !isDeadLetter(x));
   if (queue.length === 0) {
     return { ok: true, reason: "empty", flushedCount: 0, remaining: [], errors: [] };
   }
@@ -840,7 +862,7 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
              neblokovala zbytek davky navzdy. */
           if (writes.length === 1) {
             errors.push(table + ": " + (error.message || "upsert failed"));
-            remaining.push(...writes);
+            remaining.push(bumpAttempts(writes[0]));
           } else {
             for (const item of writes) {
               try {
@@ -883,19 +905,35 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
   }
   const reconcile = (currentOutbox) => {
     const current = Array.isArray(currentOutbox) ? currentOutbox : [];
-    const kept = current.filter(
-      (x) => !(x && ackKeys.has(x.key + "@" + x.queuedAt))
-    );
-    /* Polozky, ktere se neflushly a ve fronte uz nejsou (edge case), se vratit
-       nemaji - uzivatel je mohl mezitim smazat z fronty. Ale polozky v remaining,
-       ktere ve fronte chybi a nesouvisi s uzivatelskym vymazem, dorovname:
-       missing znamena jen tehdy, kdyz existuji v remaining a zaroven se
-       ve fronte vubec nevyskytuji (typicky po clearAllData/restore). */
-    const currentKeys = new Set(current.map((x) => x && x.key));
-    for (const item of remaining) {
-      if (!currentKeys.has(item.key)) {
-        kept.push(item);
+    /* Autoritativni post-flush stav z remaining nese aktualizovane pokusy
+       (poison tracking). Pro kazdy key rozhoduje casova osa:
+       1. uzivatelska mutace behem flushe (aktualni polozka ma nove queuedAt)
+          vyhrava - nesmi se zahodit;
+       2. jinak vyhrava remaining verze - nese bumpnute attempts;
+       3. acked keys (nequeued) se mazou.
+       Polozky v remaining, jez ve fronte chybi uplne (clearAllData/restore
+       behem flushe), se nevraceji - vymaz je uzivatelsky zamer. */
+    const remainingByKey = new Map(remaining.map((x) => [x && x.key, x]));
+    const kept = [];
+    for (const x of current) {
+      if (!x || !x.key) {
+        kept.push(x);
+        continue;
       }
+      const rem = remainingByKey.get(x.key);
+      if (rem) {
+        /* Stejny key ve fronte: fresh user mutace se pozna podle zmeneneho
+           queuedAt oproti verzi, kterou flush zpracovaval. */
+        if (x.queuedAt !== rem.queuedAt) {
+          kept.push(x);
+        } else {
+          kept.push(rem);
+        }
+        remainingByKey.delete(x.key);
+        continue;
+      }
+      if (ackKeys.has(x.key + "@" + x.queuedAt)) continue;
+      kept.push(x);
     }
     return coalesceOutbox(kept);
   };
@@ -905,12 +943,19 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
     writeOutbox(reconcile(readOutbox(options.storage)), options.storage);
   }
 
+  if (deadLetters.length > 0) {
+    errors.push(
+      deadLetters.length + " entr(y) permanently failing after " + DEAD_LETTER_ATTEMPT_CAP +
+      " attempts - fix or delete them in the app to clear the queue"
+    );
+  }
   return {
-    ok: remaining.length === 0 && errors.length === 0,
-    reason: stopReason || (remaining.length === 0 ? "synced" : "partial_failure"),
+    ok: remaining.length === 0 && errors.length === 0 && deadLetters.length === 0,
+    reason: stopReason || (remaining.length === 0 && deadLetters.length === 0 ? "synced" : "partial_failure"),
     flushedCount,
     remaining,
     errors,
+    deadLetterCount: deadLetters.length,
   };
 }
 
