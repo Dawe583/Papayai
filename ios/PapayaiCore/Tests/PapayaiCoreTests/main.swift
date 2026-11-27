@@ -900,5 +900,40 @@ do {
           "integration outbox collapses to final remove")
 }
 
+// MARK: - row mapping toDbRow/fromDbRow 1:1 s supabaseSync.js
+do {
+    let r = runRowMappingTests()
+    passes += r.passes
+    failures += r.failures
+}
+
+// MARK: - kanban pipeline 1:1 s kanban.js (D102)
+do {
+    let r = runKanbanTests()
+    passes += r.passes
+    failures += r.failures
+}
+
+// MARK: - auth klient signin/refresh/user check
+do {
+    let r = await runAuthTests()
+    passes += r.passes
+    failures += r.failures
+}
+
+// MARK: - persistence: atomicky file store a outbox fronta
+do {
+    let r = runPersistenceTests()
+    passes += r.passes
+    failures += r.failures
+}
+
+// MARK: - PostgREST client a sync engine (D110)
+do {
+    let r = await runSyncEngineTests()
+    passes += r.passes
+    failures += r.failures
+}
+
 print("\(passes) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)
