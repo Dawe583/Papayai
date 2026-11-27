@@ -16,16 +16,47 @@ do $$ begin
  end if;
 end $$;
 
--- Scheduler tick: precte endpoint a secret z vaultu a zavola edge funkci.
--- Pouziva stejny vault-endpoint pattern jako li_discovery_tick.
+-- Jednorazove nastaveni endpointu pro scheduler. Stejny tvar jako
+-- li_configure_discovery: service kontext zavola jednou po nasazeni migrace,
+-- tim je zavislost na endpointu explicitni a dokumentovana misto tiche
+-- vazby na li-discovery setup (review PR62, issue #55).
+-- Priklad: select public.brief_configure_scheduler('https://<ref>.supabase.co');
+create or replace function public.brief_configure_scheduler(p_endpoint text)
+returns void language plpgsql security definer set search_path=pg_catalog as $$
+declare secret_id uuid;
+begin
+ if p_endpoint is null or p_endpoint!~'^https://[a-z0-9-]+\.supabase\.co$' then
+  raise exception 'endpoint must be a project URL like https://<ref>.supabase.co';
+ end if;
+ select id into secret_id from vault.secrets where name='papayai_brief_endpoint';
+ if secret_id is null then
+  perform vault.create_secret(p_endpoint,'papayai_brief_endpoint','Papayai morning-brief edge endpoint');
+ else
+  perform vault.update_secret(secret_id, p_endpoint);
+ end if;
+end;
+$$;
+revoke all on function public.brief_configure_scheduler(text) from public,anon,authenticated;
+grant execute on function public.brief_configure_scheduler(text) to service_role;
+
+-- Endpoint je dedikovany teto migraci: sdileni papayai_li_endpoint znamenalo,
+-- ze bez rucniho LinkedIn-discovery setupu se brief nikdy nespustil a chyba
+-- byla ticha (review PR62, issue #55). create_secret je idempotentni jen
+-- pri chybejicim zaznamu, pripravene RPC si ho muze prepast vlastni hodnotou.
 create or replace function public.brief_digest_tick()
 returns bigint language plpgsql security definer set search_path=pg_catalog as $$
 declare endpoint text; secret text; request_id bigint;
 begin
- select decrypted_secret into endpoint from vault.decrypted_secrets where name='papayai_li_endpoint';
- if endpoint is null or endpoint!~'^https://[a-z0-9-]+\.supabase\.co$' then return null; end if;
+ select decrypted_secret into endpoint from vault.decrypted_secrets where name='papayai_brief_endpoint';
+ if endpoint is null or endpoint!~'^https://[a-z0-9-]+\.supabase\.co$' then
+  raise warning 'brief_digest_tick: vault secret papayai_brief_endpoint chybi nebo je neplatny - nastavte URL projektu';
+  return null;
+ end if;
  select decrypted_secret into secret from vault.decrypted_secrets where name='papayai_BRIEF_SCHEDULER_SECRET';
- if secret is null then return null; end if;
+ if secret is null then
+  raise warning 'brief_digest_tick: vault secret papayai_BRIEF_SCHEDULER_SECRET chybi';
+  return null;
+ end if;
  select net.http_post(
   url:=endpoint||'/functions/v1/morning-brief',
   headers:=jsonb_build_object('Content-Type','application/json','x-brief-secret',secret),
