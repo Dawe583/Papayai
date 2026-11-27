@@ -105,6 +105,7 @@ before(async () => {
         VAPID_PRIVATE_JWK: process.env.__TEST_VAPID_PRIVATE_JWK,
         VAPID_PUBLIC_KEY: process.env.__TEST_VAPID_PUBLIC_KEY,
         VAPID_SUBJECT: 'mailto:test@example.test',
+        BRIEF_SCHEDULER_SECRET: 'test-scheduler-secret-e2e',
       }),
     },
     serve: (handler) => { handlerFn = handler; return { finished: Promise.resolve() }; },
@@ -124,8 +125,10 @@ before(async () => {
   await import(out);
 });
 
-function post() {
-  return new Request('https://fn.test/', { method: 'POST' });
+function post(secret = 'test-scheduler-secret-e2e') {
+  const headers = {};
+  if (secret) headers['x-brief-secret'] = secret;
+  return new Request('https://fn.test/', { method: 'POST', headers });
 }
 
 
@@ -282,4 +285,32 @@ test('e2e regression: select query obsahuje sloupec enabled', async () => {
   const m = src.match(/push_subscriptions\?enabled=eq\.true&select=[^'\s]+/);
   assert.ok(m, 'select query not found in index.ts');
   assert.ok(m[0].includes('enabled,'), 'select must include enabled column');
+});
+
+// --- Auth gate testy (issue #55) ---------------------------------------
+
+test('auth gate: bez x-brief-secret je 401 a zadna prace se nespusti', async () => {
+  const state = makeRestState();
+  const restore = installFetchMock(state);
+  try {
+    const res = await handlerFn(post(null));
+    assert.equal(res.status, 401);
+    assert.equal(state.pushed.length, 0, 'zadny push bez autentizace');
+  } finally {
+    restore();
+  }
+});
+
+test('auth gate: spatny secret je 401, spravny projde', async () => {
+  const state = makeRestState();
+  const restore = installFetchMock(state);
+  try {
+    const bad = await handlerFn(post('wrong-secret'));
+    assert.equal(bad.status, 401);
+    assert.equal(state.pushed.length, 0);
+    const good = await handlerFn(post('test-scheduler-secret-e2e'));
+    assert.notEqual(good.status, 401);
+  } finally {
+    restore();
+  }
 });
