@@ -1,4 +1,5 @@
 import { advanceSubscriptionDate } from "./records.js";
+import { invoiceRemainingInOwnCurrency } from "./bankReconciliation.js";
 
 const DAYS_PER_WEEK = 7;
 const FORECAST_WEEKS = 13;
@@ -138,11 +139,18 @@ export function buildCashForecast({
       warn("unsupported-currency", invoice, invoice.mena || (invoice.data && invoice.data.mena));
       continue;
     }
+    /* Forecast naplanuje jen ZBYTEK faktury - castecne prijate platby se
+       nikdy nepocitaji dvakrat (issue #57). invoiceRemainingInOwnCurrency
+       dedukuje v mene faktury; null (nevalidni vstup) znamena konzervativne
+       cely gross. */
+    const remaining = invoiceRemainingInOwnCurrency(invoice, payments);
+    const scheduled = remaining === null ? Math.abs(amount) : remaining;
+    if (scheduled <= 0) continue;
     addItem({
       id: invoice.id ?? null,
       date,
       label: invoice.cislo || invoice.popis || "Invoice",
-      amount: Math.abs(amount),
+      amount: scheduled,
       currency,
       classification: "scheduled",
       source: "invoice",

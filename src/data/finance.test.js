@@ -280,3 +280,51 @@ test("taxReserveSummary: OSVC pausalni pasma Band 1 / Band 2 / Band 3", () => {
   assert.equal(emptyFlat.estimatedReserve, 0);
   assert.equal(emptyFlat.spendableCash, 0);
 });
+
+/* === Regression testy issue #57 (review 2026-11) === */
+
+test("uhrazenoFaktury: platba ve mene faktury se odecita 1:1 i bez dolozeneho kurzu (pres aging)", () => {
+  /* EUR faktura bez kurzu je neocenitelna v CZK, ale jakmile kurz existuje,
+     platba v EUR musi odecist svuj nominal - ne prenasobeny kurz duplikatem.
+     Scenar: faktura 1000 EUR kurz 25, platba 400 EUR -> zbytek 600*25=15000. */
+  const inv = {
+    id: "inv-1", cislo: "F-1", castka: 1000, smazano: false,
+    stav: "unpaid", splatnost: "2027-01-01",
+    data: { mena: "EUR", kurzCzk: 25, kurzDatum: "2026-01-01" },
+  };
+  const payment = {
+    id: "p-1", castka: 400, smazano: false,
+    data: { mena: "EUR", faktura: "inv-1" },
+    zaplaceno: "2026-06-01",
+  };
+  const aging = invoiceAging([inv], "2026-06-15", [payment]);
+  assert.equal(aging.totalUnpaid, 15000, "zbytek je (1000-400) EUR * 25");
+});
+
+test("invoiceAging: FX faktura bez kurzu se nemaze, hlasi se v unpriced (issue #57)", () => {
+  const inv = {
+    id: "inv-1", cislo: "F-1", castka: 1000, smazano: false,
+    stav: "unpaid", splatnost: "2027-01-01",
+    data: { mena: "EUR" },
+  };
+  const aging = invoiceAging([inv], "2026-06-15", []);
+  assert.equal(aging.unpaidCount, 0, "neocenitelna faktura nejde do CZK bucketu");
+  assert.equal(aging.unpricedCount, 1, "ale nesmi zmizet - hlasi se zvlast");
+  assert.equal(aging.unpricedOriginalAmount, 1000, "v puvodnim nominalu");
+});
+
+test("taxReserveSummary: pausalni pasma se pocitaji za hodnoceny rok (issue #57)", () => {
+  const payments = [
+    { id: "p-1", castka: 100000, zaplaceno: "2024-03-15", smazano: false, data: {} },
+  ];
+  /* Rok 2024 hodnoceny v listopadu 2026: mesicu je 12, ne 11. */
+  const past = taxReserveSummary(payments, { mode: "cz_band_1", year: "2024", today: "2026-11-19" });
+  assert.equal(past.ytdIncome, 100000);
+  assert.ok(past.estimatedReserve > 0);
+  /* Budouci rok: zadne mesice, zadna rezerva i pri all-time balance > 0. */
+  const future = taxReserveSummary(payments, { mode: "cz_band_1", year: "2027", today: "2026-11-19" });
+  assert.equal(future.estimatedReserve, 0, "budouci rok nema zadne ubehle mesice");
+  /* Rok bez prijmu: gate je ytdIncome, ne all-time balance. */
+  const noIncome = taxReserveSummary([], { mode: "cz_band_1", year: "2024", today: "2026-11-19" });
+  assert.equal(noIncome.estimatedReserve, 0);
+});
