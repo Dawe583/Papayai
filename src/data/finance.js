@@ -4,6 +4,7 @@
 
 import { localDate } from "./records.js";
 import { amountInCzk } from "./invoiceCurrency.js";
+import { linkedToInvoice } from "./bankReconciliation.js";
 
 const FAZE_PAID = 6;
 const MS_PER_DAY = 86400000;
@@ -137,10 +138,7 @@ function diffCalendarDays(fromStr, toStr) {
 
 function platbyFaktury(invoice, incomePayments) {
   if (!invoice) return [];
-  return incomePayments.filter((p) => {
-    if (p.data && p.data.faktura) return String(p.data.faktura) === String(invoice.id || "");
-    return Boolean(invoice.cislo && p.cislo && String(p.cislo) === String(invoice.cislo));
-  });
+  return incomePayments.filter(linkedToInvoice(invoice));
 }
 
 /* Uhrazeno faktury v CZK. Platby se nejprv scitaji v MENE FAKTURY - platba
