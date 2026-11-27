@@ -137,3 +137,29 @@ napric org). Uzivatel zalozil novy Supabase ucet a backend se komplet premigrova
 - Cleanup: test subscription smazana, zadne zbyvajici subscriptions (normal - ceka na realne uzivatele).
 - Zbyvajici neverifikovana hrana: doruceni do skutecneho browseru (FCM/APNs strana) - vyzaduje
   realny browser session, headless Chromium push backend nema.
+
+
+## E6 CSV import browser acceptance (2026-11-27) - OVĚŘENO LIVE
+
+Prvni skutecny browser acceptance test importu odhalil a opravil 2 kritické produkcni bugy,
+ktere zadny z 598 testu nechytil, protoze oba jsou kontrakty mezi klientem a databazi:
+
+**Bug 1 - expense platby se nikdy nesyncovaly.** `toDbRow` psalo zapornou castku pro vydaje,
+ale constraint `platby_money_nonnegative` vyzaduje `castka >= 0`. Kazdy expense flush selhal,
+outbox zustaval naplneny navzdy. Fix: castka vzdy nezaporna, znamenko nese `druh`/`data.typ`,
+roundtrip `fromDbRow` beze zmeny. Test pinujici stary kontrakt prepnut na constraint-compliant
++ regression assertion `dbOut.castka >= 0`.
+
+**Bug 2 - bankovni reference v unikatnim platby.cislo.** Spec E6 rika vyslovne: reference jen
+do `data.importReference`, nikdy do `payments.cislo` (global unique key). Parser porusoval spec
+a psal do obou, takze dva importy se stejnou referenci kolidovaly. Fix v parseru, matching
+pres importReference, regression assertion v obou testech.
+
+**Live dukaz:** synteticky CSV (5 rows, income+expense+duplicita+reference) -> preview spravne
+-> import -> sync pending 0 -> remote DB: 5 rows, castka vzdy nezaporna, cislo null,
+importReference INV-1. Undo je session-scoped podle specu. Idempotence: re-import stejneho
+souboru nabidl 0 novych radku (fallback fingerprint funguje).
+
+**Auth poznatek:** rucne vytvoreni uzivatele v `auth.users` nestaci - bez `raw_app_meta_data`
+signin pada na "Database error querying schema". Spravna cesta je signup endpoint.
+`example.com` domena je Supabase auth odmítnuta jako nevalidni.
