@@ -390,16 +390,18 @@ test("pullAllCollections: stahne vsechny synchronizovane tabulky a chyby vrati j
     from: (table) => {
       queriedTables.push(table);
       return {
-        select: async () => {
-          if (table === "faktury") return { data: null, error: new Error("timeout") };
-          if (table === "zakazky") {
-            return {
-              data: [{ id: "j-1", nazev: "App", cenatyp: "hourly", dalsikrok: "QA", smazano: false }],
-              error: null,
-            };
-          }
-          return { data: [], error: null };
-        },
+        select: () => ({
+          range: async () => {
+            if (table === "faktury") return { data: null, error: new Error("timeout") };
+            if (table === "zakazky") {
+              return {
+                data: [{ id: "j-1", nazev: "App", cenatyp: "hourly", dalsikrok: "QA", smazano: false }],
+                error: null,
+              };
+            }
+            return { data: [], error: null };
+          },
+        }),
       };
     },
   };
@@ -593,4 +595,203 @@ test("flushOutbox stops before later table writes if the active UID changes", as
   assert.deepEqual(result.remaining.map((item) => item.id), ["job-a"]);
   assert.deepEqual(readOutbox(userA).map((item) => item.id), ["job-a"]);
   assert.deepEqual(readOutbox(guest), []);
+});
+
+/* === Regression testy issue #54 (review 2026-11) === */
+
+test("enqueueOutbox: remove po create se zrusi - server row nikdy neexistoval", () => {
+  let box = [];
+  box = enqueueOutbox(box, {
+    collection: "notes", id: "n-1", op: "create",
+    record: { id: "n-1", text: "x" },
+  });
+  assert.equal(box.length, 1);
+  box = enqueueOutbox(box, {
+    collection: "notes", id: "n-1", op: "remove",
+    record: { id: "n-1", text: "x", smazano: true },
+  });
+  assert.equal(box.length, 0);
+});
+
+test("enqueueOutbox: remove nemuze byt prepsan pozdejsim updatem (resurrection guard)", () => {
+  let box = [];
+  box = enqueueOutbox(box, {
+    collection: "notes", id: "n-1", op: "create",
+    record: { id: "n-1", text: "x" },
+  });
+  // create se flushl (simulace: nova fronta s remove po upsertu)
+  box = [];
+  box = enqueueOutbox(box, {
+    collection: "notes", id: "n-1", op: "remove",
+    record: { id: "n-1", text: "x", smazano: true },
+  });
+  box = enqueueOutbox(box, {
+    collection: "notes", id: "n-1", op: "update",
+    record: { id: "n-1", text: "zpetna zmena" },
+  });
+  assert.equal(box.length, 1);
+  assert.equal(box[0].op, "remove");
+  assert.equal(box[0].record.smazano, true);
+});
+
+test("enqueueOutbox: queuedAt se zachova pri re-enqueue stejne polozky (snapshot verze)", () => {
+  let box = [];
+  box = enqueueOutbox(box, {
+    collection: "notes", id: "n-1", op: "update",
+    record: { id: "n-1", text: "v1" },
+  }, new Date("2026-01-01T10:00:00Z"));
+  const first = box[0].queuedAt;
+  // coalesce simuluje flush read pass
+  box = enqueueOutbox(box, box[0]);
+  assert.equal(box[0].queuedAt, first);
+});
+
+test("flushOutbox: remove se posila jako tombstone-only UPDATE, nikdy upsert celeho radku", async () => {
+  const storage = memoryStorage();
+  const updateCalls = [];
+  const upsertCalls = [];
+  const client = {
+    auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
+    from: (table) => ({
+      upsert: async (rows) => { upsertCalls.push({ table, rows }); return { error: null }; },
+      update: (row) => ({
+        eq: async (col, val) => {
+          updateCalls.push({ table, row, col, val });
+          return { error: null };
+        },
+      }),
+    }),
+  };
+  let box = [];
+  box = enqueueOutbox(box, {
+    collection: "notes", id: "n-1", op: "remove",
+    record: { id: "n-1", text: "dlouhy text co nesmi na server", smazano: true, zmeneno: "2026-01-01T10:00:00Z" },
+  });
+  writeOutbox(box, storage);
+
+  const res = await flushOutbox(client, box, { storage, expectedUserId: "u-1" });
+  assert.equal(res.ok, true);
+  assert.equal(upsertCalls.length, 0, "remove nesmi jit pres upsert");
+  assert.equal(updateCalls.length, 1);
+  const payloadKeys = Object.keys(updateCalls[0].row).sort();
+  assert.deepEqual(payloadKeys, ["id", "smazano", "zmeneno"]);
+  assert.equal(updateCalls[0].row.smazano, true);
+  assert.equal(updateCalls[0].val, "n-1");
+});
+
+test("flushOutbox: ack reconciliace - mutace enqueueuta behem flush prezije", async () => {
+  const storage = memoryStorage();
+  let box = [];
+  box = enqueueOutbox(box, {
+    collection: "notes", id: "n-1", op: "create",
+    record: { id: "n-1", text: "prvni" },
+  }, new Date("2026-01-01T10:00:00Z"));
+  writeOutbox(box, storage);
+
+  const client = {
+    auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
+    from: () => ({
+      upsert: async () => {
+        // Behem in-flight upsertu uzivatel prida novou mutaci do storage
+        const current = readOutbox(storage);
+        const next = enqueueOutbox(current, {
+          collection: "notes", id: "n-2", op: "create",
+          record: { id: "n-2", text: "behem flush" },
+        });
+        writeOutbox(next, storage);
+        return { error: null };
+      },
+    }),
+  };
+
+  const res = await flushOutbox(client, box, { storage, expectedUserId: "u-1" });
+  assert.equal(res.ok, true);
+  const finalBox = readOutbox(storage);
+  assert.equal(finalBox.length, 1, "nova mutace musi prezit");
+  assert.equal(finalBox[0].id, "n-2");
+});
+
+test("flushOutbox: poison row neblokuje zbytek davky - fallback na single upserty", async () => {
+  const storage = memoryStorage();
+  let attempts = 0;
+  const client = {
+    auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
+    from: () => ({
+      upsert: async (rows) => {
+        attempts += 1;
+        // batch s 2 radky selze, single bad row selze, single good row projde
+        if (rows.length > 1) return { error: new Error("batch constraint violation") };
+        if (rows[0] && rows[0].text === "bad") return { error: new Error("row violates check") };
+        return { error: null };
+      },
+    }),
+  };
+  let box = [];
+  box = enqueueOutbox(box, {
+    collection: "notes", id: "n-bad", op: "create", record: { id: "n-bad", text: "bad" },
+  });
+  box = enqueueOutbox(box, {
+    collection: "notes", id: "n-good", op: "create", record: { id: "n-good", text: "good" },
+  });
+  writeOutbox(box, storage);
+
+  const res = await flushOutbox(client, box, { storage, expectedUserId: "u-1" });
+  assert.equal(res.ok, false);
+  assert.equal(res.flushedCount, 1, "dobra radka se flushne");
+  const finalBox = readOutbox(storage);
+  assert.equal(finalBox.length, 1);
+  assert.equal(finalBox[0].id, "n-bad", "jen poison row zustane");
+  assert.ok(attempts >= 3, "batch + 2 single pokusy");
+});
+
+test("flushOutbox: remove+update mix v jedne kolekci - remove update, create upsert", async () => {
+  const storage = memoryStorage();
+  const updateCalls = [];
+  const upsertCalls = [];
+  const client = {
+    auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
+    from: () => ({
+      upsert: async (rows) => { upsertCalls.push(rows); return { error: null }; },
+      update: (row) => ({ eq: async () => { updateCalls.push(row); return { error: null }; } }),
+    }),
+  };
+  let box = [];
+  box = enqueueOutbox(box, {
+    collection: "notes", id: "n-del", op: "remove", record: { id: "n-del", smazano: true },
+  });
+  box = enqueueOutbox(box, {
+    collection: "notes", id: "n-new", op: "create", record: { id: "n-new", text: "nova" },
+  });
+  writeOutbox(box, storage);
+
+  const res = await flushOutbox(client, box, { storage, expectedUserId: "u-1" });
+  assert.equal(res.ok, true);
+  assert.equal(updateCalls.length, 1);
+  assert.equal(upsertCalls.length, 1);
+  assert.equal(upsertCalls[0].length, 1);
+  assert.equal(readOutbox(storage).length, 0);
+});
+
+test("pullAllCollections: strankuje pres 1000-row cap", async () => {
+  const ranges = [];
+  const mockSupabase = {
+    from: (table) => ({
+      select: () => ({
+        range: async (from, to) => {
+          if (table !== "zapisy") return { data: [], error: null };
+          ranges.push([from, to]);
+          if (from === 0) {
+            return { data: Array.from({ length: 1000 }, (_, i) => ({ id: "n-" + i, text: "x" })), error: null };
+          }
+          if (from === 1000) {
+            return { data: [{ id: "n-1000", text: "posledni" }], error: null };
+          }
+          return { data: [], error: null };
+        },
+      }),
+    }),
+  };
+  const pulled = await pullAllCollections(mockSupabase);
+  assert.equal(pulled.collections.notes.length, 1001);
+  assert.deepEqual(ranges, [[0, 999], [1000, 1999]]);
 });

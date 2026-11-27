@@ -306,8 +306,19 @@ export function StoreProvider({ children }) {
         setData((prev) => {
           if (requestEpoch !== scopeEpoch.current || scopeUserId.current !== userId) return prev;
           const next = { ...EMPTY, ...prev };
+          /* Outbox-aware merge: radky s pending zapisem ve fronte vyhravaji
+             lokalni verzi, protoze server zmeneno prestempluje trigger v
+             okamziku upsertu a ciste LWW by pending edit prepsalo zpet
+             (review 2026-11, issue #54). */
+          const pendingBox = readOutbox(scopedLocalStorage(userId));
+          const pendingKeys = new Set(
+            pendingBox.filter((x) => x && x.collection && x.id).map((x) => x.key)
+          );
           for (const key of Object.keys(SYNC_TABLES)) {
-            next[key] = mergeCollection(prev[key], pulled.collections[key]);
+            next[key] = mergeCollection(prev[key], pulled.collections[key], {
+              collection: key,
+              pendingKeys,
+            });
           }
           if (pulledLeads && pulledLeads.ok && Array.isArray(pulledLeads.leads)) {
             next.leads = mergeCollection(prev.leads, pulledLeads.leads);
@@ -537,12 +548,15 @@ export function StoreProvider({ children }) {
     if (!existuje(collection, id)) return false;
     const currentRecord = (dataRef.current[collection] || []).find((row) => row && row.id === id);
     if (shouldBlockLeadMutation(collection, currentRecord)) return false;
-    let updatedRow = null;
-    zapsat(collection, (rows) => {
-      const nextRows = patchRecord(rows, id, patch);
-      updatedRow = nextRows.find((r) => r && r.id === id) || null;
-      return nextRows;
-    });
+    /* Radek pro outbox se spocita synchronne z dataRef - ne uvnitr setData
+       updateru. React negarantuje synchronni vykonani updateru (batching,
+       concurrent), takze zachyceni v updateru mohlo enqueue tise vynechat
+       a edit by se nikdy nesyncnul (review 2026-11, issue #54). */
+    const patchedRows = patchRecord(dataRef.current[collection] || [], id, patch);
+    const updatedRow = patchedRows.find((r) => r && r.id === id) || null;
+    /* UI stav aplikujeme funkcionalne (spravne i pri zbatchovanych updaty),
+       outbox payload nese synchronne spocitany radek. */
+    zapsat(collection, (rows) => patchRecord(rows, id, patch));
     if (updatedRow) queueMutation(collection, "update", updatedRow);
     notify(LABELS[collection] + " saved", "success");
     return true;
@@ -552,12 +566,10 @@ export function StoreProvider({ children }) {
     if (!existuje(collection, id)) return false;
     const currentRecord = (dataRef.current[collection] || []).find((row) => row && row.id === id);
     if (shouldBlockLeadMutation(collection, currentRecord)) return false;
-    let deletedRow = null;
-    zapsat(collection, (rows) => {
-      const nextRows = softDeleteRecord(rows, id);
-      deletedRow = nextRows.find((r) => r && r.id === id) || null;
-      return nextRows;
-    });
+    /* Stejny duvod jako updateRecord - tombstone se pocita synchronne. */
+    const nextRows = softDeleteRecord(dataRef.current[collection] || [], id);
+    const deletedRow = nextRows.find((r) => r && r.id === id) || null;
+    zapsat(collection, (rows) => softDeleteRecord(rows, id));
     if (deletedRow) queueMutation(collection, "remove", deletedRow);
     notify(LABELS[collection] + " deleted", "success");
     return true;

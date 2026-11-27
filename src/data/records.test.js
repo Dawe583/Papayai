@@ -1050,3 +1050,27 @@ test("buildRestoreData: cerstve znemeno vyhraje merge proti starsi serverove ver
   assert.equal(merged.length, 1);
   assert.equal(merged[0].text, "from-backup");
 });
+
+test("mergeCollection: pending outbox keys vyhravaji lokalni verzi i proti novejsimu server zmeneno", () => {
+  const local = [
+    { id: "j-1", nazev: "Lokalni edit", zmeneno: "2026-01-01T10:00:00Z" },
+    { id: "j-2", nazev: "Bez pending", zmeneno: "2026-01-01T10:00:00Z" },
+  ];
+  const server = [
+    { id: "j-1", nazev: "Server verze", zmeneno: "2026-06-01T10:00:00Z" },
+    { id: "j-2", nazev: "Server verze", zmeneno: "2026-06-01T10:00:00Z" },
+  ];
+  const pendingKeys = new Set(["jobs:j-1"]);
+  const merged = mergeCollection(local, server, { collection: "jobs", pendingKeys });
+  const j1 = merged.find((r) => r.id === "j-1");
+  const j2 = merged.find((r) => r.id === "j-2");
+  assert.equal(j1.nazev, "Lokalni edit", "pending radek drzi lokal");
+  assert.equal(j2.nazev, "Server verze", "bez pending klasicke LWW - server novejsi");
+});
+
+test("mergeCollection: bez pendingKeys zustava ciste LWW (backward compat)", () => {
+  const local = [{ id: "j-1", nazev: "Lokal", zmeneno: "2026-01-01T10:00:00Z" }];
+  const server = [{ id: "j-1", nazev: "Server", zmeneno: "2026-06-01T10:00:00Z" }];
+  const merged = mergeCollection(local, server);
+  assert.equal(merged[0].nazev, "Server");
+});

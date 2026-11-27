@@ -621,7 +621,15 @@ export function writeOutbox(outbox, storage = defaultStorage()) {
   }
 }
 
-/* Slouci opakovane mutace stejneho collection + id do jedine polozky. */
+/* Slouci opakovane mutace stejneho collection + id do jedine polozky.
+   Koalescencni pravidla (D110 review fix):
+   - remove vzdycky vyhrava: pozdejsi update uzivatelova opravy neexistuje,
+     protoze smazany zaznam uz neni v UI; remove nesmi byt prepsan updatem
+   - create + remove se zrusi: zaznam na serveru nikdy neexistoval
+   - remove po create/update nahradi obsah plnym recordem, kdyz je k dispozici;
+     record se ve fronte drzi jen pro audit/debug, flush posila jen tombstone
+   - queuedAt se pri re-enqueue stejne polozky zachova (snapshot verze fronty
+     tak zustava porovnatelna napric in-flight flushem) */
 export function enqueueOutbox(outbox, entry, now = new Date()) {
   const list = Array.isArray(outbox) ? [...outbox] : [];
   if (!entry || !entry.collection || !entry.id || !SYNC_TABLES[entry.collection]) {
@@ -631,23 +639,34 @@ export function enqueueOutbox(outbox, entry, now = new Date()) {
   const id = String(entry.id);
   const key = collection + ":" + id;
   const op = entry.op === "remove" ? "remove" : entry.op === "create" ? "create" : "update";
-  const record =
-    op === "remove" && entry.record
-      ? { ...entry.record, id, smazano: true }
-      : entry.record
-        ? { ...entry.record, id }
-        : { id, smazano: op === "remove" };
-
-  const item = {
-    key,
-    collection,
-    id,
-    op,
-    record,
-    queuedAt: (now instanceof Date ? now : new Date(now)).toISOString(),
-  };
+  const record = entry.record
+    ? { ...entry.record, id, ...(op === "remove" ? { smazano: true } : {}) }
+    : { id, ...(op === "remove" ? { smazano: true } : {}) };
 
   const idx = list.findIndex((x) => x && x.collection === collection && String(x.id) === id);
+  const existing = idx >= 0 ? list[idx] : null;
+
+  /* Remove po create (jeste neflushnuty): zaznam server nikdy nevidel,
+     neni co mazat - polozka se z fronty zrusi. Plati bez ohledu na record:
+     dokud je create ve fronte, server row neexistuje. */
+  if (op === "remove" && existing && existing.op === "create") {
+    list.splice(idx, 1);
+    return list;
+  }
+
+  /* Cokoliv po remove: remove zustava. Uzivatel nemuze editovat smazany
+     zaznam, takze pozdejsi update je bud programaticky omyl, nebo zastarala
+     mutace - obe by zpusobily resurrection tombstonu. */
+  if (existing && existing.op === "remove" && op !== "remove") {
+    return list;
+  }
+
+  const queuedAt = entry.queuedAt
+    ? String(entry.queuedAt)
+    : (now instanceof Date ? now : new Date(now)).toISOString();
+
+  const item = { key, collection, id, op, record, queuedAt };
+
   if (idx >= 0) {
     list[idx] = item;
     return list;
@@ -765,25 +784,108 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
     }
 
     const table = SYNC_TABLES[col];
-    const rows = items.map((item) => toDbRow(col, item.record, { knownIds: augmentedKnown }));
-    try {
-      const { error } = await supabaseClient.from(table).upsert(rows, { onConflict: "id" });
-      if (error) {
-        errors.push(table + ": " + (error.message || "upsert failed"));
-        remaining.push(...items);
-      } else {
-        flushedCount += items.length;
+
+    /* Remove operace posilame jako tombstone-only UPDATE (jen id/smazano/
+       zmeneno), nikdy ne upsert celeho radku. Upsert tombstone bez plneho
+       recordu by vynuloval vsechny domenove sloupce - kriticka ztrata dat
+       (review 2026-11, issue #54). Update neexistujiciho radku je no-op,
+       coz je spravna semantika. */
+    const removes = items.filter((item) => item.op === "remove");
+    const writes = items.filter((item) => item.op !== "remove");
+
+    for (const item of removes) {
+      const tombstone = {
+        id: item.id,
+        smazano: true,
+        zmeneno: isoOrNow(item.record && item.record.zmeneno),
+      };
+      try {
+        const { error } = await supabaseClient.from(table).update(tombstone).eq("id", item.id);
+        if (error) {
+          errors.push(table + ": " + (error.message || "remove failed"));
+          remaining.push(item);
+        } else {
+          flushedCount += 1;
+        }
+      } catch (err) {
+        errors.push(table + ": " + ((err && err.message) || "network error"));
+        remaining.push(item);
       }
-    } catch (err) {
-      errors.push(table + ": " + ((err && err.message) || "network error"));
-      remaining.push(...items);
+    }
+
+    if (writes.length > 0) {
+      const rows = writes.map((item) => toDbRow(col, item.record, { knownIds: augmentedKnown }));
+      try {
+        const { error } = await supabaseClient.from(table).upsert(rows, { onConflict: "id" });
+        if (error) {
+          /* Batch selhal - pravdepodobne jedna poison row (constraint,
+             validation). Zkusime radky jednotlive, aby vadna polozka
+             neblokovala zbytek davky navzdy. */
+          if (writes.length === 1) {
+            errors.push(table + ": " + (error.message || "upsert failed"));
+            remaining.push(...writes);
+          } else {
+            for (const item of writes) {
+              try {
+                const singleRow = toDbRow(col, item.record, { knownIds: augmentedKnown });
+                const singleRes = await supabaseClient
+                  .from(table)
+                  .upsert([singleRow], { onConflict: "id" });
+                if (singleRes.error) {
+                  errors.push(table + "/" + item.id + ": " + (singleRes.error.message || "upsert failed"));
+                  remaining.push(item);
+                } else {
+                  flushedCount += 1;
+                }
+              } catch (singleErr) {
+                errors.push(table + "/" + item.id + ": " + ((singleErr && singleErr.message) || "network error"));
+                remaining.push(item);
+              }
+            }
+          }
+        } else {
+          flushedCount += writes.length;
+        }
+      } catch (err) {
+        errors.push(table + ": " + ((err && err.message) || "network error"));
+        remaining.push(...writes);
+      }
     }
   }
 
+  /* Ack-based reconciliace: do fronty se NEZAPISUJE `remaining` wholesale.
+     Misto toho se z aktualniho obsahu fronty odstrani jen polozky, ktere
+     se flushly A od snapshotu se nezmenily (stejne key + queuedAt). Mutace
+     enqueueute behem in-flight flush tak preziji - predtim se ztracely
+     (review 2026-11, issue #54). */
+  const ackKeys = new Set();
+  for (const item of queue) {
+    if (!remaining.some((r) => r.key === item.key && r.queuedAt === item.queuedAt)) {
+      ackKeys.add(item.key + "@" + item.queuedAt);
+    }
+  }
+  const reconcile = (currentOutbox) => {
+    const current = Array.isArray(currentOutbox) ? currentOutbox : [];
+    const kept = current.filter(
+      (x) => !(x && ackKeys.has(x.key + "@" + x.queuedAt))
+    );
+    /* Polozky, ktere se neflushly a ve fronte uz nejsou (edge case), se vratit
+       nemaji - uzivatel je mohl mezitim smazat z fronty. Ale polozky v remaining,
+       ktere ve fronte chybi a nesouvisi s uzivatelskym vymazem, dorovname:
+       missing znamena jen tehdy, kdyz existuji v remaining a zaroven se
+       ve fronte vubec nevyskytuji (typicky po clearAllData/restore). */
+    const currentKeys = new Set(current.map((x) => x && x.key));
+    for (const item of remaining) {
+      if (!currentKeys.has(item.key)) {
+        kept.push(item);
+      }
+    }
+    return coalesceOutbox(kept);
+  };
   if (typeof options.writeOutbox === "function") {
-    options.writeOutbox(remaining);
+    options.writeOutbox(reconcile);
   } else if (options.persist !== false) {
-    writeOutbox(remaining, options.storage);
+    writeOutbox(reconcile(readOutbox(options.storage)), options.storage);
   }
 
   return {
@@ -807,12 +909,29 @@ export async function pullAllCollections(supabaseClient) {
   for (const col of SYNC_ORDER) {
     const table = SYNC_TABLES[col];
     try {
-      const { data, error } = await supabaseClient.from(table).select("*");
-      if (error) {
+      /* Strankovany select - PostgREST capuje odpoved na 1000 radku,
+         nestrany select('*') by vetsi kolekce tise usekl (review 2026-11). */
+      const PAGE = 1000;
+      const allRows = [];
+      let fetchError = null;
+      for (let from = 0; ; from += PAGE) {
+        const { data, error } = await supabaseClient
+          .from(table)
+          .select("*")
+          .range(from, from + PAGE - 1);
+        if (error) {
+          fetchError = error;
+          break;
+        }
+        const batch = Array.isArray(data) ? data : [];
+        allRows.push(...batch);
+        if (batch.length < PAGE) break;
+      }
+      if (fetchError) {
         collections[col] = null;
-        errors.push(table + ": " + (error.message || "load failed"));
+        errors.push(table + ": " + (fetchError.message || "load failed"));
       } else {
-        collections[col] = (data || []).map((row) => fromDbRow(col, row));
+        collections[col] = allRows.map((row) => fromDbRow(col, row));
       }
     } catch (err) {
       collections[col] = null;
