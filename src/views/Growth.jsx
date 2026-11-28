@@ -21,6 +21,8 @@ import {
   Users,
 } from "lucide-react";
 import { useStore } from "../data/store";
+import { resolveNextInvoiceNumber } from "../data/invoiceNumbering";
+import { getSupabase } from "../data/client";
 import { dateLabel, money, percent } from "../data/format";
 import { localDate } from "../data/records";
 import {
@@ -605,6 +607,7 @@ function ContractDialog({ contract, clients, onSave, onDelete, onClose }) {
 export default function Growth({ intent, onConsumeIntent, onNavigate }) {
   const {
     data,
+    user,
     addRecord,
     updateRecord,
     removeRecord,
@@ -1142,12 +1145,28 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
                         <button
                           type="button"
                           className="growth-step-btn growth-step-btn--primary"
-                          onClick={() =>
+                          onClick={async () => {
+                            /* D110: zalohova faktura dostane cislo ze serverove
+                               sekvence (RPC dalsi_cislo_zalohy), offline
+                               fallback scanuje existujici faktury. */
+                            const sb = user && user.id ? getSupabase() : null;
+                            const fetchServer = sb
+                              ? async () => {
+                                  const { data: rpcData, error } = await sb.rpc("dalsi_cislo_zalohy");
+                                  if (error) return null;
+                                  return typeof rpcData === "string" ? rpcData : null;
+                                }
+                              : undefined;
+                            const depositInvoiceNumber = await resolveNextInvoiceNumber(
+                              data && data.invoices,
+                              { deposit: true, fetchServer }
+                            );
                             convertProposalToJob(p.id, {
                               withDepositInvoice: true,
                               depositPercent: 50,
-                            })
-                          }
+                              depositInvoiceNumber,
+                            });
+                          }}
                         >
                           <BriefcaseBusiness size={14} aria-hidden="true" />
                           Convert to Job + Deposit

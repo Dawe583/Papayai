@@ -184,7 +184,7 @@ export function StoreProvider({ children }) {
      zmeny zmizi pri zavreni tabu (review sync medium). */
   const outboxWarned = useRef(false);
   const persistOutbox = (box, storage) => {
-    const ok = persistOutbox(box, storage);
+    const ok = writeOutbox(box, storage);
     if (!ok && !outboxWarned.current) {
       outboxWarned.current = true;
       notify("Changes can't be saved permanently in this browser session - they may be lost when the tab closes.", "error");

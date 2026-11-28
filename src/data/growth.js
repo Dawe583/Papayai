@@ -651,6 +651,11 @@ export function buildProposalConversion(proposal, options = {}, now = new Date()
 
   const opts = options && typeof options === "object" ? options : {};
   const withDepositInvoice = opts.withDepositInvoice !== false;
+  /* Cislo zalohove faktury dodava volajici vrstva (server RPC nebo offline
+     fallback z invoiceNumbering) - cista funkce zadne IO nema. */
+  const depositInvoiceNumber = typeof opts.depositInvoiceNumber === "string" && opts.depositInvoiceNumber.trim() !== ""
+    ? opts.depositInvoiceNumber.trim()
+    : null;
   const rawPct = Number(opts.depositPercent ?? 50);
   const depositPercent = Number.isFinite(rawPct) && rawPct > 0 && rawPct <= 100 ? rawPct : 50;
   const resolvedClient = opts.clientId ?? norm.klient ?? null;
@@ -673,7 +678,7 @@ export function buildProposalConversion(proposal, options = {}, now = new Date()
     const label = depositPercent === 100 ? "Full invoice" : "Deposit " + depositPercent + "%";
     const popis = label + " - " + (norm.nazev || "Proposal");
     invoice = {
-      cislo: null,
+      cislo: depositInvoiceNumber,
       popis,
       klient: resolvedClient,
       zakazka: null,

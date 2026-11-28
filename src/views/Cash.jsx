@@ -44,6 +44,9 @@ import InvoiceQrModal from "../components/InvoiceQrModal";
 import SubscriptionForm from "../components/SubscriptionForm";
 import ExecutiveReportModal from "../components/ExecutiveReportModal";
 import CashForecastPanel from "../components/CashForecastPanel";
+import { resolveNextInvoiceNumber } from "../data/invoiceNumbering";
+import { recurringInvoiceQueue, buildRecurringInvoice } from "../data/recurringInvoices";
+import { getSupabase } from "../data/client";
 
 const PAYMENT_FILTERS = ["All", "Income", "Expenses"];
 const INVOICE_FILTERS = ["All", "Unpaid", "Paid"];
@@ -620,6 +623,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   const subscriptions = useMemo(() => seznam(data && data.subscriptions).filter(jeZivy), [data]);
   const jobs = useMemo(() => seznam(data && data.jobs), [data]);
   const clients = useMemo(() => seznam(data && data.clients), [data]);
+  const contracts = useMemo(() => seznam(data && data.contracts), [data]);
 
   const dnes = localDate();
   const mesic = dnes.slice(0, 7);
@@ -763,18 +767,93 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     );
   };
 
-  const ulozitFakturu = (fields, vytvoritPlatbu) => {
-    let cilId = invoiceForm.invoice && invoiceForm.invoice.id;
-    if (invoiceForm.invoice) {
-      updateRecord("invoices", invoiceForm.invoice.id, fields);
+  /* D110 A1: recurring fronta z retainer smluv. Potvrzovaci flow - uzivatel
+     vidi due periody a explicitne vytvori fakturu jednim kliknutim; nic se
+     negeneruje automaticky. Po vytvoreni se smlouve zapise posledniFakturace
+     (perioda), cimz se polozka z fronty odstrani - idempotence pres data. */
+  const dnesniDatum = localDate();
+  const recurringQueue = useMemo(
+    () => recurringInvoiceQueue(contracts, dnesniDatum),
+    [contracts, dnesniDatum]
+  );
+  const recurringInFlight = useRef(new Set());
+  const vytvorRecurringFakturu = async (item) => {
+    if (!item || !item.contractId) return;
+    const key = item.contractId + ":" + item.period;
+    if (recurringInFlight.current.has(key)) return;
+    recurringInFlight.current.add(key);
+    try {
+      const sb = userId ? getSupabase() : null;
+      const fetchServer = sb
+        ? async () => {
+            const { data: rpcData, error } = await sb.rpc("dalsi_cislo_faktury");
+            if (error) return null;
+            return typeof rpcData === "string" ? rpcData : null;
+          }
+        : undefined;
+      const cislo = await resolveNextInvoiceNumber(invoices, { fetchServer });
+      const payload = buildRecurringInvoice(item, { cislo, today: dnesniDatum });
+      if (!payload) return;
+      /* Klient smlouvy muze byt jmeno nebo id - stejne resolvi jako konverze. */
+      if (payload.klient) {
+        const byId = clients.find((c) => c && c.id === payload.klient);
+        if (!byId) {
+          const needle = String(payload.klient).trim().toLowerCase();
+          const byName = clients.find(
+            (c) => String(c.jmeno || c.name || "").trim().toLowerCase() === needle
+          );
+          if (byName) payload.klient = byName.id;
+        }
+      }
+      const created = addRecord("invoices", payload);
+      if (!created || !created.id) {
+        notify("Recurring invoice could not be created.", "error");
+        return;
+      }
+      const contract = contracts.find((c) => c && c.id === item.contractId);
+      if (contract) {
+        updateRecord("contracts", item.contractId, {
+          data: { ...(contract.data || {}), posledniFakturace: item.period },
+        });
+      }
+      notify("Invoice " + cislo + " created for " + item.period + ".", "success");
+    } finally {
+      recurringInFlight.current.delete(key);
+    }
+  };
+
+  /* D110 A4: nove fakture bez cisla se prideli cislo ze serverove sekvence
+     (RPC dalsi_cislo_faktury). Offline / host bez prihlaseni -> lokalni
+     scan max+1 jako provizorium. Edit existujici faktury cislo nemeni.
+     Form se zavre okamzite - dvojklik nemuze vytvorit duplicitu. */
+  const ulozitFakturu = async (fields, vytvoritPlatbu) => {
+    const formContext = invoiceForm;
+    setInvoiceForm(null);
+    let finalFields = fields;
+    if (!formContext || !formContext.invoice) {
+      if (!fields.cislo || String(fields.cislo).trim() === "") {
+        const sb = userId ? getSupabase() : null;
+        const fetchServer = sb
+          ? async () => {
+              const { data: rpcData, error } = await sb.rpc("dalsi_cislo_faktury");
+              if (error) return null;
+              return typeof rpcData === "string" ? rpcData : null;
+            }
+          : undefined;
+        const cislo = await resolveNextInvoiceNumber(invoices, { fetchServer });
+        finalFields = { ...fields, cislo };
+      }
+    }
+    let cilId = formContext && formContext.invoice && formContext.invoice.id;
+    if (formContext && formContext.invoice) {
+      updateRecord("invoices", formContext.invoice.id, finalFields);
     } else {
-      const created = addRecord("invoices", fields);
+      const created = addRecord("invoices", finalFields);
       cilId = created && created.id;
     }
     if (vytvoritPlatbu) {
-      zaznamenatPlatbuZFaktury(cilId, fields);
+      zaznamenatPlatbuZFaktury(cilId, finalFields);
     }
-    setInvoiceForm(null);
   };
 
   const smazatFakturu = () => {
@@ -1155,6 +1234,44 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
             />
           </div>
         </div>
+
+        {recurringQueue.length > 0 && (
+          <div className="recurring-queue" data-testid="recurring-queue">
+            <p className="app-kpi-hint recurring-queue__hint">
+              {recurringQueue.length} retainer invoice{recurringQueue.length === 1 ? "" : "s"} due
+              {" - "}confirm to issue:
+            </p>
+            <div className="app-list">
+              {recurringQueue.map((item) => (
+                <div className="app-list-item record-item" key={item.contractId + ":" + item.period}>
+                  <div className="record-row record-row--embedded recurring-queue__row">
+                    <span className="app-list-main record-row__grid record-row__grid--invoice">
+                      <span className="record-row__name">{item.nazev}</span>
+                      <span className="app-kpi-hint record-row__client">{jmenoKlienta(item.klient)}</span>
+                      <span className="app-kpi-hint record-row__due">
+                        {item.bucket === "overdue" ? (
+                          <span className="record-badge record-badge--overdue">Overdue {item.period}</span>
+                        ) : (
+                          "Due " + item.period
+                        )}
+                      </span>
+                      <span className="app-list-value record-row__price record-row__end">
+                        {money(item.castka, "CZK")}
+                      </span>
+                    </span>
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      onClick={() => vytvorRecurringFakturu(item)}
+                    >
+                      Issue invoice
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {invoices.length === 0 ? (
           <EmptyState

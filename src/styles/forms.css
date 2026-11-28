@@ -712,3 +712,20 @@
 .cash-forecast__comparison h3 { margin-bottom: var(--s1); }
 .cash-forecast__diff--positive { color: var(--success); }
 .cash-forecast__diff--negative { color: var(--error, var(--warning)); }
+
+/* D110 - recurring fakturacni fronta v Cash. */
+.recurring-queue {
+  margin-bottom: 1rem;
+}
+
+.recurring-queue__hint {
+  margin: 0 0 0.5rem;
+}
+
+.recurring-queue__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+}
