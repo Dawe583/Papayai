@@ -1,7 +1,7 @@
 /* D94 - offline service worker. Vsechny znaky jsou ASCII, zakazane pomlcky
    U+2010 az U+2015 a U+2212 se sem nedostanou. Komentare cesky. */
-const CACHE = "papayai-4c04eb9373";
-const SHELL = ["/", "/index.html", "/app.js", "/app.css", "/manifest.json", "/icon.svg"];
+const CACHE = "papayai-1d14db0450";
+const SHELL = ["/", "/index.html", "/app.js", "/app.css", "/manifest.json", "/icon.svg", "/icon-192.png"];
 
 /* Instalace predcacheje aplikanec shell a ihned se ujme kontroly. */
 self.addEventListener("install", (event) => {
@@ -40,8 +40,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
-      icon: "/icon.svg",
-      badge: "/icon.svg",
+      icon: "/icon-192.png",
+      badge: "/icon-192.png",
       data: { url: "/" },
     })
   );
@@ -72,13 +72,16 @@ self.addEventListener("fetch", (event) => {
       .then((response) => {
         if (response && response.ok) {
           const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy));
+          /* Zapis do cache musi byt v waitUntil - bez nej muze browser
+             SW zabit hned po respondWith a cache zustane neaktualni
+             (review infra medium). */
+          event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)));
         }
         return response;
       })
       .catch(() => caches.match(request).then((hit) => {
         if (hit) return hit;
-        if (request.mode === "navigate") return caches.match("/index.html");
+        if (request.mode === "navigate") return caches.match(new URL("index.html", self.registration.scope).pathname);
         return Response.error();
       }))
   );
