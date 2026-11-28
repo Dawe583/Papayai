@@ -3,37 +3,11 @@
 import { useEffect, useState } from "react";
 import { coinOptions, convert, parseAmount, rate } from "../data/converter";
 import { formatPrice } from "../data/format";
+import { ArrowRight } from "lucide-react";
 
 /* Fiat USD v seznamu mincí není, ale všechny ceny jsou v USD.
    Umělá položka s cenou 1 zajistí, že převod do USD vyjde správně. */
 const USD_OPTION = Object.freeze({ id: "usd", symbol: "USD", name: "US Dollar", price: 1 });
-
-/* Rozvržení držíme v inline stylech, aby byl převodník nezávislý na CSS. */
-const ROOT_STYLE = {
-  display: "flex",
-  flexDirection: "column",
-  gap: "var(--s2)",
-  padding: "var(--s2)",
-  background: "var(--surface)",
-  border: "1px solid var(--border)",
-  borderRadius: "var(--radius-capsule)",
-};
-
-const ROW_STYLE = {
-  display: "flex",
-  flexWrap: "wrap",
-  gap: "var(--s2)",
-  alignItems: "flex-end",
-};
-
-const FIELD_STYLE = { display: "flex", flexDirection: "column", gap: "var(--s1)" };
-
-const PRICES_STYLE = {
-  display: "flex",
-  flexWrap: "wrap",
-  gap: "var(--s2)",
-  fontVariantNumeric: "tabular-nums",
-};
 
 /* Skupinování tisícovek pro výsledek: 63182 -> 63,182. Chyba není nula. */
 function grouped(value) {
@@ -48,7 +22,7 @@ function grouped(value) {
 /* Výběrové pole s jednou položkou na řádek. */
 function CoinSelect({ label, value, options, onChange }) {
   return (
-    <label className="converter__field" style={FIELD_STYLE}>
+    <label className="converter__field">
       <span className="converter__label">{label}</span>
       <select
         className="converter__select"
@@ -93,17 +67,15 @@ export default function Converter({ markets }) {
   /* Bez trhů není co převádět. Hooks už jsou výše, návrat je bezpečný. */
   if (coins.length === 0) {
     return (
-      <section className="converter" style={ROOT_STYLE} role="status">
+      <section className="converter" role="status">
         <span className="app-label">Converter unavailable.</span>
       </section>
     );
   }
 
   return (
-    <section className="converter" style={ROOT_STYLE} aria-label="Currency converter">
-      <h2 className="converter__title">Converter</h2>
-
-      <div className="converter__row" style={ROW_STYLE}>
+    <section className="converter" aria-label="Currency converter">
+      <div className="converter__row">
         <CoinSelect
           label="From"
           value={fromId}
@@ -113,7 +85,7 @@ export default function Converter({ markets }) {
             setTouched(true);
           }}
         />
-        <label className="converter__field" style={FIELD_STYLE}>
+        <label className="converter__field converter__field--amount">
           <span className="converter__label">Amount</span>
           <input
             className="converter__amount"
@@ -137,24 +109,33 @@ export default function Converter({ markets }) {
         />
       </div>
 
-      <div className="converter__prices" style={PRICES_STYLE}>
+      {/* Vysledek je LCD display - jedna dominantni hodnota, kurz jako podtitul. */}
+      <div className="converter__display">
+        {converted == null ? (
+          <span className="converter__result-value converter__result-value--empty">
+            Enter a valid amount
+          </span>
+        ) : (
+          <span className="converter__result-value">
+            {grouped(amount)} {from.symbol}
+            <ArrowRight size={20} aria-hidden="true" className="converter__arrow" />
+            {grouped(converted)} {to.symbol}
+          </span>
+        )}
+        <span className="converter__rate">
+          {oneRate == null
+            ? "Rate unavailable"
+            : `1 ${from.symbol} = ${grouped(oneRate)} ${to.symbol}`}
+        </span>
+      </div>
+
+      <div className="converter__prices">
         <span>
           {from.symbol}: {formatPrice(from.price)}
         </span>
         <span>
           {to.symbol}: {formatPrice(to.price)}
         </span>
-      </div>
-
-      <div className="converter__result" role="status" aria-live="polite">
-        {converted == null
-          ? "Enter a valid amount"
-          : `${grouped(amount)} ${from.symbol} = ${grouped(converted)} ${to.symbol}`}
-      </div>
-      <div className="converter__rate">
-        {oneRate == null
-          ? "Rate unavailable"
-          : `Rate: 1 ${from.symbol} = ${grouped(oneRate)} ${to.symbol}`}
       </div>
     </section>
   );

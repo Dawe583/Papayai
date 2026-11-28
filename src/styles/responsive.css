@@ -169,3 +169,68 @@ html {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+/* =================================================================
+   Mobilni opravy pro dotykove ovladani a preteceni obsahu (2026-11-28).
+   Pouze rozliseni do 767 px, desktop se nemeni.
+   ================================================================= */
+@media (max-width: 767px) {
+  /* Segmentovane ovladace: roztahnout na sirku, polozky se smrsknou
+     misto aby pretiekaly (odstrani horizontalni overflow v Insights). */
+  .segmented {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+  }
+  .segmented__item {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 40px;
+    padding: 0 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Dotykove plochy pilulek a prepinacu min 40px vysky. */
+  .bento-link-pill { min-height: 40px; }
+  .runway-toggle { min-height: 40px; }
+
+  /* Karty a sekce se vzdy vejdou do rodice, zadne preteceni doprava. */
+  .app-section,
+  .app-card,
+  .stat-card,
+  .form-stack {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Statistiky ve formularich: na mobilu uzsi sloupce, aby se vesly
+     i tri vedle sebe, jinak pretekaji v gridu. */
+  .form-stats {
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  }
+
+  /* Obsah karet povoli smrskani flex/grid deti. */
+  .app-content,
+  .app-content > * {
+    min-width: 0;
+  }
+
+  /* Dlouhe popisky v paletach a formularech useknout teckami. */
+  .studio-palette-card__sub,
+  .studio-palette-card__text,
+  .MuiFormControl-root .MuiFormLabel-root {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Stred kruhoveho ukazatele se smrskne spolu s kruhem. */
+  .gauge-center { min-width: 0; }
+  .gauge-center span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
