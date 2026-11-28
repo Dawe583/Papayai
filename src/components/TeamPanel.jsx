@@ -26,9 +26,7 @@ export default function TeamPanel({ userId, notify }) {
     const sb = userId ? getSupabase() : null;
     if (!sb) return;
     try {
-      const { data, error: selError } = await sb
-        .from("workspace_members")
-        .select("user_id, role, created_at");
+      const { data, error: selError } = await sb.rpc("workspace_members_list");
       if (selError) {
         setIsMember(false);
         setMembers([]);
@@ -116,6 +114,26 @@ export default function TeamPanel({ userId, notify }) {
     } finally {
       setBusy(false);
     }
+  };
+
+  const removeMember = async (memberUserId) => {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const { error: rpcError } = await getSupabase().rpc("workspace_remove_member", {
+        member_user_id: memberUserId,
+      });
+      if (rpcError) {
+        setError(text(rpcError.message) || "Remove failed.");
+      } else {
+        say("Member removed.", "success");
+        await reload();
+      }
+    } catch {
+      setError("Remove failed - offline or server error.");
+    }
+    setBusy(false);
   };
 
   const copyLink = async () => {
@@ -211,6 +229,33 @@ export default function TeamPanel({ userId, notify }) {
             </span>
           </div>
         </div>
+      ) : null}
+
+      {members && members.length > 0 ? (
+        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "0.35rem" }}>
+          {members.map((member) => (
+            <li
+              key={member.user_id}
+              style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}
+            >
+              <span className="form-stat__label">
+                {member.email || member.user_id.slice(0, 8)}
+                {member.role === "owner" ? " · owner" : ""}
+                {member.user_id === userId ? " (you)" : ""}
+              </span>
+              {isOwner && member.user_id !== userId ? (
+                <button
+                  type="button"
+                  className="record-action"
+                  disabled={busy}
+                  onClick={() => removeMember(member.user_id)}
+                >
+                  Remove
+                </button>
+              ) : null}
+            </li>
+          ))}
+        </ul>
       ) : null}
 
       {error ? <span style={{ color: "var(--error)" }}>{error}</span> : null}
