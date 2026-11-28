@@ -1,7 +1,7 @@
 /* D86G1 - jednoduchy build. React + CSS do jednoho HTML. */
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync, cpSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, cpSync, existsSync, rmSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 const OUT = process.argv.includes("--out")
@@ -37,7 +37,27 @@ const bad = /[\u2010-\u2015\u2212]/;
 if (bad.test(css)) throw new Error("Zakazana pomlcka v CSS");
 const js = readFileSync(resolve(dist, "app.js"), "utf8");
 if (bad.test(js)) throw new Error("Zakazana pomlcka v JS");
-writeFileSync(cssPath, css);
+
+/* D2026 - content-hash v nazvech assetu. Fixni jmena app.js/app.css se
+   v browser cache i v SW precache zasekavala na starych verzich: uzivatele
+   videli mix noveho HTML se starym JS. Hashovane nazvy jsou immutable,
+   index.html je jedina vymenitelna cast. */
+function hashOf(text) {
+  return createHash("sha256").update(text).digest("hex").slice(0, 8);
+}
+const jsName = `app.${hashOf(js)}.js`;
+const cssName = `app.${hashOf(css)}.css`;
+/* Zaseknuti artefakty predchozich buildu: hashovane soubory jsou immutable,
+   takze stare verze jen smazat - nikdy se nerecycluji. */
+for (const entry of readdirSync(dist)) {
+  if (/^app\.[a-f0-9]{8}\.(js|css)$/.test(entry)) {
+    rmSync(resolve(dist, entry), { force: true });
+  }
+}
+writeFileSync(resolve(dist, jsName), js);
+writeFileSync(resolve(dist, cssName), css);
+rmSync(resolve(dist, "app.js"), { force: true });
+rmSync(resolve(dist, "app.css"), { force: true });
 
 /* D94 - staticka PWA: manifest, ikona a service worker z public/ do dist/. */
 const publicDir = resolve(root, "public");
@@ -56,11 +76,11 @@ const html = `<!doctype html>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <title>Papayai</title>
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="${cssName}">
 </head>
 <body>
 <div id="root"></div>
-<script src="app.js"></script>
+<script src="${jsName}"></script>
 </body>
 </html>`;
 writeFileSync(resolve(dist, "index.html"), html);
@@ -81,7 +101,10 @@ if (existsSync(distSwPath)) {
   if (!cachePattern.test(swSource)) {
     throw new Error("Chybi deklarace CACHE v sw.js");
   }
-  const swVersioned = swSource.replace(cachePattern, `const CACHE = "papayai-${buildHash}";`);
+  let swVersioned = swSource.replace(cachePattern, `const CACHE = "papayai-${buildHash}";`);
+  /* Precache shell musi odkazovat na hashovane nazvy, jinak by instalace
+     nove verze tahala neexistujici app.js/app.css a addAll by selhal. */
+  swVersioned = swVersioned.replaceAll('"/app.js"', `"/${jsName}"`).replaceAll('"/app.css"', `"/${cssName}"`);
   if (bad.test(swVersioned)) throw new Error("Zakazana pomlcka v sw.js");
   writeFileSync(distSwPath, swVersioned);
 }
