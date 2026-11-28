@@ -339,3 +339,19 @@ Všechny následující stránky byly získány pouze základním GET přes Scra
 - **Ověření:** `node --test src/data/growth.test.js` prošel 12/12; `node --test src/data/records.test.js` 70/70; `npm test` 508/508. `npm run build` skončil s kódem 0; jeho generované změny v `dist` byly vráceny. `git diff --check` je bez chyb. Nezávislá statická review Store hranice nenašla blokující nález; testy nevolají Store CRUD ani outbox.
 - **Syntetický vzorek E6:** `docs/examples/cash-import-synthetic-generic.csv` obsahuje pouze falešné řádky v obecném formátu se středníkem, desetinnou čárkou a výslovným CZK. Test parseru tento soubor načítá; nejde o export konkrétní banky.
 - **Omezení a další brána:** browser akceptace zůstává neověřená, protože browser MCP/profil Chrome není dostupný. Syntetický vzorek neřeší podporu konkrétní banky, pro niž je třeba skutečný reprezentativní export. Zbývající brány roadmapy také vyžadují přístup k browseru, schválené staging přihlášení pro živé ověření RLS nebo uživatelskou validaci E5. V rámci schváleného rozsahu E1–E6 jsem nenašel další připravenou lokální implementační úlohu. Vyčkat na tyto předpoklady; nevymýšlet commity ani nerozšiřovat rozsah. Aktivní cíl zakazuje další GitHub Actions/API, push, PR či merge; zachovat `main` a D108.
+
+## Rozhodnuti 2026-11-28: workspace sdileni - status quo
+
+**Kontext:** Review db medium odhalilo, ze sharing je dead weight - produkce 1:1
+user:workspace, zadny invite/member UI povrch, implementace by vyzadovala rework
+RLS + sync invariantu. Vahalo se mezi dropnutim a implementaci.
+
+**Rozhodnuti:** Repo je verejne - projekt je otevreny produkt, multi-user
+spoluprace zustava legitimni backlog tema. Sharing se NEDROPuje. Soucasny stav
+(one-membership invariant z 20261128120000) je bezpecny zaklad:
+
+- `workspace_clen_pis` owner-write politika zustava, ale bez UI je mrtva cesta
+- implementace sharingu = zadefinovany epic: rework RLS politk na membership
+  scope, dropnuti/uvolneni unique indexu, invite flow, sync merge napric uzivatelu
+- LinkedIn hunting spoluprace bezi mimo tento model (`li_leads` + `je_nas()`)
+  a neni dotcena
