@@ -62,6 +62,8 @@ export function buildHeatmap(markets) {
       symbol: market.symbol ?? null,
       change,
       cellClass,
+      /* Market cap vazi bunky treemapu - velky hrac ma vetsi plochu. */
+      cap: cislo(market.market_cap),
     });
     buckets[cellClass] += 1;
     if (change !== null) {

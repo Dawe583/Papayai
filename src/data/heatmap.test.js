@@ -56,11 +56,11 @@ test("buildHeatmap: one row per market with its class", () => {
     { id: "e", symbol: "E", price_change_percentage_24h: -6 },
   ]);
   assert.deepEqual(out.rows, [
-    { coinId: "a", symbol: "A", change: 6, cellClass: "heat-strong-up" },
-    { coinId: "b", symbol: "B", change: 2, cellClass: "heat-up" },
-    { coinId: "c", symbol: "C", change: 0, cellClass: "heat-flat" },
-    { coinId: "d", symbol: "D", change: -2, cellClass: "heat-down" },
-    { coinId: "e", symbol: "E", change: -6, cellClass: "heat-strong-down" },
+    { coinId: "a", symbol: "A", change: 6, cellClass: "heat-strong-up", cap: null },
+    { coinId: "b", symbol: "B", change: 2, cellClass: "heat-up", cap: null },
+    { coinId: "c", symbol: "C", change: 0, cellClass: "heat-flat", cap: null },
+    { coinId: "d", symbol: "D", change: -2, cellClass: "heat-down", cap: null },
+    { coinId: "e", symbol: "E", change: -6, cellClass: "heat-strong-down", cap: null },
   ]);
   assert.deepEqual(out.buckets, {
     "heat-strong-up": 1,
@@ -110,8 +110,8 @@ test("buildHeatmap: a single market is both min and max", () => {
 test("buildHeatmap: empty entries are skipped, missing id and symbol are null", () => {
   const out = buildHeatmap([null, "x", 5, { coinId: "k", price_change_percentage_24h: 1 }, {}]);
   assert.deepEqual(out.rows, [
-    { coinId: "k", symbol: null, change: 1, cellClass: "heat-up" },
-    { coinId: null, symbol: null, change: null, cellClass: "heat-flat" },
+    { coinId: "k", symbol: null, change: 1, cellClass: "heat-up", cap: null },
+    { coinId: null, symbol: null, change: null, cellClass: "heat-flat", cap: null },
   ]);
 });
 
@@ -120,6 +120,16 @@ test("buildHeatmap: input list is not changed", () => {
   const snapshot = JSON.stringify(markets);
   buildHeatmap(markets);
   assert.equal(JSON.stringify(markets), snapshot);
+});
+
+test("buildHeatmap: market cap vazi bunky treemapu, chybejici je null", () => {
+  const out = buildHeatmap([
+    { id: "a", price_change_percentage_24h: 1, market_cap: 1.2e12 },
+    { id: "b", price_change_percentage_24h: 1 },
+    { id: "c", price_change_percentage_24h: 1, market_cap: "900000000" },
+    { id: "d", price_change_percentage_24h: 1, market_cap: NaN },
+  ]);
+  assert.deepEqual(out.rows.map((r) => r.cap), [1.2e12, null, null, null]);
 });
 
 /* Soucasne chovani, nikoli potvrzeny zamer: zmena zapsana textem se tady

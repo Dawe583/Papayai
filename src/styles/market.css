@@ -1168,3 +1168,63 @@
   width: 100%;
   height: 150px;
 }
+
+/* =================================================================
+   Heatmap treemap (2026-11-28): vazene bunky podle market capu
+   v radcich s flex layoutem misto uniformni mrizky.
+   ================================================================= */
+
+.heatmap-treemap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1, 8px);
+  width: 100%;
+}
+
+.heatmap-row {
+  display: flex;
+  gap: var(--s1, 8px);
+  width: 100%;
+  min-height: 64px;
+}
+
+.heatmap-treemap .heatmap-cell {
+  min-width: 0;
+  min-height: 64px;
+  padding: var(--s1, 8px);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.heatmap-treemap .heatmap-cell:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-2);
+  z-index: 1;
+}
+
+.heatmap-symbol--tiny {
+  font-size: calc(var(--font-root, 16px) * 0.7);
+}
+
+/* Skeuo: bunky jako lisovane platicky s hornim leskem. */
+[data-surface="skeuo"] .heatmap-cell {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.22),
+    0 2px 6px rgba(2, 4, 12, 0.35);
+}
+
+/* Mobile: range prepinace jako touch targety, ctvrtka je hluboko pod 44px. */
+@media (max-width: 767px) {
+  .coin-detail__ranges {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--s1, 8px);
+    width: 100%;
+  }
+
+  .coin-detail__range {
+    min-height: 40px;
+    padding: 6px 4px;
+    font-size: calc(var(--font-root, 16px) * 0.75);
+  }
+}
