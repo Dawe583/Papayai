@@ -63,7 +63,10 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     /* Subpath deploy: root-absolutni "/sw.js" se pod vercelfy/base-url
        nenasel a registrace tise selhala (review shell medium). */
-    navigator.serviceWorker.register((import.meta.env.BASE_URL || "/") + "sw.js").catch((err) => {
+    /* import.meta.env existuje jen ve Vite buildu, v esbuild iife je import.meta
+       prazdny objekt - prime cteni .env hazi TypeError. Relativni "sw.js" se
+       resolvne vuci document base URL, coz zvladne i subpath deploy. */
+    navigator.serviceWorker.register("sw.js").catch((err) => {
       console.warn("Service worker registration failed; offline mode unavailable.", err);
     });
   });

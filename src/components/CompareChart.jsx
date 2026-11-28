@@ -4,20 +4,26 @@
    se nemeni. Vsechny znaky souboru jsou ASCII, zakazane pomlcky U+2010 az
    U+2015 a U+2212 se sem nedostanou. Komentare cesky bez diakritiky, vystupy
    anglicky. */
+import { useRef, useState } from "react";
 import { normalizeSeries, compareStats } from "../data/compare";
 import { formatPercent } from "../data/format";
+import { hladkaCesta } from "../data/smoothPath";
 
 /* Pevna sirka viewBoxu, graf se roztahne pres container (width 100%). */
 const SIRKA = 800;
 
-/* Okraje plotu, body se na ne vejdou i pri kratkem grafu. */
-const VLEVO = 8;
-const VPRAVO = 8;
-const NAHORE = 12;
-const DOLE = 12;
+/* Okraje plotu: vlevo procentni popisky, ostatni male okraje. */
+const VLEVO = 52;
+const VPRAVO = 10;
+const NAHORE = 14;
+const DOLE = 14;
+
+/* Pocet vodorovnych mrizkovych linii. */
+const MRIZKA = 4;
 
 /* Z radku vybere platne body jedne rady a rozdeli je do useku. Null hodnota
-   radek rozdeli, aby se nepropojovaly body pres diry v datech. */
+   radek rozdeli, aby se nepropojovaly body pres diry v datech. Hladka
+   interpolace se aplikuje jen na useky s aspon tremi body. */
 function useky(rows, key, xPro, yPro) {
   const vysledek = [];
   let aktualni = [];
@@ -41,13 +47,15 @@ function useky(rows, key, xPro, yPro) {
         body.length === 1
           ? [[body[0][0], body[0][1]], [body[0][0] + 0.01, body[0][1]]]
           : body;
-      const text = casti.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`);
-      return "M " + text.join(" L ");
+      return hladkaCesta(casti);
     })
     .join(" ");
 }
 
-export default function CompareChart({ pricesA, pricesB, symbolA, symbolB, height = 240 }) {
+export default function CompareChart({ pricesA, pricesB, symbolA, symbolB, height = 260 }) {
+  const svgRef = useRef(null);
+  const [hover, setHover] = useState(null);
+
   const rows = normalizeSeries(pricesA, pricesB);
   const stats = compareStats(pricesA, pricesB);
 
@@ -97,30 +105,89 @@ export default function CompareChart({ pricesA, pricesB, symbolA, symbolB, heigh
       : NAHORE + (1 - (0 - min) / rozpeti) * plotVyska;
   const hasZero = min <= 0 && max >= 0;
 
+  /* Mrizkove hladiny procent rovnomerne v rozsahu. */
+  const hladiny = Array.from({ length: MRIZKA + 1 }, (_, i) => {
+    const v = rozpeti === 0 ? min : min + (rozpeti * i) / MRIZKA;
+    return { v, y: yPro(v) };
+  });
+
+  /* Hover: x pozice -> nejblizsi index radku, tooltip s hodnotami obou rad. */
+  const onMove = (event) => {
+    if (!svgRef.current || posledni < 1) return;
+    const rect = svgRef.current.getBoundingClientRect();
+    if (!rect.width) return;
+    const xView = ((event.clientX - rect.left) / rect.width) * SIRKA;
+    const t = (xView - VLEVO) / plotSirka;
+    if (t < 0 || t > 1) {
+      setHover(null);
+      return;
+    }
+    const idx = Math.max(0, Math.min(posledni, Math.round(t * posledni)));
+    const row = rows[idx];
+    if (!row) return;
+    setHover({
+      x: xPro(idx),
+      ya: row.a !== null && Number.isFinite(row.a) ? yPro(row.a) : null,
+      yb: row.b !== null && Number.isFinite(row.b) ? yPro(row.b) : null,
+      a: row.a,
+      b: row.b,
+    });
+  };
+
   return (
     <div className="compare-chart">
       <svg
+        ref={svgRef}
         viewBox={`0 0 ${SIRKA} ${height}`}
         width="100%"
         preserveAspectRatio="xMidYMid meet"
         role="img"
         aria-label={popis}
+        onMouseMove={onMove}
+        onMouseLeave={() => setHover(null)}
       >
+        {/* Vodorovna mrizka s procentnimi popisky */}
+        {hladiny.map((h, i) => (
+          <g key={`grid-${i}`}>
+            <line
+              x1={VLEVO}
+              x2={SIRKA - VPRAVO}
+              y1={h.y}
+              y2={h.y}
+              stroke="var(--separator)"
+              strokeWidth="1"
+              strokeDasharray={i === 0 || i === MRIZKA ? "none" : "3 5"}
+            />
+            <text
+              x={VLEVO - 8}
+              y={h.y + 3.5}
+              textAnchor="end"
+              style={{ fill: "var(--text-tertiary)", fontSize: 10, fontVariantNumeric: "tabular-nums" }}
+            >
+              {h.v >= 0 ? "+" : ""}
+              {h.v.toFixed(1)}%
+            </text>
+          </g>
+        ))}
+
         {hasZero ? (
           <line
             x1={VLEVO}
             x2={SIRKA - VPRAVO}
             y1={zeroY}
             y2={zeroY}
-            style={{ stroke: "var(--surface-3)", strokeWidth: 1, strokeDasharray: "4 4" }}
+            style={{ stroke: "var(--surface-3)", strokeWidth: 1.4, strokeDasharray: "4 4" }}
           />
         ) : null}
+
         <path
           d={cestaA}
           style={{
             fill: "none",
             stroke: "var(--accent-cyan)",
-            strokeWidth: 2,
+            strokeWidth: 2.2,
+            strokeLinejoin: "round",
+            strokeLinecap: "round",
             vectorEffect: "non-scaling-stroke",
           }}
         />
@@ -129,10 +196,86 @@ export default function CompareChart({ pricesA, pricesB, symbolA, symbolB, heigh
           style={{
             fill: "none",
             stroke: "var(--accent-violet)",
-            strokeWidth: 2,
+            strokeWidth: 2.2,
+            strokeLinejoin: "round",
+            strokeLinecap: "round",
             vectorEffect: "non-scaling-stroke",
           }}
         />
+
+        {/* Koncove body obou rad */}
+        {rows.length > 1 && rows[posledni] && rows[posledni].a !== null && (
+          <circle
+            cx={xPro(posledni)}
+            cy={yPro(rows[posledni].a)}
+            r="3.4"
+            style={{ fill: "var(--accent-cyan)", stroke: "var(--bg)", strokeWidth: 1.4 }}
+          />
+        )}
+        {rows.length > 1 && rows[posledni] && rows[posledni].b !== null && (
+          <circle
+            cx={xPro(posledni)}
+            cy={yPro(rows[posledni].b)}
+            r="3.4"
+            style={{ fill: "var(--accent-violet)", stroke: "var(--bg)", strokeWidth: 1.4 }}
+          />
+        )}
+
+        {/* Hover crosshair + tooltip s obema radami */}
+        {hover && (
+          <g pointerEvents="none">
+            <line
+              x1={hover.x}
+              x2={hover.x}
+              y1={NAHORE}
+              y2={height - DOLE}
+              stroke="var(--text-tertiary)"
+              strokeWidth="1"
+              strokeDasharray="2 4"
+              opacity="0.6"
+            />
+            {hover.ya !== null && (
+              <circle
+                cx={hover.x}
+                cy={hover.ya}
+                r="4"
+                style={{ fill: "var(--bg)", stroke: "var(--accent-cyan)", strokeWidth: 2 }}
+              />
+            )}
+            {hover.yb !== null && (
+              <circle
+                cx={hover.x}
+                cy={hover.yb}
+                r="4"
+                style={{ fill: "var(--bg)", stroke: "var(--accent-violet)", strokeWidth: 2 }}
+              />
+            )}
+            <g transform={`translate(${Math.min(Math.max(hover.x, VLEVO + 74), SIRKA - VPRAVO - 74)}, ${NAHORE - 2})`}>
+              <rect
+                x="-70"
+                y="-10"
+                width="140"
+                height="46"
+                rx="8"
+                style={{ fill: "var(--surface-3)", stroke: "var(--border-strong)", strokeWidth: 1 }}
+              />
+              <text
+                x="-58"
+                y="6"
+                style={{ fill: "var(--accent-cyan)", fontSize: 10.5, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}
+              >
+                {jmenoA} {formatPercent(hover.a)}
+              </text>
+              <text
+                x="-58"
+                y="22"
+                style={{ fill: "var(--accent-violet)", fontSize: 10.5, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}
+              >
+                {jmenoB} {formatPercent(hover.b)}
+              </text>
+            </g>
+          </g>
+        )}
       </svg>
       <div
         className="compare-legend"
@@ -144,7 +287,7 @@ export default function CompareChart({ pricesA, pricesB, symbolA, symbolB, heigh
             style={{ width: 10, height: 10, borderRadius: 2, background: "var(--accent-cyan)", flex: "0 0 auto" }}
           />
           <span>{jmenoA}</span>
-          <span style={{ color: "var(--text-secondary)" }}>{formatPercent(stats.aChangePct)}</span>
+          <span style={{ color: "var(--text-secondary)", fontVariantNumeric: "tabular-nums" }}>{formatPercent(stats.aChangePct)}</span>
         </span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
           <span
@@ -152,7 +295,7 @@ export default function CompareChart({ pricesA, pricesB, symbolA, symbolB, heigh
             style={{ width: 10, height: 10, borderRadius: 2, background: "var(--accent-violet)", flex: "0 0 auto" }}
           />
           <span>{jmenoB}</span>
-          <span style={{ color: "var(--text-secondary)" }}>{formatPercent(stats.bChangePct)}</span>
+          <span style={{ color: "var(--text-secondary)", fontVariantNumeric: "tabular-nums" }}>{formatPercent(stats.bChangePct)}</span>
         </span>
       </div>
     </div>

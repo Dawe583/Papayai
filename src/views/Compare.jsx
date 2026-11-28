@@ -58,6 +58,10 @@ export default function Compare() {
   const pricesA = prices(chartA);
   const pricesB = prices(chartB);
 
+  /* Chybejici cenove body aspon jedne rady znamenaji, ze graf nemuzeme
+     vykreslit smysluplne - misto neho ukazeme jen stavovy text. */
+  const missing = pricesA.length === 0 || pricesB.length === 0;
+
   /* Bez obou grafu neni co srovnavat, zadna data se nevymysleji. */
   if (!chartA || !chartB) {
     return (
