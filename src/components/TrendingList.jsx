@@ -30,7 +30,9 @@ function Radek({ item, onSelect }) {
       ) : null}
       <span className="crypto-card__symbol">{symbol}</span>
       <span className="crypto-card__name">{name}</span>
-      <strong className="trending-list__score">{score}</strong>
+      <span className="trending-list__score" title="Position in the trending ranking">
+          trending #{score}
+        </span>
     </button>
   );
 }

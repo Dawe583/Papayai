@@ -204,6 +204,8 @@
 .trending-list__score {
   flex: 0 0 auto;
   margin-left: auto;
+  font-size: calc(var(--font-root, 16px) * 0.78);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--accent, var(--focus));
 }
@@ -297,3 +299,4 @@
     transition: none;
   }
 }
+
