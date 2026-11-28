@@ -40,8 +40,10 @@ export function amountInCzk(record) {
   const currency = normalizeInvoiceCurrency(rawCurrency);
   if (currency === "CZK") return rawAmount;
   const rate = Number(data.kurzCzk ?? record.kurzCzk);
-  const rateDate = data.kurzDatum ?? record.kurzDatum;
-  if (!Number.isFinite(rate) || rate <= 0 || !validDate(rateDate)) return null;
+  /* Chybejici kurzDatum uz konverzi neblokuje: platny kurz je lepsi odhad
+     nez zadna konverze (jinak zaznam tise zmizi z financnich souctu).
+     Datum je data-quality udaj, ne podminka prepoctu (review domain low). */
+  if (!Number.isFinite(rate) || rate <= 0) return null;
   const converted = Math.round((Math.abs(rawAmount) * rate + Number.EPSILON) * 100) / 100;
   return Number.isFinite(converted) ? Math.sign(rawAmount) * converted : null;
 }

@@ -249,3 +249,18 @@ test("buildCashForecast: plne zaplacena faktura pres platby bez stav=paid se nep
   const invoiceItems = result.weeks.flatMap((w) => w.items).filter((i) => i.source === "invoice");
   assert.equal(invoiceItems.length, 0, "zbytek 0 = nic se neplanuje");
 });
+
+test("buildCashForecast: mesicni predplatne ze 31. nedriftuje po unoru na 28.", () => {
+  const res = buildCashForecast({ asOfDate: "2026-01-15", openingBalances: { CZK: 0 }, payments: [], invoices: [], estimates: [], subscriptions: [
+    { id: "s-31", nazev: "Rent", castka: 1000, dalsi: "2026-01-31", data: { cyklus: "monthly", mena: "CZK" }, smazano: false },
+  ] });
+  const dates = [];
+  for (const week of res.weeks || []) {
+    for (const item of week.items || []) {
+      if (item.source === "subscription") dates.push(item.date);
+    }
+  }
+  assert.ok(dates.includes("2026-01-31"), "leden 31.");
+  assert.ok(dates.includes("2026-02-28"), "unor clamp na 28.");
+  assert.ok(dates.includes("2026-03-31"), "brezen zpet na 31. - bez driftu");
+});

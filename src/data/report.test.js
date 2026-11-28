@@ -223,3 +223,24 @@ test("availableReportMonths: extracts sorted unique YYYY-MM months including cur
   const months = availableReportMonths(SAMPLE_DATA, "2026-04");
   assert.deepEqual(months, ["2026-04", "2026-03"]);
 });
+
+test("report: aging v backdated mesici se pocita ke konci mesice, ne k dnesku", () => {
+  /* Faktura splatna 2026-10-20: v reportu za rijen 2026 (today=2026-11-28)
+     by mela byt "current" (po splatnosti nebyla ke konci rijne), ne overdue. */
+  /* Faktura splatna 2026-11-15: v rijnovem reportu (ke dni 2026-10-31) jeste
+     po splatnosti nebyla, v listopadovem (2026-11-30) uz ano. Bez fixu by se
+     aging pocital k realnemu dnesku a rijnovy report ukazoval overdue=1. */
+  const data = {
+    invoices: [
+      { id: "inv-1", cislo: "I-1", castka: 1000, stav: "unpaid", splatnost: "2026-11-15", vystaveno: "2026-10-20", smazano: false },
+    ],
+    payments: [],
+    jobs: [],
+    clients: [],
+  };
+  const report = buildMonthlyExecutiveReport({ data, month: "2026-10", today: "2026-11-28" });
+  assert.equal(report.overdueInvoicesCount, 0, "ke konci rijna jeste nebyla po splatnosti");
+  assert.equal(report.openInvoicesTotal, 1000);
+  const nov = buildMonthlyExecutiveReport({ data, month: "2026-11", today: "2026-11-28" });
+  assert.equal(nov.overdueInvoicesCount, 1, "ke konci listopadu uz po splatnosti je");
+});

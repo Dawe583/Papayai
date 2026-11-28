@@ -185,6 +185,10 @@ export function buildCashForecast({
       continue;
     }
 
+    /* Iterace z KOTVY, ne z predchoziho clampovaneho vysledku: predplatne
+       ze 31.1. by jinak po unoru driftovalo na 28. a uz se nevratilo
+       (review domain medium). anchor = puvodni datum zaznamu. */
+    let periods = 0;
     let occurrence = date;
     while (occurrence < horizonEnd) {
       addItem({
@@ -196,7 +200,8 @@ export function buildCashForecast({
         classification: "scheduled",
         source: "subscription",
       });
-      occurrence = advanceSubscriptionDate(occurrence, cycle);
+      periods += 1;
+      occurrence = advanceSubscriptionDate(date, cycle, periods);
     }
   }
 

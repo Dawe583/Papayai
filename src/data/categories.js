@@ -31,6 +31,8 @@ export async function fetchCategories() {
     market_cap: c.market_cap ?? null,
     market_cap_change_24h: c.market_cap_change_24h ?? null,
     volume_24h: c.volume_24h ?? null,
-    top_3_coins_ids: c.top_3_coins_id ?? null,
+    /* Live API (ověřeno 2026-11): top_3_coins = array coin ids,
+       top_3_coins_id = legacy deprecated pole. Cist obe, novejsi ma prednost. */
+    top_3_coins_ids: c.top_3_coins ?? c.top_3_coins_id ?? null,
   }));
 }

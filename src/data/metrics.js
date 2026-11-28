@@ -70,7 +70,10 @@ function castkaCzk(rad) {
 }
 
 function jeVydaj(rad) {
-  const typ = text(pole(rad, "type", "typ", "kind")).toLowerCase();
+  /* data.typ je primarni kanonicky kanal - sync vrstva ho tam zapisuje;
+     top-level typ/type/kind jsou legacy. Bez nej se expense platby pocitaly
+     jako prijmy, kdyz nemely zapornou castku (review domain low). */
+  const typ = text(pole(rad, "type", "typ", "kind", "druh") || (rad && rad.data && rad.data.typ)).toLowerCase();
   if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
   if (["income", "in", "prijem", "credit"].includes(typ)) return false;
   return castka(rad) < 0;

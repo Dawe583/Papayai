@@ -206,10 +206,14 @@ test('e2e: dedupe - druhy beh tentyz den nic neposle', async () => {
 
 test('e2e: budouci cas neni due', async () => {
   const state = makeRestState();
+  /* Cas se pocita jako "za 2 minuty UTC" - pevne 23:59 by jednu minutu denne
+     flaklo (test bezel presne v te minute a subskripce byla due). */
+  const future = new Date(Date.now() + 2 * 60 * 1000);
   state.subscriptions.push({
     id: 'sub-3', owner_user_id: 'user-a', enabled: true,
     endpoint: 'https://push.example.test/live-3',
-    p256dh: 'x', auth: 'y', hour: 23, minute: 59, timezone: 'UTC',
+    p256dh: 'x', auth: 'y',
+    hour: future.getUTCHours(), minute: future.getUTCMinutes(), timezone: 'UTC',
     last_sent_local_date: null,
   });
   const restore = installFetchMock(state);

@@ -76,7 +76,14 @@ export function linkedToInvoice(invoice) {
     if (payment.data && payment.data.faktura) {
       return String(payment.data.faktura) === String(invoice && invoice.id);
     }
-    return Boolean(invoice && invoice.cislo && payment.cislo && String(payment.cislo) === String(invoice.cislo));
+    if (!invoice || !invoice.cislo) return false;
+    /* Bankovni import linkuje pres data.importReference=cislo faktury;
+       bez nej by importovane platby zustaly neviditelne pro aging/forecast
+       (review domain medium). */
+    if (payment.data && payment.data.importReference) {
+      return String(payment.data.importReference) === String(invoice.cislo);
+    }
+    return Boolean(payment.cislo && String(payment.cislo) === String(invoice.cislo));
   };
 }
 

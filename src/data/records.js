@@ -1221,18 +1221,25 @@ export function subscriptionFields(input, existingData) {
   };
 }
 
-/* Posun data dalsi platby o 1 mesic nebo 1 rok od stavajiciho data. */
-export function advanceSubscriptionDate(currentDate, cyklus = "monthly", now = new Date()) {
-  const base = jeDatum(orez(currentDate)) ? orez(currentDate) : localDate(now);
+/* Posun data dalsi platby o N mesicu/let od KOTVOVEHO data. Iterativni
+   volani clampovaneho vysledku zpet do sebe zpusobuje drift: predplatne ze
+   31.1. by se po unoru posunulo na 28. a zustalo tam navzdy (review domain
+   medium). Proto `periods` pocita od puvodni kotvy - den v mesici se clampuje
+   az v cilovem mesici, ale kotva se meni jen tehdy, kdyz uzivatel zmeni
+   zaznam, ne kazdou iteraci. */
+export function advanceSubscriptionDate(anchorDate, cyklus = "monthly", periods = 1, now = new Date()) {
+  const base = jeDatum(orez(anchorDate)) ? orez(anchorDate) : localDate(now);
   const parts = base.split("-").map(Number);
   const year = parts[0];
   const month = parts[1] - 1;
   const day = parts[2];
-  const targetMonth = cyklus === "yearly" ? month : month + 1;
-  const targetYear = cyklus === "yearly" ? year + 1 : year;
-  const lastDayOfTargetMonth = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
+  const count = Number.isInteger(periods) && periods > 0 ? periods : 1;
+  const targetMonth = cyklus === "yearly" ? month : month + count;
+  const targetYear = cyklus === "yearly" ? year + count : year + Math.floor(targetMonth / 12);
+  const normalizedMonth = ((targetMonth % 12) + 12) % 12;
+  const lastDayOfTargetMonth = new Date(Date.UTC(targetYear, normalizedMonth + 1, 0)).getUTCDate();
   const clampedDay = Math.min(day, lastDayOfTargetMonth);
-  const next = new Date(Date.UTC(targetYear, targetMonth, clampedDay));
+  const next = new Date(Date.UTC(targetYear, normalizedMonth, clampedDay));
   return next.toISOString().slice(0, 10);
 }
 

@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   TAX_RESERVE_MODES,
+  uhrazenoFaktury,
   checklistStats,
   clientFinancials,
   invoiceAging,
@@ -327,4 +328,21 @@ test("taxReserveSummary: pausalni pasma se pocitaji za hodnoceny rok (issue #57)
   /* Rok bez prijmu: gate je ytdIncome, ne all-time balance. */
   const noIncome = taxReserveSummary([], { mode: "cz_band_1", year: "2024", today: "2026-11-19" });
   assert.equal(noIncome.estimatedReserve, 0);
+});
+
+test("taxReserveSummary: budouci platby neovlivnuji balance ani ytd", () => {
+  const payments = [
+    { castka: 10000, zaplaceno: "2026-03-15", druh: "income", smazano: false },
+    { castka: 99999, zaplaceno: "2026-12-31", druh: "income", smazano: false },
+  ];
+  const res = taxReserveSummary(payments, { kind: "percent", ratePct: 10 }, "2026-06-01");
+  assert.equal(res.ytdIncome, 10000, "budouci platba se nepocita do ytd");
+});
+
+test("uhrazenoFaktury: expense platba navazana na fakturu ji zmensuje (refund), ne zvetsuje", () => {
+  const inv = { id: "inv-1", cislo: "INV-1", castka: 1000, data: { mena: "CZK" }, smazano: false };
+  const platba = { id: "p-1", cislo: "INV-1", castka: 600, druh: "income", data: { mena: "CZK" }, smazano: false };
+  const refund = { id: "p-2", cislo: "INV-1", castka: 200, druh: "expense", data: { mena: "CZK", typ: "expense" }, smazano: false };
+  const payments = [platba, refund];
+  assert.equal(uhrazenoFaktury(inv, payments), 400, "600 prijem - 200 refund = 400");
 });

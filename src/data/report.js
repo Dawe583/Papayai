@@ -255,7 +255,12 @@ export function buildMonthlyExecutiveReport({
   const effectiveHourlyRate =
     focusMinutes > 0 && income > 0 ? Math.round(income / (focusMinutes / 60)) : null;
 
-  const aging = invoiceAging(invoices, refToday, paymentsUpToMonth);
+  /* Aging v backdated reportu se pocita ke konci ciloveho mesice, ne k dnesku:
+     faktura splatna v listopadu by v reportu za rijen jinak vypadala aktualne
+     (dnes je po splatnosti), prestoze v rijnu jeste po splatnosti nebyla
+     (review domain medium). Pro aktualni mesic zustava refToday. */
+  const agingRef = targetMonth < refToday.slice(0, 7) ? endOfMonthYmd(targetMonth) : refToday;
+  const aging = invoiceAging(invoices, agingRef, paymentsUpToMonth);
 
   /* Top 5 klientu podle uhrazenych a vyfakturovanych castek v danem mesici. */
   const clientTotals = new Map();

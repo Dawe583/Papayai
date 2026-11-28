@@ -147,7 +147,7 @@ function platbyFaktury(invoice, incomePayments) {
    platba se prevede do meny faktury pres dolozene kurzy. Teprve vysledek se
    konvertuje do CZK kurzem faktury; bez nej nelze CZK ekvivalent urcit a
    vracime 0 (faktura sama je pak neocenena - hlasi ji invoiceAging zvlast). */
-function uhrazenoFaktury(invoice, incomePayments) {
+export function uhrazenoFaktury(invoice, incomePayments) {
   const invoiceCurrency = String(invoice && invoice.data && invoice.data.mena || "CZK").toUpperCase();
   const rawRate = Number(invoice && invoice.data && invoice.data.kurzCzk);
   /* Kurz k CZK: pro CZK fakturu presne 1, pro FX jen dolozeny. null = nelze
@@ -158,8 +158,11 @@ function uhrazenoFaktury(invoice, incomePayments) {
     const paymentCurrency = String(payment.data && payment.data.mena || "CZK").toUpperCase();
     const amount = Math.abs(castka(payment));
     if (!Number.isFinite(amount) || amount === 0) continue;
+    /* Vydajova platba navazana na fakturu je refund/vratka - zmensuje
+       uhrazenost, nepricita se jako prijem (review domain medium). */
+    const direction = jeVydaj(payment) ? -1 : 1;
     if (paymentCurrency === invoiceCurrency) {
-      paidOwn += amount;
+      paidOwn += direction * amount;
       continue;
     }
     if (czkRate === null) continue;
@@ -167,12 +170,12 @@ function uhrazenoFaktury(invoice, incomePayments) {
        do CZK vlastnim dolozenym kurzem, pak kurzem faktury do jeji meny.
        Platba bez dokladu kurzu se konzervativne nepocita. */
     if (paymentCurrency === "CZK") {
-      paidOwn += amount / czkRate;
+      paidOwn += direction * amount / czkRate;
       continue;
     }
     const paymentCzk = amountInCzk(payment);
     if (paymentCzk !== null && paymentCzk !== 0) {
-      paidOwn += Math.abs(paymentCzk) / czkRate;
+      paidOwn += direction * Math.abs(paymentCzk) / czkRate;
     }
   }
   if (czkRate === null) return 0;
@@ -451,9 +454,13 @@ export function taxReserveSummary(payments = [], options = {}, todayArg = undefi
   for (const p of rows) {
     const amt = Math.abs(castkaCzk(p));
     const expense = jeVydaj(p);
+    const pDate = datumPlatby(p);
+    /* Platby s budoucim datumem jeste nenastaly: nemaji byt v balance ani
+       v ytd bucketech, jinak rezerva preplaci penize, ktere na uctu nejsou
+       (review domain medium). */
+    if (pDate > today) continue;
     balance += expense ? -amt : amt;
 
-    const pDate = datumPlatby(p);
     if (pDate.slice(0, 4) === year) {
       if (expense) ytdExpense += amt;
       else ytdIncome += amt;
