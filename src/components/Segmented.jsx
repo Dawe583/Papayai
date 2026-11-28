@@ -1,4 +1,6 @@
-/* D87 - segmentovany ovladac. Vybere prave jednu z nabizenych moznosti. */
+/* D87 - segmentovany ovladac. Vybere prave jednu z nabizenych moznosti.
+   Vizuál je jeden souvisly pasik s posuvnym aktivnim segmentem (iOS pattern),
+   ne volna tlacitka vedle sebe. */
 
 /* Polozkou muze byt retezec nebo objekt { value, label }. */
 function normalize(option) {
@@ -15,7 +17,7 @@ export default function Segmented({ options, value, onChange, label }) {
     <div
       role="group"
       aria-label={label}
-      style={{ display: "inline-flex", flexWrap: "wrap", gap: "var(--s1)" }}
+      className="segmented"
     >
       {items.map((item) => {
         const active = item.value === value;
@@ -23,20 +25,9 @@ export default function Segmented({ options, value, onChange, label }) {
           <button
             key={String(item.value)}
             type="button"
-            className="app-nav-btn"
+            className={"segmented__item" + (active ? " segmented__item--active" : "")}
             aria-pressed={active}
             onClick={() => onChange(item.value)}
-            style={{
-              width: "auto",
-              justifyContent: "center",
-              textAlign: "center",
-              ...(active
-                ? {
-                    background: "var(--accent)",
-                    color: "var(--accent-contrast)",
-                  }
-                : {}),
-            }}
           >
             {item.label}
           </button>
