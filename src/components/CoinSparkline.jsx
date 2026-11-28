@@ -107,8 +107,9 @@ export default function CoinSparkline({
     <svg
       className="coin-sparkline"
       viewBox={viewBox}
-      width={sirka}
-      height={vyska}
+      width="100%"
+      height="100%"
+      preserveAspectRatio="none"
       role="img"
       aria-label="Price sparkline"
     >
@@ -116,7 +117,7 @@ export default function CoinSparkline({
         points={points}
         fill="none"
         stroke="var(--accent-cyan)"
-        strokeWidth="1.5"
+        strokeWidth="2"
         strokeLinejoin="round"
         strokeLinecap="round"
         vectorEffect="non-scaling-stroke"

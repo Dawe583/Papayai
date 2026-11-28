@@ -224,6 +224,11 @@
   margin: 0 auto;
 }
 
+.market-table__chart .coin-sparkline {
+  width: 100%;
+  height: 100%;
+}
+
 .market-table__empty {
   padding: var(--s5, 48px) var(--s3, 24px);
   color: var(--text-secondary);
@@ -1057,4 +1062,109 @@
   .fiat-rates__title {
     font-size: var(--font-root, 16px);
   }
+}
+
+/* =================================================================
+   Coin detail - price chart panel (2026-11-28): ohraniceny panel,
+   prepinace casoveho okna a inset stage pod skeuomorfnim povrchem.
+   ================================================================= */
+
+.coin-detail__chart {
+  width: 100%;
+  padding: var(--s3, 24px);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2, 16px);
+}
+
+.coin-detail__chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  flex-wrap: wrap;
+}
+
+.coin-detail__title {
+  margin: 0;
+  font-size: var(--text-md, 0.95rem);
+  font-weight: 700;
+}
+
+.coin-detail__ranges {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-capsule, 999px);
+}
+
+.coin-detail__range {
+  border: 0;
+  border-radius: var(--radius-capsule, 999px);
+  padding: 4px 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  background: transparent;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.coin-detail__range:hover {
+  color: var(--text);
+}
+
+.coin-detail__range--active {
+  background: var(--accent);
+  color: var(--on-accent, #ffffff);
+}
+
+.coin-detail__chart-stage {
+  position: relative;
+  border-radius: var(--radius-control, 12px);
+  overflow: hidden;
+}
+
+.coin-detail__chart-stage .trend-line {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Skeuo: stage je zapustena deska, graf se no i do povrchu. */
+[data-surface="skeuo"] .coin-detail__chart-stage {
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.30),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.06));
+}
+
+[data-surface="skeuo"][data-theme="light"] .coin-detail__chart-stage {
+  box-shadow:
+    inset 0 2px 6px rgba(84, 68, 44, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.6);
+  border-color: rgba(84, 68, 44, 0.18);
+  background: linear-gradient(180deg, rgba(84, 68, 44, 0.07), rgba(84, 68, 44, 0.02));
+}
+
+[data-surface="skeuo"] .coin-detail__range--active {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px 5px rgba(2, 4, 12, 0.4);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+}
+
+/* Coin sparkline v karte - plni vysku panelu misto miniatury. */
+.coin-card__chart .coin-sparkline {
+  display: block;
+  width: 100%;
+  height: 150px;
 }

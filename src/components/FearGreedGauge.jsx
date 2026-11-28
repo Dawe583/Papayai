@@ -1,15 +1,22 @@
-/* D89 - kruhovy indikator Fear & Greed (SVG gauge). UI anglicky, komentare cesky. */
+/* D89 - kruhovy indikator Fear & Greed s barevnymi pasmy, ticks a markerem.
+   UI anglicky, komentare cesky. Zadne vymyslene hodnoty, jen API input. */
 
 /* Popisek i barvu bereme ze spolecneho modulu, aby pasma sedela vsude. */
 import { sentimentLabel, sentimentColor } from "../data/sentiment.js";
 
-/* Polomer v uzivatelskych souradnicich viewBoxu 120x120 (jako Gauge). */
+/* Polomer v uzivatelskych souradnicich viewBoxu 140x140. */
 const RADIUS = 52;
-
-/* Obvod drahy pouzijeme pro stroke-dasharray i vypocet posunu. */
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-/* Rozsah indexu alternative.me je pevny 0 az 100. */
+/* Pasma indexu 0-100 podle alternative.me a barvy z token skaly. */
+const ZONES = [
+  { to: 25, color: "var(--danger)" },
+  { to: 45, color: "var(--warning)" },
+  { to: 55, color: "var(--text-secondary)" },
+  { to: 75, color: "var(--accent-lime)" },
+  { to: 100, color: "var(--success)" },
+];
+
 const MAX = 100;
 
 /* Chybejici nebo neplatna hodnota neni nula, ale stav "bez dat". */
@@ -18,6 +25,15 @@ function valueOf(sentiment) {
   const value = Number(sentiment.value);
   if (!Number.isFinite(value)) return null;
   return Math.min(MAX, Math.max(0, value));
+}
+
+/* Bod na kruznici podle hodnoty 0-100; kruh zacina ve 12 hodin, otoci se o -90. */
+function bodNaKruznici(hodnota, radius) {
+  const uhel = (hodnota / MAX) * 2 * Math.PI - Math.PI / 2;
+  return {
+    x: 70 + radius * Math.cos(uhel),
+    y: 70 + radius * Math.sin(uhel),
+  };
 }
 
 export default function FearGreedGauge({ sentiment, loading }) {
@@ -30,6 +46,16 @@ export default function FearGreedGauge({ sentiment, loading }) {
   const display = hasData ? String(value) : "No data";
   const label = hasData ? sentimentLabel(value) : "";
 
+  /* Hrany mezi pasmy - jemne znacky na obvodu plus ukazatele 0/100. */
+  const ticks = [0, 25, 45, 55, 75, 100].map((t) => {
+    const outer = bodNaKruznici(t, RADIUS + 10);
+    const inner = bodNaKruznici(t, RADIUS + 6);
+    return { t, x1: inner.x, y1: inner.y, x2: outer.x, y2: outer.y };
+  });
+
+  /* Marker aktualni hodnoty - bod na obvodu v barve pasma. */
+  const marker = hasData ? bodNaKruznici(value, RADIUS) : null;
+
   /* Popisek pro asistivni techniku: hodnota, pasmo a pripadna klasifikace API. */
   const parts = [display, label];
   const classification = sentiment && sentiment.classification;
@@ -38,25 +64,84 @@ export default function FearGreedGauge({ sentiment, loading }) {
   }
   const ariaLabel = parts.filter(Boolean).join(", ");
 
+  /* Segmenty pasem pres cely obvod: kazde pasmo presne svuj dil. */
+  const segmenty = [];
+  let zacatek = 0;
+  for (const zone of ZONES) {
+    const dil = (zone.to - zacatek) / MAX;
+    segmenty.push({
+      color: zone.color,
+      delka: Math.max(CIRCUMFERENCE * dil - 2, 0),
+      posun: -CIRCUMFERENCE * (zacatek / MAX),
+    });
+    zacatek = zone.to;
+  }
+
   return (
     <div
-      className="gauge"
+      className="gauge gauge--feargreed"
       style={{ color: fillColor }}
       role="img"
       aria-label={ariaLabel}
     >
       {/* Rotaci o -90 stupnu nastavuje trida gauge-svg v gauge.css. */}
-      <svg className="gauge-svg" viewBox="0 0 120 120">
-        <circle className="gauge-track" cx="60" cy="60" r={RADIUS} />
+      <svg className="gauge-svg" viewBox="0 0 140 140">
+        <circle className="gauge-track" cx="70" cy="70" r={RADIUS} />
+
+        {/* Barevna pasma kontextu - tlumeny podklad pod hlavni vypln. */}
+        {segmenty.map((seg, i) => (
+          <circle
+            key={`zone-${i}`}
+            cx="70"
+            cy="70"
+            r={RADIUS + 8}
+            fill="none"
+            stroke={seg.color}
+            strokeWidth="3"
+            strokeDasharray={`${seg.delka} ${CIRCUMFERENCE}`}
+            strokeDashoffset={seg.posun}
+            opacity="0.55"
+          />
+        ))}
+
+        {/* Ticks na hranach pasem */}
+        {ticks.map((tick) => (
+          <line
+            key={`tick-${tick.t}`}
+            x1={tick.x1}
+            y1={tick.y1}
+            x2={tick.x2}
+            y2={tick.y2}
+            stroke="var(--text-tertiary)"
+            strokeWidth="1.2"
+            opacity="0.6"
+          />
+        ))}
+
+        {/* Hlavni vypln aktualni hodnoty */}
         <circle
           className="gauge-fill"
-          cx="60"
-          cy="60"
+          cx="70"
+          cy="70"
           r={RADIUS}
           stroke="currentColor"
           strokeDasharray={CIRCUMFERENCE}
           strokeDashoffset={offset}
         />
+
+        {/* Marker na hrane vyplne s glow efektem */}
+        {marker && (
+          <circle
+            cx={marker.x}
+            cy={marker.y}
+            r="4.5"
+            fill="var(--bg)"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            style={{ filter: "drop-shadow(0 0 6px currentColor)" }}
+          />
+        )}
+        
       </svg>
       <div className="gauge-center">
         <div

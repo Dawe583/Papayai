@@ -31,7 +31,9 @@ export default function CoinDetail() {
   }, []);
 
   const { markets, loading: marketsLoading } = useMarkets();
-  const { chart, loading: chartLoading } = useChart(coinId);
+  /* Casove okno grafu v dnech - prepinani primo v hlavicce chart panelu. */
+  const [days, setDays] = useState(7);
+  const { chart, loading: chartLoading } = useChart(coinId, days);
   const { watchlist, alerts, toggleWatch, removeAlert } = useMarket();
 
   /* Ceny z grafu rozbalime na ploche pole, aby indikatory a trend dostaly
@@ -86,10 +88,30 @@ export default function CoinDetail() {
         </button>
       </div>
 
-      <div className="coin-detail__chart" style={{ position: "relative" }}>
-        <PriceChart chart={chart} />
-        <TrendLine prices={prices} />
-      </div>
+      <section className="coin-detail__chart" aria-label="Price history">
+        <div className="coin-detail__chart-head">
+          <h2 className="coin-detail__title">Price history</h2>
+          <div className="coin-detail__ranges" role="group" aria-label="Chart range">
+            {[1, 7, 30, 90].map((d) => (
+              <button
+                key={d}
+                type="button"
+                className={
+                  "coin-detail__range" + (days === d ? " coin-detail__range--active" : "")
+                }
+                aria-pressed={days === d}
+                onClick={() => setDays(d)}
+              >
+                {d === 1 ? "24H" : d + "D"}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="coin-detail__chart-stage">
+          <PriceChart chart={chart} height={300} />
+          <TrendLine prices={prices} height={300} />
+        </div>
+      </section>
 
       <div className="coin-detail__indicators">
         <IndicatorPanel prices={prices} />

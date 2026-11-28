@@ -85,7 +85,20 @@ export default function Sparkline({ values, color = "var(--accent-cyan)", height
         d={plocha}
         style={{ fill: `url(#${gradientId})`, opacity: 1 }}
       />
-      <path className="line" d={cesta} style={{ stroke: color }} />
+      <path
+        className="line"
+        d={cesta}
+        style={{ stroke: color, strokeLinejoin: "round", strokeLinecap: "round" }}
+      />
+      {/* Koncovy bod krivky - orientacni znacka aktualni hodnoty. */}
+      {body.length > 1 ? (
+        <circle
+          cx={body[body.length - 1][0]}
+          cy={body[body.length - 1][1]}
+          r="2.6"
+          style={{ fill: color, opacity: 0.9 }}
+        />
+      ) : null}
     </svg>
   );
 }

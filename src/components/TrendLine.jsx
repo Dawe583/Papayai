@@ -8,9 +8,9 @@ const SIRKA = 800;
 const VLEVO = 78;
 const VPRAVO = 16;
 const NAHORE = 28;
-const DOLE = 24;
+const DOLE = 26;
 
-export default function TrendLine({ prices, height = 240 }) {
+export default function TrendLine({ prices, height = 300 }) {
   /* Pripustim i radky [timestamp, cena], regrese sama pracuje s cisly. */
   const hodnoty =
     Array.isArray(prices) && prices.length > 0 && Array.isArray(prices[0])
@@ -21,7 +21,7 @@ export default function TrendLine({ prices, height = 240 }) {
   /* Bez platne historie (mene nez dva body) se nic nekresli. */
   if (!line) return null;
 
-  const h = Number.isFinite(height) ? height : 240;
+  const h = Number.isFinite(height) ? height : 300;
   const n = line.points.length;
   const ceny = line.points.map((p) => p.y);
   const min = Math.min(...ceny);
@@ -72,9 +72,9 @@ export default function TrendLine({ prices, height = 240 }) {
       <text
         className="trend-line-label"
         x={SIRKA - VPRAVO}
-        y="18"
+        y={h - DOLE - 10}
         textAnchor="end"
-        style={{ fill: "var(--text-secondary)", fontSize: 11 }}
+        style={{ fill: "var(--text-tertiary)", fontSize: 10 }}
       >
         {popisek}
       </text>
