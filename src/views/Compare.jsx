@@ -96,23 +96,31 @@ export default function Compare() {
         />
       </div>
 
-      <div className="compare-volatility">
-        <VolatilityBadge prices={pricesA} />
-        <VolatilityBadge prices={pricesB} />
-      </div>
+      {missing ? (
+        <p className="app-kpi-hint" role="status">
+          Coin history is loading or unavailable — try switching the selection.
+        </p>
+      ) : (
+        <>
+          <div className="compare-volatility">
+            <VolatilityBadge prices={pricesA} />
+            <VolatilityBadge prices={pricesB} />
+          </div>
 
-      <div className="compare-chart-wrap">
-        <CompareChart
-          pricesA={pricesA}
-          pricesB={pricesB}
-          symbolA={symbol(seznam, coinA)}
-          symbolB={symbol(seznam, coinB)}
-        />
-      </div>
+          <div className="compare-chart-wrap">
+            <CompareChart
+              pricesA={pricesA}
+              pricesB={pricesB}
+              symbolA={symbol(seznam, coinA)}
+              symbolB={symbol(seznam, coinB)}
+            />
+          </div>
 
-      <div className="compare-indicators">
-        <IndicatorPanel prices={pricesA} />
-      </div>
+          <div className="compare-indicators">
+            <IndicatorPanel prices={pricesA} />
+          </div>
+        </>
+      )}
     </section>
   );
 }

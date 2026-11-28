@@ -5,6 +5,7 @@
 import test, { afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { safeFetchMarkets, safeFetchGlobal } from "./marketFallback.js";
+import { resetEndpointCache } from "./crypto.js";
 
 const puvodniFetch = globalThis.fetch;
 let adresy = [];
@@ -12,6 +13,7 @@ let adresy = [];
 /* Nahrada fetch bez site. Podle adresy vrati telo pro CoinGecko nebo pro
    CoinLore, undefined znamena selhani pozadavku. Adresy si zapamatuje. */
 function sit({ coingecko, coinlore }) {
+  resetEndpointCache();
   adresy = [];
   globalThis.fetch = async (url) => {
     adresy.push(String(url));

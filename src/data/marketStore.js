@@ -1,6 +1,6 @@
 /* D88 - market store: watchlist a cenové alerty, uloženo v localStorage. */
-import React, { createContext, useContext, useState } from "react";
-import { checkAlerts } from "../data/alerts";
+import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { checkAlerts, validateAlert } from "../data/alerts";
 import { useStore } from "./store";
 import { readMarketState, writeMarketState } from "./marketStorage";
 
@@ -21,7 +21,7 @@ function MarketStateProvider({ children, userId }) {
   const [state, setState] = useState(() => readMarketState(userId));
 
   /* Přidání nebo odebrání mince z watchlistu podle jejího id. */
-  const toggleWatch = (id) => {
+  const toggleWatch = useCallback((id) => {
     if (id === undefined || id === null) return;
     setState((prev) => {
       const exists = prev.watchlist.includes(id);
@@ -34,12 +34,18 @@ function MarketStateProvider({ children, userId }) {
       writeMarketState(next, userId);
       return next;
     });
-  };
+  }, [userId]);
 
   /* Nový alert. Směr above nebo below, cílová cena, čas vzniku
      a příznak triggered. Neplatná hodnota směru se považuje za above. */
-  const addAlert = ({ coinId, symbol, direction, target } = {}) => {
+  const addAlert = useCallback(({ coinId, symbol, direction, target } = {}) => {
     if (!coinId || !symbol) return null;
+    /* validateAlert nikdy nebezel: NaN/invalid target se ulozil a alert pak
+       strilel nahodne (nebo nikdy) bez sanci na opravu (review views medium).
+       Store je posledni obranna linie, ne jen formular. */
+    const numericTarget = Number(target);
+    const kontrola = validateAlert({ coinId, target: numericTarget, direction });
+    if (!kontrola.ok) return null;
     const alert = {
       id: "alert-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
       coinId,
@@ -55,31 +61,31 @@ function MarketStateProvider({ children, userId }) {
       return next;
     });
     return alert;
-  };
+  }, [userId]);
 
   /* Odebrání alertu podle id. */
-  const removeAlert = (id) => {
+  const removeAlert = useCallback((id) => {
     setState((prev) => {
       const next = { ...prev, alerts: prev.alerts.filter((item) => item.id !== id) };
       writeMarketState(next, userId);
       return next;
     });
-  };
+  }, [userId]);
 
   /* Vyčištění všech už spuštěných alertů. Odstraňujeme jen záznamy
      s příznakem triggered přesně true, ostatní zůstávají nedotčeny. */
-  const clearTriggered = () => {
+  const clearTriggered = useCallback(() => {
     setState((prev) => {
       const next = { ...prev, alerts: prev.alerts.filter((item) => item.triggered !== true) };
       writeMarketState(next, userId);
       return next;
     });
-  };
+  }, [userId]);
 
   /* Synchronizace příznaku triggered podle aktuálních cen. Čistá logika
      checkAlerts vrací nové kopie, které sloučíme zpět do uložených alertů
      podle id. Nezměněný stav nezapisujeme, aby nedošlo ke zbytečnému renderu. */
-  const syncAlerts = (prices) => {
+  const syncAlerts = useCallback((prices) => {
     setState((prev) => {
       const { triggered, active } = checkAlerts(prev.alerts, prices);
       const podleId = new Map();
@@ -95,17 +101,20 @@ function MarketStateProvider({ children, userId }) {
       writeMarketState(next, userId);
       return next;
     });
-  };
+  }, [userId]);
 
-  const value = {
-    watchlist: state.watchlist,
-    alerts: state.alerts,
-    toggleWatch,
-    addAlert,
-    removeAlert,
-    clearTriggered,
-    syncAlerts,
-  };
+  const value = useMemo(
+    () => ({
+      watchlist: state.watchlist,
+      alerts: state.alerts,
+      toggleWatch,
+      addAlert,
+      removeAlert,
+      clearTriggered,
+      syncAlerts,
+    }),
+    [state.watchlist, state.alerts, toggleWatch, addAlert, removeAlert, clearTriggered, syncAlerts]
+  );
 
   return <MarketContext.Provider value={value}>{children}</MarketContext.Provider>;
 }

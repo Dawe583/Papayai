@@ -4,7 +4,7 @@
    objekty. Spusteni: node --test src/data/crypto.test.js */
 import test, { afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { fetchCrypto, fetchMarkets, fetchGlobal, fetchChart, fetchCoin, money } from "./crypto.js";
+import { fetchCrypto, fetchMarkets, fetchGlobal, fetchChart, fetchCoin, money, resetEndpointCache } from "./crypto.js";
 import { money as formatMoney } from "./format.js";
 
 const puvodniFetch = globalThis.fetch;
@@ -13,6 +13,7 @@ let adresy = [];
 /* Nahrada fetch bez site. Podle adresy vrati telo pro CoinGecko nebo pro
    CoinLore, undefined znamena selhani pozadavku. Adresy si zapamatuje. */
 function sit({ coingecko, coinlore }) {
+  resetEndpointCache();
   adresy = [];
   globalThis.fetch = async (url) => {
     adresy.push(String(url));
@@ -85,9 +86,15 @@ test("fetchMarkets: keeps the known fields, drops the rest, missing is null", as
   }
 });
 
-test("fetchMarkets: a response that is not a list is an empty list", async () => {
+test("fetchMarkets: non-array response is treated as failure, engaging the fallback", async () => {
+  /* CoinGecko vraci pri rate limitu obcas 200 s objektem misto pole - to je
+     chyba, ne prazdna stranka. Fallback na CoinLore musi zabelet; kdyz je i
+     CoinLore mrtvy, propaguje se Markets unavailable (review views medium). */
   sit({ coingecko: { error: "x" } });
-  assert.deepEqual(await fetchMarkets(), []);
+  await assert.rejects(fetchMarkets(), { message: "Markets unavailable" });
+  sit({ coingecko: { error: "x" }, coinlore: { data: [{ id: 90, symbol: "A", name: "An", price_usd: "1" }] } });
+  const out = await fetchMarkets();
+  assert.equal(out.length, 1, "fallback data prosla");
 });
 
 test("fetchMarkets: currency, page size and page reach the request", async () => {

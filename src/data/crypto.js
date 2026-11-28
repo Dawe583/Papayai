@@ -40,6 +40,40 @@ async function getJson(path, errorMessage) {
   return res.json();
 }
 
+/* Single-flight + TTL cache pro sdilene endpointy (markets, global). Kazdy
+   useMarkets/useGlobal consumer predtim spustil vlastni poller - se tremi
+   aktivnimi views to znamenalo 3x traffic na stejny endpoint ve stejnem
+   okne (review views medium). In-flight promise se sdili, hotova data se
+   drzi TTL po dobu polling intervalu; rucni refresh muze cache obejit. */
+const endpointCache = new Map();
+const ENDPOINT_TTL_MS = 55000;
+
+/* Test-only reset: cache je modul-level a testy mezi sebou nesmi sdilet
+   vysledky predchozich dotazu. V produkci se nikdy nevola. */
+export function resetEndpointCache() {
+  endpointCache.clear();
+}
+
+function cachedFetch(key, producer) {
+  const now = Date.now();
+  const hit = endpointCache.get(key);
+  if (hit) {
+    if (hit.promise) return hit.promise;
+    if (now - hit.time < ENDPOINT_TTL_MS) return Promise.resolve(hit.value);
+  }
+  const promise = producer()
+    .then((value) => {
+      endpointCache.set(key, { time: Date.now(), value });
+      return value;
+    })
+    .catch((err) => {
+      endpointCache.delete(key);
+      throw err;
+    });
+  endpointCache.set(key, { promise });
+  return promise;
+}
+
 /* Seznam trhu, volitelna mena, pocet a stranka, chybejici pole jako null. */
 export async function fetchMarkets({ vsCurrency = "usd", perPage = 50, page = 1 } = {}) {
   const path =
@@ -52,7 +86,9 @@ export async function fetchMarkets({ vsCurrency = "usd", perPage = 50, page = 1 
     "&sparkline=true&price_change_percentage=24h,7d";
   let raw;
   try {
-    raw = await getJson(path, "Markets unavailable");
+    raw = await cachedFetch("markets:" + vsCurrency + ":" + perPage + ":" + page, () =>
+      getJson(path, "Markets unavailable")
+    );
   } catch {
     /* Fallback na CoinLore pri libovolne chybe CoinGecko. */
     try {
@@ -61,7 +97,17 @@ export async function fetchMarkets({ vsCurrency = "usd", perPage = 50, page = 1 
       throw new Error("Markets unavailable");
     }
   }
-  if (!Array.isArray(raw)) return [];
+  /* CoinGecko vraci pri rate-limit/erroru obcas 200 s objektem misto pole
+       ({status:{error_code}}). Prazdne pole je validni stranka, ale ne-pole
+       je chyba a ma zaktivovat fallback, ne tise vratit "zadna data"
+       (review views medium). */
+  if (!Array.isArray(raw)) {
+    try {
+      return await fetchCoinLoreMarkets(perPage);
+    } catch {
+      throw new Error("Markets unavailable");
+    }
+  }
   return raw.map((c) => ({
     id: c.id ?? null,
     symbol: c.symbol ?? null,
@@ -83,7 +129,7 @@ export async function fetchMarkets({ vsCurrency = "usd", perPage = 50, page = 1 
 
 /* Globalni statistiky trhu z endpointu /global. */
 export async function fetchGlobal() {
-  const raw = await getJson("/global", "Global data unavailable");
+  const raw = await cachedFetch("global", () => getJson("/global", "Global data unavailable"));
   const d = raw && raw.data ? raw.data : {};
   const cap = d.total_market_cap || {};
   const vol = d.total_volume || {};
