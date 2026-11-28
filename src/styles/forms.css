@@ -14,6 +14,11 @@
 /* Radek seznamu jako skutecne tlacitko: cely radek otevira upravu. */
 .record-row {
   box-sizing: border-box;
+  /* Flex drzi vnitrni grid a chevron v jednom radku - bez nej svg
+     wrapuje pod obsah, protoze button je defaultne blok. */
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
   width: 100%;
   min-height: var(--touch);
   padding: 0 var(--s2);
@@ -33,6 +38,8 @@
 
 .record-row__grid {
   display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
   gap: 0 var(--s2);
   align-items: center;
 }

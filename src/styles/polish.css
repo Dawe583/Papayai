@@ -19,8 +19,7 @@
 [data-surface="glass"]:not([data-theme="light"]) .app-list,
 [data-surface="glass"]:not([data-theme="light"]) .menu-tile,
 [data-surface="glass"]:not([data-theme="light"]) .stat-tile,
-[data-surface="glass"]:not([data-theme="light"]) .inspector-card,
-[data-surface="glass"]:not([data-theme="light"]) .tasks-calendar {
+[data-surface="glass"]:not([data-theme="light"]) .inspector-card {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), var(--shadow-1);
 }
 
@@ -119,6 +118,151 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* Skeuo povrch: mesicni kalendar jako zdvihnuta platinka s perlektovou hranou,
+   denni bunky jako zapustene zdinky, nav tlacitka jako lisovane plastiky. */
+[data-surface="skeuo"] .tasks-calendar {
+  border: 1px solid rgba(0, 0, 0, 0.38);
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.055) 0%,
+      rgba(255, 255, 255, 0.012) 42%,
+      rgba(0, 0, 0, 0.10) 100%),
+    var(--surface-2);
+  box-shadow:
+    var(--skeuo-edge-hi),
+    var(--skeuo-edge-lo),
+    var(--skeuo-shadow-raised);
+}
+
+[data-surface="skeuo"][data-theme="light"] .tasks-calendar {
+  border: 1px solid rgba(74, 54, 30, 0.14);
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(255, 255, 255, 0.45) 55%,
+      rgba(226, 216, 200, 0.35) 100%),
+    var(--surface-2);
+}
+
+[data-surface="skeuo"] .tasks-calendar__cell {
+  border: 1px solid rgba(0, 0, 0, 0.32);
+  background:
+    linear-gradient(180deg,
+      rgba(0, 0, 0, 0.16) 0%,
+      rgba(0, 0, 0, 0.06) 100%),
+    var(--surface);
+  box-shadow:
+    inset 0 1px 2px rgba(2, 4, 12, 0.38),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+
+[data-surface="skeuo"] .tasks-calendar__cell:hover {
+  border-color: var(--accent-border);
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.045) 0%,
+      rgba(0, 0, 0, 0.04) 100%),
+    var(--surface-3);
+  box-shadow:
+    var(--skeuo-edge-hi-soft),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    0 1px 2px rgba(2, 4, 12, 0.36),
+    0 0 0 1px var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+[data-surface="skeuo"] .tasks-calendar__cell:active {
+  box-shadow: var(--skeuo-shadow-pressed);
+  transform: scale(0.98);
+}
+
+[data-surface="skeuo"] .tasks-calendar__cell.is-today {
+  border-color: var(--accent-border);
+  box-shadow:
+    inset 0 1px 2px rgba(2, 4, 12, 0.38),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 0 0 1px var(--accent-soft),
+    0 0 14px rgba(10, 132, 255, 0.14);
+}
+
+[data-surface="skeuo"] .tasks-calendar__cell.is-selected {
+  border: 1px solid var(--accent);
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.10) 0%,
+      rgba(0, 0, 0, 0.10) 100%),
+    var(--accent-soft);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 3px rgba(2, 4, 12, 0.4),
+    0 0 18px rgba(10, 132, 255, 0.18);
+}
+
+[data-surface="skeuo"][data-theme="light"] .tasks-calendar__cell {
+  border: 1px solid rgba(74, 54, 30, 0.14);
+  background:
+    linear-gradient(180deg,
+      rgba(74, 54, 30, 0.05) 0%,
+      rgba(74, 54, 30, 0.02) 100%),
+    var(--surface);
+  box-shadow:
+    inset 0 1px 2px rgba(74, 54, 30, 0.10),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.8);
+}
+
+[data-surface="skeuo"][data-theme="light"] .tasks-calendar__cell:hover {
+  border-color: var(--accent-border);
+  background: var(--surface-3);
+  box-shadow:
+    var(--skeuo-edge-hi),
+    0 1px 2px rgba(74, 54, 30, 0.14),
+    0 0 0 1px var(--accent-soft);
+}
+
+[data-surface="skeuo"] .calendar-nav-btn {
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  background:
+    var(--skeuo-btn-grad),
+    var(--surface-3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.32),
+    0 1px 2px rgba(2, 4, 12, 0.42);
+}
+
+[data-surface="skeuo"] .calendar-nav-btn:hover {
+  filter: brightness(1.12);
+}
+
+[data-surface="skeuo"] .calendar-nav-btn:active {
+  box-shadow: var(--skeuo-shadow-pressed);
+  transform: scale(0.98);
+}
+
+[data-surface="skeuo"] .calendar-nav-btn--today {
+  color: var(--accent);
+}
+
+[data-surface="skeuo"][data-theme="light"] .calendar-nav-btn {
+  border: 1px solid rgba(74, 54, 30, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(74, 54, 30, 0.14),
+    0 1px 2px rgba(74, 54, 30, 0.14);
+}
+
+/* Agendovy seznam pod kalendarem: tlacitkove radky jako flex, aby sipka zustala
+   na radku a nepretekala pod nazev. */
+.tasks-calendar__agenda .record-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.tasks-calendar__agenda .record-row > svg {
+  flex-shrink: 0;
 }
 
 .tasks-calendar__head {
@@ -616,4 +760,99 @@
   .app-shell::before {
     display: none;
   }
+}
+
+/* --- Activity a Clients vizualni polish (audit 2026-11) --- */
+
+/* Titulek sparkline osy: od-do a soucet, aby linka nebyla bez kontextu. */
+.activity-spark-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s1) var(--s2);
+  margin-top: var(--s1);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cip typu zaznamu na casove ose: pevna sirka, aby popisky byly zarovnane. */
+.activity-source-chip {
+  flex: 0 0 72px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-capsule);
+  border: 1px solid var(--border);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: var(--surface);
+}
+
+.activity-source-chip--job {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.activity-source-chip--promise {
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+}
+
+/* Datumy na ose zarovnane do sloupce, tabularni cisla. */
+.activity-row-date {
+  flex: 0 0 auto;
+  min-width: 9ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Vyhledavaci pole klientu: skeuo prohluben ve stejnem jazyce jako inputy. */
+.app-search-field {
+  width: auto;
+  flex: 0 1 260px;
+  gap: 8px;
+  border: 1px solid var(--separator);
+}
+
+.app-search-field input::placeholder {
+  color: var(--text-meta);
+  opacity: 1;
+}
+
+[data-surface="skeuo"]:not([data-theme="light"]) .app-search-field {
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0.10) 100%),
+    var(--surface);
+  box-shadow: var(--skeuo-well);
+}
+
+[data-surface="skeuo"][data-theme="light"] .app-search-field {
+  border: 1px solid rgba(74, 54, 30, 0.24);
+  background:
+    linear-gradient(180deg, rgba(74, 54, 30, 0.07) 0%, rgba(74, 54, 30, 0.02) 100%),
+    var(--surface);
+  box-shadow: var(--skeuo-well);
+}
+
+/* Radky klientu: pravidelne vertikalni polstrovani, zadne slepene radky. */
+.client-list-row.record-row {
+  padding-block: 10px;
+}
+
+/* Prazdny nazev klienta neni pomlcka ale meta text, vizualne tlumene. */
+.client-row__empty {
+  color: var(--text-meta);
+  font-style: italic;
+  font-weight: 400;
 }

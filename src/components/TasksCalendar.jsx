@@ -204,7 +204,7 @@ export default function TasksCalendar({
         <div className="tasks-calendar__agenda-head">
           <div className="tasks-calendar__agenda-titles">
             <h3 className="tasks-calendar__agenda-date">
-              {selectedDate === today ? "Today - " + selectedDate : selectedDate}
+              {selectedDate === today ? "Today, " + selectedDate : selectedDate}
             </h3>
             <span className="tasks-calendar__agenda-count">
               {totalForDay} {totalForDay === 1 ? "item" : "items"}
@@ -217,7 +217,7 @@ export default function TasksCalendar({
             onClick={() => onAddDeadlineOnDay && onAddDeadlineOnDay(selectedDate)}
           >
             <Plus size={16} aria-hidden="true" />
-            <span>+ Add deadline on this day</span>
+            <span>Add deadline on this day</span>
           </button>
         </div>
 
