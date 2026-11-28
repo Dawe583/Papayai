@@ -79,17 +79,17 @@ export default function WatchlistView() {
             {prehled.active} active, {prehled.triggered} triggered
           </span>
         </div>
-        <div className="app-card">
-          {vsechnyAlerty.length > 0 ? (
-            vsechnyAlerty.map((alert) => (
+        {vsechnyAlerty.length > 0 ? (
+          <div className="app-card">
+            {vsechnyAlerty.map((alert) => (
               <AlertRow key={alert.id} alert={alert} onRemove={removeAlert} />
-            ))
-          ) : (
-            <div className="app-empty" role="status">
-              <p className="app-empty-detail">No price alerts configured.</p>
-            </div>
-          )}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="app-empty" role="status">
+            <p className="app-empty-detail">No price alerts configured.</p>
+          </div>
+        )}
       </section>
     </div>
   );
