@@ -54,6 +54,7 @@ import Portfolio from "./views/Portfolio";
 import Screener from "./views/Screener";
 import Compare from "./views/Compare";
 import Trends from "./views/Trends";
+import Portal from "./views/Portal";
 
 /* Mapa tras: titulek, podtitulek, skupina, ikona a komponenta obrazovky. */
 const ROUTES = {
@@ -253,6 +254,7 @@ function currentRoute() {
   const hash = (window.location.hash || "").replace(/^#/, "");
   if (Object.prototype.hasOwnProperty.call(ROUTES, hash)) return hash;
   if (hash.startsWith("coin/")) return "coin";
+  if (hash.startsWith("portal/")) return "portal";
   return "dashboard";
 }
 
@@ -503,6 +505,13 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
   }, []);
   const closeCmdk = useCallback(() => setCmdkOpen(false), []);
   const closeShortcuts = useCallback(() => setShortcutsOpen(false), []);
+
+  /* D110 C1: client portal je verejna read-only stranka pro klienta -
+     bez app shellu, navigace i prihlaseni. Token nese opravneni. */
+  if (route === "portal") {
+    const portalToken = (window.location.hash || "").replace(/^#portal\/?/, "");
+    return <Portal token={portalToken} />;
+  }
 
   return (
     <div className="app-shell">

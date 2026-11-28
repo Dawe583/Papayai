@@ -50,6 +50,7 @@ import {
   validateProposal,
 } from "../data/growth";
 import BigNumber from "../components/BigNumber";
+import LiControlPanel from "../components/LiControlPanel";
 import EmptyState from "../components/EmptyState";
 import Segmented from "../components/Segmented";
 
@@ -613,6 +614,7 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
     removeRecord,
     convertLeadToJob,
     convertProposalToJob,
+    notify,
   } = useStore();
 
   const [tab, setTab] = useState("leads");
@@ -770,6 +772,8 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
 
   return (
     <div className="growth-shell">
+      {/* D110 C2: control surface pro LI hunting (pause/resume, rozpocty, fronta) */}
+      <LiControlPanel userId={user && user.id} notify={notify} />
       {/* 3 Apple KPI karty pro Growth Studio */}
       <div
         className="app-grid"

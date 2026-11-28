@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Trash2,
   Upload,
+  Users,
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { readStorageStatus } from "../data/idb";
@@ -25,6 +26,7 @@ import Card from "../components/Card";
 import SupabaseCloudPanel from "../components/SupabaseCloudPanel";
 import MorningBriefCard from "../components/MorningBriefCard";
 import FioBankPanel from "../components/FioBankPanel";
+import TeamPanel from "../components/TeamPanel";
 
 const PORTFOLIO_KEY = "papayai-portfolio-v1";
 
@@ -335,6 +337,15 @@ export default function Settings() {
           </h2>
         </div>
         <FioBankPanel userId={user && user.id} notify={notify} />
+      </section>
+
+      <section className="app-section" aria-labelledby="team-heading">
+        <div className="app-section-head">
+          <h2 id="team-heading">
+            <Users size={20} aria-hidden="true" /> Team Workspace
+          </h2>
+        </div>
+        <TeamPanel userId={user && user.id} notify={notify} />
       </section>
 
       {pendingBackup ? (

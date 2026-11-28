@@ -6,6 +6,7 @@ import {
   CalendarClock,
   Check,
   CheckSquare,
+  ExternalLink,
   FileText,
   Pencil,
   Plus,
@@ -27,6 +28,7 @@ import {
 } from "../data/records";
 import { checklistStats, jobFinancials } from "../data/finance";
 import { jobMarginDetail } from "../data/costMargins";
+import { getSupabase } from "../data/client";
 import { money } from "../data/format";
 import AttachmentTray from "./AttachmentTray";
 import { lockScroll } from "../data/scrollLock";
@@ -164,6 +166,8 @@ export default function JobInspector({
 }) {
   const closeBtnRef = useRef(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [portalLink, setPortalLink] = useState(null);
+  const [portalBusy, setPortalBusy] = useState(false);
   const [nextStepDraft, setNextStepDraft] = useState(() => text(job && job.dalsiKrok));
   const [checkDraft, setCheckDraft] = useState("");
   const [addingDeadline, setAddingDeadline] = useState(false);
@@ -352,6 +356,43 @@ export default function JobInspector({
               <button
                 type="button"
                 className="inspector-btn"
+                disabled={portalBusy}
+                onClick={async () => {
+                  /* D110 C1: client portal share link. Server RPC vytvori
+                     token; klient vidi jen allowlistovana data. */
+                  const sb = getSupabase();
+                  if (!sb) {
+                    if (typeof onNotify === "function") onNotify("Sign in to share a client portal link.", "error");
+                    return;
+                  }
+                  setPortalBusy(true);
+                  try {
+                    const { data, error } = await sb.rpc("portal_create_share", { job_id: job.id });
+                    if (error) {
+                      if (typeof onNotify === "function") onNotify(error.message || "Share failed.", "error");
+                    } else {
+                      const link = window.location.origin + window.location.pathname + "#portal/" + data.token;
+                      setPortalLink(link);
+                      try {
+                        await navigator.clipboard.writeText(link);
+                        if (typeof onNotify === "function") onNotify("Portal link copied - send it to the client.", "success");
+                      } catch {
+                        if (typeof onNotify === "function") onNotify("Portal link created - copy it below.", "success");
+                      }
+                    }
+                  } catch {
+                    if (typeof onNotify === "function") onNotify("Share failed.", "error");
+                  } finally {
+                    setPortalBusy(false);
+                  }
+                }}
+              >
+                <ExternalLink size={14} aria-hidden="true" />
+                <span>Portal link</span>
+              </button>
+              <button
+                type="button"
+                className="inspector-btn"
                 onClick={() => onEdit(job)}
               >
                 <Pencil size={14} aria-hidden="true" />
@@ -365,6 +406,11 @@ export default function JobInspector({
                 onClick={onClose}
               >
                 <X size={18} aria-hidden="true" />
+              {portalLink ? (
+                <div className="inspector-portal-link" style={{ padding: "0.5rem 1rem", fontSize: "0.8rem" }}>
+                  <code style={{ wordBreak: "break-all" }}>{portalLink}</code>
+                </div>
+              ) : null}
               </button>
             </div>
           </div>
