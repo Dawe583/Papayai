@@ -1,4 +1,6 @@
 begin;
+create extension if not exists pgcrypto with schema extensions;
+
 
 -- D110 C1 - client delivery portal. Klient dostane jednorazovy link s tokenem,
 -- vidi read-only status sve zakazky: nazev, timeline, milestone faze a
@@ -9,7 +11,7 @@ begin;
 create table if not exists public.portal_shares (
   id            uuid primary key default gen_random_uuid(),
   zakazka       text not null references public.zakazky(id) on delete cascade,
-  token         text not null unique default encode(gen_random_bytes(24), 'hex'),
+  token         text not null unique default encode(extensions.gen_random_bytes(24), 'hex'),
   scope         jsonb not null default '{"invoices":true,"milestones":true,"timeline":true}'::jsonb,
   created_by    uuid references auth.users(id) on delete set null,
   expires_at    timestamptz not null default now() + interval '90 days',

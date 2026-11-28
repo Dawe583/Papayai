@@ -1,4 +1,6 @@
 begin;
+create extension if not exists pgcrypto with schema extensions;
+
 
 -- D110 C3 - tymova spoluprace. Dosud je_nas() = authenticated pro kohokoliv,
 -- tzn. jakykoliv prihlaseny ucet videl cely workspace. Team mode zavadime
@@ -22,7 +24,7 @@ create table if not exists public.workspace_invites (
   id          uuid primary key default gen_random_uuid(),
   email       text not null,
   role        text not null default 'member' check (role in ('owner','member')),
-  token       text not null unique default encode(gen_random_bytes(24), 'hex'),
+  token       text not null unique default encode(extensions.gen_random_bytes(24), 'hex'),
   invited_by  uuid references auth.users(id) on delete set null,
   accepted_at timestamptz,
   expires_at  timestamptz not null default now() + interval '14 days',
