@@ -184,7 +184,14 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
         />
         <div className="stat-card" style={{ alignItems: "center", justifyContent: "center" }}>
           <ProgressRing value={kpi.sWebem} max={kpi.celkem} color="var(--cyan)" size={72}>
-            <span style={{ fontSize: 18, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
+            <span
+              style={{
+                fontSize: percent(podilWebu).length > 5 ? 10 : 18,
+                fontWeight: 800,
+                fontVariantNumeric: "tabular-nums",
+                whiteSpace: "nowrap",
+              }}
+            >
               {percent(podilWebu)}
             </span>
           </ProgressRing>
@@ -198,10 +205,7 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
         <div className="app-section-head record-head">
           <h2 id="clients-heading">Clients</h2>
           <div className="record-head__tools">
-            <label
-              className="app-nav-btn"
-              style={{ width: "auto", flex: "0 1 260px", gap: 8, border: "1px solid var(--separator)" }}
-            >
+            <label className="app-nav-btn app-search-field">
               <Search size={18} aria-hidden="true" />
               <input
                 type="text"
@@ -266,23 +270,31 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
         ) : (
           <div className="app-list">
             {viditelni.map(({ client: c, financials: fin }, i) => {
-              const jmeno = jmenoKlienta(c) || "-";
-              const kontakt = kontaktKlienta(c) || "-";
-              const mesto = mestoKlienta(c) || "-";
+              const jmeno = jmenoKlienta(c);
+              const kontakt = kontaktKlienta(c);
+              const mesto = mestoKlienta(c);
               const hasValue = fin.paidTotal > 0 || fin.unpaidTotal > 0 || fin.jobCount > 0;
               return (
                 <button
                   type="button"
-                  className="app-list-item record-row"
+                  className="app-list-item record-row client-list-row"
                   key={c.id || i}
                   onClick={() => setInspectedClientId(c.id)}
-                  aria-label={"Inspect client: " + [jmeno, kontakt, mesto].join(", ")}
+                  aria-label={"Inspect client: " + [jmeno, kontakt, mesto].filter(Boolean).join(", ")}
                 >
                   <span className="client-row__main">
                     <span className="app-list-main record-row__grid record-row__grid--client">
-                      <span className="record-row__name">{jmeno}</span>
-                      <span className="app-list-value record-row__contact">{kontakt}</span>
-                      <span className="app-list-value record-row__city">{mesto}</span>
+                      {jmeno ? (
+                        <span className="record-row__name">{jmeno}</span>
+                      ) : (
+                        <span className="record-row__name client-row__empty">No name recorded</span>
+                      )}
+                      <span className="app-list-value record-row__contact">
+                        {kontakt || <span className="client-row__empty">No contact</span>}
+                      </span>
+                      <span className="app-list-value record-row__city">
+                        {mesto || <span className="client-row__empty">No city</span>}
+                      </span>
                     </span>
                     <span className="client-row__chips">
                       {fin.paidTotal > 0 ? (
@@ -316,7 +328,6 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
           </div>
         )}
       </section>
-
       {inspectedClient ? (
         <ClientInspector
           client={inspectedClient}

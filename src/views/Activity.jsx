@@ -225,6 +225,11 @@ export default function Activity() {
         <div className="app-sparkline-slot">
           <Sparkline values={trend} color="var(--accent)" height={64} />
         </div>
+        {/* Titulek osy: rozsah a soucet, jinak linka nema zadny kontext. */}
+        <div className="activity-spark-caption">
+          <span>{dny[0] + " - " + dny[dny.length - 1]}</span>
+          <span>{trend.reduce((a, b) => a + b, 0) + " dated items"}</span>
+        </div>
       </section>
 
       <section className="app-section" aria-label="Timeline">
@@ -235,14 +240,20 @@ export default function Activity() {
           <div className="app-list">
             {osa.map((p) => (
               <div className="app-list-item" key={p.id} style={{ minHeight: "var(--touch)" }}>
-                <span className="app-label">{p.source}</span>
+                <span
+                  className={
+                    "activity-source-chip activity-source-chip--" + p.source.toLowerCase()
+                  }
+                >
+                  {p.source}
+                </span>
                 <span
                   className="app-list-main"
                   style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
                 >
                   {p.label}
                 </span>
-                <span className="app-list-value">{p.datum}</span>
+                <span className="app-list-value activity-row-date">{p.datum}</span>
               </div>
             ))}
           </div>

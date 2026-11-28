@@ -1,7 +1,7 @@
 /* D94 - offline service worker. Vsechny znaky jsou ASCII, zakazane pomlcky
    U+2010 az U+2015 a U+2212 se sem nedostanou. Komentare cesky. */
-const CACHE = "papayai-f2f926945f";
-const SHELL = ["/", "/index.html", "/app.8b6f7716.js", "/app.c7499526.css", "/manifest.json", "/icon.svg", "/icon-192.png"];
+const CACHE = "papayai-fc685ab8c3";
+const SHELL = ["/", "/index.html", "/app.3be613f0.js", "/app.7f142709.css", "/manifest.json", "/icon.svg", "/icon-192.png"];
 
 /* Instalace predcacheje aplikanec shell a ihned se ujme kontroly. */
 self.addEventListener("install", (event) => {
