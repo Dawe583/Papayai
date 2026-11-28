@@ -1,0 +1,1543 @@
+{
+ "nodes": [
+  {
+   "id": "file:supabase/migrations/0001_zaklad.sql",
+   "type": "file",
+   "name": "0001_zaklad.sql",
+   "summary": "QuantX, základ databáze. Okruhy 1 az 3 z docs/16-backlog.md.",
+   "tags": [
+    "core-schema",
+    "indexes",
+    "migration",
+    "rls",
+    "triggers"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/0001_zaklad.sql"
+  },
+  {
+   "id": "function:supabase/migrations/0001_zaklad.sql:dotkni_se",
+   "type": "function",
+   "name": "dotkni_se",
+   "summary": "Čas poslední změny se nedoplňuje z prohlížeče, ale z databáze. Hodiny na telefonu jdou špatně a jde o to, kdo zapsal později.",
+   "tags": [
+    "sql-function",
+    "core-schema",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0001_zaklad.sql",
+   "lineRange": [
+    59,
+    74
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/0001_zaklad.sql:je_nas",
+   "type": "function",
+   "name": "je_nas",
+   "summary": "Je ten, kdo se ptá, přihlášený člověk z týmu? Jedno místo, ať se to pravidlo nemusí opisovat do každé politiky zvlášť.",
+   "tags": [
+    "sql-function",
+    "core-schema",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0001_zaklad.sql",
+   "lineRange": [
+    71,
+    86
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0001_zaklad.sql:profily",
+   "type": "table",
+   "name": "profily",
+   "summary": "Table profily created in 0001_zaklad.sql. Columns: uid, clovek, jmeno, gh, zmeneno.",
+   "tags": [
+    "table",
+    "core-schema",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0001_zaklad.sql",
+   "lineRange": [
+    86,
+    93
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0001_zaklad.sql:firma",
+   "type": "table",
+   "name": "firma",
+   "summary": "Table firma created in 0001_zaklad.sql. Columns: id, sazba, zustatek, zustatekKdy, osobniOdber, danovyRezim, pausalniDan, rezerva.",
+   "tags": [
+    "table",
+    "core-schema",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/0001_zaklad.sql",
+   "lineRange": [
+    104,
+    119
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0001_zaklad.sql:klienti",
+   "type": "table",
+   "name": "klienti",
+   "summary": "Table klienti created in 0001_zaklad.sql. Columns: id, jmeno, ico, kontakt, odkud, mesto, poznamka, prvni.",
+   "tags": [
+    "table",
+    "core-schema",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/0001_zaklad.sql",
+   "lineRange": [
+    124,
+    140
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0001_zaklad.sql:zakazky",
+   "type": "table",
+   "name": "zakazky",
+   "summary": "Table zakazky created in 0001_zaklad.sql. Columns: id, cislo, klient, nazev, typ, faze, cenaTyp, cena.",
+   "tags": [
+    "table",
+    "core-schema",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/0001_zaklad.sql",
+   "lineRange": [
+    141,
+    162
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0001_zaklad.sql:platby",
+   "type": "table",
+   "name": "platby",
+   "summary": "Table platby created in 0001_zaklad.sql. Columns: id, zakazka, cislo, castka, druh, vystaveno, splatnost, zaplaceno.",
+   "tags": [
+    "table",
+    "core-schema",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/0001_zaklad.sql",
+   "lineRange": [
+    167,
+    180
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0001_zaklad.sql:sliby",
+   "type": "table",
+   "name": "sliby",
+   "summary": "Table sliby created in 0001_zaklad.sql. Columns: id, text, komu, termin, splneno, kdo, data, smazano.",
+   "tags": [
+    "table",
+    "core-schema",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0001_zaklad.sql",
+   "lineRange": [
+    184,
+    195
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0001_zaklad.sql:zapisy",
+   "type": "table",
+   "name": "zapisy",
+   "summary": "Table zapisy created in 0001_zaklad.sql. Columns: id, text, prepis, zdroj, vazba, navrh, zarazeno, cas.",
+   "tags": [
+    "table",
+    "core-schema",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/0001_zaklad.sql",
+   "lineRange": [
+    196,
+    210
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0001_zaklad.sql:nabidky",
+   "type": "table",
+   "name": "nabidky",
+   "summary": "Tři tabulky, jejichž tvar se z kódu doložit nedal. Viz rozhodnutí 7. Columns: id, kdo, data, smazano, zmeneno.",
+   "tags": [
+    "table",
+    "core-schema",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0001_zaklad.sql",
+   "lineRange": [
+    212,
+    219
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0001_zaklad.sql:naklady",
+   "type": "table",
+   "name": "naklady",
+   "summary": "Table naklady created in 0001_zaklad.sql. Columns: id, data, smazano, zmeneno.",
+   "tags": [
+    "table",
+    "core-schema",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/0001_zaklad.sql",
+   "lineRange": [
+    220,
+    226
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0001_zaklad.sql:rozhodnuti",
+   "type": "table",
+   "name": "rozhodnuti",
+   "summary": "Table rozhodnuti created in 0001_zaklad.sql. Columns: id, data, smazano, zmeneno.",
+   "tags": [
+    "table",
+    "core-schema",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/0001_zaklad.sql",
+   "lineRange": [
+    227,
+    233
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0001_zaklad.sql:tym",
+   "type": "table",
+   "name": "tym",
+   "summary": "Table tym created in 0001_zaklad.sql. Columns: id, snimek, zmeneno.",
+   "tags": [
+    "table",
+    "core-schema",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/0001_zaklad.sql",
+   "lineRange": [
+    242,
+    247
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0001_zaklad.sql:nalezy",
+   "type": "table",
+   "name": "nalezy",
+   "summary": "Table nalezy created in 0001_zaklad.sql. Columns: id, snimek, zmeneno.",
+   "tags": [
+    "table",
+    "core-schema",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/0001_zaklad.sql",
+   "lineRange": [
+    248,
+    253
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/0002_prihlaseni.sql",
+   "type": "file",
+   "name": "0002_prihlaseni.sql",
+   "summary": "QuantX, migrace 2: přihlášení přezdívkou a seznam povolených.",
+   "tags": [
+    "auth",
+    "migration",
+    "rls",
+    "triggers"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0002_prihlaseni.sql"
+  },
+  {
+   "id": "table:supabase/migrations/0002_prihlaseni.sql:povoleni",
+   "type": "table",
+   "name": "povoleni",
+   "summary": "Table povoleni created in 0002_prihlaseni.sql. Columns: mail, clovek, pridano.",
+   "tags": [
+    "table",
+    "auth",
+    "migration",
+    "rls"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/0002_prihlaseni.sql",
+   "lineRange": [
+    37,
+    42
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/0002_prihlaseni.sql:je_nas",
+   "type": "function",
+   "name": "je_nas",
+   "summary": "SQL function je_nas defined in migration 0002_prihlaseni.sql.",
+   "tags": [
+    "sql-function",
+    "auth",
+    "migration",
+    "rls"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0002_prihlaseni.sql",
+   "lineRange": [
+    70,
+    85
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/0002_prihlaseni.sql:mail_pro_prezdivku",
+   "type": "function",
+   "name": "mail_pro_prezdivku",
+   "summary": "SQL function mail_pro_prezdivku defined in migration 0002_prihlaseni.sql.",
+   "tags": [
+    "sql-function",
+    "auth",
+    "migration",
+    "rls"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0002_prihlaseni.sql",
+   "lineRange": [
+    91,
+    106
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/0002_prihlaseni.sql:zaloz_profil",
+   "type": "function",
+   "name": "zaloz_profil",
+   "summary": "SQL function zaloz_profil defined in migration 0002_prihlaseni.sql.",
+   "tags": [
+    "sql-function",
+    "auth",
+    "migration",
+    "rls"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0002_prihlaseni.sql",
+   "lineRange": [
+    120,
+    135
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/0003_doplnky.sql",
+   "type": "file",
+   "name": "0003_doplnky.sql",
+   "summary": "QuantX, migrace 3: doplňky ke schématu. Čtyři věci, které se při měření proti živému serveru ukázaly jako chybějící nebo nedořečené.",
+   "tags": [
+    "indexes",
+    "migration",
+    "rls",
+    "schema-additions",
+    "triggers"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/0003_doplnky.sql"
+  },
+  {
+   "id": "table:supabase/migrations/0003_doplnky.sql:checklisty",
+   "type": "table",
+   "name": "checklisty",
+   "summary": "Table checklisty created in 0003_doplnky.sql. Columns: id, nazev, polozky, data, smazano, zmeneno.",
+   "tags": [
+    "table",
+    "indexes",
+    "migration",
+    "rls"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0003_doplnky.sql",
+   "lineRange": [
+    61,
+    69
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/0003_doplnky.sql:dalsi_cislo_faktury",
+   "type": "function",
+   "name": "dalsi_cislo_faktury",
+   "summary": "SQL function dalsi_cislo_faktury defined in migration 0003_doplnky.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "migration",
+    "rls"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0003_doplnky.sql",
+   "lineRange": [
+    185,
+    200
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/0004_bez_sazby.sql",
+   "type": "file",
+   "name": "0004_bez_sazby.sql",
+   "summary": "Papayai, migrace 4: hodinová sazba odchází z databáze.",
+   "tags": [
+    "migration",
+    "rates"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0004_bez_sazby.sql"
+  },
+  {
+   "id": "file:supabase/migrations/0005_tym_snimek.sql",
+   "type": "file",
+   "name": "0005_tym_snimek.sql",
+   "summary": "Papayai, migrace 5: snímky týmu odcházejí z repozitáře do databáze.",
+   "tags": [
+    "indexes",
+    "migration",
+    "rls",
+    "snapshots",
+    "team"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0005_tym_snimek.sql"
+  },
+  {
+   "id": "table:supabase/migrations/0005_tym_snimek.sql:tym_snimek",
+   "type": "table",
+   "name": "tym_snimek",
+   "summary": "Table tym_snimek created in 0005_tym_snimek.sql. Columns: id, vzniklo, snimek.",
+   "tags": [
+    "table",
+    "indexes",
+    "migration",
+    "rls"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/0005_tym_snimek.sql",
+   "lineRange": [
+    70,
+    75
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/0006_smazani_uctu.sql",
+   "type": "file",
+   "name": "0006_smazani_uctu.sql",
+   "summary": "Papayai, migrace 6: člověk si smaže vlastní účet bez servisního klíče.",
+   "tags": [
+    "account-deletion",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0006_smazani_uctu.sql"
+  },
+  {
+   "id": "function:supabase/migrations/0006_smazani_uctu.sql:smaz_ucet",
+   "type": "function",
+   "name": "smaz_ucet",
+   "summary": "SQL function smaz_ucet defined in migration 0006_smazani_uctu.sql.",
+   "tags": [
+    "sql-function",
+    "account-deletion",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0006_smazani_uctu.sql",
+   "lineRange": [
+    77,
+    92
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/0007_business_lide.sql",
+   "type": "file",
+   "name": "0007_business_lide.sql",
+   "summary": "Papayai, migrace 7: BUSINESS vlna, lide kolem zakazky.",
+   "tags": [
+    "business",
+    "indexes",
+    "migration",
+    "rls",
+    "triggers"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0007_business_lide.sql"
+  },
+  {
+   "id": "table:supabase/migrations/0007_business_lide.sql:if",
+   "type": "table",
+   "name": "if",
+   "summary": "Papayai, migrace 7: BUSINESS vlna, lide kolem zakazky. Supabase dashboard, SQL Editor, vlozit cely tenhle soubor a spustit. Skript je IDEMPOTENTNI jako 0001 az 0006: tabulky jsou",
+   "tags": [
+    "table",
+    "business",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/0007_business_lide.sql",
+   "lineRange": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0007_business_lide.sql:kontakty",
+   "type": "table",
+   "name": "kontakty",
+   "summary": "Table kontakty created in 0007_business_lide.sql. Columns: id, klient, jmeno, role, mail, tel, data, smazano.",
+   "tags": [
+    "table",
+    "business",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0007_business_lide.sql",
+   "lineRange": [
+    25,
+    36
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0007_business_lide.sql:ukoly",
+   "type": "table",
+   "name": "ukoly",
+   "summary": "Table ukoly created in 0007_business_lide.sql. Columns: id, text, priorita, deadline, hotovo, kdo, data, smazano.",
+   "tags": [
+    "table",
+    "business",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0007_business_lide.sql",
+   "lineRange": [
+    40,
+    51
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0007_business_lide.sql:cesty",
+   "type": "table",
+   "name": "cesty",
+   "summary": "Table cesty created in 0007_business_lide.sql. Columns: id, datum, odkud, kam, km, ucel, sazba, kdo.",
+   "tags": [
+    "table",
+    "business",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/0007_business_lide.sql",
+   "lineRange": [
+    55,
+    68
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/0008_business_provoz.sql",
+   "type": "file",
+   "name": "0008_business_provoz.sql",
+   "summary": "Papayai, migrace 8: BUSINESS vlna, zazemi a provoz.",
+   "tags": [
+    "business",
+    "indexes",
+    "migration",
+    "rls",
+    "triggers"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0008_business_provoz.sql"
+  },
+  {
+   "id": "table:supabase/migrations/0008_business_provoz.sql:if",
+   "type": "table",
+   "name": "if",
+   "summary": "Papayai, migrace 8: BUSINESS vlna, zazemi a provoz. Supabase dashboard, SQL Editor, vlozit cely tenhle soubor a spustit. Skript je IDEMPOTENTNI jako 0001 az 0007: tabulky jsou",
+   "tags": [
+    "table",
+    "business",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/0008_business_provoz.sql",
+   "lineRange": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0008_business_provoz.sql:majetek",
+   "type": "table",
+   "name": "majetek",
+   "summary": "Table majetek created in 0008_business_provoz.sql. Columns: id, nazev, cena, porizeno, let, data, smazano, zmeneno.",
+   "tags": [
+    "table",
+    "business",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0008_business_provoz.sql",
+   "lineRange": [
+    28,
+    38
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0008_business_provoz.sql:smlouvy",
+   "type": "table",
+   "name": "smlouvy",
+   "summary": "Table smlouvy created in 0008_business_provoz.sql. Columns: id, druh, dodavatel, nazev, cena, zacatek, konec, vypoved.",
+   "tags": [
+    "table",
+    "business",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/0008_business_provoz.sql",
+   "lineRange": [
+    42,
+    56
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0008_business_provoz.sql:predplatne",
+   "type": "table",
+   "name": "predplatne",
+   "summary": "Table predplatne created in 0008_business_provoz.sql. Columns: id, nazev, castka, dalsi, poznamka, data, smazano, zmeneno.",
+   "tags": [
+    "table",
+    "business",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0008_business_provoz.sql",
+   "lineRange": [
+    63,
+    73
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0008_business_provoz.sql:objednavky",
+   "type": "table",
+   "name": "objednavky",
+   "summary": "Table objednavky created in 0008_business_provoz.sql. Columns: id, cislo, dodavatel, castka, datum, stav, poznamka, data.",
+   "tags": [
+    "table",
+    "business",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0008_business_provoz.sql",
+   "lineRange": [
+    77,
+    89
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/0009_business_cisla.sql",
+   "type": "file",
+   "name": "0009_business_cisla.sql",
+   "summary": "Papayai, migrace 9: BUSINESS vlna, ciselne rady a rezim DPH.",
+   "tags": [
+    "business",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0009_business_cisla.sql"
+  },
+  {
+   "id": "function:supabase/migrations/0009_business_cisla.sql:dalsi_cislo_zalohy",
+   "type": "function",
+   "name": "dalsi_cislo_zalohy",
+   "summary": "Zalohove faktury ziji v platbach (druh = 'záloha'), takze vlastni tabulku nemaji a sekvence se nad nic neposazuje: cislo ma predponu ZAL a s radou faktur se nikdy nepotka.",
+   "tags": [
+    "sql-function",
+    "business",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0009_business_cisla.sql",
+   "lineRange": [
+    54,
+    69
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/0009_business_cisla.sql:dalsi_cislo_objednavky",
+   "type": "function",
+   "name": "dalsi_cislo_objednavky",
+   "summary": "SQL function dalsi_cislo_objednavky defined in migration 0009_business_cisla.sql.",
+   "tags": [
+    "sql-function",
+    "business",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0009_business_cisla.sql",
+   "lineRange": [
+    77,
+    92
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/0010_dph_a_vazby.sql",
+   "type": "file",
+   "name": "0010_dph_a_vazby.sql",
+   "summary": "Papayai, migrace 10: DPH, vazba nakladu na zakazku a ANO/NE u ukolu.",
+   "tags": [
+    "indexes",
+    "migration",
+    "vat"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0010_dph_a_vazby.sql"
+  },
+  {
+   "id": "file:supabase/migrations/0011_ukol_zakazka_klient.sql",
+   "type": "file",
+   "name": "0011_ukol_zakazka_klient.sql",
+   "summary": "Papayai, migrace 11: ukol dostava zakazku a klienta.",
+   "tags": [
+    "clients",
+    "indexes",
+    "migration",
+    "projects",
+    "tasks"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0011_ukol_zakazka_klient.sql"
+  },
+  {
+   "id": "file:supabase/migrations/0012_crm_denik.sql",
+   "type": "file",
+   "name": "0012_crm_denik.sql",
+   "summary": "Papayai, migrace 12: denik kontaktu (CRM, vlna 18).",
+   "tags": [
+    "crm",
+    "indexes",
+    "migration",
+    "rls",
+    "triggers"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0012_crm_denik.sql"
+  },
+  {
+   "id": "table:supabase/migrations/0012_crm_denik.sql:aktivity",
+   "type": "table",
+   "name": "aktivity",
+   "summary": "Table aktivity created in 0012_crm_denik.sql. Columns: id, klient, zakazka, kontakt, druh, smer, kdy, cas.",
+   "tags": [
+    "table",
+    "crm",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/0012_crm_denik.sql",
+   "lineRange": [
+    65,
+    83
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/0013_crm_seo.sql",
+   "type": "file",
+   "name": "0013_crm_seo.sql",
+   "summary": "SQL migration 0013_crm_seo.sql: creates/updates table (if, sekvence, seodata, schuzky).",
+   "tags": [
+    "crm",
+    "indexes",
+    "migration",
+    "rls",
+    "seo"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0013_crm_seo.sql"
+  },
+  {
+   "id": "table:supabase/migrations/0013_crm_seo.sql:if",
+   "type": "table",
+   "name": "if",
+   "summary": "Papayai, migrace 13: CRM a SEO vlna 16. Supabase dashboard, SQL Editor, vlozit cely tenhle soubor a spustit. Skript je IDEMPOTENTNI jako 0001 az 0009: tabulky jsou",
+   "tags": [
+    "table",
+    "crm",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/0013_crm_seo.sql",
+   "lineRange": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0013_crm_seo.sql:sekvence",
+   "type": "table",
+   "name": "sekvence",
+   "summary": "Table sekvence created in 0013_crm_seo.sql. Columns: id, klient, sablona, nazev, start, data, smazano, zmeneno.",
+   "tags": [
+    "table",
+    "crm",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0013_crm_seo.sql",
+   "lineRange": [
+    29,
+    39
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0013_crm_seo.sql:seodata",
+   "type": "table",
+   "name": "seodata",
+   "summary": "Table seodata created in 0013_crm_seo.sql. Columns: id, data, smazano, zmeneno.",
+   "tags": [
+    "table",
+    "crm",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/0013_crm_seo.sql",
+   "lineRange": [
+    43,
+    49
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0013_crm_seo.sql:schuzky",
+   "type": "table",
+   "name": "schuzky",
+   "summary": "Table schuzky created in 0013_crm_seo.sql. Columns: id, den, nazev, kde, data, smazano, zmeneno.",
+   "tags": [
+    "table",
+    "crm",
+    "indexes",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0013_crm_seo.sql",
+   "lineRange": [
+    53,
+    62
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/0014_automation_local.sql",
+   "type": "file",
+   "name": "0014_automation_local.sql",
+   "summary": "Papayai, migrace 0014: lokalni fronty automation.",
+   "tags": [
+    "automation",
+    "migration",
+    "rls"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0014_automation_local.sql"
+  },
+  {
+   "id": "table:supabase/migrations/0014_automation_local.sql:if",
+   "type": "table",
+   "name": "if",
+   "summary": "Papayai, migrace 0014: lokalni fronty automation. Supabase dashboard, SQL Editor, vlozit cely tenhle soubor a spustit. Skript je IDEMPOTENTNI jako 0001 az 0013: tabulky jsou",
+   "tags": [
+    "table",
+    "automation",
+    "migration",
+    "rls"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/0014_automation_local.sql",
+   "lineRange": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0014_automation_local.sql:automation_leads",
+   "type": "table",
+   "name": "automation_leads",
+   "summary": "Table automation_leads created in 0014_automation_local.sql. Columns: id, firma, stav, vytvoreno.",
+   "tags": [
+    "table",
+    "automation",
+    "migration",
+    "rls"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/0014_automation_local.sql",
+   "lineRange": [
+    17,
+    23
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0014_automation_local.sql:automation_actions",
+   "type": "table",
+   "name": "automation_actions",
+   "summary": "Table automation_actions created in 0014_automation_local.sql. Columns: id, druh, den, ucet.",
+   "tags": [
+    "table",
+    "automation",
+    "migration",
+    "rls"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/0014_automation_local.sql",
+   "lineRange": [
+    23,
+    29
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0014_automation_local.sql:automation_accounts",
+   "type": "table",
+   "name": "automation_accounts",
+   "summary": "Table automation_accounts created in 0014_automation_local.sql. Columns: id, jmeno, stav.",
+   "tags": [
+    "table",
+    "automation",
+    "migration",
+    "rls"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/0014_automation_local.sql",
+   "lineRange": [
+    29,
+    34
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "function:supabase/migrations/0001_zaklad.sql:dotkni_se",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "function:supabase/migrations/0001_zaklad.sql:je_nas",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:profily",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:profily",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:firma",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:firma",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:klienti",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:klienti",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:zakazky",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:zakazky",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:platby",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:platby",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:sliby",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:sliby",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:zapisy",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:zapisy",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:nabidky",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:nabidky",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:naklady",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:naklady",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:rozhodnuti",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:rozhodnuti",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:tym",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:tym",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:nalezy",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0001_zaklad.sql",
+   "target": "table:supabase/migrations/0001_zaklad.sql:nalezy",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0002_prihlaseni.sql",
+   "target": "table:supabase/migrations/0002_prihlaseni.sql:povoleni",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0002_prihlaseni.sql",
+   "target": "table:supabase/migrations/0002_prihlaseni.sql:povoleni",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0002_prihlaseni.sql",
+   "target": "function:supabase/migrations/0002_prihlaseni.sql:je_nas",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0002_prihlaseni.sql",
+   "target": "function:supabase/migrations/0002_prihlaseni.sql:mail_pro_prezdivku",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0002_prihlaseni.sql",
+   "target": "function:supabase/migrations/0002_prihlaseni.sql:zaloz_profil",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0003_doplnky.sql",
+   "target": "table:supabase/migrations/0003_doplnky.sql:checklisty",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0003_doplnky.sql",
+   "target": "table:supabase/migrations/0003_doplnky.sql:checklisty",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0003_doplnky.sql",
+   "target": "function:supabase/migrations/0003_doplnky.sql:dalsi_cislo_faktury",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0004_bez_sazby.sql",
+   "target": "file:supabase/migrations/0001_zaklad.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0005_tym_snimek.sql",
+   "target": "table:supabase/migrations/0005_tym_snimek.sql:tym_snimek",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0005_tym_snimek.sql",
+   "target": "table:supabase/migrations/0005_tym_snimek.sql:tym_snimek",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0006_smazani_uctu.sql",
+   "target": "function:supabase/migrations/0006_smazani_uctu.sql:smaz_ucet",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0007_business_lide.sql",
+   "target": "table:supabase/migrations/0007_business_lide.sql:if",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0007_business_lide.sql",
+   "target": "table:supabase/migrations/0007_business_lide.sql:if",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0007_business_lide.sql",
+   "target": "table:supabase/migrations/0007_business_lide.sql:kontakty",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0007_business_lide.sql",
+   "target": "table:supabase/migrations/0007_business_lide.sql:kontakty",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0007_business_lide.sql",
+   "target": "table:supabase/migrations/0007_business_lide.sql:ukoly",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0007_business_lide.sql",
+   "target": "table:supabase/migrations/0007_business_lide.sql:ukoly",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0007_business_lide.sql",
+   "target": "table:supabase/migrations/0007_business_lide.sql:cesty",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0007_business_lide.sql",
+   "target": "table:supabase/migrations/0007_business_lide.sql:cesty",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0007_business_lide.sql",
+   "target": "file:supabase/migrations/0001_zaklad.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0008_business_provoz.sql",
+   "target": "table:supabase/migrations/0008_business_provoz.sql:if",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0008_business_provoz.sql",
+   "target": "table:supabase/migrations/0008_business_provoz.sql:if",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0008_business_provoz.sql",
+   "target": "table:supabase/migrations/0008_business_provoz.sql:majetek",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0008_business_provoz.sql",
+   "target": "table:supabase/migrations/0008_business_provoz.sql:majetek",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0008_business_provoz.sql",
+   "target": "table:supabase/migrations/0008_business_provoz.sql:smlouvy",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0008_business_provoz.sql",
+   "target": "table:supabase/migrations/0008_business_provoz.sql:smlouvy",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0008_business_provoz.sql",
+   "target": "table:supabase/migrations/0008_business_provoz.sql:predplatne",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0008_business_provoz.sql",
+   "target": "table:supabase/migrations/0008_business_provoz.sql:predplatne",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0008_business_provoz.sql",
+   "target": "table:supabase/migrations/0008_business_provoz.sql:objednavky",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0008_business_provoz.sql",
+   "target": "table:supabase/migrations/0008_business_provoz.sql:objednavky",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0009_business_cisla.sql",
+   "target": "function:supabase/migrations/0009_business_cisla.sql:dalsi_cislo_zalohy",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0009_business_cisla.sql",
+   "target": "function:supabase/migrations/0009_business_cisla.sql:dalsi_cislo_objednavky",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0009_business_cisla.sql",
+   "target": "file:supabase/migrations/0001_zaklad.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0010_dph_a_vazby.sql",
+   "target": "file:supabase/migrations/0001_zaklad.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0010_dph_a_vazby.sql",
+   "target": "file:supabase/migrations/0007_business_lide.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0011_ukol_zakazka_klient.sql",
+   "target": "file:supabase/migrations/0001_zaklad.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0011_ukol_zakazka_klient.sql",
+   "target": "file:supabase/migrations/0007_business_lide.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0012_crm_denik.sql",
+   "target": "table:supabase/migrations/0012_crm_denik.sql:aktivity",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0012_crm_denik.sql",
+   "target": "table:supabase/migrations/0012_crm_denik.sql:aktivity",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0012_crm_denik.sql",
+   "target": "file:supabase/migrations/0001_zaklad.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0012_crm_denik.sql",
+   "target": "file:supabase/migrations/0007_business_lide.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0013_crm_seo.sql",
+   "target": "table:supabase/migrations/0013_crm_seo.sql:if",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0013_crm_seo.sql",
+   "target": "table:supabase/migrations/0013_crm_seo.sql:if",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0013_crm_seo.sql",
+   "target": "table:supabase/migrations/0013_crm_seo.sql:sekvence",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0013_crm_seo.sql",
+   "target": "table:supabase/migrations/0013_crm_seo.sql:sekvence",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0013_crm_seo.sql",
+   "target": "table:supabase/migrations/0013_crm_seo.sql:seodata",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0013_crm_seo.sql",
+   "target": "table:supabase/migrations/0013_crm_seo.sql:seodata",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0013_crm_seo.sql",
+   "target": "table:supabase/migrations/0013_crm_seo.sql:schuzky",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0013_crm_seo.sql",
+   "target": "table:supabase/migrations/0013_crm_seo.sql:schuzky",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0014_automation_local.sql",
+   "target": "table:supabase/migrations/0014_automation_local.sql:if",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0014_automation_local.sql",
+   "target": "table:supabase/migrations/0014_automation_local.sql:if",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0014_automation_local.sql",
+   "target": "table:supabase/migrations/0014_automation_local.sql:automation_leads",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0014_automation_local.sql",
+   "target": "table:supabase/migrations/0014_automation_local.sql:automation_leads",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0014_automation_local.sql",
+   "target": "table:supabase/migrations/0014_automation_local.sql:automation_actions",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0014_automation_local.sql",
+   "target": "table:supabase/migrations/0014_automation_local.sql:automation_actions",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0014_automation_local.sql",
+   "target": "table:supabase/migrations/0014_automation_local.sql:automation_accounts",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0014_automation_local.sql",
+   "target": "table:supabase/migrations/0014_automation_local.sql:automation_accounts",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  }
+ ]
+}

@@ -1,0 +1,1483 @@
+{
+ "batchIndex": 6,
+ "part": 1,
+ "nodes": [
+  {
+   "id": "file:src/themeData.js",
+   "type": "file",
+   "name": "themeData.js",
+   "summary": "Pure multi-theme system logic: palettes, appearance options, storage, DOM application and MUI theme options builder.",
+   "tags": [
+    "theme",
+    "palettes",
+    "appearance",
+    "pure-logic",
+    "mui"
+   ],
+   "complexity": "complex",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 1,
+    "end": 710
+   }
+  },
+  {
+   "id": "function:src/themeData.js:normalizeAppearance",
+   "type": "function",
+   "name": "normalizeAppearance",
+   "summary": "Sanitizes a persisted appearance object against available options.",
+   "tags": [
+    "normalize",
+    "appearance",
+    "core"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 490,
+    "end": 511
+   }
+  },
+  {
+   "id": "function:src/themeData.js:readAppearance",
+   "type": "function",
+   "name": "readAppearance",
+   "summary": "Reads and normalizes the appearance preferences from storage.",
+   "tags": [
+    "read",
+    "appearance",
+    "core"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 513,
+    "end": 533
+   }
+  },
+  {
+   "id": "function:src/themeData.js:writeAppearance",
+   "type": "function",
+   "name": "writeAppearance",
+   "summary": "Persists appearance preferences and broadcasts the theme event.",
+   "tags": [
+    "write",
+    "appearance",
+    "core"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 535,
+    "end": 556
+   }
+  },
+  {
+   "id": "function:src/themeData.js:resetAppearance",
+   "type": "function",
+   "name": "resetAppearance",
+   "summary": "Restores default appearance preferences.",
+   "tags": [
+    "reset",
+    "appearance",
+    "core"
+   ],
+   "complexity": "simple",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 558,
+    "end": 560
+   }
+  },
+  {
+   "id": "function:src/themeData.js:prefersDark",
+   "type": "function",
+   "name": "prefersDark",
+   "summary": "Checks the system dark-mode media query.",
+   "tags": [
+    "prefers",
+    "dark",
+    "core"
+   ],
+   "complexity": "simple",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 562,
+    "end": 569
+   }
+  },
+  {
+   "id": "function:src/themeData.js:resolveMode",
+   "type": "function",
+   "name": "resolveMode",
+   "summary": "Resolves the effective mode accounting for the system setting.",
+   "tags": [
+    "resolve",
+    "mode",
+    "core"
+   ],
+   "complexity": "simple",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 571,
+    "end": 575
+   }
+  },
+  {
+   "id": "function:src/themeData.js:getPaletteDefinition",
+   "type": "function",
+   "name": "getPaletteDefinition",
+   "summary": "Looks up a palette definition by id.",
+   "tags": [
+    "get",
+    "palette",
+    "definition"
+   ],
+   "complexity": "simple",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 577,
+    "end": 579
+   }
+  },
+  {
+   "id": "function:src/themeData.js:getThemeColor",
+   "type": "function",
+   "name": "getThemeColor",
+   "summary": "Resolves a palette color for a given mode.",
+   "tags": [
+    "get",
+    "theme",
+    "color"
+   ],
+   "complexity": "simple",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 581,
+    "end": 589
+   }
+  },
+  {
+   "id": "function:src/themeData.js:applyAppearanceToDom",
+   "type": "function",
+   "name": "applyAppearanceToDom",
+   "summary": "Applies appearance tokens and palette colors to the document root.",
+   "tags": [
+    "apply",
+    "appearance",
+    "to"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 591,
+    "end": 620
+   }
+  },
+  {
+   "id": "function:src/themeData.js:buildAppThemeOptions",
+   "type": "function",
+   "name": "buildAppThemeOptions",
+   "summary": "Builds the full MUI theme options object from mode and appearance.",
+   "tags": [
+    "build",
+    "app",
+    "theme"
+   ],
+   "complexity": "complex",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 622,
+    "end": 710
+   }
+  },
+  {
+   "id": "const:src/themeData.js:THEME_KEY",
+   "type": "schema",
+   "name": "THEME_KEY",
+   "summary": "Exported constant THEME_KEY from src/themeData.js.",
+   "tags": [
+    "export",
+    "constant",
+    "config"
+   ],
+   "complexity": "simple",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 4,
+    "end": 4
+   }
+  },
+  {
+   "id": "const:src/themeData.js:APPEARANCE_KEY",
+   "type": "schema",
+   "name": "APPEARANCE_KEY",
+   "summary": "Exported constant APPEARANCE_KEY from src/themeData.js.",
+   "tags": [
+    "export",
+    "constant",
+    "config"
+   ],
+   "complexity": "simple",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 5,
+    "end": 5
+   }
+  },
+  {
+   "id": "const:src/themeData.js:THEME_EVENT",
+   "type": "schema",
+   "name": "THEME_EVENT",
+   "summary": "Exported constant THEME_EVENT from src/themeData.js.",
+   "tags": [
+    "export",
+    "constant",
+    "config"
+   ],
+   "complexity": "simple",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 6,
+    "end": 6
+   }
+  },
+  {
+   "id": "const:src/themeData.js:DEFAULT_APPEARANCE",
+   "type": "schema",
+   "name": "DEFAULT_APPEARANCE",
+   "summary": "Exported constant DEFAULT_APPEARANCE from src/themeData.js.",
+   "tags": [
+    "export",
+    "constant",
+    "config"
+   ],
+   "complexity": "simple",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 8,
+    "end": 8
+   }
+  },
+  {
+   "id": "const:src/themeData.js:MODE_OPTIONS",
+   "type": "schema",
+   "name": "MODE_OPTIONS",
+   "summary": "Exported constant MODE_OPTIONS from src/themeData.js.",
+   "tags": [
+    "export",
+    "constant",
+    "config"
+   ],
+   "complexity": "simple",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 17,
+    "end": 17
+   }
+  },
+  {
+   "id": "const:src/themeData.js:SURFACE_OPTIONS",
+   "type": "schema",
+   "name": "SURFACE_OPTIONS",
+   "summary": "Exported constant SURFACE_OPTIONS from src/themeData.js.",
+   "tags": [
+    "export",
+    "constant",
+    "config"
+   ],
+   "complexity": "simple",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 23,
+    "end": 23
+   }
+  },
+  {
+   "id": "const:src/themeData.js:CORNER_OPTIONS",
+   "type": "schema",
+   "name": "CORNER_OPTIONS",
+   "summary": "Exported constant CORNER_OPTIONS from src/themeData.js.",
+   "tags": [
+    "export",
+    "constant",
+    "config"
+   ],
+   "complexity": "simple",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 29,
+    "end": 29
+   }
+  },
+  {
+   "id": "const:src/themeData.js:DENSITY_OPTIONS",
+   "type": "schema",
+   "name": "DENSITY_OPTIONS",
+   "summary": "Exported constant DENSITY_OPTIONS from src/themeData.js.",
+   "tags": [
+    "export",
+    "constant",
+    "config"
+   ],
+   "complexity": "simple",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 35,
+    "end": 35
+   }
+  },
+  {
+   "id": "const:src/themeData.js:FONT_OPTIONS",
+   "type": "schema",
+   "name": "FONT_OPTIONS",
+   "summary": "Exported constant FONT_OPTIONS from src/themeData.js.",
+   "tags": [
+    "export",
+    "constant",
+    "config"
+   ],
+   "complexity": "simple",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 40,
+    "end": 40
+   }
+  },
+  {
+   "id": "const:src/themeData.js:PALETTES",
+   "type": "schema",
+   "name": "PALETTES",
+   "summary": "Exported constant PALETTES from src/themeData.js.",
+   "tags": [
+    "export",
+    "constant",
+    "config"
+   ],
+   "complexity": "simple",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 46,
+    "end": 46
+   }
+  },
+  {
+   "id": "const:src/themeData.js:PALETTE_MAP",
+   "type": "schema",
+   "name": "PALETTE_MAP",
+   "summary": "Exported constant PALETTE_MAP from src/themeData.js.",
+   "tags": [
+    "export",
+    "constant",
+    "config"
+   ],
+   "complexity": "simple",
+   "filePath": "src/themeData.js",
+   "lineRange": {
+    "start": 463,
+    "end": 463
+   }
+  },
+  {
+   "id": "file:src/theme.js",
+   "type": "file",
+   "name": "theme.js",
+   "summary": "MUI theme bridge over themeData building createTheme instances for dark and light modes.",
+   "tags": [
+    "theme",
+    "mui",
+    "bridge",
+    "create-theme",
+    "styling"
+   ],
+   "complexity": "simple",
+   "filePath": "src/theme.js",
+   "lineRange": {
+    "start": 1,
+    "end": 12
+   }
+  },
+  {
+   "id": "function:src/theme.js:createAppTheme",
+   "type": "function",
+   "name": "createAppTheme",
+   "summary": "Builds an MUI theme for a resolved mode and appearance.",
+   "tags": [
+    "create",
+    "app",
+    "theme"
+   ],
+   "complexity": "simple",
+   "filePath": "src/theme.js",
+   "lineRange": {
+    "start": 7,
+    "end": 9
+   }
+  },
+  {
+   "id": "const:src/theme.js:theme",
+   "type": "schema",
+   "name": "theme",
+   "summary": "Exported constant theme from src/theme.js.",
+   "tags": [
+    "export",
+    "constant",
+    "config"
+   ],
+   "complexity": "simple",
+   "filePath": "src/theme.js",
+   "lineRange": {
+    "start": 11,
+    "end": 11
+   }
+  },
+  {
+   "id": "const:src/theme.js:lightTheme",
+   "type": "schema",
+   "name": "lightTheme",
+   "summary": "Exported constant lightTheme from src/theme.js.",
+   "tags": [
+    "export",
+    "constant",
+    "config"
+   ],
+   "complexity": "simple",
+   "filePath": "src/theme.js",
+   "lineRange": {
+    "start": 12,
+    "end": 12
+   }
+  },
+  {
+   "id": "file:src/components/TabBar.jsx",
+   "type": "file",
+   "name": "TabBar.jsx",
+   "summary": "Floating liquid-glass bottom dock with 4 customizable tabs around a central menu button.",
+   "tags": [
+    "dock",
+    "tabbar",
+    "mobile",
+    "navigation",
+    "glass"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/components/TabBar.jsx",
+   "lineRange": {
+    "start": 1,
+    "end": 129
+   }
+  },
+  {
+   "id": "function:src/components/TabBar.jsx:renderDockTab",
+   "type": "function",
+   "name": "renderDockTab",
+   "summary": "Renders a single dock tab button with icon and active state.",
+   "tags": [
+    "render",
+    "dock",
+    "tab"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/TabBar.jsx",
+   "lineRange": {
+    "start": 39,
+    "end": 57
+   }
+  },
+  {
+   "id": "function:src/components/TabBar.jsx:TabBar",
+   "type": "function",
+   "name": "TabBar",
+   "summary": "Bottom floating dock rendering four configurable slots and the central menu button.",
+   "tags": [
+    "tab",
+    "bar",
+    "core"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/components/TabBar.jsx",
+   "lineRange": {
+    "start": 59,
+    "end": 129
+   }
+  },
+  {
+   "id": "file:src/theme.test.js",
+   "type": "file",
+   "name": "theme.test.js",
+   "summary": "Test suite for the multi-theme system covering preference migration, HSL no-green checks and MUI theme output.",
+   "tags": [
+    "tests",
+    "theme",
+    "migration",
+    "hsl",
+    "validation"
+   ],
+   "complexity": "complex",
+   "filePath": "src/theme.test.js",
+   "lineRange": {
+    "start": 1,
+    "end": 387
+   }
+  },
+  {
+   "id": "function:src/theme.test.js:hexToHsl",
+   "type": "function",
+   "name": "hexToHsl",
+   "summary": "Converts a hex color to HSL components for palette validation.",
+   "tags": [
+    "hex",
+    "to",
+    "hsl"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/theme.test.js",
+   "lineRange": {
+    "start": 31,
+    "end": 57
+   }
+  },
+  {
+   "id": "function:src/theme.test.js:makeMemoryStorage",
+   "type": "function",
+   "name": "makeMemoryStorage",
+   "summary": "Builds an in-memory storage stub for tests.",
+   "tags": [
+    "make",
+    "memory",
+    "storage"
+   ],
+   "complexity": "simple",
+   "filePath": "src/theme.test.js",
+   "lineRange": {
+    "start": 59,
+    "end": 70
+   }
+  },
+  {
+   "id": "file:src/main.jsx",
+   "type": "file",
+   "name": "main.jsx",
+   "summary": "Application entry point with error boundary, full stylesheet bundle and service worker registration.",
+   "tags": [
+    "entrypoint",
+    "bootstrap",
+    "error-boundary",
+    "service-worker",
+    "styles"
+   ],
+   "complexity": "simple",
+   "filePath": "src/main.jsx",
+   "lineRange": {
+    "start": 1,
+    "end": 67
+   }
+  },
+  {
+   "id": "class:src/main.jsx:ErrorBoundary",
+   "type": "class",
+   "name": "ErrorBoundary",
+   "summary": "Class error boundary catching render errors and offering a page reload.",
+   "tags": [
+    "error",
+    "boundary",
+    "core"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/main.jsx",
+   "lineRange": {
+    "start": 25,
+    "end": 49
+   }
+  },
+  {
+   "id": "file:src/data/dock.test.js",
+   "type": "file",
+   "name": "dock.test.js",
+   "summary": "Node test suite covering dock defaults, normalization, storage round-trips and slot mutation.",
+   "tags": [
+    "tests",
+    "dock",
+    "node-test",
+    "coverage",
+    "validation"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/dock.test.js",
+   "lineRange": {
+    "start": 1,
+    "end": 97
+   }
+  },
+  {
+   "id": "file:src/data/dock.js",
+   "type": "file",
+   "name": "dock.js",
+   "summary": "Pure logic for the mobile bottom dock configuration: slots, validation, storage and change events.",
+   "tags": [
+    "dock",
+    "storage",
+    "configuration",
+    "pure-logic",
+    "mobile"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/dock.js",
+   "lineRange": {
+    "start": 1,
+    "end": 148
+   }
+  },
+  {
+   "id": "file:src/App.jsx",
+   "type": "file",
+   "name": "App.jsx",
+   "summary": "Root application shell with hash routing, theme provider, privacy mode, sidebar, tab bar and menu sheet orchestration.",
+   "tags": [
+    "app-shell",
+    "routing",
+    "theme",
+    "privacy",
+    "root"
+   ],
+   "complexity": "complex",
+   "filePath": "src/App.jsx",
+   "lineRange": {
+    "start": 1,
+    "end": 645
+   }
+  },
+  {
+   "id": "file:src/styles/animations.css",
+   "type": "file",
+   "name": "animations.css",
+   "summary": "Referenced module src/styles/animations.css outside this batch.",
+   "tags": [
+    "external-reference",
+    "module",
+    "neighbor"
+   ],
+   "complexity": "simple",
+   "filePath": "src/styles/animations.css"
+  },
+  {
+   "id": "file:src/styles/app.css",
+   "type": "file",
+   "name": "app.css",
+   "summary": "Referenced module src/styles/app.css outside this batch.",
+   "tags": [
+    "external-reference",
+    "module",
+    "neighbor"
+   ],
+   "complexity": "simple",
+   "filePath": "src/styles/app.css"
+  },
+  {
+   "id": "file:src/styles/cards.css",
+   "type": "file",
+   "name": "cards.css",
+   "summary": "Referenced module src/styles/cards.css outside this batch.",
+   "tags": [
+    "external-reference",
+    "module",
+    "neighbor"
+   ],
+   "complexity": "simple",
+   "filePath": "src/styles/cards.css"
+  },
+  {
+   "id": "file:src/styles/charts.css",
+   "type": "file",
+   "name": "charts.css",
+   "summary": "Referenced module src/styles/charts.css outside this batch.",
+   "tags": [
+    "external-reference",
+    "module",
+    "neighbor"
+   ],
+   "complexity": "simple",
+   "filePath": "src/styles/charts.css"
+  },
+  {
+   "id": "file:src/styles/compare.css",
+   "type": "file",
+   "name": "compare.css",
+   "summary": "Referenced module src/styles/compare.css outside this batch.",
+   "tags": [
+    "external-reference",
+    "module",
+    "neighbor"
+   ],
+   "complexity": "simple",
+   "filePath": "src/styles/compare.css"
+  },
+  {
+   "id": "file:src/styles/forms.css",
+   "type": "file",
+   "name": "forms.css",
+   "summary": "Referenced module src/styles/forms.css outside this batch.",
+   "tags": [
+    "external-reference",
+    "module",
+    "neighbor"
+   ],
+   "complexity": "simple",
+   "filePath": "src/styles/forms.css"
+  },
+  {
+   "id": "file:src/styles/gauge.css",
+   "type": "file",
+   "name": "gauge.css",
+   "summary": "Referenced module src/styles/gauge.css outside this batch.",
+   "tags": [
+    "external-reference",
+    "module",
+    "neighbor"
+   ],
+   "complexity": "simple",
+   "filePath": "src/styles/gauge.css"
+  },
+  {
+   "id": "file:src/styles/inspector.css",
+   "type": "file",
+   "name": "inspector.css",
+   "summary": "Referenced module src/styles/inspector.css outside this batch.",
+   "tags": [
+    "external-reference",
+    "module",
+    "neighbor"
+   ],
+   "complexity": "simple",
+   "filePath": "src/styles/inspector.css"
+  },
+  {
+   "id": "file:src/styles/kanban.css",
+   "type": "file",
+   "name": "kanban.css",
+   "summary": "Referenced module src/styles/kanban.css outside this batch.",
+   "tags": [
+    "external-reference",
+    "module",
+    "neighbor"
+   ],
+   "complexity": "simple",
+   "filePath": "src/styles/kanban.css"
+  },
+  {
+   "id": "file:src/styles/market.css",
+   "type": "file",
+   "name": "market.css",
+   "summary": "Referenced module src/styles/market.css outside this batch.",
+   "tags": [
+    "external-reference",
+    "module",
+    "neighbor"
+   ],
+   "complexity": "simple",
+   "filePath": "src/styles/market.css"
+  },
+  {
+   "id": "file:src/styles/menu.css",
+   "type": "file",
+   "name": "menu.css",
+   "summary": "Referenced module src/styles/menu.css outside this batch.",
+   "tags": [
+    "external-reference",
+    "module",
+    "neighbor"
+   ],
+   "complexity": "simple",
+   "filePath": "src/styles/menu.css"
+  },
+  {
+   "id": "file:src/styles/polish.css",
+   "type": "file",
+   "name": "polish.css",
+   "summary": "Referenced module src/styles/polish.css outside this batch.",
+   "tags": [
+    "external-reference",
+    "module",
+    "neighbor"
+   ],
+   "complexity": "simple",
+   "filePath": "src/styles/polish.css"
+  },
+  {
+   "id": "file:src/styles/portfolio.css",
+   "type": "file",
+   "name": "portfolio.css",
+   "summary": "Referenced module src/styles/portfolio.css outside this batch.",
+   "tags": [
+    "external-reference",
+    "module",
+    "neighbor"
+   ],
+   "complexity": "simple",
+   "filePath": "src/styles/portfolio.css"
+  },
+  {
+   "id": "file:src/styles/responsive.css",
+   "type": "file",
+   "name": "responsive.css",
+   "summary": "Referenced module src/styles/responsive.css outside this batch.",
+   "tags": [
+    "external-reference",
+    "module",
+    "neighbor"
+   ],
+   "complexity": "simple",
+   "filePath": "src/styles/responsive.css"
+  },
+  {
+   "id": "file:src/styles/screener.css",
+   "type": "file",
+   "name": "screener.css",
+   "summary": "Referenced module src/styles/screener.css outside this batch.",
+   "tags": [
+    "external-reference",
+    "module",
+    "neighbor"
+   ],
+   "complexity": "simple",
+   "filePath": "src/styles/screener.css"
+  },
+  {
+   "id": "file:src/styles/sentiment.css",
+   "type": "file",
+   "name": "sentiment.css",
+   "summary": "Referenced module src/styles/sentiment.css outside this batch.",
+   "tags": [
+    "external-reference",
+    "module",
+    "neighbor"
+   ],
+   "complexity": "simple",
+   "filePath": "src/styles/sentiment.css"
+  },
+  {
+   "id": "file:src/styles/themes.css",
+   "type": "file",
+   "name": "themes.css",
+   "summary": "Referenced module src/styles/themes.css outside this batch.",
+   "tags": [
+    "external-reference",
+    "module",
+    "neighbor"
+   ],
+   "complexity": "simple",
+   "filePath": "src/styles/themes.css"
+  },
+  {
+   "id": "file:src/styles/tokens.css",
+   "type": "file",
+   "name": "tokens.css",
+   "summary": "Referenced module src/styles/tokens.css outside this batch.",
+   "tags": [
+    "external-reference",
+    "module",
+    "neighbor"
+   ],
+   "complexity": "simple",
+   "filePath": "src/styles/tokens.css"
+  },
+  {
+   "id": "file:src/components/NotificationCenter.jsx",
+   "type": "file",
+   "name": "NotificationCenter.jsx",
+   "summary": "Notification center popover in the top bar rendering attention feed items with type icons.",
+   "tags": [
+    "notifications",
+    "popover",
+    "topbar",
+    "alerts",
+    "ui"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/components/NotificationCenter.jsx",
+   "lineRange": {
+    "start": 1,
+    "end": 148
+   }
+  },
+  {
+   "id": "function:src/components/NotificationCenter.jsx:NotificationCenter",
+   "type": "function",
+   "name": "NotificationCenter",
+   "summary": "Bell-triggered popover listing attention feed notifications with navigation.",
+   "tags": [
+    "notification",
+    "center",
+    "core"
+   ],
+   "complexity": "complex",
+   "filePath": "src/components/NotificationCenter.jsx",
+   "lineRange": {
+    "start": 21,
+    "end": 148
+   }
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:src/themeData.js",
+   "target": "function:src/themeData.js:normalizeAppearance",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "function:src/themeData.js:readAppearance",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "function:src/themeData.js:writeAppearance",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "function:src/themeData.js:resetAppearance",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "function:src/themeData.js:prefersDark",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "function:src/themeData.js:resolveMode",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "function:src/themeData.js:getPaletteDefinition",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "function:src/themeData.js:getThemeColor",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "function:src/themeData.js:applyAppearanceToDom",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "function:src/themeData.js:buildAppThemeOptions",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:THEME_KEY",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:THEME_KEY",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:APPEARANCE_KEY",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:APPEARANCE_KEY",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:THEME_EVENT",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:THEME_EVENT",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:DEFAULT_APPEARANCE",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:DEFAULT_APPEARANCE",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:MODE_OPTIONS",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:MODE_OPTIONS",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:SURFACE_OPTIONS",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:SURFACE_OPTIONS",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:CORNER_OPTIONS",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:CORNER_OPTIONS",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:DENSITY_OPTIONS",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:DENSITY_OPTIONS",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:FONT_OPTIONS",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:FONT_OPTIONS",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:PALETTES",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:PALETTES",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:PALETTE_MAP",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "const:src/themeData.js:PALETTE_MAP",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "function:src/themeData.js:normalizeAppearance",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "function:src/themeData.js:readAppearance",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "function:src/themeData.js:writeAppearance",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "function:src/themeData.js:resetAppearance",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "function:src/themeData.js:prefersDark",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "function:src/themeData.js:resolveMode",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "function:src/themeData.js:getPaletteDefinition",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "function:src/themeData.js:getThemeColor",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "function:src/themeData.js:applyAppearanceToDom",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "function:src/themeData.js:buildAppThemeOptions",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/themeData.js",
+   "target": "file:src/theme.test.js",
+   "type": "tested_by",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/theme.js",
+   "target": "function:src/theme.js:createAppTheme",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/theme.js",
+   "target": "function:src/theme.js:createAppTheme",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/theme.js",
+   "target": "const:src/theme.js:theme",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/theme.js",
+   "target": "const:src/theme.js:theme",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/theme.js",
+   "target": "const:src/theme.js:lightTheme",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/theme.js",
+   "target": "const:src/theme.js:lightTheme",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/theme.js",
+   "target": "file:src/themeData.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/TabBar.jsx",
+   "target": "function:src/components/TabBar.jsx:renderDockTab",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/TabBar.jsx",
+   "target": "function:src/components/TabBar.jsx:TabBar",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/TabBar.jsx",
+   "target": "function:src/components/TabBar.jsx:TabBar",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/TabBar.jsx",
+   "target": "file:src/data/dock.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/theme.test.js",
+   "target": "function:src/theme.test.js:hexToHsl",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/theme.test.js",
+   "target": "function:src/theme.test.js:makeMemoryStorage",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/theme.test.js",
+   "target": "file:src/themeData.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/main.jsx",
+   "target": "class:src/main.jsx:ErrorBoundary",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/main.jsx",
+   "target": "file:src/App.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/main.jsx",
+   "target": "file:src/styles/animations.css",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/main.jsx",
+   "target": "file:src/styles/app.css",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/main.jsx",
+   "target": "file:src/styles/cards.css",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/main.jsx",
+   "target": "file:src/styles/charts.css",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/main.jsx",
+   "target": "file:src/styles/compare.css",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/main.jsx",
+   "target": "file:src/styles/forms.css",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/main.jsx",
+   "target": "file:src/styles/gauge.css",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/main.jsx",
+   "target": "file:src/styles/inspector.css",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/main.jsx",
+   "target": "file:src/styles/kanban.css",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/main.jsx",
+   "target": "file:src/styles/market.css",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/main.jsx",
+   "target": "file:src/styles/menu.css",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/main.jsx",
+   "target": "file:src/styles/polish.css",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/main.jsx",
+   "target": "file:src/styles/portfolio.css",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/main.jsx",
+   "target": "file:src/styles/responsive.css",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/main.jsx",
+   "target": "file:src/styles/screener.css",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/main.jsx",
+   "target": "file:src/styles/sentiment.css",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/main.jsx",
+   "target": "file:src/styles/themes.css",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/main.jsx",
+   "target": "file:src/styles/tokens.css",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/dock.test.js",
+   "target": "file:src/data/dock.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/NotificationCenter.jsx",
+   "target": "function:src/components/NotificationCenter.jsx:NotificationCenter",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/NotificationCenter.jsx",
+   "target": "function:src/components/NotificationCenter.jsx:NotificationCenter",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  }
+ ]
+}

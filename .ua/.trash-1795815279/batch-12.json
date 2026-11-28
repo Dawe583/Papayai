@@ -1,0 +1,564 @@
+{
+ "nodes": [
+  {
+   "id": "file:supabase/functions/morning-brief/digest-core.mjs",
+   "type": "file",
+   "name": "digest-core.mjs",
+   "summary": "Pure digest logic for the server-side morning brief: timezone-aware due-subscription selection and overdue-invoice digest content building. Runtime-agnostic with no IO.",
+   "tags": [
+    "digest",
+    "morning-brief",
+    "pure-logic",
+    "timezone",
+    "overdue-invoices"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/functions/morning-brief/digest-core.mjs"
+  },
+  {
+   "id": "function:supabase/functions/morning-brief/digest-core.mjs:localCivilTime",
+   "type": "function",
+   "name": "localCivilTime",
+   "summary": "Converts an instant to local civil date/hour/minute in a given IANA timezone using Intl.DateTimeFormat; returns null for invalid input or zone.",
+   "tags": [
+    "timezone",
+    "date",
+    "intl"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/morning-brief/digest-core.mjs",
+   "lineRange": [
+    9,
+    32
+   ]
+  },
+  {
+   "id": "function:supabase/functions/morning-brief/digest-core.mjs:isSubscriptionDue",
+   "type": "function",
+   "name": "isSubscriptionDue",
+   "summary": "Determines whether a push subscription is due for sending: enabled, valid hour/minute, local time reached schedule, and not yet sent for that local date.",
+   "tags": [
+    "subscription",
+    "due-check",
+    "schedule"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/morning-brief/digest-core.mjs",
+   "lineRange": [
+    37,
+    47
+   ]
+  },
+  {
+   "id": "function:supabase/functions/morning-brief/digest-core.mjs:selectDueSubscriptions",
+   "type": "function",
+   "name": "selectDueSubscriptions",
+   "summary": "Filters a list of push subscriptions down to those due at the given instant, pairing each with its local date.",
+   "tags": [
+    "subscription",
+    "filter",
+    "due"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/morning-brief/digest-core.mjs",
+   "lineRange": [
+    49,
+    58
+   ]
+  },
+  {
+   "id": "function:supabase/functions/morning-brief/digest-core.mjs:markSentUpdate",
+   "type": "function",
+   "name": "markSentUpdate",
+   "summary": "Builds the patch object recording that a digest was sent for a local date.",
+   "tags": [
+    "patch",
+    "sent-marker"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/morning-brief/digest-core.mjs",
+   "lineRange": [
+    60,
+    65
+   ]
+  },
+  {
+   "id": "function:supabase/functions/morning-brief/digest-core.mjs:buildDigestContent",
+   "type": "function",
+   "name": "buildDigestContent",
+   "summary": "Builds morning-brief title and body from invoices: unpaid invoices overdue before the local date, sorted by days overdue, capped at 5 lines.",
+   "tags": [
+    "digest",
+    "invoices",
+    "overdue",
+    "content"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/functions/morning-brief/digest-core.mjs",
+   "lineRange": [
+    95,
+    118
+   ]
+  },
+  {
+   "id": "file:supabase/functions/morning-brief/digest-core.test.mjs",
+   "type": "file",
+   "name": "digest-core.test.mjs",
+   "summary": "Node test suite for digest-core pure logic covering timezone conversion, due selection, and digest content building.",
+   "tags": [
+    "test",
+    "digest",
+    "node-test"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/morning-brief/digest-core.test.mjs"
+  },
+  {
+   "id": "file:supabase/functions/morning-brief/index.ts",
+   "type": "file",
+   "name": "index.ts",
+   "summary": "Supabase Edge Function (Deno) invoked on a schedule: finds due push subscriptions, builds invoice digests, encrypts and sends Web Push notifications, and prunes dead endpoints.",
+   "tags": [
+    "edge-function",
+    "web-push",
+    "deno",
+    "scheduler",
+    "supabase"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/functions/morning-brief/index.ts"
+  },
+  {
+   "id": "function:supabase/functions/morning-brief/index.ts:serviceKey",
+   "type": "function",
+   "name": "serviceKey",
+   "summary": "Resolves the Supabase service key from env with SB_SERVICE_ROLE preferred, then the SUPABASE_SECRET_KEYS dictionary, then legacy service role fallback.",
+   "tags": [
+    "env",
+    "secrets",
+    "service-key"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/functions/morning-brief/index.ts",
+   "lineRange": [
+    19,
+    34
+   ]
+  },
+  {
+   "id": "function:supabase/functions/morning-brief/index.ts:rest",
+   "type": "function",
+   "name": "rest",
+   "summary": "Minimal Supabase REST helper performing fetch against /rest/v1 with correct apikey/authorization headers and a 15s timeout.",
+   "tags": [
+    "rest",
+    "supabase",
+    "fetch"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/morning-brief/index.ts",
+   "lineRange": [
+    46,
+    57
+   ]
+  },
+  {
+   "id": "function:supabase/functions/morning-brief/index.ts:sendWebPush",
+   "type": "function",
+   "name": "sendWebPush",
+   "summary": "Encrypts the payload, builds the VAPID JWT, and POSTs the Web Push notification to the subscription endpoint with aes128gcm encoding.",
+   "tags": [
+    "web-push",
+    "vapid",
+    "encryption"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/functions/morning-brief/index.ts",
+   "lineRange": [
+    59,
+    82
+   ]
+  },
+  {
+   "id": "function:supabase/functions/morning-brief/index.ts:serveHandler",
+   "type": "function",
+   "name": "serveHandler",
+   "summary": "Deno.serve entrypoint: validates env secrets, queries due subscriptions, sends digest pushes per user, deletes gone endpoints (404/410), patches sent markers, and returns a run report.",
+   "tags": [
+    "entrypoint",
+    "scheduler",
+    "digest",
+    "push"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/functions/morning-brief/index.ts",
+   "lineRange": [
+    84,
+    145
+   ]
+  },
+  {
+   "id": "file:supabase/functions/morning-brief/push-crypto.mjs",
+   "type": "file",
+   "name": "push-crypto.mjs",
+   "summary": "RFC 8291/RFC 8188 Web Push payload encryption (aes128gcm, ECDH P-256, HKDF) and VAPID ES256 JWT signing, runtime-agnostic via WebCrypto.",
+   "tags": [
+    "web-push",
+    "encryption",
+    "vapid",
+    "rfc8291",
+    "webcrypto"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/functions/morning-brief/push-crypto.mjs"
+  },
+  {
+   "id": "function:supabase/functions/morning-brief/push-crypto.mjs:hkdfExpand",
+   "type": "function",
+   "name": "hkdfExpand",
+   "summary": "HKDF-Expand implementation over WebCrypto HMAC producing a key of requested length.",
+   "tags": [
+    "hkdf",
+    "crypto",
+    "hmac"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/morning-brief/push-crypto.mjs",
+   "lineRange": [
+    43,
+    57
+   ]
+  },
+  {
+   "id": "function:supabase/functions/morning-brief/push-crypto.mjs:encryptPushPayload",
+   "type": "function",
+   "name": "encryptPushPayload",
+   "summary": "Encrypts a Web Push payload per RFC 8291/8188: ephemeral ECDH key agreement, HKDF chain to CEK and nonce, AES-GCM encryption, and aes128gcm header construction.",
+   "tags": [
+    "encryption",
+    "aes128gcm",
+    "ecdh",
+    "web-push"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/functions/morning-brief/push-crypto.mjs",
+   "lineRange": [
+    61,
+    110
+   ]
+  },
+  {
+   "id": "function:supabase/functions/morning-brief/push-crypto.mjs:buildVapidJwt",
+   "type": "function",
+   "name": "buildVapidJwt",
+   "summary": "Builds a signed VAPID ES256 JWT (aud, exp, sub claims) from a private JWK for Web Push authorization.",
+   "tags": [
+    "vapid",
+    "jwt",
+    "es256",
+    "signing"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/functions/morning-brief/push-crypto.mjs",
+   "lineRange": [
+    114,
+    138
+   ]
+  },
+  {
+   "id": "file:supabase/functions/morning-brief/push-crypto.test.mjs",
+   "type": "file",
+   "name": "push-crypto.test.mjs",
+   "summary": "Node test suite for push-crypto: mirrors the encryption with an independent decrypt implementation to verify RFC 8291 round-trips and VAPID JWT structure.",
+   "tags": [
+    "test",
+    "web-push",
+    "crypto",
+    "round-trip"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/functions/morning-brief/push-crypto.test.mjs"
+  },
+  {
+   "id": "function:supabase/functions/morning-brief/push-crypto.test.mjs:hkdfExpand",
+   "type": "function",
+   "name": "hkdfExpand",
+   "summary": "Test-side HKDF-Expand mirror used by the independent decryptor.",
+   "tags": [
+    "hkdf",
+    "test",
+    "mirror"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/morning-brief/push-crypto.test.mjs",
+   "lineRange": [
+    35,
+    49
+   ]
+  },
+  {
+   "id": "function:supabase/functions/morning-brief/push-crypto.test.mjs:decryptMirror",
+   "type": "function",
+   "name": "decryptMirror",
+   "summary": "Independent aes128gcm decryption mirror validating that encryptPushPayload output round-trips correctly.",
+   "tags": [
+    "decrypt",
+    "test",
+    "verification"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/functions/morning-brief/push-crypto.test.mjs",
+   "lineRange": [
+    60,
+    76
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:supabase/functions/morning-brief/digest-core.mjs",
+   "target": "function:supabase/functions/morning-brief/digest-core.mjs:localCivilTime",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/digest-core.mjs",
+   "target": "function:supabase/functions/morning-brief/digest-core.mjs:isSubscriptionDue",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/digest-core.mjs",
+   "target": "function:supabase/functions/morning-brief/digest-core.mjs:selectDueSubscriptions",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/digest-core.mjs",
+   "target": "function:supabase/functions/morning-brief/digest-core.mjs:markSentUpdate",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/digest-core.mjs",
+   "target": "function:supabase/functions/morning-brief/digest-core.mjs:buildDigestContent",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/index.ts",
+   "target": "function:supabase/functions/morning-brief/index.ts:serviceKey",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/index.ts",
+   "target": "function:supabase/functions/morning-brief/index.ts:rest",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/index.ts",
+   "target": "function:supabase/functions/morning-brief/index.ts:sendWebPush",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/index.ts",
+   "target": "function:supabase/functions/morning-brief/index.ts:serveHandler",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/push-crypto.mjs",
+   "target": "function:supabase/functions/morning-brief/push-crypto.mjs:hkdfExpand",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/push-crypto.mjs",
+   "target": "function:supabase/functions/morning-brief/push-crypto.mjs:encryptPushPayload",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/push-crypto.mjs",
+   "target": "function:supabase/functions/morning-brief/push-crypto.mjs:buildVapidJwt",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/push-crypto.test.mjs",
+   "target": "function:supabase/functions/morning-brief/push-crypto.test.mjs:hkdfExpand",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/push-crypto.test.mjs",
+   "target": "function:supabase/functions/morning-brief/push-crypto.test.mjs:decryptMirror",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/digest-core.mjs",
+   "target": "function:supabase/functions/morning-brief/digest-core.mjs:localCivilTime",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/digest-core.mjs",
+   "target": "function:supabase/functions/morning-brief/digest-core.mjs:isSubscriptionDue",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/digest-core.mjs",
+   "target": "function:supabase/functions/morning-brief/digest-core.mjs:selectDueSubscriptions",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/digest-core.mjs",
+   "target": "function:supabase/functions/morning-brief/digest-core.mjs:markSentUpdate",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/digest-core.mjs",
+   "target": "function:supabase/functions/morning-brief/digest-core.mjs:buildDigestContent",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/push-crypto.mjs",
+   "target": "function:supabase/functions/morning-brief/push-crypto.mjs:encryptPushPayload",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/push-crypto.mjs",
+   "target": "function:supabase/functions/morning-brief/push-crypto.mjs:buildVapidJwt",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/digest-core.test.mjs",
+   "target": "file:supabase/functions/morning-brief/digest-core.mjs",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/index.ts",
+   "target": "file:supabase/functions/morning-brief/digest-core.mjs",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/index.ts",
+   "target": "file:supabase/functions/morning-brief/push-crypto.mjs",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/push-crypto.test.mjs",
+   "target": "file:supabase/functions/morning-brief/push-crypto.mjs",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "function:supabase/functions/morning-brief/index.ts:serveHandler",
+   "target": "function:supabase/functions/morning-brief/digest-core.mjs:selectDueSubscriptions",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:supabase/functions/morning-brief/index.ts:serveHandler",
+   "target": "function:supabase/functions/morning-brief/digest-core.mjs:buildDigestContent",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:supabase/functions/morning-brief/index.ts:serveHandler",
+   "target": "function:supabase/functions/morning-brief/digest-core.mjs:markSentUpdate",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:supabase/functions/morning-brief/index.ts:serveHandler",
+   "target": "function:supabase/functions/morning-brief/index.ts:sendWebPush",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:supabase/functions/morning-brief/index.ts:sendWebPush",
+   "target": "function:supabase/functions/morning-brief/push-crypto.mjs:encryptPushPayload",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:supabase/functions/morning-brief/index.ts:sendWebPush",
+   "target": "function:supabase/functions/morning-brief/push-crypto.mjs:buildVapidJwt",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:supabase/functions/morning-brief/index.ts:serveHandler",
+   "target": "function:supabase/functions/morning-brief/index.ts:rest",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:supabase/functions/morning-brief/digest-core.mjs:isSubscriptionDue",
+   "target": "function:supabase/functions/morning-brief/digest-core.mjs:localCivilTime",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/digest-core.mjs",
+   "target": "file:supabase/functions/morning-brief/digest-core.test.mjs",
+   "type": "tested_by",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/push-crypto.mjs",
+   "target": "file:supabase/functions/morning-brief/push-crypto.test.mjs",
+   "type": "tested_by",
+   "weight": 0.5,
+   "direction": "forward"
+  }
+ ]
+}

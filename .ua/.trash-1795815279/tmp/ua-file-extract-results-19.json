@@ -1,0 +1,37 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 0,
+  "filesSkipped": [
+    "src/styles/animations.css",
+    "src/styles/app.css",
+    "src/styles/cards.css",
+    "src/styles/charts.css",
+    "src/styles/compare.css",
+    "src/styles/forms.css",
+    "src/styles/gauge.css",
+    "src/styles/inspector.css",
+    "src/styles/kanban.css",
+    "src/styles/market.css",
+    "src/styles/menu.css",
+    "src/styles/polish.css",
+    "src/styles/portfolio.css",
+    "src/styles/responsive.css",
+    "src/styles/screener.css",
+    "src/styles/sentiment.css",
+    "src/styles/themes.css",
+    "src/styles/tokens.css"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 0,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": []
+}

@@ -1,0 +1,1797 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 5,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 5,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 5,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "src/components/CashForecastPanel.jsx",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 525,
+      "nonEmptyLines": 498,
+      "functions": [
+        {
+          "name": "emptyState",
+          "startLine": 26,
+          "endLine": 28,
+          "params": []
+        },
+        {
+          "name": "forecastWarningText",
+          "startLine": 30,
+          "endLine": 33,
+          "params": [
+            "warning"
+          ]
+        },
+        {
+          "name": "cashAmount",
+          "startLine": 35,
+          "endLine": 47,
+          "params": [
+            "value",
+            "currency"
+          ]
+        },
+        {
+          "name": "estimateSummary",
+          "startLine": 49,
+          "endLine": 59,
+          "params": [
+            "estimate"
+          ]
+        },
+        {
+          "name": "CashForecastPanel",
+          "startLine": 61,
+          "endLine": 525,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "CashForecastPanel",
+          "line": 61,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "forecastWarningText",
+          "callee": "format",
+          "lineNumber": 32
+        },
+        {
+          "caller": "cashAmount",
+          "callee": "Number",
+          "lineNumber": 36
+        },
+        {
+          "caller": "cashAmount",
+          "callee": "Number.isFinite",
+          "lineNumber": 37
+        },
+        {
+          "caller": "cashAmount",
+          "callee": "new Intl.NumberFormat(\"en-US\", {\n      style: \"currency\",\n      currency,\n      maximumFractionDigits: 2,\n    }).format",
+          "lineNumber": 39
+        },
+        {
+          "caller": "cashAmount",
+          "callee": "String",
+          "lineNumber": 45
+        },
+        {
+          "caller": "estimateSummary",
+          "callee": "CURRENCIES.includes",
+          "lineNumber": 50
+        },
+        {
+          "caller": "estimateSummary",
+          "callee": "Number",
+          "lineNumber": 51
+        },
+        {
+          "caller": "estimateSummary",
+          "callee": "Number.isFinite",
+          "lineNumber": 55
+        },
+        {
+          "caller": "estimateSummary",
+          "callee": "cashAmount",
+          "lineNumber": 58
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "useState",
+          "lineNumber": 62
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "useState",
+          "lineNumber": 63
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "useState",
+          "lineNumber": 64
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "useState",
+          "lineNumber": 65
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "useState",
+          "lineNumber": 66
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "useEffect",
+          "lineNumber": 68
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "setInputs",
+          "lineNumber": 70
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "readCashForecastState",
+          "lineNumber": 70
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "setBaseline",
+          "lineNumber": 71
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "readForecastBaseline",
+          "lineNumber": 71
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "useEffect",
+          "lineNumber": 74
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "writeCashForecastState",
+          "lineNumber": 76
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "useMemo",
+          "lineNumber": 79
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "buildCashForecast",
+          "lineNumber": 82
+        },
+        {
+          "caller": "updateInput",
+          "callee": "setInputs",
+          "lineNumber": 96
+        },
+        {
+          "caller": "updateOpeningBalance",
+          "callee": "setInputs",
+          "lineNumber": 100
+        },
+        {
+          "caller": "submitEstimate",
+          "callee": "event.preventDefault",
+          "lineNumber": 110
+        },
+        {
+          "caller": "submitEstimate",
+          "callee": "Number",
+          "lineNumber": 111
+        },
+        {
+          "caller": "submitEstimate",
+          "callee": "draft.label.trim",
+          "lineNumber": 112
+        },
+        {
+          "caller": "submitEstimate",
+          "callee": "Number.isFinite",
+          "lineNumber": 112
+        },
+        {
+          "caller": "submitEstimate",
+          "callee": "setInputs",
+          "lineNumber": 115
+        },
+        {
+          "caller": "submitEstimate",
+          "callee": "current.estimates.map",
+          "lineNumber": 117
+        },
+        {
+          "caller": "submitEstimate",
+          "callee": "draft.label.trim",
+          "lineNumber": 119
+        },
+        {
+          "caller": "submitEstimate",
+          "callee": "setEditingEstimateId",
+          "lineNumber": 123
+        },
+        {
+          "caller": "submitEstimate",
+          "callee": "Date.now",
+          "lineNumber": 126
+        },
+        {
+          "caller": "submitEstimate",
+          "callee": "Math.random().toString(36).slice",
+          "lineNumber": 126
+        },
+        {
+          "caller": "submitEstimate",
+          "callee": "Math.random().toString",
+          "lineNumber": 126
+        },
+        {
+          "caller": "submitEstimate",
+          "callee": "Math.random",
+          "lineNumber": 126
+        },
+        {
+          "caller": "submitEstimate",
+          "callee": "draft.label.trim",
+          "lineNumber": 127
+        },
+        {
+          "caller": "submitEstimate",
+          "callee": "setInputs",
+          "lineNumber": 133
+        },
+        {
+          "caller": "submitEstimate",
+          "callee": "setDraft",
+          "lineNumber": 135
+        },
+        {
+          "caller": "startEditEstimate",
+          "callee": "setEditingEstimateId",
+          "lineNumber": 139
+        },
+        {
+          "caller": "startEditEstimate",
+          "callee": "setDraft",
+          "lineNumber": 140
+        },
+        {
+          "caller": "startEditEstimate",
+          "callee": "String",
+          "lineNumber": 143
+        },
+        {
+          "caller": "cancelEditEstimate",
+          "callee": "setEditingEstimateId",
+          "lineNumber": 150
+        },
+        {
+          "caller": "cancelEditEstimate",
+          "callee": "setDraft",
+          "lineNumber": 151
+        },
+        {
+          "caller": "saveBaseline",
+          "callee": "new Date().toISOString",
+          "lineNumber": 158
+        },
+        {
+          "caller": "saveBaseline",
+          "callee": "Object.fromEntries",
+          "lineNumber": 160
+        },
+        {
+          "caller": "saveBaseline",
+          "callee": "Object.entries(forecast.openingBalances).map",
+          "lineNumber": 161
+        },
+        {
+          "caller": "saveBaseline",
+          "callee": "Object.entries",
+          "lineNumber": 161
+        },
+        {
+          "caller": "saveBaseline",
+          "callee": "forecast.weeks.map",
+          "lineNumber": 163
+        },
+        {
+          "caller": "saveBaseline",
+          "callee": "Object.fromEntries",
+          "lineNumber": 165
+        },
+        {
+          "caller": "saveBaseline",
+          "callee": "Object.entries(week.totals).map",
+          "lineNumber": 166
+        },
+        {
+          "caller": "saveBaseline",
+          "callee": "Object.entries",
+          "lineNumber": 166
+        },
+        {
+          "caller": "saveBaseline",
+          "callee": "writeForecastBaseline",
+          "lineNumber": 173
+        },
+        {
+          "caller": "saveBaseline",
+          "callee": "setBaseline",
+          "lineNumber": 173
+        },
+        {
+          "caller": "removeBaseline",
+          "callee": "deleteForecastBaseline",
+          "lineNumber": 177
+        },
+        {
+          "caller": "removeBaseline",
+          "callee": "setBaseline",
+          "lineNumber": 177
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "useMemo",
+          "lineNumber": 180
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "compareForecastBaseline",
+          "lineNumber": 182
+        },
+        {
+          "caller": "toggleWeek",
+          "callee": "setExpandedWeek",
+          "lineNumber": 186
+        },
+        {
+          "caller": "removeEstimate",
+          "callee": "setInputs",
+          "lineNumber": 194
+        },
+        {
+          "caller": "removeEstimate",
+          "callee": "current.estimates.filter",
+          "lineNumber": 196
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "updateInput",
+          "lineNumber": 220
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "CURRENCIES.map",
+          "lineNumber": 225
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "updateOpeningBalance",
+          "lineNumber": 234
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "setDraft",
+          "lineNumber": 250
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "setDraft",
+          "lineNumber": 260
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "setDraft",
+          "lineNumber": 273
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "setDraft",
+          "lineNumber": 282
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "setDraft",
+          "lineNumber": 295
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "CURRENCIES.map",
+          "lineNumber": 299
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "inputs.estimates.map",
+          "lineNumber": 313
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "estimateSummary",
+          "lineNumber": 316
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "startEditEstimate",
+          "lineNumber": 321
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "removeEstimate",
+          "lineNumber": 329
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "forecast.warnings.map",
+          "lineNumber": 347
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "forecastWarningText",
+          "lineNumber": 349
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "forecast.currencies.map",
+          "lineNumber": 358
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "cashAmount",
+          "lineNumber": 365
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "forecast.weeks.map",
+          "lineNumber": 381
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "weekContributors",
+          "lineNumber": 384
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "toggleWeek",
+          "lineNumber": 394
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "cashAmount",
+          "lineNumber": 399
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "cashAmount",
+          "lineNumber": 400
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "cashAmount",
+          "lineNumber": 401
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "contributors.map",
+          "lineNumber": 410
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "cashAmount",
+          "lineNumber": 417
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "event.stopPropagation",
+          "lineNumber": 422
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "onOpenInvoice",
+          "lineNumber": 422
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "event.stopPropagation",
+          "lineNumber": 432
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "onOpenSubscription",
+          "lineNumber": 432
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "event.stopPropagation",
+          "lineNumber": 443
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "inputs.estimates.find",
+          "lineNumber": 444
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "startEditEstimate",
+          "lineNumber": 445
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "baseline.savedAt.slice",
+          "lineNumber": 479
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "comparison.weeks.map",
+          "lineNumber": 504
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "cashAmount",
+          "lineNumber": 507
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "cashAmount",
+          "lineNumber": 508
+        },
+        {
+          "caller": "CashForecastPanel",
+          "callee": "cashAmount",
+          "lineNumber": 510
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/cashForecast.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 343,
+      "nonEmptyLines": 317,
+      "functions": [
+        {
+          "name": "isCalendarDate",
+          "startLine": 8,
+          "endLine": 18,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "dateOnly",
+          "startLine": 20,
+          "endLine": 24,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "addDays",
+          "startLine": 26,
+          "endLine": 29,
+          "params": [
+            "date",
+            "days"
+          ]
+        },
+        {
+          "name": "amountOrNull",
+          "startLine": 31,
+          "endLine": 35,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "roundMoney",
+          "startLine": 37,
+          "endLine": 39,
+          "params": [
+            "amount"
+          ]
+        },
+        {
+          "name": "isUnpaidInvoice",
+          "startLine": 41,
+          "endLine": 46,
+          "params": [
+            "invoice"
+          ]
+        },
+        {
+          "name": "currencyOrNull",
+          "startLine": 48,
+          "endLine": 51,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "dateIndex",
+          "startLine": 53,
+          "endLine": 59,
+          "params": [
+            "date",
+            "asOfDate"
+          ]
+        },
+        {
+          "name": "buildCashForecast",
+          "startLine": 61,
+          "endLine": 271,
+          "params": []
+        },
+        {
+          "name": "weekContributors",
+          "startLine": 276,
+          "endLine": 293,
+          "params": [
+            "forecast",
+            "weekIndex",
+            "currency"
+          ]
+        },
+        {
+          "name": "weeklyActuals",
+          "startLine": 297,
+          "endLine": 317,
+          "params": [
+            "payments",
+            "asOfDate"
+          ]
+        },
+        {
+          "name": "compareForecastBaseline",
+          "startLine": 321,
+          "endLine": 343,
+          "params": [
+            "baseline",
+            "payments"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "buildCashForecast",
+          "line": 61,
+          "isDefault": false
+        },
+        {
+          "name": "weekContributors",
+          "line": 276,
+          "isDefault": false
+        },
+        {
+          "name": "weeklyActuals",
+          "line": 297,
+          "isDefault": false
+        },
+        {
+          "name": "compareForecastBaseline",
+          "line": 321,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "isCalendarDate",
+          "callee": "/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec",
+          "lineNumber": 10
+        },
+        {
+          "caller": "isCalendarDate",
+          "callee": "Date.UTC",
+          "lineNumber": 12
+        },
+        {
+          "caller": "isCalendarDate",
+          "callee": "Number",
+          "lineNumber": 12
+        },
+        {
+          "caller": "isCalendarDate",
+          "callee": "Number",
+          "lineNumber": 12
+        },
+        {
+          "caller": "isCalendarDate",
+          "callee": "Number",
+          "lineNumber": 12
+        },
+        {
+          "caller": "isCalendarDate",
+          "callee": "date.getUTCFullYear",
+          "lineNumber": 14
+        },
+        {
+          "caller": "isCalendarDate",
+          "callee": "Number",
+          "lineNumber": 14
+        },
+        {
+          "caller": "isCalendarDate",
+          "callee": "date.getUTCMonth",
+          "lineNumber": 15
+        },
+        {
+          "caller": "isCalendarDate",
+          "callee": "Number",
+          "lineNumber": 15
+        },
+        {
+          "caller": "isCalendarDate",
+          "callee": "date.getUTCDate",
+          "lineNumber": 16
+        },
+        {
+          "caller": "isCalendarDate",
+          "callee": "Number",
+          "lineNumber": 16
+        },
+        {
+          "caller": "dateOnly",
+          "callee": "value.slice",
+          "lineNumber": 22
+        },
+        {
+          "caller": "dateOnly",
+          "callee": "isCalendarDate",
+          "lineNumber": 23
+        },
+        {
+          "caller": "addDays",
+          "callee": "date.split(\"-\").map",
+          "lineNumber": 27
+        },
+        {
+          "caller": "addDays",
+          "callee": "date.split",
+          "lineNumber": 27
+        },
+        {
+          "caller": "addDays",
+          "callee": "new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice",
+          "lineNumber": 28
+        },
+        {
+          "caller": "addDays",
+          "callee": "new Date(Date.UTC(year, month - 1, day + days)).toISOString",
+          "lineNumber": 28
+        },
+        {
+          "caller": "addDays",
+          "callee": "Date.UTC",
+          "lineNumber": 28
+        },
+        {
+          "caller": "amountOrNull",
+          "callee": "String(value).trim",
+          "lineNumber": 32
+        },
+        {
+          "caller": "amountOrNull",
+          "callee": "String",
+          "lineNumber": 32
+        },
+        {
+          "caller": "amountOrNull",
+          "callee": "Number",
+          "lineNumber": 33
+        },
+        {
+          "caller": "amountOrNull",
+          "callee": "Number.isFinite",
+          "lineNumber": 34
+        },
+        {
+          "caller": "amountOrNull",
+          "callee": "roundMoney",
+          "lineNumber": 34
+        },
+        {
+          "caller": "roundMoney",
+          "callee": "Math.round",
+          "lineNumber": 38
+        },
+        {
+          "caller": "isUnpaidInvoice",
+          "callee": "String(invoice.status || invoice.stav || \"\").trim().toLowerCase",
+          "lineNumber": 42
+        },
+        {
+          "caller": "isUnpaidInvoice",
+          "callee": "String(invoice.status || invoice.stav || \"\").trim",
+          "lineNumber": 42
+        },
+        {
+          "caller": "isUnpaidInvoice",
+          "callee": "String",
+          "lineNumber": 42
+        },
+        {
+          "caller": "isUnpaidInvoice",
+          "callee": "[\"paid\", \"zaplaceno\"].includes",
+          "lineNumber": 43
+        },
+        {
+          "caller": "isUnpaidInvoice",
+          "callee": "[\"unpaid\", \"nezaplaceno\"].includes",
+          "lineNumber": 44
+        },
+        {
+          "caller": "currencyOrNull",
+          "callee": "String(value || \"\").trim().toUpperCase",
+          "lineNumber": 49
+        },
+        {
+          "caller": "currencyOrNull",
+          "callee": "String(value || \"\").trim",
+          "lineNumber": 49
+        },
+        {
+          "caller": "currencyOrNull",
+          "callee": "String",
+          "lineNumber": 49
+        },
+        {
+          "caller": "currencyOrNull",
+          "callee": "SUPPORTED_CURRENCIES.has",
+          "lineNumber": 50
+        },
+        {
+          "caller": "dateIndex",
+          "callee": "asOfDate.split(\"-\").map",
+          "lineNumber": 54
+        },
+        {
+          "caller": "dateIndex",
+          "callee": "asOfDate.split",
+          "lineNumber": 54
+        },
+        {
+          "caller": "dateIndex",
+          "callee": "date.split(\"-\").map",
+          "lineNumber": 55
+        },
+        {
+          "caller": "dateIndex",
+          "callee": "date.split",
+          "lineNumber": 55
+        },
+        {
+          "caller": "dateIndex",
+          "callee": "Date.UTC",
+          "lineNumber": 56
+        },
+        {
+          "caller": "dateIndex",
+          "callee": "Date.UTC",
+          "lineNumber": 57
+        },
+        {
+          "caller": "dateIndex",
+          "callee": "Math.floor",
+          "lineNumber": 58
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "isCalendarDate",
+          "lineNumber": 69
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "addDays",
+          "lineNumber": 73
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "Array.from",
+          "lineNumber": 77
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "addDays",
+          "lineNumber": 78
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "addDays",
+          "lineNumber": 79
+        },
+        {
+          "caller": "warn",
+          "callee": "warnings.push",
+          "lineNumber": 85
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "Object.entries",
+          "lineNumber": 88
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "currencyOrNull",
+          "lineNumber": 89
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "warn",
+          "lineNumber": 91
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "currencies.add",
+          "lineNumber": 94
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "amountOrNull",
+          "lineNumber": 95
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "warn",
+          "lineNumber": 98
+        },
+        {
+          "caller": "addItem",
+          "callee": "dateIndex",
+          "lineNumber": 106
+        },
+        {
+          "caller": "addItem",
+          "callee": "currencies.add",
+          "lineNumber": 108
+        },
+        {
+          "caller": "addItem",
+          "callee": "weeks[index].items.push",
+          "lineNumber": 109
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "Array.isArray",
+          "lineNumber": 112
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "dateOnly",
+          "lineNumber": 114
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "warn",
+          "lineNumber": 115
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "warn",
+          "lineNumber": 116
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "Array.isArray",
+          "lineNumber": 119
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "isUnpaidInvoice",
+          "lineNumber": 120
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "dateOnly",
+          "lineNumber": 121
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "warn",
+          "lineNumber": 123
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "warn",
+          "lineNumber": 127
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "amountOrNull",
+          "lineNumber": 131
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "currencyOrNull",
+          "lineNumber": 132
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "warn",
+          "lineNumber": 134
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "warn",
+          "lineNumber": 138
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "addItem",
+          "lineNumber": 141
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "Math.abs",
+          "lineNumber": 145
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "Array.isArray",
+          "lineNumber": 152
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "dateOnly",
+          "lineNumber": 154
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "warn",
+          "lineNumber": 157
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "warn",
+          "lineNumber": 161
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "warn",
+          "lineNumber": 166
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "amountOrNull",
+          "lineNumber": 169
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "currencyOrNull",
+          "lineNumber": 170
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "warn",
+          "lineNumber": 172
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "warn",
+          "lineNumber": 176
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "addItem",
+          "lineNumber": 182
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "Math.abs",
+          "lineNumber": 186
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "advanceSubscriptionDate",
+          "lineNumber": 191
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "Array.isArray",
+          "lineNumber": 195
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "dateOnly",
+          "lineNumber": 197
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "currencyOrNull",
+          "lineNumber": 198
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "warn",
+          "lineNumber": 200
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "warn",
+          "lineNumber": 204
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "amountOrNull",
+          "lineNumber": 207
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "[\"income\", \"expense\"].includes",
+          "lineNumber": 208
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "warn",
+          "lineNumber": 209
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "warn",
+          "lineNumber": 213
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "addItem",
+          "lineNumber": 216
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "[...currencies].sort",
+          "lineNumber": 227
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "warnings.push",
+          "lineNumber": 229
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "week.items.sort",
+          "lineNumber": 233
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "a.date.localeCompare",
+          "lineNumber": 234
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "a.classification.localeCompare",
+          "lineNumber": 234
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "String(a.id).localeCompare",
+          "lineNumber": 235
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "String",
+          "lineNumber": 235
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "String",
+          "lineNumber": 235
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "Object.fromEntries",
+          "lineNumber": 239
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "orderedCurrencies.map",
+          "lineNumber": 240
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "week.items\n        .filter((item) => item.currency === currency && item.classification === \"scheduled\")\n        .reduce",
+          "lineNumber": 244
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "week.items\n        .filter",
+          "lineNumber": 244
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "Math.round",
+          "lineNumber": 246
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "week.items\n        .filter((item) => item.currency === currency && item.classification === \"estimate\")\n        .reduce",
+          "lineNumber": 247
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "week.items\n        .filter",
+          "lineNumber": 247
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "Math.round",
+          "lineNumber": 249
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "roundMoney",
+          "lineNumber": 250
+        },
+        {
+          "caller": "buildCashForecast",
+          "callee": "roundMoney",
+          "lineNumber": 252
+        },
+        {
+          "caller": "weekContributors",
+          "callee": "Array.isArray",
+          "lineNumber": 277
+        },
+        {
+          "caller": "weekContributors",
+          "callee": "Array.isArray",
+          "lineNumber": 279
+        },
+        {
+          "caller": "weekContributors",
+          "callee": "week.items\n    .filter((item) => item.currency === currency)\n    .map((item) => ({\n      id: item.id,\n      date: item.date,\n      label: item.label,\n      amount: item.amount,\n      currency: item.currency,\n      classification: item.classification,\n      source: item.source,\n      sourceKind: item.source === \"assumption\" ? \"estimate\" : item.source,\n    }))\n    .sort",
+          "lineNumber": 280
+        },
+        {
+          "caller": "weekContributors",
+          "callee": "week.items\n    .filter((item) => item.currency === currency)\n    .map",
+          "lineNumber": 280
+        },
+        {
+          "caller": "weekContributors",
+          "callee": "week.items\n    .filter",
+          "lineNumber": 280
+        },
+        {
+          "caller": "weekContributors",
+          "callee": "a.date.localeCompare",
+          "lineNumber": 292
+        },
+        {
+          "caller": "weekContributors",
+          "callee": "String(a.id).localeCompare",
+          "lineNumber": 292
+        },
+        {
+          "caller": "weekContributors",
+          "callee": "String",
+          "lineNumber": 292
+        },
+        {
+          "caller": "weekContributors",
+          "callee": "String",
+          "lineNumber": 292
+        },
+        {
+          "caller": "weeklyActuals",
+          "callee": "Array.isArray",
+          "lineNumber": 298
+        },
+        {
+          "caller": "weeklyActuals",
+          "callee": "Array.from",
+          "lineNumber": 299
+        },
+        {
+          "caller": "weeklyActuals",
+          "callee": "Math.max",
+          "lineNumber": 299
+        },
+        {
+          "caller": "weeklyActuals",
+          "callee": "addDays",
+          "lineNumber": 300
+        },
+        {
+          "caller": "weeklyActuals",
+          "callee": "addDays",
+          "lineNumber": 301
+        },
+        {
+          "caller": "weeklyActuals",
+          "callee": "String((payment.data && payment.data.mena) || payment.mena || \"CZK\").trim().toUpperCase",
+          "lineNumber": 306
+        },
+        {
+          "caller": "weeklyActuals",
+          "callee": "String((payment.data && payment.data.mena) || payment.mena || \"CZK\").trim",
+          "lineNumber": 306
+        },
+        {
+          "caller": "weeklyActuals",
+          "callee": "String",
+          "lineNumber": 306
+        },
+        {
+          "caller": "weeklyActuals",
+          "callee": "dateOnly",
+          "lineNumber": 308
+        },
+        {
+          "caller": "weeklyActuals",
+          "callee": "dateIndex",
+          "lineNumber": 310
+        },
+        {
+          "caller": "weeklyActuals",
+          "callee": "Number",
+          "lineNumber": 312
+        },
+        {
+          "caller": "weeklyActuals",
+          "callee": "Number.isFinite",
+          "lineNumber": 313
+        },
+        {
+          "caller": "weeklyActuals",
+          "callee": "Math.round",
+          "lineNumber": 314
+        },
+        {
+          "caller": "compareForecastBaseline",
+          "callee": "isCalendarDate",
+          "lineNumber": 322
+        },
+        {
+          "caller": "compareForecastBaseline",
+          "callee": "Array.isArray",
+          "lineNumber": 325
+        },
+        {
+          "caller": "compareForecastBaseline",
+          "callee": "weeklyActuals",
+          "lineNumber": 326
+        },
+        {
+          "caller": "compareForecastBaseline",
+          "callee": "weeks.map",
+          "lineNumber": 332
+        },
+        {
+          "caller": "compareForecastBaseline",
+          "callee": "Number",
+          "lineNumber": 333
+        },
+        {
+          "caller": "compareForecastBaseline",
+          "callee": "Math.round",
+          "lineNumber": 339
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 4,
+        "functionCount": 12,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/cashForecast.test.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 213,
+      "nonEmptyLines": 198,
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/cashForecastStorage.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 102,
+      "nonEmptyLines": 91,
+      "functions": [
+        {
+          "name": "emptyState",
+          "startLine": 5,
+          "endLine": 7,
+          "params": []
+        },
+        {
+          "name": "resolveStorage",
+          "startLine": 9,
+          "endLine": 16,
+          "params": [
+            "explicitStorage"
+          ]
+        },
+        {
+          "name": "normalizeState",
+          "startLine": 18,
+          "endLine": 30,
+          "params": [
+            "state"
+          ]
+        },
+        {
+          "name": "readCashForecastState",
+          "startLine": 32,
+          "endLine": 43,
+          "params": [
+            "userId",
+            "explicitStorage"
+          ]
+        },
+        {
+          "name": "writeCashForecastState",
+          "startLine": 45,
+          "endLine": 53,
+          "params": [
+            "state",
+            "userId",
+            "explicitStorage"
+          ]
+        },
+        {
+          "name": "normalizeBaseline",
+          "startLine": 57,
+          "endLine": 69,
+          "params": [
+            "state"
+          ]
+        },
+        {
+          "name": "readForecastBaseline",
+          "startLine": 71,
+          "endLine": 80,
+          "params": [
+            "userId",
+            "explicitStorage"
+          ]
+        },
+        {
+          "name": "writeForecastBaseline",
+          "startLine": 82,
+          "endLine": 92,
+          "params": [
+            "baseline",
+            "userId",
+            "explicitStorage"
+          ]
+        },
+        {
+          "name": "deleteForecastBaseline",
+          "startLine": 94,
+          "endLine": 102,
+          "params": [
+            "userId",
+            "explicitStorage"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "CASH_FORECAST_STORAGE_KEY",
+          "line": 3,
+          "isDefault": false
+        },
+        {
+          "name": "readCashForecastState",
+          "line": 32,
+          "isDefault": false
+        },
+        {
+          "name": "writeCashForecastState",
+          "line": 45,
+          "isDefault": false
+        },
+        {
+          "name": "FORECAST_BASELINE_STORAGE_KEY",
+          "line": 55,
+          "isDefault": false
+        },
+        {
+          "name": "readForecastBaseline",
+          "line": 71,
+          "isDefault": false
+        },
+        {
+          "name": "writeForecastBaseline",
+          "line": 82,
+          "isDefault": false
+        },
+        {
+          "name": "deleteForecastBaseline",
+          "line": 94,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "normalizeState",
+          "callee": "Array.isArray",
+          "lineNumber": 21
+        },
+        {
+          "caller": "normalizeState",
+          "callee": "Array.isArray",
+          "lineNumber": 22
+        },
+        {
+          "caller": "normalizeState",
+          "callee": "source.estimates.filter",
+          "lineNumber": 23
+        },
+        {
+          "caller": "normalizeState",
+          "callee": "Array.isArray",
+          "lineNumber": 23
+        },
+        {
+          "caller": "readCashForecastState",
+          "callee": "scopedStorage",
+          "lineNumber": 34
+        },
+        {
+          "caller": "readCashForecastState",
+          "callee": "resolveStorage",
+          "lineNumber": 34
+        },
+        {
+          "caller": "readCashForecastState",
+          "callee": "storage.getItem",
+          "lineNumber": 35
+        },
+        {
+          "caller": "readCashForecastState",
+          "callee": "emptyState",
+          "lineNumber": 36
+        },
+        {
+          "caller": "readCashForecastState",
+          "callee": "JSON.parse",
+          "lineNumber": 37
+        },
+        {
+          "caller": "readCashForecastState",
+          "callee": "Array.isArray",
+          "lineNumber": 38
+        },
+        {
+          "caller": "readCashForecastState",
+          "callee": "emptyState",
+          "lineNumber": 38
+        },
+        {
+          "caller": "readCashForecastState",
+          "callee": "normalizeState",
+          "lineNumber": 39
+        },
+        {
+          "caller": "readCashForecastState",
+          "callee": "emptyState",
+          "lineNumber": 41
+        },
+        {
+          "caller": "writeCashForecastState",
+          "callee": "scopedStorage",
+          "lineNumber": 47
+        },
+        {
+          "caller": "writeCashForecastState",
+          "callee": "resolveStorage",
+          "lineNumber": 47
+        },
+        {
+          "caller": "writeCashForecastState",
+          "callee": "storage.setItem",
+          "lineNumber": 48
+        },
+        {
+          "caller": "writeCashForecastState",
+          "callee": "JSON.stringify",
+          "lineNumber": 48
+        },
+        {
+          "caller": "writeCashForecastState",
+          "callee": "normalizeState",
+          "lineNumber": 48
+        },
+        {
+          "caller": "normalizeBaseline",
+          "callee": "Array.isArray",
+          "lineNumber": 58
+        },
+        {
+          "caller": "normalizeBaseline",
+          "callee": "Array.isArray",
+          "lineNumber": 59
+        },
+        {
+          "caller": "normalizeBaseline",
+          "callee": "Array.isArray",
+          "lineNumber": 64
+        },
+        {
+          "caller": "readForecastBaseline",
+          "callee": "scopedStorage",
+          "lineNumber": 73
+        },
+        {
+          "caller": "readForecastBaseline",
+          "callee": "resolveStorage",
+          "lineNumber": 73
+        },
+        {
+          "caller": "readForecastBaseline",
+          "callee": "storage.getItem",
+          "lineNumber": 74
+        },
+        {
+          "caller": "readForecastBaseline",
+          "callee": "normalizeBaseline",
+          "lineNumber": 76
+        },
+        {
+          "caller": "readForecastBaseline",
+          "callee": "JSON.parse",
+          "lineNumber": 76
+        },
+        {
+          "caller": "writeForecastBaseline",
+          "callee": "normalizeBaseline",
+          "lineNumber": 84
+        },
+        {
+          "caller": "writeForecastBaseline",
+          "callee": "scopedStorage",
+          "lineNumber": 86
+        },
+        {
+          "caller": "writeForecastBaseline",
+          "callee": "resolveStorage",
+          "lineNumber": 86
+        },
+        {
+          "caller": "writeForecastBaseline",
+          "callee": "storage.setItem",
+          "lineNumber": 87
+        },
+        {
+          "caller": "writeForecastBaseline",
+          "callee": "JSON.stringify",
+          "lineNumber": 87
+        },
+        {
+          "caller": "deleteForecastBaseline",
+          "callee": "scopedStorage",
+          "lineNumber": 96
+        },
+        {
+          "caller": "deleteForecastBaseline",
+          "callee": "resolveStorage",
+          "lineNumber": 96
+        },
+        {
+          "caller": "deleteForecastBaseline",
+          "callee": "storage.removeItem",
+          "lineNumber": 97
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 7,
+        "functionCount": 9,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/cashForecastStorage.test.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 151,
+      "nonEmptyLines": 135,
+      "functions": [
+        {
+          "name": "createMemoryStorage",
+          "startLine": 15,
+          "endLine": 22,
+          "params": []
+        },
+        {
+          "name": "createMemoryStorageLocal",
+          "startLine": 48,
+          "endLine": 55,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "getItem",
+          "callee": "values.has",
+          "lineNumber": 18
+        },
+        {
+          "caller": "getItem",
+          "callee": "values.get",
+          "lineNumber": 18
+        },
+        {
+          "caller": "setItem",
+          "callee": "values.set",
+          "lineNumber": 19
+        },
+        {
+          "caller": "setItem",
+          "callee": "String",
+          "lineNumber": 19
+        },
+        {
+          "caller": "removeItem",
+          "callee": "values.delete",
+          "lineNumber": 20
+        },
+        {
+          "caller": "getItem",
+          "callee": "values.has",
+          "lineNumber": 51
+        },
+        {
+          "caller": "getItem",
+          "callee": "values.get",
+          "lineNumber": 51
+        },
+        {
+          "caller": "setItem",
+          "callee": "values.set",
+          "lineNumber": 52
+        },
+        {
+          "caller": "setItem",
+          "callee": "String",
+          "lineNumber": 52
+        },
+        {
+          "caller": "removeItem",
+          "callee": "values.delete",
+          "lineNumber": 53
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 0,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    }
+  ]
+}

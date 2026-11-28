@@ -1,0 +1,437 @@
+{
+  "nodes": [
+    {
+      "id": "table:supabase/migrations/20260919220000_li_backend_secrets.sql",
+      "type": "table",
+      "name": "20260919220000_li_backend_secrets.sql",
+      "filePath": "supabase/migrations/20260919220000_li_backend_secrets.sql",
+      "summary": "SQL migration for supabase/migrations/20260919220000_li_backend_secrets.sql (86 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "table:supabase/migrations/20260919230000_li_approve_message.sql",
+      "type": "table",
+      "name": "20260919230000_li_approve_message.sql",
+      "filePath": "supabase/migrations/20260919230000_li_approve_message.sql",
+      "summary": "SQL migration for supabase/migrations/20260919230000_li_approve_message.sql (68 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "table:supabase/migrations/20260919240000_li_nvidia_model.sql",
+      "type": "table",
+      "name": "20260919240000_li_nvidia_model.sql",
+      "filePath": "supabase/migrations/20260919240000_li_nvidia_model.sql",
+      "summary": "SQL migration for supabase/migrations/20260919240000_li_nvidia_model.sql (66 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "table:supabase/migrations/20260919250000_li_async_nvidia.sql",
+      "type": "table",
+      "name": "20260919250000_li_async_nvidia.sql",
+      "filePath": "supabase/migrations/20260919250000_li_async_nvidia.sql",
+      "summary": "SQL migration for supabase/migrations/20260919250000_li_async_nvidia.sql (81 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "table:supabase/migrations/20260919260000_li_nvidia_long_queue.sql",
+      "type": "table",
+      "name": "20260919260000_li_nvidia_long_queue.sql",
+      "filePath": "supabase/migrations/20260919260000_li_nvidia_long_queue.sql",
+      "summary": "SQL migration for supabase/migrations/20260919260000_li_nvidia_long_queue.sql (48 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:supabase/migrations/20260921143000_li_automatic_outreach.sql",
+      "type": "table",
+      "name": "20260921143000_li_automatic_outreach.sql",
+      "filePath": "supabase/migrations/20260921143000_li_automatic_outreach.sql",
+      "summary": "SQL migration for supabase/migrations/20260921143000_li_automatic_outreach.sql (35 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:supabase/migrations/20260921150000_li_single_outreach_limit.sql",
+      "type": "table",
+      "name": "20260921150000_li_single_outreach_limit.sql",
+      "filePath": "supabase/migrations/20260921150000_li_single_outreach_limit.sql",
+      "summary": "SQL migration for supabase/migrations/20260921150000_li_single_outreach_limit.sql (38 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:supabase/migrations/20260922000000_povoleni_rls.sql",
+      "type": "table",
+      "name": "20260922000000_povoleni_rls.sql",
+      "filePath": "supabase/migrations/20260922000000_povoleni_rls.sql",
+      "summary": "SQL migration for supabase/migrations/20260922000000_povoleni_rls.sql (13 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:supabase/migrations/20260922010000_li_search_usage_places.sql",
+      "type": "table",
+      "name": "20260922010000_li_search_usage_places.sql",
+      "filePath": "supabase/migrations/20260922010000_li_search_usage_places.sql",
+      "summary": "SQL migration for supabase/migrations/20260922010000_li_search_usage_places.sql (10 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:supabase/migrations/20260923165603_allow_approved_messages_anytime.sql",
+      "type": "table",
+      "name": "20260923165603_allow_approved_messages_anytime.sql",
+      "filePath": "supabase/migrations/20260923165603_allow_approved_messages_anytime.sql",
+      "summary": "SQL migration for supabase/migrations/20260923165603_allow_approved_messages_anytime.sql (96 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "table:supabase/migrations/20260923185022_allow_automatic_invites_anytime.sql",
+      "type": "table",
+      "name": "20260923185022_allow_automatic_invites_anytime.sql",
+      "filePath": "supabase/migrations/20260923185022_allow_automatic_invites_anytime.sql",
+      "summary": "SQL migration for supabase/migrations/20260923185022_allow_automatic_invites_anytime.sql (73 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "table:supabase/migrations/20260926090000_li_job_requeue.sql",
+      "type": "table",
+      "name": "20260926090000_li_job_requeue.sql",
+      "filePath": "supabase/migrations/20260926090000_li_job_requeue.sql",
+      "summary": "SQL migration for supabase/migrations/20260926090000_li_job_requeue.sql (53 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "table:supabase/migrations/20260926161000_li_delete_guard_policy_scope.sql",
+      "type": "table",
+      "name": "20260926161000_li_delete_guard_policy_scope.sql",
+      "filePath": "supabase/migrations/20260926161000_li_delete_guard_policy_scope.sql",
+      "summary": "SQL migration for supabase/migrations/20260926161000_li_delete_guard_policy_scope.sql (242 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "table:supabase/migrations/20260926180000_vlastnictvi_dat.sql",
+      "type": "table",
+      "name": "20260926180000_vlastnictvi_dat.sql",
+      "filePath": "supabase/migrations/20260926180000_vlastnictvi_dat.sql",
+      "summary": "SQL migration for supabase/migrations/20260926180000_vlastnictvi_dat.sql (628 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 2 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "table:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql",
+      "type": "table",
+      "name": "20260926190000_li_hunt_po_uctatech.sql",
+      "filePath": "supabase/migrations/20260926190000_li_hunt_po_uctatech.sql",
+      "summary": "SQL migration for supabase/migrations/20260926190000_li_hunt_po_uctatech.sql (340 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 1 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "table:supabase/migrations/20260926200000_lead_na_zakazku.sql",
+      "type": "table",
+      "name": "20260926200000_lead_na_zakazku.sql",
+      "filePath": "supabase/migrations/20260926200000_lead_na_zakazku.sql",
+      "summary": "SQL migration for supabase/migrations/20260926200000_lead_na_zakazku.sql (252 non-empty lines). Defines tables: zakazky_leady. (1 table, 0 index definitions extracted.)",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "table:supabase/migrations/20260926200000_lead_na_zakazku.sql:zakazky_leady",
+      "type": "table",
+      "name": "zakazky_leady",
+      "filePath": "supabase/migrations/20260926200000_lead_na_zakazku.sql",
+      "summary": "SQL table `zakazky_leady` defined by migration supabase/migrations/20260926200000_lead_na_zakazku.sql (columns: lead_id).",
+      "tags": [
+        "database",
+        "table",
+        "sql"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:supabase/migrations/20260927010000_li_targets_vlastnik.sql",
+      "type": "table",
+      "name": "20260927010000_li_targets_vlastnik.sql",
+      "filePath": "supabase/migrations/20260927010000_li_targets_vlastnik.sql",
+      "summary": "SQL migration for supabase/migrations/20260927010000_li_targets_vlastnik.sql (67 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 1 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "table:supabase/migrations/20260927020000_li_rozpocet.sql",
+      "type": "table",
+      "name": "20260927020000_li_rozpocet.sql",
+      "filePath": "supabase/migrations/20260927020000_li_rozpocet.sql",
+      "summary": "SQL migration for supabase/migrations/20260927020000_li_rozpocet.sql (275 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "table:supabase/migrations/20260927030000_gh_token_sync.sql",
+      "type": "table",
+      "name": "20260927030000_gh_token_sync.sql",
+      "filePath": "supabase/migrations/20260927030000_gh_token_sync.sql",
+      "summary": "SQL migration for supabase/migrations/20260927030000_gh_token_sync.sql (343 non-empty lines). Defines tables: gh_tokeny. (1 table, 1 index definitions extracted.)",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "table:supabase/migrations/20260927030000_gh_token_sync.sql:gh_tokeny",
+      "type": "table",
+      "name": "gh_tokeny",
+      "filePath": "supabase/migrations/20260927030000_gh_token_sync.sql",
+      "summary": "SQL table `gh_tokeny` defined by migration supabase/migrations/20260927030000_gh_token_sync.sql (columns: owner_user_id).",
+      "tags": [
+        "database",
+        "table",
+        "sql"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:supabase/migrations/20260927090000_li_24_7.sql",
+      "type": "table",
+      "name": "20260927090000_li_24_7.sql",
+      "filePath": "supabase/migrations/20260927090000_li_24_7.sql",
+      "summary": "SQL migration for supabase/migrations/20260927090000_li_24_7.sql (62 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "table:supabase/migrations/20260927092000_li_vykon.sql",
+      "type": "table",
+      "name": "20260927092000_li_vykon.sql",
+      "filePath": "supabase/migrations/20260927092000_li_vykon.sql",
+      "summary": "SQL migration for supabase/migrations/20260927092000_li_vykon.sql (162 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "table:supabase/migrations/20260927093000_li_indexy.sql",
+      "type": "table",
+      "name": "20260927093000_li_indexy.sql",
+      "filePath": "supabase/migrations/20260927093000_li_indexy.sql",
+      "summary": "SQL migration for supabase/migrations/20260927093000_li_indexy.sql (40 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 3 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:supabase/migrations/20260927120000_li_denni_strop.sql",
+      "type": "table",
+      "name": "20260927120000_li_denni_strop.sql",
+      "filePath": "supabase/migrations/20260927120000_li_denni_strop.sql",
+      "summary": "SQL migration for supabase/migrations/20260927120000_li_denni_strop.sql (149 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "table:supabase/migrations/20260927140000_li_osoby_z_kontaktu.sql",
+      "type": "table",
+      "name": "20260927140000_li_osoby_z_kontaktu.sql",
+      "filePath": "supabase/migrations/20260927140000_li_osoby_z_kontaktu.sql",
+      "summary": "SQL migration for supabase/migrations/20260927140000_li_osoby_z_kontaktu.sql (108 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "table:supabase/migrations/20260927150000_li_rozpocet_serazene.sql",
+      "type": "table",
+      "name": "20260927150000_li_rozpocet_serazene.sql",
+      "filePath": "supabase/migrations/20260927150000_li_rozpocet_serazene.sql",
+      "summary": "SQL migration for supabase/migrations/20260927150000_li_rozpocet_serazene.sql (142 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "table:supabase/migrations/20261025000000_workspace_membership.sql",
+      "type": "table",
+      "name": "20261025000000_workspace_membership.sql",
+      "filePath": "supabase/migrations/20261025000000_workspace_membership.sql",
+      "summary": "SQL migration for supabase/migrations/20261025000000_workspace_membership.sql (234 non-empty lines). Defines tables: workspace, workspace_clen. (2 table, 1 index definitions extracted.)",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "table:supabase/migrations/20261025000000_workspace_membership.sql:workspace",
+      "type": "table",
+      "name": "workspace",
+      "filePath": "supabase/migrations/20261025000000_workspace_membership.sql",
+      "summary": "SQL table `workspace` defined by migration supabase/migrations/20261025000000_workspace_membership.sql (columns: id).",
+      "tags": [
+        "database",
+        "table",
+        "sql"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:supabase/migrations/20261025000000_workspace_membership.sql:workspace_clen",
+      "type": "table",
+      "name": "workspace_clen",
+      "filePath": "supabase/migrations/20261025000000_workspace_membership.sql",
+      "summary": "SQL table `workspace_clen` defined by migration supabase/migrations/20261025000000_workspace_membership.sql (columns: id).",
+      "tags": [
+        "database",
+        "table",
+        "sql"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:supabase/migrations/20261025000001_verze_cas.sql",
+      "type": "table",
+      "name": "20261025000001_verze_cas.sql",
+      "filePath": "supabase/migrations/20261025000001_verze_cas.sql",
+      "summary": "SQL migration for supabase/migrations/20261025000001_verze_cas.sql (33 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions.",
+      "tags": [
+        "migration",
+        "database",
+        "sql"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "table:supabase/migrations/20260926200000_lead_na_zakazku.sql",
+      "target": "table:supabase/migrations/20260926200000_lead_na_zakazku.sql:zakazky_leady",
+      "type": "migrates",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "table:supabase/migrations/20260927030000_gh_token_sync.sql",
+      "target": "table:supabase/migrations/20260927030000_gh_token_sync.sql:gh_tokeny",
+      "type": "migrates",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "table:supabase/migrations/20261025000000_workspace_membership.sql",
+      "target": "table:supabase/migrations/20261025000000_workspace_membership.sql:workspace",
+      "type": "migrates",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "table:supabase/migrations/20261025000000_workspace_membership.sql",
+      "target": "table:supabase/migrations/20261025000000_workspace_membership.sql:workspace_clen",
+      "type": "migrates",
+      "direction": "forward",
+      "weight": 0.7
+    }
+  ]
+}

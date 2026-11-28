@@ -1,0 +1,1232 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 5,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 5,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 5,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "supabase/functions/morning-brief/digest-core.mjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 118,
+      "nonEmptyLines": 108,
+      "functions": [
+        {
+          "name": "wholeInRange",
+          "startLine": 4,
+          "endLine": 6,
+          "params": [
+            "value",
+            "min",
+            "max"
+          ]
+        },
+        {
+          "name": "localCivilTime",
+          "startLine": 9,
+          "endLine": 32,
+          "params": [
+            "instant",
+            "timeZone"
+          ]
+        },
+        {
+          "name": "isSubscriptionDue",
+          "startLine": 37,
+          "endLine": 47,
+          "params": [
+            "subscription",
+            "instant"
+          ]
+        },
+        {
+          "name": "selectDueSubscriptions",
+          "startLine": 49,
+          "endLine": 58,
+          "params": [
+            "subscriptions",
+            "instant"
+          ]
+        },
+        {
+          "name": "markSentUpdate",
+          "startLine": 60,
+          "endLine": 65,
+          "params": [
+            "localDate",
+            "instant"
+          ]
+        },
+        {
+          "name": "validDateString",
+          "startLine": 67,
+          "endLine": 69,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "daysBetween",
+          "startLine": 71,
+          "endLine": 77,
+          "params": [
+            "fromDate",
+            "toDate"
+          ]
+        },
+        {
+          "name": "isPaid",
+          "startLine": 79,
+          "endLine": 85,
+          "params": [
+            "invoice"
+          ]
+        },
+        {
+          "name": "amountOf",
+          "startLine": 87,
+          "endLine": 90,
+          "params": [
+            "invoice"
+          ]
+        },
+        {
+          "name": "buildDigestContent",
+          "startLine": 95,
+          "endLine": 118,
+          "params": [
+            "invoices",
+            "localDate"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "localCivilTime",
+          "line": 9,
+          "isDefault": false
+        },
+        {
+          "name": "isSubscriptionDue",
+          "line": 37,
+          "isDefault": false
+        },
+        {
+          "name": "selectDueSubscriptions",
+          "line": 49,
+          "isDefault": false
+        },
+        {
+          "name": "markSentUpdate",
+          "line": 60,
+          "isDefault": false
+        },
+        {
+          "name": "buildDigestContent",
+          "line": 95,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "wholeInRange",
+          "callee": "Number.isInteger",
+          "lineNumber": 5
+        },
+        {
+          "caller": "localCivilTime",
+          "callee": "Number.isFinite",
+          "lineNumber": 10
+        },
+        {
+          "caller": "localCivilTime",
+          "callee": "instant.getTime",
+          "lineNumber": 10
+        },
+        {
+          "caller": "localCivilTime",
+          "callee": "new Intl.DateTimeFormat(\"en-CA\", {\n      timeZone,\n      year: \"numeric\",\n      month: \"2-digit\",\n      day: \"2-digit\",\n      hour: \"2-digit\",\n      minute: \"2-digit\",\n      hourCycle: \"h23\",\n    }).formatToParts",
+          "lineNumber": 14
+        },
+        {
+          "caller": "localCivilTime",
+          "callee": "Object.fromEntries",
+          "lineNumber": 26
+        },
+        {
+          "caller": "localCivilTime",
+          "callee": "parts.map",
+          "lineNumber": 26
+        },
+        {
+          "caller": "localCivilTime",
+          "callee": "Number",
+          "lineNumber": 29
+        },
+        {
+          "caller": "localCivilTime",
+          "callee": "Number",
+          "lineNumber": 30
+        },
+        {
+          "caller": "isSubscriptionDue",
+          "callee": "wholeInRange",
+          "lineNumber": 40
+        },
+        {
+          "caller": "isSubscriptionDue",
+          "callee": "wholeInRange",
+          "lineNumber": 40
+        },
+        {
+          "caller": "isSubscriptionDue",
+          "callee": "localCivilTime",
+          "lineNumber": 41
+        },
+        {
+          "caller": "selectDueSubscriptions",
+          "callee": "Array.isArray",
+          "lineNumber": 50
+        },
+        {
+          "caller": "selectDueSubscriptions",
+          "callee": "isSubscriptionDue",
+          "lineNumber": 53
+        },
+        {
+          "caller": "selectDueSubscriptions",
+          "callee": "localCivilTime",
+          "lineNumber": 54
+        },
+        {
+          "caller": "selectDueSubscriptions",
+          "callee": "due.push",
+          "lineNumber": 55
+        },
+        {
+          "caller": "markSentUpdate",
+          "callee": "instant.toISOString",
+          "lineNumber": 63
+        },
+        {
+          "caller": "validDateString",
+          "callee": "/^\\d{4}-\\d{2}-\\d{2}$/.test",
+          "lineNumber": 68
+        },
+        {
+          "caller": "daysBetween",
+          "callee": "validDateString",
+          "lineNumber": 72
+        },
+        {
+          "caller": "daysBetween",
+          "callee": "validDateString",
+          "lineNumber": 72
+        },
+        {
+          "caller": "daysBetween",
+          "callee": "Date.parse",
+          "lineNumber": 73
+        },
+        {
+          "caller": "daysBetween",
+          "callee": "Date.parse",
+          "lineNumber": 74
+        },
+        {
+          "caller": "daysBetween",
+          "callee": "Number.isFinite",
+          "lineNumber": 75
+        },
+        {
+          "caller": "daysBetween",
+          "callee": "Number.isFinite",
+          "lineNumber": 75
+        },
+        {
+          "caller": "daysBetween",
+          "callee": "Math.round",
+          "lineNumber": 76
+        },
+        {
+          "caller": "isPaid",
+          "callee": "invoice.stav.toLowerCase",
+          "lineNumber": 83
+        },
+        {
+          "caller": "amountOf",
+          "callee": "Number",
+          "lineNumber": 88
+        },
+        {
+          "caller": "amountOf",
+          "callee": "Number.isFinite",
+          "lineNumber": 89
+        },
+        {
+          "caller": "amountOf",
+          "callee": "Math.abs",
+          "lineNumber": 89
+        },
+        {
+          "caller": "buildDigestContent",
+          "callee": "Array.isArray",
+          "lineNumber": 96
+        },
+        {
+          "caller": "buildDigestContent",
+          "callee": "isPaid",
+          "lineNumber": 100
+        },
+        {
+          "caller": "buildDigestContent",
+          "callee": "validDateString",
+          "lineNumber": 101
+        },
+        {
+          "caller": "buildDigestContent",
+          "callee": "daysBetween",
+          "lineNumber": 102
+        },
+        {
+          "caller": "buildDigestContent",
+          "callee": "overdue.push",
+          "lineNumber": 104
+        },
+        {
+          "caller": "buildDigestContent",
+          "callee": "amountOf",
+          "lineNumber": 106
+        },
+        {
+          "caller": "buildDigestContent",
+          "callee": "overdue.sort",
+          "lineNumber": 110
+        },
+        {
+          "caller": "buildDigestContent",
+          "callee": "overdue.slice(0, 5).map",
+          "lineNumber": 116
+        },
+        {
+          "caller": "buildDigestContent",
+          "callee": "overdue.slice",
+          "lineNumber": 116
+        },
+        {
+          "caller": "buildDigestContent",
+          "callee": "lines.join",
+          "lineNumber": 117
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 5,
+        "functionCount": 10,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "supabase/functions/morning-brief/digest-core.test.mjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 93,
+      "nonEmptyLines": 82,
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "supabase/functions/morning-brief/index.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 145,
+      "nonEmptyLines": 134,
+      "functions": [
+        {
+          "name": "json",
+          "startLine": 16,
+          "endLine": 17,
+          "params": [
+            "body",
+            "status"
+          ]
+        },
+        {
+          "name": "serviceKey",
+          "startLine": 19,
+          "endLine": 34,
+          "params": [
+            "env"
+          ]
+        },
+        {
+          "name": "isSecretJwt",
+          "startLine": 36,
+          "endLine": 38,
+          "params": [
+            "key"
+          ]
+        },
+        {
+          "name": "restHeaders",
+          "startLine": 40,
+          "endLine": 44,
+          "params": [
+            "key"
+          ]
+        },
+        {
+          "name": "rest",
+          "startLine": 46,
+          "endLine": 57,
+          "params": [
+            "url",
+            "key",
+            "route",
+            "options"
+          ]
+        },
+        {
+          "name": "sendWebPush",
+          "startLine": 59,
+          "endLine": 82,
+          "params": [
+            "endpoint",
+            "subscription",
+            "payload",
+            "vapid"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "json",
+          "callee": "JSON.stringify",
+          "lineNumber": 17
+        },
+        {
+          "caller": "serviceKey",
+          "callee": "JSON.parse",
+          "lineNumber": 28
+        },
+        {
+          "caller": "serviceKey",
+          "callee": "Object.values(parsed).find",
+          "lineNumber": 29
+        },
+        {
+          "caller": "serviceKey",
+          "callee": "Object.values",
+          "lineNumber": 29
+        },
+        {
+          "caller": "isSecretJwt",
+          "callee": "key.split",
+          "lineNumber": 37
+        },
+        {
+          "caller": "restHeaders",
+          "callee": "isSecretJwt",
+          "lineNumber": 42
+        },
+        {
+          "caller": "rest",
+          "callee": "fetch",
+          "lineNumber": 47
+        },
+        {
+          "caller": "rest",
+          "callee": "AbortSignal.timeout",
+          "lineNumber": 49
+        },
+        {
+          "caller": "rest",
+          "callee": "restHeaders",
+          "lineNumber": 50
+        },
+        {
+          "caller": "rest",
+          "callee": "response.text",
+          "lineNumber": 55
+        },
+        {
+          "caller": "rest",
+          "callee": "JSON.parse",
+          "lineNumber": 56
+        },
+        {
+          "caller": "sendWebPush",
+          "callee": "encryptPushPayload",
+          "lineNumber": 61
+        },
+        {
+          "caller": "sendWebPush",
+          "callee": "buildVapidJwt",
+          "lineNumber": 66
+        },
+        {
+          "caller": "sendWebPush",
+          "callee": "fetch",
+          "lineNumber": 71
+        },
+        {
+          "caller": "sendWebPush",
+          "callee": "AbortSignal.timeout",
+          "lineNumber": 73
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 0,
+        "functionCount": 6,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "supabase/functions/morning-brief/push-crypto.mjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 138,
+      "nonEmptyLines": 121,
+      "functions": [
+        {
+          "name": "b64url",
+          "startLine": 7,
+          "endLine": 12,
+          "params": [
+            "bytes"
+          ]
+        },
+        {
+          "name": "fromB64url",
+          "startLine": 14,
+          "endLine": 26,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "concatBytes",
+          "startLine": 28,
+          "endLine": 34,
+          "params": [
+            "...arrays"
+          ]
+        },
+        {
+          "name": "subtle",
+          "startLine": 36,
+          "endLine": 36,
+          "params": []
+        },
+        {
+          "name": "hkdfExtract",
+          "startLine": 38,
+          "endLine": 41,
+          "params": [
+            "salt",
+            "ikm"
+          ]
+        },
+        {
+          "name": "hkdfExpand",
+          "startLine": 43,
+          "endLine": 57,
+          "params": [
+            "prk",
+            "info",
+            "length"
+          ]
+        },
+        {
+          "name": "encryptPushPayload",
+          "startLine": 61,
+          "endLine": 110,
+          "params": []
+        },
+        {
+          "name": "buildVapidJwt",
+          "startLine": 114,
+          "endLine": 138,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "encryptPushPayload",
+          "line": 61,
+          "isDefault": false
+        },
+        {
+          "name": "buildVapidJwt",
+          "line": 114,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "b64url",
+          "callee": "String.fromCharCode",
+          "lineNumber": 9
+        },
+        {
+          "caller": "b64url",
+          "callee": "btoa",
+          "lineNumber": 10
+        },
+        {
+          "caller": "b64url",
+          "callee": "globalThis.Buffer.from(binary, \"binary\").toString",
+          "lineNumber": 10
+        },
+        {
+          "caller": "b64url",
+          "callee": "globalThis.Buffer.from",
+          "lineNumber": 10
+        },
+        {
+          "caller": "b64url",
+          "callee": "base64.replace(/\\+/g, \"-\").replace(/\\//g, \"_\").replace",
+          "lineNumber": 11
+        },
+        {
+          "caller": "b64url",
+          "callee": "base64.replace(/\\+/g, \"-\").replace",
+          "lineNumber": 11
+        },
+        {
+          "caller": "b64url",
+          "callee": "base64.replace",
+          "lineNumber": 11
+        },
+        {
+          "caller": "fromB64url",
+          "callee": "String(text).replace(/-/g, \"+\").replace",
+          "lineNumber": 15
+        },
+        {
+          "caller": "fromB64url",
+          "callee": "String(text).replace",
+          "lineNumber": 15
+        },
+        {
+          "caller": "fromB64url",
+          "callee": "String",
+          "lineNumber": 15
+        },
+        {
+          "caller": "fromB64url",
+          "callee": "\"=\".repeat",
+          "lineNumber": 16
+        },
+        {
+          "caller": "fromB64url",
+          "callee": "atob",
+          "lineNumber": 19
+        },
+        {
+          "caller": "fromB64url",
+          "callee": "globalThis.Buffer.from(padded, \"base64\").toString",
+          "lineNumber": 21
+        },
+        {
+          "caller": "fromB64url",
+          "callee": "globalThis.Buffer.from",
+          "lineNumber": 21
+        },
+        {
+          "caller": "fromB64url",
+          "callee": "binary.charCodeAt",
+          "lineNumber": 24
+        },
+        {
+          "caller": "concatBytes",
+          "callee": "arrays.reduce",
+          "lineNumber": 29
+        },
+        {
+          "caller": "concatBytes",
+          "callee": "out.set",
+          "lineNumber": 32
+        },
+        {
+          "caller": "hkdfExtract",
+          "callee": "subtle().importKey",
+          "lineNumber": 39
+        },
+        {
+          "caller": "hkdfExtract",
+          "callee": "subtle",
+          "lineNumber": 39
+        },
+        {
+          "caller": "hkdfExtract",
+          "callee": "subtle().sign",
+          "lineNumber": 40
+        },
+        {
+          "caller": "hkdfExtract",
+          "callee": "subtle",
+          "lineNumber": 40
+        },
+        {
+          "caller": "hkdfExpand",
+          "callee": "subtle().importKey",
+          "lineNumber": 44
+        },
+        {
+          "caller": "hkdfExpand",
+          "callee": "subtle",
+          "lineNumber": 44
+        },
+        {
+          "caller": "hkdfExpand",
+          "callee": "concatBytes",
+          "lineNumber": 50
+        },
+        {
+          "caller": "hkdfExpand",
+          "callee": "subtle().sign",
+          "lineNumber": 51
+        },
+        {
+          "caller": "hkdfExpand",
+          "callee": "subtle",
+          "lineNumber": 51
+        },
+        {
+          "caller": "hkdfExpand",
+          "callee": "out.set",
+          "lineNumber": 52
+        },
+        {
+          "caller": "hkdfExpand",
+          "callee": "previous.slice",
+          "lineNumber": 52
+        },
+        {
+          "caller": "hkdfExpand",
+          "callee": "Math.min",
+          "lineNumber": 52
+        },
+        {
+          "caller": "hkdfExpand",
+          "callee": "Math.min",
+          "lineNumber": 53
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "subtle",
+          "lineNumber": 62
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "fromB64url",
+          "lineNumber": 63
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "fromB64url",
+          "lineNumber": 64
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "subtleApi.generateKey",
+          "lineNumber": 69
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "subtleApi.exportKey",
+          "lineNumber": 70
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "subtleApi.importKey",
+          "lineNumber": 73
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "subtleApi.deriveBits",
+          "lineNumber": 74
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "concatBytes",
+          "lineNumber": 77
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "encoder.encode",
+          "lineNumber": 77
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "hkdfExtract",
+          "lineNumber": 78
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "hkdfExpand",
+          "lineNumber": 79
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "globalThis.crypto.getRandomValues",
+          "lineNumber": 81
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "hkdfExtract",
+          "lineNumber": 82
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "hkdfExpand",
+          "lineNumber": 83
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "encoder.encode",
+          "lineNumber": 83
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "hkdfExpand",
+          "lineNumber": 84
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "encoder.encode",
+          "lineNumber": 84
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "encoder.encode",
+          "lineNumber": 87
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "String",
+          "lineNumber": 87
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "concatBytes",
+          "lineNumber": 88
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "subtleApi.importKey",
+          "lineNumber": 90
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "subtleApi.encrypt",
+          "lineNumber": 91
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "header.set",
+          "lineNumber": 95
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "header.set",
+          "lineNumber": 101
+        },
+        {
+          "caller": "encryptPushPayload",
+          "callee": "concatBytes",
+          "lineNumber": 103
+        },
+        {
+          "caller": "buildVapidJwt",
+          "callee": "/^https?:\\/\\//.test",
+          "lineNumber": 116
+        },
+        {
+          "caller": "buildVapidJwt",
+          "callee": "subtle",
+          "lineNumber": 118
+        },
+        {
+          "caller": "buildVapidJwt",
+          "callee": "subtleApi.importKey",
+          "lineNumber": 119
+        },
+        {
+          "caller": "buildVapidJwt",
+          "callee": "b64url",
+          "lineNumber": 126
+        },
+        {
+          "caller": "buildVapidJwt",
+          "callee": "encoder.encode",
+          "lineNumber": 126
+        },
+        {
+          "caller": "buildVapidJwt",
+          "callee": "JSON.stringify",
+          "lineNumber": 126
+        },
+        {
+          "caller": "buildVapidJwt",
+          "callee": "Number.isFinite",
+          "lineNumber": 127
+        },
+        {
+          "caller": "buildVapidJwt",
+          "callee": "now.getTime",
+          "lineNumber": 127
+        },
+        {
+          "caller": "buildVapidJwt",
+          "callee": "Math.floor",
+          "lineNumber": 128
+        },
+        {
+          "caller": "buildVapidJwt",
+          "callee": "now.getTime",
+          "lineNumber": 128
+        },
+        {
+          "caller": "buildVapidJwt",
+          "callee": "Math.floor",
+          "lineNumber": 129
+        },
+        {
+          "caller": "buildVapidJwt",
+          "callee": "Date.now",
+          "lineNumber": 129
+        },
+        {
+          "caller": "buildVapidJwt",
+          "callee": "b64url",
+          "lineNumber": 130
+        },
+        {
+          "caller": "buildVapidJwt",
+          "callee": "encoder.encode",
+          "lineNumber": 130
+        },
+        {
+          "caller": "buildVapidJwt",
+          "callee": "JSON.stringify",
+          "lineNumber": 130
+        },
+        {
+          "caller": "buildVapidJwt",
+          "callee": "encoder.encode",
+          "lineNumber": 135
+        },
+        {
+          "caller": "buildVapidJwt",
+          "callee": "subtleApi.sign",
+          "lineNumber": 136
+        },
+        {
+          "caller": "buildVapidJwt",
+          "callee": "b64url",
+          "lineNumber": 137
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 8,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "supabase/functions/morning-brief/push-crypto.test.mjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 125,
+      "nonEmptyLines": 119,
+      "functions": [
+        {
+          "name": "b64url",
+          "startLine": 14,
+          "endLine": 16,
+          "params": [
+            "bytes"
+          ]
+        },
+        {
+          "name": "fromB64url",
+          "startLine": 17,
+          "endLine": 20,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "concatBytes",
+          "startLine": 21,
+          "endLine": 27,
+          "params": [
+            "...arrays"
+          ]
+        },
+        {
+          "name": "importRawPublic",
+          "startLine": 28,
+          "endLine": 30,
+          "params": [
+            "raw"
+          ]
+        },
+        {
+          "name": "hkdfExtract",
+          "startLine": 31,
+          "endLine": 34,
+          "params": [
+            "salt",
+            "ikm"
+          ]
+        },
+        {
+          "name": "hkdfExpand",
+          "startLine": 35,
+          "endLine": 49,
+          "params": [
+            "prk",
+            "info",
+            "length"
+          ]
+        },
+        {
+          "name": "generateUaKeypair",
+          "startLine": 51,
+          "endLine": 56,
+          "params": []
+        },
+        {
+          "name": "decryptMirror",
+          "startLine": 60,
+          "endLine": 76,
+          "params": [
+            "ciphertext",
+            "salt",
+            "serverPublicRaw",
+            "ua",
+            "uaSecretBytes"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "b64url",
+          "callee": "Buffer.from(bytes).toString(\"base64\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\").replace",
+          "lineNumber": 15
+        },
+        {
+          "caller": "b64url",
+          "callee": "Buffer.from(bytes).toString(\"base64\").replace(/\\+/g, \"-\").replace",
+          "lineNumber": 15
+        },
+        {
+          "caller": "b64url",
+          "callee": "Buffer.from(bytes).toString(\"base64\").replace",
+          "lineNumber": 15
+        },
+        {
+          "caller": "b64url",
+          "callee": "Buffer.from(bytes).toString",
+          "lineNumber": 15
+        },
+        {
+          "caller": "b64url",
+          "callee": "Buffer.from",
+          "lineNumber": 15
+        },
+        {
+          "caller": "fromB64url",
+          "callee": "text.replace(/-/g, \"+\").replace",
+          "lineNumber": 18
+        },
+        {
+          "caller": "fromB64url",
+          "callee": "text.replace",
+          "lineNumber": 18
+        },
+        {
+          "caller": "fromB64url",
+          "callee": "Buffer.from",
+          "lineNumber": 19
+        },
+        {
+          "caller": "concatBytes",
+          "callee": "arrays.reduce",
+          "lineNumber": 22
+        },
+        {
+          "caller": "concatBytes",
+          "callee": "out.set",
+          "lineNumber": 25
+        },
+        {
+          "caller": "importRawPublic",
+          "callee": "subtle.importKey",
+          "lineNumber": 29
+        },
+        {
+          "caller": "hkdfExtract",
+          "callee": "subtle.importKey",
+          "lineNumber": 32
+        },
+        {
+          "caller": "hkdfExtract",
+          "callee": "subtle.sign",
+          "lineNumber": 33
+        },
+        {
+          "caller": "hkdfExpand",
+          "callee": "subtle.importKey",
+          "lineNumber": 36
+        },
+        {
+          "caller": "hkdfExpand",
+          "callee": "concatBytes",
+          "lineNumber": 42
+        },
+        {
+          "caller": "hkdfExpand",
+          "callee": "subtle.sign",
+          "lineNumber": 43
+        },
+        {
+          "caller": "hkdfExpand",
+          "callee": "out.set",
+          "lineNumber": 44
+        },
+        {
+          "caller": "hkdfExpand",
+          "callee": "previous.slice",
+          "lineNumber": 44
+        },
+        {
+          "caller": "hkdfExpand",
+          "callee": "Math.min",
+          "lineNumber": 44
+        },
+        {
+          "caller": "hkdfExpand",
+          "callee": "Math.min",
+          "lineNumber": 45
+        },
+        {
+          "caller": "generateUaKeypair",
+          "callee": "subtle.generateKey",
+          "lineNumber": 52
+        },
+        {
+          "caller": "generateUaKeypair",
+          "callee": "subtle.exportKey",
+          "lineNumber": 53
+        },
+        {
+          "caller": "generateUaKeypair",
+          "callee": "crypto.getRandomValues",
+          "lineNumber": 54
+        },
+        {
+          "caller": "decryptMirror",
+          "callee": "importRawPublic",
+          "lineNumber": 61
+        },
+        {
+          "caller": "decryptMirror",
+          "callee": "subtle.deriveBits",
+          "lineNumber": 62
+        },
+        {
+          "caller": "decryptMirror",
+          "callee": "concatBytes",
+          "lineNumber": 65
+        },
+        {
+          "caller": "decryptMirror",
+          "callee": "encoder.encode",
+          "lineNumber": 65
+        },
+        {
+          "caller": "decryptMirror",
+          "callee": "hkdfExtract",
+          "lineNumber": 66
+        },
+        {
+          "caller": "decryptMirror",
+          "callee": "hkdfExpand",
+          "lineNumber": 67
+        },
+        {
+          "caller": "decryptMirror",
+          "callee": "hkdfExtract",
+          "lineNumber": 68
+        },
+        {
+          "caller": "decryptMirror",
+          "callee": "hkdfExpand",
+          "lineNumber": 69
+        },
+        {
+          "caller": "decryptMirror",
+          "callee": "encoder.encode",
+          "lineNumber": 69
+        },
+        {
+          "caller": "decryptMirror",
+          "callee": "hkdfExpand",
+          "lineNumber": 70
+        },
+        {
+          "caller": "decryptMirror",
+          "callee": "encoder.encode",
+          "lineNumber": 70
+        },
+        {
+          "caller": "decryptMirror",
+          "callee": "ciphertext.slice",
+          "lineNumber": 71
+        },
+        {
+          "caller": "decryptMirror",
+          "callee": "ciphertext.slice",
+          "lineNumber": 72
+        },
+        {
+          "caller": "decryptMirror",
+          "callee": "subtle.importKey",
+          "lineNumber": 73
+        },
+        {
+          "caller": "decryptMirror",
+          "callee": "subtle.decrypt",
+          "lineNumber": 74
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 8,
+        "classCount": 0
+      }
+    }
+  ]
+}

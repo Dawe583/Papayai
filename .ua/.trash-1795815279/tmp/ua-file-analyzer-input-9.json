@@ -1,0 +1,83 @@
+{
+ "projectRoot": "/Users/dawe/Developer/Claude-Projects/Papayai",
+ "batchFiles": [
+  {
+   "path": "src/data/metrics.js",
+   "language": "javascript",
+   "sizeLines": 173,
+   "fileCategory": "code"
+  },
+  {
+   "path": "src/data/metrics.test.js",
+   "language": "javascript",
+   "sizeLines": 282,
+   "fileCategory": "code"
+  },
+  {
+   "path": "src/data/records.test.js",
+   "language": "javascript",
+   "sizeLines": 1052,
+   "fileCategory": "code"
+  },
+  {
+   "path": "src/data/storageScope.test.js",
+   "language": "javascript",
+   "sizeLines": 51,
+   "fileCategory": "code"
+  },
+  {
+   "path": "src/data/streaks.js",
+   "language": "javascript",
+   "sizeLines": 80,
+   "fileCategory": "code"
+  },
+  {
+   "path": "src/data/streaks.test.js",
+   "language": "javascript",
+   "sizeLines": 149,
+   "fileCategory": "code"
+  },
+  {
+   "path": "src/data/supabaseSync.js",
+   "language": "javascript",
+   "sizeLines": 850,
+   "fileCategory": "code"
+  },
+  {
+   "path": "src/data/supabaseSync.test.js",
+   "language": "javascript",
+   "sizeLines": 596,
+   "fileCategory": "code"
+  }
+ ],
+ "batchImportData": {
+  "src/data/metrics.js": [
+   "src/data/invoiceCurrency.js"
+  ],
+  "src/data/metrics.test.js": [
+   "src/data/metrics.js"
+  ],
+  "src/data/records.test.js": [
+   "src/data/metrics.js",
+   "src/data/records.js"
+  ],
+  "src/data/storageScope.test.js": [
+   "src/data/storageScope.js",
+   "src/data/supabaseSync.js"
+  ],
+  "src/data/streaks.js": [],
+  "src/data/streaks.test.js": [
+   "src/data/streaks.js"
+  ],
+  "src/data/supabaseSync.js": [
+   "src/data/growth.js"
+  ],
+  "src/data/supabaseSync.test.js": [
+   "src/data/metrics.js",
+   "src/data/records.js",
+   "src/data/storageScope.js",
+   "src/data/streaks.js",
+   "src/data/supabaseSync.js"
+  ]
+ }
+}

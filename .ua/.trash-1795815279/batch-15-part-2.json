@@ -1,0 +1,1382 @@
+{
+ "nodes": [
+  {
+   "id": "file:supabase/migrations/0015_li_schema.sql",
+   "type": "file",
+   "name": "0015_li_schema.sql",
+   "summary": "Papayai, migrace 15: tabulky LinkedIn automatizace ve vlastni DB.",
+   "tags": [
+    "indexes",
+    "linkedin-outreach",
+    "migration",
+    "triggers"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/0015_li_schema.sql"
+  },
+  {
+   "id": "table:supabase/migrations/0015_li_schema.sql:li_accounts",
+   "type": "table",
+   "name": "li_accounts",
+   "summary": "Table li_accounts created in 0015_li_schema.sql. Columns: id, label, segments, active, autopilot, worker_seen_at, worker_status, data.",
+   "tags": [
+    "table",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/0015_li_schema.sql",
+   "lineRange": [
+    67,
+    80
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0015_li_schema.sql:li_targets",
+   "type": "table",
+   "name": "li_targets",
+   "summary": "Table li_targets created in 0015_li_schema.sql. Columns: id, label, keywords, segment, regions, nace_prefixes, countries, pain.",
+   "tags": [
+    "table",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/0015_li_schema.sql",
+   "lineRange": [
+    94,
+    109
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0015_li_schema.sql:li_companies",
+   "type": "table",
+   "name": "li_companies",
+   "summary": "Table li_companies created in 0015_li_schema.sql. Columns: id, name, name_norm, country, segment, target, ico, nace.",
+   "tags": [
+    "table",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/0015_li_schema.sql",
+   "lineRange": [
+    122,
+    145
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0015_li_schema.sql:li_leads",
+   "type": "table",
+   "name": "li_leads",
+   "summary": "Table li_leads created in 0015_li_schema.sql. Columns: id, company_id, full_name, title, linkedin_url, xray_url, stage, variant.",
+   "tags": [
+    "table",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/0015_li_schema.sql",
+   "lineRange": [
+    150,
+    176
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0015_li_schema.sql:li_actions",
+   "type": "table",
+   "name": "li_actions",
+   "summary": "Table li_actions created in 0015_li_schema.sql. Columns: id, lead_id, kind, account, day, detail, dry_run, created_at.",
+   "tags": [
+    "table",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0015_li_schema.sql",
+   "lineRange": [
+    198,
+    208
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0015_li_schema.sql:li_jobs",
+   "type": "table",
+   "name": "li_jobs",
+   "summary": "Table li_jobs created in 0015_li_schema.sql. Columns: id, account, kind, lead_id, payload, status, attempts, last_error.",
+   "tags": [
+    "table",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/0015_li_schema.sql",
+   "lineRange": [
+    229,
+    246
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0015_li_schema.sql:li_search_usage",
+   "type": "table",
+   "name": "li_search_usage",
+   "summary": "Table li_search_usage created in 0015_li_schema.sql. Columns: id, account, source, month, created_at.",
+   "tags": [
+    "table",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0015_li_schema.sql",
+   "lineRange": [
+    262,
+    269
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/0015_li_schema.sql:li_settings",
+   "type": "table",
+   "name": "li_settings",
+   "summary": "Table li_settings created in 0015_li_schema.sql. Columns: key, value, note.",
+   "tags": [
+    "table",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/0015_li_schema.sql",
+   "lineRange": [
+    281,
+    286
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/0016_li_limity.sql",
+   "type": "file",
+   "name": "0016_li_limity.sql",
+   "summary": "Papayai, migrace 16: limity LinkedIn automatizace vynucene databazi.",
+   "tags": [
+    "linkedin-outreach",
+    "migration",
+    "triggers"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0016_li_limity.sql"
+  },
+  {
+   "id": "function:supabase/migrations/0016_li_limity.sql:li_setting_int",
+   "type": "function",
+   "name": "li_setting_int",
+   "summary": "SQL function li_setting_int defined in migration 0016_li_limity.sql.",
+   "tags": [
+    "sql-function",
+    "linkedin-outreach",
+    "migration",
+    "triggers"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0016_li_limity.sql",
+   "lineRange": [
+    20,
+    35
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/0016_li_limity.sql:li_enforce_action_limits",
+   "type": "function",
+   "name": "li_enforce_action_limits",
+   "summary": "SQL function li_enforce_action_limits defined in migration 0016_li_limity.sql.",
+   "tags": [
+    "sql-function",
+    "linkedin-outreach",
+    "migration",
+    "triggers"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0016_li_limity.sql",
+   "lineRange": [
+    30,
+    45
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/0016_li_limity.sql:li_within_working_hours",
+   "type": "function",
+   "name": "li_within_working_hours",
+   "summary": "SQL function li_within_working_hours defined in migration 0016_li_limity.sql.",
+   "tags": [
+    "sql-function",
+    "linkedin-outreach",
+    "migration",
+    "triggers"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0016_li_limity.sql",
+   "lineRange": [
+    134,
+    149
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/0016_li_limity.sql:li_enforce_working_hours",
+   "type": "function",
+   "name": "li_enforce_working_hours",
+   "summary": "SQL function li_enforce_working_hours defined in migration 0016_li_limity.sql.",
+   "tags": [
+    "sql-function",
+    "linkedin-outreach",
+    "migration",
+    "triggers"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0016_li_limity.sql",
+   "lineRange": [
+    142,
+    157
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/0016_li_limity.sql:li_invite_budget",
+   "type": "function",
+   "name": "li_invite_budget",
+   "summary": "SQL function li_invite_budget defined in migration 0016_li_limity.sql.",
+   "tags": [
+    "sql-function",
+    "linkedin-outreach",
+    "migration",
+    "triggers"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0016_li_limity.sql",
+   "lineRange": [
+    171,
+    186
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/0017_li_rls.sql",
+   "type": "file",
+   "name": "0017_li_rls.sql",
+   "summary": "Papayai, migrace 17: zamek nad tabulkami LinkedIn automatizace.",
+   "tags": [
+    "linkedin-outreach",
+    "migration",
+    "rls",
+    "security"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0017_li_rls.sql"
+  },
+  {
+   "id": "file:supabase/migrations/0018_li_prepinace.sql",
+   "type": "file",
+   "name": "0018_li_prepinace.sql",
+   "summary": "Papayai, migrace 18: prepinace autonomie LinkedIn automatizace.",
+   "tags": [
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/0018_li_prepinace.sql"
+  },
+  {
+   "id": "file:supabase/migrations/0019_li_pomocnik.sql",
+   "type": "file",
+   "name": "0019_li_pomocnik.sql",
+   "summary": "Papayai, migrace 19: atomicke brani uloh pro pomocnika.",
+   "tags": [
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/0019_li_pomocnik.sql"
+  },
+  {
+   "id": "function:supabase/migrations/0019_li_pomocnik.sql:li_claim_job",
+   "type": "function",
+   "name": "li_claim_job",
+   "summary": "SQL function li_claim_job defined in migration 0019_li_pomocnik.sql.",
+   "tags": [
+    "sql-function",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0019_li_pomocnik.sql",
+   "lineRange": [
+    23,
+    38
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/0020_li_fronta_unikat.sql",
+   "type": "file",
+   "name": "0020_li_fronta_unikat.sql",
+   "summary": "Papayai, migrace 20: unikat fronty napric ucty.",
+   "tags": [
+    "indexes",
+    "linkedin-outreach",
+    "migration",
+    "queue"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/0020_li_fronta_unikat.sql"
+  },
+  {
+   "id": "file:supabase/migrations/0021_li_navrh.sql",
+   "type": "file",
+   "name": "0021_li_navrh.sql",
+   "summary": "Papayai, migrace 21: navrhovy stav fronty pro rucni bránu Odeslat.",
+   "tags": [
+    "indexes",
+    "linkedin-outreach",
+    "migration",
+    "proposals"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0021_li_navrh.sql"
+  },
+  {
+   "id": "file:supabase/migrations/0022_hunter_outreach.sql",
+   "type": "file",
+   "name": "0022_hunter_outreach.sql",
+   "summary": "Papayai migration 22: atomic draft storage for the Raspberry Pi Outreach worker. The function is service-role only. It never approves, queues or sends a message. Re-running this file is safe.",
+   "tags": [
+    "hunter-io",
+    "migration",
+    "outreach"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0022_hunter_outreach.sql"
+  },
+  {
+   "id": "function:supabase/migrations/0022_hunter_outreach.sql:hunter_save_draft",
+   "type": "function",
+   "name": "hunter_save_draft",
+   "summary": "SQL function hunter_save_draft defined in migration 0022_hunter_outreach.sql.",
+   "tags": [
+    "sql-function",
+    "hunter-io",
+    "migration",
+    "outreach"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/0022_hunter_outreach.sql",
+   "lineRange": [
+    5,
+    20
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql",
+   "type": "file",
+   "name": "20260907211436_quant_security_integrity_hardening.sql",
+   "summary": "Papayai / Quant: security, integrity and performance hardening Idempotent. No destructive data deletion.",
+   "tags": [
+    "indexes",
+    "migration",
+    "rls",
+    "security",
+    "security-hardening"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/20260907211436_quant_security_integrity_hardening.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql:je_nas",
+   "type": "function",
+   "name": "je_nas",
+   "summary": "SQL function je_nas defined in migration 20260907211436_quant_security_integrity_hardening.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "migration",
+    "rls"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260907211436_quant_security_integrity_hardening.sql",
+   "lineRange": [
+    31,
+    46
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql:private",
+   "type": "function",
+   "name": "private",
+   "summary": "SQL function private defined in migration 20260907211436_quant_security_integrity_hardening.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "migration",
+    "rls"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260907211436_quant_security_integrity_hardening.sql",
+   "lineRange": [
+    86,
+    101
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql:dalsi_cislo_faktury",
+   "type": "function",
+   "name": "dalsi_cislo_faktury",
+   "summary": "SQL function dalsi_cislo_faktury defined in migration 20260907211436_quant_security_integrity_hardening.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "migration",
+    "rls"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260907211436_quant_security_integrity_hardening.sql",
+   "lineRange": [
+    141,
+    156
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql:dalsi_cislo_objednavky",
+   "type": "function",
+   "name": "dalsi_cislo_objednavky",
+   "summary": "SQL function dalsi_cislo_objednavky defined in migration 20260907211436_quant_security_integrity_hardening.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "migration",
+    "rls"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260907211436_quant_security_integrity_hardening.sql",
+   "lineRange": [
+    155,
+    170
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql:dalsi_cislo_zalohy",
+   "type": "function",
+   "name": "dalsi_cislo_zalohy",
+   "summary": "SQL function dalsi_cislo_zalohy defined in migration 20260907211436_quant_security_integrity_hardening.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "migration",
+    "rls"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260907211436_quant_security_integrity_hardening.sql",
+   "lineRange": [
+    169,
+    184
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql:smaz_ucet",
+   "type": "function",
+   "name": "smaz_ucet",
+   "summary": "SQL function smaz_ucet defined in migration 20260907211436_quant_security_integrity_hardening.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "migration",
+    "rls"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260907211436_quant_security_integrity_hardening.sql",
+   "lineRange": [
+    226,
+    241
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql:normalizuj_firma_dph",
+   "type": "function",
+   "name": "normalizuj_firma_dph",
+   "summary": "SQL function normalizuj_firma_dph defined in migration 20260907211436_quant_security_integrity_hardening.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "migration",
+    "rls"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260907211436_quant_security_integrity_hardening.sql",
+   "lineRange": [
+    298,
+    313
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260919120000_li_worker_contract.sql",
+   "type": "file",
+   "name": "20260919120000_li_worker_contract.sql",
+   "summary": "LinkedIn helper contract: authenticated owner, one lease, reserve before click, and record delivery only after the browser confirms it. Apply after 0021. Shared team administration remains; execution belongs to the account owner.",
+   "tags": [
+    "indexes",
+    "linkedin-outreach",
+    "migration",
+    "rls",
+    "triggers"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/20260919120000_li_worker_contract.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_profile_url",
+   "type": "function",
+   "name": "li_profile_url",
+   "summary": "Unknown profiles are NULL, not one shared empty-string identity. Profile variants from search (regional host, query, trailing slash, mixed case) map to the same person. The expression index also covers pre-migration rows without rewriting their data; pre-exist",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919120000_li_worker_contract.sql",
+   "lineRange": [
+    21,
+    36
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_normalize_profile",
+   "type": "function",
+   "name": "li_normalize_profile",
+   "summary": "SQL function li_normalize_profile defined in migration 20260919120000_li_worker_contract.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919120000_li_worker_contract.sql",
+   "lineRange": [
+    31,
+    46
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_guard_client_write",
+   "type": "function",
+   "name": "li_guard_client_write",
+   "summary": "Plain REST writes cannot forge a lease, completion, delivery audit or ownership. SECURITY DEFINER RPCs execute as the migration owner and take the guarded path.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919120000_li_worker_contract.sql",
+   "lineRange": [
+    47,
+    62
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_bind_account",
+   "type": "function",
+   "name": "li_bind_account",
+   "summary": "SQL function li_bind_account defined in migration 20260919120000_li_worker_contract.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919120000_li_worker_contract.sql",
+   "lineRange": [
+    124,
+    139
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_remaining_budget",
+   "type": "function",
+   "name": "li_remaining_budget",
+   "summary": "Includes in-flight and uncertain sends, without calling them delivered. Prague calendar dates are used consistently; UTC midnight is not a new day.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919120000_li_worker_contract.sql",
+   "lineRange": [
+    143,
+    158
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_invite_budget",
+   "type": "function",
+   "name": "li_invite_budget",
+   "summary": "SQL function li_invite_budget defined in migration 20260919120000_li_worker_contract.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919120000_li_worker_contract.sql",
+   "lineRange": [
+    183,
+    198
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_claim_job",
+   "type": "function",
+   "name": "li_claim_job",
+   "summary": "SQL function li_claim_job defined in migration 20260919120000_li_worker_contract.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919120000_li_worker_contract.sql",
+   "lineRange": [
+    188,
+    203
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_begin_job",
+   "type": "function",
+   "name": "li_begin_job",
+   "summary": "SQL function li_begin_job defined in migration 20260919120000_li_worker_contract.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919120000_li_worker_contract.sql",
+   "lineRange": [
+    218,
+    233
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_enforce_action_limits",
+   "type": "function",
+   "name": "li_enforce_action_limits",
+   "summary": "Old insert-time limits incorrectly ran after the browser had already sent. Outreach evidence now requires a matching pre-click reservation instead.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919120000_li_worker_contract.sql",
+   "lineRange": [
+    262,
+    277
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_enforce_working_hours",
+   "type": "function",
+   "name": "li_enforce_working_hours",
+   "summary": "SQL function li_enforce_working_hours defined in migration 20260919120000_li_worker_contract.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919120000_li_worker_contract.sql",
+   "lineRange": [
+    274,
+    289
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_finish_job",
+   "type": "function",
+   "name": "li_finish_job",
+   "summary": "SQL function li_finish_job defined in migration 20260919120000_li_worker_contract.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919120000_li_worker_contract.sql",
+   "lineRange": [
+    283,
+    298
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/20260919120000_li_worker_contract.sql:li_hunt_state",
+   "type": "table",
+   "name": "li_hunt_state",
+   "summary": "One shared hunter, explicitly assigned in settings. A stopped or crashed hunt can retry after its lease; successful hunts wait seven days. Collection itself is deduplicated on company/profile keys and does not send LinkedIn messages. Columns: id, account, run_token, lease_expires_at, last_started_at",
+   "tags": [
+    "table",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919120000_li_worker_contract.sql",
+   "lineRange": [
+    336,
+    347
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_claim_hunt",
+   "type": "function",
+   "name": "li_claim_hunt",
+   "summary": "SQL function li_claim_hunt defined in migration 20260919120000_li_worker_contract.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919120000_li_worker_contract.sql",
+   "lineRange": [
+    355,
+    370
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_finish_hunt",
+   "type": "function",
+   "name": "li_finish_hunt",
+   "summary": "SQL function li_finish_hunt defined in migration 20260919120000_li_worker_contract.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919120000_li_worker_contract.sql",
+   "lineRange": [
+    374,
+    389
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260919180000_li_recurring_discovery.sql",
+   "type": "file",
+   "name": "20260919180000_li_recurring_discovery.sql",
+   "summary": "SQL migration 20260919180000_li_recurring_discovery.sql: creates/updates function (li_claim_hunt).",
+   "tags": [
+    "discovery",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919180000_li_recurring_discovery.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260919180000_li_recurring_discovery.sql:li_claim_hunt",
+   "type": "function",
+   "name": "li_claim_hunt",
+   "summary": "SQL function li_claim_hunt defined in migration 20260919180000_li_recurring_discovery.sql.",
+   "tags": [
+    "sql-function",
+    "discovery",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919180000_li_recurring_discovery.sql",
+   "lineRange": [
+    5,
+    20
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260919190000_li_request_discovery.sql",
+   "type": "file",
+   "name": "20260919190000_li_request_discovery.sql",
+   "summary": "SQL migration 20260919190000_li_request_discovery.sql: creates/updates function (li_request_hunt, li_claim_hunt).",
+   "tags": [
+    "discovery",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919190000_li_request_discovery.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260919190000_li_request_discovery.sql:li_request_hunt",
+   "type": "function",
+   "name": "li_request_hunt",
+   "summary": "An optional immediate run preserves history, limits and all sending switches.",
+   "tags": [
+    "sql-function",
+    "discovery",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919190000_li_request_discovery.sql",
+   "lineRange": [
+    4,
+    19
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919190000_li_request_discovery.sql:li_claim_hunt",
+   "type": "function",
+   "name": "li_claim_hunt",
+   "summary": "SQL function li_claim_hunt defined in migration 20260919190000_li_request_discovery.sql.",
+   "tags": [
+    "sql-function",
+    "discovery",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919190000_li_request_discovery.sql",
+   "lineRange": [
+    20,
+    35
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260919200000_li_explicit_retry.sql",
+   "type": "file",
+   "name": "20260919200000_li_explicit_retry.sql",
+   "summary": "SQL migration 20260919200000_li_explicit_retry.sql: creates/updates function (li_claim_hunt).",
+   "tags": [
+    "linkedin-outreach",
+    "migration",
+    "retry"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/20260919200000_li_explicit_retry.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260919200000_li_explicit_retry.sql:li_claim_hunt",
+   "type": "function",
+   "name": "li_claim_hunt",
+   "summary": "Only a fresh explicit request can bypass failure backoff.",
+   "tags": [
+    "sql-function",
+    "linkedin-outreach",
+    "migration",
+    "retry"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919200000_li_explicit_retry.sql",
+   "lineRange": [
+    3,
+    18
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260919210000_li_backend_discovery.sql",
+   "type": "file",
+   "name": "20260919210000_li_backend_discovery.sql",
+   "summary": "SQL migration 20260919210000_li_backend_discovery.sql: creates/updates function (li_backend_hunt, li_research_ready, li_guard_research).",
+   "tags": [
+    "backend",
+    "discovery",
+    "linkedin-outreach",
+    "migration",
+    "triggers"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919210000_li_backend_discovery.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260919210000_li_backend_discovery.sql:li_backend_hunt",
+   "type": "function",
+   "name": "li_backend_hunt",
+   "summary": "Browser users request discovery; only the Papayai server may lease or finish it.",
+   "tags": [
+    "sql-function",
+    "backend",
+    "discovery",
+    "linkedin-outreach"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919210000_li_backend_discovery.sql",
+   "lineRange": [
+    10,
+    25
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919210000_li_backend_discovery.sql:li_research_ready",
+   "type": "function",
+   "name": "li_research_ready",
+   "summary": "SQL function li_research_ready defined in migration 20260919210000_li_backend_discovery.sql.",
+   "tags": [
+    "sql-function",
+    "backend",
+    "discovery",
+    "linkedin-outreach"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919210000_li_backend_discovery.sql",
+   "lineRange": [
+    47,
+    62
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919210000_li_backend_discovery.sql:li_guard_research",
+   "type": "function",
+   "name": "li_guard_research",
+   "summary": "SQL function li_guard_research defined in migration 20260919210000_li_backend_discovery.sql.",
+   "tags": [
+    "sql-function",
+    "backend",
+    "discovery",
+    "linkedin-outreach"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919210000_li_backend_discovery.sql",
+   "lineRange": [
+    61,
+    76
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:supabase/migrations/0015_li_schema.sql",
+   "target": "table:supabase/migrations/0015_li_schema.sql:li_accounts",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0015_li_schema.sql",
+   "target": "table:supabase/migrations/0015_li_schema.sql:li_accounts",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0015_li_schema.sql",
+   "target": "table:supabase/migrations/0015_li_schema.sql:li_targets",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0015_li_schema.sql",
+   "target": "table:supabase/migrations/0015_li_schema.sql:li_targets",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0015_li_schema.sql",
+   "target": "table:supabase/migrations/0015_li_schema.sql:li_companies",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0015_li_schema.sql",
+   "target": "table:supabase/migrations/0015_li_schema.sql:li_companies",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0015_li_schema.sql",
+   "target": "table:supabase/migrations/0015_li_schema.sql:li_leads",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0015_li_schema.sql",
+   "target": "table:supabase/migrations/0015_li_schema.sql:li_leads",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0015_li_schema.sql",
+   "target": "table:supabase/migrations/0015_li_schema.sql:li_actions",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0015_li_schema.sql",
+   "target": "table:supabase/migrations/0015_li_schema.sql:li_actions",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0015_li_schema.sql",
+   "target": "table:supabase/migrations/0015_li_schema.sql:li_jobs",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0015_li_schema.sql",
+   "target": "table:supabase/migrations/0015_li_schema.sql:li_jobs",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0015_li_schema.sql",
+   "target": "table:supabase/migrations/0015_li_schema.sql:li_search_usage",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0015_li_schema.sql",
+   "target": "table:supabase/migrations/0015_li_schema.sql:li_search_usage",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0015_li_schema.sql",
+   "target": "table:supabase/migrations/0015_li_schema.sql:li_settings",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0015_li_schema.sql",
+   "target": "table:supabase/migrations/0015_li_schema.sql:li_settings",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0016_li_limity.sql",
+   "target": "function:supabase/migrations/0016_li_limity.sql:li_setting_int",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0016_li_limity.sql",
+   "target": "function:supabase/migrations/0016_li_limity.sql:li_enforce_action_limits",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0016_li_limity.sql",
+   "target": "function:supabase/migrations/0016_li_limity.sql:li_within_working_hours",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0016_li_limity.sql",
+   "target": "function:supabase/migrations/0016_li_limity.sql:li_enforce_working_hours",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0016_li_limity.sql",
+   "target": "function:supabase/migrations/0016_li_limity.sql:li_invite_budget",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0017_li_rls.sql",
+   "target": "file:supabase/migrations/0015_li_schema.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0019_li_pomocnik.sql",
+   "target": "function:supabase/migrations/0019_li_pomocnik.sql:li_claim_job",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0021_li_navrh.sql",
+   "target": "file:supabase/migrations/0015_li_schema.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/0022_hunter_outreach.sql",
+   "target": "function:supabase/migrations/0022_hunter_outreach.sql:hunter_save_draft",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql",
+   "target": "function:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql:je_nas",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql",
+   "target": "function:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql:private",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql",
+   "target": "function:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql:dalsi_cislo_faktury",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql",
+   "target": "function:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql:dalsi_cislo_objednavky",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql",
+   "target": "function:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql:dalsi_cislo_zalohy",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql",
+   "target": "function:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql:smaz_ucet",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql",
+   "target": "function:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql:normalizuj_firma_dph",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919120000_li_worker_contract.sql",
+   "target": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_profile_url",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919120000_li_worker_contract.sql",
+   "target": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_normalize_profile",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919120000_li_worker_contract.sql",
+   "target": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_guard_client_write",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919120000_li_worker_contract.sql",
+   "target": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_bind_account",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919120000_li_worker_contract.sql",
+   "target": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_remaining_budget",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919120000_li_worker_contract.sql",
+   "target": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_invite_budget",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919120000_li_worker_contract.sql",
+   "target": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_claim_job",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919120000_li_worker_contract.sql",
+   "target": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_begin_job",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919120000_li_worker_contract.sql",
+   "target": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_enforce_action_limits",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919120000_li_worker_contract.sql",
+   "target": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_enforce_working_hours",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919120000_li_worker_contract.sql",
+   "target": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_finish_job",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919120000_li_worker_contract.sql",
+   "target": "table:supabase/migrations/20260919120000_li_worker_contract.sql:li_hunt_state",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919120000_li_worker_contract.sql",
+   "target": "table:supabase/migrations/20260919120000_li_worker_contract.sql:li_hunt_state",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919120000_li_worker_contract.sql",
+   "target": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_claim_hunt",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919120000_li_worker_contract.sql",
+   "target": "function:supabase/migrations/20260919120000_li_worker_contract.sql:li_finish_hunt",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919120000_li_worker_contract.sql",
+   "target": "file:supabase/migrations/0015_li_schema.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919180000_li_recurring_discovery.sql",
+   "target": "function:supabase/migrations/20260919180000_li_recurring_discovery.sql:li_claim_hunt",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919180000_li_recurring_discovery.sql",
+   "target": "file:supabase/migrations/0015_li_schema.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919180000_li_recurring_discovery.sql",
+   "target": "file:supabase/migrations/20260919120000_li_worker_contract.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919190000_li_request_discovery.sql",
+   "target": "function:supabase/migrations/20260919190000_li_request_discovery.sql:li_request_hunt",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919190000_li_request_discovery.sql",
+   "target": "function:supabase/migrations/20260919190000_li_request_discovery.sql:li_claim_hunt",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919190000_li_request_discovery.sql",
+   "target": "file:supabase/migrations/20260919120000_li_worker_contract.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919200000_li_explicit_retry.sql",
+   "target": "function:supabase/migrations/20260919200000_li_explicit_retry.sql:li_claim_hunt",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919210000_li_backend_discovery.sql",
+   "target": "function:supabase/migrations/20260919210000_li_backend_discovery.sql:li_backend_hunt",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919210000_li_backend_discovery.sql",
+   "target": "function:supabase/migrations/20260919210000_li_backend_discovery.sql:li_research_ready",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919210000_li_backend_discovery.sql",
+   "target": "function:supabase/migrations/20260919210000_li_backend_discovery.sql:li_guard_research",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919210000_li_backend_discovery.sql",
+   "target": "file:supabase/migrations/0015_li_schema.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  }
+ ]
+}

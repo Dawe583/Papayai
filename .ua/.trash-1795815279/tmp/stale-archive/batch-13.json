@@ -1,0 +1,332 @@
+{
+  "nodes": [
+    {
+      "id": "file:supabase/tests/dat-cas.cjs",
+      "type": "file",
+      "name": "dat-cas.cjs",
+      "filePath": "supabase/tests/dat-cas.cjs",
+      "summary": "Opakující se migrace 20261025000001_verze_cas.sql proti PGlite: aplikuje migraci dvakrát, ověřuje verzi 0, legacy update je vymezen na verzi 1, stavní CAS nezapíše, aktuální CAS zapíše novou verzi a inserty do 19 tabulek fungují.",
+      "tags": ["test", "database", "migration", "version"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:supabase/tests/lead-na-zakazku.cjs",
+      "type": "file",
+      "name": "lead-na-zakazku.cjs",
+      "filePath": "supabase/tests/lead-na-zakazku.cjs",
+      "summary": "Kontrola řádění leadu: jedna databázová transakce s řáděním, čítačem a UI, která neříká success před odpovědí serveru; kontroluje migraci 20260926200000_lead_na_zakazku.sql a UI zásuvku 96-lautomation.js přes dvojnasobí serveru.",
+      "tags": ["test", "lead", "migration", "database", "ui-flow"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:supabase/tests/li-backend-discovery.cjs",
+      "type": "file",
+      "name": "li-backend-discovery.cjs",
+      "filePath": "supabase/tests/li-backend-discovery.cjs",
+      "summary": "Statická kontrola automatického zjišťování backendu: ověřuje SQL kompilaci a autorizaci příkazů (denied/role), jobové kontroly a extension-stub autorizaci — VM založená, bez databáze a bez sítě.",
+      "tags": ["test", "rpc", "automation", "database", "static-check"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:supabase/tests/li-backend-secrets.cjs",
+      "type": "file",
+      "name": "li-backend-secrets.cjs",
+      "filePath": "supabase/tests/li-backend-secrets.cjs",
+      "summary": "Kontrola autorizace SQL RPC pro backend-discovery, bez databáze: ověřuje, že anon/authenticated nevidí konfiguraci, že owner-only přihlášení je validní, že service_role může naplánovat discovery, že http://localhost je odmítnut, že existuje test.uid v settings, že reklamování obsluží existující stav směnění.",
+      "tags": ["test", "rpc", "security", "backend-discovery"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:supabase/tests/li-delete-guard-policy-scope.cjs",
+      "type": "file",
+      "name": "li-delete-guard-policy-scope.cjs",
+      "filePath": "supabase/tests/li-delete-guard-policy-scope.cjs",
+      "summary": "Statická kontrola DELETE politikách: lokální soubor, který kontroluje, kdo může smazat, a že DELETE kontrola je v RLS; negativní kontroly spadnou na mutovanou kopii v tmp, ne v repu.",
+      "tags": ["test", "rls", "delete", "security"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:supabase/tests/li-discovery-sestaveni.cjs",
+      "type": "file",
+      "name": "li-discovery-sestaveni.cjs",
+      "filePath": "supabase/tests/li-discovery-sestaveni.cjs",
+      "summary": "Kontrola sestavitelnosti Edge Function worker.js z čistého klonu: smaže worker.js, spustí build.mjs, ověří, že worker.js znovu vznikl, neboť build je jediný zdroj pravdy — a ověří, že je gitignorován.",
+      "tags": ["test", "build", "edge-function", "gitignore"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+      "type": "file",
+      "name": "li-hunt-po-uctatech.cjs",
+      "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+      "summary": "Dvě kontroly migrace 20260926190000_li_hunt_po_uctatech.sql: statická (čte text migrace i její starší verzi a hledá, že účet opravdu vstoupil do klíče, do stavu, do rezervacích a do oprávnění) a behaviorální (pustí lihunt/beh.js nad paměťovým clusterem se třemi účty a třemi stavy a sleduje, který účet byl čten, který byl rezervován a kam se zapsala spotřeba).",
+      "tags": ["test", "migration", "account-isolation", "static", "behavioral"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:supabase/tests/li-job-requeue.cjs",
+      "type": "file",
+      "name": "li-job-requeue.cjs",
+      "filePath": "supabase/tests/li-job-requeue.cjs",
+      "summary": "Statická kontrola migrace 20260926090000_li_job_requeue.cjs: blok requeue je uvnitř li_claim_job, jde před termination zastaralého výpůjčky, žádné granty a revoky, uvolní lease a token; kontroluje, že počítadlo příkazů nemůže překročit 3, že příznak dispatch_started_at je null, že reklamování po nejasném doručení zůstává 'uncertain'.",
+      "tags": ["test", "migration", "job-queue"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:supabase/tests/li-rozpocet.cjs",
+      "type": "file",
+      "name": "li-rozpocet.cjs",
+      "filePath": "supabase/tests/li-rozpocet.cjs",
+      "summary": "Pět kontrol současných pravidel migrace 20260927020000_li_rozpocet.sql: CTE strop z li_settings (existence, číselný, nezáporný), zápis do li_search_usage je porovnáván před inserte (rejected count není v tabulce), funkce je dosazitelna jen pro service_role, klient v lihunt/ nepíše do li_search_usage přímo a chování by pravidlem (5 behů lihunt/beh.js, dva přes limit).",
+      "tags": ["test", "budget", "migration", "rule-checks"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:supabase/tests/li-worker-contract.cjs",
+      "type": "file",
+      "name": "li-worker-contract.cjs",
+      "filePath": "supabase/tests/li-worker-contract.cjs",
+      "summary": "Spouští migraci 20260919120000_li_worker_contract.sql proti reálné SQL (PGlite v izolovaném clusteru): ověřuje kontrakt pracovníka (výpůjčka, spojení, spotřeba, počítadlo pokusů). Bez sítě, bez kolejnic, bez zápisu na disk.",
+      "tags": ["test", "pglite", "worker-contract", "database"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:supabase/tests/migrace-pg.cjs",
+      "type": "file",
+      "name": "migrace-pg.cjs",
+      "filePath": "supabase/tests/migrace-pg.cjs",
+      "summary": "Spouští migrace proti reálnému PostgreSQL, ne proti textu: vázává izolovaný cluster v dočasném adresáři, spustí migrace pořadím, nasadí legacy klienty a 'runní' data (pg-dukaz.sql). Bez PostgreSQLu: vypíše SKIP a kód 0, protože bez databáze se nemůže posoudit.",
+      "tags": ["test", "pglite", "real-postgres", "migration"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:supabase/tests/pglite-bez-modulu.cjs",
+      "type": "file",
+      "name": "pglite-bez-modulu.cjs",
+      "filePath": "supabase/tests/pglite-bez-modulu.cjs",
+      "summary": "Vrácení čistého řádění PGlite: vyžaduje modul @electric-sql/pglite; pokud chybí, vypíše SKIP s vysvětlením, proč brána nic neoveruje — poslední řádek výstupu je instrukce k instalaci podle supabase/tests/README.md.",
+      "tags": ["test", "pglite", "setup"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:supabase/tests/vlastnictvi-dat.cjs",
+      "type": "file",
+      "name": "vlastnictvi-dat.cjs",
+      "filePath": "supabase/tests/vlastnictvi-dat.cjs",
+      "summary": "Statická kontrola 20260926180000_vlastnictvi_dat.sql: odděluje data podle přihlášeného člověka — osobní tabulky patří vlastníkům, Lovec píše jen přes service_role do sdílené infrastruktury, žádné významné uniky do sdílených tabulek.",
+      "tags": ["test", "migration", "data-ownership"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:supabase/tests/workspaces/harness.py",
+      "type": "file",
+      "name": "harness.py",
+      "filePath": "supabase/tests/workspaces/harness.py",
+      "summary": "Izolované private workspace Lab pro private databáze: validate(socket, database) kontroluje, že socket je stanovisko souboru nebo TCP a database je papayai_test_*; Lab.sql() spustí psql s \\ir zásuvkami, Lab.bootstrap() vytvoří databázi. Není to Supabase proof.",
+      "tags": ["python", "harness", "workspace", "private-db"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:supabase/tests/workspaces/test_safety.py",
+      "type": "file",
+      "name": "test_safety.py",
+      "filePath": "supabase/tests/workspaces/test_safety.py",
+      "summary": "SafetyTests: aplikace accepts sociální socket a papayai_test_safety DB, odmítne TCP a další sockety, odmítne příliš zkratené nebo injecty DB, cluster mismatch zastaví před DDL.",
+      "tags": ["test", "safety", "routing"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:supabase/tests/lead-na-zakazku.cjs:zkousejMigraci",
+      "type": "function",
+      "name": "zkousejMigraci",
+      "filePath": "supabase/tests/lead-na-zakazku.cjs",
+      "lineRange": [45, 261],
+      "summary": "Kontroluje, že bez databáze a bez PGlite migrace 20260926200000_lead_na_zakazku.cjs upravuje spoustu tabulek jako čteném textu a že modul 96-lautomation.js běží ve VM nad dvojnasobím serveru; negativní kontroly jsou na mutované kopii v tmp, ne v repu.",
+      "tags": ["migration", "database", "vm", "negative-checks"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:supabase/tests/lead-na-zakazku.cjs:zkousejUi",
+      "type": "function",
+      "name": "zkousejUi",
+      "filePath": "supabase/tests/lead-na-zakazku.cjs",
+      "lineRange": [267, 329],
+      "summary": "Kontroluje UI zásuvku: UI neříká success dříve, než server odpoví; klíč stavů je procesem vynucen, smyčka neřeší 'sync' svým dodáváním jako 'create'; job se vytvoří, až UI ukáže výstup serveru.",
+      "tags": ["ui-flow", "state", "negative-checks"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:supabase/tests/lead-na-zakazku.cjs:zkousejObchod",
+      "type": "function",
+      "name": "zkousejObchod",
+      "filePath": "supabase/tests/lead-na-zakazku.cjs",
+      "lineRange": [334, 345],
+      "summary": "Kontroluje business trh: že konkrétní obchodní rytmy vejdou do tří jobů do řádného času a že žádný cena je neomezená.",
+      "tags": ["rpc", "business", "database"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:supabase/tests/lead-na-zakazku.cjs:prostredi",
+      "type": "function",
+      "name": "prostredi",
+      "filePath": "supabase/tests/lead-na-zakazku.cjs",
+      "lineRange": [358, 390],
+      "summary": "Vytvoří dvojnasobínové prostředí s přesměrovaným fetchem, inicializuje stavovou záznam řádění, spouští modul 96-lautomation.js a vrací bezchybnou odpověď.",
+      "tags": ["fetch", "vm", "state"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:supabase/tests/lead-na-zakazku.cjs:dvojnasobina",
+      "type": "function",
+      "name": "dvojnasobina",
+      "filePath": "supabase/tests/lead-na-zakazku.cjs",
+      "lineRange": [399, 409],
+      "summary": "Zdvojnásobí hodnoty jobů: kontroluje, že rychlost je 2n, že volání se dějí souběžně a že pokusy se seskupují do dvou bloků podle pořadí — nestraš, že by se nestihly v čase.",
+      "tags": ["load", "performance"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:supabase/tests/lead-na-zakazku.cjs:zkousejChovani",
+      "type": "function",
+      "name": "zkousejChovani",
+      "filePath": "supabase/tests/lead-na-zakazku.cjs",
+      "lineRange": [411, 470],
+      "summary": "Overuje chování: vlastník leadu při dvojnasobí nevidí své leady, cudl může leady vypsat, smyčka kliknutí na 'Make it a job' když byl lead vytvořen — optimistic reads a trigger píší správně.",
+      "tags": ["behavior", "database", "optimistic"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:supabase/tests/lead-na-zakazku.cjs:zkousejKontroly",
+      "type": "function",
+      "name": "zkousejKontroly",
+      "filePath": "supabase/tests/lead-na-zakazku.cjs",
+      "lineRange": [545, 574],
+      "summary": "Kontroluje negativní kontroly: vytvoří dočasný adresář, mutuje job a obchod do tmp, spustí test proti mutované kopii — kopie musí spadnout, v repu žádný soubor nezmění.",
+      "tags": ["negative-checks", "mutation"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:supabase/tests/lead-na-zakazku.cjs:hlavni",
+      "type": "function",
+      "name": "hlavni",
+      "filePath": "supabase/tests/lead-na-zakazku.cjs",
+      "lineRange": [578, 593],
+      "summary": "Spustí všechny kontroly: migrace (statická), UI (behaviorální), obchod, dvojnasobina a negativní kontroly proti mutované kopii v tmp.",
+      "tags": ["orchestration", "negative-checks"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:supabase/tests/li-rozpocet.cjs:staticke",
+      "type": "function",
+      "name": "staticke",
+      "filePath": "supabase/tests/li-rozpocet.cjs",
+      "lineRange": [75, 211],
+      "summary": "Pět kontrol současných pravidel migrace: CTE strop v li_settings (žádný, není-li číslo, je záporný), zápis do li_search_usage je porovnáván před inserte, funkce je dosazitelna jen pro service_role, klient nezapisuje do li_search_usage přímo, deadlockové příkazy absentuji.",
+      "tags": ["budget", "migration", "rules"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:supabase/tests/li-rozpocet.cjs:pamet",
+      "type": "function",
+      "name": "pamet",
+      "filePath": "supabase/tests/li-rozpocet.cjs",
+      "lineRange": [220, 264],
+      "summary": "Simuluje paměťové behy lihunt/beh.js: pět behů, dva do limitu, dva nad ním, zaznamenává které účty byly čteny v jakých fázích.",
+      "tags": ["memory", "bezdrat"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:supabase/tests/li-rozpocet.cjs:chovani",
+      "type": "function",
+      "name": "chovani",
+      "filePath": "supabase/tests/li-rozpocet.cjs",
+      "lineRange": [266, 329],
+      "summary": "Pět pamětových behů s příkazy stavu — klíče je dvojnásobek, limit není překročen, tvrde podle limitu.",
+      "tags": ["behavior", "rule-checks"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:supabase/tests/migrace-pg.cjs:soubeh",
+      "type": "function",
+      "name": "soubeh",
+      "filePath": "supabase/tests/migrace-pg.cjs",
+      "lineRange": [92, 133],
+      "summary": "Spustí dva konkurenční behy proti PostgreSQL: jen jeden získá klíč, vlastník může pracovat, nehnica byla přerušena, ale dokončení jet třetí koncový vlastník může dokončit.",
+      "tags": ["concurrency", "behavioral"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:supabase/tests/pglite-bez-modulu.cjs:PGlite",
+      "type": "function",
+      "name": "PGlite",
+      "filePath": "supabase/tests/pglite-bez-modulu.cjs",
+      "lineRange": [36, 53],
+      "summary": "Vrácení čistého řádění PGlite: vyžaduje modul @electric-sql/pglite, pokud chybí vypíše SKIP s vysvětlením, proč brána nic neoveruje.",
+      "tags": ["setup", "dependency-check"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:supabase/tests/workspaces/harness.py:validate",
+      "type": "function",
+      "name": "validate",
+      "filePath": "supabase/tests/workspaces/harness.py",
+      "lineRange": [20, 24],
+      "summary": "Kontroluje, že socket je stanovisko souboru nebo TCP (nikoliv TCP-ish, /tmp/sockety ani prázdné) a že název databáze pasuje k regexu papayai_test_* — odmítne non-test nebo injecty.",
+      "tags": ["validation", "database", "routing"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:supabase/tests/workspaces/harness.py:Lab",
+      "type": "class",
+      "name": "Lab",
+      "filePath": "supabase/tests/workspaces/harness.py",
+      "lineRange": [27, 89],
+      "summary": "Izolované workspace Lab: validate(), sql(), verify_cluster(), file(), bootstrap() — spouští psql zásuvkami, ověřuje, že cluster odpovídá migracím repa, vytvoří databázi. Vše v dočasném adresáři, nikdy v repu.",
+      "tags": ["python", "harness", "workspace"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:supabase/tests/workspaces/harness.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "supabase/tests/workspaces/harness.py",
+      "lineRange": [92, 107],
+      "summary": "Spustí bootstrap (vytvoří databázi) nebo jeden z kontrol: catalog, controls, isolation-red, expand-audit — každá v izolované databázi, logy do SOUBORU, ne stdout.",
+      "tags": ["entry-point", "workspace"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:supabase/tests/workspaces/test_safety.py:SafetyTests",
+      "type": "class",
+      "name": "SafetyTests",
+      "filePath": "supabase/tests/workspaces/test_safety.py",
+      "lineRange": [13, 35],
+      "summary": "SafetyTests: aplikace accepts sociální socket a papayai_test_safety DB, odmítne TCP a další sockety, odmítne příliš zkratené nebo injecty DB, cluster mismatch zastaví před DDL.",
+      "tags": ["test", "safety", "unittest"],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    { "source": "file:supabase/tests/lead-na-zakazku.cjs", "target": "function:supabase/tests/lead-na-zakazku.cjs:zkousejMigraci", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:supabase/tests/lead-na-zakazku.cjs", "target": "function:supabase/tests/lead-na-zakazku.cjs:zkousejUi", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:supabase/tests/lead-na-zakazku.cjs", "target": "function:supabase/tests/lead-na-zakazku.cjs:zkousejObchod", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:supabase/tests/lead-na-zakazku.cjs", "target": "function:supabase/tests/lead-na-zakazku.cjs:prostredi", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:supabase/tests/lead-na-zakazku.cjs", "target": "function:supabase/tests/lead-na-zakazku.cjs:dvojnasobina", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:supabase/tests/lead-na-zakazku.cjs", "target": "function:supabase/tests/lead-na-zakazku.cjs:zkousejChovani", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:supabase/tests/lead-na-zakazku.cjs", "target": "function:supabase/tests/lead-na-zakazku.cjs:zkousejKontroly", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:supabase/tests/lead-na-zakazku.cjs", "target": "function:supabase/tests/lead-na-zakazku.cjs:hlavni", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:supabase/tests/li-rozpocet.cjs", "target": "function:supabase/tests/li-rozpocet.cjs:staticke", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:supabase/tests/li-rozpocet.cjs", "target": "function:supabase/tests/li-rozpocet.cjs:pamet", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:supabase/tests/li-rozpocet.cjs", "target": "function:supabase/tests/li-rozpocet.cjs:chovani", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:supabase/tests/migrace-pg.cjs", "target": "function:supabase/tests/migrace-pg.cjs:soubeh", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:supabase/tests/pglite-bez-modulu.cjs", "target": "function:supabase/tests/pglite-bez-modulu.cjs:PGlite", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:supabase/tests/workspaces/harness.py", "target": "function:supabase/tests/workspaces/harness.py:validate", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:supabase/tests/workspaces/harness.py", "target": "class:supabase/tests/workspaces/harness.py:Lab", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:supabase/tests/workspaces/harness.py", "target": "function:supabase/tests/workspaces/harness.py:main", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:supabase/tests/workspaces/test_safety.py", "target": "class:supabase/tests/workspaces/test_safety.py:SafetyTests", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:supabase/tests/workspaces/harness.py", "target": "function:supabase/tests/workspaces/harness.py:validate", "type": "exports", "direction": "forward", "weight": 0.8 },
+    { "source": "file:supabase/tests/workspaces/harness.py", "target": "class:supabase/tests/workspaces/harness.py:Lab", "type": "exports", "direction": "forward", "weight": 0.8 },
+    { "source": "file:supabase/tests/workspaces/harness.py", "target": "function:supabase/tests/workspaces/harness.py:main", "type": "exports", "direction": "forward", "weight": 0.8 },
+    { "source": "file:supabase/tests/workspaces/test_safety.py", "target": "class:supabase/tests/workspaces/test_safety.py:SafetyTests", "type": "exports", "direction": "forward", "weight": 0.8 }
+  ]
+}

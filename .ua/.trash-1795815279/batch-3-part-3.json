@@ -1,0 +1,1746 @@
+{
+ "batchIndex": 3,
+ "nodes": [
+  {
+   "id": "file:src/data/records.js",
+   "type": "file",
+   "name": "records.js",
+   "summary": "Central records store module: CRUD, soft-delete, merge, and restore logic for all app entities (clients, jobs, invoices, tasks, notes).",
+   "tags": [
+    "data-layer",
+    "logic",
+    "pure-functions",
+    "records"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/records.js"
+  },
+  {
+   "id": "function:src/data/records.js:newId",
+   "type": "function",
+   "name": "newId",
+   "summary": "Generates a unique record identifier.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    31,
+    42
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:localDate",
+   "type": "function",
+   "name": "localDate",
+   "summary": "Returns the current local date as a YYYY-MM-DD string.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    45,
+    50
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:buildRestoreData",
+   "type": "function",
+   "name": "buildRestoreData",
+   "summary": "Builds the payload needed to restore soft-deleted records.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    57,
+    68
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:createRecord",
+   "type": "function",
+   "name": "createRecord",
+   "summary": "Creates a new record of the given entity type with defaults and timestamps.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    70,
+    73
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:updateRecord",
+   "type": "function",
+   "name": "updateRecord",
+   "summary": "Applies an update to an existing record with change timestamps.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    76,
+    82
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:softDeleteRecord",
+   "type": "function",
+   "name": "softDeleteRecord",
+   "summary": "Marks a record as soft-deleted.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    85,
+    87
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:softDeleteRecords",
+   "type": "function",
+   "name": "softDeleteRecords",
+   "summary": "Soft-deletes a batch of records, including dependent children.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    89,
+    103
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:mergeCollection",
+   "type": "function",
+   "name": "mergeCollection",
+   "summary": "Merges local and remote record collections resolving conflicts by timestamp.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    114,
+    134
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:jeDatum",
+   "type": "function",
+   "name": "jeDatum",
+   "summary": "Checks whether a value is a valid date string.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    137,
+    146
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:validateJob",
+   "type": "function",
+   "name": "validateJob",
+   "summary": "Helper function validateJob used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    149,
+    173
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:validateClient",
+   "type": "function",
+   "name": "validateClient",
+   "summary": "Helper function validateClient used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    176,
+    181
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:normalizovatChecklist",
+   "type": "function",
+   "name": "normalizovatChecklist",
+   "summary": "Helper function normalizovatChecklist used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    184,
+    199
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:addChecklistItem",
+   "type": "function",
+   "name": "addChecklistItem",
+   "summary": "Helper function addChecklistItem used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    202,
+    214
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:toggleChecklistItem",
+   "type": "function",
+   "name": "toggleChecklistItem",
+   "summary": "Helper function toggleChecklistItem used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    217,
+    224
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:removeChecklistItem",
+   "type": "function",
+   "name": "removeChecklistItem",
+   "summary": "Helper function removeChecklistItem used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    227,
+    232
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:applyChecklistPreset",
+   "type": "function",
+   "name": "applyChecklistPreset",
+   "summary": "Helper function applyChecklistPreset used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    273,
+    292
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:jobFields",
+   "type": "function",
+   "name": "jobFields",
+   "summary": "Helper function jobFields used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    296,
+    319
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:clientFields",
+   "type": "function",
+   "name": "clientFields",
+   "summary": "Helper function clientFields used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    323,
+    336
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:validatePayment",
+   "type": "function",
+   "name": "validatePayment",
+   "summary": "Helper function validatePayment used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    372,
+    389
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:paymentFields",
+   "type": "function",
+   "name": "paymentFields",
+   "summary": "Helper function paymentFields used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    393,
+    408
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:validateInvoice",
+   "type": "function",
+   "name": "validateInvoice",
+   "summary": "Helper function validateInvoice used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    412,
+    455
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:invoiceFields",
+   "type": "function",
+   "name": "invoiceFields",
+   "summary": "Helper function invoiceFields used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    458,
+    499
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:validateDeadline",
+   "type": "function",
+   "name": "validateDeadline",
+   "summary": "Helper function validateDeadline used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    503,
+    524
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:deadlineFields",
+   "type": "function",
+   "name": "deadlineFields",
+   "summary": "Helper function deadlineFields used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    528,
+    546
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:validatePromise",
+   "type": "function",
+   "name": "validatePromise",
+   "summary": "Helper function validatePromise used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    549,
+    566
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:promiseFields",
+   "type": "function",
+   "name": "promiseFields",
+   "summary": "Helper function promiseFields used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    569,
+    582
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:rozdelitCsv",
+   "type": "function",
+   "name": "rozdelitCsv",
+   "summary": "Helper function rozdelitCsv used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    585,
+    634
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:zjistitOddelovac",
+   "type": "function",
+   "name": "zjistitOddelovac",
+   "summary": "Helper function zjistitOddelovac used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    636,
+    651
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:normalizovatDatumCsv",
+   "type": "function",
+   "name": "normalizovatDatumCsv",
+   "summary": "Helper function normalizovatDatumCsv used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    653,
+    669
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:normalizovatCastkuCsv",
+   "type": "function",
+   "name": "normalizovatCastkuCsv",
+   "summary": "Helper function normalizovatCastkuCsv used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    690,
+    707
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:urcitDruhCsv",
+   "type": "function",
+   "name": "urcitDruhCsv",
+   "summary": "Helper function urcitDruhCsv used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    709,
+    718
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:parseCashCSV",
+   "type": "function",
+   "name": "parseCashCSV",
+   "summary": "Helper function parseCashCSV used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    722,
+    864
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:cashCsvNeedsCzkConfirmation",
+   "type": "function",
+   "name": "cashCsvNeedsCzkConfirmation",
+   "summary": "Helper function cashCsvNeedsCzkConfirmation used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    868,
+    876
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:confirmCashCsvRowsAsCzk",
+   "type": "function",
+   "name": "confirmCashCsvRowsAsCzk",
+   "summary": "Helper function confirmCashCsvRowsAsCzk used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    879,
+    884
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:cashCsvDuplicateDetails",
+   "type": "function",
+   "name": "cashCsvDuplicateDetails",
+   "summary": "Helper function cashCsvDuplicateDetails used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    886,
+    918
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:findCashCsvDuplicateCandidates",
+   "type": "function",
+   "name": "findCashCsvDuplicateCandidates",
+   "summary": "Helper function findCashCsvDuplicateCandidates used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    920,
+    943
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:findCashCsvInvoiceCandidates",
+   "type": "function",
+   "name": "findCashCsvInvoiceCandidates",
+   "summary": "Helper function findCashCsvInvoiceCandidates used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    945,
+    971
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:cashCsvUndoIds",
+   "type": "function",
+   "name": "cashCsvUndoIds",
+   "summary": "Helper function cashCsvUndoIds used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    973,
+    977
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:createCashCsvReadGuard",
+   "type": "function",
+   "name": "createCashCsvReadGuard",
+   "summary": "Helper function createCashCsvReadGuard used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    979,
+    993
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:validateWorkspaceBackup",
+   "type": "function",
+   "name": "validateWorkspaceBackup",
+   "summary": "Helper function validateWorkspaceBackup used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    998,
+    1074
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:validateSubscription",
+   "type": "function",
+   "name": "validateSubscription",
+   "summary": "Helper function validateSubscription used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    1077,
+    1102
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:subscriptionFields",
+   "type": "function",
+   "name": "subscriptionFields",
+   "summary": "Helper function subscriptionFields used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    1105,
+    1123
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:advanceSubscriptionDate",
+   "type": "function",
+   "name": "advanceSubscriptionDate",
+   "summary": "Helper function advanceSubscriptionDate used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    1126,
+    1138
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:monthlySubscriptionBurn",
+   "type": "function",
+   "name": "monthlySubscriptionBurn",
+   "summary": "Helper function monthlySubscriptionBurn used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    1141,
+    1155
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:appendFocusSession",
+   "type": "function",
+   "name": "appendFocusSession",
+   "summary": "Helper function appendFocusSession used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    1158,
+    1175
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:jobFocusMinutes",
+   "type": "function",
+   "name": "jobFocusMinutes",
+   "summary": "Helper function jobFocusMinutes used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    1178,
+    1186
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:jobPaidAmount",
+   "type": "function",
+   "name": "jobPaidAmount",
+   "summary": "Helper function jobPaidAmount used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    1189,
+    1226
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:jobEffectiveHourlyRate",
+   "type": "function",
+   "name": "jobEffectiveHourlyRate",
+   "summary": "Helper function jobEffectiveHourlyRate used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    1229,
+    1235
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:normalizeActivityType",
+   "type": "function",
+   "name": "normalizeActivityType",
+   "summary": "Helper function normalizeActivityType used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    1241,
+    1247
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:activityTypeToDb",
+   "type": "function",
+   "name": "activityTypeToDb",
+   "summary": "Helper function activityTypeToDb used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    1249,
+    1255
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:activityTimestamp",
+   "type": "function",
+   "name": "activityTimestamp",
+   "summary": "Helper function activityTimestamp used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    1257,
+    1273
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:activityFields",
+   "type": "function",
+   "name": "activityFields",
+   "summary": "Helper function activityFields used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    1275,
+    1304
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:clientActivityTimeline",
+   "type": "function",
+   "name": "clientActivityTimeline",
+   "summary": "Helper function clientActivityTimeline used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    1306,
+    1316
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:isNotePinned",
+   "type": "function",
+   "name": "isNotePinned",
+   "summary": "Helper function isNotePinned used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    1320,
+    1322
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:toggleNotePinPatch",
+   "type": "function",
+   "name": "toggleNotePinPatch",
+   "summary": "Helper function toggleNotePinPatch used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    1324,
+    1329
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:sortAndFilterNotes",
+   "type": "function",
+   "name": "sortAndFilterNotes",
+   "summary": "Helper function sortAndFilterNotes used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    1331,
+    1351
+   ]
+  },
+  {
+   "id": "function:src/data/records.js:noteToDeadlinePayload",
+   "type": "function",
+   "name": "noteToDeadlinePayload",
+   "summary": "Helper function noteToDeadlinePayload used within records.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/records.js",
+   "lineRange": [
+    1353,
+    1368
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:newId",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:localDate",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:buildRestoreData",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:createRecord",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:updateRecord",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:softDeleteRecord",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:softDeleteRecords",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:mergeCollection",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:jeDatum",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:validateJob",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:validateClient",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:normalizovatChecklist",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:addChecklistItem",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:toggleChecklistItem",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:removeChecklistItem",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:applyChecklistPreset",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:jobFields",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:clientFields",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:validatePayment",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:paymentFields",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:validateInvoice",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:invoiceFields",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:validateDeadline",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:deadlineFields",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:validatePromise",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:promiseFields",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:rozdelitCsv",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:zjistitOddelovac",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:normalizovatDatumCsv",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:normalizovatCastkuCsv",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:urcitDruhCsv",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:parseCashCSV",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:cashCsvNeedsCzkConfirmation",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:confirmCashCsvRowsAsCzk",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:cashCsvDuplicateDetails",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:findCashCsvDuplicateCandidates",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:findCashCsvInvoiceCandidates",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:cashCsvUndoIds",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:createCashCsvReadGuard",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:validateWorkspaceBackup",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:validateSubscription",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:subscriptionFields",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:advanceSubscriptionDate",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:monthlySubscriptionBurn",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:appendFocusSession",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:jobFocusMinutes",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:jobPaidAmount",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:jobEffectiveHourlyRate",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:normalizeActivityType",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:activityTypeToDb",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:activityTimestamp",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:activityFields",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:clientActivityTimeline",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:isNotePinned",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:toggleNotePinPatch",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:sortAndFilterNotes",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:noteToDeadlinePayload",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:newId",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:localDate",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:buildRestoreData",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:createRecord",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:updateRecord",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:softDeleteRecord",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:softDeleteRecords",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:mergeCollection",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:validateJob",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:validateClient",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:addChecklistItem",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:toggleChecklistItem",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:removeChecklistItem",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:applyChecklistPreset",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:jobFields",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:clientFields",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:validatePayment",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:paymentFields",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:validateInvoice",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:invoiceFields",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:validateDeadline",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:deadlineFields",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:validatePromise",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:promiseFields",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:parseCashCSV",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:cashCsvNeedsCzkConfirmation",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:confirmCashCsvRowsAsCzk",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:findCashCsvDuplicateCandidates",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:findCashCsvInvoiceCandidates",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:cashCsvUndoIds",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:createCashCsvReadGuard",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:validateWorkspaceBackup",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:validateSubscription",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:subscriptionFields",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:advanceSubscriptionDate",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:monthlySubscriptionBurn",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:appendFocusSession",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:jobFocusMinutes",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:jobPaidAmount",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:jobEffectiveHourlyRate",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:normalizeActivityType",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:activityTypeToDb",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:activityTimestamp",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:activityFields",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:clientActivityTimeline",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:isNotePinned",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:toggleNotePinPatch",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:sortAndFilterNotes",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "function:src/data/records.js:noteToDeadlinePayload",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.js",
+   "target": "file:src/data/invoiceCurrency.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/records.js:parseCashCSV",
+   "target": "file:src/data/invoiceCurrency.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  }
+ ]
+}

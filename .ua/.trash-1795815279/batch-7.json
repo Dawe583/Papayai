@@ -1,0 +1,101 @@
+{
+  "batchIndex": 7,
+  "nodes": [
+    {"id": "file:src/components/CategoryGrid.jsx", "type": "file", "name": "CategoryGrid.jsx", "summary": "React component rendering a grid of crypto category tiles with market cap and price change data.", "tags": ["react", "component", "categories", "grid"], "complexity": "moderate", "filePath": "src/components/CategoryGrid.jsx"},
+    {"id": "function:src/components/CategoryGrid.jsx:Zmena", "type": "function", "name": "Zmena", "summary": "Renders a formatted percent change value with positive/negative styling.", "tags": ["render", "percent", "change"], "complexity": "simple", "filePath": "src/components/CategoryGrid.jsx", "lineRange": [7, 16]},
+    {"id": "function:src/components/CategoryGrid.jsx:Dlazdice", "type": "function", "name": "Dlazdice", "summary": "Renders a single category tile with name and formatted market cap.", "tags": ["render", "tile", "market-cap"], "complexity": "simple", "filePath": "src/components/CategoryGrid.jsx", "lineRange": [19, 28]},
+    {"id": "function:src/components/CategoryGrid.jsx:CategoryGrid", "type": "function", "name": "CategoryGrid", "summary": "Main component mapping category data into a responsive grid with loading state.", "tags": ["react", "grid", "loading"], "complexity": "moderate", "filePath": "src/components/CategoryGrid.jsx", "lineRange": [30, 60]},
+
+    {"id": "file:src/components/FearGreedGauge.jsx", "type": "file", "name": "FearGreedGauge.jsx", "summary": "React component rendering the Fear & Greed index gauge with colored sentiment classification.", "tags": ["react", "component", "sentiment", "gauge"], "complexity": "moderate", "filePath": "src/components/FearGreedGauge.jsx"},
+    {"id": "function:src/components/FearGreedGauge.jsx:valueOf", "type": "function", "name": "valueOf", "summary": "Clamps and normalizes a sentiment value to the 0-100 range.", "tags": ["normalize", "clamp", "sentiment"], "complexity": "simple", "filePath": "src/components/FearGreedGauge.jsx", "lineRange": [16, 21]},
+    {"id": "function:src/components/FearGreedGauge.jsx:FearGreedGauge", "type": "function", "name": "FearGreedGauge", "summary": "Main gauge component computing color and label for the sentiment value.", "tags": ["react", "gauge", "visualization"], "complexity": "moderate", "filePath": "src/components/FearGreedGauge.jsx", "lineRange": [23, 76]},
+
+    {"id": "file:src/components/TrendingList.jsx", "type": "file", "name": "TrendingList.jsx", "summary": "React component rendering a list of trending coins with selectable rows.", "tags": ["react", "component", "trending", "list"], "complexity": "moderate", "filePath": "src/components/TrendingList.jsx"},
+    {"id": "function:src/components/TrendingList.jsx:Radek", "type": "function", "name": "Radek", "summary": "Renders a single trending coin row with click selection handler.", "tags": ["render", "row", "selection"], "complexity": "moderate", "filePath": "src/components/TrendingList.jsx", "lineRange": [7, 36]},
+    {"id": "function:src/components/TrendingList.jsx:TrendingList", "type": "function", "name": "TrendingList", "summary": "Main component mapping trending coin data into a list.", "tags": ["react", "list", "trending"], "complexity": "moderate", "filePath": "src/components/TrendingList.jsx", "lineRange": [38, 68]},
+
+    {"id": "file:src/data/categories.js", "type": "file", "name": "categories.js", "summary": "Data module fetching crypto categories from the CoinGecko API.", "tags": ["api", "fetch", "categories", "coingecko"], "complexity": "simple", "filePath": "src/data/categories.js"},
+    {"id": "function:src/data/categories.js:getJson", "type": "function", "name": "getJson", "summary": "Fetches a JSON endpoint and throws with errorMessage on failure.", "tags": ["fetch", "json", "helper"], "complexity": "simple", "filePath": "src/data/categories.js", "lineRange": [11, 20]},
+    {"id": "function:src/data/categories.js:fetchCategories", "type": "function", "name": "fetchCategories", "summary": "Fetches and normalizes top 15 crypto categories by market cap.", "tags": ["fetch", "categories", "api"], "complexity": "moderate", "filePath": "src/data/categories.js", "lineRange": [25, 36]},
+
+    {"id": "file:src/data/categories.test.js", "type": "file", "name": "categories.test.js", "summary": "Tests for the categories data module with mocked fetch responses.", "tags": ["test", "categories", "vitest"], "complexity": "simple", "filePath": "src/data/categories.test.js"},
+
+    {"id": "file:src/data/sentiment.js", "type": "file", "name": "sentiment.js", "summary": "Data module fetching the Fear & Greed index and providing sentiment label/color helpers.", "tags": ["api", "fetch", "sentiment", "fear-greed"], "complexity": "moderate", "filePath": "src/data/sentiment.js"},
+    {"id": "function:src/data/sentiment.js:fetchFearGreed", "type": "function", "name": "fetchFearGreed", "summary": "Fetches and normalizes the current Fear & Greed index value.", "tags": ["fetch", "sentiment", "api"], "complexity": "moderate", "filePath": "src/data/sentiment.js", "lineRange": [17, 28]},
+    {"id": "function:src/data/sentiment.js:sentimentLabel", "type": "function", "name": "sentimentLabel", "summary": "Maps a numeric sentiment value to a Czech label.", "tags": ["label", "sentiment", "i18n"], "complexity": "simple", "filePath": "src/data/sentiment.js", "lineRange": [31, 37]},
+    {"id": "function:src/data/sentiment.js:sentimentColor", "type": "function", "name": "sentimentColor", "summary": "Maps a numeric sentiment value to a display color.", "tags": ["color", "sentiment", "visualization"], "complexity": "simple", "filePath": "src/data/sentiment.js", "lineRange": [40, 46]},
+
+    {"id": "file:src/data/sentiment.test.js", "type": "file", "name": "sentiment.test.js", "summary": "Tests for the sentiment data module covering fetch, labels, and colors.", "tags": ["test", "sentiment", "vitest"], "complexity": "simple", "filePath": "src/data/sentiment.test.js"},
+
+    {"id": "file:src/data/trending.js", "type": "file", "name": "trending.js", "summary": "Data module fetching trending coins from the CoinGecko API.", "tags": ["api", "fetch", "trending", "coingecko"], "complexity": "simple", "filePath": "src/data/trending.js"},
+    {"id": "function:src/data/trending.js:normalizuj", "type": "function", "name": "normalizuj", "summary": "Normalizes a raw trending coin item into the app shape.", "tags": ["normalize", "trending", "transform"], "complexity": "simple", "filePath": "src/data/trending.js", "lineRange": [25, 35]},
+    {"id": "function:src/data/trending.js:fetchTrending", "type": "function", "name": "fetchTrending", "summary": "Fetches and normalizes the trending coins list.", "tags": ["fetch", "trending", "api"], "complexity": "simple", "filePath": "src/data/trending.js", "lineRange": [40, 44]},
+
+    {"id": "file:src/data/trending.test.js", "type": "file", "name": "trending.test.js", "summary": "Tests for the trending data module with mocked fetch responses.", "tags": ["test", "trending", "vitest"], "complexity": "simple", "filePath": "src/data/trending.test.js"},
+
+    {"id": "file:src/views/Trends.jsx", "type": "file", "name": "Trends.jsx", "summary": "Trends view composing sentiment gauge, trending list and category grid with parallel data loading.", "tags": ["react", "view", "trends", "composition"], "complexity": "moderate", "filePath": "src/views/Trends.jsx"},
+    {"id": "function:src/views/Trends.jsx:Trends", "type": "function", "name": "Trends", "summary": "Main view component loading sentiment, trending and categories data in parallel via Promise.allSettled.", "tags": ["react", "view", "data-loading"], "complexity": "complex", "filePath": "src/views/Trends.jsx", "lineRange": [13, 72]},
+
+    {"id": "file:src/data/format.js", "type": "file", "name": "format.js", "summary": "Formatting helpers for money, percentages, market cap, volume and dates.", "tags": ["format", "helpers", "i18n"], "complexity": "moderate", "filePath": "src/data/format.js"}
+  ],
+  "edges": [
+    {"source": "file:src/components/CategoryGrid.jsx", "target": "function:src/components/CategoryGrid.jsx:Zmena", "type": "contains", "weight": 1.0, "direction": "forward"},
+    {"source": "file:src/components/CategoryGrid.jsx", "target": "function:src/components/CategoryGrid.jsx:Dlazdice", "type": "contains", "weight": 1.0, "direction": "forward"},
+    {"source": "file:src/components/CategoryGrid.jsx", "target": "function:src/components/CategoryGrid.jsx:CategoryGrid", "type": "contains", "weight": 1.0, "direction": "forward"},
+    {"source": "file:src/components/CategoryGrid.jsx", "target": "file:src/data/format.js", "type": "imports", "weight": 0.7, "direction": "forward"},
+    {"source": "file:src/components/CategoryGrid.jsx", "target": "function:src/components/CategoryGrid.jsx:CategoryGrid", "type": "exports", "weight": 0.8, "direction": "forward"},
+    {"source": "function:src/components/CategoryGrid.jsx:Zmena", "target": "file:src/data/format.js", "type": "calls", "weight": 0.8, "direction": "forward"},
+    {"source": "function:src/components/CategoryGrid.jsx:Dlazdice", "target": "file:src/data/format.js", "type": "calls", "weight": 0.8, "direction": "forward"},
+
+    {"source": "file:src/components/FearGreedGauge.jsx", "target": "function:src/components/FearGreedGauge.jsx:valueOf", "type": "contains", "weight": 1.0, "direction": "forward"},
+    {"source": "file:src/components/FearGreedGauge.jsx", "target": "function:src/components/FearGreedGauge.jsx:FearGreedGauge", "type": "contains", "weight": 1.0, "direction": "forward"},
+    {"source": "file:src/components/FearGreedGauge.jsx", "target": "file:src/data/sentiment.js", "type": "imports", "weight": 0.7, "direction": "forward"},
+    {"source": "file:src/components/FearGreedGauge.jsx", "target": "function:src/components/FearGreedGauge.jsx:FearGreedGauge", "type": "exports", "weight": 0.8, "direction": "forward"},
+    {"source": "function:src/components/FearGreedGauge.jsx:FearGreedGauge", "target": "function:src/data/sentiment.js:sentimentColor", "type": "calls", "weight": 0.8, "direction": "forward"},
+    {"source": "function:src/components/FearGreedGauge.jsx:FearGreedGauge", "target": "function:src/data/sentiment.js:sentimentLabel", "type": "calls", "weight": 0.8, "direction": "forward"},
+    {"source": "function:src/components/FearGreedGauge.jsx:FearGreedGauge", "target": "function:src/components/FearGreedGauge.jsx:valueOf", "type": "calls", "weight": 0.8, "direction": "forward"},
+
+    {"source": "file:src/components/TrendingList.jsx", "target": "function:src/components/TrendingList.jsx:Radek", "type": "contains", "weight": 1.0, "direction": "forward"},
+    {"source": "file:src/components/TrendingList.jsx", "target": "function:src/components/TrendingList.jsx:TrendingList", "type": "contains", "weight": 1.0, "direction": "forward"},
+    {"source": "file:src/components/TrendingList.jsx", "target": "function:src/components/TrendingList.jsx:TrendingList", "type": "exports", "weight": 0.8, "direction": "forward"},
+    {"source": "function:src/components/TrendingList.jsx:TrendingList", "target": "function:src/components/TrendingList.jsx:Radek", "type": "calls", "weight": 0.8, "direction": "forward"},
+
+    {"source": "file:src/data/categories.js", "target": "function:src/data/categories.js:getJson", "type": "contains", "weight": 1.0, "direction": "forward"},
+    {"source": "file:src/data/categories.js", "target": "function:src/data/categories.js:fetchCategories", "type": "contains", "weight": 1.0, "direction": "forward"},
+    {"source": "file:src/data/categories.js", "target": "function:src/data/categories.js:fetchCategories", "type": "exports", "weight": 0.8, "direction": "forward"},
+    {"source": "function:src/data/categories.js:fetchCategories", "target": "function:src/data/categories.js:getJson", "type": "calls", "weight": 0.8, "direction": "forward"},
+
+    {"source": "file:src/data/categories.test.js", "target": "file:src/data/categories.js", "type": "imports", "weight": 0.7, "direction": "forward"},
+    {"source": "file:src/data/categories.js", "target": "file:src/data/categories.test.js", "type": "tested_by", "weight": 0.5, "direction": "forward"},
+
+    {"source": "file:src/data/sentiment.js", "target": "function:src/data/sentiment.js:fetchFearGreed", "type": "contains", "weight": 1.0, "direction": "forward"},
+    {"source": "file:src/data/sentiment.js", "target": "function:src/data/sentiment.js:sentimentLabel", "type": "contains", "weight": 1.0, "direction": "forward"},
+    {"source": "file:src/data/sentiment.js", "target": "function:src/data/sentiment.js:sentimentColor", "type": "contains", "weight": 1.0, "direction": "forward"},
+    {"source": "file:src/data/sentiment.js", "target": "function:src/data/sentiment.js:fetchFearGreed", "type": "exports", "weight": 0.8, "direction": "forward"},
+    {"source": "file:src/data/sentiment.js", "target": "function:src/data/sentiment.js:sentimentLabel", "type": "exports", "weight": 0.8, "direction": "forward"},
+    {"source": "file:src/data/sentiment.js", "target": "function:src/data/sentiment.js:sentimentColor", "type": "exports", "weight": 0.8, "direction": "forward"},
+
+    {"source": "file:src/data/sentiment.test.js", "target": "file:src/data/sentiment.js", "type": "imports", "weight": 0.7, "direction": "forward"},
+    {"source": "file:src/data/sentiment.js", "target": "file:src/data/sentiment.test.js", "type": "tested_by", "weight": 0.5, "direction": "forward"},
+
+    {"source": "file:src/data/trending.js", "target": "function:src/data/trending.js:normalizuj", "type": "contains", "weight": 1.0, "direction": "forward"},
+    {"source": "file:src/data/trending.js", "target": "function:src/data/trending.js:fetchTrending", "type": "contains", "weight": 1.0, "direction": "forward"},
+    {"source": "file:src/data/trending.js", "target": "function:src/data/trending.js:fetchTrending", "type": "exports", "weight": 0.8, "direction": "forward"},
+    {"source": "function:src/data/trending.js:fetchTrending", "target": "function:src/data/trending.js:normalizuj", "type": "calls", "weight": 0.8, "direction": "forward"},
+
+    {"source": "file:src/data/trending.test.js", "target": "file:src/data/trending.js", "type": "imports", "weight": 0.7, "direction": "forward"},
+    {"source": "file:src/data/trending.js", "target": "file:src/data/trending.test.js", "type": "tested_by", "weight": 0.5, "direction": "forward"},
+
+    {"source": "file:src/views/Trends.jsx", "target": "function:src/views/Trends.jsx:Trends", "type": "contains", "weight": 1.0, "direction": "forward"},
+    {"source": "file:src/views/Trends.jsx", "target": "file:src/components/CategoryGrid.jsx", "type": "imports", "weight": 0.7, "direction": "forward"},
+    {"source": "file:src/views/Trends.jsx", "target": "file:src/components/FearGreedGauge.jsx", "type": "imports", "weight": 0.7, "direction": "forward"},
+    {"source": "file:src/views/Trends.jsx", "target": "file:src/components/TrendingList.jsx", "type": "imports", "weight": 0.7, "direction": "forward"},
+    {"source": "file:src/views/Trends.jsx", "target": "file:src/data/categories.js", "type": "imports", "weight": 0.7, "direction": "forward"},
+    {"source": "file:src/views/Trends.jsx", "target": "file:src/data/sentiment.js", "type": "imports", "weight": 0.7, "direction": "forward"},
+    {"source": "file:src/views/Trends.jsx", "target": "file:src/data/trending.js", "type": "imports", "weight": 0.7, "direction": "forward"},
+    {"source": "file:src/views/Trends.jsx", "target": "function:src/views/Trends.jsx:Trends", "type": "exports", "weight": 0.8, "direction": "forward"},
+    {"source": "function:src/views/Trends.jsx:Trends", "target": "function:src/data/sentiment.js:fetchFearGreed", "type": "calls", "weight": 0.8, "direction": "forward"},
+    {"source": "function:src/views/Trends.jsx:Trends", "target": "function:src/data/trending.js:fetchTrending", "type": "calls", "weight": 0.8, "direction": "forward"},
+    {"source": "function:src/views/Trends.jsx:Trends", "target": "function:src/data/categories.js:fetchCategories", "type": "calls", "weight": 0.8, "direction": "forward"}
+  ]
+}

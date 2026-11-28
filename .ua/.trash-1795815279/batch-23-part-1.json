@@ -1,0 +1,1106 @@
+{
+ "nodes": [
+  {
+   "id": "file:supabase/functions/morning-brief/README.md",
+   "type": "document",
+   "name": "README.md",
+   "summary": "Documentation for the morning-brief edge function: VAPID key setup, secrets, deployment and pg_cron scheduling.",
+   "tags": [
+    "docs",
+    "edge-function",
+    "push",
+    "deployment"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/functions/morning-brief/README.md"
+  },
+  {
+   "id": "file:supabase/functions/morning-brief/deno.json",
+   "type": "config",
+   "name": "deno.json",
+   "summary": "Deno configuration for the morning-brief edge function directory.",
+   "tags": [
+    "deno",
+    "config",
+    "edge-function"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/morning-brief/deno.json"
+  },
+  {
+   "id": "file:supabase/functions/morning-brief/index.e2e.test.mjs",
+   "type": "file",
+   "name": "index.e2e.test.mjs",
+   "summary": "End-to-end test of the morning-brief function with a mocked fetch layer simulating REST state and push delivery.",
+   "tags": [
+    "test",
+    "e2e",
+    "push",
+    "edge-function"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/functions/morning-brief/index.e2e.test.mjs"
+  },
+  {
+   "id": "function:supabase/functions/morning-brief/index.e2e.test.mjs:makeRestState",
+   "type": "function",
+   "name": "makeRestState",
+   "summary": "Function makeRestState in index.e2e.test.mjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/morning-brief/index.e2e.test.mjs",
+   "lineRange": {
+    "start": 18,
+    "end": 26
+   }
+  },
+  {
+   "id": "function:supabase/functions/morning-brief/index.e2e.test.mjs:installFetchMock",
+   "type": "function",
+   "name": "installFetchMock",
+   "summary": "Function installFetchMock in index.e2e.test.mjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/morning-brief/index.e2e.test.mjs",
+   "lineRange": {
+    "start": 28,
+    "end": 83
+   }
+  },
+  {
+   "id": "function:supabase/functions/morning-brief/index.e2e.test.mjs:post",
+   "type": "function",
+   "name": "post",
+   "summary": "Function post in index.e2e.test.mjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/morning-brief/index.e2e.test.mjs",
+   "lineRange": {
+    "start": 127,
+    "end": 129
+   }
+  },
+  {
+   "id": "function:supabase/functions/morning-brief/index.e2e.test.mjs:makeUaKeys",
+   "type": "function",
+   "name": "makeUaKeys",
+   "summary": "Function makeUaKeys in index.e2e.test.mjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/morning-brief/index.e2e.test.mjs",
+   "lineRange": {
+    "start": 133,
+    "end": 139
+   }
+  },
+  {
+   "id": "file:supabase/tests/lead-na-zakazku.cjs",
+   "type": "file",
+   "name": "lead-na-zakazku.cjs",
+   "summary": "Large gate test for the custom-lead feature covering migrations, UI behavior and pricing logic.",
+   "tags": [
+    "test",
+    "gate",
+    "lead",
+    "migration"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/tests/lead-na-zakazku.cjs"
+  },
+  {
+   "id": "function:supabase/tests/lead-na-zakazku.cjs:cti",
+   "type": "function",
+   "name": "cti",
+   "summary": "Function cti in lead-na-zakazku.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/lead-na-zakazku.cjs",
+   "lineRange": {
+    "start": 33,
+    "end": 33
+   }
+  },
+  {
+   "id": "function:supabase/tests/lead-na-zakazku.cjs:kdo",
+   "type": "function",
+   "name": "kdo",
+   "summary": "Function kdo in lead-na-zakazku.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/lead-na-zakazku.cjs",
+   "lineRange": {
+    "start": 36,
+    "end": 39
+   }
+  },
+  {
+   "id": "function:supabase/tests/lead-na-zakazku.cjs:zkousejMigraci",
+   "type": "function",
+   "name": "zkousejMigraci",
+   "summary": "Function zkousejMigraci in lead-na-zakazku.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/tests/lead-na-zakazku.cjs",
+   "lineRange": {
+    "start": 45,
+    "end": 261
+   }
+  },
+  {
+   "id": "function:supabase/tests/lead-na-zakazku.cjs:zkousejUi",
+   "type": "function",
+   "name": "zkousejUi",
+   "summary": "Function zkousejUi in lead-na-zakazku.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/tests/lead-na-zakazku.cjs",
+   "lineRange": {
+    "start": 267,
+    "end": 329
+   }
+  },
+  {
+   "id": "function:supabase/tests/lead-na-zakazku.cjs:cena",
+   "type": "function",
+   "name": "cena",
+   "summary": "Function cena in lead-na-zakazku.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/lead-na-zakazku.cjs",
+   "lineRange": {
+    "start": 330,
+    "end": 330
+   }
+  },
+  {
+   "id": "function:supabase/tests/lead-na-zakazku.cjs:zkousejObchod",
+   "type": "function",
+   "name": "zkousejObchod",
+   "summary": "Function zkousejObchod in lead-na-zakazku.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/lead-na-zakazku.cjs",
+   "lineRange": {
+    "start": 334,
+    "end": 345
+   }
+  },
+  {
+   "id": "function:supabase/tests/lead-na-zakazku.cjs:prostredi",
+   "type": "function",
+   "name": "prostredi",
+   "summary": "Function prostredi in lead-na-zakazku.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/lead-na-zakazku.cjs",
+   "lineRange": {
+    "start": 358,
+    "end": 390
+   }
+  },
+  {
+   "id": "function:supabase/tests/lead-na-zakazku.cjs:odpoved",
+   "type": "function",
+   "name": "odpoved",
+   "summary": "Function odpoved in lead-na-zakazku.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/lead-na-zakazku.cjs",
+   "lineRange": {
+    "start": 392,
+    "end": 394
+   }
+  },
+  {
+   "id": "function:supabase/tests/lead-na-zakazku.cjs:dvojnasobina",
+   "type": "function",
+   "name": "dvojnasobina",
+   "summary": "Function dvojnasobina in lead-na-zakazku.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/lead-na-zakazku.cjs",
+   "lineRange": {
+    "start": 399,
+    "end": 409
+   }
+  },
+  {
+   "id": "function:supabase/tests/lead-na-zakazku.cjs:zkousejChovani",
+   "type": "function",
+   "name": "zkousejChovani",
+   "summary": "Function zkousejChovani in lead-na-zakazku.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/lead-na-zakazku.cjs",
+   "lineRange": {
+    "start": 411,
+    "end": 470
+   }
+  },
+  {
+   "id": "function:supabase/tests/lead-na-zakazku.cjs:zkousejKontroly",
+   "type": "function",
+   "name": "zkousejKontroly",
+   "summary": "Function zkousejKontroly in lead-na-zakazku.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/lead-na-zakazku.cjs",
+   "lineRange": {
+    "start": 545,
+    "end": 574
+   }
+  },
+  {
+   "id": "function:supabase/tests/lead-na-zakazku.cjs:hlavni",
+   "type": "function",
+   "name": "hlavni",
+   "summary": "Function hlavni in lead-na-zakazku.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/lead-na-zakazku.cjs",
+   "lineRange": {
+    "start": 578,
+    "end": 593
+   }
+  },
+  {
+   "id": "file:supabase/tests/li-delete-guard-policy-scope.cjs",
+   "type": "file",
+   "name": "li-delete-guard-policy-scope.cjs",
+   "summary": "Test verifying delete-guard triggers and RLS policy scope in the Supabase migrations.",
+   "tags": [
+    "test",
+    "rls",
+    "delete-guard",
+    "policy"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/tests/li-delete-guard-policy-scope.cjs"
+  },
+  {
+   "id": "function:supabase/tests/li-delete-guard-policy-scope.cjs:read",
+   "type": "function",
+   "name": "read",
+   "summary": "Function read in li-delete-guard-policy-scope.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-delete-guard-policy-scope.cjs",
+   "lineRange": {
+    "start": 11,
+    "end": 11
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-delete-guard-policy-scope.cjs:check",
+   "type": "function",
+   "name": "check",
+   "summary": "Function check in li-delete-guard-policy-scope.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-delete-guard-policy-scope.cjs",
+   "lineRange": {
+    "start": 16,
+    "end": 16
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-delete-guard-policy-scope.cjs:trigger",
+   "type": "function",
+   "name": "trigger",
+   "summary": "Function trigger in li-delete-guard-policy-scope.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-delete-guard-policy-scope.cjs",
+   "lineRange": {
+    "start": 26,
+    "end": 28
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-delete-guard-policy-scope.cjs:refusal",
+   "type": "function",
+   "name": "refusal",
+   "summary": "Function refusal in li-delete-guard-policy-scope.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-delete-guard-policy-scope.cjs",
+   "lineRange": {
+    "start": 46,
+    "end": 49
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-delete-guard-policy-scope.cjs:policies",
+   "type": "function",
+   "name": "policies",
+   "summary": "Function policies in li-delete-guard-policy-scope.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-delete-guard-policy-scope.cjs",
+   "lineRange": {
+    "start": 79,
+    "end": 83
+   }
+  },
+  {
+   "id": "file:supabase/tests/li-discovery-sestaveni.cjs",
+   "type": "file",
+   "name": "li-discovery-sestaveni.cjs",
+   "summary": "Gate test verifying the li-discovery function assembly: index.ts must point at the bundled worker.",
+   "tags": [
+    "test",
+    "gate",
+    "discovery",
+    "bundle"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-discovery-sestaveni.cjs"
+  },
+  {
+   "id": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "type": "file",
+   "name": "li-hunt-po-uctatech.cjs",
+   "summary": "Large gate test for per-account hunt behavior combining static source analysis and live state checks.",
+   "tags": [
+    "test",
+    "gate",
+    "hunt",
+    "accounts"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs"
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:cte",
+   "type": "function",
+   "name": "cte",
+   "summary": "Function cte in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 28,
+    "end": 28
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:cteZ",
+   "type": "function",
+   "name": "cteZ",
+   "summary": "Function cteZ in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 29,
+    "end": 29
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:telo",
+   "type": "function",
+   "name": "telo",
+   "summary": "Function telo in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 35,
+    "end": 40
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:kod",
+   "type": "function",
+   "name": "kod",
+   "summary": "Function kod in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 44,
+    "end": 46
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:prikazy",
+   "type": "function",
+   "name": "prikazy",
+   "summary": "Function prikazy in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 49,
+    "end": 51
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:radek",
+   "type": "function",
+   "name": "radek",
+   "summary": "Function radek in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 52,
+    "end": 54
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:ok",
+   "type": "function",
+   "name": "ok",
+   "summary": "Function ok in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 57,
+    "end": 57
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:puvodniSmlouva",
+   "type": "function",
+   "name": "puvodniSmlouva",
+   "summary": "Function puvodniSmlouva in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 64,
+    "end": 78
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:staticke",
+   "type": "function",
+   "name": "staticke",
+   "summary": "Function staticke in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 81,
+    "end": 245
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:stav",
+   "type": "function",
+   "name": "stav",
+   "summary": "Function stav in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 254,
+    "end": 256
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:pamet",
+   "type": "function",
+   "name": "pamet",
+   "summary": "Function pamet in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 257,
+    "end": 315
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:behovani",
+   "type": "function",
+   "name": "behovani",
+   "summary": "Function behovani in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 316,
+    "end": 377
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:rozdelAnd",
+   "type": "function",
+   "name": "rozdelAnd",
+   "summary": "Function rozdelAnd in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 403,
+    "end": 415
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:plati",
+   "type": "function",
+   "name": "plati",
+   "summary": "Function plati in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 416,
+    "end": 425
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:prikazyStavu",
+   "type": "function",
+   "name": "prikazyStavu",
+   "summary": "Function prikazyStavu in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 426,
+    "end": 430
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:zaWhere",
+   "type": "function",
+   "name": "zaWhere",
+   "summary": "Function zaWhere in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 433,
+    "end": 443
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:prejde",
+   "type": "function",
+   "name": "prejde",
+   "summary": "Function prejde in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 444,
+    "end": 451
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:opakovanyBeh",
+   "type": "function",
+   "name": "opakovanyBeh",
+   "summary": "Function opakovanyBeh in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 452,
+    "end": 474
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:edgeZdroj",
+   "type": "function",
+   "name": "edgeZdroj",
+   "summary": "Function edgeZdroj in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 487,
+    "end": 493
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:edge",
+   "type": "function",
+   "name": "edge",
+   "summary": "Function edge in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 494,
+    "end": 534
+   }
+  },
+  {
+   "id": "function:supabase/tests/li-hunt-po-uctatech.cjs:lovniUcet",
+   "type": "function",
+   "name": "lovniUcet",
+   "summary": "Function lovniUcet in li-hunt-po-uctatech.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-hunt-po-uctatech.cjs",
+   "lineRange": {
+    "start": 535,
+    "end": 551
+   }
+  },
+  {
+   "id": "file:supabase/tests/li-job-requeue.cjs",
+   "type": "file",
+   "name": "li-job-requeue.cjs",
+   "summary": "Small gate test verifying job requeue logic in migrations or functions.",
+   "tags": [
+    "test",
+    "gate",
+    "jobs",
+    "requeue"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-job-requeue.cjs"
+  },
+  {
+   "id": "function:supabase/tests/li-job-requeue.cjs:check",
+   "type": "function",
+   "name": "check",
+   "summary": "Function check in li-job-requeue.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/li-job-requeue.cjs",
+   "lineRange": {
+    "start": 12,
+    "end": 12
+   }
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:supabase/functions/morning-brief/index.e2e.test.mjs",
+   "target": "function:supabase/functions/morning-brief/index.e2e.test.mjs:makeRestState",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/index.e2e.test.mjs",
+   "target": "function:supabase/functions/morning-brief/index.e2e.test.mjs:installFetchMock",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/index.e2e.test.mjs",
+   "target": "function:supabase/functions/morning-brief/index.e2e.test.mjs:post",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/morning-brief/index.e2e.test.mjs",
+   "target": "function:supabase/functions/morning-brief/index.e2e.test.mjs:makeUaKeys",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/lead-na-zakazku.cjs",
+   "target": "function:supabase/tests/lead-na-zakazku.cjs:cti",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/lead-na-zakazku.cjs",
+   "target": "function:supabase/tests/lead-na-zakazku.cjs:kdo",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/lead-na-zakazku.cjs",
+   "target": "function:supabase/tests/lead-na-zakazku.cjs:zkousejMigraci",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/lead-na-zakazku.cjs",
+   "target": "function:supabase/tests/lead-na-zakazku.cjs:zkousejUi",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/lead-na-zakazku.cjs",
+   "target": "function:supabase/tests/lead-na-zakazku.cjs:cena",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/lead-na-zakazku.cjs",
+   "target": "function:supabase/tests/lead-na-zakazku.cjs:zkousejObchod",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/lead-na-zakazku.cjs",
+   "target": "function:supabase/tests/lead-na-zakazku.cjs:prostredi",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/lead-na-zakazku.cjs",
+   "target": "function:supabase/tests/lead-na-zakazku.cjs:odpoved",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/lead-na-zakazku.cjs",
+   "target": "function:supabase/tests/lead-na-zakazku.cjs:dvojnasobina",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/lead-na-zakazku.cjs",
+   "target": "function:supabase/tests/lead-na-zakazku.cjs:zkousejChovani",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/lead-na-zakazku.cjs",
+   "target": "function:supabase/tests/lead-na-zakazku.cjs:zkousejKontroly",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/lead-na-zakazku.cjs",
+   "target": "function:supabase/tests/lead-na-zakazku.cjs:hlavni",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-delete-guard-policy-scope.cjs",
+   "target": "function:supabase/tests/li-delete-guard-policy-scope.cjs:read",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-delete-guard-policy-scope.cjs",
+   "target": "function:supabase/tests/li-delete-guard-policy-scope.cjs:check",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-delete-guard-policy-scope.cjs",
+   "target": "function:supabase/tests/li-delete-guard-policy-scope.cjs:trigger",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-delete-guard-policy-scope.cjs",
+   "target": "function:supabase/tests/li-delete-guard-policy-scope.cjs:refusal",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-delete-guard-policy-scope.cjs",
+   "target": "function:supabase/tests/li-delete-guard-policy-scope.cjs:policies",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:cte",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:cteZ",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:telo",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:kod",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:prikazy",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:radek",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:ok",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:puvodniSmlouva",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:staticke",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:stav",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:pamet",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:behovani",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:rozdelAnd",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:plati",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:prikazyStavu",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:zaWhere",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:prejde",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:opakovanyBeh",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:edgeZdroj",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:edge",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-hunt-po-uctatech.cjs",
+   "target": "function:supabase/tests/li-hunt-po-uctatech.cjs:lovniUcet",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/li-job-requeue.cjs",
+   "target": "function:supabase/tests/li-job-requeue.cjs:check",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  }
+ ]
+}

@@ -1,0 +1,133 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 3,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 3,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 3,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "prototypes/e5-client-portal/portal-model.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 46,
+      "nonEmptyLines": 42,
+      "callGraph": [
+        {
+          "caller": "buildClientPreview",
+          "callee": "Array.isArray",
+          "lineNumber": 31
+        },
+        {
+          "caller": "buildClientPreview",
+          "callee": "[project.startDate, project.endDate].filter(Boolean).join",
+          "lineNumber": 35
+        },
+        {
+          "caller": "buildClientPreview",
+          "callee": "[project.startDate, project.endDate].filter",
+          "lineNumber": 35
+        },
+        {
+          "caller": "buildClientPreview",
+          "callee": "Array.isArray",
+          "lineNumber": 36
+        },
+        {
+          "caller": "buildClientPreview",
+          "callee": "ALLOWED_FIELDS.filter((field) => selected.has(field.id)).map",
+          "lineNumber": 39
+        },
+        {
+          "caller": "buildClientPreview",
+          "callee": "ALLOWED_FIELDS.filter",
+          "lineNumber": 39
+        },
+        {
+          "caller": "buildClientPreview",
+          "callee": "selected.has",
+          "lineNumber": 39
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/e5ClientPortal.test.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 49,
+      "nonEmptyLines": 44,
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/e5ClientPortalUi.test.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 109,
+      "nonEmptyLines": 97,
+      "classes": [
+        {
+          "name": "FakeElement",
+          "startLine": 31,
+          "endLine": 61,
+          "methods": [
+            "constructor",
+            "addEventListener",
+            "append",
+            "replaceChildren",
+            "textContent",
+            "textContent"
+          ],
+          "properties": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "append",
+          "callee": "this.children.push",
+          "lineNumber": 45
+        },
+        {
+          "caller": "textContent",
+          "callee": "String",
+          "lineNumber": 54
+        },
+        {
+          "caller": "textContent",
+          "callee": "this.children.map((child) => child.textContent).join",
+          "lineNumber": 59
+        },
+        {
+          "caller": "textContent",
+          "callee": "this.children.map",
+          "lineNumber": 59
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,292 @@
+{
+  "batchIndex": 10,
+  "nodes": [
+    {
+      "id": "file:supabase/tests/dat-cas.cjs",
+      "type": "file",
+      "name": "dat-cas.cjs",
+      "summary": "PGlite test verifying the verze_cas migration: optimistic-locking version counters start at zero, legacy updates advance versions, and stale compare-and-swap writes are rejected across all sync tables.",
+      "tags": [
+        "test",
+        "pglite",
+        "migrations",
+        "optimistic-locking",
+        "versions"
+      ],
+      "complexity": "moderate",
+      "filePath": "supabase/tests/dat-cas.cjs"
+    },
+    {
+      "id": "file:supabase/tests/faktury-workspace.cjs",
+      "type": "file",
+      "name": "faktury-workspace.cjs",
+      "summary": "Test asserting that the faktury_workspace migration adds owner/workspace RLS columns, triggers and policies to invoices, and that SYNC_TABLES in supabaseSync.js carries the matching workspace boundary.",
+      "tags": [
+        "test",
+        "pglite",
+        "rls",
+        "invoices",
+        "workspace"
+      ],
+      "complexity": "moderate",
+      "filePath": "supabase/tests/faktury-workspace.cjs"
+    },
+    {
+      "id": "file:supabase/tests/li-backend-discovery.cjs",
+      "type": "file",
+      "name": "li-backend-discovery.cjs",
+      "summary": "Large PGlite harness applying the full LinkedIn discovery migration chain and asserting RLS denial/allowance behavior for anon, authenticated and service_role across discovery, approve-message and automatic-outreach flows.",
+      "tags": [
+        "test",
+        "pglite",
+        "linkedin",
+        "rls",
+        "discovery"
+      ],
+      "complexity": "complex",
+      "filePath": "supabase/tests/li-backend-discovery.cjs"
+    },
+    {
+      "id": "file:supabase/tests/li-backend-secrets.cjs",
+      "type": "file",
+      "name": "li-backend-secrets.cjs",
+      "summary": "PGlite test of the li_backend_secrets and li_nvidia_model migrations using stubbed vault/cron/net extensions; verifies RPC authorization denial for anon users and rejection of malformed secret configuration payloads.",
+      "tags": [
+        "test",
+        "pglite",
+        "vault",
+        "secrets",
+        "linkedin"
+      ],
+      "complexity": "moderate",
+      "filePath": "supabase/tests/li-backend-secrets.cjs"
+    },
+    {
+      "id": "file:supabase/tests/li-worker-contract.cjs",
+      "type": "file",
+      "name": "li-worker-contract.cjs",
+      "summary": "PGlite test running the li_worker_contract migration against an in-memory database, exercising job claiming, begin/finish lifecycle, lead insertion and role-based rejection rules for the LinkedIn worker queue.",
+      "tags": [
+        "test",
+        "pglite",
+        "worker",
+        "queue",
+        "linkedin"
+      ],
+      "complexity": "complex",
+      "filePath": "supabase/tests/li-worker-contract.cjs"
+    },
+    {
+      "id": "file:supabase/tests/membership-lifecycle.cjs",
+      "type": "file",
+      "name": "membership-lifecycle.cjs",
+      "summary": "Test verifying the membership_lifecycle migration markers (owner guard constraint trigger, ownership transfer function, registration trigger, advisory lock) and running workspace membership migrations in PGlite.",
+      "tags": [
+        "test",
+        "pglite",
+        "membership",
+        "workspace",
+        "rls"
+      ],
+      "complexity": "complex",
+      "filePath": "supabase/tests/membership-lifecycle.cjs"
+    },
+    {
+      "id": "file:supabase/tests/pglite-bez-modulu.cjs",
+      "type": "file",
+      "name": "pglite-bez-modulu.cjs",
+      "summary": "Shared PGlite loader helper used by all SQL-contract tests; exits with an explanatory SKIP message when @electric-sql/pglite is not installed so gates never silently pass unmeasured.",
+      "tags": [
+        "helper",
+        "pglite",
+        "test-harness",
+        "loader",
+        "shared"
+      ],
+      "complexity": "moderate",
+      "filePath": "supabase/tests/pglite-bez-modulu.cjs"
+    },
+    {
+      "id": "file:supabase/tests/push-subscriptions.cjs",
+      "type": "file",
+      "name": "push-subscriptions.cjs",
+      "summary": "Test asserting push_subscriptions migration markers (table shape, unique endpoint, owner cascade, RLS policy, owner trigger) and exercising owner isolation between two users in PGlite.",
+      "tags": [
+        "test",
+        "pglite",
+        "push",
+        "subscriptions",
+        "rls"
+      ],
+      "complexity": "moderate",
+      "filePath": "supabase/tests/push-subscriptions.cjs"
+    },
+    {
+      "id": "function:supabase/tests/pglite-bez-modulu.cjs:PGlite",
+      "type": "function",
+      "name": "PGlite",
+      "summary": "Factory that attempts to require @electric-sql/pglite and either returns the whole module or prints a SKIP diagnostic and exits with code 1, named per consuming gate.",
+      "tags": [
+        "factory",
+        "pglite",
+        "loader",
+        "skip-diagnostic"
+      ],
+      "complexity": "moderate",
+      "filePath": "supabase/tests/pglite-bez-modulu.cjs",
+      "lineRange": {
+        "start": 36,
+        "end": 53
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:supabase/tests/pglite-bez-modulu.cjs",
+      "target": "function:supabase/tests/pglite-bez-modulu.cjs:PGlite",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:supabase/tests/dat-cas.cjs",
+      "target": "file:supabase/tests/pglite-bez-modulu.cjs",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:supabase/tests/faktury-workspace.cjs",
+      "target": "file:supabase/tests/pglite-bez-modulu.cjs",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:supabase/tests/li-backend-discovery.cjs",
+      "target": "file:supabase/tests/pglite-bez-modulu.cjs",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:supabase/tests/li-backend-secrets.cjs",
+      "target": "file:supabase/tests/pglite-bez-modulu.cjs",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:supabase/tests/li-worker-contract.cjs",
+      "target": "file:supabase/tests/pglite-bez-modulu.cjs",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:supabase/tests/membership-lifecycle.cjs",
+      "target": "file:supabase/tests/pglite-bez-modulu.cjs",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:supabase/tests/push-subscriptions.cjs",
+      "target": "file:supabase/tests/pglite-bez-modulu.cjs",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:supabase/migrations/20261025000001_verze_cas.sql",
+      "target": "file:supabase/tests/dat-cas.cjs",
+      "type": "tested_by",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:supabase/migrations/20261122000000_faktury_workspace.sql",
+      "target": "file:supabase/tests/faktury-workspace.cjs",
+      "type": "tested_by",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/supabaseSync.js",
+      "target": "file:supabase/tests/faktury-workspace.cjs",
+      "type": "tested_by",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:supabase/migrations/20260919210000_li_backend_discovery.sql",
+      "target": "file:supabase/tests/li-backend-discovery.cjs",
+      "type": "tested_by",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:supabase/migrations/20260919230000_li_approve_message.sql",
+      "target": "file:supabase/tests/li-backend-discovery.cjs",
+      "type": "tested_by",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:supabase/migrations/20260921143000_li_automatic_outreach.sql",
+      "target": "file:supabase/tests/li-backend-discovery.cjs",
+      "type": "tested_by",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:supabase/migrations/20260919220000_li_backend_secrets.sql",
+      "target": "file:supabase/tests/li-backend-secrets.cjs",
+      "type": "tested_by",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:supabase/migrations/20260919240000_li_nvidia_model.sql",
+      "target": "file:supabase/tests/li-backend-secrets.cjs",
+      "type": "tested_by",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:supabase/migrations/20260919120000_li_worker_contract.sql",
+      "target": "file:supabase/tests/li-worker-contract.cjs",
+      "type": "tested_by",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:supabase/migrations/20261125000000_membership_lifecycle.sql",
+      "target": "file:supabase/tests/membership-lifecycle.cjs",
+      "type": "tested_by",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:supabase/migrations/20261025000000_workspace_membership.sql",
+      "target": "file:supabase/tests/membership-lifecycle.cjs",
+      "type": "tested_by",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:supabase/migrations/20261125120000_push_subscriptions.sql",
+      "target": "file:supabase/tests/push-subscriptions.cjs",
+      "type": "tested_by",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:supabase/tests/pglite-bez-modulu.cjs",
+      "target": "function:supabase/tests/pglite-bez-modulu.cjs:PGlite",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "fixesApplied": [
+    {
+      "type": "recovered-documents-edges",
+      "count": 13,
+      "detail": "batch analyzers emitted documents edges to .js paths; rewrote to existing .jsx node ids (and file:docs/... -> document:docs/... for README edge)"
+    }
+  ],
+  "orphanFileNodes": 15,
+  "importCoverage": {
+    "inGraph": 434,
+    "inImportMap": 434,
+    "missing": 0
+  },
+  "notes": [
+    "Orphan file nodes (zero edges, not fabricated): file:prototypes/e5-client-portal/index.html, file:prototypes/e5-client-portal/portal-demo.css, file:prototypes/e5-client-portal/portal-demo.js, file:src/data/fixtures.js, file:src/views/index.js, file:supabase/functions/li-discovery/build.mjs, file:supabase/functions/li-discovery/worker-entry.mjs, file:supabase/functions/lovec-hunt/index.ts, file:supabase/migrations/0018_li_prepinace.sql, file:supabase/migrations/0020_li_fronta_unikat.sql, file:supabase/migrations/20260922000000_povoleni_rls.sql, file:supabase/migrations/20260922010000_li_search_usage_places.sql, file:supabase/migrations/20260927093000_li_indexy.sql, file:supabase/migrations/20260927140000_li_osoby_z_kontaktu.sql, file:supabase/tests/li-discovery-sestaveni.cjs",
+    "Orphans concentrate in supabase/migrations (5), prototypes (3), supabase edge functions (3) — analyzers likely did not link migrations to schema entities.",
+    "Recovered 13 documents edges, 0 skipped; all targets verified to exist as nodes.",
+    "Import coverage: 434 import edges in graph vs 434 file->specifier pairs in scan-result importMap; 0 pairs missing from graph. Full coverage."
+  ]
+}

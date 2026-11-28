@@ -1,0 +1,788 @@
+{
+ "nodes": [
+  {
+   "id": "file:supabase/migrations/20260927090000_li_24_7.sql",
+   "type": "file",
+   "name": "20260927090000_li_24_7.sql",
+   "summary": "Papayai, migrace: posilani bez uzavrene pracovni doby.",
+   "tags": [
+    "continuous-operation",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927090000_li_24_7.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260927090000_li_24_7.sql:li_work_days",
+   "type": "function",
+   "name": "li_work_days",
+   "summary": "Dny, ve kterych se smi posilat. ISO den: 1 = pondeli, 7 = nedele.",
+   "tags": [
+    "sql-function",
+    "continuous-operation",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927090000_li_24_7.sql",
+   "lineRange": [
+    27,
+    42
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260927090000_li_24_7.sql:li_within_working_hours",
+   "type": "function",
+   "name": "li_within_working_hours",
+   "summary": "SQL function li_within_working_hours defined in migration 20260927090000_li_24_7.sql.",
+   "tags": [
+    "sql-function",
+    "continuous-operation",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927090000_li_24_7.sql",
+   "lineRange": [
+    36,
+    51
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260927092000_li_vykon.sql",
+   "type": "file",
+   "name": "20260927092000_li_vykon.sql",
+   "summary": "Papayai, migrace: mereni, ktere dosud neexistovalo.",
+   "tags": [
+    "linkedin-outreach",
+    "migration",
+    "performance"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927092000_li_vykon.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260927092000_li_vykon.sql:li_pct",
+   "type": "function",
+   "name": "li_pct",
+   "summary": "Vypocet procenta s hradem vzorku. Vraci NULL pod limitem. Stable, ne immutable: cte li_settings, takze neni immutable.",
+   "tags": [
+    "sql-function",
+    "linkedin-outreach",
+    "migration",
+    "performance"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927092000_li_vykon.sql",
+   "lineRange": [
+    37,
+    52
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260927092000_li_vykon.sql:li_vykon",
+   "type": "function",
+   "name": "li_vykon",
+   "summary": "Pohon pro obe varianty. Kohorta je vzdy leady pozvane v okně.",
+   "tags": [
+    "sql-function",
+    "linkedin-outreach",
+    "migration",
+    "performance"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927092000_li_vykon.sql",
+   "lineRange": [
+    47,
+    62
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260927092000_li_vykon.sql:li_vykon_ucet",
+   "type": "function",
+   "name": "li_vykon_ucet",
+   "summary": "Souhrn za ucet, bez segmentu a bez procent. Procenta se spocitaji az na vrstvu niz, protoze soucet procent neni procento souctu. `label` jde přes max() schválně: je to korelovaný poddotaz, takže ho Postgres v SELECTU bez agregace odmítne, i když je v rámci sku",
+   "tags": [
+    "sql-function",
+    "linkedin-outreach",
+    "migration",
+    "performance"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927092000_li_vykon.sql",
+   "lineRange": [
+    87,
+    102
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260927092000_li_vykon.sql:li_vykon_ucet_pct",
+   "type": "function",
+   "name": "li_vykon_ucet_pct",
+   "summary": "Toto je cislo, ktere ma byt na obrazovce: jeden radek na schranku.",
+   "tags": [
+    "sql-function",
+    "linkedin-outreach",
+    "migration",
+    "performance"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927092000_li_vykon.sql",
+   "lineRange": [
+    106,
+    121
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260927092000_li_vykon.sql:li_vykon_varovani",
+   "type": "function",
+   "name": "li_vykon_varovani",
+   "summary": "Varovani, ne graf. Vrati jen radky, ktere neco znamenaji. 'nepouzivej'  prijeti pod min_acceptance_pct 'hlida_se'    prijeti pod dvojnasek minimum, jeste ne ale slizne Prazdno znamena, ze je vsechno v poradi.",
+   "tags": [
+    "sql-function",
+    "linkedin-outreach",
+    "migration",
+    "performance"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927092000_li_vykon.sql",
+   "lineRange": [
+    127,
+    142
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260927093000_li_indexy.sql",
+   "type": "file",
+   "name": "20260927093000_li_indexy.sql",
+   "summary": "Papayai, migrace: indexy pro dotazy, ktere se ptaji kazde minutu.",
+   "tags": [
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/20260927093000_li_indexy.sql"
+  },
+  {
+   "id": "file:supabase/migrations/20260927120000_li_denni_strop.sql",
+   "type": "file",
+   "name": "20260927120000_li_denni_strop.sql",
+   "summary": "Papayai, migrace: denni a tydenni strop, ktere v zive databazi chybi.",
+   "tags": [
+    "daily-limits",
+    "limits",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927120000_li_denni_strop.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260927120000_li_denni_strop.sql:li_remaining_budget",
+   "type": "function",
+   "name": "li_remaining_budget",
+   "summary": "SQL function li_remaining_budget defined in migration 20260927120000_li_denni_strop.sql.",
+   "tags": [
+    "sql-function",
+    "daily-limits",
+    "limits",
+    "linkedin-outreach"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927120000_li_denni_strop.sql",
+   "lineRange": [
+    68,
+    83
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260927120000_li_denni_strop.sql:li_enforce_working_hours",
+   "type": "function",
+   "name": "li_enforce_working_hours",
+   "summary": "Trigger `li_actions_hours_guard` porad zustava, ale uz nic nehlida. Jeho funkce ma v sobe komentar, ze \"working hours are checked atomically by li_begin_job\", coz zive `li_begin_job` NEDELA. Kdyby tenhle komentar zustal, priste migrace by to spravedlive opravi",
+   "tags": [
+    "sql-function",
+    "daily-limits",
+    "limits",
+    "linkedin-outreach"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927120000_li_denni_strop.sql",
+   "lineRange": [
+    144,
+    159
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260927140000_li_osoby_z_kontaktu.sql",
+   "type": "file",
+   "name": "20260927140000_li_osoby_z_kontaktu.sql",
+   "summary": "Papayai, migrace: z ridku na firmu udelat ridky na lidi.",
+   "tags": [
+    "contacts",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927140000_li_osoby_z_kontaktu.sql"
+  },
+  {
+   "id": "file:supabase/migrations/20260927150000_li_rozpocet_serazene.sql",
+   "type": "file",
+   "name": "20260927150000_li_rozpocet_serazene.sql",
+   "summary": "Mesicni strop je treba drzet i pri soubehu a pri primem zapisu starsi Edge verze. Zamykame cely mesic, nikoli ucet: radek bez uctu se pocita kazdemu uctu a sam pri zapisu pocita vsechny ucty. Zamky jen podle uctu by se minuly. Tabulku vytvari 0015 pod roli, ktera spousti migrace; zadny prikaz",
+   "tags": [
+    "budget",
+    "linkedin-outreach",
+    "migration",
+    "triggers"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927150000_li_rozpocet_serazene.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260927150000_li_rozpocet_serazene.sql:li_check_search_usage",
+   "type": "function",
+   "name": "li_check_search_usage",
+   "summary": "SQL function li_check_search_usage defined in migration 20260927150000_li_rozpocet_serazene.sql.",
+   "tags": [
+    "sql-function",
+    "budget",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927150000_li_rozpocet_serazene.sql",
+   "lineRange": [
+    9,
+    24
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260927150000_li_rozpocet_serazene.sql:li_guard_search_usage_delete",
+   "type": "function",
+   "name": "li_guard_search_usage_delete",
+   "summary": "Bez SECURITY DEFINER: current_user zde musi byt skutecny zapisovatel, nikoli vlastnik funkce. Spravce muze chybu opravit v rizene migraci.",
+   "tags": [
+    "sql-function",
+    "budget",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927150000_li_rozpocet_serazene.sql",
+   "lineRange": [
+    55,
+    70
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260927150000_li_rozpocet_serazene.sql:li_record_search_usage",
+   "type": "function",
+   "name": "li_record_search_usage",
+   "summary": "SQL function li_record_search_usage defined in migration 20260927150000_li_rozpocet_serazene.sql.",
+   "tags": [
+    "sql-function",
+    "budget",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927150000_li_rozpocet_serazene.sql",
+   "lineRange": [
+    81,
+    96
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20261025000000_workspace_membership.sql",
+   "type": "file",
+   "name": "20261025000000_workspace_membership.sql",
+   "summary": "Papayai migration 20261025000000: workspace a membership pro SEC-02. Vytvari tabulky workspace a workspace_clen, pridava workspace_id na osobni tabulky a prirazuje data se znamym vlastnikem do jeho workspace. Re-running this file is safe. Žádný DROP TABLE, žádné mazání dat.",
+   "tags": [
+    "indexes",
+    "membership",
+    "migration",
+    "rls",
+    "triggers"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/20261025000000_workspace_membership.sql"
+  },
+  {
+   "id": "table:supabase/migrations/20261025000000_workspace_membership.sql:workspace",
+   "type": "table",
+   "name": "workspace",
+   "summary": "1. TABULKA WORKSPACE Columns: id, nazev, created_at.",
+   "tags": [
+    "table",
+    "indexes",
+    "membership",
+    "migration"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/20261025000000_workspace_membership.sql",
+   "lineRange": [
+    11,
+    16
+   ]
+  },
+  {
+   "id": "table:supabase/migrations/20261025000000_workspace_membership.sql:workspace_clen",
+   "type": "table",
+   "name": "workspace_clen",
+   "summary": "2. TABULKA WORKSPACE_CLEN (MEMBERSHIP) Columns: id, workspace_id, uzivatel_id, role, created_at.",
+   "tags": [
+    "table",
+    "indexes",
+    "membership",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20261025000000_workspace_membership.sql",
+   "lineRange": [
+    20,
+    27
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20261025000000_workspace_membership.sql:dopln_workspace",
+   "type": "function",
+   "name": "dopln_workspace",
+   "summary": "4. SPOUSTEC DOPLNENI workspace_id PRED VLOZENIM Klient workspace_id neposila; databaze ho odvozi z clenstvi.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "membership",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20261025000000_workspace_membership.sql",
+   "lineRange": [
+    51,
+    66
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20261025000000_workspace_membership.sql:private",
+   "type": "function",
+   "name": "private",
+   "summary": "SQL function private defined in migration 20261025000000_workspace_membership.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "membership",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20261025000000_workspace_membership.sql",
+   "lineRange": [
+    97,
+    112
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20261025000001_verze_cas.sql",
+   "type": "file",
+   "name": "20261025000001_verze_cas.sql",
+   "summary": "Papayai migration 20261025000001: verze / CAS pro DAT-03. Pridava sloupec verze (celocislo, vychozi 0) na 19 osobnich tabulek. ROZSIRENI POUZE: zadne DROP TABLE ani mazani dat; trigger se pri opakovani nahradi. Spustit je bezpecne opakovane.",
+   "tags": [
+    "migration",
+    "timestamps",
+    "triggers",
+    "versioning"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20261025000001_verze_cas.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20261025000001_verze_cas.sql:papayai_zvys_verzi",
+   "type": "function",
+   "name": "papayai_zvys_verzi",
+   "summary": "SQL function papayai_zvys_verzi defined in migration 20261025000001_verze_cas.sql.",
+   "tags": [
+    "sql-function",
+    "migration",
+    "timestamps",
+    "triggers"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20261025000001_verze_cas.sql",
+   "lineRange": [
+    8,
+    23
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20261119230000_faktury_table.sql",
+   "type": "file",
+   "name": "20261119230000_faktury_table.sql",
+   "summary": "Papayai migration 20261119230000: tabulka faktury s RLS public.je_nas(). Idempotentni skript: bezpecny pri opakovanem spusteni.",
+   "tags": [
+    "indexes",
+    "invoicing",
+    "migration",
+    "rls",
+    "triggers"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/20261119230000_faktury_table.sql"
+  },
+  {
+   "id": "table:supabase/migrations/20261119230000_faktury_table.sql:faktury",
+   "type": "table",
+   "name": "faktury",
+   "summary": "Table faktury created in 20261119230000_faktury_table.sql. Columns: id, cislo, klient, zakazka, castka, vystaveno, splatnost, zaplaceno.",
+   "tags": [
+    "table",
+    "indexes",
+    "invoicing",
+    "migration"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/20261119230000_faktury_table.sql",
+   "lineRange": [
+    4,
+    20
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20261122000000_faktury_workspace.sql",
+   "type": "file",
+   "name": "20261122000000_faktury_workspace.sql",
+   "summary": "Papayai migration 20261122000000: sjednoti vlastnictvi faktur s workspace daty. Doplnek k workspace membership; nespousti se na produkci bez samostatneho schvaleni. Stavajici faktury zustavaji bez vlastnika a nejsou viditelne, dokud je spravce explicitne nepriradi spravnemu uzivateli. Migrace vlastnictvi neodhaduje.",
+   "tags": [
+    "indexes",
+    "invoicing",
+    "migration",
+    "rls",
+    "triggers"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20261122000000_faktury_workspace.sql"
+  },
+  {
+   "id": "file:supabase/migrations/20261125000000_membership_lifecycle.sql",
+   "type": "file",
+   "name": "20261125000000_membership_lifecycle.sql",
+   "summary": "Papayai migration 20261125000000: membership lifecycle opravy (RLS-MEMBERSHIP-REPAIR-01). Schvalene semantiky: kontrolovane vytvoreni prvniho ownera, zadny arbitrary claim ciziho workspace, zakaz odstraneni/degradace posledniho ownera mimo atomicky prenos, idempotentni signup/backfill provision, owner-only",
+   "tags": [
+    "lifecycle",
+    "membership",
+    "migration",
+    "rls",
+    "triggers"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20261125000000_membership_lifecycle.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20261125000000_membership_lifecycle.sql:private",
+   "type": "function",
+   "name": "private",
+   "summary": "2. POSLEDNI OWNER SE NESMI ODSTRANIT ANI DEGRADOVAT Constraint trigger se vyhodnocuje jako DEFERRED: atomicky prenos vlastnictvi v ramci jedne transakce (degradovat + povysit) projde, protoze kontrola bezi az pred commitem.",
+   "tags": [
+    "sql-function",
+    "lifecycle",
+    "membership",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20261125000000_membership_lifecycle.sql",
+   "lineRange": [
+    29,
+    44
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20261125120000_push_subscriptions.sql",
+   "type": "file",
+   "name": "20261125120000_push_subscriptions.sql",
+   "summary": "Papayai migration 20261125120000: push subscriptions pro D108b server-side brief. Forward-only: zadny DROP TABLE, zadne mazani dat. Re-running is safe. Push subscription je device-level registrace jednoho uzivatele, nikoliv sdilena business data; hranice je proto owner_user_id bez workspace.",
+   "tags": [
+    "migration",
+    "push-notifications",
+    "rls",
+    "subscriptions",
+    "triggers"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20261125120000_push_subscriptions.sql"
+  },
+  {
+   "id": "table:supabase/migrations/20261125120000_push_subscriptions.sql:push_subscriptions",
+   "type": "table",
+   "name": "push_subscriptions",
+   "summary": "Table push_subscriptions created in 20261125120000_push_subscriptions.sql. Columns: id, owner_user_id, endpoint, p256dh, auth, hour, minute, timezone.",
+   "tags": [
+    "table",
+    "migration",
+    "push-notifications",
+    "rls"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/20261125120000_push_subscriptions.sql",
+   "lineRange": [
+    8,
+    23
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20261125120000_push_subscriptions.sql:dopln_push_subscription",
+   "type": "function",
+   "name": "dopln_push_subscription",
+   "summary": "Trigger doplni ownera a udrzuje updated_at pri kazde zmene.",
+   "tags": [
+    "sql-function",
+    "migration",
+    "push-notifications",
+    "rls"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20261125120000_push_subscriptions.sql",
+   "lineRange": [
+    34,
+    49
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20261126000000_owner_guard_workspace_delete.sql",
+   "type": "file",
+   "name": "20261126000000_owner_guard_workspace_delete.sql",
+   "summary": "Papayai migration 20261126000000: oprava owner guard pro smazany workspace. Forward-only; opravuje nekonzistenci z 20261125000000: cascade delete workspace spousti guard pro jeste existujici (mizejici) workspace a zablokuje smazani celeho workspace i testovacich/provisionovych instanci. Guard ma",
+   "tags": [
+    "guards",
+    "migration",
+    "ownership",
+    "workspace"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/20261126000000_owner_guard_workspace_delete.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20261126000000_owner_guard_workspace_delete.sql:private",
+   "type": "function",
+   "name": "private",
+   "summary": "Papayai migration 20261126000000: oprava owner guard pro smazany workspace. Forward-only; opravuje nekonzistenci z 20261125000000: cascade delete workspace spousti guard pro jeste existujici (mizejici) workspace a zablokuje smazani celeho workspace i testovaci",
+   "tags": [
+    "sql-function",
+    "guards",
+    "migration",
+    "ownership"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20261126000000_owner_guard_workspace_delete.sql",
+   "lineRange": [
+    6,
+    21
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:supabase/migrations/20260927090000_li_24_7.sql",
+   "target": "function:supabase/migrations/20260927090000_li_24_7.sql:li_work_days",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927090000_li_24_7.sql",
+   "target": "function:supabase/migrations/20260927090000_li_24_7.sql:li_within_working_hours",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927092000_li_vykon.sql",
+   "target": "function:supabase/migrations/20260927092000_li_vykon.sql:li_pct",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927092000_li_vykon.sql",
+   "target": "function:supabase/migrations/20260927092000_li_vykon.sql:li_vykon",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927092000_li_vykon.sql",
+   "target": "function:supabase/migrations/20260927092000_li_vykon.sql:li_vykon_ucet",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927092000_li_vykon.sql",
+   "target": "function:supabase/migrations/20260927092000_li_vykon.sql:li_vykon_ucet_pct",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927092000_li_vykon.sql",
+   "target": "function:supabase/migrations/20260927092000_li_vykon.sql:li_vykon_varovani",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927120000_li_denni_strop.sql",
+   "target": "function:supabase/migrations/20260927120000_li_denni_strop.sql:li_remaining_budget",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927120000_li_denni_strop.sql",
+   "target": "function:supabase/migrations/20260927120000_li_denni_strop.sql:li_enforce_working_hours",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927150000_li_rozpocet_serazene.sql",
+   "target": "function:supabase/migrations/20260927150000_li_rozpocet_serazene.sql:li_check_search_usage",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927150000_li_rozpocet_serazene.sql",
+   "target": "function:supabase/migrations/20260927150000_li_rozpocet_serazene.sql:li_guard_search_usage_delete",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927150000_li_rozpocet_serazene.sql",
+   "target": "function:supabase/migrations/20260927150000_li_rozpocet_serazene.sql:li_record_search_usage",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20261025000000_workspace_membership.sql",
+   "target": "table:supabase/migrations/20261025000000_workspace_membership.sql:workspace",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20261025000000_workspace_membership.sql",
+   "target": "table:supabase/migrations/20261025000000_workspace_membership.sql:workspace",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20261025000000_workspace_membership.sql",
+   "target": "table:supabase/migrations/20261025000000_workspace_membership.sql:workspace_clen",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20261025000000_workspace_membership.sql",
+   "target": "table:supabase/migrations/20261025000000_workspace_membership.sql:workspace_clen",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20261025000000_workspace_membership.sql",
+   "target": "function:supabase/migrations/20261025000000_workspace_membership.sql:dopln_workspace",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20261025000000_workspace_membership.sql",
+   "target": "function:supabase/migrations/20261025000000_workspace_membership.sql:private",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20261025000001_verze_cas.sql",
+   "target": "function:supabase/migrations/20261025000001_verze_cas.sql:papayai_zvys_verzi",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20261119230000_faktury_table.sql",
+   "target": "table:supabase/migrations/20261119230000_faktury_table.sql:faktury",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20261119230000_faktury_table.sql",
+   "target": "table:supabase/migrations/20261119230000_faktury_table.sql:faktury",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20261122000000_faktury_workspace.sql",
+   "target": "file:supabase/migrations/20261119230000_faktury_table.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20261122000000_faktury_workspace.sql",
+   "target": "file:supabase/migrations/20261025000000_workspace_membership.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20261125000000_membership_lifecycle.sql",
+   "target": "function:supabase/migrations/20261125000000_membership_lifecycle.sql:private",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20261125000000_membership_lifecycle.sql",
+   "target": "file:supabase/migrations/20261025000000_workspace_membership.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20261125120000_push_subscriptions.sql",
+   "target": "table:supabase/migrations/20261125120000_push_subscriptions.sql:push_subscriptions",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20261125120000_push_subscriptions.sql",
+   "target": "table:supabase/migrations/20261125120000_push_subscriptions.sql:push_subscriptions",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20261125120000_push_subscriptions.sql",
+   "target": "function:supabase/migrations/20261125120000_push_subscriptions.sql:dopln_push_subscription",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20261126000000_owner_guard_workspace_delete.sql",
+   "target": "function:supabase/migrations/20261126000000_owner_guard_workspace_delete.sql:private",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  }
+ ]
+}

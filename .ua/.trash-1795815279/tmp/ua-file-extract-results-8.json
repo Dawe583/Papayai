@@ -1,0 +1,774 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 9,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 9,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 9,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "src/components/CryptoRow.jsx",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 72,
+      "nonEmptyLines": 66,
+      "functions": [
+        {
+          "name": "Zmena",
+          "startLine": 8,
+          "endLine": 25,
+          "params": []
+        },
+        {
+          "name": "Kostra",
+          "startLine": 28,
+          "endLine": 40,
+          "params": []
+        },
+        {
+          "name": "CryptoRow",
+          "startLine": 42,
+          "endLine": 72,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "CryptoRow",
+          "line": 42,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "Zmena",
+          "callee": "Number",
+          "lineNumber": 12
+        },
+        {
+          "caller": "Zmena",
+          "callee": "Number.isFinite",
+          "lineNumber": 13
+        },
+        {
+          "caller": "Zmena",
+          "callee": "cislo.toFixed",
+          "lineNumber": 19
+        },
+        {
+          "caller": "Kostra",
+          "callee": "[0, 1, 2].map",
+          "lineNumber": 31
+        },
+        {
+          "caller": "CryptoRow",
+          "callee": "Array.isArray",
+          "lineNumber": 58
+        },
+        {
+          "caller": "CryptoRow",
+          "callee": "seznam.map",
+          "lineNumber": 62
+        },
+        {
+          "caller": "CryptoRow",
+          "callee": "money",
+          "lineNumber": 65
+        },
+        {
+          "caller": "CryptoRow",
+          "callee": "money",
+          "lineNumber": 66
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/MarketSkeleton.jsx",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 19,
+      "nonEmptyLines": 18,
+      "functions": [
+        {
+          "name": "MarketSkeleton",
+          "startLine": 6,
+          "endLine": 19,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "MarketSkeleton",
+          "line": 6,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "MarketSkeleton",
+          "callee": "Array.from",
+          "lineNumber": 9
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/Skeleton.jsx",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 11,
+      "nonEmptyLines": 9,
+      "functions": [
+        {
+          "name": "Skeleton",
+          "startLine": 5,
+          "endLine": 11,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "Skeleton",
+          "line": 5,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "Skeleton",
+          "callee": "[\"app-skeleton\", \"anim-shimmer\", className].filter(Boolean).join",
+          "lineNumber": 6
+        },
+        {
+          "caller": "Skeleton",
+          "callee": "[\"app-skeleton\", \"anim-shimmer\", className].filter",
+          "lineNumber": 6
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/coinlore.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 46,
+      "nonEmptyLines": 42,
+      "functions": [
+        {
+          "name": "num",
+          "startLine": 7,
+          "endLine": 11,
+          "params": [
+            "v"
+          ]
+        },
+        {
+          "name": "fetchCoinLoreMarkets",
+          "startLine": 14,
+          "endLine": 41,
+          "params": []
+        },
+        {
+          "name": "coinloreRateLimit",
+          "startLine": 44,
+          "endLine": 46,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "fetchCoinLoreMarkets",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "coinloreRateLimit",
+          "line": 44,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "num",
+          "callee": "Number",
+          "lineNumber": 9
+        },
+        {
+          "caller": "num",
+          "callee": "Number.isFinite",
+          "lineNumber": 10
+        },
+        {
+          "caller": "fetchCoinLoreMarkets",
+          "callee": "fetch",
+          "lineNumber": 17
+        },
+        {
+          "caller": "fetchCoinLoreMarkets",
+          "callee": "res.json",
+          "lineNumber": 19
+        },
+        {
+          "caller": "fetchCoinLoreMarkets",
+          "callee": "Array.isArray",
+          "lineNumber": 23
+        },
+        {
+          "caller": "fetchCoinLoreMarkets",
+          "callee": "raw.data.map",
+          "lineNumber": 24
+        },
+        {
+          "caller": "fetchCoinLoreMarkets",
+          "callee": "String",
+          "lineNumber": 25
+        },
+        {
+          "caller": "fetchCoinLoreMarkets",
+          "callee": "num",
+          "lineNumber": 28
+        },
+        {
+          "caller": "fetchCoinLoreMarkets",
+          "callee": "num",
+          "lineNumber": 29
+        },
+        {
+          "caller": "fetchCoinLoreMarkets",
+          "callee": "num",
+          "lineNumber": 30
+        },
+        {
+          "caller": "fetchCoinLoreMarkets",
+          "callee": "num",
+          "lineNumber": 31
+        },
+        {
+          "caller": "fetchCoinLoreMarkets",
+          "callee": "num",
+          "lineNumber": 32
+        },
+        {
+          "caller": "fetchCoinLoreMarkets",
+          "callee": "num",
+          "lineNumber": 33
+        },
+        {
+          "caller": "fetchCoinLoreMarkets",
+          "callee": "num",
+          "lineNumber": 38
+        },
+        {
+          "caller": "fetchCoinLoreMarkets",
+          "callee": "num",
+          "lineNumber": 39
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/coinlore.test.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 111,
+      "nonEmptyLines": 102,
+      "functions": [
+        {
+          "name": "odpoved",
+          "startLine": 13,
+          "endLine": 19,
+          "params": [
+            "body"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "odpoved",
+          "callee": "adresy.push",
+          "lineNumber": 16
+        },
+        {
+          "caller": "odpoved",
+          "callee": "String",
+          "lineNumber": 16
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/crypto.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 143,
+      "nonEmptyLines": 133,
+      "functions": [
+        {
+          "name": "fetchCrypto",
+          "startLine": 17,
+          "endLine": 30,
+          "params": []
+        },
+        {
+          "name": "getJson",
+          "startLine": 37,
+          "endLine": 41,
+          "params": [
+            "path",
+            "errorMessage"
+          ]
+        },
+        {
+          "name": "fetchMarkets",
+          "startLine": 44,
+          "endLine": 82,
+          "params": []
+        },
+        {
+          "name": "fetchGlobal",
+          "startLine": 85,
+          "endLine": 99,
+          "params": []
+        },
+        {
+          "name": "fetchChart",
+          "startLine": 102,
+          "endLine": 115,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "fetchCoin",
+          "startLine": 118,
+          "endLine": 143,
+          "params": [
+            "id"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "fetchCrypto",
+          "line": 17,
+          "isDefault": false
+        },
+        {
+          "name": "money",
+          "line": 34,
+          "isDefault": false
+        },
+        {
+          "name": "fetchMarkets",
+          "line": 44,
+          "isDefault": false
+        },
+        {
+          "name": "fetchGlobal",
+          "line": 85,
+          "isDefault": false
+        },
+        {
+          "name": "fetchChart",
+          "line": 102,
+          "isDefault": false
+        },
+        {
+          "name": "fetchCoin",
+          "line": 118,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "fetchCrypto",
+          "callee": "fetch",
+          "lineNumber": 18
+        },
+        {
+          "caller": "fetchCrypto",
+          "callee": "res.json",
+          "lineNumber": 20
+        },
+        {
+          "caller": "fetchCrypto",
+          "callee": "MAP.map",
+          "lineNumber": 21
+        },
+        {
+          "caller": "getJson",
+          "callee": "fetch",
+          "lineNumber": 38
+        },
+        {
+          "caller": "getJson",
+          "callee": "res.json",
+          "lineNumber": 40
+        },
+        {
+          "caller": "fetchMarkets",
+          "callee": "encodeURIComponent",
+          "lineNumber": 47
+        },
+        {
+          "caller": "fetchMarkets",
+          "callee": "getJson",
+          "lineNumber": 55
+        },
+        {
+          "caller": "fetchMarkets",
+          "callee": "fetchCoinLoreMarkets",
+          "lineNumber": 59
+        },
+        {
+          "caller": "fetchMarkets",
+          "callee": "Array.isArray",
+          "lineNumber": 64
+        },
+        {
+          "caller": "fetchMarkets",
+          "callee": "raw.map",
+          "lineNumber": 65
+        },
+        {
+          "caller": "fetchGlobal",
+          "callee": "getJson",
+          "lineNumber": 86
+        },
+        {
+          "caller": "fetchChart",
+          "callee": "encodeURIComponent",
+          "lineNumber": 105
+        },
+        {
+          "caller": "fetchChart",
+          "callee": "getJson",
+          "lineNumber": 108
+        },
+        {
+          "caller": "fetchChart",
+          "callee": "Array.isArray",
+          "lineNumber": 111
+        },
+        {
+          "caller": "fetchChart",
+          "callee": "Array.isArray",
+          "lineNumber": 112
+        },
+        {
+          "caller": "fetchChart",
+          "callee": "Array.isArray",
+          "lineNumber": 113
+        },
+        {
+          "caller": "fetchCoin",
+          "callee": "encodeURIComponent",
+          "lineNumber": 119
+        },
+        {
+          "caller": "fetchCoin",
+          "callee": "getJson",
+          "lineNumber": 120
+        },
+        {
+          "caller": "fetchCoin",
+          "callee": "usd",
+          "lineNumber": 129
+        },
+        {
+          "caller": "fetchCoin",
+          "callee": "usd",
+          "lineNumber": 130
+        },
+        {
+          "caller": "fetchCoin",
+          "callee": "usd",
+          "lineNumber": 132
+        },
+        {
+          "caller": "fetchCoin",
+          "callee": "usd",
+          "lineNumber": 135
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 6,
+        "functionCount": 6,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/crypto.test.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 248,
+      "nonEmptyLines": 220,
+      "functions": [
+        {
+          "name": "sit",
+          "startLine": 15,
+          "endLine": 23,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "sit",
+          "callee": "adresy.push",
+          "lineNumber": 18
+        },
+        {
+          "caller": "sit",
+          "callee": "String",
+          "lineNumber": 18
+        },
+        {
+          "caller": "sit",
+          "callee": "String(url).includes",
+          "lineNumber": 19
+        },
+        {
+          "caller": "sit",
+          "callee": "String",
+          "lineNumber": 19
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/marketFallback.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 95,
+      "nonEmptyLines": 87,
+      "functions": [
+        {
+          "name": "num",
+          "startLine": 7,
+          "endLine": 11,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "sumField",
+          "startLine": 14,
+          "endLine": 25,
+          "params": [
+            "markets",
+            "key"
+          ]
+        },
+        {
+          "name": "marketsSource",
+          "startLine": 29,
+          "endLine": 42,
+          "params": [
+            "markets"
+          ]
+        },
+        {
+          "name": "safeFetchMarkets",
+          "startLine": 45,
+          "endLine": 52,
+          "params": []
+        },
+        {
+          "name": "safeFetchGlobal",
+          "startLine": 55,
+          "endLine": 95,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "safeFetchMarkets",
+          "line": 45,
+          "isDefault": false
+        },
+        {
+          "name": "safeFetchGlobal",
+          "line": 55,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "num",
+          "callee": "Number",
+          "lineNumber": 9
+        },
+        {
+          "caller": "num",
+          "callee": "Number.isFinite",
+          "lineNumber": 10
+        },
+        {
+          "caller": "sumField",
+          "callee": "num",
+          "lineNumber": 18
+        },
+        {
+          "caller": "marketsSource",
+          "callee": "Array.isArray",
+          "lineNumber": 30
+        },
+        {
+          "caller": "marketsSource",
+          "callee": "markets.some",
+          "lineNumber": 31
+        },
+        {
+          "caller": "marketsSource",
+          "callee": "/^\\d+$/.test",
+          "lineNumber": 34
+        },
+        {
+          "caller": "marketsSource",
+          "callee": "Array.isArray",
+          "lineNumber": 37
+        },
+        {
+          "caller": "safeFetchMarkets",
+          "callee": "fetchMarkets",
+          "lineNumber": 47
+        },
+        {
+          "caller": "safeFetchMarkets",
+          "callee": "marketsSource",
+          "lineNumber": 48
+        },
+        {
+          "caller": "safeFetchGlobal",
+          "callee": "fetchGlobal",
+          "lineNumber": 57
+        },
+        {
+          "caller": "safeFetchGlobal",
+          "callee": "fetchCoinLoreMarkets",
+          "lineNumber": 64
+        },
+        {
+          "caller": "safeFetchGlobal",
+          "callee": "Array.isArray",
+          "lineNumber": 65
+        },
+        {
+          "caller": "safeFetchGlobal",
+          "callee": "sumField",
+          "lineNumber": 67
+        },
+        {
+          "caller": "safeFetchGlobal",
+          "callee": "sumField",
+          "lineNumber": 68
+        },
+        {
+          "caller": "safeFetchGlobal",
+          "callee": "markets.find",
+          "lineNumber": 69
+        },
+        {
+          "caller": "safeFetchGlobal",
+          "callee": "m.symbol.toUpperCase",
+          "lineNumber": 70
+        },
+        {
+          "caller": "safeFetchGlobal",
+          "callee": "num",
+          "lineNumber": 72
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 2,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/marketFallback.test.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 136,
+      "nonEmptyLines": 119,
+      "functions": [
+        {
+          "name": "sit",
+          "startLine": 14,
+          "endLine": 22,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "sit",
+          "callee": "adresy.push",
+          "lineNumber": 17
+        },
+        {
+          "caller": "sit",
+          "callee": "String",
+          "lineNumber": 17
+        },
+        {
+          "caller": "sit",
+          "callee": "String(url).includes",
+          "lineNumber": 18
+        },
+        {
+          "caller": "sit",
+          "callee": "String",
+          "lineNumber": 18
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    }
+  ]
+}

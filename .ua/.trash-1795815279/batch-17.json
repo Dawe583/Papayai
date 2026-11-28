@@ -1,0 +1,602 @@
+{
+ "nodes": [
+  {
+   "id": "document:docs/28-d87-design.md",
+   "type": "document",
+   "name": "28-d87-design.md",
+   "summary": "D87 design decision record: complete UI rebuild inspired by Whoop (rings) and Fomo (gamification); dark theme default, Instagram-style tabbar, three real-data metrics Focus/Strain/Runway.",
+   "tags": [
+    "design-decision",
+    "whoop",
+    "fomo",
+    "dark-theme",
+    "metrics"
+   ],
+   "complexity": "moderate",
+   "filePath": "docs/28-d87-design.md"
+  },
+  {
+   "id": "document:docs/29-market-tracker.md",
+   "type": "document",
+   "name": "29-market-tracker.md",
+   "summary": "D88 decision record: expansion of the crypto market tracker with Fomo-style gamification \u2014 markets list, global stats, charts, watchlist and price alerts stored in localStorage.",
+   "tags": [
+    "market-tracker",
+    "coingecko",
+    "watchlist",
+    "alerts",
+    "decision-record"
+   ],
+   "complexity": "moderate",
+   "filePath": "docs/29-market-tracker.md"
+  },
+  {
+   "id": "document:docs/30-d89-market-v2.md",
+   "type": "document",
+   "name": "30-d89-market-v2.md",
+   "summary": "D89 design decisions for market v2: fear & greed index, trending coins, categories, portfolio P&L, technical indicators, screener, compare, fiat rates and CSV/JSON export.",
+   "tags": [
+    "market-v2",
+    "portfolio",
+    "indicators",
+    "screener",
+    "design-decision"
+   ],
+   "complexity": "moderate",
+   "filePath": "docs/30-d89-market-v2.md"
+  },
+  {
+   "id": "document:docs/31-pwa-apple-architecture.md",
+   "type": "document",
+   "name": "31-pwa-apple-architecture.md",
+   "summary": "D95 architecture document: Apple HIG-aligned PWA redesign, WebKit/iOS PWA platform constraints, Supabase table mapping and the planned Outbox+LWW sync protocol.",
+   "tags": [
+    "apple-hig",
+    "pwa-architecture",
+    "webkit",
+    "supabase",
+    "sync-protocol"
+   ],
+   "complexity": "complex",
+   "filePath": "docs/31-pwa-apple-architecture.md"
+  },
+  {
+   "id": "document:docs/33-master-upgrade-plan-d104-d110.md",
+   "type": "document",
+   "name": "33-master-upgrade-plan-d104-d110.md",
+   "summary": "Master upgrade plan waves D104-D110: Growth studio, dock customizer, receipt vault, executive reports, push notifications; D110 native iOS client cancelled.",
+   "tags": [
+    "upgrade-plan",
+    "roadmap",
+    "waves",
+    "product-plan",
+    "master-plan"
+   ],
+   "complexity": "moderate",
+   "filePath": "docs/33-master-upgrade-plan-d104-d110.md"
+  },
+  {
+   "id": "document:docs/34-product-architecture-and-roadmap.md",
+   "type": "document",
+   "name": "34-product-architecture-and-roadmap.md",
+   "summary": "Current product direction, verified architecture and prioritized roadmap of the Papayai web PWA: modules, storage boundaries, sync, security, permissions and feature priorities.",
+   "tags": [
+    "product-architecture",
+    "roadmap",
+    "verified-state",
+    "priorities",
+    "sync"
+   ],
+   "complexity": "complex",
+   "filePath": "docs/34-product-architecture-and-roadmap.md"
+  },
+  {
+   "id": "document:docs/35-sync-conflict-policy.md",
+   "type": "document",
+   "name": "35-sync-conflict-policy.md",
+   "summary": "Ratified product decision on sync conflict handling: single-owner multi-device scope, record-level LWW merge on zmeneno, tombstone semantics and validation requirements.",
+   "tags": [
+    "sync-conflict",
+    "lww",
+    "policy",
+    "product-decision",
+    "offline-first"
+   ],
+   "complexity": "moderate",
+   "filePath": "docs/35-sync-conflict-policy.md"
+  },
+  {
+   "id": "document:docs/36-production-recovery-runbook.md",
+   "type": "document",
+   "name": "36-production-recovery-runbook.md",
+   "summary": "Production recovery runbook after loss of the Quant Supabase project: step-by-step project recreation, secrets, edge functions, pg_cron and verification, plus post-recovery factual state.",
+   "tags": [
+    "runbook",
+    "production-recovery",
+    "supabase",
+    "disaster-recovery",
+    "operations"
+   ],
+   "complexity": "moderate",
+   "filePath": "docs/36-production-recovery-runbook.md"
+  }
+ ],
+ "edges": [
+  {
+   "source": "document:docs/28-d87-design.md",
+   "target": "file:src/components/TabBar.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/28-d87-design.md",
+   "target": "file:src/data/client.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/28-d87-design.md",
+   "target": "file:src/data/crypto.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/28-d87-design.md",
+   "target": "file:src/data/metrics.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/28-d87-design.md",
+   "target": "file:src/data/store.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/28-d87-design.md",
+   "target": "file:src/styles/tokens.css",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/28-d87-design.md",
+   "target": "file:src/views/Settings.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/28-d87-design.md",
+   "target": "file:vercel.json",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/29-market-tracker.md",
+   "target": "file:src/App.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/29-market-tracker.md",
+   "target": "file:src/components/TabBar.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/29-market-tracker.md",
+   "target": "file:src/data/crypto.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/29-market-tracker.md",
+   "target": "file:src/data/marketHooks.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/29-market-tracker.md",
+   "target": "file:src/data/marketStore.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/29-market-tracker.md",
+   "target": "file:src/styles/tokens.css",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/29-market-tracker.md",
+   "target": "file:src/theme.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/29-market-tracker.md",
+   "target": "file:src/views/Markets.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/30-d89-market-v2.md",
+   "target": "file:src/App.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/30-d89-market-v2.md",
+   "target": "file:src/data/alerts.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/30-d89-market-v2.md",
+   "target": "file:src/data/categories.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/30-d89-market-v2.md",
+   "target": "file:src/data/compare.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/30-d89-market-v2.md",
+   "target": "file:src/data/crypto.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/30-d89-market-v2.md",
+   "target": "file:src/data/export.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/30-d89-market-v2.md",
+   "target": "file:src/data/fiat.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/30-d89-market-v2.md",
+   "target": "file:src/data/indicators.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/30-d89-market-v2.md",
+   "target": "file:src/data/marketHooks.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/30-d89-market-v2.md",
+   "target": "file:src/data/marketStore.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/30-d89-market-v2.md",
+   "target": "file:src/data/notify.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/30-d89-market-v2.md",
+   "target": "file:src/data/portfolio.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/30-d89-market-v2.md",
+   "target": "file:src/data/regression.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/30-d89-market-v2.md",
+   "target": "file:src/data/screener.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/30-d89-market-v2.md",
+   "target": "file:src/data/sentiment.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/30-d89-market-v2.md",
+   "target": "file:src/data/trending.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/30-d89-market-v2.md",
+   "target": "file:src/data/volatility.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/31-pwa-apple-architecture.md",
+   "target": "file:build.mjs",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/31-pwa-apple-architecture.md",
+   "target": "file:src/data/client.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/31-pwa-apple-architecture.md",
+   "target": "file:src/data/fiat.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/31-pwa-apple-architecture.md",
+   "target": "file:src/data/records.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/31-pwa-apple-architecture.md",
+   "target": "file:src/data/store.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/33-master-upgrade-plan-d104-d110.md",
+   "target": "file:src/styles/polish.css",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:build.mjs",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:public/sw.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/App.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/components/AttachmentTray.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/components/Sidebar.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/components/SupabaseCloudPanel.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/data/cashForecast.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/data/cashForecastStorage.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/data/client.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/data/finance.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/data/growth.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/data/growth.test.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/data/idb.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/data/invoiceCurrency.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/data/invoiceCurrency.test.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/data/records.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/data/records.test.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/data/store.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/data/supabaseSync.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/data/supabaseSync.test.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/data/vault.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/data/vault.test.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/theme.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/themeData.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/views/Cash.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:src/views/Growth.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/34-product-architecture-and-roadmap.md",
+   "target": "file:supabase/migrations/20261122000000_faktury_workspace.sql",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/35-sync-conflict-policy.md",
+   "target": "file:src/data/records.js",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:docs/36-production-recovery-runbook.md",
+   "target": "file:build.mjs",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  }
+ ]
+}

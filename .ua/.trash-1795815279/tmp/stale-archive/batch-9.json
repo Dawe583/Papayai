@@ -1,0 +1,41 @@
+{
+  "nodes": [
+    {
+      "id": "config:tym/data/nasucho-navrh.json",
+      "type": "config",
+      "name": "nasucho-navrh.json",
+      "filePath": "tym/data/nasucho-navrh.json",
+      "summary": "NASUCHO team data file containing sections verze, vzniklo, od, dnu, repa, lide, tydny, pr, sloucene, and issues; full-length version of the team brief.",
+      "tags": ["configuration", "data", "nasucho", "team-data"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:tym/data/nasucho-prazdny.json",
+      "type": "config",
+      "name": "nasucho-prazdny.json",
+      "filePath": "tym/data/nasucho-prazdny.json",
+      "summary": "NASUCHO team data file containing sections verze, vzniklo, od, dnu, repa, lide, tydny, pr, sloucene, and issues; compact variant of the team brief.",
+      "tags": ["configuration", "data", "nasucho", "team-data"],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:tym/data/nasucho-tym.json",
+      "type": "config",
+      "name": "nasucho-tym.json",
+      "filePath": "tym/data/nasucho-tym.json",
+      "summary": "NASUCHO team data file containing sections verze, vzniklo, od, dnu, repa, lide, tydny, pr, sloucene, and issues; full-length team brief.",
+      "tags": ["configuration", "data", "nasucho", "team-data"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:tym/data/nasucho-utok.json",
+      "type": "config",
+      "name": "nasucho-utok.json",
+      "filePath": "tym/data/nasucho-utok.json",
+      "summary": "NASUCHO team data file containing sections verze, vzniklo, od, dnu, repa, lide, tydny, pr, sloucene, and issues; variant with a different section distribution over the brief.",
+      "tags": ["configuration", "data", "nasucho", "team-data"],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": []
+}

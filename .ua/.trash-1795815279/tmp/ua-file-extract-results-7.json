@@ -1,0 +1,680 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 10,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 10,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 10,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "src/components/CategoryGrid.jsx",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 60,
+      "nonEmptyLines": 54,
+      "functions": [
+        {
+          "name": "Zmena",
+          "startLine": 7,
+          "endLine": 16,
+          "params": []
+        },
+        {
+          "name": "Dlazdice",
+          "startLine": 19,
+          "endLine": 28,
+          "params": []
+        },
+        {
+          "name": "CategoryGrid",
+          "startLine": 30,
+          "endLine": 60,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "CategoryGrid",
+          "line": 30,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "Zmena",
+          "callee": "Number",
+          "lineNumber": 8
+        },
+        {
+          "caller": "Zmena",
+          "callee": "Number.isFinite",
+          "lineNumber": 10
+        },
+        {
+          "caller": "Zmena",
+          "callee": "Number.isFinite",
+          "lineNumber": 12
+        },
+        {
+          "caller": "Zmena",
+          "callee": "formatPercent",
+          "lineNumber": 15
+        },
+        {
+          "caller": "Dlazdice",
+          "callee": "formatMarketCap",
+          "lineNumber": 24
+        },
+        {
+          "caller": "CategoryGrid",
+          "callee": "Array.isArray",
+          "lineNumber": 31
+        },
+        {
+          "caller": "CategoryGrid",
+          "callee": "[\"category-grid\", loading ? \"category-grid--loading\" : \"\"]\n    .filter(Boolean)\n    .join",
+          "lineNumber": 41
+        },
+        {
+          "caller": "CategoryGrid",
+          "callee": "[\"category-grid\", loading ? \"category-grid--loading\" : \"\"]\n    .filter",
+          "lineNumber": 41
+        },
+        {
+          "caller": "CategoryGrid",
+          "callee": "seznam.map",
+          "lineNumber": 55
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/FearGreedGauge.jsx",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 76,
+      "nonEmptyLines": 67,
+      "functions": [
+        {
+          "name": "valueOf",
+          "startLine": 16,
+          "endLine": 21,
+          "params": [
+            "sentiment"
+          ]
+        },
+        {
+          "name": "FearGreedGauge",
+          "startLine": 23,
+          "endLine": 76,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "FearGreedGauge",
+          "line": 23,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "valueOf",
+          "callee": "Number",
+          "lineNumber": 18
+        },
+        {
+          "caller": "valueOf",
+          "callee": "Number.isFinite",
+          "lineNumber": 19
+        },
+        {
+          "caller": "valueOf",
+          "callee": "Math.min",
+          "lineNumber": 20
+        },
+        {
+          "caller": "valueOf",
+          "callee": "Math.max",
+          "lineNumber": 20
+        },
+        {
+          "caller": "FearGreedGauge",
+          "callee": "valueOf",
+          "lineNumber": 25
+        },
+        {
+          "caller": "FearGreedGauge",
+          "callee": "sentimentColor",
+          "lineNumber": 29
+        },
+        {
+          "caller": "FearGreedGauge",
+          "callee": "String",
+          "lineNumber": 30
+        },
+        {
+          "caller": "FearGreedGauge",
+          "callee": "sentimentLabel",
+          "lineNumber": 31
+        },
+        {
+          "caller": "FearGreedGauge",
+          "callee": "classification.toLowerCase",
+          "lineNumber": 36
+        },
+        {
+          "caller": "FearGreedGauge",
+          "callee": "label.toLowerCase",
+          "lineNumber": 36
+        },
+        {
+          "caller": "FearGreedGauge",
+          "callee": "parts.push",
+          "lineNumber": 37
+        },
+        {
+          "caller": "FearGreedGauge",
+          "callee": "parts.filter(Boolean).join",
+          "lineNumber": 39
+        },
+        {
+          "caller": "FearGreedGauge",
+          "callee": "parts.filter",
+          "lineNumber": 39
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/TrendingList.jsx",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 68,
+      "nonEmptyLines": 62,
+      "functions": [
+        {
+          "name": "Radek",
+          "startLine": 7,
+          "endLine": 36,
+          "params": []
+        },
+        {
+          "name": "TrendingList",
+          "startLine": 38,
+          "endLine": 68,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "TrendingList",
+          "line": 38,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "Radek",
+          "callee": "onSelect",
+          "lineNumber": 18
+        },
+        {
+          "caller": "TrendingList",
+          "callee": "Array.isArray",
+          "lineNumber": 49
+        },
+        {
+          "caller": "TrendingList",
+          "callee": "seznam.map",
+          "lineNumber": 61
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/categories.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 36,
+      "nonEmptyLines": 33,
+      "functions": [
+        {
+          "name": "getJson",
+          "startLine": 11,
+          "endLine": 20,
+          "params": [
+            "path",
+            "errorMessage"
+          ]
+        },
+        {
+          "name": "fetchCategories",
+          "startLine": 25,
+          "endLine": 36,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "fetchCategories",
+          "line": 25,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "getJson",
+          "callee": "fetch",
+          "lineNumber": 14
+        },
+        {
+          "caller": "getJson",
+          "callee": "res.json",
+          "lineNumber": 19
+        },
+        {
+          "caller": "fetchCategories",
+          "callee": "getJson",
+          "lineNumber": 26
+        },
+        {
+          "caller": "fetchCategories",
+          "callee": "Array.isArray",
+          "lineNumber": 27
+        },
+        {
+          "caller": "fetchCategories",
+          "callee": "raw.slice(0, 15).map",
+          "lineNumber": 28
+        },
+        {
+          "caller": "fetchCategories",
+          "callee": "raw.slice",
+          "lineNumber": 28
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/categories.test.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 61,
+      "nonEmptyLines": 53,
+      "functions": [
+        {
+          "name": "odpoved",
+          "startLine": 11,
+          "endLine": 13,
+          "params": [
+            "body"
+          ]
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/sentiment.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 46,
+      "nonEmptyLines": 42,
+      "functions": [
+        {
+          "name": "getJson",
+          "startLine": 5,
+          "endLine": 14,
+          "params": [
+            "path",
+            "errorMessage"
+          ]
+        },
+        {
+          "name": "fetchFearGreed",
+          "startLine": 17,
+          "endLine": 28,
+          "params": []
+        },
+        {
+          "name": "sentimentLabel",
+          "startLine": 31,
+          "endLine": 37,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "sentimentColor",
+          "startLine": 40,
+          "endLine": 46,
+          "params": [
+            "value"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "fetchFearGreed",
+          "line": 17,
+          "isDefault": false
+        },
+        {
+          "name": "sentimentLabel",
+          "line": 31,
+          "isDefault": false
+        },
+        {
+          "name": "sentimentColor",
+          "line": 40,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "getJson",
+          "callee": "fetch",
+          "lineNumber": 7
+        },
+        {
+          "caller": "getJson",
+          "callee": "res.json",
+          "lineNumber": 9
+        },
+        {
+          "caller": "fetchFearGreed",
+          "callee": "getJson",
+          "lineNumber": 18
+        },
+        {
+          "caller": "fetchFearGreed",
+          "callee": "Array.isArray",
+          "lineNumber": 19
+        },
+        {
+          "caller": "fetchFearGreed",
+          "callee": "Number",
+          "lineNumber": 24
+        },
+        {
+          "caller": "fetchFearGreed",
+          "callee": "String",
+          "lineNumber": 25
+        },
+        {
+          "caller": "fetchFearGreed",
+          "callee": "String",
+          "lineNumber": 26
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/sentiment.test.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 90,
+      "nonEmptyLines": 79,
+      "functions": [
+        {
+          "name": "odpoved",
+          "startLine": 12,
+          "endLine": 14,
+          "params": [
+            "body"
+          ]
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/trending.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 44,
+      "nonEmptyLines": 40,
+      "functions": [
+        {
+          "name": "getJson",
+          "startLine": 12,
+          "endLine": 20,
+          "params": [
+            "path",
+            "errorMessage"
+          ]
+        },
+        {
+          "name": "normalizuj",
+          "startLine": 25,
+          "endLine": 35,
+          "params": [
+            "item"
+          ]
+        },
+        {
+          "name": "fetchTrending",
+          "startLine": 40,
+          "endLine": 44,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "fetchTrending",
+          "line": 40,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "getJson",
+          "callee": "fetch",
+          "lineNumber": 14
+        },
+        {
+          "caller": "getJson",
+          "callee": "res.json",
+          "lineNumber": 16
+        },
+        {
+          "caller": "fetchTrending",
+          "callee": "getJson",
+          "lineNumber": 41
+        },
+        {
+          "caller": "fetchTrending",
+          "callee": "Array.isArray",
+          "lineNumber": 42
+        },
+        {
+          "caller": "fetchTrending",
+          "callee": "coins.map",
+          "lineNumber": 43
+        },
+        {
+          "caller": "fetchTrending",
+          "callee": "normalizuj",
+          "lineNumber": 43
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/trending.test.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 55,
+      "nonEmptyLines": 47,
+      "functions": [
+        {
+          "name": "odpoved",
+          "startLine": 11,
+          "endLine": 13,
+          "params": [
+            "body"
+          ]
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/views/Trends.jsx",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 72,
+      "nonEmptyLines": 64,
+      "functions": [
+        {
+          "name": "Trends",
+          "startLine": 13,
+          "endLine": 72,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "Trends",
+          "line": 13,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "Trends",
+          "callee": "useState",
+          "lineNumber": 14
+        },
+        {
+          "caller": "Trends",
+          "callee": "useState",
+          "lineNumber": 15
+        },
+        {
+          "caller": "Trends",
+          "callee": "useState",
+          "lineNumber": 16
+        },
+        {
+          "caller": "Trends",
+          "callee": "useState",
+          "lineNumber": 17
+        },
+        {
+          "caller": "Trends",
+          "callee": "useEffect",
+          "lineNumber": 19
+        },
+        {
+          "caller": "Trends",
+          "callee": "setLoading",
+          "lineNumber": 21
+        },
+        {
+          "caller": "Trends",
+          "callee": "Promise.allSettled([fetchFearGreed(), fetchTrending(), fetchCategories()]).then",
+          "lineNumber": 25
+        },
+        {
+          "caller": "Trends",
+          "callee": "Promise.allSettled",
+          "lineNumber": 25
+        },
+        {
+          "caller": "Trends",
+          "callee": "fetchFearGreed",
+          "lineNumber": 25
+        },
+        {
+          "caller": "Trends",
+          "callee": "fetchTrending",
+          "lineNumber": 25
+        },
+        {
+          "caller": "Trends",
+          "callee": "fetchCategories",
+          "lineNumber": 25
+        },
+        {
+          "caller": "Trends",
+          "callee": "setSentiment",
+          "lineNumber": 29
+        },
+        {
+          "caller": "Trends",
+          "callee": "setTrending",
+          "lineNumber": 30
+        },
+        {
+          "caller": "Trends",
+          "callee": "setCategories",
+          "lineNumber": 31
+        },
+        {
+          "caller": "Trends",
+          "callee": "setLoading",
+          "lineNumber": 32
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    }
+  ]
+}

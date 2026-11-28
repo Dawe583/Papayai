@@ -1,0 +1,127 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/styles/animations.css",
+      "type": "file",
+      "name": "animations.css",
+      "filePath": "src/styles/animations.css",
+      "summary": "Animace premium efektů: keyframes riseIn, valueTick, glow, shimmer, pulse pro karty, řádky a fad-in stíny pozadí, řízené podmínkovými dotazy pro snazený pohyb.",
+      "tags": ["animations", "keyframes", "cards", "shimmer", "reduced-motion"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/styles/app.css",
+      "type": "file",
+      "name": "app.css",
+      "filePath": "src/styles/app.css",
+      "summary": "Rozvržení shellu aplikace: plátno .app-shell, boční panel, vrchní sekce s glassmorfismem, karty, seznamy, spodní pětková tabulka a chybová hranice, s responzivními breakpoints.",
+      "tags": ["layout", "app-shell", "sidebar", "topbar", "grid"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/styles/cards.css",
+      "type": "file",
+      "name": "cards.css",
+      "filePath": "src/styles/cards.css",
+      "summary": "Premium datové karty inspirované WHOOP a Fomo: stat-card, streak-card, activity-card, crypto-card, insight-card, coin-card, stat-tile a alert-row se variantami, všechny založené na tokenech.",
+      "tags": ["cards", "stat-card", "streak", "crypto", "alert-row"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/styles/charts.css",
+      "type": "file",
+      "name": "charts.css",
+      "filePath": "src/styles/charts.css",
+      "summary": "Vizualizace dat: sparkline se vyplnou plochou, sloupcový graf zarovnaný na spodek, sedmipůsobná tepelná mapa, progress track a cenový graf, žádné pevné barvy.",
+      "tags": ["charts", "sparkline", "heatmap", "progress", "price-chart"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/styles/gauge.css",
+      "type": "file",
+      "name": "gauge.css",
+      "filePath": "src/styles/gauge.css",
+      "summary": "Kruhové měřítka zdravých karet: pozadí drahy, vyplněný oblouk s 900ms animace, středový popiskový blok, menší a větší varianty a focus ring pro a11y.",
+      "tags": ["gauge", "health", "progress-ring", "accessibility", "animation"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/styles/market.css",
+      "type": "file",
+      "name": "market.css",
+      "filePath": "src/styles/market.css",
+      "summary": "Styly tržního přehledu: market-table s řazením, tepelná mapa, rank badge, coin-card, alert-form, coin-detail, market-search a markets-view, vše založené na tokenech, responzivní pro mobil a tablet.",
+      "tags": ["market", "table", "heatmap", "coin-card", "alert-form"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/styles/responsive.css",
+      "type": "file",
+      "name": "responsive.css",
+      "filePath": "src/styles/responsive.css",
+      "summary": "Responzivní chování: fluidní velikost písma shodná s --font-root, dynamický kruhový výška kruhů, tiskový layout, high-contrast a forced-colors odběry, snazený pohyb.",
+      "tags": ["responsive", "mobile", "print", "contrast", "viewport"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/styles/tokens.css",
+      "type": "file",
+      "name": "tokens.css",
+      "filePath": "src/styles/tokens.css",
+      "summary": "Jediný zdroj design tokenů: tmavá základní paleta, světlá varianta přes [data-theme='light'] s měřenými kontrasty, typografie s clamp(), mezery po 8 px, poloměry a stíny.",
+      "tags": ["design-system", "tokens", "typography", "spacing", "radius"],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/styles/animations.css",
+      "target": "file:src/styles/tokens.css",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/styles/app.css",
+      "target": "file:src/styles/tokens.css",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/styles/cards.css",
+      "target": "file:src/styles/tokens.css",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/styles/charts.css",
+      "target": "file:src/styles/tokens.css",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/styles/gauge.css",
+      "target": "file:src/styles/tokens.css",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/styles/market.css",
+      "target": "file:src/styles/tokens.css",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/styles/responsive.css",
+      "target": "file:src/styles/tokens.css",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}

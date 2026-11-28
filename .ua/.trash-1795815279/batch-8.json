@@ -1,0 +1,618 @@
+{
+  "batchIndex": 8,
+  "nodes": [
+    {
+      "id": "file:src/components/CryptoRow.jsx",
+      "type": "file",
+      "name": "CryptoRow.jsx",
+      "summary": "React component rendering a table row of crypto market data with price-change colouring and skeleton loading state.",
+      "tags": "crypto-market,react-component,table-row,ui",
+      "complexity": "simple",
+      "filePath": "src/components/CryptoRow.jsx"
+    },
+    {
+      "id": "function:src/components/CryptoRow.jsx:Zmena",
+      "type": "function",
+      "name": "Zmena",
+      "summary": "Formats a percentage price change as a signed, colour-coded span element.",
+      "tags": "formatting,percentage,ui-helper",
+      "complexity": "simple",
+      "filePath": "src/components/CryptoRow.jsx",
+      "lineRange": [
+        8,
+        25
+      ]
+    },
+    {
+      "id": "function:src/components/CryptoRow.jsx:Kostra",
+      "type": "function",
+      "name": "Kostra",
+      "summary": "Skeleton placeholder rows shown while market data is loading.",
+      "tags": "skeleton,loading,placeholder",
+      "complexity": "simple",
+      "filePath": "src/components/CryptoRow.jsx",
+      "lineRange": [
+        28,
+        40
+      ]
+    },
+    {
+      "id": "function:src/components/CryptoRow.jsx:CryptoRow",
+      "type": "function",
+      "name": "CryptoRow",
+      "summary": "Renders crypto market rows with rank, name, price, changes, market cap and sparkline link.",
+      "tags": "react,market-row,rendering",
+      "complexity": "moderate",
+      "filePath": "src/components/CryptoRow.jsx",
+      "lineRange": [
+        42,
+        72
+      ]
+    },
+    {
+      "id": "file:src/components/MarketSkeleton.jsx",
+      "type": "file",
+      "name": "MarketSkeleton.jsx",
+      "summary": "Skeleton placeholder for the market table while data loads.",
+      "tags": "skeleton,loading,react-component,ui",
+      "complexity": "simple",
+      "filePath": "src/components/MarketSkeleton.jsx"
+    },
+    {
+      "id": "function:src/components/MarketSkeleton.jsx:MarketSkeleton",
+      "type": "function",
+      "name": "MarketSkeleton",
+      "summary": "Renders a configurable number of shimmer skeleton rows for the market table.",
+      "tags": "skeleton,loading,placeholder",
+      "complexity": "simple",
+      "filePath": "src/components/MarketSkeleton.jsx",
+      "lineRange": [
+        6,
+        19
+      ]
+    },
+    {
+      "id": "file:src/components/Skeleton.jsx",
+      "type": "file",
+      "name": "Skeleton.jsx",
+      "summary": "Base shimmer skeleton div component used by loading placeholders.",
+      "tags": "skeleton,ui,primitive,shimmer",
+      "complexity": "simple",
+      "filePath": "src/components/Skeleton.jsx"
+    },
+    {
+      "id": "function:src/components/Skeleton.jsx:Skeleton",
+      "type": "function",
+      "name": "Skeleton",
+      "summary": "Renders a div with shimmer animation classes merged with caller className.",
+      "tags": "skeleton,shimmer,primitive",
+      "complexity": "simple",
+      "filePath": "src/components/Skeleton.jsx",
+      "lineRange": [
+        5,
+        11
+      ]
+    },
+    {
+      "id": "file:src/data/coinlore.js",
+      "type": "file",
+      "name": "coinlore.js",
+      "summary": "CoinLore API client fetching cryptocurrency market tickers as a fallback market data source.",
+      "tags": "api-client,coinlore,crypto,data-fetching",
+      "complexity": "moderate",
+      "filePath": "src/data/coinlore.js"
+    },
+    {
+      "id": "function:src/data/coinlore.js:fetchCoinLoreMarkets",
+      "type": "function",
+      "name": "fetchCoinLoreMarkets",
+      "summary": "Fetches global market tickers from the CoinLore API and normalises them into market objects.",
+      "tags": "api,coinlore,fetching,normalization",
+      "complexity": "moderate",
+      "filePath": "src/data/coinlore.js",
+      "lineRange": [
+        14,
+        41
+      ]
+    },
+    {
+      "id": "function:src/data/coinlore.js:coinloreRateLimit",
+      "type": "function",
+      "name": "coinloreRateLimit",
+      "summary": "Reports the CoinLore API rate-limit budget constant used by the fallback layer.",
+      "tags": "rate-limit,constant,api",
+      "complexity": "simple",
+      "filePath": "src/data/coinlore.js",
+      "lineRange": [
+        44,
+        46
+      ]
+    },
+    {
+      "id": "file:src/data/coinlore.test.js",
+      "type": "file",
+      "name": "coinlore.test.js",
+      "summary": "Tests for the CoinLore API client using a mocked fetch.",
+      "tags": "test,coinlore,mocking,data",
+      "complexity": "moderate",
+      "filePath": "src/data/coinlore.test.js"
+    },
+    {
+      "id": "file:src/data/crypto.js",
+      "type": "file",
+      "name": "crypto.js",
+      "summary": "Primary crypto market data layer: fetchers for markets, global stats, charts and single coins, plus currency formatting.",
+      "tags": "crypto,data-layer,api-client,fetching",
+      "complexity": "complex",
+      "filePath": "src/data/crypto.js"
+    },
+    {
+      "id": "function:src/data/crypto.js:fetchCrypto",
+      "type": "function",
+      "name": "fetchCrypto",
+      "summary": "Fetches crypto prices through the configured API proxy and maps the response.",
+      "tags": "api,fetching,proxy",
+      "complexity": "moderate",
+      "filePath": "src/data/crypto.js",
+      "lineRange": [
+        17,
+        30
+      ]
+    },
+    {
+      "id": "function:src/data/crypto.js:fetchMarkets",
+      "type": "function",
+      "name": "fetchMarkets",
+      "summary": "Fetches market listings, falling back to CoinLore when the primary API fails.",
+      "tags": "markets,fetching,fallback",
+      "complexity": "complex",
+      "filePath": "src/data/crypto.js",
+      "lineRange": [
+        44,
+        82
+      ]
+    },
+    {
+      "id": "function:src/data/crypto.js:fetchGlobal",
+      "type": "function",
+      "name": "fetchGlobal",
+      "summary": "Fetches global cryptocurrency market statistics.",
+      "tags": "global-stats,fetching,api",
+      "complexity": "moderate",
+      "filePath": "src/data/crypto.js",
+      "lineRange": [
+        85,
+        99
+      ]
+    },
+    {
+      "id": "function:src/data/crypto.js:fetchChart",
+      "type": "function",
+      "name": "fetchChart",
+      "summary": "Fetches historical chart data for a coin and normalises price points.",
+      "tags": "chart,history,fetching",
+      "complexity": "moderate",
+      "filePath": "src/data/crypto.js",
+      "lineRange": [
+        102,
+        115
+      ]
+    },
+    {
+      "id": "function:src/data/crypto.js:fetchCoin",
+      "type": "function",
+      "name": "fetchCoin",
+      "summary": "Fetches detail for a single coin including USD price and metadata.",
+      "tags": "coin-detail,fetching,api",
+      "complexity": "moderate",
+      "filePath": "src/data/crypto.js",
+      "lineRange": [
+        118,
+        143
+      ]
+    },
+    {
+      "id": "file:src/data/crypto.test.js",
+      "type": "file",
+      "name": "crypto.test.js",
+      "summary": "Tests for the crypto data layer with mocked fetch responses.",
+      "tags": "test,crypto,mocking,data",
+      "complexity": "moderate",
+      "filePath": "src/data/crypto.test.js"
+    },
+    {
+      "id": "file:src/data/marketFallback.js",
+      "type": "file",
+      "name": "marketFallback.js",
+      "summary": "Fallback helpers deriving market sources and global stats from CoinLore data when primary APIs fail.",
+      "tags": "fallback,crypto,resilience,data",
+      "complexity": "moderate",
+      "filePath": "src/data/marketFallback.js"
+    },
+    {
+      "id": "function:src/data/marketFallback.js:sumField",
+      "type": "function",
+      "name": "sumField",
+      "summary": "Sums a numeric field across market entries using the num coercion helper.",
+      "tags": "aggregation,math,helper",
+      "complexity": "simple",
+      "filePath": "src/data/marketFallback.js",
+      "lineRange": [
+        14,
+        25
+      ]
+    },
+    {
+      "id": "function:src/data/marketFallback.js:marketsSource",
+      "type": "function",
+      "name": "marketsSource",
+      "summary": "Determines whether a market list is usable as a CoinLore fallback source.",
+      "tags": "fallback,validation,markets",
+      "complexity": "moderate",
+      "filePath": "src/data/marketFallback.js",
+      "lineRange": [
+        29,
+        42
+      ]
+    },
+    {
+      "id": "function:src/data/marketFallback.js:safeFetchMarkets",
+      "type": "function",
+      "name": "safeFetchMarkets",
+      "summary": "Fetches markets, returning the fallback source when the primary fetch fails.",
+      "tags": "fallback,fetching,markets",
+      "complexity": "simple",
+      "filePath": "src/data/marketFallback.js",
+      "lineRange": [
+        45,
+        52
+      ]
+    },
+    {
+      "id": "function:src/data/marketFallback.js:safeFetchGlobal",
+      "type": "function",
+      "name": "safeFetchGlobal",
+      "summary": "Fetches global stats, reconstructing them from CoinLore market data when the primary API fails.",
+      "tags": "fallback,global-stats,aggregation",
+      "complexity": "complex",
+      "filePath": "src/data/marketFallback.js",
+      "lineRange": [
+        55,
+        95
+      ]
+    },
+    {
+      "id": "file:src/data/marketFallback.test.js",
+      "type": "file",
+      "name": "marketFallback.test.js",
+      "summary": "Tests for the market fallback logic with mocked fetch.",
+      "tags": "test,fallback,mocking,data",
+      "complexity": "moderate",
+      "filePath": "src/data/marketFallback.test.js"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/components/CryptoRow.jsx",
+      "target": "function:src/components/CryptoRow.jsx:Zmena",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CryptoRow.jsx",
+      "target": "function:src/components/CryptoRow.jsx:Kostra",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CryptoRow.jsx",
+      "target": "function:src/components/CryptoRow.jsx:CryptoRow",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CryptoRow.jsx",
+      "target": "function:src/components/CryptoRow.jsx:CryptoRow",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/MarketSkeleton.jsx",
+      "target": "function:src/components/MarketSkeleton.jsx:MarketSkeleton",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/MarketSkeleton.jsx",
+      "target": "function:src/components/MarketSkeleton.jsx:MarketSkeleton",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/Skeleton.jsx",
+      "target": "function:src/components/Skeleton.jsx:Skeleton",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/Skeleton.jsx",
+      "target": "function:src/components/Skeleton.jsx:Skeleton",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/coinlore.js",
+      "target": "function:src/data/coinlore.js:fetchCoinLoreMarkets",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/coinlore.js",
+      "target": "function:src/data/coinlore.js:fetchCoinLoreMarkets",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/coinlore.js",
+      "target": "function:src/data/coinlore.js:coinloreRateLimit",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/coinlore.js",
+      "target": "function:src/data/coinlore.js:coinloreRateLimit",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/crypto.js",
+      "target": "function:src/data/crypto.js:fetchCrypto",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/crypto.js",
+      "target": "function:src/data/crypto.js:fetchCrypto",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/crypto.js",
+      "target": "function:src/data/crypto.js:fetchMarkets",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/crypto.js",
+      "target": "function:src/data/crypto.js:fetchMarkets",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/crypto.js",
+      "target": "function:src/data/crypto.js:fetchGlobal",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/crypto.js",
+      "target": "function:src/data/crypto.js:fetchGlobal",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/crypto.js",
+      "target": "function:src/data/crypto.js:fetchChart",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/crypto.js",
+      "target": "function:src/data/crypto.js:fetchChart",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/crypto.js",
+      "target": "function:src/data/crypto.js:fetchCoin",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/crypto.js",
+      "target": "function:src/data/crypto.js:fetchCoin",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/marketFallback.js",
+      "target": "function:src/data/marketFallback.js:sumField",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/marketFallback.js",
+      "target": "function:src/data/marketFallback.js:marketsSource",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/marketFallback.js",
+      "target": "function:src/data/marketFallback.js:safeFetchMarkets",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/marketFallback.js",
+      "target": "function:src/data/marketFallback.js:safeFetchMarkets",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/marketFallback.js",
+      "target": "function:src/data/marketFallback.js:safeFetchGlobal",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/marketFallback.js",
+      "target": "function:src/data/marketFallback.js:safeFetchGlobal",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CryptoRow.jsx",
+      "target": "file:src/components/Skeleton.jsx",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CryptoRow.jsx",
+      "target": "file:src/data/crypto.js",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/MarketSkeleton.jsx",
+      "target": "file:src/components/Skeleton.jsx",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/coinlore.test.js",
+      "target": "file:src/data/coinlore.js",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/crypto.js",
+      "target": "file:src/data/coinlore.js",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/crypto.test.js",
+      "target": "file:src/data/crypto.js",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/crypto.test.js",
+      "target": "file:src/data/format.js",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/marketFallback.js",
+      "target": "file:src/data/coinlore.js",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/marketFallback.js",
+      "target": "file:src/data/crypto.js",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/marketFallback.test.js",
+      "target": "file:src/data/marketFallback.js",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/crypto.js",
+      "target": "file:src/data/crypto.test.js",
+      "type": "tested_by",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/coinlore.js",
+      "target": "file:src/data/coinlore.test.js",
+      "type": "tested_by",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/marketFallback.js",
+      "target": "file:src/data/marketFallback.test.js",
+      "type": "tested_by",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/data/crypto.js:fetchMarkets",
+      "target": "function:src/data/coinlore.js:fetchCoinLoreMarkets",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/data/marketFallback.js:safeFetchMarkets",
+      "target": "function:src/data/crypto.js:fetchMarkets",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/data/marketFallback.js:safeFetchGlobal",
+      "target": "function:src/data/crypto.js:fetchGlobal",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/data/marketFallback.js:safeFetchGlobal",
+      "target": "function:src/data/coinlore.js:fetchCoinLoreMarkets",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/data/marketFallback.js:safeFetchGlobal",
+      "target": "function:src/data/marketFallback.js:sumField",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    }
+  ]
+}

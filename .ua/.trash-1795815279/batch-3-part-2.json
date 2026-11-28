@@ -1,0 +1,995 @@
+{
+ "batchIndex": 3,
+ "nodes": [
+  {
+   "id": "file:src/data/invoiceCurrency.js",
+   "type": "file",
+   "name": "invoiceCurrency.js",
+   "summary": "Module for invoice currency normalization and FX-rate locking to convert invoice amounts into CZK.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "pure-functions",
+    "invoicecurrency"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/invoiceCurrency.js"
+  },
+  {
+   "id": "function:src/data/invoiceCurrency.js:normalizeInvoiceCurrency",
+   "type": "function",
+   "name": "normalizeInvoiceCurrency",
+   "summary": "Normalizes an invoice currency code to a supported value.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/invoiceCurrency.js",
+   "lineRange": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": "function:src/data/invoiceCurrency.js:lockInvoiceFx",
+   "type": "function",
+   "name": "lockInvoiceFx",
+   "summary": "Locks in the FX rate for a foreign-currency invoice at issue time.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/invoiceCurrency.js",
+   "lineRange": [
+    17,
+    30
+   ]
+  },
+  {
+   "id": "function:src/data/invoiceCurrency.js:amountInCzk",
+   "type": "function",
+   "name": "amountInCzk",
+   "summary": "Converts an invoice amount into CZK using its locked FX rate.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/invoiceCurrency.js",
+   "lineRange": [
+    33,
+    47
+   ]
+  },
+  {
+   "id": "function:src/data/invoiceCurrency.js:outstandingInvoiceInCzk",
+   "type": "function",
+   "name": "outstandingInvoiceInCzk",
+   "summary": "Computes the outstanding unpaid balance of an invoice in CZK.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/invoiceCurrency.js",
+   "lineRange": [
+    49,
+    75
+   ]
+  },
+  {
+   "id": "file:src/data/invoiceCurrency.test.js",
+   "type": "file",
+   "name": "invoiceCurrency.test.js",
+   "summary": "Test suite for invoice currency conversion and FX locking logic.",
+   "tags": [
+    "tests",
+    "unit-tests",
+    "data-layer"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/invoiceCurrency.test.js"
+  },
+  {
+   "id": "file:src/data/kanban.js",
+   "type": "file",
+   "name": "kanban.js",
+   "summary": "Data module grouping jobs into kanban columns by phase, computing deadline states and jobs-view persistence.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "pure-functions",
+    "kanban"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/kanban.js"
+  },
+  {
+   "id": "function:src/data/kanban.js:parseUtcDate",
+   "type": "function",
+   "name": "parseUtcDate",
+   "summary": "Parses a date string into a UTC-normalized Date object.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/kanban.js",
+   "lineRange": [
+    87,
+    102
+   ]
+  },
+  {
+   "id": "function:src/data/kanban.js:readJobsView",
+   "type": "function",
+   "name": "readJobsView",
+   "summary": "Reads the persisted jobs kanban/list view preference.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/kanban.js",
+   "lineRange": [
+    111,
+    118
+   ]
+  },
+  {
+   "id": "function:src/data/kanban.js:writeJobsView",
+   "type": "function",
+   "name": "writeJobsView",
+   "summary": "Persists the jobs view preference to storage.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/kanban.js",
+   "lineRange": [
+    120,
+    128
+   ]
+  },
+  {
+   "id": "function:src/data/kanban.js:normalizeJobPhase",
+   "type": "function",
+   "name": "normalizeJobPhase",
+   "summary": "Normalizes a job phase value into the canonical phase set.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/kanban.js",
+   "lineRange": [
+    130,
+    139
+   ]
+  },
+  {
+   "id": "function:src/data/kanban.js:phaseLabel",
+   "type": "function",
+   "name": "phaseLabel",
+   "summary": "Returns the display label for a job phase.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/kanban.js",
+   "lineRange": [
+    141,
+    144
+   ]
+  },
+  {
+   "id": "function:src/data/kanban.js:columnForPhase",
+   "type": "function",
+   "name": "columnForPhase",
+   "summary": "Maps a job phase to its kanban column.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/kanban.js",
+   "lineRange": [
+    146,
+    151
+   ]
+  },
+  {
+   "id": "function:src/data/kanban.js:nextColumnForPhase",
+   "type": "function",
+   "name": "nextColumnForPhase",
+   "summary": "Computes the next kanban column when advancing a phase.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/kanban.js",
+   "lineRange": [
+    153,
+    158
+   ]
+  },
+  {
+   "id": "function:src/data/kanban.js:nextStageTargetPhase",
+   "type": "function",
+   "name": "nextStageTargetPhase",
+   "summary": "Determines the target phase when moving a job to the next stage.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/kanban.js",
+   "lineRange": [
+    160,
+    163
+   ]
+  },
+  {
+   "id": "function:src/data/kanban.js:jobDeadlineState",
+   "type": "function",
+   "name": "jobDeadlineState",
+   "summary": "Computes deadline urgency state (overdue, due soon, on track) for a job.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/kanban.js",
+   "lineRange": [
+    166,
+    214
+   ]
+  },
+  {
+   "id": "function:src/data/kanban.js:groupJobsIntoKanban",
+   "type": "function",
+   "name": "groupJobsIntoKanban",
+   "summary": "Groups jobs into kanban columns with ordering and deadline metadata.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/kanban.js",
+   "lineRange": [
+    217,
+    246
+   ]
+  },
+  {
+   "id": "function:src/data/kanban.js:deadlineDate",
+   "type": "function",
+   "name": "deadlineDate",
+   "summary": "Extracts the effective deadline date of a job.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/kanban.js",
+   "lineRange": [
+    250,
+    254
+   ]
+  },
+  {
+   "id": "function:src/data/kanban.js:sortDeadlines",
+   "type": "function",
+   "name": "sortDeadlines",
+   "summary": "Sorts deadline entries chronologically.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/kanban.js",
+   "lineRange": [
+    256,
+    268
+   ]
+  },
+  {
+   "id": "function:src/data/kanban.js:classifyDeadline",
+   "type": "function",
+   "name": "classifyDeadline",
+   "summary": "Helper function classifyDeadline used within kanban.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/kanban.js",
+   "lineRange": [
+    270,
+    279
+   ]
+  },
+  {
+   "id": "function:src/data/kanban.js:countDeadlineFilters",
+   "type": "function",
+   "name": "countDeadlineFilters",
+   "summary": "Helper function countDeadlineFilters used within kanban.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/kanban.js",
+   "lineRange": [
+    281,
+    303
+   ]
+  },
+  {
+   "id": "function:src/data/kanban.js:filterDeadlines",
+   "type": "function",
+   "name": "filterDeadlines",
+   "summary": "Helper function filterDeadlines used within kanban.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/kanban.js",
+   "lineRange": [
+    305,
+    319
+   ]
+  },
+  {
+   "id": "function:src/data/kanban.js:quickDeadlinePayload",
+   "type": "function",
+   "name": "quickDeadlinePayload",
+   "summary": "Helper function quickDeadlinePayload used within kanban.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/kanban.js",
+   "lineRange": [
+    322,
+    332
+   ]
+  },
+  {
+   "id": "function:src/data/kanban.js:enrichClientsWithHealth",
+   "type": "function",
+   "name": "enrichClientsWithHealth",
+   "summary": "Helper function enrichClientsWithHealth used within kanban.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/kanban.js",
+   "lineRange": [
+    336,
+    353
+   ]
+  },
+  {
+   "id": "function:src/data/kanban.js:countClientFilters",
+   "type": "function",
+   "name": "countClientFilters",
+   "summary": "Helper function countClientFilters used within kanban.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/kanban.js",
+   "lineRange": [
+    355,
+    371
+   ]
+  },
+  {
+   "id": "function:src/data/kanban.js:filterClients",
+   "type": "function",
+   "name": "filterClients",
+   "summary": "Helper function filterClients used within kanban.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/kanban.js",
+   "lineRange": [
+    373,
+    398
+   ]
+  },
+  {
+   "id": "file:src/data/kanban.test.js",
+   "type": "file",
+   "name": "kanban.test.js",
+   "summary": "Test suite for kanban grouping, phase normalization, and deadline state computation.",
+   "tags": [
+    "tests",
+    "unit-tests",
+    "data-layer"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/kanban.test.js"
+  },
+  {
+   "id": "file:src/data/networth.js",
+   "type": "file",
+   "name": "networth.js",
+   "summary": "Data module computing unified net worth, cash balance, and monthly cash series across accounts and assets in CZK.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "pure-functions",
+    "networth"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/networth.js"
+  },
+  {
+   "id": "function:src/data/networth.js:computeCashBalance",
+   "type": "function",
+   "name": "computeCashBalance",
+   "summary": "Computes the current cash balance across accounts from payment records.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/networth.js",
+   "lineRange": [
+    71,
+    82
+   ]
+  },
+  {
+   "id": "function:src/data/networth.js:buildCzkPriceMaps",
+   "type": "function",
+   "name": "buildCzkPriceMaps",
+   "summary": "Builds lookup maps converting asset prices into CZK using FX rates.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/networth.js",
+   "lineRange": [
+    85,
+    135
+   ]
+  },
+  {
+   "id": "function:src/data/networth.js:computeUnifiedNetWorth",
+   "type": "function",
+   "name": "computeUnifiedNetWorth",
+   "summary": "Computes unified net worth combining cash, assets, and outstanding receivables in CZK.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/networth.js",
+   "lineRange": [
+    138,
+    235
+   ]
+  },
+  {
+   "id": "function:src/data/networth.js:computeMonthlyCashSeries",
+   "type": "function",
+   "name": "computeMonthlyCashSeries",
+   "summary": "Builds a monthly time series of cash balances for charting.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/networth.js",
+   "lineRange": [
+    238,
+    286
+   ]
+  },
+  {
+   "id": "file:src/data/networth.test.js",
+   "type": "file",
+   "name": "networth.test.js",
+   "summary": "Test suite for net worth computation and price-map building.",
+   "tags": [
+    "tests",
+    "unit-tests",
+    "data-layer"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/networth.test.js"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:src/data/invoiceCurrency.js",
+   "target": "function:src/data/invoiceCurrency.js:normalizeInvoiceCurrency",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/invoiceCurrency.js",
+   "target": "function:src/data/invoiceCurrency.js:lockInvoiceFx",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/invoiceCurrency.js",
+   "target": "function:src/data/invoiceCurrency.js:amountInCzk",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/invoiceCurrency.js",
+   "target": "function:src/data/invoiceCurrency.js:outstandingInvoiceInCzk",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/invoiceCurrency.js",
+   "target": "function:src/data/invoiceCurrency.js:normalizeInvoiceCurrency",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/invoiceCurrency.js",
+   "target": "function:src/data/invoiceCurrency.js:lockInvoiceFx",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/invoiceCurrency.js",
+   "target": "function:src/data/invoiceCurrency.js:amountInCzk",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/invoiceCurrency.js",
+   "target": "function:src/data/invoiceCurrency.js:outstandingInvoiceInCzk",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:parseUtcDate",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:readJobsView",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:writeJobsView",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:normalizeJobPhase",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:phaseLabel",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:columnForPhase",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:nextColumnForPhase",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:nextStageTargetPhase",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:jobDeadlineState",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:groupJobsIntoKanban",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:deadlineDate",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:sortDeadlines",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:classifyDeadline",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:countDeadlineFilters",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:filterDeadlines",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:quickDeadlinePayload",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:enrichClientsWithHealth",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:countClientFilters",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:filterClients",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:readJobsView",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:writeJobsView",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:normalizeJobPhase",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:phaseLabel",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:columnForPhase",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:nextColumnForPhase",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:nextStageTargetPhase",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:jobDeadlineState",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:groupJobsIntoKanban",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:deadlineDate",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:sortDeadlines",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:classifyDeadline",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:countDeadlineFilters",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:filterDeadlines",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:quickDeadlinePayload",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:enrichClientsWithHealth",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:countClientFilters",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "function:src/data/kanban.js:filterClients",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/networth.js",
+   "target": "function:src/data/networth.js:computeCashBalance",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/networth.js",
+   "target": "function:src/data/networth.js:buildCzkPriceMaps",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/networth.js",
+   "target": "function:src/data/networth.js:computeUnifiedNetWorth",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/networth.js",
+   "target": "function:src/data/networth.js:computeMonthlyCashSeries",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/networth.js",
+   "target": "function:src/data/networth.js:computeCashBalance",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/networth.js",
+   "target": "function:src/data/networth.js:computeUnifiedNetWorth",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/networth.js",
+   "target": "function:src/data/networth.js:computeMonthlyCashSeries",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/invoiceCurrency.test.js",
+   "target": "file:src/data/invoiceCurrency.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "file:src/data/finance.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "file:src/data/records.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.test.js",
+   "target": "file:src/data/kanban.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/networth.js",
+   "target": "file:src/data/invoiceCurrency.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/networth.test.js",
+   "target": "file:src/data/networth.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/kanban.js:jobDeadlineState",
+   "target": "file:src/data/finance.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/kanban.js:jobDeadlineState",
+   "target": "file:src/data/records.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/networth.js:computeUnifiedNetWorth",
+   "target": "file:src/data/invoiceCurrency.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/invoiceCurrency.js",
+   "target": "file:src/data/invoiceCurrency.test.js",
+   "type": "tested_by",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/kanban.js",
+   "target": "file:src/data/kanban.test.js",
+   "type": "tested_by",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/networth.js",
+   "target": "file:src/data/networth.test.js",
+   "type": "tested_by",
+   "weight": 0.5,
+   "direction": "forward"
+  }
+ ]
+}

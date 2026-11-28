@@ -1,0 +1,1256 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/theme.js",
+      "type": "file",
+      "name": "theme.js",
+      "filePath": "src/theme.js",
+      "summary": "MUI theme factory createAppTheme plus exported dark theme and lightTheme; palette and component overrides kept in sync with the screenshot tokens in tokens.css.",
+      "tags": [
+        "mui-theme",
+        "factory",
+        "palette",
+        "dark-mode",
+        "light-mode"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/views/Activity.jsx",
+      "type": "file",
+      "name": "Activity.jsx",
+      "filePath": "src/views/Activity.jsx",
+      "summary": "Activity view: hero KPIs (jobs finished this week, tasks done, notes captured), 14-day activity trend sparkline, and a 20-row mixed timeline of notes, jobs and deadlines.",
+      "tags": [
+        "activity",
+        "timeline",
+        "sparkline",
+        "kpi",
+        "view"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/views/Capture.jsx",
+      "type": "file",
+      "name": "Capture.jsx",
+      "filePath": "src/views/Capture.jsx",
+      "summary": "Capture view: streak card, note form with save button, last-28-day heatstrip and recent notes list; all values come from the store.",
+      "tags": [
+        "capture",
+        "streak",
+        "notes",
+        "heatstrip",
+        "view"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/views/Cash.jsx",
+      "type": "file",
+      "name": "Cash.jsx",
+      "filePath": "src/views/Cash.jsx",
+      "summary": "Cash screen: balance, income and expense KPIs from payments and invoices, monthly trend, recent payments and unpaid invoices; all data from the store.",
+      "tags": [
+        "cash",
+        "payments",
+        "invoices",
+        "kpi",
+        "view"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/views/Clients.jsx",
+      "type": "file",
+      "name": "Clients.jsx",
+      "filePath": "src/views/Clients.jsx",
+      "summary": "Clients view: total, with-email and new-this-month KPIs, website-share ring, and a filtered client list with name, contact and city columns.",
+      "tags": [
+        "clients",
+        "kpi",
+        "search",
+        "ring",
+        "view"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/views/CoinDetail.jsx",
+      "type": "file",
+      "name": "CoinDetail.jsx",
+      "filePath": "src/views/CoinDetail.jsx",
+      "summary": "CoinDetail view: reads the #coin/<id> hash, renders the CoinCard, PriceChart and price alerts; watchlist toggle updates the store and alerts.",
+      "tags": [
+        "coin",
+        "detail",
+        "watchlist",
+        "hash-routing",
+        "view"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/views/ConverterView.jsx",
+      "type": "file",
+      "name": "ConverterView.jsx",
+      "filePath": "src/views/ConverterView.jsx",
+      "summary": "Currency converter view wrapping the Converter component with markets data from useMarkets; rates update every 60s.",
+      "tags": [
+        "converter",
+        "rates",
+        "view"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/views/Dashboard.jsx",
+      "type": "file",
+      "name": "Dashboard.jsx",
+      "filePath": "src/views/Dashboard.jsx",
+      "summary": "Main dashboard: focus, strain and runway gauges from deriveMetrics, streak card, key-figure cards, crypto tracker and recent activity.",
+      "tags": [
+        "dashboard",
+        "gauges",
+        "crypto",
+        "activity",
+        "view"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/views/Insights.jsx",
+      "type": "file",
+      "name": "Insights.jsx",
+      "filePath": "src/views/Insights.jsx",
+      "summary": "Insights view: three gauges from deriveMetrics, running 30-day balance and jobs-created sparklines, and a job-phase breakdown with percent bars.",
+      "tags": [
+        "insights",
+        "breakdown",
+        "trends",
+        "gauges",
+        "view"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/views/Jobs.jsx",
+      "type": "file",
+      "name": "Jobs.jsx",
+      "filePath": "src/views/Jobs.jsx",
+      "summary": "Jobs view: active, in-delivery and paid KPIs, job rows with phase label and money, All/Active/Paid segmented filter.",
+      "tags": [
+        "jobs",
+        "phases",
+        "filters",
+        "kpi",
+        "view"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/views/Markets.jsx",
+      "type": "file",
+      "name": "Markets.jsx",
+      "filePath": "src/views/Markets.jsx",
+      "summary": "Markets view: GlobalStats, MarketSearch, and tab panels for all, gainers, losers and heatmap from the markets hooks.",
+      "tags": [
+        "markets",
+        "search",
+        "heatmap",
+        "tabs",
+        "view"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/views/Search.jsx",
+      "type": "file",
+      "name": "Search.jsx",
+      "filePath": "src/views/Search.jsx",
+      "summary": "Global search across jobs, clients, notes, invoices, promises and deadlines, grouped by collection with a 30-result limit.",
+      "tags": [
+        "search",
+        "store",
+        "groups",
+        "limit-30",
+        "view"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/views/Settings.jsx",
+      "type": "file",
+      "name": "Settings.jsx",
+      "filePath": "src/views/Settings.jsx",
+      "summary": "Settings view: appearance theme segmented control (system/dark/light), account sign-in and sign-out, Supabase connection status.",
+      "tags": [
+        "settings",
+        "theme",
+        "account",
+        "supabase",
+        "view"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/views/WatchlistView.jsx",
+      "type": "file",
+      "name": "WatchlistView.jsx",
+      "filePath": "src/views/WatchlistView.jsx",
+      "summary": "Watchlist view: market watchlist, triggered alerts and the full alerts list with active/triggered summary.",
+      "tags": [
+        "watchlist",
+        "alerts",
+        "summary",
+        "view"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/views/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "src/views/index.js",
+      "summary": "Barrel file re-exporting the default view components from src/views (Dashboard, Jobs, Cash, Clients, Capture, Search, Settings, Activity, Insights, Markets, CoinDetail, WatchlistView, ConverterView).",
+      "tags": [
+        "barrel",
+        "re-exports",
+        "entry"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:supabase/functions/li-discovery/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "supabase/functions/li-discovery/README.md",
+      "summary": "Documents the discovery Edge Function: build.mjs bundling, deno.json config, credential flow through Supabase Vault, owner/scheduler dispatch, and scheduler activation via li_schedule_discovery.",
+      "tags": [
+        "discovery",
+        "edge-function",
+        "documentation",
+        "credentials"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:supabase/functions/li-discovery/auth-test.cjs",
+      "type": "file",
+      "name": "auth-test.cjs",
+      "filePath": "supabase/functions/li-discovery/auth-test.cjs",
+      "summary": "Node VM test of index.ts: fake env, real klic/hlavicky from lihunt, mocked fetch; asserts 401/403/202 auth flow, single-account dispatch and mutation rejections.",
+      "tags": [
+        "test",
+        "node",
+        "vm",
+        "mutation",
+        "auth"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:supabase/functions/li-discovery/build.mjs",
+      "type": "file",
+      "name": "build.mjs",
+      "filePath": "supabase/functions/li-discovery/build.mjs",
+      "summary": "Builds worker.js from worker-entry.mjs with the pinned esbuild invocation and prepends the createRequire shim for Node builtins.",
+      "tags": [
+        "build",
+        "esbuild",
+        "worker",
+        "script"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:supabase/functions/li-discovery/deno.json",
+      "type": "config",
+      "name": "deno.json",
+      "filePath": "supabase/functions/li-discovery/deno.json",
+      "summary": "Per-directory Deno config: empty import map, lib deno.ns + dom + dom.iterable so index.ts passes deno check.",
+      "tags": [
+        "deno",
+        "config",
+        "edge-function"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:supabase/functions/li-discovery/index.ts",
+      "type": "file",
+      "name": "index.ts",
+      "filePath": "supabase/functions/li-discovery/index.ts",
+      "summary": "Li-discovery Edge Function handler: reads server config from li_discovery_server_config, merges Vault secrets, authenticates the user session or scheduler secret, picks one active account, dispatches proved with maxCompanies: 1, answers 202 immediately.",
+      "tags": [
+        "edge-function",
+        "auth",
+        "dispatch",
+        "http"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:supabase/functions/li-discovery/worker-entry.mjs",
+      "type": "file",
+      "name": "worker-entry.mjs",
+      "filePath": "supabase/functions/li-discovery/worker-entry.mjs",
+      "summary": "Re-exports lihunt/beh.js, lihunt/profile-research.js and lihunt/klic.js from the esbuild bundle; full-module re-export so future additions in lihunt stay covered.",
+      "tags": [
+        "bundle",
+        "worker",
+        "entry",
+        "re-export"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:supabase/functions/lovec-hunt/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "supabase/functions/lovec-hunt/README.md",
+      "summary": "Documents the disabled legacy lovec-hunt function: source-disabled to always return 410 LEGACY_HUNT_DISABLED; deployed state unverified.",
+      "tags": [
+        "legacy",
+        "disabled",
+        "edge-function",
+        "documentation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:supabase/functions/lovec-hunt/deno.json",
+      "type": "config",
+      "name": "deno.json",
+      "filePath": "supabase/functions/lovec-hunt/deno.json",
+      "summary": "Per-directory Deno config for retired lovec-hunt: top-level await allowed, lib deno.ns + dom + dom.iterable.",
+      "tags": [
+        "deno",
+        "config",
+        "legacy"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:supabase/functions/lovec-hunt/index.ts",
+      "type": "file",
+      "name": "index.ts",
+      "filePath": "supabase/functions/lovec-hunt/index.ts",
+      "summary": "Legacy lovec-hunt handler: serves 410 LEGACY_HUNT_DISABLED JSON; reads no credentials and opens no network.",
+      "tags": [
+        "legacy",
+        "410",
+        "disabled",
+        "edge-function"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:supabase/functions/lovec-hunt/nasucho_test.ts",
+      "type": "file",
+      "name": "nasucho_test.ts",
+      "filePath": "supabase/functions/lovec-hunt/nasucho_test.ts",
+      "summary": "Native Deno test: asserts import reads zero env and opens zero network, handler returns 410 for GET/POST/OPTIONS/DELETE even with fake credentials, and no body is read.",
+      "tags": [
+        "test",
+        "deno",
+        "no-network",
+        "security"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/theme.js:createAppTheme",
+      "type": "function",
+      "name": "createAppTheme",
+      "filePath": "src/theme.js",
+      "lineRange": [
+        10,
+        34
+      ],
+      "summary": "Builds the MUI theme object with palette/mode, spacing, typography and component overrides shared by the dark and light themes.",
+      "tags": [
+        "mui-theme",
+        "factory",
+        "component-overrides"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/views/Activity.jsx:posledniDny",
+      "type": "function",
+      "name": "posledniDny",
+      "filePath": "src/views/Activity.jsx",
+      "lineRange": [
+        62,
+        72
+      ],
+      "summary": "Returns the last N calendar days as RRRR-MM-DD keys, oldest first, from today.",
+      "tags": [
+        "dates",
+        "timeline",
+        "helper"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/views/Activity.jsx:denniAktivita",
+      "type": "function",
+      "name": "denniAktivita",
+      "filePath": "src/views/Activity.jsx",
+      "lineRange": [
+        75,
+        89
+      ],
+      "summary": "Counts daily activity (jobs, notes, deadlines) per day key, leaving days without records at zero.",
+      "tags": [
+        "activity",
+        "trend-data",
+        "zero-filled"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/views/Activity.jsx:casovaOsa",
+      "type": "function",
+      "name": "casovaOsa",
+      "filePath": "src/views/Activity.jsx",
+      "lineRange": [
+        92,
+        133
+      ],
+      "summary": "Builds the sorted timeline rows (notes, jobs, tasks) with dates and labels, capped at 20.",
+      "tags": [
+        "timeline",
+        "sort",
+        "labels"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/views/Activity.jsx:Activity",
+      "type": "function",
+      "name": "Activity",
+      "filePath": "src/views/Activity.jsx",
+      "lineRange": [
+        135,
+        236
+      ],
+      "summary": "Renders the Activity view: hero KPIs, 14-day activity sparkline and the 20-row timeline.",
+      "tags": [
+        "component",
+        "view",
+        "sparkline"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/views/Capture.jsx:Capture",
+      "type": "function",
+      "name": "Capture",
+      "filePath": "src/views/Capture.jsx",
+      "lineRange": [
+        21,
+        100
+      ],
+      "summary": "Renders the Capture view: streak card, note form with save, heatstrip of the last 28 days, recent notes list.",
+      "tags": [
+        "component",
+        "view",
+        "streak"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/views/Cash.jsx:poslednich30Dnu",
+      "type": "function",
+      "name": "poslednich30Dnu",
+      "filePath": "src/views/Cash.jsx",
+      "lineRange": [
+        74,
+        83
+      ],
+      "summary": "Returns the last 30 calendar days as RRRR-MM-DD keys, oldest first.",
+      "tags": [
+        "dates",
+        "finance",
+        "window"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/views/Cash.jsx:denniPlatby",
+      "type": "function",
+      "name": "denniPlatby",
+      "filePath": "src/views/Cash.jsx",
+      "lineRange": [
+        87,
+        97
+      ],
+      "summary": "Sums absolute payment amounts per day key over the last 30 days; days without payments stay zero.",
+      "tags": [
+        "payments",
+        "trend-data",
+        "zero-filled"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/views/Cash.jsx:Radek",
+      "type": "function",
+      "name": "Radek",
+      "filePath": "src/views/Cash.jsx",
+      "lineRange": [
+        145,
+        172
+      ],
+      "summary": "Renders a 44px payment/invoice row: date, description and formatted amount in a fixed three-column grid.",
+      "tags": [
+        "component",
+        "row",
+        "fixed-height"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/views/Cash.jsx:Cash",
+      "type": "function",
+      "name": "Cash",
+      "filePath": "src/views/Cash.jsx",
+      "lineRange": [
+        174,
+        307
+      ],
+      "summary": "Renders the Cash view: balance, income and expense KPIs, payments trend, recent payments and unpaid invoices.",
+      "tags": [
+        "component",
+        "view",
+        "kpi"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/views/Clients.jsx:Clients",
+      "type": "function",
+      "name": "Clients",
+      "filePath": "src/views/Clients.jsx",
+      "lineRange": [
+        69,
+        202
+      ],
+      "summary": "Renders the Clients view: total, with-email and new-this-month KPIs, website-share ring and filtered client list.",
+      "tags": [
+        "component",
+        "view",
+        "kpi"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/views/CoinDetail.jsx:CoinDetail",
+      "type": "function",
+      "name": "CoinDetail",
+      "filePath": "src/views/CoinDetail.jsx",
+      "lineRange": [
+        20,
+        101
+      ],
+      "summary": "Renders the CoinDetail view: reads and tracks the #coin/<id> hash, shows CoinCard and PriceChart, price alerts and watchlist toggle.",
+      "tags": [
+        "component",
+        "view",
+        "hash-routing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/views/ConverterView.jsx:ConverterView",
+      "type": "function",
+      "name": "ConverterView",
+      "filePath": "src/views/ConverterView.jsx",
+      "lineRange": [
+        7,
+        19
+      ],
+      "summary": "Renders the ConverterView with markets data for the currency converter.",
+      "tags": [
+        "component",
+        "view"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/views/Dashboard.jsx:nedavnaAktivita",
+      "type": "function",
+      "name": "nedavnaAktivita",
+      "filePath": "src/views/Dashboard.jsx",
+      "lineRange": [
+        63,
+        91
+      ],
+      "summary": "Returns the five most recent dated notes and jobs as timeline rows for the dashboard.",
+      "tags": [
+        "activity",
+        "dashboard-data",
+        "limit-5"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/views/Dashboard.jsx:CryptoBlock",
+      "type": "function",
+      "name": "CryptoBlock",
+      "filePath": "src/views/Dashboard.jsx",
+      "lineRange": [
+        94,
+        141
+      ],
+      "summary": "Loads crypto rates every 60s while visible, stops on unmount, renders CryptoRow with error state and retry.",
+      "tags": [
+        "crypto",
+        "polling",
+        "unmount"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/views/Dashboard.jsx:Dashboard",
+      "type": "function",
+      "name": "Dashboard",
+      "filePath": "src/views/Dashboard.jsx",
+      "lineRange": [
+        143,
+        285
+      ],
+      "summary": "Renders the Dashboard: focus, strain and runway gauges, streak, key figures, crypto block and recent activity.",
+      "tags": [
+        "component",
+        "view",
+        "gauges"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/views/Insights.jsx:denniZustatek",
+      "type": "function",
+      "name": "denniZustatek",
+      "filePath": "src/views/Insights.jsx",
+      "lineRange": [
+        97,
+        113
+      ],
+      "summary": "Computes the running 30-day balance by day key; payments before the window open the starting balance.",
+      "tags": [
+        "finance",
+        "running-balance",
+        "trend-data"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/views/Insights.jsx:fazoveRozdeleni",
+      "type": "function",
+      "name": "fazoveRozdeleni",
+      "filePath": "src/views/Insights.jsx",
+      "lineRange": [
+        134,
+        147
+      ],
+      "summary": "Buckets jobs by the five-stage pipeline, counting handed-over and later jobs separately, with per-stage percentages.",
+      "tags": [
+        "jobs",
+        "phase-breakdown",
+        "percent"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/views/Insights.jsx:Insights",
+      "type": "function",
+      "name": "Insights",
+      "filePath": "src/views/Insights.jsx",
+      "lineRange": [
+        149,
+        270
+      ],
+      "summary": "Renders the Insights view: gauge rows, running balance and jobs-created sparklines, job-phase breakdown with progress bars.",
+      "tags": [
+        "component",
+        "view",
+        "breakdown"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/views/Jobs.jsx:JobRow",
+      "type": "function",
+      "name": "JobRow",
+      "filePath": "src/views/Jobs.jsx",
+      "lineRange": [
+        52,
+        82
+      ],
+      "summary": "Renders a 44px job row: name, client, phase label and money in a fixed grid.",
+      "tags": [
+        "component",
+        "row",
+        "phase"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/views/Jobs.jsx:Jobs",
+      "type": "function",
+      "name": "Jobs",
+      "filePath": "src/views/Jobs.jsx",
+      "lineRange": [
+        84,
+        162
+      ],
+      "summary": "Renders the Jobs view: active, in-delivery and paid KPIs and job rows with All/Active/Paid filters.",
+      "tags": [
+        "component",
+        "view",
+        "filters"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/views/Markets.jsx:Markets",
+      "type": "function",
+      "name": "Markets",
+      "filePath": "src/views/Markets.jsx",
+      "lineRange": [
+        26,
+        104
+      ],
+      "summary": "Renders the Markets view: GlobalStats, MarketSearch, and tab panels All/Gainers/Losers/Heatmap.",
+      "tags": [
+        "component",
+        "view",
+        "heatmap"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/views/Search.jsx:Search",
+      "type": "function",
+      "name": "Search",
+      "filePath": "src/views/Search.jsx",
+      "lineRange": [
+        28,
+        117
+      ],
+      "summary": "Global search across jobs, clients, notes, invoices, promises and deadlines, grouped by collection with a 30-result limit.",
+      "tags": [
+        "component",
+        "search",
+        "store"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/views/Settings.jsx:Settings",
+      "type": "function",
+      "name": "Settings",
+      "filePath": "src/views/Settings.jsx",
+      "lineRange": [
+        44,
+        191
+      ],
+      "summary": "Renders the Settings view: appearance theme segmented control, account sign-in/sign-out, Supabase connection status.",
+      "tags": [
+        "component",
+        "view",
+        "theme"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/views/WatchlistView.jsx:WatchlistView",
+      "type": "function",
+      "name": "WatchlistView",
+      "filePath": "src/views/WatchlistView.jsx",
+      "lineRange": [
+        17,
+        96
+      ],
+      "summary": "Renders the Watchlist view: market watchlist, triggered alerts and the full alerts list with active/triggered summary.",
+      "tags": [
+        "component",
+        "view",
+        "watchlist"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:supabase/functions/li-discovery/auth-test.cjs:setup",
+      "type": "function",
+      "name": "setup",
+      "filePath": "supabase/functions/li-discovery/auth-test.cjs",
+      "lineRange": [
+        18,
+        44
+      ],
+      "summary": "Sets up the Node VM test context: fake env, real klic/hlavicky from lihunt, mocked fetch returning fixture data; returns call/fetch/background/count/vykonane helpers.",
+      "tags": [
+        "test",
+        "node",
+        "vm",
+        "mutation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:supabase/functions/li-discovery/index.ts:client",
+      "type": "function",
+      "name": "client",
+      "filePath": "supabase/functions/li-discovery/index.ts",
+      "lineRange": [
+        19,
+        59
+      ],
+      "summary": "Returns the Supabase client bound to the service key or user token, picking headers per JWT-vs-sb_secret_ rule; request() returns parsed JSON or null.",
+      "tags": [
+        "supabase",
+        "db",
+        "headers",
+        "request"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:supabase/functions/li-discovery/index.ts:readBody",
+      "type": "function",
+      "name": "readBody",
+      "filePath": "supabase/functions/li-discovery/index.ts",
+      "lineRange": [
+        71,
+        94
+      ],
+      "summary": "Reads the request body as JSON with a 16 KB size cap and a 5s timeout, rejecting oversized or malformed bodies.",
+      "tags": [
+        "http",
+        "io",
+        "body-parse",
+        "cap-16kb"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/theme.js",
+      "target": "function:src/theme.js:createAppTheme",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Activity.jsx",
+      "target": "function:src/views/Activity.jsx:posledniDny",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Activity.jsx",
+      "target": "function:src/views/Activity.jsx:denniAktivita",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Activity.jsx",
+      "target": "function:src/views/Activity.jsx:casovaOsa",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Activity.jsx",
+      "target": "function:src/views/Activity.jsx:Activity",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Capture.jsx",
+      "target": "function:src/views/Capture.jsx:Capture",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Cash.jsx",
+      "target": "function:src/views/Cash.jsx:poslednich30Dnu",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Cash.jsx",
+      "target": "function:src/views/Cash.jsx:denniPlatby",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Cash.jsx",
+      "target": "function:src/views/Cash.jsx:Radek",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Cash.jsx",
+      "target": "function:src/views/Cash.jsx:Cash",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Clients.jsx",
+      "target": "function:src/views/Clients.jsx:Clients",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/CoinDetail.jsx",
+      "target": "function:src/views/CoinDetail.jsx:CoinDetail",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/ConverterView.jsx",
+      "target": "function:src/views/ConverterView.jsx:ConverterView",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "function:src/views/Dashboard.jsx:nedavnaAktivita",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "function:src/views/Dashboard.jsx:CryptoBlock",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "function:src/views/Dashboard.jsx:Dashboard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Insights.jsx",
+      "target": "function:src/views/Insights.jsx:denniZustatek",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Insights.jsx",
+      "target": "function:src/views/Insights.jsx:fazoveRozdeleni",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Insights.jsx",
+      "target": "function:src/views/Insights.jsx:Insights",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Jobs.jsx",
+      "target": "function:src/views/Jobs.jsx:JobRow",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Jobs.jsx",
+      "target": "function:src/views/Jobs.jsx:Jobs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Markets.jsx",
+      "target": "function:src/views/Markets.jsx:Markets",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Search.jsx",
+      "target": "function:src/views/Search.jsx:Search",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Settings.jsx",
+      "target": "function:src/views/Settings.jsx:Settings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/WatchlistView.jsx",
+      "target": "function:src/views/WatchlistView.jsx:WatchlistView",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:supabase/functions/li-discovery/auth-test.cjs",
+      "target": "function:supabase/functions/li-discovery/auth-test.cjs:setup",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:supabase/functions/li-discovery/index.ts",
+      "target": "function:supabase/functions/li-discovery/index.ts:client",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:supabase/functions/li-discovery/index.ts",
+      "target": "function:supabase/functions/li-discovery/index.ts:readBody",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/views/Activity.jsx",
+      "target": "function:src/views/Activity.jsx:Activity",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/Capture.jsx",
+      "target": "function:src/views/Capture.jsx:Capture",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/Cash.jsx",
+      "target": "function:src/views/Cash.jsx:Cash",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/Clients.jsx",
+      "target": "function:src/views/Clients.jsx:Clients",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/CoinDetail.jsx",
+      "target": "function:src/views/CoinDetail.jsx:CoinDetail",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/ConverterView.jsx",
+      "target": "function:src/views/ConverterView.jsx:ConverterView",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "function:src/views/Dashboard.jsx:Dashboard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/Insights.jsx",
+      "target": "function:src/views/Insights.jsx:Insights",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/Jobs.jsx",
+      "target": "function:src/views/Jobs.jsx:Jobs",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/Markets.jsx",
+      "target": "function:src/views/Markets.jsx:Markets",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/Search.jsx",
+      "target": "function:src/views/Search.jsx:Search",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/Settings.jsx",
+      "target": "function:src/views/Settings.jsx:Settings",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/WatchlistView.jsx",
+      "target": "function:src/views/WatchlistView.jsx:WatchlistView",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/index.js",
+      "target": "function:src/views/Activity.jsx:Activity",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/index.js",
+      "target": "function:src/views/Cash.jsx:Cash",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/index.js",
+      "target": "function:src/views/Clients.jsx:Clients",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/index.js",
+      "target": "function:src/views/Capture.jsx:Capture",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/index.js",
+      "target": "function:src/views/CoinDetail.jsx:CoinDetail",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/index.js",
+      "target": "function:src/views/ConverterView.jsx:ConverterView",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/index.js",
+      "target": "function:src/views/Dashboard.jsx:Dashboard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/index.js",
+      "target": "function:src/views/Insights.jsx:Insights",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/index.js",
+      "target": "function:src/views/Jobs.jsx:Jobs",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/index.js",
+      "target": "function:src/views/Markets.jsx:Markets",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/index.js",
+      "target": "function:src/views/Search.jsx:Search",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/index.js",
+      "target": "function:src/views/Settings.jsx:Settings",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/views/index.js",
+      "target": "function:src/views/WatchlistView.jsx:WatchlistView",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "document:supabase/functions/li-discovery/README.md",
+      "target": "file:supabase/functions/li-discovery/index.ts",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:supabase/functions/li-discovery/README.md",
+      "target": "file:supabase/functions/li-discovery/build.mjs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:supabase/functions/lovec-hunt/README.md",
+      "target": "file:supabase/functions/lovec-hunt/index.ts",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:supabase/functions/lovec-hunt/index.ts",
+      "target": "file:supabase/functions/lovec-hunt/nasucho_test.ts",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:supabase/functions/li-discovery/index.ts",
+      "target": "file:supabase/functions/li-discovery/auth-test.cjs",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

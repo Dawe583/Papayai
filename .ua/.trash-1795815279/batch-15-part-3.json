@@ -1,0 +1,1304 @@
+{
+ "nodes": [
+  {
+   "id": "file:supabase/migrations/20260919220000_li_backend_secrets.sql",
+   "type": "file",
+   "name": "20260919220000_li_backend_secrets.sql",
+   "summary": "SQL migration 20260919220000_li_backend_secrets.sql: creates/updates function (li_discovery_server_config, li_discovery_config_status, li_configure_discovery, li_discovery_tick, li_schedule_discovery).",
+   "tags": [
+    "backend",
+    "linkedin-outreach",
+    "migration",
+    "secrets"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919220000_li_backend_secrets.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260919220000_li_backend_secrets.sql:li_discovery_server_config",
+   "type": "function",
+   "name": "li_discovery_server_config",
+   "summary": "Vault already exists on Supabase. Only server code may read decrypted values.",
+   "tags": [
+    "sql-function",
+    "backend",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919220000_li_backend_secrets.sql",
+   "lineRange": [
+    6,
+    21
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919220000_li_backend_secrets.sql:li_discovery_config_status",
+   "type": "function",
+   "name": "li_discovery_config_status",
+   "summary": "SQL function li_discovery_config_status defined in migration 20260919220000_li_backend_secrets.sql.",
+   "tags": [
+    "sql-function",
+    "backend",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919220000_li_backend_secrets.sql",
+   "lineRange": [
+    15,
+    30
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919220000_li_backend_secrets.sql:li_configure_discovery",
+   "type": "function",
+   "name": "li_configure_discovery",
+   "summary": "SQL function li_configure_discovery defined in migration 20260919220000_li_backend_secrets.sql.",
+   "tags": [
+    "sql-function",
+    "backend",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919220000_li_backend_secrets.sql",
+   "lineRange": [
+    29,
+    44
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919220000_li_backend_secrets.sql:li_discovery_tick",
+   "type": "function",
+   "name": "li_discovery_tick",
+   "summary": "SQL function li_discovery_tick defined in migration 20260919220000_li_backend_secrets.sql.",
+   "tags": [
+    "sql-function",
+    "backend",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919220000_li_backend_secrets.sql",
+   "lineRange": [
+    59,
+    74
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919220000_li_backend_secrets.sql:li_schedule_discovery",
+   "type": "function",
+   "name": "li_schedule_discovery",
+   "summary": "SQL function li_schedule_discovery defined in migration 20260919220000_li_backend_secrets.sql.",
+   "tags": [
+    "sql-function",
+    "backend",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919220000_li_backend_secrets.sql",
+   "lineRange": [
+    78,
+    93
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260919230000_li_approve_message.sql",
+   "type": "file",
+   "name": "20260919230000_li_approve_message.sql",
+   "summary": "SQL migration 20260919230000_li_approve_message.sql: creates/updates function (li_approve_message).",
+   "tags": [
+    "linkedin-outreach",
+    "messaging",
+    "migration"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/20260919230000_li_approve_message.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260919230000_li_approve_message.sql:li_approve_message",
+   "type": "function",
+   "name": "li_approve_message",
+   "summary": "One explicit user action approves the exact visible opener and puts that same text in the helper's queue. Autopilot is neither enabled nor required.",
+   "tags": [
+    "sql-function",
+    "linkedin-outreach",
+    "messaging",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919230000_li_approve_message.sql",
+   "lineRange": [
+    4,
+    19
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260919240000_li_nvidia_model.sql",
+   "type": "file",
+   "name": "20260919240000_li_nvidia_model.sql",
+   "summary": "SQL migration 20260919240000_li_nvidia_model.sql: creates/updates function (li_discovery_server_config, li_discovery_config_status, li_configure_discovery, li_discovery_tick).",
+   "tags": [
+    "linkedin-outreach",
+    "migration",
+    "nvidia-ai"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919240000_li_nvidia_model.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260919240000_li_nvidia_model.sql:li_discovery_server_config",
+   "type": "function",
+   "name": "li_discovery_server_config",
+   "summary": "Replace the model credential contract without exposing or copying either key. The model identifier is fixed in server code; browsers only submit the secret.",
+   "tags": [
+    "sql-function",
+    "linkedin-outreach",
+    "migration",
+    "nvidia-ai"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919240000_li_nvidia_model.sql",
+   "lineRange": [
+    5,
+    20
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919240000_li_nvidia_model.sql:li_discovery_config_status",
+   "type": "function",
+   "name": "li_discovery_config_status",
+   "summary": "SQL function li_discovery_config_status defined in migration 20260919240000_li_nvidia_model.sql.",
+   "tags": [
+    "sql-function",
+    "linkedin-outreach",
+    "migration",
+    "nvidia-ai"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919240000_li_nvidia_model.sql",
+   "lineRange": [
+    14,
+    29
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919240000_li_nvidia_model.sql:li_configure_discovery",
+   "type": "function",
+   "name": "li_configure_discovery",
+   "summary": "SQL function li_configure_discovery defined in migration 20260919240000_li_nvidia_model.sql.",
+   "tags": [
+    "sql-function",
+    "linkedin-outreach",
+    "migration",
+    "nvidia-ai"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919240000_li_nvidia_model.sql",
+   "lineRange": [
+    28,
+    43
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919240000_li_nvidia_model.sql:li_discovery_tick",
+   "type": "function",
+   "name": "li_discovery_tick",
+   "summary": "SQL function li_discovery_tick defined in migration 20260919240000_li_nvidia_model.sql.",
+   "tags": [
+    "sql-function",
+    "linkedin-outreach",
+    "migration",
+    "nvidia-ai"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919240000_li_nvidia_model.sql",
+   "lineRange": [
+    51,
+    66
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260919250000_li_async_nvidia.sql",
+   "type": "file",
+   "name": "20260919250000_li_async_nvidia.sql",
+   "summary": "SQL migration 20260919250000_li_async_nvidia.sql: creates/updates function (li_nvidia_exchange, li_claim_hunt).",
+   "tags": [
+    "linkedin-outreach",
+    "migration",
+    "nvidia-ai"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919250000_li_async_nvidia.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260919250000_li_async_nvidia.sql:li_nvidia_exchange",
+   "type": "function",
+   "name": "li_nvidia_exchange",
+   "summary": "NVIDIA's trial endpoint can queue longer than the 150 second wall-clock limit of a free Edge Function. pg_net owns the long HTTP wait; the Edge Function only enqueues or collects the response and keeps all validation in JavaScript.",
+   "tags": [
+    "sql-function",
+    "linkedin-outreach",
+    "migration",
+    "nvidia-ai"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919250000_li_async_nvidia.sql",
+   "lineRange": [
+    6,
+    21
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260919250000_li_async_nvidia.sql:li_claim_hunt",
+   "type": "function",
+   "name": "li_claim_hunt",
+   "summary": "A queued analysis is unfinished work, so the scheduler may bypass the normal daily discovery cadence until the model response is collected.",
+   "tags": [
+    "sql-function",
+    "linkedin-outreach",
+    "migration",
+    "nvidia-ai"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919250000_li_async_nvidia.sql",
+   "lineRange": [
+    56,
+    71
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260919260000_li_nvidia_long_queue.sql",
+   "type": "file",
+   "name": "20260919260000_li_nvidia_long_queue.sql",
+   "summary": "SQL migration 20260919260000_li_nvidia_long_queue.sql: creates/updates function (li_nvidia_exchange).",
+   "tags": [
+    "linkedin-outreach",
+    "migration",
+    "nvidia-ai"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/20260919260000_li_nvidia_long_queue.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260919260000_li_nvidia_long_queue.sql:li_nvidia_exchange",
+   "type": "function",
+   "name": "li_nvidia_exchange",
+   "summary": "SQL function li_nvidia_exchange defined in migration 20260919260000_li_nvidia_long_queue.sql.",
+   "tags": [
+    "sql-function",
+    "linkedin-outreach",
+    "migration",
+    "nvidia-ai"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260919260000_li_nvidia_long_queue.sql",
+   "lineRange": [
+    3,
+    18
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260921143000_li_automatic_outreach.sql",
+   "type": "file",
+   "name": "20260921143000_li_automatic_outreach.sql",
+   "summary": "SQL migration 20260921143000_li_automatic_outreach.sql: creates/updates function (li_set_outreach_mode).",
+   "tags": [
+    "automation",
+    "linkedin-outreach",
+    "migration",
+    "outreach"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/20260921143000_li_automatic_outreach.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260921143000_li_automatic_outreach.sql:li_set_outreach_mode",
+   "type": "function",
+   "name": "li_set_outreach_mode",
+   "summary": "SQL function li_set_outreach_mode defined in migration 20260921143000_li_automatic_outreach.sql.",
+   "tags": [
+    "sql-function",
+    "automation",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260921143000_li_automatic_outreach.sql",
+   "lineRange": [
+    3,
+    18
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260921150000_li_single_outreach_limit.sql",
+   "type": "file",
+   "name": "20260921150000_li_single_outreach_limit.sql",
+   "summary": "One business quota: successful LinkedIn invitations in a rolling seven-day window. LinkedIn does not publish a fixed number; 100 is the documented operating estimate for an established account. Provider usage is metered for diagnostics only and is never stopped by Papayai.",
+   "tags": [
+    "limits",
+    "linkedin-outreach",
+    "migration",
+    "outreach"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/20260921150000_li_single_outreach_limit.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260921150000_li_single_outreach_limit.sql:li_remaining_budget",
+   "type": "function",
+   "name": "li_remaining_budget",
+   "summary": "SQL function li_remaining_budget defined in migration 20260921150000_li_single_outreach_limit.sql.",
+   "tags": [
+    "sql-function",
+    "limits",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260921150000_li_single_outreach_limit.sql",
+   "lineRange": [
+    9,
+    24
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260922000000_povoleni_rls.sql",
+   "type": "file",
+   "name": "20260922000000_povoleni_rls.sql",
+   "summary": "Papayai migration 23: keep allowlist rows private to their owner. The previous policy let every authenticated user read every email. Re-running this file is safe.",
+   "tags": [
+    "migration",
+    "rls",
+    "rls-enablement",
+    "security"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260922000000_povoleni_rls.sql"
+  },
+  {
+   "id": "file:supabase/migrations/20260922010000_li_search_usage_places.sql",
+   "type": "file",
+   "name": "20260922010000_li_search_usage_places.sql",
+   "summary": "Papayai migration: allow Places usage rows in the shared search budget. lihunt/kontrola.js and lihunt/zapis.js already account for this source. Re-running this file is safe.",
+   "tags": [
+    "linkedin-outreach",
+    "migration",
+    "usage-tracking"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260922010000_li_search_usage_places.sql"
+  },
+  {
+   "id": "file:supabase/migrations/20260923165603_allow_approved_messages_anytime.sql",
+   "type": "file",
+   "name": "20260923165603_allow_approved_messages_anytime.sql",
+   "summary": "Invitations keep working hours; approved messages can be delivered anytime.",
+   "tags": [
+    "message-approval",
+    "messaging",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260923165603_allow_approved_messages_anytime.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260923165603_allow_approved_messages_anytime.sql:li_remaining_budget",
+   "type": "function",
+   "name": "li_remaining_budget",
+   "summary": "Invitations keep working hours; approved messages can be delivered anytime.",
+   "tags": [
+    "sql-function",
+    "message-approval",
+    "messaging",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260923165603_allow_approved_messages_anytime.sql",
+   "lineRange": [
+    2,
+    17
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260923165603_allow_approved_messages_anytime.sql:li_claim_job",
+   "type": "function",
+   "name": "li_claim_job",
+   "summary": "SQL function li_claim_job defined in migration 20260923165603_allow_approved_messages_anytime.sql.",
+   "tags": [
+    "sql-function",
+    "message-approval",
+    "messaging",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260923165603_allow_approved_messages_anytime.sql",
+   "lineRange": [
+    33,
+    48
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260923165603_allow_approved_messages_anytime.sql:li_begin_job",
+   "type": "function",
+   "name": "li_begin_job",
+   "summary": "SQL function li_begin_job defined in migration 20260923165603_allow_approved_messages_anytime.sql.",
+   "tags": [
+    "sql-function",
+    "message-approval",
+    "messaging",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260923165603_allow_approved_messages_anytime.sql",
+   "lineRange": [
+    60,
+    75
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260923185022_allow_automatic_invites_anytime.sql",
+   "type": "file",
+   "name": "20260923185022_allow_automatic_invites_anytime.sql",
+   "summary": "Autopilot invitations use the same all-hours execution path as approved messages. Account ownership, stop, weekly budget and pre-click reservation remain mandatory.",
+   "tags": [
+    "automation",
+    "invites",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260923185022_allow_automatic_invites_anytime.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260923185022_allow_automatic_invites_anytime.sql:li_remaining_budget",
+   "type": "function",
+   "name": "li_remaining_budget",
+   "summary": "Autopilot invitations use the same all-hours execution path as approved messages. Account ownership, stop, weekly budget and pre-click reservation remain mandatory.",
+   "tags": [
+    "sql-function",
+    "automation",
+    "invites",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260923185022_allow_automatic_invites_anytime.sql",
+   "lineRange": [
+    3,
+    18
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260923185022_allow_automatic_invites_anytime.sql:li_begin_job",
+   "type": "function",
+   "name": "li_begin_job",
+   "summary": "SQL function li_begin_job defined in migration 20260923185022_allow_automatic_invites_anytime.sql.",
+   "tags": [
+    "sql-function",
+    "automation",
+    "invites",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260923185022_allow_automatic_invites_anytime.sql",
+   "lineRange": [
+    35,
+    50
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260926090000_li_job_requeue.sql",
+   "type": "file",
+   "name": "20260926090000_li_job_requeue.sql",
+   "summary": "Beh, ktery spadl drive nez klikl do prohlizece, jde zpet do fronty. Beh, ktery uz klikl, zustava uncertain a rucne se kontroluje. Cely prepsany bezel funkce je z 20260919120000_li_worker_contract.sql beze zmeny; pridany je jen blok pred stavajicim ukoncenim vyprsleho behu.",
+   "tags": [
+    "job-queue",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/20260926090000_li_job_requeue.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260926090000_li_job_requeue.sql:li_claim_job",
+   "type": "function",
+   "name": "li_claim_job",
+   "summary": "SQL function li_claim_job defined in migration 20260926090000_li_job_requeue.sql.",
+   "tags": [
+    "sql-function",
+    "job-queue",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260926090000_li_job_requeue.sql",
+   "lineRange": [
+    7,
+    22
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260926161000_li_delete_guard_policy_scope.sql",
+   "type": "file",
+   "name": "20260926161000_li_delete_guard_policy_scope.sql",
+   "summary": "Papayai, migrace 20260926161000: hlidka proti primemu DELETE a presne urceni, komu jsou RLS politiky urceny.",
+   "tags": [
+    "guards",
+    "linkedin-outreach",
+    "migration",
+    "rls",
+    "triggers"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/20260926161000_li_delete_guard_policy_scope.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260926161000_li_delete_guard_policy_scope.sql:li_guard_client_write",
+   "type": "function",
+   "name": "li_guard_client_write",
+   "summary": "1. Hlidka proti primemu DELETE. Telo spoustece je prevzato z 20260919120000:47-109 beze zmeny; pridavaji se dve vetve DELETE, jedna pro kazdou z tabulek.",
+   "tags": [
+    "sql-function",
+    "guards",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260926161000_li_delete_guard_policy_scope.sql",
+   "lineRange": [
+    87,
+    102
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260926180000_vlastnictvi_dat.sql",
+   "type": "file",
+   "name": "20260926180000_vlastnictvi_dat.sql",
+   "summary": "Papayai, migrace 20260926180000: oddeleni dat podle prihlaseneho cloveka.",
+   "tags": [
+    "indexes",
+    "migration",
+    "ownership",
+    "rls",
+    "triggers"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/20260926180000_vlastnictvi_dat.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260926180000_vlastnictvi_dat.sql:dopln_vlastnika",
+   "type": "function",
+   "name": "dopln_vlastnika",
+   "summary": "3. SPOUSTEC, NE POLE Z KLIENTA Klient by musel posilat owner_user_id v kazdem POST i PATCH a v prevedci sklad.js by to byl novy sloupec navic u devatenacti kolekci. Bile by to na dvou mistech: pri prvnim behu po prihlaseni, kdy jeste zadny radek nema, a ve vse",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "migration",
+    "ownership"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260926180000_vlastnictvi_dat.sql",
+   "lineRange": [
+    350,
+    365
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260926180000_vlastnictvi_dat.sql:prirad_vlastnika",
+   "type": "function",
+   "name": "prirad_vlastnika",
+   "summary": "5. PRISLOUZENI STAVAJICICH DAT CELE ZADANI OSOBY, NE ODHAD. Migrace nevoli, komu stara data patri, protoze to je rozhodnuti cloveka: on zna, kdo ty tri lide jsou a kdo ten start drzel. Migrace udela jen cast stroje a rucne zavola prazdne misto, ktere po sobe n",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "migration",
+    "ownership"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260926180000_vlastnictvi_dat.sql",
+   "lineRange": [
+    463,
+    478
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql",
+   "type": "file",
+   "name": "20260926190000_li_hunt_po_uctatech.sql",
+   "summary": "Papayai, migrace 20260926190000: lov po uctatech, ne jeden lov pro cely pocet.",
+   "tags": [
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/20260926190000_li_hunt_po_uctatech.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql:li_claim_hunt",
+   "type": "function",
+   "name": "li_claim_hunt",
+   "summary": "4. REZERVACE, UKONCENI A ZADANI PO UCETECH. Podminky z 20260919250000:66-75 zustavaji stejne, jmenovite interval, cekani na nezpracovany model a patnactimin utlum po neuspesnem behu; meni se jen to, ktery radek se cte a ktery se prepisuje.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260926190000_li_hunt_po_uctatech.sql",
+   "lineRange": [
+    183,
+    198
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql:li_finish_hunt",
+   "type": "function",
+   "name": "li_finish_hunt",
+   "summary": "SQL function li_finish_hunt defined in migration 20260926190000_li_hunt_po_uctatech.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260926190000_li_hunt_po_uctatech.sql",
+   "lineRange": [
+    214,
+    229
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql:li_request_hunt",
+   "type": "function",
+   "name": "li_request_hunt",
+   "summary": "Bez argumentu, protoze tak to vola i Edge funkce (supabase/functions/li-discovery/index.ts). Ucet si vyberu stejne pravidlem, jakym ho vybira ona: vlastni, aktivni, nezablokovany, s vlastnim zapnutym radkem stavu, prvni podle id.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260926190000_li_hunt_po_uctatech.sql",
+   "lineRange": [
+    237,
+    252
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql:li_set_outreach_mode",
+   "type": "function",
+   "name": "li_set_outreach_mode",
+   "summary": "Stejny vypinac, ktery zapina automaticke odesilani pro jeden ucet, zapne i lov pro ten ucet. Toto je jedina mistnost, kde se da povoleni lovu zmenit z UI, a tedy i jedina, kde vznikne rozhodnuti cloveka (hunt_decided). Po setmicknuti sem si migrace o opakovane",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260926190000_li_hunt_po_uctatech.sql",
+   "lineRange": [
+    264,
+    279
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql:li_discovery_config_status",
+   "type": "function",
+   "name": "li_discovery_config_status",
+   "summary": "Tajemstva jsou jedna na cely Lov, takze sprava patri vlastnikovi libovolneho zapnuteho uctu, ne jednoho vybraneho v nastaveni. li_configure_discovery tuto funkci vola, takze ji prebira bez zmeny.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260926190000_li_hunt_po_uctatech.sql",
+   "lineRange": [
+    307,
+    322
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql:li_discovery_tick",
+   "type": "function",
+   "name": "li_discovery_tick",
+   "summary": "Planovac bezi po peti minutach. Bez zapnuteho uctu neni co delat a Edge funkce se zbytecne nevypaluje.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260926190000_li_hunt_po_uctatech.sql",
+   "lineRange": [
+    324,
+    339
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260926200000_lead_na_zakazku.sql",
+   "type": "file",
+   "name": "20260926200000_lead_na_zakazku.sql",
+   "summary": "Papayai, migrace 20260926200000: lead na zakazku v jedne transakci a s klicem poctatosti.",
+   "tags": [
+    "leads",
+    "migration",
+    "rls"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/20260926200000_lead_na_zakazku.sql"
+  },
+  {
+   "id": "table:supabase/migrations/20260926200000_lead_na_zakazku.sql:zakazky_leady",
+   "type": "table",
+   "name": "zakazky_leady",
+   "summary": "1. VAZBA ZAKAZKY A LEADU Dve unikatni podminky misto dvou kontrol v UI. Kdyby misto toho vznikla vazba bez omezeni, dva ruzne klice by udelaly dve zakazky jednomu leadu a deduplikace by zase zavisela na tom, ktery prohlizece se ptal driv. Columns: lead_id, zakazka_id, kluc, owner_user_id, created_at",
+   "tags": [
+    "table",
+    "leads",
+    "migration",
+    "rls"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260926200000_lead_na_zakazku.sql",
+   "lineRange": [
+    76,
+    83
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260926200000_lead_na_zakazku.sql:li_lead_to_job",
+   "type": "function",
+   "name": "li_lead_to_job",
+   "summary": "3. JEDNA FUNKCE, JEDNA TRANSAKCE Poradi kroku je zavazne: a) kdoj:   auth.uid() plus public.je_nas(), stejne jako b) vlastnictvi: schranka leadu pres li_accounts, cil firmy pres li_targets, vsechno pod auth.uid(), presne podle oddilu 6 migrace 20260926180000, ",
+   "tags": [
+    "sql-function",
+    "leads",
+    "migration",
+    "rls"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260926200000_lead_na_zakazku.sql",
+   "lineRange": [
+    176,
+    191
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260927010000_li_targets_vlastnik.sql",
+   "type": "file",
+   "name": "20260927010000_li_targets_vlastnik.sql",
+   "summary": "Papayai, migrace 20260927010000: vlastnik cilu, ktery potrebuje li_lead_to_job z 20260926200000.",
+   "tags": [
+    "indexes",
+    "linkedin-outreach",
+    "migration",
+    "targets",
+    "triggers"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927010000_li_targets_vlastnik.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260927010000_li_targets_vlastnik.sql:dopln_vlastnika_cile",
+   "type": "function",
+   "name": "dopln_vlastnika_cile",
+   "summary": "Vlastni spoustec misto `dopln_vlastnika()` z 20260926180000, aby tato migrace stala sama o sobe. Telo je stejne, jmeno jine, aby se obe daly mit vedle sebe a nepritom o sobe nevedely, ktera z nich zacala.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927010000_li_targets_vlastnik.sql",
+   "lineRange": [
+    51,
+    66
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260927020000_li_rozpocet.sql",
+   "type": "file",
+   "name": "20260927020000_li_rozpocet.sql",
+   "summary": "Papayai, migrace 20260927020000: mesicni strop kreditu za vyhledavani, ktery dnes neexistuje.",
+   "tags": [
+    "budget",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/20260927020000_li_rozpocet.sql"
+  },
+  {
+   "id": "function:supabase/migrations/20260927020000_li_rozpocet.sql:li_search_credit_limit",
+   "type": "function",
+   "name": "li_search_credit_limit",
+   "summary": "1. JEDINY CTENAR LIMITU Tri funkce v teto migraci nesmi drzet tri kopie pravidla \"kolik je strop\", protoze by se jednou rozeschly a UI by ukazalo cislo, ktere uz brana neplati. Tato funkce je ten jediny spoj: zapis (li_record_search_usage) i cteni (li_remainin",
+   "tags": [
+    "sql-function",
+    "budget",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927020000_li_rozpocet.sql",
+   "lineRange": [
+    69,
+    84
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260927020000_li_rozpocet.sql:li_record_search_usage",
+   "type": "function",
+   "name": "li_record_search_usage",
+   "summary": "2. ZAPIS SPOTREBY, KTERY STROP VYNUCUJE Navraci, kolik v limitu jeste zbiva po tomto zapisu. Pri prekroceni vyhodi chybu a NEVLOZI NIC (raise je pred insertem), takze odmitnuty pocet nejde omylem zapsat jinudy. SOUCET JE NA MESIC A NA UCET, ZDROJE DOLU DOHROMA",
+   "tags": [
+    "sql-function",
+    "budget",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927020000_li_rozpocet.sql",
+   "lineRange": [
+    140,
+    155
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260927020000_li_rozpocet.sql:li_remaining_search_budget",
+   "type": "function",
+   "name": "li_remaining_search_budget",
+   "summary": "3. ZBYSTATEK NA CTENI Stejny tvar jako public.li_remaining_budget security definer, `set search_path = pg_catalog`, jeden celociselny navrat. Mesic je volitelny, protoze li_remaining_budget bere dnes a tady to chci taky mit Proc to vubec existuje: UI nesmi poc",
+   "tags": [
+    "sql-function",
+    "budget",
+    "linkedin-outreach",
+    "migration"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927020000_li_rozpocet.sql",
+   "lineRange": [
+    209,
+    224
+   ]
+  },
+  {
+   "id": "file:supabase/migrations/20260927030000_gh_token_sync.sql",
+   "type": "file",
+   "name": "20260927030000_gh_token_sync.sql",
+   "summary": "Papayai, migrace 20260927030000: GitHub token v databazi, aby byl po prihlaseni k dispozici na kazdem zarizeni.",
+   "tags": [
+    "indexes",
+    "migration",
+    "rls",
+    "token-sync",
+    "triggers"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/migrations/20260927030000_gh_token_sync.sql"
+  },
+  {
+   "id": "table:supabase/migrations/20260927030000_gh_token_sync.sql:gh_tokeny",
+   "type": "table",
+   "name": "gh_tokeny",
+   "summary": "1. TABULKA: JEDEN RADEK NA UCET, ZADNY TOKEN owner_user_id je primo primary key, ne surrogate id. Je to schvalne: tabulka rika \"kazdy ma nejvys jeden token\", takze radek neni potreba hledat podle ciziho klice, a dva pokusy o zapsani tokenu nemohou vytvorit dva Columns: owner_user_id, napsan.",
+   "tags": [
+    "table",
+    "indexes",
+    "migration",
+    "rls"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/migrations/20260927030000_gh_token_sync.sql",
+   "lineRange": [
+    136,
+    141
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260927030000_gh_token_sync.sql:gh_token_uloz",
+   "type": "function",
+   "name": "gh_token_uloz",
+   "summary": "3. TREZOR: JEDNO CISLO ZE SCHEMATU, TREI CESTY Vsechny tri veci ridi auth.uid() z JWT. Zadna z nich nema parametr uid a zadna neprijima jmeno vlastnika, protoze obojiho lze podvrhnout. KONTROLA FORMATU je vzata z 20260919220000:38-41, ktery takhle pise klicove",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "migration",
+    "rls"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927030000_gh_token_sync.sql",
+   "lineRange": [
+    208,
+    223
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260927030000_gh_token_sync.sql:gh_token_precti",
+   "type": "function",
+   "name": "gh_token_precti",
+   "summary": "SQL function gh_token_precti defined in migration 20260927030000_gh_token_sync.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "migration",
+    "rls"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927030000_gh_token_sync.sql",
+   "lineRange": [
+    250,
+    265
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260927030000_gh_token_sync.sql:gh_token_smaz",
+   "type": "function",
+   "name": "gh_token_smaz",
+   "summary": "SQL function gh_token_smaz defined in migration 20260927030000_gh_token_sync.sql.",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "migration",
+    "rls"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927030000_gh_token_sync.sql",
+   "lineRange": [
+    273,
+    288
+   ]
+  },
+  {
+   "id": "function:supabase/migrations/20260927030000_gh_token_sync.sql:gh_token_po_smazani_uctatu",
+   "type": "function",
+   "name": "gh_token_po_smazani_uctatu",
+   "summary": "4. TOKEN ZMIZI S UCETEM Vault neni tabulka v auth.users, takze kaskada se na nej nevztahuje a radek ve vault.secrets by po smazani uctu zustal viset, bez vazby na cloveka, ktery ho nosil. Proto je tu spoustec after delete na auth.users, ktery uklidi radek podl",
+   "tags": [
+    "sql-function",
+    "indexes",
+    "migration",
+    "rls"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/migrations/20260927030000_gh_token_sync.sql",
+   "lineRange": [
+    314,
+    329
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:supabase/migrations/20260919220000_li_backend_secrets.sql",
+   "target": "function:supabase/migrations/20260919220000_li_backend_secrets.sql:li_discovery_server_config",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919220000_li_backend_secrets.sql",
+   "target": "function:supabase/migrations/20260919220000_li_backend_secrets.sql:li_discovery_config_status",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919220000_li_backend_secrets.sql",
+   "target": "function:supabase/migrations/20260919220000_li_backend_secrets.sql:li_configure_discovery",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919220000_li_backend_secrets.sql",
+   "target": "function:supabase/migrations/20260919220000_li_backend_secrets.sql:li_discovery_tick",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919220000_li_backend_secrets.sql",
+   "target": "function:supabase/migrations/20260919220000_li_backend_secrets.sql:li_schedule_discovery",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919230000_li_approve_message.sql",
+   "target": "function:supabase/migrations/20260919230000_li_approve_message.sql:li_approve_message",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919240000_li_nvidia_model.sql",
+   "target": "function:supabase/migrations/20260919240000_li_nvidia_model.sql:li_discovery_server_config",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919240000_li_nvidia_model.sql",
+   "target": "function:supabase/migrations/20260919240000_li_nvidia_model.sql:li_discovery_config_status",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919240000_li_nvidia_model.sql",
+   "target": "function:supabase/migrations/20260919240000_li_nvidia_model.sql:li_configure_discovery",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919240000_li_nvidia_model.sql",
+   "target": "function:supabase/migrations/20260919240000_li_nvidia_model.sql:li_discovery_tick",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919250000_li_async_nvidia.sql",
+   "target": "function:supabase/migrations/20260919250000_li_async_nvidia.sql:li_nvidia_exchange",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919250000_li_async_nvidia.sql",
+   "target": "function:supabase/migrations/20260919250000_li_async_nvidia.sql:li_claim_hunt",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260919260000_li_nvidia_long_queue.sql",
+   "target": "function:supabase/migrations/20260919260000_li_nvidia_long_queue.sql:li_nvidia_exchange",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260921143000_li_automatic_outreach.sql",
+   "target": "function:supabase/migrations/20260921143000_li_automatic_outreach.sql:li_set_outreach_mode",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260921150000_li_single_outreach_limit.sql",
+   "target": "function:supabase/migrations/20260921150000_li_single_outreach_limit.sql:li_remaining_budget",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260923165603_allow_approved_messages_anytime.sql",
+   "target": "function:supabase/migrations/20260923165603_allow_approved_messages_anytime.sql:li_remaining_budget",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260923165603_allow_approved_messages_anytime.sql",
+   "target": "function:supabase/migrations/20260923165603_allow_approved_messages_anytime.sql:li_claim_job",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260923165603_allow_approved_messages_anytime.sql",
+   "target": "function:supabase/migrations/20260923165603_allow_approved_messages_anytime.sql:li_begin_job",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260923185022_allow_automatic_invites_anytime.sql",
+   "target": "function:supabase/migrations/20260923185022_allow_automatic_invites_anytime.sql:li_remaining_budget",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260923185022_allow_automatic_invites_anytime.sql",
+   "target": "function:supabase/migrations/20260923185022_allow_automatic_invites_anytime.sql:li_begin_job",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260926090000_li_job_requeue.sql",
+   "target": "function:supabase/migrations/20260926090000_li_job_requeue.sql:li_claim_job",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260926161000_li_delete_guard_policy_scope.sql",
+   "target": "function:supabase/migrations/20260926161000_li_delete_guard_policy_scope.sql:li_guard_client_write",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260926180000_vlastnictvi_dat.sql",
+   "target": "function:supabase/migrations/20260926180000_vlastnictvi_dat.sql:dopln_vlastnika",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260926180000_vlastnictvi_dat.sql",
+   "target": "function:supabase/migrations/20260926180000_vlastnictvi_dat.sql:prirad_vlastnika",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql",
+   "target": "function:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql:li_claim_hunt",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql",
+   "target": "function:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql:li_finish_hunt",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql",
+   "target": "function:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql:li_request_hunt",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql",
+   "target": "function:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql:li_set_outreach_mode",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql",
+   "target": "function:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql:li_discovery_config_status",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql",
+   "target": "function:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql:li_discovery_tick",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260926200000_lead_na_zakazku.sql",
+   "target": "table:supabase/migrations/20260926200000_lead_na_zakazku.sql:zakazky_leady",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260926200000_lead_na_zakazku.sql",
+   "target": "table:supabase/migrations/20260926200000_lead_na_zakazku.sql:zakazky_leady",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260926200000_lead_na_zakazku.sql",
+   "target": "function:supabase/migrations/20260926200000_lead_na_zakazku.sql:li_lead_to_job",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927010000_li_targets_vlastnik.sql",
+   "target": "function:supabase/migrations/20260927010000_li_targets_vlastnik.sql:dopln_vlastnika_cile",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927020000_li_rozpocet.sql",
+   "target": "function:supabase/migrations/20260927020000_li_rozpocet.sql:li_search_credit_limit",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927020000_li_rozpocet.sql",
+   "target": "function:supabase/migrations/20260927020000_li_rozpocet.sql:li_record_search_usage",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927020000_li_rozpocet.sql",
+   "target": "function:supabase/migrations/20260927020000_li_rozpocet.sql:li_remaining_search_budget",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927030000_gh_token_sync.sql",
+   "target": "table:supabase/migrations/20260927030000_gh_token_sync.sql:gh_tokeny",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927030000_gh_token_sync.sql",
+   "target": "table:supabase/migrations/20260927030000_gh_token_sync.sql:gh_tokeny",
+   "type": "migrates",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927030000_gh_token_sync.sql",
+   "target": "function:supabase/migrations/20260927030000_gh_token_sync.sql:gh_token_uloz",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927030000_gh_token_sync.sql",
+   "target": "function:supabase/migrations/20260927030000_gh_token_sync.sql:gh_token_precti",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927030000_gh_token_sync.sql",
+   "target": "function:supabase/migrations/20260927030000_gh_token_sync.sql:gh_token_smaz",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/migrations/20260927030000_gh_token_sync.sql",
+   "target": "function:supabase/migrations/20260927030000_gh_token_sync.sql:gh_token_po_smazani_uctatu",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  }
+ ]
+}

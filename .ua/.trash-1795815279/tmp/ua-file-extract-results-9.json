@@ -1,0 +1,3024 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 8,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 8,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 8,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "src/data/metrics.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 173,
+      "nonEmptyLines": 150,
+      "functions": [
+        {
+          "name": "seznam",
+          "startLine": 16,
+          "endLine": 18,
+          "params": [
+            "arr"
+          ]
+        },
+        {
+          "name": "aktivni",
+          "startLine": 21,
+          "endLine": 23,
+          "params": [
+            "arr"
+          ]
+        },
+        {
+          "name": "pole",
+          "startLine": 27,
+          "endLine": 33,
+          "params": [
+            "rad",
+            "...klice"
+          ]
+        },
+        {
+          "name": "text",
+          "startLine": 35,
+          "endLine": 37,
+          "params": [
+            "hodnota"
+          ]
+        },
+        {
+          "name": "cisloFaze",
+          "startLine": 40,
+          "endLine": 43,
+          "params": [
+            "job"
+          ]
+        },
+        {
+          "name": "castka",
+          "startLine": 46,
+          "endLine": 49,
+          "params": [
+            "rad"
+          ]
+        },
+        {
+          "name": "datum",
+          "startLine": 52,
+          "endLine": 56,
+          "params": [
+            "rad"
+          ]
+        },
+        {
+          "name": "klicMesice",
+          "startLine": 58,
+          "endLine": 60,
+          "params": [
+            "hodnota"
+          ]
+        },
+        {
+          "name": "mesicDnes",
+          "startLine": 62,
+          "endLine": 65,
+          "params": []
+        },
+        {
+          "name": "castkaCzk",
+          "startLine": 68,
+          "endLine": 70,
+          "params": [
+            "rad"
+          ]
+        },
+        {
+          "name": "jeVydaj",
+          "startLine": 72,
+          "endLine": 77,
+          "params": [
+            "rad"
+          ]
+        },
+        {
+          "name": "penizniTok",
+          "startLine": 81,
+          "endLine": 98,
+          "params": [
+            "payments"
+          ]
+        },
+        {
+          "name": "focusScore",
+          "startLine": 103,
+          "endLine": 113,
+          "params": [
+            "data"
+          ]
+        },
+        {
+          "name": "strainScore",
+          "startLine": 118,
+          "endLine": 124,
+          "params": [
+            "data"
+          ]
+        },
+        {
+          "name": "runwayScore",
+          "startLine": 129,
+          "endLine": 135,
+          "params": [
+            "data"
+          ]
+        },
+        {
+          "name": "focusBand",
+          "startLine": 139,
+          "endLine": 144,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "strainBand",
+          "startLine": 146,
+          "endLine": 151,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "runwayBand",
+          "startLine": 153,
+          "endLine": 158,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "metric",
+          "startLine": 161,
+          "endLine": 164,
+          "params": [
+            "label",
+            "value",
+            "band"
+          ]
+        },
+        {
+          "name": "deriveMetrics",
+          "startLine": 167,
+          "endLine": 173,
+          "params": [
+            "data"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "focusScore",
+          "line": 103,
+          "isDefault": false
+        },
+        {
+          "name": "strainScore",
+          "line": 118,
+          "isDefault": false
+        },
+        {
+          "name": "runwayScore",
+          "line": 129,
+          "isDefault": false
+        },
+        {
+          "name": "deriveMetrics",
+          "line": 167,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "seznam",
+          "callee": "Array.isArray",
+          "lineNumber": 17
+        },
+        {
+          "caller": "aktivni",
+          "callee": "seznam(arr).filter",
+          "lineNumber": 22
+        },
+        {
+          "caller": "aktivni",
+          "callee": "seznam",
+          "lineNumber": 22
+        },
+        {
+          "caller": "text",
+          "callee": "String",
+          "lineNumber": 36
+        },
+        {
+          "caller": "cisloFaze",
+          "callee": "Number",
+          "lineNumber": 41
+        },
+        {
+          "caller": "cisloFaze",
+          "callee": "Number.isFinite",
+          "lineNumber": 42
+        },
+        {
+          "caller": "castka",
+          "callee": "Number",
+          "lineNumber": 47
+        },
+        {
+          "caller": "castka",
+          "callee": "pole",
+          "lineNumber": 47
+        },
+        {
+          "caller": "castka",
+          "callee": "Number.isFinite",
+          "lineNumber": 48
+        },
+        {
+          "caller": "datum",
+          "callee": "pole",
+          "lineNumber": 53
+        },
+        {
+          "caller": "datum",
+          "callee": "String(hodnota).slice",
+          "lineNumber": 55
+        },
+        {
+          "caller": "datum",
+          "callee": "String",
+          "lineNumber": 55
+        },
+        {
+          "caller": "klicMesice",
+          "callee": "text(hodnota).slice",
+          "lineNumber": 59
+        },
+        {
+          "caller": "klicMesice",
+          "callee": "text",
+          "lineNumber": 59
+        },
+        {
+          "caller": "mesicDnes",
+          "callee": "String",
+          "lineNumber": 64
+        },
+        {
+          "caller": "mesicDnes",
+          "callee": "n.getFullYear",
+          "lineNumber": 64
+        },
+        {
+          "caller": "mesicDnes",
+          "callee": "String(n.getMonth() + 1).padStart",
+          "lineNumber": 64
+        },
+        {
+          "caller": "mesicDnes",
+          "callee": "String",
+          "lineNumber": 64
+        },
+        {
+          "caller": "mesicDnes",
+          "callee": "n.getMonth",
+          "lineNumber": 64
+        },
+        {
+          "caller": "castkaCzk",
+          "callee": "amountInCzk",
+          "lineNumber": 69
+        },
+        {
+          "caller": "jeVydaj",
+          "callee": "text(pole(rad, \"type\", \"typ\", \"kind\")).toLowerCase",
+          "lineNumber": 73
+        },
+        {
+          "caller": "jeVydaj",
+          "callee": "text",
+          "lineNumber": 73
+        },
+        {
+          "caller": "jeVydaj",
+          "callee": "pole",
+          "lineNumber": 73
+        },
+        {
+          "caller": "jeVydaj",
+          "callee": "[\"expense\", \"out\", \"vydaj\", \"naklad\", \"debit\"].includes",
+          "lineNumber": 74
+        },
+        {
+          "caller": "jeVydaj",
+          "callee": "[\"income\", \"in\", \"prijem\", \"credit\"].includes",
+          "lineNumber": 75
+        },
+        {
+          "caller": "jeVydaj",
+          "callee": "castka",
+          "lineNumber": 76
+        },
+        {
+          "caller": "penizniTok",
+          "callee": "mesicDnes",
+          "lineNumber": 85
+        },
+        {
+          "caller": "penizniTok",
+          "callee": "castkaCzk",
+          "lineNumber": 87
+        },
+        {
+          "caller": "penizniTok",
+          "callee": "Math.abs",
+          "lineNumber": 89
+        },
+        {
+          "caller": "penizniTok",
+          "callee": "jeVydaj",
+          "lineNumber": 90
+        },
+        {
+          "caller": "penizniTok",
+          "callee": "klicMesice",
+          "lineNumber": 92
+        },
+        {
+          "caller": "penizniTok",
+          "callee": "datum",
+          "lineNumber": 92
+        },
+        {
+          "caller": "focusScore",
+          "callee": "aktivni",
+          "lineNumber": 104
+        },
+        {
+          "caller": "focusScore",
+          "callee": "aktivni",
+          "lineNumber": 105
+        },
+        {
+          "caller": "focusScore",
+          "callee": "jobs.filter",
+          "lineNumber": 108
+        },
+        {
+          "caller": "focusScore",
+          "callee": "cisloFaze",
+          "lineNumber": 109
+        },
+        {
+          "caller": "focusScore",
+          "callee": "Boolean",
+          "lineNumber": 109
+        },
+        {
+          "caller": "focusScore",
+          "callee": "deadlines.filter",
+          "lineNumber": 111
+        },
+        {
+          "caller": "focusScore",
+          "callee": "Boolean",
+          "lineNumber": 111
+        },
+        {
+          "caller": "focusScore",
+          "callee": "Math.round",
+          "lineNumber": 112
+        },
+        {
+          "caller": "strainScore",
+          "callee": "aktivni",
+          "lineNumber": 119
+        },
+        {
+          "caller": "strainScore",
+          "callee": "penizniTok",
+          "lineNumber": 120
+        },
+        {
+          "caller": "strainScore",
+          "callee": "Math.round",
+          "lineNumber": 123
+        },
+        {
+          "caller": "runwayScore",
+          "callee": "aktivni",
+          "lineNumber": 130
+        },
+        {
+          "caller": "runwayScore",
+          "callee": "penizniTok",
+          "lineNumber": 131
+        },
+        {
+          "caller": "runwayScore",
+          "callee": "Math.min",
+          "lineNumber": 134
+        },
+        {
+          "caller": "runwayScore",
+          "callee": "Math.round",
+          "lineNumber": 134
+        },
+        {
+          "caller": "metric",
+          "callee": "band",
+          "lineNumber": 162
+        },
+        {
+          "caller": "deriveMetrics",
+          "callee": "metric",
+          "lineNumber": 169
+        },
+        {
+          "caller": "deriveMetrics",
+          "callee": "focusScore",
+          "lineNumber": 169
+        },
+        {
+          "caller": "deriveMetrics",
+          "callee": "metric",
+          "lineNumber": 170
+        },
+        {
+          "caller": "deriveMetrics",
+          "callee": "strainScore",
+          "lineNumber": 170
+        },
+        {
+          "caller": "deriveMetrics",
+          "callee": "metric",
+          "lineNumber": 171
+        },
+        {
+          "caller": "deriveMetrics",
+          "callee": "runwayScore",
+          "lineNumber": 171
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 4,
+        "functionCount": 20,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/metrics.test.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 282,
+      "nonEmptyLines": 246,
+      "functions": [
+        {
+          "name": "den",
+          "startLine": 10,
+          "endLine": 18,
+          "params": [
+            "d"
+          ]
+        },
+        {
+          "name": "tentoMesic",
+          "startLine": 21,
+          "endLine": 24,
+          "params": []
+        },
+        {
+          "name": "minulyMesic",
+          "startLine": 26,
+          "endLine": 29,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "den",
+          "callee": "d.getFullYear",
+          "lineNumber": 12
+        },
+        {
+          "caller": "den",
+          "callee": "String(d.getMonth() + 1).padStart",
+          "lineNumber": 14
+        },
+        {
+          "caller": "den",
+          "callee": "String",
+          "lineNumber": 14
+        },
+        {
+          "caller": "den",
+          "callee": "d.getMonth",
+          "lineNumber": 14
+        },
+        {
+          "caller": "den",
+          "callee": "String(d.getDate()).padStart",
+          "lineNumber": 16
+        },
+        {
+          "caller": "den",
+          "callee": "String",
+          "lineNumber": 16
+        },
+        {
+          "caller": "den",
+          "callee": "d.getDate",
+          "lineNumber": 16
+        },
+        {
+          "caller": "tentoMesic",
+          "callee": "den",
+          "lineNumber": 23
+        },
+        {
+          "caller": "tentoMesic",
+          "callee": "n.getFullYear",
+          "lineNumber": 23
+        },
+        {
+          "caller": "tentoMesic",
+          "callee": "n.getMonth",
+          "lineNumber": 23
+        },
+        {
+          "caller": "minulyMesic",
+          "callee": "den",
+          "lineNumber": 28
+        },
+        {
+          "caller": "minulyMesic",
+          "callee": "n.getFullYear",
+          "lineNumber": 28
+        },
+        {
+          "caller": "minulyMesic",
+          "callee": "n.getMonth",
+          "lineNumber": 28
+        },
+        {
+          "caller": "hint",
+          "callee": "deriveMetrics",
+          "lineNumber": 244
+        },
+        {
+          "caller": "hint",
+          "callee": "deriveMetrics",
+          "lineNumber": 254
+        },
+        {
+          "caller": "hint",
+          "callee": "deriveMetrics",
+          "lineNumber": 267
+        },
+        {
+          "caller": "hint",
+          "callee": "minulyMesic",
+          "lineNumber": 269
+        },
+        {
+          "caller": "hint",
+          "callee": "tentoMesic",
+          "lineNumber": 270
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/records.test.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 1052,
+      "nonEmptyLines": 926,
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/storageScope.test.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 51,
+      "nonEmptyLines": 47,
+      "functions": [
+        {
+          "name": "memoryStorage",
+          "startLine": 6,
+          "endLine": 13,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "getItem",
+          "callee": "values.has",
+          "lineNumber": 9
+        },
+        {
+          "caller": "getItem",
+          "callee": "values.get",
+          "lineNumber": 9
+        },
+        {
+          "caller": "setItem",
+          "callee": "values.set",
+          "lineNumber": 10
+        },
+        {
+          "caller": "setItem",
+          "callee": "String",
+          "lineNumber": 10
+        },
+        {
+          "caller": "removeItem",
+          "callee": "values.delete",
+          "lineNumber": 11
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/streaks.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 80,
+      "nonEmptyLines": 72,
+      "functions": [
+        {
+          "name": "key",
+          "startLine": 5,
+          "endLine": 7,
+          "params": [
+            "r",
+            "m",
+            "d"
+          ]
+        },
+        {
+          "name": "dayKey",
+          "startLine": 11,
+          "endLine": 27,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "daySet",
+          "startLine": 30,
+          "endLine": 38,
+          "params": [
+            "notes"
+          ]
+        },
+        {
+          "name": "noteStreak",
+          "startLine": 42,
+          "endLine": 64,
+          "params": [
+            "notes"
+          ]
+        },
+        {
+          "name": "heatDays",
+          "startLine": 68,
+          "endLine": 80,
+          "params": [
+            "notes"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "dayKey",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "noteStreak",
+          "line": 42,
+          "isDefault": false
+        },
+        {
+          "name": "heatDays",
+          "line": 68,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "key",
+          "callee": "String(m).padStart",
+          "lineNumber": 6
+        },
+        {
+          "caller": "key",
+          "callee": "String",
+          "lineNumber": 6
+        },
+        {
+          "caller": "key",
+          "callee": "String(d).padStart",
+          "lineNumber": 6
+        },
+        {
+          "caller": "key",
+          "callee": "String",
+          "lineNumber": 6
+        },
+        {
+          "caller": "dayKey",
+          "callee": "Number.isNaN",
+          "lineNumber": 13
+        },
+        {
+          "caller": "dayKey",
+          "callee": "value.getTime",
+          "lineNumber": 13
+        },
+        {
+          "caller": "dayKey",
+          "callee": "key",
+          "lineNumber": 14
+        },
+        {
+          "caller": "dayKey",
+          "callee": "value.getFullYear",
+          "lineNumber": 14
+        },
+        {
+          "caller": "dayKey",
+          "callee": "value.getMonth",
+          "lineNumber": 14
+        },
+        {
+          "caller": "dayKey",
+          "callee": "value.getDate",
+          "lineNumber": 14
+        },
+        {
+          "caller": "dayKey",
+          "callee": "/^(\\d{4})-(\\d{2})-(\\d{2})/.exec",
+          "lineNumber": 17
+        },
+        {
+          "caller": "dayKey",
+          "callee": "Number",
+          "lineNumber": 19
+        },
+        {
+          "caller": "dayKey",
+          "callee": "Number",
+          "lineNumber": 20
+        },
+        {
+          "caller": "dayKey",
+          "callee": "Number",
+          "lineNumber": 21
+        },
+        {
+          "caller": "dayKey",
+          "callee": "/^\\d{4}-\\d{2}-\\d{2}$/.test",
+          "lineNumber": 23
+        },
+        {
+          "caller": "dayKey",
+          "callee": "key",
+          "lineNumber": 23
+        },
+        {
+          "caller": "dayKey",
+          "callee": "Number.isNaN",
+          "lineNumber": 25
+        },
+        {
+          "caller": "dayKey",
+          "callee": "datum.getTime",
+          "lineNumber": 25
+        },
+        {
+          "caller": "dayKey",
+          "callee": "key",
+          "lineNumber": 26
+        },
+        {
+          "caller": "dayKey",
+          "callee": "datum.getFullYear",
+          "lineNumber": 26
+        },
+        {
+          "caller": "dayKey",
+          "callee": "datum.getMonth",
+          "lineNumber": 26
+        },
+        {
+          "caller": "dayKey",
+          "callee": "datum.getDate",
+          "lineNumber": 26
+        },
+        {
+          "caller": "daySet",
+          "callee": "Array.isArray",
+          "lineNumber": 31
+        },
+        {
+          "caller": "daySet",
+          "callee": "dayKey",
+          "lineNumber": 34
+        },
+        {
+          "caller": "daySet",
+          "callee": "dny.add",
+          "lineNumber": 35
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "daySet",
+          "lineNumber": 43
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "key",
+          "lineNumber": 47
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "dnes.getFullYear",
+          "lineNumber": 47
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "dnes.getMonth",
+          "lineNumber": 47
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "dnes.getDate",
+          "lineNumber": 47
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "dnes.getFullYear",
+          "lineNumber": 48
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "dnes.getMonth",
+          "lineNumber": 48
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "dnes.getDate",
+          "lineNumber": 48
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "key",
+          "lineNumber": 49
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "vcera.getFullYear",
+          "lineNumber": 49
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "vcera.getMonth",
+          "lineNumber": 49
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "vcera.getDate",
+          "lineNumber": 49
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "dny.has",
+          "lineNumber": 52
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "dny.has",
+          "lineNumber": 53
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "key",
+          "lineNumber": 56
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "kotevni.getFullYear",
+          "lineNumber": 56
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "kotevni.getMonth",
+          "lineNumber": 56
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "kotevni.getDate",
+          "lineNumber": 56
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "kotevni.getFullYear",
+          "lineNumber": 58
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "kotevni.getMonth",
+          "lineNumber": 58
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "kotevni.getDate",
+          "lineNumber": 58
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "dny.has",
+          "lineNumber": 59
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "key",
+          "lineNumber": 59
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "kurzor.getFullYear",
+          "lineNumber": 59
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "kurzor.getMonth",
+          "lineNumber": 59
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "kurzor.getDate",
+          "lineNumber": 59
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "kurzor.setDate",
+          "lineNumber": 61
+        },
+        {
+          "caller": "noteStreak",
+          "callee": "kurzor.getDate",
+          "lineNumber": 61
+        },
+        {
+          "caller": "heatDays",
+          "callee": "daySet",
+          "lineNumber": 69
+        },
+        {
+          "caller": "heatDays",
+          "callee": "Number.isFinite",
+          "lineNumber": 70
+        },
+        {
+          "caller": "heatDays",
+          "callee": "Math.max",
+          "lineNumber": 70
+        },
+        {
+          "caller": "heatDays",
+          "callee": "Math.floor",
+          "lineNumber": 70
+        },
+        {
+          "caller": "heatDays",
+          "callee": "dnes.getFullYear",
+          "lineNumber": 72
+        },
+        {
+          "caller": "heatDays",
+          "callee": "dnes.getMonth",
+          "lineNumber": 72
+        },
+        {
+          "caller": "heatDays",
+          "callee": "dnes.getDate",
+          "lineNumber": 72
+        },
+        {
+          "caller": "heatDays",
+          "callee": "zaklad.getFullYear",
+          "lineNumber": 75
+        },
+        {
+          "caller": "heatDays",
+          "callee": "zaklad.getMonth",
+          "lineNumber": 75
+        },
+        {
+          "caller": "heatDays",
+          "callee": "zaklad.getDate",
+          "lineNumber": 75
+        },
+        {
+          "caller": "heatDays",
+          "callee": "key",
+          "lineNumber": 76
+        },
+        {
+          "caller": "heatDays",
+          "callee": "den.getFullYear",
+          "lineNumber": 76
+        },
+        {
+          "caller": "heatDays",
+          "callee": "den.getMonth",
+          "lineNumber": 76
+        },
+        {
+          "caller": "heatDays",
+          "callee": "den.getDate",
+          "lineNumber": 76
+        },
+        {
+          "caller": "heatDays",
+          "callee": "vysledek.push",
+          "lineNumber": 77
+        },
+        {
+          "caller": "heatDays",
+          "callee": "dny.has",
+          "lineNumber": 77
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/streaks.test.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 149,
+      "nonEmptyLines": 126,
+      "functions": [
+        {
+          "name": "posun",
+          "startLine": 10,
+          "endLine": 13,
+          "params": [
+            "dny"
+          ]
+        },
+        {
+          "name": "den",
+          "startLine": 16,
+          "endLine": 24,
+          "params": [
+            "d"
+          ]
+        },
+        {
+          "name": "poznamka",
+          "startLine": 27,
+          "endLine": 29,
+          "params": [
+            "dny"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "posun",
+          "callee": "n.getFullYear",
+          "lineNumber": 12
+        },
+        {
+          "caller": "posun",
+          "callee": "n.getMonth",
+          "lineNumber": 12
+        },
+        {
+          "caller": "posun",
+          "callee": "n.getDate",
+          "lineNumber": 12
+        },
+        {
+          "caller": "den",
+          "callee": "d.getFullYear",
+          "lineNumber": 18
+        },
+        {
+          "caller": "den",
+          "callee": "String(d.getMonth() + 1).padStart",
+          "lineNumber": 20
+        },
+        {
+          "caller": "den",
+          "callee": "String",
+          "lineNumber": 20
+        },
+        {
+          "caller": "den",
+          "callee": "d.getMonth",
+          "lineNumber": 20
+        },
+        {
+          "caller": "den",
+          "callee": "String(d.getDate()).padStart",
+          "lineNumber": 22
+        },
+        {
+          "caller": "den",
+          "callee": "String",
+          "lineNumber": 22
+        },
+        {
+          "caller": "den",
+          "callee": "d.getDate",
+          "lineNumber": 22
+        },
+        {
+          "caller": "poznamka",
+          "callee": "den",
+          "lineNumber": 28
+        },
+        {
+          "caller": "poznamka",
+          "callee": "posun",
+          "lineNumber": 28
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/supabaseSync.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 850,
+      "nonEmptyLines": 779,
+      "functions": [
+        {
+          "name": "str",
+          "startLine": 37,
+          "endLine": 39,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "textOrNull",
+          "startLine": 41,
+          "endLine": 44,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "strOrEmpty",
+          "startLine": 46,
+          "endLine": 48,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "dateOrNull",
+          "startLine": 50,
+          "endLine": 57,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "isoOrNow",
+          "startLine": 59,
+          "endLine": 66,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "numOrNull",
+          "startLine": 68,
+          "endLine": 72,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "numOrZero",
+          "startLine": 74,
+          "endLine": 77,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "intOrNull",
+          "startLine": 79,
+          "endLine": 82,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "objOrEmpty",
+          "startLine": 84,
+          "endLine": 86,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "arrOrEmpty",
+          "startLine": 88,
+          "endLine": 90,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "resolveKnownIds",
+          "startLine": 92,
+          "endLine": 110,
+          "params": [
+            "options"
+          ]
+        },
+        {
+          "name": "fkOrNull",
+          "startLine": 112,
+          "endLine": 117,
+          "params": [
+            "value",
+            "knownSet"
+          ]
+        },
+        {
+          "name": "isExpensePayment",
+          "startLine": 119,
+          "endLine": 127,
+          "params": [
+            "r"
+          ]
+        },
+        {
+          "name": "toDbRow",
+          "startLine": 130,
+          "endLine": 409,
+          "params": [
+            "collection",
+            "record"
+          ]
+        },
+        {
+          "name": "fromDbRow",
+          "startLine": 412,
+          "endLine": 589,
+          "params": [
+            "collection",
+            "row"
+          ]
+        },
+        {
+          "name": "defaultStorage",
+          "startLine": 593,
+          "endLine": 599,
+          "params": []
+        },
+        {
+          "name": "readOutbox",
+          "startLine": 601,
+          "endLine": 611,
+          "params": []
+        },
+        {
+          "name": "writeOutbox",
+          "startLine": 613,
+          "endLine": 622,
+          "params": [
+            "outbox"
+          ]
+        },
+        {
+          "name": "enqueueOutbox",
+          "startLine": 625,
+          "endLine": 657,
+          "params": [
+            "outbox",
+            "entry"
+          ]
+        },
+        {
+          "name": "enqueueAndSaveOutbox",
+          "startLine": 659,
+          "endLine": 663,
+          "params": [
+            "entry"
+          ]
+        },
+        {
+          "name": "coalesceOutbox",
+          "startLine": 665,
+          "endLine": 671,
+          "params": [
+            "outbox"
+          ]
+        },
+        {
+          "name": "flushOutbox",
+          "startLine": 675,
+          "endLine": 796,
+          "params": [
+            "supabaseClient",
+            "outbox"
+          ]
+        },
+        {
+          "name": "pullAllCollections",
+          "startLine": 799,
+          "endLine": 828,
+          "params": [
+            "supabaseClient"
+          ]
+        },
+        {
+          "name": "pullReadOnlyLeads",
+          "startLine": 831,
+          "endLine": 850,
+          "params": [
+            "supabaseClient"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "OUTBOX_KEY",
+          "line": 7,
+          "isDefault": false
+        },
+        {
+          "name": "SYNC_TABLES",
+          "line": 9,
+          "isDefault": false
+        },
+        {
+          "name": "SYNC_ORDER",
+          "line": 23,
+          "isDefault": false
+        },
+        {
+          "name": "toDbRow",
+          "line": 130,
+          "isDefault": false
+        },
+        {
+          "name": "fromDbRow",
+          "line": 412,
+          "isDefault": false
+        },
+        {
+          "name": "readOutbox",
+          "line": 601,
+          "isDefault": false
+        },
+        {
+          "name": "writeOutbox",
+          "line": 613,
+          "isDefault": false
+        },
+        {
+          "name": "enqueueOutbox",
+          "line": 625,
+          "isDefault": false
+        },
+        {
+          "name": "enqueueAndSaveOutbox",
+          "line": 659,
+          "isDefault": false
+        },
+        {
+          "name": "flushOutbox",
+          "line": 675,
+          "isDefault": false
+        },
+        {
+          "name": "pullAllCollections",
+          "line": 799,
+          "isDefault": false
+        },
+        {
+          "name": "pullReadOnlyLeads",
+          "line": 831,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "str",
+          "callee": "String(value).trim",
+          "lineNumber": 38
+        },
+        {
+          "caller": "str",
+          "callee": "String",
+          "lineNumber": 38
+        },
+        {
+          "caller": "textOrNull",
+          "callee": "str",
+          "lineNumber": 42
+        },
+        {
+          "caller": "strOrEmpty",
+          "callee": "String",
+          "lineNumber": 47
+        },
+        {
+          "caller": "dateOrNull",
+          "callee": "str",
+          "lineNumber": 51
+        },
+        {
+          "caller": "dateOrNull",
+          "callee": "/^\\d{4}-\\d{2}-\\d{2}/.test",
+          "lineNumber": 53
+        },
+        {
+          "caller": "dateOrNull",
+          "callee": "s.slice",
+          "lineNumber": 53
+        },
+        {
+          "caller": "dateOrNull",
+          "callee": "Number.isNaN",
+          "lineNumber": 55
+        },
+        {
+          "caller": "dateOrNull",
+          "callee": "parsed.getTime",
+          "lineNumber": 55
+        },
+        {
+          "caller": "dateOrNull",
+          "callee": "parsed.toISOString().slice",
+          "lineNumber": 56
+        },
+        {
+          "caller": "dateOrNull",
+          "callee": "parsed.toISOString",
+          "lineNumber": 56
+        },
+        {
+          "caller": "isoOrNow",
+          "callee": "str",
+          "lineNumber": 60
+        },
+        {
+          "caller": "isoOrNow",
+          "callee": "Number.isNaN",
+          "lineNumber": 63
+        },
+        {
+          "caller": "isoOrNow",
+          "callee": "parsed.getTime",
+          "lineNumber": 63
+        },
+        {
+          "caller": "isoOrNow",
+          "callee": "parsed.toISOString",
+          "lineNumber": 63
+        },
+        {
+          "caller": "isoOrNow",
+          "callee": "new Date().toISOString",
+          "lineNumber": 65
+        },
+        {
+          "caller": "numOrNull",
+          "callee": "str",
+          "lineNumber": 69
+        },
+        {
+          "caller": "numOrNull",
+          "callee": "Number",
+          "lineNumber": 70
+        },
+        {
+          "caller": "numOrNull",
+          "callee": "Number.isFinite",
+          "lineNumber": 71
+        },
+        {
+          "caller": "numOrZero",
+          "callee": "numOrNull",
+          "lineNumber": 75
+        },
+        {
+          "caller": "intOrNull",
+          "callee": "numOrNull",
+          "lineNumber": 80
+        },
+        {
+          "caller": "intOrNull",
+          "callee": "Math.trunc",
+          "lineNumber": 81
+        },
+        {
+          "caller": "objOrEmpty",
+          "callee": "Array.isArray",
+          "lineNumber": 85
+        },
+        {
+          "caller": "arrOrEmpty",
+          "callee": "Array.isArray",
+          "lineNumber": 89
+        },
+        {
+          "caller": "toSet",
+          "callee": "Array.isArray",
+          "lineNumber": 99
+        },
+        {
+          "caller": "toSet",
+          "callee": "explicit.map",
+          "lineNumber": 99
+        },
+        {
+          "caller": "toSet",
+          "callee": "String",
+          "lineNumber": 99
+        },
+        {
+          "caller": "toSet",
+          "callee": "Array.isArray",
+          "lineNumber": 100
+        },
+        {
+          "caller": "toSet",
+          "callee": "list.filter((r) => r && r.id != null).map",
+          "lineNumber": 101
+        },
+        {
+          "caller": "toSet",
+          "callee": "list.filter",
+          "lineNumber": 101
+        },
+        {
+          "caller": "toSet",
+          "callee": "String",
+          "lineNumber": 101
+        },
+        {
+          "caller": "resolveKnownIds",
+          "callee": "toSet",
+          "lineNumber": 107
+        },
+        {
+          "caller": "resolveKnownIds",
+          "callee": "toSet",
+          "lineNumber": 108
+        },
+        {
+          "caller": "fkOrNull",
+          "callee": "textOrNull",
+          "lineNumber": 113
+        },
+        {
+          "caller": "fkOrNull",
+          "callee": "knownSet.has",
+          "lineNumber": 115
+        },
+        {
+          "caller": "isExpensePayment",
+          "callee": "str(\n    r.typ || r.type || r.kind || r.druh || (r.data && r.data.typ)\n  ).toLowerCase",
+          "lineNumber": 120
+        },
+        {
+          "caller": "isExpensePayment",
+          "callee": "str",
+          "lineNumber": 120
+        },
+        {
+          "caller": "isExpensePayment",
+          "callee": "[\"expense\", \"out\", \"vydaj\", \"naklad\", \"debit\"].includes",
+          "lineNumber": 123
+        },
+        {
+          "caller": "isExpensePayment",
+          "callee": "[\"income\", \"in\", \"prijem\", \"credit\"].includes",
+          "lineNumber": 124
+        },
+        {
+          "caller": "isExpensePayment",
+          "callee": "numOrNull",
+          "lineNumber": 125
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "resolveKnownIds",
+          "lineNumber": 132
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "objOrEmpty",
+          "lineNumber": 133
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "str",
+          "lineNumber": 135
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "Boolean",
+          "lineNumber": 136
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "isoOrNow",
+          "lineNumber": 137
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 141
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 141
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "str",
+          "lineNumber": 144
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 145
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 146
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 147
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 148
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 149
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 150
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 151
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 152
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 153
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 162
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "fkOrNull",
+          "lineNumber": 163
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "str",
+          "lineNumber": 164
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 165
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "intOrNull",
+          "lineNumber": 166
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 167
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "numOrNull",
+          "lineNumber": 168
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "numOrNull",
+          "lineNumber": 169
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 170
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "numOrNull",
+          "lineNumber": 171
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 172
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "arrOrEmpty",
+          "lineNumber": 173
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "arrOrEmpty",
+          "lineNumber": 174
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "arrOrEmpty",
+          "lineNumber": 175
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "strOrEmpty",
+          "lineNumber": 176
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 182
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 182
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "str(r.stav || r.status).toLowerCase",
+          "lineNumber": 184
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "str",
+          "lineNumber": 184
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 193
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "fkOrNull",
+          "lineNumber": 194
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "fkOrNull",
+          "lineNumber": 195
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "Math.abs",
+          "lineNumber": 196
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "numOrZero",
+          "lineNumber": 196
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 197
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 198
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 199
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 201
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "strOrEmpty",
+          "lineNumber": 202
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "isExpensePayment",
+          "lineNumber": 208
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 210
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 211
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 212
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "Math.abs",
+          "lineNumber": 213
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "numOrZero",
+          "lineNumber": 213
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "fkOrNull",
+          "lineNumber": 222
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 223
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 230
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 231
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "numOrNull",
+          "lineNumber": 233
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "numOrNull",
+          "lineNumber": 234
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "numOrNull",
+          "lineNumber": 235
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "Boolean",
+          "lineNumber": 241
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 243
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 243
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "new Date().toISOString().slice",
+          "lineNumber": 243
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "new Date().toISOString",
+          "lineNumber": 243
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "str",
+          "lineNumber": 247
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "intOrNull",
+          "lineNumber": 248
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 249
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "fkOrNull",
+          "lineNumber": 252
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "fkOrNull",
+          "lineNumber": 253
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 254
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "strOrEmpty",
+          "lineNumber": 255
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "new Date().toISOString().slice",
+          "lineNumber": 263
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "new Date().toISOString",
+          "lineNumber": 263
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 265
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "str",
+          "lineNumber": 269
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 270
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 271
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "strOrEmpty",
+          "lineNumber": 273
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "str",
+          "lineNumber": 281
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 282
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 283
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 284
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "strOrEmpty",
+          "lineNumber": 285
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "isoOrNow",
+          "lineNumber": 286
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 292
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 292
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "(textOrNull(r.mena) ?? textOrNull(baseData.mena) ?? \"CZK\").toUpperCase",
+          "lineNumber": 293
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 293
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 293
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "[\"CZK\", \"EUR\", \"USD\"].includes",
+          "lineNumber": 294
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 295
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 295
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "str",
+          "lineNumber": 302
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "Math.abs",
+          "lineNumber": 303
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "numOrZero",
+          "lineNumber": 303
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 304
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 305
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "str(r.typ || r.druh || baseData.typ).toLowerCase",
+          "lineNumber": 311
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "str",
+          "lineNumber": 311
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 328
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "str",
+          "lineNumber": 329
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 330
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "/T\\d{2}:\\d{2}/.test",
+          "lineNumber": 331
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "Number.isNaN",
+          "lineNumber": 333
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "parsedDatum.getTime",
+          "lineNumber": 333
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "String(parsedDatum.getHours()).padStart",
+          "lineNumber": 335
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "String",
+          "lineNumber": 335
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "parsedDatum.getHours",
+          "lineNumber": 335
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "String(parsedDatum.getMinutes()).padStart",
+          "lineNumber": 337
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "String",
+          "lineNumber": 337
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "parsedDatum.getMinutes",
+          "lineNumber": 337
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "fkOrNull",
+          "lineNumber": 344
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 345
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 346
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 348
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 351
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 352
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 353
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 354
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "strOrEmpty",
+          "lineNumber": 355
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "str(r.stav || baseData.stav || \"draft\").toLowerCase",
+          "lineNumber": 361
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "str",
+          "lineNumber": 361
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "[\"draft\", \"sent\", \"approved\", \"rejected\"].includes",
+          "lineNumber": 362
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "str",
+          "lineNumber": 363
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 364
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "Math.abs",
+          "lineNumber": 365
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "numOrZero",
+          "lineNumber": 365
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 366
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 367
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "strOrEmpty",
+          "lineNumber": 379
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "str(r.cyklus || baseData.cyklus || \"monthly\").toLowerCase",
+          "lineNumber": 385
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "str",
+          "lineNumber": 385
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "[\"one-off\", \"monthly\", \"yearly\"].includes",
+          "lineNumber": 386
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "str(r.stav || baseData.stav || \"active\").toLowerCase",
+          "lineNumber": 387
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "str",
+          "lineNumber": 387
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "[\"active\", \"pending\", \"ended\"].includes",
+          "lineNumber": 388
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 389
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "Math.abs",
+          "lineNumber": 390
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "numOrZero",
+          "lineNumber": 390
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 397
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "str",
+          "lineNumber": 399
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 401
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 402
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "intOrNull",
+          "lineNumber": 403
+        },
+        {
+          "caller": "toDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 404
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "objOrEmpty",
+          "lineNumber": 414
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 417
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "arrOrEmpty",
+          "lineNumber": 433
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "arrOrEmpty",
+          "lineNumber": 434
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "arrOrEmpty",
+          "lineNumber": 435
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "str(row.stav).toLowerCase",
+          "lineNumber": 441
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "str",
+          "lineNumber": 441
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 449
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "isExpensePayment",
+          "lineNumber": 455
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "Math.abs",
+          "lineNumber": 457
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "numOrZero",
+          "lineNumber": 457
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 458
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 464
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 465
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "Boolean",
+          "lineNumber": 473
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "/^\\d{4}-\\d{2}-\\d{2}/.test",
+          "lineNumber": 475
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "row.hotovo.slice",
+          "lineNumber": 476
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "/^\\d{4}-\\d{2}-\\d{2}/.test",
+          "lineNumber": 489
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "row.splneno.slice",
+          "lineNumber": 490
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "new Date().toISOString().slice",
+          "lineNumber": 492
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "new Date().toISOString",
+          "lineNumber": 492
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "str",
+          "lineNumber": 512
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "str(data.mena || \"CZK\").toUpperCase",
+          "lineNumber": 513
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "str",
+          "lineNumber": 513
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "[\"CZK\", \"EUR\", \"USD\"].includes",
+          "lineNumber": 514
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 521
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "str(data.typ || row.druh || row.typ).toLowerCase",
+          "lineNumber": 527
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "str",
+          "lineNumber": 527
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 537
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 538
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 539
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "str(row.stav ?? data.stav ?? \"draft\").toLowerCase",
+          "lineNumber": 549
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "str",
+          "lineNumber": 549
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "[\"draft\", \"sent\", \"approved\", \"rejected\"].includes",
+          "lineNumber": 550
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "Math.abs",
+          "lineNumber": 551
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "numOrZero",
+          "lineNumber": 551
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "str",
+          "lineNumber": 554
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 555
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 558
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 559
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "str(row.cyklus ?? data.cyklus ?? \"monthly\").toLowerCase",
+          "lineNumber": 565
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "str",
+          "lineNumber": 565
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "[\"one-off\", \"monthly\", \"yearly\"].includes",
+          "lineNumber": 566
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "str(row.stav ?? data.stav ?? \"active\").toLowerCase",
+          "lineNumber": 567
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "str",
+          "lineNumber": 567
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "[\"active\", \"pending\", \"ended\"].includes",
+          "lineNumber": 568
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "Math.abs",
+          "lineNumber": 569
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "numOrZero",
+          "lineNumber": 569
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 570
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "str",
+          "lineNumber": 576
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 580
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "dateOrNull",
+          "lineNumber": 581
+        },
+        {
+          "caller": "fromDbRow",
+          "callee": "textOrNull",
+          "lineNumber": 583
+        },
+        {
+          "caller": "readOutbox",
+          "callee": "defaultStorage",
+          "lineNumber": 601
+        },
+        {
+          "caller": "readOutbox",
+          "callee": "storage.getItem",
+          "lineNumber": 604
+        },
+        {
+          "caller": "readOutbox",
+          "callee": "JSON.parse",
+          "lineNumber": 606
+        },
+        {
+          "caller": "readOutbox",
+          "callee": "Array.isArray",
+          "lineNumber": 607
+        },
+        {
+          "caller": "readOutbox",
+          "callee": "parsed.filter",
+          "lineNumber": 607
+        },
+        {
+          "caller": "writeOutbox",
+          "callee": "defaultStorage",
+          "lineNumber": 613
+        },
+        {
+          "caller": "writeOutbox",
+          "callee": "Array.isArray",
+          "lineNumber": 616
+        },
+        {
+          "caller": "writeOutbox",
+          "callee": "storage.removeItem",
+          "lineNumber": 617
+        },
+        {
+          "caller": "writeOutbox",
+          "callee": "storage.setItem",
+          "lineNumber": 618
+        },
+        {
+          "caller": "writeOutbox",
+          "callee": "JSON.stringify",
+          "lineNumber": 618
+        },
+        {
+          "caller": "enqueueOutbox",
+          "callee": "Array.isArray",
+          "lineNumber": 626
+        },
+        {
+          "caller": "enqueueOutbox",
+          "callee": "String",
+          "lineNumber": 631
+        },
+        {
+          "caller": "enqueueOutbox",
+          "callee": "(now instanceof Date ? now : new Date(now)).toISOString",
+          "lineNumber": 647
+        },
+        {
+          "caller": "enqueueOutbox",
+          "callee": "list.findIndex",
+          "lineNumber": 650
+        },
+        {
+          "caller": "enqueueOutbox",
+          "callee": "String",
+          "lineNumber": 650
+        },
+        {
+          "caller": "enqueueOutbox",
+          "callee": "list.push",
+          "lineNumber": 655
+        },
+        {
+          "caller": "enqueueAndSaveOutbox",
+          "callee": "defaultStorage",
+          "lineNumber": 659
+        },
+        {
+          "caller": "enqueueAndSaveOutbox",
+          "callee": "enqueueOutbox",
+          "lineNumber": 660
+        },
+        {
+          "caller": "enqueueAndSaveOutbox",
+          "callee": "readOutbox",
+          "lineNumber": 660
+        },
+        {
+          "caller": "enqueueAndSaveOutbox",
+          "callee": "writeOutbox",
+          "lineNumber": 661
+        },
+        {
+          "caller": "coalesceOutbox",
+          "callee": "Array.isArray",
+          "lineNumber": 667
+        },
+        {
+          "caller": "coalesceOutbox",
+          "callee": "enqueueOutbox",
+          "lineNumber": 668
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "coalesceOutbox",
+          "lineNumber": 676
+        },
+        {
+          "caller": "verifyActiveUser",
+          "callee": "supabaseClient.auth.getSession",
+          "lineNumber": 704
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "verifyActiveUser",
+          "lineNumber": 713
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "resolveKnownIds",
+          "lineNumber": 726
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "augmentedKnown.clients.add",
+          "lineNumber": 733
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "String",
+          "lineNumber": 733
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "augmentedKnown.jobs.add",
+          "lineNumber": 736
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "String",
+          "lineNumber": 736
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "byCollection.set",
+          "lineNumber": 741
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "byCollection.has",
+          "lineNumber": 743
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "byCollection.get(item.collection).push",
+          "lineNumber": 744
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "byCollection.get",
+          "lineNumber": 744
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "byCollection.get",
+          "lineNumber": 755
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "verifyActiveUser",
+          "lineNumber": 758
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "SYNC_ORDER.slice",
+          "lineNumber": 761
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "remaining.push",
+          "lineNumber": 762
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "byCollection.get",
+          "lineNumber": 762
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "items.map",
+          "lineNumber": 768
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "toDbRow",
+          "lineNumber": 768
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "supabaseClient.from(table).upsert",
+          "lineNumber": 770
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "supabaseClient.from",
+          "lineNumber": 770
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "errors.push",
+          "lineNumber": 772
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "remaining.push",
+          "lineNumber": 773
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "errors.push",
+          "lineNumber": 778
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "remaining.push",
+          "lineNumber": 779
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "options.writeOutbox",
+          "lineNumber": 784
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "writeOutbox",
+          "lineNumber": 786
+        },
+        {
+          "caller": "pullAllCollections",
+          "callee": "supabaseClient.from(table).select",
+          "lineNumber": 810
+        },
+        {
+          "caller": "pullAllCollections",
+          "callee": "supabaseClient.from",
+          "lineNumber": 810
+        },
+        {
+          "caller": "pullAllCollections",
+          "callee": "errors.push",
+          "lineNumber": 813
+        },
+        {
+          "caller": "pullAllCollections",
+          "callee": "(data || []).map",
+          "lineNumber": 815
+        },
+        {
+          "caller": "pullAllCollections",
+          "callee": "fromDbRow",
+          "lineNumber": 815
+        },
+        {
+          "caller": "pullAllCollections",
+          "callee": "errors.push",
+          "lineNumber": 819
+        },
+        {
+          "caller": "pullReadOnlyLeads",
+          "callee": "supabaseClient.from(\"li_leads\").select",
+          "lineNumber": 836
+        },
+        {
+          "caller": "pullReadOnlyLeads",
+          "callee": "supabaseClient.from",
+          "lineNumber": 836
+        },
+        {
+          "caller": "pullReadOnlyLeads",
+          "callee": "supabaseClient.from(\"li_leads\").select",
+          "lineNumber": 838
+        },
+        {
+          "caller": "pullReadOnlyLeads",
+          "callee": "supabaseClient.from",
+          "lineNumber": 838
+        },
+        {
+          "caller": "pullReadOnlyLeads",
+          "callee": "(Array.isArray(res.data) ? res.data : [])\n      .map((row) => mapLiLeadToLead(row))\n      .filter",
+          "lineNumber": 843
+        },
+        {
+          "caller": "pullReadOnlyLeads",
+          "callee": "(Array.isArray(res.data) ? res.data : [])\n      .map",
+          "lineNumber": 843
+        },
+        {
+          "caller": "pullReadOnlyLeads",
+          "callee": "Array.isArray",
+          "lineNumber": 843
+        },
+        {
+          "caller": "pullReadOnlyLeads",
+          "callee": "mapLiLeadToLead",
+          "lineNumber": 844
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 12,
+        "functionCount": 24,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/supabaseSync.test.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 596,
+      "nonEmptyLines": 552,
+      "functions": [
+        {
+          "name": "memoryStorage",
+          "startLine": 30,
+          "endLine": 37,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "memoryStorage",
+          "callee": "map.has",
+          "lineNumber": 33
+        },
+        {
+          "caller": "memoryStorage",
+          "callee": "map.get",
+          "lineNumber": 33
+        },
+        {
+          "caller": "memoryStorage",
+          "callee": "map.set",
+          "lineNumber": 34
+        },
+        {
+          "caller": "memoryStorage",
+          "callee": "String",
+          "lineNumber": 34
+        },
+        {
+          "caller": "memoryStorage",
+          "callee": "map.delete",
+          "lineNumber": 35
+        }
+      ],
+      "metrics": {
+        "importCount": 5,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,1220 @@
+{
+  "nodes": [
+    {
+      "id": "file:build.mjs",
+      "type": "file",
+      "name": "build.mjs",
+      "filePath": "build.mjs",
+      "summary": "Bundles React + CSS into a single HTML via esbuild; then a hard check rejects forbidden Unicode dashes (U+2010-U+2015, U+2212) in CSS and JS and writes dist/index.html.",
+      "tags": [
+        "build",
+        "bundler",
+        "esbuild",
+        "pwa-build"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:docs/28-d87-design.md",
+      "type": "file",
+      "name": "28-d87-design.md",
+      "filePath": "docs/28-d87-design.md",
+      "summary": "Design doc D87: complete rebuild of the app based on Whoop and Fomo (19. listopadu 2026); decisions in Kontext and Rozhodnutí sections.",
+      "tags": [
+        "design",
+        "decision",
+        "d87"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:docs/29-market-tracker.md",
+      "type": "file",
+      "name": "29-market-tracker.md",
+      "filePath": "docs/29-market-tracker.md",
+      "summary": "Market tracker doc D88 based on Fomo (19. listopadu 2026): context and decision notes.",
+      "tags": [
+        "market-tracker",
+        "docs",
+        "d88"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:hunter/data/nasucho-http.jsonl",
+      "type": "file",
+      "name": "nasucho-http.jsonl",
+      "filePath": "hunter/data/nasucho-http.jsonl",
+      "summary": "LLM traffic log with 4 JSONL records: Nemotron 3.5 Lightning chat logs (system prompt + messages) from the hunter app.",
+      "tags": [
+        "traffic",
+        "nemotron",
+        "jsonl"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:hunter/data/nasucho-prime.jsonl",
+      "type": "file",
+      "name": "nasucho-prime.jsonl",
+      "filePath": "hunter/data/nasucho-prime.jsonl",
+      "summary": "Empty JSONL traffic log - no records recorded yet.",
+      "tags": [
+        "traffic",
+        "jsonl",
+        "empty"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/App.jsx",
+      "type": "file",
+      "name": "App.jsx",
+      "filePath": "src/App.jsx",
+      "summary": "Top-level app component: initializes theme mode and hash route, syncs with the system dark preference, listens for hash changes.",
+      "tags": [
+        "entry-point",
+        "routing",
+        "theme",
+        "hash-routing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/AlertForm.jsx",
+      "type": "file",
+      "name": "AlertForm.jsx",
+      "filePath": "src/components/AlertForm.jsx",
+      "summary": "Alert form: creates an alert via the selected coin and validates fields on submit.",
+      "tags": [
+        "alerts",
+        "form",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/AlertRow.jsx",
+      "type": "file",
+      "name": "AlertRow.jsx",
+      "filePath": "src/components/AlertRow.jsx",
+      "summary": "Renders one active alert with price, target, direction and remove button.",
+      "tags": [
+        "alerts",
+        "row",
+        "display"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/BigNumber.jsx",
+      "type": "file",
+      "name": "BigNumber.jsx",
+      "filePath": "src/components/BigNumber.jsx",
+      "summary": "Large formatted stat card displaying a single number with tone class.",
+      "tags": [
+        "stat-card",
+        "formatting",
+        "display"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/Card.jsx",
+      "type": "file",
+      "name": "Card.jsx",
+      "filePath": "src/components/Card.jsx",
+      "summary": "Simple bordered card wrapper with stat-card and app-card classes.",
+      "tags": [
+        "card",
+        "container",
+        "layout"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/CoinCard.jsx",
+      "type": "file",
+      "name": "CoinCard.jsx",
+      "filePath": "src/components/CoinCard.jsx",
+      "summary": "Coin card: symbol, price, 24h change, market cap, volume, supply and a price sparkline.",
+      "tags": [
+        "coin",
+        "card",
+        "sparkline",
+        "price"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/CoinSparkline.jsx",
+      "type": "file",
+      "name": "CoinSparkline.jsx",
+      "filePath": "src/components/CoinSparkline.jsx",
+      "summary": "Small SVG line chart of price history.",
+      "tags": [
+        "sparkline",
+        "chart",
+        "coin"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/Converter.jsx",
+      "type": "file",
+      "name": "Converter.jsx",
+      "filePath": "src/components/Converter.jsx",
+      "summary": "Crypto-to-fiat converter with amount input, coin selector and swap controls.",
+      "tags": [
+        "crypto",
+        "converter",
+        "form"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/CryptoRow.jsx",
+      "type": "file",
+      "name": "CryptoRow.jsx",
+      "filePath": "src/components/CryptoRow.jsx",
+      "summary": "Row rendering one crypto asset: symbol, price and 24h change badge.",
+      "tags": [
+        "crypto",
+        "row",
+        "price"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/EmptyState.jsx",
+      "type": "file",
+      "name": "EmptyState.jsx",
+      "filePath": "src/components/EmptyState.jsx",
+      "summary": "Empty state shown when there are no alerts yet.",
+      "tags": [
+        "empty-state",
+        "cta",
+        "no-data"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/Gauge.jsx",
+      "type": "file",
+      "name": "Gauge.jsx",
+      "filePath": "src/components/Gauge.jsx",
+      "summary": "Circular progress gauge for a value against a max.",
+      "tags": [
+        "gauge",
+        "progress",
+        "ring"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/GlobalStats.jsx",
+      "type": "file",
+      "name": "GlobalStats.jsx",
+      "filePath": "src/components/GlobalStats.jsx",
+      "summary": "Global market stats row: market cap, volume, change, with skeleton tiles while loading.",
+      "tags": [
+        "market",
+        "stats",
+        "skeleton"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/Heatmap.jsx",
+      "type": "file",
+      "name": "Heatmap.jsx",
+      "filePath": "src/components/Heatmap.jsx",
+      "summary": "Market heatmap grid built from markets (percent-colored cells).",
+      "tags": [
+        "heatmap",
+        "grid",
+        "market"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/MarketSearch.jsx",
+      "type": "file",
+      "name": "MarketSearch.jsx",
+      "filePath": "src/components/MarketSearch.jsx",
+      "summary": "Search input filtering markets by id, symbol or name.",
+      "tags": [
+        "market",
+        "search",
+        "filter"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/MarketSkeleton.jsx",
+      "type": "file",
+      "name": "MarketSkeleton.jsx",
+      "filePath": "src/components/MarketSkeleton.jsx",
+      "summary": "Skeleton rows for the market table while data loads.",
+      "tags": [
+        "market",
+        "skeleton",
+        "loading"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/MarketTable.jsx",
+      "type": "file",
+      "name": "MarketTable.jsx",
+      "filePath": "src/components/MarketTable.jsx",
+      "summary": "Sortable market table: symbol, price, 24h change, market cap, volume.",
+      "tags": [
+        "market",
+        "table",
+        "sort"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/components/PriceChart.jsx",
+      "type": "file",
+      "name": "PriceChart.jsx",
+      "filePath": "src/components/PriceChart.jsx",
+      "summary": "SVG line chart of price over time.",
+      "tags": [
+        "chart",
+        "svg",
+        "price"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/ProgressRing.jsx",
+      "type": "file",
+      "name": "ProgressRing.jsx",
+      "filePath": "src/components/ProgressRing.jsx",
+      "summary": "Radial progress ring for a value against a max.",
+      "tags": [
+        "progress",
+        "ring",
+        "visualization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/RankBadge.jsx",
+      "type": "file",
+      "name": "RankBadge.jsx",
+      "filePath": "src/components/RankBadge.jsx",
+      "summary": "Badge showing a coin's rank among TOP coins.",
+      "tags": [
+        "rank",
+        "badge",
+        "display"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/Segmented.jsx",
+      "type": "file",
+      "name": "Segmented.jsx",
+      "filePath": "src/components/Segmented.jsx",
+      "summary": "Segmented control with two options.",
+      "tags": [
+        "segmented",
+        "control",
+        "ui"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/App.jsx:Shell",
+      "type": "function",
+      "name": "Shell",
+      "filePath": "src/App.jsx",
+      "lineRange": [
+        103,
+        141
+      ],
+      "summary": "Shell layout: navbar plus routed panel; syncs route changes back to window hash.",
+      "tags": [
+        "shell",
+        "layout",
+        "routing",
+        "theme"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/App.jsx:App",
+      "type": "function",
+      "name": "App",
+      "filePath": "src/App.jsx",
+      "lineRange": [
+        143,
+        186
+      ],
+      "summary": "Top-level app component: initializes theme, route and listeners, mounts Shell and routed content.",
+      "tags": [
+        "entry-point",
+        "routing",
+        "theme"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/AlertForm.jsx:AlertForm",
+      "type": "function",
+      "name": "AlertForm",
+      "filePath": "src/components/AlertForm.jsx",
+      "lineRange": [
+        9,
+        101
+      ],
+      "summary": "Creates an alert: loads the selected coin, validates fields on submit and calls addAlert.",
+      "tags": [
+        "alerts",
+        "form",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/AlertRow.jsx:Direction",
+      "type": "function",
+      "name": "Direction",
+      "filePath": "src/components/AlertRow.jsx",
+      "lineRange": [
+        8,
+        17
+      ],
+      "summary": "Small label component for the alert direction (up/down).",
+      "tags": [
+        "alerts",
+        "label",
+        "direction"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/AlertRow.jsx:AlertRow",
+      "type": "function",
+      "name": "AlertRow",
+      "filePath": "src/components/AlertRow.jsx",
+      "lineRange": [
+        21,
+        48
+      ],
+      "summary": "Renders one active alert: price, target, direction badge and remove button.",
+      "tags": [
+        "alerts",
+        "row",
+        "display"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/BigNumber.jsx:BigNumber",
+      "type": "function",
+      "name": "BigNumber",
+      "filePath": "src/components/BigNumber.jsx",
+      "lineRange": [
+        20,
+        39
+      ],
+      "summary": "Stat card displaying a large formatted number with a tone class.",
+      "tags": [
+        "stat-card",
+        "formatting",
+        "display"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/Card.jsx:Card",
+      "type": "function",
+      "name": "Card",
+      "filePath": "src/components/Card.jsx",
+      "lineRange": [
+        11,
+        40
+      ],
+      "summary": "Simple bordered card wrapper combining stat-card and app-card classes.",
+      "tags": [
+        "card",
+        "container",
+        "layout"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/CoinCard.jsx:PriceChange",
+      "type": "function",
+      "name": "PriceChange",
+      "filePath": "src/components/CoinCard.jsx",
+      "lineRange": [
+        27,
+        46
+      ],
+      "summary": "Renders the 24h price change with colored styling and percentage formatting.",
+      "tags": [
+        "coin",
+        "change",
+        "badge"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/CoinCard.jsx:CoinCard",
+      "type": "function",
+      "name": "CoinCard",
+      "filePath": "src/components/CoinCard.jsx",
+      "lineRange": [
+        48,
+        119
+      ],
+      "summary": "Coin card: symbol, price, 24h change, market cap, volume, supply and a price sparkline.",
+      "tags": [
+        "coin",
+        "card",
+        "sparkline",
+        "price"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/CoinSparkline.jsx:cisla",
+      "type": "function",
+      "name": "cisla",
+      "filePath": "src/components/CoinSparkline.jsx",
+      "lineRange": [
+        11,
+        27
+      ],
+      "summary": "Parses raw price data (arrays or flat numbers) into cleaned numeric points.",
+      "tags": [
+        "sparkline",
+        "parser",
+        "data"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/CoinSparkline.jsx:CoinSparkline",
+      "type": "function",
+      "name": "CoinSparkline",
+      "filePath": "src/components/CoinSparkline.jsx",
+      "lineRange": [
+        29,
+        126
+      ],
+      "summary": "SVG line sparkline of price points with axis scaling and labels.",
+      "tags": [
+        "sparkline",
+        "chart",
+        "svg"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/Converter.jsx:CoinSelect",
+      "type": "function",
+      "name": "CoinSelect",
+      "filePath": "src/components/Converter.jsx",
+      "lineRange": [
+        49,
+        67
+      ],
+      "summary": "Select dropdown listing coin options for the converter.",
+      "tags": [
+        "crypto",
+        "select",
+        "dropdown"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/Converter.jsx:Converter",
+      "type": "function",
+      "name": "Converter",
+      "filePath": "src/components/Converter.jsx",
+      "lineRange": [
+        69,
+        161
+      ],
+      "summary": "Crypto-to-fiat converter: amount input, coin selector, price conversion and rate display.",
+      "tags": [
+        "crypto",
+        "converter",
+        "form"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/CryptoRow.jsx:Zmena",
+      "type": "function",
+      "name": "Zmena",
+      "filePath": "src/components/CryptoRow.jsx",
+      "lineRange": [
+        8,
+        25
+      ],
+      "summary": "24h change badge for a crypto row.",
+      "tags": [
+        "crypto",
+        "change",
+        "badge"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/CryptoRow.jsx:Kostra",
+      "type": "function",
+      "name": "Kostra",
+      "filePath": "src/components/CryptoRow.jsx",
+      "lineRange": [
+        28,
+        40
+      ],
+      "summary": "Skeleton placeholders for a crypto row.",
+      "tags": [
+        "crypto",
+        "skeleton",
+        "loading"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/CryptoRow.jsx:CryptoRow",
+      "type": "function",
+      "name": "CryptoRow",
+      "filePath": "src/components/CryptoRow.jsx",
+      "lineRange": [
+        42,
+        72
+      ],
+      "summary": "Row rendering one crypto asset: symbol, price and 24h change.",
+      "tags": [
+        "crypto",
+        "row",
+        "display"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/EmptyState.jsx:EmptyState",
+      "type": "function",
+      "name": "EmptyState",
+      "filePath": "src/components/EmptyState.jsx",
+      "lineRange": [
+        6,
+        22
+      ],
+      "summary": "Empty state shown when there are no alerts yet.",
+      "tags": [
+        "empty-state",
+        "cta",
+        "no-data"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/Gauge.jsx:Gauge",
+      "type": "function",
+      "name": "Gauge",
+      "filePath": "src/components/Gauge.jsx",
+      "lineRange": [
+        23,
+        78
+      ],
+      "summary": "Circular progress gauge for a value against a max with colored recovery status.",
+      "tags": [
+        "gauge",
+        "progress",
+        "status"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/GlobalStats.jsx:MarketChange",
+      "type": "function",
+      "name": "MarketChange",
+      "filePath": "src/components/GlobalStats.jsx",
+      "lineRange": [
+        43,
+        57
+      ],
+      "summary": "Displays the global market change with percent formatting and color.",
+      "tags": [
+        "market",
+        "change",
+        "trend"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/GlobalStats.jsx:SkeletonTiles",
+      "type": "function",
+      "name": "SkeletonTiles",
+      "filePath": "src/components/GlobalStats.jsx",
+      "lineRange": [
+        60,
+        73
+      ],
+      "summary": "Four skeleton tiles rendered while global stats load.",
+      "tags": [
+        "market",
+        "skeleton",
+        "loading"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/GlobalStats.jsx:GlobalStats",
+      "type": "function",
+      "name": "GlobalStats",
+      "filePath": "src/components/GlobalStats.jsx",
+      "lineRange": [
+        75,
+        97
+      ],
+      "summary": "Row of global market stats: market cap, volume, change.",
+      "tags": [
+        "market",
+        "stats",
+        "display"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/Heatmap.jsx:jmena",
+      "type": "function",
+      "name": "jmena",
+      "filePath": "src/components/Heatmap.jsx",
+      "lineRange": [
+        9,
+        21
+      ],
+      "summary": "Builds a symbol-name lookup map from markets.",
+      "tags": [
+        "heatmap",
+        "lookup",
+        "names"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/Heatmap.jsx:Heatmap",
+      "type": "function",
+      "name": "Heatmap",
+      "filePath": "src/components/Heatmap.jsx",
+      "lineRange": [
+        23,
+        65
+      ],
+      "summary": "Renders the market heatmap grid from markets data.",
+      "tags": [
+        "heatmap",
+        "grid",
+        "market"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/MarketTable.jsx:Zmena",
+      "type": "function",
+      "name": "Zmena",
+      "filePath": "src/components/MarketTable.jsx",
+      "lineRange": [
+        31,
+        48
+      ],
+      "summary": "24h change badge in the market table.",
+      "tags": [
+        "table",
+        "change",
+        "badge"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/MarketTable.jsx:Hlavicka",
+      "type": "function",
+      "name": "Hlavicka",
+      "filePath": "src/components/MarketTable.jsx",
+      "lineRange": [
+        51,
+        86
+      ],
+      "summary": "Header row with sortable columns and number/chart styling.",
+      "tags": [
+        "table",
+        "header",
+        "sort"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/MarketTable.jsx:Kostra",
+      "type": "function",
+      "name": "Kostra",
+      "filePath": "src/components/MarketTable.jsx",
+      "lineRange": [
+        89,
+        106
+      ],
+      "summary": "Skeleton rows for the market table while data loads.",
+      "tags": [
+        "table",
+        "skeleton",
+        "loading"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/MarketTable.jsx:MarketTable",
+      "type": "function",
+      "name": "MarketTable",
+      "filePath": "src/components/MarketTable.jsx",
+      "lineRange": [
+        115,
+        239
+      ],
+      "summary": "Sortable market table: symbol, price, 24h change, market cap, volume.",
+      "tags": [
+        "market",
+        "table",
+        "sort"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/PriceChart.jsx:PriceChart",
+      "type": "function",
+      "name": "PriceChart",
+      "filePath": "src/components/PriceChart.jsx",
+      "lineRange": [
+        19,
+        127
+      ],
+      "summary": "SVG line chart of price over time from raw data points.",
+      "tags": [
+        "chart",
+        "svg",
+        "price"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/ProgressRing.jsx:ProgressRing",
+      "type": "function",
+      "name": "ProgressRing",
+      "filePath": "src/components/ProgressRing.jsx",
+      "lineRange": [
+        14,
+        44
+      ],
+      "summary": "Radial progress ring showing a value against a max.",
+      "tags": [
+        "progress",
+        "ring",
+        "visualization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/RankBadge.jsx:RankBadge",
+      "type": "function",
+      "name": "RankBadge",
+      "filePath": "src/components/RankBadge.jsx",
+      "lineRange": [
+        10,
+        16
+      ],
+      "summary": "Badge showing a coin's rank among TOP coins.",
+      "tags": [
+        "rank",
+        "badge",
+        "display"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/Segmented.jsx:Segmented",
+      "type": "function",
+      "name": "Segmented",
+      "filePath": "src/components/Segmented.jsx",
+      "lineRange": [
+        11,
+        47
+      ],
+      "summary": "Segmented control with two options.",
+      "tags": [
+        "segmented",
+        "control",
+        "ui"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/App.jsx",
+      "target": "function:src/App.jsx:App",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/AlertForm.jsx",
+      "target": "function:src/components/AlertForm.jsx:AlertForm",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/AlertRow.jsx",
+      "target": "function:src/components/AlertRow.jsx:AlertRow",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/BigNumber.jsx",
+      "target": "function:src/components/BigNumber.jsx:BigNumber",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/Card.jsx",
+      "target": "function:src/components/Card.jsx:Card",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/CoinCard.jsx",
+      "target": "function:src/components/CoinCard.jsx:CoinCard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/CoinSparkline.jsx",
+      "target": "function:src/components/CoinSparkline.jsx:CoinSparkline",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/Converter.jsx",
+      "target": "function:src/components/Converter.jsx:Converter",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/CryptoRow.jsx",
+      "target": "function:src/components/CryptoRow.jsx:CryptoRow",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/EmptyState.jsx",
+      "target": "function:src/components/EmptyState.jsx:EmptyState",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/Gauge.jsx",
+      "target": "function:src/components/Gauge.jsx:Gauge",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/GlobalStats.jsx",
+      "target": "function:src/components/GlobalStats.jsx:GlobalStats",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/Heatmap.jsx",
+      "target": "function:src/components/Heatmap.jsx:Heatmap",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/MarketTable.jsx",
+      "target": "function:src/components/MarketTable.jsx:MarketTable",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/PriceChart.jsx",
+      "target": "function:src/components/PriceChart.jsx:PriceChart",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/ProgressRing.jsx",
+      "target": "function:src/components/ProgressRing.jsx:ProgressRing",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/RankBadge.jsx",
+      "target": "function:src/components/RankBadge.jsx:RankBadge",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/Segmented.jsx",
+      "target": "function:src/components/Segmented.jsx:Segmented",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/App.jsx",
+      "target": "function:src/App.jsx:Shell",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/App.jsx",
+      "target": "function:src/App.jsx:App",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/AlertForm.jsx",
+      "target": "function:src/components/AlertForm.jsx:AlertForm",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/AlertRow.jsx",
+      "target": "function:src/components/AlertRow.jsx:Direction",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/AlertRow.jsx",
+      "target": "function:src/components/AlertRow.jsx:AlertRow",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/BigNumber.jsx",
+      "target": "function:src/components/BigNumber.jsx:BigNumber",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/Card.jsx",
+      "target": "function:src/components/Card.jsx:Card",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/CoinCard.jsx",
+      "target": "function:src/components/CoinCard.jsx:PriceChange",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/CoinCard.jsx",
+      "target": "function:src/components/CoinCard.jsx:CoinCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/CoinSparkline.jsx",
+      "target": "function:src/components/CoinSparkline.jsx:cisla",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/CoinSparkline.jsx",
+      "target": "function:src/components/CoinSparkline.jsx:CoinSparkline",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/Converter.jsx",
+      "target": "function:src/components/Converter.jsx:CoinSelect",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/Converter.jsx",
+      "target": "function:src/components/Converter.jsx:Converter",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/CryptoRow.jsx",
+      "target": "function:src/components/CryptoRow.jsx:Zmena",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/CryptoRow.jsx",
+      "target": "function:src/components/CryptoRow.jsx:Kostra",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/CryptoRow.jsx",
+      "target": "function:src/components/CryptoRow.jsx:CryptoRow",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/EmptyState.jsx",
+      "target": "function:src/components/EmptyState.jsx:EmptyState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/Gauge.jsx",
+      "target": "function:src/components/Gauge.jsx:Gauge",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/GlobalStats.jsx",
+      "target": "function:src/components/GlobalStats.jsx:MarketChange",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/GlobalStats.jsx",
+      "target": "function:src/components/GlobalStats.jsx:SkeletonTiles",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/GlobalStats.jsx",
+      "target": "function:src/components/GlobalStats.jsx:GlobalStats",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/Heatmap.jsx",
+      "target": "function:src/components/Heatmap.jsx:jmena",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/Heatmap.jsx",
+      "target": "function:src/components/Heatmap.jsx:Heatmap",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/MarketTable.jsx",
+      "target": "function:src/components/MarketTable.jsx:Zmena",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/MarketTable.jsx",
+      "target": "function:src/components/MarketTable.jsx:Hlavicka",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/MarketTable.jsx",
+      "target": "function:src/components/MarketTable.jsx:Kostra",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/MarketTable.jsx",
+      "target": "function:src/components/MarketTable.jsx:MarketTable",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/PriceChart.jsx",
+      "target": "function:src/components/PriceChart.jsx:PriceChart",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/ProgressRing.jsx",
+      "target": "function:src/components/ProgressRing.jsx:ProgressRing",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/RankBadge.jsx",
+      "target": "function:src/components/RankBadge.jsx:RankBadge",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/Segmented.jsx",
+      "target": "function:src/components/Segmented.jsx:Segmented",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "function:src/components/CoinSparkline.jsx:CoinSparkline",
+      "target": "function:src/components/CoinSparkline.jsx:cisla",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/Heatmap.jsx:Heatmap",
+      "target": "function:src/components/Heatmap.jsx:jmena",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

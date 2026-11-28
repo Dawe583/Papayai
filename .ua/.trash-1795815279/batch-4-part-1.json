@@ -1,0 +1,1053 @@
+{
+ "batchIndex": 4,
+ "partIndex": 1,
+ "nodes": [
+  {
+   "id": "file:src/components/AllocationChart.jsx",
+   "type": "file",
+   "name": "AllocationChart.jsx",
+   "summary": "Donut/bar allocation chart visualizing portfolio weight distribution per asset.",
+   "tags": [
+    "chart",
+    "allocation",
+    "portfolio",
+    "visualization"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/components/AllocationChart.jsx"
+  },
+  {
+   "id": "function:src/components/AllocationChart.jsx:platneRady",
+   "type": "function",
+   "name": "platneRady",
+   "summary": "Filters allocation rows to valid numeric entries.",
+   "tags": [
+    "function",
+    "chart",
+    "allocation"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/AllocationChart.jsx",
+   "lineRange": [
+    25,
+    36
+   ]
+  },
+  {
+   "id": "function:src/components/AllocationChart.jsx:AllocationChart",
+   "type": "function",
+   "name": "AllocationChart",
+   "summary": "Renders the portfolio allocation chart with legend and totals.",
+   "tags": [
+    "function",
+    "chart",
+    "allocation"
+   ],
+   "complexity": "complex",
+   "filePath": "src/components/AllocationChart.jsx",
+   "lineRange": [
+    38,
+    127
+   ]
+  },
+  {
+   "id": "file:src/components/CoinCard.jsx",
+   "type": "file",
+   "name": "CoinCard.jsx",
+   "summary": "Card component displaying a single coin's price, sparkline and 24h stats.",
+   "tags": [
+    "coin",
+    "card",
+    "price",
+    "market"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/components/CoinCard.jsx"
+  },
+  {
+   "id": "function:src/components/CoinCard.jsx:PriceChange",
+   "type": "function",
+   "name": "PriceChange",
+   "summary": "Colored price-change label with sign and arrow.",
+   "tags": [
+    "function",
+    "coin",
+    "card"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/CoinCard.jsx",
+   "lineRange": [
+    27,
+    46
+   ]
+  },
+  {
+   "id": "function:src/components/CoinCard.jsx:CoinCard",
+   "type": "function",
+   "name": "CoinCard",
+   "summary": "Card showing coin price, change stats and sparkline.",
+   "tags": [
+    "function",
+    "coin",
+    "card"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/components/CoinCard.jsx",
+   "lineRange": [
+    48,
+    119
+   ]
+  },
+  {
+   "id": "file:src/components/CoinSparkline.jsx",
+   "type": "file",
+   "name": "CoinSparkline.jsx",
+   "summary": "SVG sparkline chart rendering recent price history for a coin.",
+   "tags": [
+    "sparkline",
+    "chart",
+    "svg",
+    "price"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/components/CoinSparkline.jsx"
+  },
+  {
+   "id": "function:src/components/CoinSparkline.jsx:cisla",
+   "type": "function",
+   "name": "cisla",
+   "summary": "Normalizes raw price input into a numeric series.",
+   "tags": [
+    "function",
+    "sparkline",
+    "chart"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/CoinSparkline.jsx",
+   "lineRange": [
+    11,
+    27
+   ]
+  },
+  {
+   "id": "function:src/components/CoinSparkline.jsx:CoinSparkline",
+   "type": "function",
+   "name": "CoinSparkline",
+   "summary": "Renders an SVG sparkline of the coin price series.",
+   "tags": [
+    "function",
+    "sparkline",
+    "chart"
+   ],
+   "complexity": "complex",
+   "filePath": "src/components/CoinSparkline.jsx",
+   "lineRange": [
+    29,
+    126
+   ]
+  },
+  {
+   "id": "file:src/components/CommandPalette.jsx",
+   "type": "file",
+   "name": "CommandPalette.jsx",
+   "summary": "Keyboard-driven command palette for navigating views and actions across the app.",
+   "tags": [
+    "command-palette",
+    "navigation",
+    "search",
+    "keyboard"
+   ],
+   "complexity": "complex",
+   "filePath": "src/components/CommandPalette.jsx"
+  },
+  {
+   "id": "function:src/components/CommandPalette.jsx:CommandPalette",
+   "type": "function",
+   "name": "CommandPalette",
+   "summary": "Interactive command palette with fuzzy navigation across app entities and actions.",
+   "tags": [
+    "function",
+    "command-palette",
+    "navigation"
+   ],
+   "complexity": "complex",
+   "filePath": "src/components/CommandPalette.jsx",
+   "lineRange": [
+    49,
+    476
+   ]
+  },
+  {
+   "id": "file:src/components/GlobalStats.jsx",
+   "type": "file",
+   "name": "GlobalStats.jsx",
+   "summary": "Strip of global crypto market statistics with loading skeletons.",
+   "tags": [
+    "market",
+    "stats",
+    "global",
+    "tiles"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/components/GlobalStats.jsx"
+  },
+  {
+   "id": "function:src/components/GlobalStats.jsx:MarketChange",
+   "type": "function",
+   "name": "MarketChange",
+   "summary": "Renders market cap change with directional coloring.",
+   "tags": [
+    "function",
+    "market",
+    "stats"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/GlobalStats.jsx",
+   "lineRange": [
+    43,
+    57
+   ]
+  },
+  {
+   "id": "function:src/components/GlobalStats.jsx:SkeletonTiles",
+   "type": "function",
+   "name": "SkeletonTiles",
+   "summary": "Loading skeleton placeholder for the stats strip.",
+   "tags": [
+    "function",
+    "market",
+    "stats"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/GlobalStats.jsx",
+   "lineRange": [
+    60,
+    73
+   ]
+  },
+  {
+   "id": "function:src/components/GlobalStats.jsx:GlobalStats",
+   "type": "function",
+   "name": "GlobalStats",
+   "summary": "Composes global market stat tiles with loading state.",
+   "tags": [
+    "function",
+    "market",
+    "stats"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/GlobalStats.jsx",
+   "lineRange": [
+    75,
+    97
+   ]
+  },
+  {
+   "id": "file:src/components/Heatmap.jsx",
+   "type": "file",
+   "name": "Heatmap.jsx",
+   "summary": "Market heatmap grid coloring coins by performance magnitude.",
+   "tags": [
+    "heatmap",
+    "market",
+    "visualization",
+    "grid"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/components/Heatmap.jsx"
+  },
+  {
+   "id": "function:src/components/Heatmap.jsx:jmena",
+   "type": "function",
+   "name": "jmena",
+   "summary": "Maps heatmap rows to display labels.",
+   "tags": [
+    "function",
+    "heatmap",
+    "market"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/Heatmap.jsx",
+   "lineRange": [
+    9,
+    21
+   ]
+  },
+  {
+   "id": "function:src/components/Heatmap.jsx:Heatmap",
+   "type": "function",
+   "name": "Heatmap",
+   "summary": "Renders the market heatmap colored by performance.",
+   "tags": [
+    "function",
+    "heatmap",
+    "market"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/components/Heatmap.jsx",
+   "lineRange": [
+    23,
+    65
+   ]
+  },
+  {
+   "id": "file:src/components/IndicatorPanel.jsx",
+   "type": "file",
+   "name": "IndicatorPanel.jsx",
+   "summary": "Panel displaying technical indicators such as RSI for selected assets.",
+   "tags": [
+    "indicators",
+    "rsi",
+    "technical",
+    "panel"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/IndicatorPanel.jsx"
+  },
+  {
+   "id": "function:src/components/IndicatorPanel.jsx:IndicatorPanel",
+   "type": "function",
+   "name": "IndicatorPanel",
+   "summary": "Panel presenting RSI and moving-average indicators.",
+   "tags": [
+    "function",
+    "indicators",
+    "rsi"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/IndicatorPanel.jsx",
+   "lineRange": [
+    35,
+    47
+   ]
+  },
+  {
+   "id": "file:src/components/MarketSearch.jsx",
+   "type": "file",
+   "name": "MarketSearch.jsx",
+   "summary": "Search input filtering the market coin list.",
+   "tags": [
+    "search",
+    "market",
+    "filter",
+    "input"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/components/MarketSearch.jsx"
+  },
+  {
+   "id": "function:src/components/MarketSearch.jsx:MarketSearch",
+   "type": "function",
+   "name": "MarketSearch",
+   "summary": "Controlled search field filtering market rows.",
+   "tags": [
+    "function",
+    "search",
+    "market"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/components/MarketSearch.jsx",
+   "lineRange": [
+    11,
+    76
+   ]
+  },
+  {
+   "id": "file:src/components/MarketTable.jsx",
+   "type": "file",
+   "name": "MarketTable.jsx",
+   "summary": "Sortable market table listing coins with price, change and sparkline columns.",
+   "tags": [
+    "table",
+    "market",
+    "sorting",
+    "coins"
+   ],
+   "complexity": "complex",
+   "filePath": "src/components/MarketTable.jsx"
+  },
+  {
+   "id": "function:src/components/MarketTable.jsx:Zmena",
+   "type": "function",
+   "name": "Zmena",
+   "summary": "Change cell renderer with color coding.",
+   "tags": [
+    "function",
+    "table",
+    "market"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/MarketTable.jsx",
+   "lineRange": [
+    31,
+    48
+   ]
+  },
+  {
+   "id": "function:src/components/MarketTable.jsx:Hlavicka",
+   "type": "function",
+   "name": "Hlavicka",
+   "summary": "Sortable table header cell with direction indicator.",
+   "tags": [
+    "function",
+    "table",
+    "market"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/components/MarketTable.jsx",
+   "lineRange": [
+    51,
+    86
+   ]
+  },
+  {
+   "id": "function:src/components/MarketTable.jsx:Kostra",
+   "type": "function",
+   "name": "Kostra",
+   "summary": "Skeleton placeholder rows for the loading table.",
+   "tags": [
+    "function",
+    "table",
+    "market"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/MarketTable.jsx",
+   "lineRange": [
+    89,
+    106
+   ]
+  },
+  {
+   "id": "function:src/components/MarketTable.jsx:MarketTable",
+   "type": "function",
+   "name": "MarketTable",
+   "summary": "Full sortable market table with sparklines and keyboard support.",
+   "tags": [
+    "function",
+    "table",
+    "market"
+   ],
+   "complexity": "complex",
+   "filePath": "src/components/MarketTable.jsx",
+   "lineRange": [
+    115,
+    239
+   ]
+  },
+  {
+   "id": "file:src/components/NewsStrip.jsx",
+   "type": "file",
+   "name": "NewsStrip.jsx",
+   "summary": "Horizontal strip rendering latest crypto news headlines.",
+   "tags": [
+    "news",
+    "strip",
+    "headlines",
+    "ui"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/NewsStrip.jsx"
+  },
+  {
+   "id": "function:src/components/NewsStrip.jsx:NewsStrip",
+   "type": "function",
+   "name": "NewsStrip",
+   "summary": "Renders the scrolling news headline strip.",
+   "tags": [
+    "function",
+    "news",
+    "strip"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/components/NewsStrip.jsx",
+   "lineRange": [
+    17,
+    42
+   ]
+  },
+  {
+   "id": "file:src/components/PortfolioRow.jsx",
+   "type": "file",
+   "name": "PortfolioRow.jsx",
+   "summary": "Single row in the portfolio holdings list showing amount, value and PnL.",
+   "tags": [
+    "portfolio",
+    "row",
+    "pnl",
+    "holdings"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/components/PortfolioRow.jsx"
+  },
+  {
+   "id": "function:src/components/PortfolioRow.jsx:PnL",
+   "type": "function",
+   "name": "PnL",
+   "summary": "Profit/loss value with directional styling.",
+   "tags": [
+    "function",
+    "portfolio",
+    "row"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/PortfolioRow.jsx",
+   "lineRange": [
+    17,
+    30
+   ]
+  },
+  {
+   "id": "function:src/components/PortfolioRow.jsx:PortfolioRow",
+   "type": "function",
+   "name": "PortfolioRow",
+   "summary": "Row rendering one portfolio holding with PnL.",
+   "tags": [
+    "function",
+    "portfolio",
+    "row"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/PortfolioRow.jsx",
+   "lineRange": [
+    35,
+    55
+   ]
+  },
+  {
+   "id": "file:src/components/PortfolioSummary.jsx",
+   "type": "file",
+   "name": "PortfolioSummary.jsx",
+   "summary": "Summary tiles aggregating total portfolio value and profit/loss.",
+   "tags": [
+    "portfolio",
+    "summary",
+    "tiles",
+    "pnl"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/PortfolioSummary.jsx"
+  },
+  {
+   "id": "function:src/components/PortfolioSummary.jsx:PortfolioSummary",
+   "type": "function",
+   "name": "PortfolioSummary",
+   "summary": "Aggregated portfolio totals tiles.",
+   "tags": [
+    "function",
+    "portfolio",
+    "summary"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/PortfolioSummary.jsx",
+   "lineRange": [
+    23,
+    42
+   ]
+  },
+  {
+   "id": "file:src/components/RankBadge.jsx",
+   "type": "file",
+   "name": "RankBadge.jsx",
+   "summary": "Small badge displaying a coin's market-cap rank.",
+   "tags": [
+    "badge",
+    "rank",
+    "ui",
+    "label"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/RankBadge.jsx"
+  },
+  {
+   "id": "function:src/components/RankBadge.jsx:RankBadge",
+   "type": "function",
+   "name": "RankBadge",
+   "summary": "Badge rendering the market-cap rank.",
+   "tags": [
+    "function",
+    "badge",
+    "rank"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/RankBadge.jsx",
+   "lineRange": [
+    10,
+    16
+   ]
+  },
+  {
+   "id": "file:src/components/StatTile.jsx",
+   "type": "file",
+   "name": "StatTile.jsx",
+   "summary": "Reusable stat tile with label, value and hint used across dashboards.",
+   "tags": [
+    "tile",
+    "stat",
+    "reusable",
+    "ui"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/StatTile.jsx"
+  },
+  {
+   "id": "function:src/components/StatTile.jsx:StatTile",
+   "type": "function",
+   "name": "StatTile",
+   "summary": "Reusable labeled stat tile.",
+   "tags": [
+    "function",
+    "tile",
+    "stat"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/StatTile.jsx",
+   "lineRange": [
+    13,
+    24
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:src/components/AllocationChart.jsx",
+   "target": "function:src/components/AllocationChart.jsx:platneRady",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/AllocationChart.jsx",
+   "target": "function:src/components/AllocationChart.jsx:AllocationChart",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/AllocationChart.jsx",
+   "target": "function:src/components/AllocationChart.jsx:AllocationChart",
+   "relation": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/CoinCard.jsx",
+   "target": "function:src/components/CoinCard.jsx:PriceChange",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/CoinCard.jsx",
+   "target": "function:src/components/CoinCard.jsx:CoinCard",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/CoinCard.jsx",
+   "target": "function:src/components/CoinCard.jsx:CoinCard",
+   "relation": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/CoinSparkline.jsx",
+   "target": "function:src/components/CoinSparkline.jsx:cisla",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/CoinSparkline.jsx",
+   "target": "function:src/components/CoinSparkline.jsx:CoinSparkline",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/CoinSparkline.jsx",
+   "target": "function:src/components/CoinSparkline.jsx:CoinSparkline",
+   "relation": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/CommandPalette.jsx",
+   "target": "function:src/components/CommandPalette.jsx:CommandPalette",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/CommandPalette.jsx",
+   "target": "function:src/components/CommandPalette.jsx:CommandPalette",
+   "relation": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/GlobalStats.jsx",
+   "target": "function:src/components/GlobalStats.jsx:MarketChange",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/GlobalStats.jsx",
+   "target": "function:src/components/GlobalStats.jsx:SkeletonTiles",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/GlobalStats.jsx",
+   "target": "function:src/components/GlobalStats.jsx:GlobalStats",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/GlobalStats.jsx",
+   "target": "function:src/components/GlobalStats.jsx:GlobalStats",
+   "relation": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/Heatmap.jsx",
+   "target": "function:src/components/Heatmap.jsx:jmena",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/Heatmap.jsx",
+   "target": "function:src/components/Heatmap.jsx:Heatmap",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/Heatmap.jsx",
+   "target": "function:src/components/Heatmap.jsx:Heatmap",
+   "relation": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/IndicatorPanel.jsx",
+   "target": "function:src/components/IndicatorPanel.jsx:IndicatorPanel",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/IndicatorPanel.jsx",
+   "target": "function:src/components/IndicatorPanel.jsx:IndicatorPanel",
+   "relation": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/MarketSearch.jsx",
+   "target": "function:src/components/MarketSearch.jsx:MarketSearch",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/MarketSearch.jsx",
+   "target": "function:src/components/MarketSearch.jsx:MarketSearch",
+   "relation": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/MarketTable.jsx",
+   "target": "function:src/components/MarketTable.jsx:Zmena",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/MarketTable.jsx",
+   "target": "function:src/components/MarketTable.jsx:Hlavicka",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/MarketTable.jsx",
+   "target": "function:src/components/MarketTable.jsx:Kostra",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/MarketTable.jsx",
+   "target": "function:src/components/MarketTable.jsx:MarketTable",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/MarketTable.jsx",
+   "target": "function:src/components/MarketTable.jsx:MarketTable",
+   "relation": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/NewsStrip.jsx",
+   "target": "function:src/components/NewsStrip.jsx:NewsStrip",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/NewsStrip.jsx",
+   "target": "function:src/components/NewsStrip.jsx:NewsStrip",
+   "relation": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/PortfolioRow.jsx",
+   "target": "function:src/components/PortfolioRow.jsx:PnL",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/PortfolioRow.jsx",
+   "target": "function:src/components/PortfolioRow.jsx:PortfolioRow",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/PortfolioRow.jsx",
+   "target": "function:src/components/PortfolioRow.jsx:PortfolioRow",
+   "relation": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/PortfolioSummary.jsx",
+   "target": "function:src/components/PortfolioSummary.jsx:PortfolioSummary",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/PortfolioSummary.jsx",
+   "target": "function:src/components/PortfolioSummary.jsx:PortfolioSummary",
+   "relation": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/RankBadge.jsx",
+   "target": "function:src/components/RankBadge.jsx:RankBadge",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/RankBadge.jsx",
+   "target": "function:src/components/RankBadge.jsx:RankBadge",
+   "relation": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/StatTile.jsx",
+   "target": "function:src/components/StatTile.jsx:StatTile",
+   "relation": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/StatTile.jsx",
+   "target": "function:src/components/StatTile.jsx:StatTile",
+   "relation": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/AllocationChart.jsx",
+   "target": "file:src/data/format.js",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/CoinCard.jsx",
+   "target": "file:src/components/CoinSparkline.jsx",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/CoinCard.jsx",
+   "target": "file:src/data/format.js",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/CommandPalette.jsx",
+   "target": "file:src/data/format.js",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/GlobalStats.jsx",
+   "target": "file:src/components/Skeleton.jsx",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/GlobalStats.jsx",
+   "target": "file:src/components/StatTile.jsx",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/GlobalStats.jsx",
+   "target": "file:src/data/format.js",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/Heatmap.jsx",
+   "target": "file:src/data/format.js",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/Heatmap.jsx",
+   "target": "file:src/data/heatmap.js",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/IndicatorPanel.jsx",
+   "target": "file:src/components/StatTile.jsx",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/IndicatorPanel.jsx",
+   "target": "file:src/data/format.js",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/IndicatorPanel.jsx",
+   "target": "file:src/data/indicators.js",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/MarketSearch.jsx",
+   "target": "file:src/data/format.js",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/MarketTable.jsx",
+   "target": "file:src/components/CoinSparkline.jsx",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/MarketTable.jsx",
+   "target": "file:src/components/Skeleton.jsx",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/MarketTable.jsx",
+   "target": "file:src/data/format.js",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/MarketTable.jsx",
+   "target": "file:src/data/rank.js",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/NewsStrip.jsx",
+   "target": "file:src/data/format.js",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/PortfolioRow.jsx",
+   "target": "file:src/data/format.js",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/PortfolioSummary.jsx",
+   "target": "file:src/components/StatTile.jsx",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/PortfolioSummary.jsx",
+   "target": "file:src/data/format.js",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/RankBadge.jsx",
+   "target": "file:src/data/rank.js",
+   "relation": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/components/AllocationChart.jsx:AllocationChart",
+   "target": "function:src/components/AllocationChart.jsx:platneRady",
+   "relation": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/components/CoinSparkline.jsx:CoinSparkline",
+   "target": "function:src/components/CoinSparkline.jsx:cisla",
+   "relation": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/components/Heatmap.jsx:Heatmap",
+   "target": "function:src/components/Heatmap.jsx:jmena",
+   "relation": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  }
+ ]
+}

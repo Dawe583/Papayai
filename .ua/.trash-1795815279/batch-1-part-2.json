@@ -1,0 +1,957 @@
+{
+ "batchIndex": 1,
+ "part": 2,
+ "nodes": [
+  {
+   "id": "file:src/data/alerts.test.js",
+   "type": "file",
+   "name": "alerts.test.js",
+   "summary": "D95 - testy cenovych upozorneni",
+   "tags": [
+    "test",
+    "vitest",
+    "unit-test"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/alerts.test.js"
+  },
+  {
+   "id": "file:src/data/compare.js",
+   "type": "file",
+   "name": "compare.js",
+   "summary": "D89 - ciste srovnani dvou realnych cenovych rad z grafu",
+   "tags": [
+    "react",
+    "component",
+    "ui",
+    "papayai"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/compare.js"
+  },
+  {
+   "id": "function:src/data/compare.js:normalizeSeries",
+   "type": "function",
+   "name": "normalizeSeries",
+   "summary": "Function normalizeSeries in compare.js (16 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 24,
+    "end": 39
+   }
+  },
+  {
+   "id": "function:src/data/compare.js:compareStats",
+   "type": "function",
+   "name": "compareStats",
+   "summary": "Function compareStats in compare.js (18 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 53,
+    "end": 70
+   }
+  },
+  {
+   "id": "file:src/data/compare.test.js",
+   "type": "file",
+   "name": "compare.test.js",
+   "summary": "D95 - testy srovnani dvou cenovych rad",
+   "tags": [
+    "test",
+    "vitest",
+    "unit-test"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/compare.test.js"
+  },
+  {
+   "id": "file:src/data/converter.js",
+   "type": "file",
+   "name": "converter.js",
+   "summary": "D88 - \u010dist\u00fd p\u0159evodn\u00edk minc\u00ed",
+   "tags": [
+    "react",
+    "component",
+    "ui",
+    "papayai"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/converter.js"
+  },
+  {
+   "id": "function:src/data/converter.js:convert",
+   "type": "function",
+   "name": "convert",
+   "summary": "Function convert in converter.js (6 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 11,
+    "end": 16
+   }
+  },
+  {
+   "id": "function:src/data/converter.js:rate",
+   "type": "function",
+   "name": "rate",
+   "summary": "Function rate in converter.js (6 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 20,
+    "end": 25
+   }
+  },
+  {
+   "id": "function:src/data/converter.js:parseAmount",
+   "type": "function",
+   "name": "parseAmount",
+   "summary": "Function parseAmount in converter.js (8 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 30,
+    "end": 37
+   }
+  },
+  {
+   "id": "function:src/data/converter.js:coinOptions",
+   "type": "function",
+   "name": "coinOptions",
+   "summary": "Function coinOptions in converter.js (16 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 42,
+    "end": 57
+   }
+  },
+  {
+   "id": "file:src/data/converter.test.js",
+   "type": "file",
+   "name": "converter.test.js",
+   "summary": "D95 - testy prevodniku minci",
+   "tags": [
+    "test",
+    "vitest",
+    "unit-test"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/converter.test.js"
+  },
+  {
+   "id": "file:src/data/marketHooks.js",
+   "type": "file",
+   "name": "marketHooks.js",
+   "summary": "D88 - trzni hooky nad crypto",
+   "tags": [
+    "react",
+    "component",
+    "ui",
+    "papayai"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/marketHooks.js"
+  },
+  {
+   "id": "function:src/data/marketHooks.js:usePolledFetch",
+   "type": "function",
+   "name": "usePolledFetch",
+   "summary": "Function usePolledFetch in marketHooks.js (45 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "moderate",
+   "lineRange": {
+    "start": 9,
+    "end": 53
+   }
+  },
+  {
+   "id": "function:src/data/marketHooks.js:useMarkets",
+   "type": "function",
+   "name": "useMarkets",
+   "summary": "Function useMarkets in marketHooks.js (5 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 56,
+    "end": 60
+   }
+  },
+  {
+   "id": "function:src/data/marketHooks.js:useGlobal",
+   "type": "function",
+   "name": "useGlobal",
+   "summary": "Function useGlobal in marketHooks.js (5 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 63,
+    "end": 67
+   }
+  },
+  {
+   "id": "function:src/data/marketHooks.js:useChart",
+   "type": "function",
+   "name": "useChart",
+   "summary": "Function useChart in marketHooks.js (8 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 70,
+    "end": 77
+   }
+  },
+  {
+   "id": "function:src/data/marketHooks.js:useRates",
+   "type": "function",
+   "name": "useRates",
+   "summary": "Function useRates in marketHooks.js (5 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 80,
+    "end": 84
+   }
+  },
+  {
+   "id": "file:src/data/marketStore.js",
+   "type": "file",
+   "name": "marketStore.js",
+   "summary": "D88 - market store: watchlist a cenov\u00e9 alerty, ulo\u017eeno v localStorage",
+   "tags": [
+    "react",
+    "component",
+    "ui",
+    "papayai"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/marketStore.js"
+  },
+  {
+   "id": "function:src/data/marketStore.js:MarketProvider",
+   "type": "function",
+   "name": "MarketProvider",
+   "summary": "Function MarketProvider in marketStore.js (10 lines).",
+   "tags": [
+    "function",
+    "component",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 9,
+    "end": 18
+   }
+  },
+  {
+   "id": "function:src/data/marketStore.js:MarketStateProvider",
+   "type": "function",
+   "name": "MarketStateProvider",
+   "summary": "Function MarketStateProvider in marketStore.js (92 lines).",
+   "tags": [
+    "function",
+    "component",
+    "javascript"
+   ],
+   "complexity": "complex",
+   "lineRange": {
+    "start": 20,
+    "end": 111
+   }
+  },
+  {
+   "id": "function:src/data/marketStore.js:useMarket",
+   "type": "function",
+   "name": "useMarket",
+   "summary": "Function useMarket in marketStore.js (5 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 113,
+    "end": 117
+   }
+  },
+  {
+   "id": "file:src/data/priceArray.js",
+   "type": "file",
+   "name": "priceArray.js",
+   "summary": "D91 - normalizace cenoveho radu na ploche pole cisel",
+   "tags": [
+    "react",
+    "component",
+    "ui",
+    "papayai"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/priceArray.js"
+  },
+  {
+   "id": "function:src/data/priceArray.js:unwrap",
+   "type": "function",
+   "name": "unwrap",
+   "summary": "Function unwrap in priceArray.js (11 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 9,
+    "end": 19
+   }
+  },
+  {
+   "id": "function:src/data/priceArray.js:priceValues",
+   "type": "function",
+   "name": "priceValues",
+   "summary": "Function priceValues in priceArray.js (14 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 25,
+    "end": 38
+   }
+  },
+  {
+   "id": "function:src/data/priceArray.js:pricePoints",
+   "type": "function",
+   "name": "pricePoints",
+   "summary": "Function pricePoints in priceArray.js (3 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 42,
+    "end": 44
+   }
+  },
+  {
+   "id": "file:src/data/priceArray.test.js",
+   "type": "file",
+   "name": "priceArray.test.js",
+   "summary": "D95 - testy normalizace cenoveho radu",
+   "tags": [
+    "test",
+    "vitest",
+    "unit-test"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/priceArray.test.js"
+  },
+  {
+   "id": "file:src/data/regression.js",
+   "type": "file",
+   "name": "regression.js",
+   "summary": "D89 - cista linearni regrese cenove rady vyhradne z realne historie",
+   "tags": [
+    "react",
+    "component",
+    "ui",
+    "papayai"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/regression.js"
+  },
+  {
+   "id": "function:src/data/regression.js:trendLine",
+   "type": "function",
+   "name": "trendLine",
+   "summary": "Function trendLine in regression.js (43 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "moderate",
+   "lineRange": {
+    "start": 29,
+    "end": 71
+   }
+  },
+  {
+   "id": "function:src/data/regression.js:project",
+   "type": "function",
+   "name": "project",
+   "summary": "Function project in regression.js (17 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 76,
+    "end": 92
+   }
+  },
+  {
+   "id": "function:src/data/regression.js:trendLabel",
+   "type": "function",
+   "name": "trendLabel",
+   "summary": "Function trendLabel in regression.js (6 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 96,
+    "end": 101
+   }
+  },
+  {
+   "id": "file:src/data/regression.test.js",
+   "type": "file",
+   "name": "regression.test.js",
+   "summary": "D95 - testy linearni regrese cenove rady",
+   "tags": [
+    "test",
+    "vitest",
+    "unit-test"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/regression.test.js"
+  },
+  {
+   "id": "file:src/data/screener.js",
+   "type": "file",
+   "name": "screener.js",
+   "summary": "D89 - cisty trzni filtr (screener)",
+   "tags": [
+    "react",
+    "component",
+    "ui",
+    "papayai"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/screener.js"
+  },
+  {
+   "id": "function:src/data/screener.js:screenMarkets",
+   "type": "function",
+   "name": "screenMarkets",
+   "summary": "Function screenMarkets in screener.js (24 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 51,
+    "end": 74
+   }
+  },
+  {
+   "id": "function:src/data/screener.js:activeFilterCount",
+   "type": "function",
+   "name": "activeFilterCount",
+   "summary": "Function activeFilterCount in screener.js (13 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 78,
+    "end": 90
+   }
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:src/data/alerts.test.js",
+   "target": "file:src/data/alerts.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/compare.js",
+   "target": "function:src/data/compare.js:normalizeSeries",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/compare.js",
+   "target": "function:src/data/compare.js:normalizeSeries",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/compare.js",
+   "target": "function:src/data/compare.js:compareStats",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/compare.js",
+   "target": "function:src/data/compare.js:compareStats",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/compare.test.js",
+   "target": "file:src/data/compare.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/compare.js",
+   "target": "file:src/data/compare.test.js",
+   "type": "tested_by",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/converter.js",
+   "target": "function:src/data/converter.js:convert",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/converter.js",
+   "target": "function:src/data/converter.js:convert",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/converter.js",
+   "target": "function:src/data/converter.js:rate",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/converter.js",
+   "target": "function:src/data/converter.js:rate",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/converter.js",
+   "target": "function:src/data/converter.js:parseAmount",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/converter.js",
+   "target": "function:src/data/converter.js:parseAmount",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/converter.js",
+   "target": "function:src/data/converter.js:coinOptions",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/converter.js",
+   "target": "function:src/data/converter.js:coinOptions",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/converter.test.js",
+   "target": "file:src/data/converter.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/converter.js",
+   "target": "file:src/data/converter.test.js",
+   "type": "tested_by",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/marketHooks.js",
+   "target": "function:src/data/marketHooks.js:usePolledFetch",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/marketHooks.js",
+   "target": "function:src/data/marketHooks.js:useMarkets",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/marketHooks.js",
+   "target": "function:src/data/marketHooks.js:useMarkets",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/marketHooks.js",
+   "target": "function:src/data/marketHooks.js:useGlobal",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/marketHooks.js",
+   "target": "function:src/data/marketHooks.js:useGlobal",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/marketHooks.js",
+   "target": "function:src/data/marketHooks.js:useChart",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/marketHooks.js",
+   "target": "function:src/data/marketHooks.js:useChart",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/marketHooks.js",
+   "target": "function:src/data/marketHooks.js:useRates",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/marketHooks.js",
+   "target": "function:src/data/marketHooks.js:useRates",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/marketHooks.js",
+   "target": "file:src/data/crypto.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/marketHooks.js:useMarkets",
+   "target": "file:src/data/crypto.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/marketHooks.js:useGlobal",
+   "target": "file:src/data/crypto.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/marketHooks.js:useChart",
+   "target": "file:src/data/crypto.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/marketHooks.js:useRates",
+   "target": "file:src/data/crypto.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/marketStore.js",
+   "target": "function:src/data/marketStore.js:MarketProvider",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/marketStore.js",
+   "target": "function:src/data/marketStore.js:MarketProvider",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/marketStore.js",
+   "target": "function:src/data/marketStore.js:MarketStateProvider",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/marketStore.js",
+   "target": "function:src/data/marketStore.js:useMarket",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/marketStore.js",
+   "target": "function:src/data/marketStore.js:useMarket",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/marketStore.js",
+   "target": "file:src/data/alerts.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/marketStore.js",
+   "target": "file:src/data/marketStorage.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/marketStore.js",
+   "target": "file:src/data/store.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/marketStore.js:MarketProvider",
+   "target": "file:src/data/store.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/marketStore.js:MarketStateProvider",
+   "target": "file:src/data/marketStorage.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/marketStore.js",
+   "target": "file:src/data/marketStorage.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/priceArray.js",
+   "target": "function:src/data/priceArray.js:unwrap",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/priceArray.js",
+   "target": "function:src/data/priceArray.js:priceValues",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/priceArray.js",
+   "target": "function:src/data/priceArray.js:priceValues",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/priceArray.js",
+   "target": "function:src/data/priceArray.js:pricePoints",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/priceArray.js",
+   "target": "function:src/data/priceArray.js:pricePoints",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/priceArray.test.js",
+   "target": "file:src/data/priceArray.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/priceArray.js",
+   "target": "file:src/data/priceArray.test.js",
+   "type": "tested_by",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/regression.js",
+   "target": "function:src/data/regression.js:trendLine",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/regression.js",
+   "target": "function:src/data/regression.js:trendLine",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/regression.js",
+   "target": "function:src/data/regression.js:project",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/regression.js",
+   "target": "function:src/data/regression.js:project",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/regression.js",
+   "target": "function:src/data/regression.js:trendLabel",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/regression.js",
+   "target": "function:src/data/regression.js:trendLabel",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/regression.test.js",
+   "target": "file:src/data/regression.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/regression.js",
+   "target": "file:src/data/regression.test.js",
+   "type": "tested_by",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/screener.js",
+   "target": "function:src/data/screener.js:screenMarkets",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/screener.js",
+   "target": "function:src/data/screener.js:screenMarkets",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/screener.js",
+   "target": "function:src/data/screener.js:activeFilterCount",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/screener.js",
+   "target": "function:src/data/screener.js:activeFilterCount",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/screener.js",
+   "target": "file:src/data/screener.test.js",
+   "type": "tested_by",
+   "weight": 0.5,
+   "direction": "forward"
+  }
+ ]
+}

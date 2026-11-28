@@ -1,0 +1,119 @@
+[
+  {
+    "order": 1,
+    "title": "Welcome to Papayai — project overview",
+    "description": "Start here to understand what Papayai is: a local-first personal finance and business management PWA written in Czech, with 17 hash-routed screens covering market tracking, invoicing, CRM and tasks. The README maps the feature surface, while the product architecture doc explains the roadmap and how the pieces fit together. Reading these first gives you the vocabulary (D-numbered design docs) used throughout the codebase.",
+    "nodeIds": [
+      "file:README.md",
+      "document:docs/34-product-architecture-and-roadmap.md",
+      "document:docs/31-pwa-apple-architecture.md"
+    ]
+  },
+  {
+    "order": 2,
+    "title": "Application entry point and shell",
+    "description": "Follow the boot sequence: main.jsx mounts the React tree, registers the service worker, installs the error boundary and bundles all styles. It hands off to App.jsx, the composition root with the highest structural fan-out in the app shell — hash routing, theme provider, privacy mode and the sidebar all live here. Everything you will see later is wired together in these two files.",
+    "nodeIds": [
+      "file:src/main.jsx",
+      "file:src/App.jsx",
+      "file:src/themeData.js"
+    ]
+  },
+  {
+    "order": 3,
+    "title": "The heart of the domain — records and store",
+    "description": "records.js is both the most depended-upon domain module (fan-in 50) and the largest composer (fan-out 108) in the entire graph: every record helper the app uses flows through it. store.js underneath it is the local-first state backbone, and storageScope.js decides which workspace/user scope data belongs to. Understanding this trio is the single most important step in the tour.",
+    "nodeIds": [
+      "file:src/data/records.js",
+      "file:src/data/store.js",
+      "file:src/data/storageScope.js",
+      "file:src/data/idb.js"
+    ]
+  },
+  {
+    "order": 4,
+    "title": "Supporting domain services — formatting, finance, crypto, kanban",
+    "description": "format.js has the highest fan-in in the whole codebase (66 dependents) — virtually every screen renders numbers, dates and currencies through it. finance.js holds the pure business calculations, crypto.js protects sensitive local data, and kanban.js composes heavily to drive the task boards. These modules show how Papayai keeps domain logic pure and separate from the UI.",
+    "nodeIds": [
+      "file:src/data/format.js",
+      "file:src/data/finance.js",
+      "file:src/data/crypto.js",
+      "file:src/data/kanban.js"
+    ]
+  },
+  {
+    "order": 5,
+    "title": "The sync engine — bridging local-first and Supabase",
+    "description": "supabaseSync.js is the two-way adapter between the local store and the Supabase schema, with an offline outbox queue, pull/push operations and conflict handling. client.js provides the shared Supabase connection. The sync conflict policy document explains the design decisions behind merge behaviour — read the code and the doc together.",
+    "nodeIds": [
+      "file:src/data/supabaseSync.js",
+      "file:src/data/client.js",
+      "document:docs/35-sync-conflict-policy.md"
+    ]
+  },
+  {
+    "order": 6,
+    "title": "Database schema — migrations and tables",
+    "description": "The supabase/migrations folder tells the evolutionary story of the backend: 0001_zaklad.sql creates the foundation tables (profily, firma, klienti, zakazky, platby…) while later migrations layer on authentication permissions, business modules, LinkedIn automation, invoices and RLS hardening. Note the internal dependency chain — each migration builds on its predecessors, so order matters.",
+    "nodeIds": [
+      "file:supabase/migrations/0001_zaklad.sql",
+      "file:supabase/migrations/0002_prihlaseni.sql",
+      "file:supabase/migrations/20261119230000_faktury_table.sql",
+      "file:supabase/migrations/20261025000000_workspace_membership.sql"
+    ]
+  },
+  {
+    "order": 7,
+    "title": "Views — the routed screens",
+    "description": "With data and sync understood, look at how users actually see it: views/index.js registers the screens, and Dashboard.jsx, Cash.jsx and Portfolio.jsx are the heaviest composers (fan-out 20+) — they pull together records, formatting and UI components into full pages. Each screen corresponds to one hash route wired up in App.jsx.",
+    "nodeIds": [
+      "file:src/views/index.js",
+      "file:src/views/Dashboard.jsx",
+      "file:src/views/Cash.jsx",
+      "file:src/views/Portfolio.jsx"
+    ]
+  },
+  {
+    "order": 8,
+    "title": "UI presentation — reusable components",
+    "description": "Beneath the views sits a shared component layer: Card.jsx, EmptyState.jsx, BigNumber.jsx and Segmented.jsx appear across nearly every screen (fan-in 9–13). These primitives carry the visual system described in the design docs, so a change here propagates everywhere — that is why they are small and dependency-free.",
+    "nodeIds": [
+      "file:src/components/Card.jsx",
+      "file:src/components/EmptyState.jsx",
+      "file:src/components/BigNumber.jsx",
+      "file:src/components/Segmented.jsx"
+    ]
+  },
+  {
+    "order": 9,
+    "title": "Edge functions — server-side automation",
+    "description": "Papayai's backend logic lives in Deno edge functions: morning-brief sends push-notification digests, li-discovery automates LinkedIn lead discovery, and lovec-hunt is a (disabled) hunting pipeline. Each has its own README describing configuration and deployment. These consume the same database schema the sync engine writes to.",
+    "nodeIds": [
+      "file:supabase/functions/morning-brief/index.ts",
+      "file:supabase/functions/morning-brief/digest-core.mjs",
+      "file:supabase/functions/li-discovery/index.ts",
+      "file:supabase/functions/lovec-hunt/index.ts"
+    ]
+  },
+  {
+    "order": 10,
+    "title": "Tests — how correctness is verified",
+    "description": "Verification happens at multiple levels: colocated unit tests like supabaseSync.test.js prove roundtrip fidelity of the sync adapters, the data-layer test files cover pure domain logic, and supabase/tests provides PGlite-based SQL contract tests against the real schema, including workspace guard tests (high fan-in security coverage). The test README explains the contract philosophy.",
+    "nodeIds": [
+      "file:src/data/supabaseSync.test.js",
+      "file:supabase/tests/li-hunt-po-uctatech.cjs",
+      "document:supabase/tests/README.md",
+      "file:src/data/idb.test.js"
+    ]
+  },
+  {
+    "order": 11,
+    "title": "Build infrastructure and configuration",
+    "description": "Finish with how the app is built and shipped: package.json defines the scripts and dependency surface, the build pipeline compiles the static PWA bundle, and graphify-out holds the generated architecture graph you are walking through right now. The production recovery runbook documents what to do when things break — a fitting end to the tour.",
+    "nodeIds": [
+      "file:package.json",
+      "config:graphify-out/graph.json",
+      "document:docs/36-production-recovery-runbook.md"
+    ]
+  }
+]

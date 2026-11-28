@@ -1,0 +1,337 @@
+{
+  "projectRoot": "/Users/dawe/Developer/Claude-Projects/Papayai",
+  "batchFiles": [
+    {
+      "path": "src/components/Card.jsx",
+      "language": "javascript",
+      "sizeLines": 42,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/CompanyProfileCard.jsx",
+      "language": "javascript",
+      "sizeLines": 237,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/ExecutiveReportModal.jsx",
+      "language": "javascript",
+      "sizeLines": 349,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/ExportButtons.jsx",
+      "language": "javascript",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/InvoiceQrModal.jsx",
+      "language": "javascript",
+      "sizeLines": 314,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/MorningBriefCard.jsx",
+      "language": "javascript",
+      "sizeLines": 420,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/NotificationToggle.jsx",
+      "language": "javascript",
+      "sizeLines": 61,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/RunwaySimulator.jsx",
+      "language": "javascript",
+      "sizeLines": 411,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/SupabaseCloudPanel.jsx",
+      "language": "javascript",
+      "sizeLines": 340,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/brief.js",
+      "language": "javascript",
+      "sizeLines": 265,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/brief.test.js",
+      "language": "javascript",
+      "sizeLines": 321,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/client.js",
+      "language": "javascript",
+      "sizeLines": 217,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/companyProfile.js",
+      "language": "javascript",
+      "sizeLines": 185,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/companyProfile.test.js",
+      "language": "javascript",
+      "sizeLines": 165,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/export.js",
+      "language": "javascript",
+      "sizeLines": 52,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/export.test.js",
+      "language": "javascript",
+      "sizeLines": 99,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/idb.js",
+      "language": "javascript",
+      "sizeLines": 330,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/idb.test.js",
+      "language": "javascript",
+      "sizeLines": 354,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/marketStorage.js",
+      "language": "javascript",
+      "sizeLines": 29,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/marketStorage.test.js",
+      "language": "javascript",
+      "sizeLines": 31,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/notify.js",
+      "language": "javascript",
+      "sizeLines": 34,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/portfolio.js",
+      "language": "javascript",
+      "sizeLines": 126,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/portfolio.test.js",
+      "language": "javascript",
+      "sizeLines": 210,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/pushSubscription.js",
+      "language": "javascript",
+      "sizeLines": 77,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/qr.js",
+      "language": "javascript",
+      "sizeLines": 488,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/qr.test.js",
+      "language": "javascript",
+      "sizeLines": 85,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/scenarios.js",
+      "language": "javascript",
+      "sizeLines": 412,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/scenarios.test.js",
+      "language": "javascript",
+      "sizeLines": 181,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/storageScope.js",
+      "language": "javascript",
+      "sizeLines": 15,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/data/store.js",
+      "language": "javascript",
+      "sizeLines": 877,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/views/Insights.jsx",
+      "language": "javascript",
+      "sizeLines": 492,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/views/Settings.jsx",
+      "language": "javascript",
+      "sizeLines": 338,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "src/components/Card.jsx": [],
+    "src/components/CompanyProfileCard.jsx": [
+      "src/components/Card.jsx",
+      "src/data/companyProfile.js",
+      "src/data/qr.js",
+      "src/data/store.js"
+    ],
+    "src/components/ExecutiveReportModal.jsx": [
+      "src/data/companyProfile.js",
+      "src/data/export.js",
+      "src/data/finance.js",
+      "src/data/format.js",
+      "src/data/records.js",
+      "src/data/report.js",
+      "src/data/storageScope.js",
+      "src/data/store.js"
+    ],
+    "src/components/ExportButtons.jsx": [
+      "src/data/export.js"
+    ],
+    "src/components/InvoiceQrModal.jsx": [
+      "src/data/companyProfile.js",
+      "src/data/format.js",
+      "src/data/qr.js",
+      "src/data/storageScope.js",
+      "src/data/store.js"
+    ],
+    "src/components/MorningBriefCard.jsx": [
+      "src/components/Card.jsx",
+      "src/data/brief.js",
+      "src/data/client.js",
+      "src/data/notify.js",
+      "src/data/pushSubscription.js",
+      "src/data/scenarios.js",
+      "src/data/store.js"
+    ],
+    "src/components/NotificationToggle.jsx": [
+      "src/data/notify.js"
+    ],
+    "src/components/RunwaySimulator.jsx": [
+      "src/components/Card.jsx",
+      "src/data/format.js",
+      "src/data/scenarios.js"
+    ],
+    "src/components/SupabaseCloudPanel.jsx": [
+      "src/components/Card.jsx",
+      "src/data/client.js",
+      "src/data/store.js"
+    ],
+    "src/data/brief.js": [],
+    "src/data/brief.test.js": [
+      "src/data/brief.js"
+    ],
+    "src/data/client.js": [],
+    "src/data/companyProfile.js": [
+      "src/data/qr.js",
+      "src/data/storageScope.js"
+    ],
+    "src/data/companyProfile.test.js": [
+      "src/data/companyProfile.js",
+      "src/data/storageScope.js"
+    ],
+    "src/data/export.js": [],
+    "src/data/export.test.js": [
+      "src/data/export.js"
+    ],
+    "src/data/idb.js": [
+      "src/data/records.js",
+      "src/data/storageScope.js"
+    ],
+    "src/data/idb.test.js": [
+      "src/data/idb.js",
+      "src/data/storageScope.js"
+    ],
+    "src/data/marketStorage.js": [
+      "src/data/storageScope.js"
+    ],
+    "src/data/marketStorage.test.js": [
+      "src/data/marketStorage.js",
+      "src/data/storageScope.js"
+    ],
+    "src/data/notify.js": [],
+    "src/data/portfolio.js": [
+      "src/data/storageScope.js"
+    ],
+    "src/data/portfolio.test.js": [
+      "src/data/portfolio.js",
+      "src/data/storageScope.js"
+    ],
+    "src/data/pushSubscription.js": [],
+    "src/data/qr.js": [],
+    "src/data/qr.test.js": [
+      "src/data/qr.js"
+    ],
+    "src/data/scenarios.js": [
+      "src/data/format.js",
+      "src/data/records.js"
+    ],
+    "src/data/scenarios.test.js": [
+      "src/data/scenarios.js"
+    ],
+    "src/data/storageScope.js": [],
+    "src/data/store.js": [
+      "src/data/client.js",
+      "src/data/growth.js",
+      "src/data/idb.js",
+      "src/data/records.js",
+      "src/data/storageScope.js",
+      "src/data/supabaseSync.js"
+    ],
+    "src/views/Insights.jsx": [
+      "src/components/Card.jsx",
+      "src/components/EmptyState.jsx",
+      "src/components/ExecutiveReportModal.jsx",
+      "src/components/Gauge.jsx",
+      "src/components/RunwaySimulator.jsx",
+      "src/components/Segmented.jsx",
+      "src/components/Sparkline.jsx",
+      "src/data/finance.js",
+      "src/data/format.js",
+      "src/data/metrics.js",
+      "src/data/storageScope.js",
+      "src/data/store.js"
+    ],
+    "src/views/Settings.jsx": [
+      "src/components/AppearanceStudio.jsx",
+      "src/components/Card.jsx",
+      "src/components/CompanyProfileCard.jsx",
+      "src/components/MorningBriefCard.jsx",
+      "src/components/SupabaseCloudPanel.jsx",
+      "src/data/export.js",
+      "src/data/idb.js",
+      "src/data/marketStorage.js",
+      "src/data/portfolio.js",
+      "src/data/records.js",
+      "src/data/storageScope.js",
+      "src/data/store.js"
+    ]
+  }
+}

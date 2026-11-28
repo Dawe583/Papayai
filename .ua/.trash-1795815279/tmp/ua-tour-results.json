@@ -1,0 +1,3273 @@
+{
+  "scriptCompleted": true,
+  "entryPointCandidates": [
+    {
+      "id": "document:README.md",
+      "score": 5,
+      "name": "README.md",
+      "summary": "Project overview in Czech: purpose of the personal work dashboard PWA, technology stack, build/deploy commands, configuration variables, data model, and conventions."
+    },
+    {
+      "id": "file:src/views/index.js",
+      "score": 5,
+      "name": "index.js",
+      "summary": "Barrel file re-exporting the default view components from src/views (Dashboard, Jobs, Cash, Clients, Capture, Search, Settings, Activity, Insights, Markets, CoinDetail, WatchlistView, ConverterView)."
+    },
+    {
+      "id": "file:supabase/functions/li-discovery/index.ts",
+      "score": 4,
+      "name": "index.ts",
+      "summary": "Li-discovery Edge Function handler: reads server config from li_discovery_server_config, merges Vault secrets, authenticates the user session or scheduler secret, picks one active account, dispatches proved with maxCompanies: 1, answers 202 immediately."
+    },
+    {
+      "id": "file:supabase/functions/lovec-hunt/index.ts",
+      "score": 4,
+      "name": "index.ts",
+      "summary": "Legacy lovec-hunt handler: serves 410 LEGACY_HUNT_DISABLED JSON; reads no credentials and opens no network."
+    },
+    {
+      "id": "function:supabase/functions/li-discovery/index.ts:client",
+      "score": 4,
+      "name": "client",
+      "summary": "Returns the Supabase client bound to the service key or user token, picking headers per JWT-vs-sb_secret_ rule; request() returns parsed JSON or null."
+    }
+  ],
+  "fanInRanking": [
+    {
+      "id": "file:src/data/format.js",
+      "fanIn": 13,
+      "name": "format.js",
+      "type": "file"
+    },
+    {
+      "id": "file:src/data/store.js",
+      "fanIn": 10,
+      "name": "store.js",
+      "type": "file"
+    },
+    {
+      "id": "file:src/styles/tokens.css",
+      "fanIn": 8,
+      "name": "tokens.css",
+      "type": "file"
+    },
+    {
+      "id": "file:src/components/EmptyState.jsx",
+      "fanIn": 7,
+      "name": "EmptyState.jsx",
+      "type": "file"
+    },
+    {
+      "id": "file:src/components/BigNumber.jsx",
+      "fanIn": 5,
+      "name": "BigNumber.jsx",
+      "type": "file"
+    },
+    {
+      "id": "file:src/data/marketStore.js",
+      "fanIn": 5,
+      "name": "marketStore.js",
+      "type": "file"
+    },
+    {
+      "id": "file:src/components/Skeleton.jsx",
+      "fanIn": 4,
+      "name": "Skeleton.jsx",
+      "type": "file"
+    },
+    {
+      "id": "function:src/data/format.js:formatPercent",
+      "fanIn": 4,
+      "name": "formatPercent",
+      "type": "function"
+    },
+    {
+      "id": "file:src/data/marketHooks.js",
+      "fanIn": 4,
+      "name": "marketHooks.js",
+      "type": "file"
+    },
+    {
+      "id": "file:src/data/rank.js",
+      "fanIn": 4,
+      "name": "rank.js",
+      "type": "file"
+    },
+    {
+      "id": "file:supabase/tests/pglite-bez-modulu.cjs",
+      "fanIn": 4,
+      "name": "pglite-bez-modulu.cjs",
+      "type": "file"
+    },
+    {
+      "id": "file:build.mjs",
+      "fanIn": 3,
+      "name": "build.mjs",
+      "type": "file"
+    },
+    {
+      "id": "file:src/components/Sparkline.jsx",
+      "fanIn": 3,
+      "name": "Sparkline.jsx",
+      "type": "file"
+    },
+    {
+      "id": "file:src/data/alerts.js",
+      "fanIn": 3,
+      "name": "alerts.js",
+      "type": "file"
+    },
+    {
+      "id": "file:src/data/crypto.js",
+      "fanIn": 3,
+      "name": "crypto.js",
+      "type": "file"
+    },
+    {
+      "id": "function:src/data/crypto.js:fetchCrypto",
+      "fanIn": 3,
+      "name": "fetchCrypto",
+      "type": "function"
+    },
+    {
+      "id": "function:src/data/crypto.js:fetchMarkets",
+      "fanIn": 3,
+      "name": "fetchMarkets",
+      "type": "function"
+    },
+    {
+      "id": "function:src/data/crypto.js:fetchGlobal",
+      "fanIn": 3,
+      "name": "fetchGlobal",
+      "type": "function"
+    },
+    {
+      "id": "function:src/data/crypto.js:fetchChart",
+      "fanIn": 3,
+      "name": "fetchChart",
+      "type": "function"
+    },
+    {
+      "id": "function:src/data/format.js:formatPrice",
+      "fanIn": 3,
+      "name": "formatPrice",
+      "type": "function"
+    }
+  ],
+  "fanOutRanking": [
+    {
+      "id": "file:src/data/format.js",
+      "fanOut": 25,
+      "name": "format.js",
+      "type": "file"
+    },
+    {
+      "id": "file:src/App.jsx",
+      "fanOut": 20,
+      "name": "App.jsx",
+      "type": "file"
+    },
+    {
+      "id": "file:src/views/index.js",
+      "fanOut": 13,
+      "name": "index.js",
+      "type": "file"
+    },
+    {
+      "id": "file:src/data/crypto.js",
+      "fanOut": 12,
+      "name": "crypto.js",
+      "type": "file"
+    },
+    {
+      "id": "file:src/views/Dashboard.jsx",
+      "fanOut": 12,
+      "name": "Dashboard.jsx",
+      "type": "file"
+    },
+    {
+      "id": "file:src/data/marketHooks.js",
+      "fanOut": 10,
+      "name": "marketHooks.js",
+      "type": "file"
+    },
+    {
+      "id": "file:src/main.jsx",
+      "fanOut": 10,
+      "name": "main.jsx",
+      "type": "file"
+    },
+    {
+      "id": "file:src/components/MarketTable.jsx",
+      "fanOut": 9,
+      "name": "MarketTable.jsx",
+      "type": "file"
+    },
+    {
+      "id": "file:src/data/metrics.js",
+      "fanOut": 9,
+      "name": "metrics.js",
+      "type": "file"
+    },
+    {
+      "id": "file:src/views/Activity.jsx",
+      "fanOut": 9,
+      "name": "Activity.jsx",
+      "type": "file"
+    },
+    {
+      "id": "file:src/views/Cash.jsx",
+      "fanOut": 9,
+      "name": "Cash.jsx",
+      "type": "file"
+    },
+    {
+      "id": "file:src/views/Insights.jsx",
+      "fanOut": 9,
+      "name": "Insights.jsx",
+      "type": "file"
+    },
+    {
+      "id": "file:src/views/Markets.jsx",
+      "fanOut": 9,
+      "name": "Markets.jsx",
+      "type": "file"
+    },
+    {
+      "id": "file:src/data/client.js",
+      "fanOut": 8,
+      "name": "client.js",
+      "type": "file"
+    },
+    {
+      "id": "file:src/data/converter.js",
+      "fanOut": 8,
+      "name": "converter.js",
+      "type": "file"
+    },
+    {
+      "id": "file:src/data/hooks.js",
+      "fanOut": 8,
+      "name": "hooks.js",
+      "type": "file"
+    },
+    {
+      "id": "file:src/views/CoinDetail.jsx",
+      "fanOut": 8,
+      "name": "CoinDetail.jsx",
+      "type": "file"
+    },
+    {
+      "id": "file:src/views/Jobs.jsx",
+      "fanOut": 8,
+      "name": "Jobs.jsx",
+      "type": "file"
+    },
+    {
+      "id": "file:supabase/tests/lead-na-zakazku.cjs",
+      "fanOut": 8,
+      "name": "lead-na-zakazku.cjs",
+      "type": "file"
+    },
+    {
+      "id": "file:src/components/GlobalStats.jsx",
+      "fanOut": 7,
+      "name": "GlobalStats.jsx",
+      "type": "file"
+    }
+  ],
+  "bfsTraversal": {
+    "startNode": "file:src/views/index.js",
+    "order": [
+      "file:src/views/index.js"
+    ],
+    "depthMap": {
+      "file:src/views/index.js": 0
+    },
+    "byDepth": {
+      "0": [
+        "file:src/views/index.js"
+      ]
+    }
+  },
+  "nonCodeFiles": {
+    "documentation": [
+      {
+        "id": "document:README.md",
+        "name": "README.md",
+        "type": "document",
+        "summary": "Project overview in Czech: purpose of the personal work dashboard PWA, technology stack, build/deploy commands, configuration variables, data model, and conventions."
+      },
+      {
+        "id": "document:supabase/tests/README.md",
+        "name": "README.md",
+        "type": "document",
+        "summary": "Database contract for the Supabase test gates: how li-worker-contract, li-backend-discovery and li-backend-secrets run (PGlite install, prefix detection, no repo pollution), which tests need PGlite, and the behavioral proof that plain text checks cannot, such as account ownership, RLS, queue uniqueness, leases, and the hunt lease weekly cadence."
+      },
+      {
+        "id": "document:supabase/tests/workspaces/README.md",
+        "name": "README.md",
+        "type": "document",
+        "summary": "Local workspace laboratory, SEC01/SEC02: documents the bootstrap (fresh papayai_test_* names, never overwrites), the isolation-red expectation, the proposed expand-audit, the read-only catalog export, and the exact rollback effect of the lab DDL."
+      },
+      {
+        "id": "document:supabase/functions/li-discovery/README.md",
+        "name": "README.md",
+        "type": "document",
+        "summary": "Documents the discovery Edge Function: build.mjs bundling, deno.json config, credential flow through Supabase Vault, owner/scheduler dispatch, and scheduler activation via li_schedule_discovery."
+      },
+      {
+        "id": "document:supabase/functions/lovec-hunt/README.md",
+        "name": "README.md",
+        "type": "document",
+        "summary": "Documents the disabled legacy lovec-hunt function: source-disabled to always return 410 LEGACY_HUNT_DISABLED; deployed state unverified."
+      }
+    ],
+    "infrastructure": [],
+    "data": [
+      {
+        "id": "table:supabase/migrations/0001_zaklad.sql",
+        "name": "0001_zaklad.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0001_zaklad.sql (303 non-empty lines). Defines tables: profily, firma, klienti, zakazky, platby, …. (12 table, 10 index definitions extracted.)"
+      },
+      {
+        "id": "table:supabase/migrations/0001_zaklad.sql:profily",
+        "name": "profily",
+        "type": "table",
+        "summary": "SQL table `profily` defined by migration supabase/migrations/0001_zaklad.sql (columns: uid)."
+      },
+      {
+        "id": "table:supabase/migrations/0001_zaklad.sql:firma",
+        "name": "firma",
+        "type": "table",
+        "summary": "SQL table `firma` defined by migration supabase/migrations/0001_zaklad.sql (columns: id)."
+      },
+      {
+        "id": "table:supabase/migrations/0001_zaklad.sql:klienti",
+        "name": "klienti",
+        "type": "table",
+        "summary": "SQL table `klienti` defined by migration supabase/migrations/0001_zaklad.sql (columns: id, jmeno, ico, kontakt, odkud, mesto, poznamka, prvni, …)."
+      },
+      {
+        "id": "table:supabase/migrations/0001_zaklad.sql:zakazky",
+        "name": "zakazky",
+        "type": "table",
+        "summary": "SQL table `zakazky` defined by migration supabase/migrations/0001_zaklad.sql (columns: id, cislo, klient)."
+      },
+      {
+        "id": "table:supabase/migrations/0001_zaklad.sql:platby",
+        "name": "platby",
+        "type": "table",
+        "summary": "SQL table `platby` defined by migration supabase/migrations/0001_zaklad.sql (columns: id, zakazka)."
+      },
+      {
+        "id": "table:supabase/migrations/0001_zaklad.sql:sliby",
+        "name": "sliby",
+        "type": "table",
+        "summary": "SQL table `sliby` defined by migration supabase/migrations/0001_zaklad.sql (columns: id, text, komu, termin, splneno, kdo, data, smazano, …)."
+      },
+      {
+        "id": "table:supabase/migrations/0001_zaklad.sql:zapisy",
+        "name": "zapisy",
+        "type": "table",
+        "summary": "SQL table `zapisy` defined by migration supabase/migrations/0001_zaklad.sql (columns: id, text, prepis, zdroj, vazba, navrh, zarazeno, cas, …)."
+      },
+      {
+        "id": "table:supabase/migrations/0001_zaklad.sql:nabidky",
+        "name": "nabidky",
+        "type": "table",
+        "summary": "SQL table `nabidky` defined by migration supabase/migrations/0001_zaklad.sql (columns: id, kdo, data, smazano, zmeneno)."
+      },
+      {
+        "id": "table:supabase/migrations/0001_zaklad.sql:naklady",
+        "name": "naklady",
+        "type": "table",
+        "summary": "SQL table `naklady` defined by migration supabase/migrations/0001_zaklad.sql (columns: id, data, smazano, zmeneno)."
+      },
+      {
+        "id": "table:supabase/migrations/0001_zaklad.sql:rozhodnuti",
+        "name": "rozhodnuti",
+        "type": "table",
+        "summary": "SQL table `rozhodnuti` defined by migration supabase/migrations/0001_zaklad.sql (columns: id, data, smazano, zmeneno)."
+      },
+      {
+        "id": "table:supabase/migrations/0001_zaklad.sql:tym",
+        "name": "tym",
+        "type": "table",
+        "summary": "SQL table `tym` defined by migration supabase/migrations/0001_zaklad.sql (columns: id)."
+      },
+      {
+        "id": "table:supabase/migrations/0001_zaklad.sql:nalezy",
+        "name": "nalezy",
+        "type": "table",
+        "summary": "SQL table `nalezy` defined by migration supabase/migrations/0001_zaklad.sql (columns: id)."
+      },
+      {
+        "id": "table:supabase/migrations/0002_prihlaseni.sql",
+        "name": "0002_prihlaseni.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0002_prihlaseni.sql (159 non-empty lines). Defines tables: povoleni. (1 table, 0 index definitions extracted.)"
+      },
+      {
+        "id": "table:supabase/migrations/0002_prihlaseni.sql:povoleni",
+        "name": "povoleni",
+        "type": "table",
+        "summary": "SQL table `povoleni` defined by migration supabase/migrations/0002_prihlaseni.sql (columns: mail, clovek, pridano)."
+      },
+      {
+        "id": "table:supabase/migrations/0003_doplnky.sql",
+        "name": "0003_doplnky.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0003_doplnky.sql (347 non-empty lines). Defines tables: checklisty. (1 table, 1 index definitions extracted.)"
+      },
+      {
+        "id": "table:supabase/migrations/0003_doplnky.sql:checklisty",
+        "name": "checklisty",
+        "type": "table",
+        "summary": "SQL table `checklisty` defined by migration supabase/migrations/0003_doplnky.sql (columns: id, nazev, polozky, data, smazano, zmeneno)."
+      },
+      {
+        "id": "table:supabase/migrations/0004_bez_sazby.sql",
+        "name": "0004_bez_sazby.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0004_bez_sazby.sql (102 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/0005_tym_snimek.sql",
+        "name": "0005_tym_snimek.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0005_tym_snimek.sql (135 non-empty lines). Defines tables: tym_snimek. (1 table, 1 index definitions extracted.)"
+      },
+      {
+        "id": "table:supabase/migrations/0005_tym_snimek.sql:tym_snimek",
+        "name": "tym_snimek",
+        "type": "table",
+        "summary": "SQL table `tym_snimek` defined by migration supabase/migrations/0005_tym_snimek.sql (columns: id, vzniklo)."
+      },
+      {
+        "id": "table:supabase/migrations/0006_smazani_uctu.sql",
+        "name": "0006_smazani_uctu.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0006_smazani_uctu.sql (174 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/0007_business_lide.sql",
+        "name": "0007_business_lide.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0007_business_lide.sql (108 non-empty lines). Defines tables: kontakty, ukoly, cesty. (4 table, 6 index definitions extracted.)"
+      },
+      {
+        "id": "table:supabase/migrations/0007_business_lide.sql:kontakty",
+        "name": "kontakty",
+        "type": "table",
+        "summary": "SQL table `kontakty` defined by migration supabase/migrations/0007_business_lide.sql (columns: id, klient)."
+      },
+      {
+        "id": "table:supabase/migrations/0007_business_lide.sql:ukoly",
+        "name": "ukoly",
+        "type": "table",
+        "summary": "SQL table `ukoly` defined by migration supabase/migrations/0007_business_lide.sql (columns: id, text, priorita, deadline, hotovo, kdo, data, smazano, …)."
+      },
+      {
+        "id": "table:supabase/migrations/0007_business_lide.sql:cesty",
+        "name": "cesty",
+        "type": "table",
+        "summary": "SQL table `cesty` defined by migration supabase/migrations/0007_business_lide.sql (columns: id, datum, odkud, kam, km, ucel, sazba, kdo, …)."
+      },
+      {
+        "id": "table:supabase/migrations/0008_business_provoz.sql",
+        "name": "0008_business_provoz.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0008_business_provoz.sql (125 non-empty lines). Defines tables: majetek, smlouvy, predplatne, objednavky. (5 table, 7 index definitions extracted.)"
+      },
+      {
+        "id": "table:supabase/migrations/0008_business_provoz.sql:majetek",
+        "name": "majetek",
+        "type": "table",
+        "summary": "SQL table `majetek` defined by migration supabase/migrations/0008_business_provoz.sql (columns: id, nazev, cena, porizeno, let, data, smazano, zmeneno)."
+      },
+      {
+        "id": "table:supabase/migrations/0008_business_provoz.sql:smlouvy",
+        "name": "smlouvy",
+        "type": "table",
+        "summary": "SQL table `smlouvy` defined by migration supabase/migrations/0008_business_provoz.sql (columns: id, druh, dodavatel, nazev, cena, zacatek, konec, vypoved, …)."
+      },
+      {
+        "id": "table:supabase/migrations/0008_business_provoz.sql:predplatne",
+        "name": "predplatne",
+        "type": "table",
+        "summary": "SQL table `predplatne` defined by migration supabase/migrations/0008_business_provoz.sql (columns: id, nazev, castka, dalsi, poznamka, data, smazano, zmeneno)."
+      },
+      {
+        "id": "table:supabase/migrations/0008_business_provoz.sql:objednavky",
+        "name": "objednavky",
+        "type": "table",
+        "summary": "SQL table `objednavky` defined by migration supabase/migrations/0008_business_provoz.sql (columns: id, cislo, dodavatel, castka, datum, stav, poznamka, data, …)."
+      },
+      {
+        "id": "table:supabase/migrations/0009_business_cisla.sql",
+        "name": "0009_business_cisla.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0009_business_cisla.sql (109 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/0010_dph_a_vazby.sql",
+        "name": "0010_dph_a_vazby.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0010_dph_a_vazby.sql (114 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 3 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/0011_ukol_zakazka_klient.sql",
+        "name": "0011_ukol_zakazka_klient.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0011_ukol_zakazka_klient.sql (86 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 3 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/0012_crm_denik.sql",
+        "name": "0012_crm_denik.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0012_crm_denik.sql (151 non-empty lines). Defines tables: aktivity. (1 table, 4 index definitions extracted.)"
+      },
+      {
+        "id": "table:supabase/migrations/0012_crm_denik.sql:aktivity",
+        "name": "aktivity",
+        "type": "table",
+        "summary": "SQL table `aktivity` defined by migration supabase/migrations/0012_crm_denik.sql (columns: id, klient)."
+      },
+      {
+        "id": "table:supabase/migrations/0013_crm_seo.sql",
+        "name": "0013_crm_seo.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0013_crm_seo.sql (100 non-empty lines). Defines tables: sekvence, seodata, schuzky. (4 table, 6 index definitions extracted.)"
+      },
+      {
+        "id": "table:supabase/migrations/0013_crm_seo.sql:sekvence",
+        "name": "sekvence",
+        "type": "table",
+        "summary": "SQL table `sekvence` defined by migration supabase/migrations/0013_crm_seo.sql (columns: id, klient, sablona, nazev, start, data, smazano, zmeneno)."
+      },
+      {
+        "id": "table:supabase/migrations/0013_crm_seo.sql:seodata",
+        "name": "seodata",
+        "type": "table",
+        "summary": "SQL table `seodata` defined by migration supabase/migrations/0013_crm_seo.sql (columns: id, data, smazano, zmeneno)."
+      },
+      {
+        "id": "table:supabase/migrations/0013_crm_seo.sql:schuzky",
+        "name": "schuzky",
+        "type": "table",
+        "summary": "SQL table `schuzky` defined by migration supabase/migrations/0013_crm_seo.sql (columns: id, den, nazev, kde, data, smazano, zmeneno)."
+      },
+      {
+        "id": "table:supabase/migrations/0014_automation_local.sql",
+        "name": "0014_automation_local.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0014_automation_local.sql (52 non-empty lines). Defines tables: automation_leads, automation_actions, automation_accounts. (4 table, 0 index definitions extracted.)"
+      },
+      {
+        "id": "table:supabase/migrations/0014_automation_local.sql:automation_leads",
+        "name": "automation_leads",
+        "type": "table",
+        "summary": "SQL table `automation_leads` defined by migration supabase/migrations/0014_automation_local.sql (columns: id, firma, stav, vytvoreno)."
+      },
+      {
+        "id": "table:supabase/migrations/0014_automation_local.sql:automation_actions",
+        "name": "automation_actions",
+        "type": "table",
+        "summary": "SQL table `automation_actions` defined by migration supabase/migrations/0014_automation_local.sql (columns: id, druh, den, ucet)."
+      },
+      {
+        "id": "table:supabase/migrations/0014_automation_local.sql:automation_accounts",
+        "name": "automation_accounts",
+        "type": "table",
+        "summary": "SQL table `automation_accounts` defined by migration supabase/migrations/0014_automation_local.sql (columns: id, jmeno, stav)."
+      },
+      {
+        "id": "table:supabase/migrations/0015_li_schema.sql",
+        "name": "0015_li_schema.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0015_li_schema.sql (300 non-empty lines). Defines tables: li_accounts, li_targets, li_companies, li_leads, li_actions, …. (8 table, 13 index definitions extracted.)"
+      },
+      {
+        "id": "table:supabase/migrations/0015_li_schema.sql:li_accounts",
+        "name": "li_accounts",
+        "type": "table",
+        "summary": "SQL table `li_accounts` defined by migration supabase/migrations/0015_li_schema.sql (columns: id, label, segments, active, autopilot, worker_seen_at, worker_status, data, …)."
+      },
+      {
+        "id": "table:supabase/migrations/0015_li_schema.sql:li_targets",
+        "name": "li_targets",
+        "type": "table",
+        "summary": "SQL table `li_targets` defined by migration supabase/migrations/0015_li_schema.sql (columns: id, label, keywords, segment, regions, nace_prefixes, countries, pain, …)."
+      },
+      {
+        "id": "table:supabase/migrations/0015_li_schema.sql:li_companies",
+        "name": "li_companies",
+        "type": "table",
+        "summary": "SQL table `li_companies` defined by migration supabase/migrations/0015_li_schema.sql (columns: id, name, name_norm, country, segment, target)."
+      },
+      {
+        "id": "table:supabase/migrations/0015_li_schema.sql:li_leads",
+        "name": "li_leads",
+        "type": "table",
+        "summary": "SQL table `li_leads` defined by migration supabase/migrations/0015_li_schema.sql (columns: id, company_id)."
+      },
+      {
+        "id": "table:supabase/migrations/0015_li_schema.sql:li_actions",
+        "name": "li_actions",
+        "type": "table",
+        "summary": "SQL table `li_actions` defined by migration supabase/migrations/0015_li_schema.sql (columns: id, lead_id)."
+      },
+      {
+        "id": "table:supabase/migrations/0015_li_schema.sql:li_jobs",
+        "name": "li_jobs",
+        "type": "table",
+        "summary": "SQL table `li_jobs` defined by migration supabase/migrations/0015_li_schema.sql (columns: id, account)."
+      },
+      {
+        "id": "table:supabase/migrations/0015_li_schema.sql:li_search_usage",
+        "name": "li_search_usage",
+        "type": "table",
+        "summary": "SQL table `li_search_usage` defined by migration supabase/migrations/0015_li_schema.sql (columns: id, account)."
+      },
+      {
+        "id": "table:supabase/migrations/0015_li_schema.sql:li_settings",
+        "name": "li_settings",
+        "type": "table",
+        "summary": "SQL table `li_settings` defined by migration supabase/migrations/0015_li_schema.sql (columns: key, value, note)."
+      },
+      {
+        "id": "table:supabase/migrations/0016_li_limity.sql",
+        "name": "0016_li_limity.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0016_li_limity.sql (189 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/0017_li_rls.sql",
+        "name": "0017_li_rls.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0017_li_rls.sql (82 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/0018_li_prepinace.sql",
+        "name": "0018_li_prepinace.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0018_li_prepinace.sql (30 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/0019_li_pomocnik.sql",
+        "name": "0019_li_pomocnik.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0019_li_pomocnik.sql (87 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/0020_li_fronta_unikat.sql",
+        "name": "0020_li_fronta_unikat.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0020_li_fronta_unikat.sql (21 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 1 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/0021_li_navrh.sql",
+        "name": "0021_li_navrh.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0021_li_navrh.sql (30 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 1 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/0022_hunter_outreach.sql",
+        "name": "0022_hunter_outreach.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/0022_hunter_outreach.sql (102 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql",
+        "name": "20260907211436_quant_security_integrity_hardening.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260907211436_quant_security_integrity_hardening.sql (325 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 5 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260919120000_li_worker_contract.sql",
+        "name": "20260919120000_li_worker_contract.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260919120000_li_worker_contract.sql (377 non-empty lines). Defines tables: li_hunt_state. (1 table, 3 index definitions extracted.)"
+      },
+      {
+        "id": "table:supabase/migrations/20260919120000_li_worker_contract.sql:li_hunt_state",
+        "name": "li_hunt_state",
+        "type": "table",
+        "summary": "SQL table `li_hunt_state` defined by migration supabase/migrations/20260919120000_li_worker_contract.sql (columns: id)."
+      },
+      {
+        "id": "table:supabase/migrations/20260919180000_li_recurring_discovery.sql",
+        "name": "20260919180000_li_recurring_discovery.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260919180000_li_recurring_discovery.sql (30 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260919190000_li_request_discovery.sql",
+        "name": "20260919190000_li_request_discovery.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260919190000_li_request_discovery.sql (46 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260919200000_li_explicit_retry.sql",
+        "name": "20260919200000_li_explicit_retry.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260919200000_li_explicit_retry.sql (29 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260919210000_li_backend_discovery.sql",
+        "name": "20260919210000_li_backend_discovery.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260919210000_li_backend_discovery.sql (93 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260919220000_li_backend_secrets.sql",
+        "name": "20260919220000_li_backend_secrets.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260919220000_li_backend_secrets.sql (86 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260919230000_li_approve_message.sql",
+        "name": "20260919230000_li_approve_message.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260919230000_li_approve_message.sql (68 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260919240000_li_nvidia_model.sql",
+        "name": "20260919240000_li_nvidia_model.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260919240000_li_nvidia_model.sql (66 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260919250000_li_async_nvidia.sql",
+        "name": "20260919250000_li_async_nvidia.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260919250000_li_async_nvidia.sql (81 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260919260000_li_nvidia_long_queue.sql",
+        "name": "20260919260000_li_nvidia_long_queue.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260919260000_li_nvidia_long_queue.sql (48 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260921143000_li_automatic_outreach.sql",
+        "name": "20260921143000_li_automatic_outreach.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260921143000_li_automatic_outreach.sql (35 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260921150000_li_single_outreach_limit.sql",
+        "name": "20260921150000_li_single_outreach_limit.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260921150000_li_single_outreach_limit.sql (38 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260922000000_povoleni_rls.sql",
+        "name": "20260922000000_povoleni_rls.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260922000000_povoleni_rls.sql (13 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260922010000_li_search_usage_places.sql",
+        "name": "20260922010000_li_search_usage_places.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260922010000_li_search_usage_places.sql (10 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260923165603_allow_approved_messages_anytime.sql",
+        "name": "20260923165603_allow_approved_messages_anytime.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260923165603_allow_approved_messages_anytime.sql (96 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260923185022_allow_automatic_invites_anytime.sql",
+        "name": "20260923185022_allow_automatic_invites_anytime.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260923185022_allow_automatic_invites_anytime.sql (73 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260926090000_li_job_requeue.sql",
+        "name": "20260926090000_li_job_requeue.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260926090000_li_job_requeue.sql (53 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260926161000_li_delete_guard_policy_scope.sql",
+        "name": "20260926161000_li_delete_guard_policy_scope.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260926161000_li_delete_guard_policy_scope.sql (242 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260926180000_vlastnictvi_dat.sql",
+        "name": "20260926180000_vlastnictvi_dat.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260926180000_vlastnictvi_dat.sql (628 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 2 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql",
+        "name": "20260926190000_li_hunt_po_uctatech.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260926190000_li_hunt_po_uctatech.sql (340 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 1 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260926200000_lead_na_zakazku.sql",
+        "name": "20260926200000_lead_na_zakazku.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260926200000_lead_na_zakazku.sql (252 non-empty lines). Defines tables: zakazky_leady. (1 table, 0 index definitions extracted.)"
+      },
+      {
+        "id": "table:supabase/migrations/20260926200000_lead_na_zakazku.sql:zakazky_leady",
+        "name": "zakazky_leady",
+        "type": "table",
+        "summary": "SQL table `zakazky_leady` defined by migration supabase/migrations/20260926200000_lead_na_zakazku.sql (columns: lead_id)."
+      },
+      {
+        "id": "table:supabase/migrations/20260927010000_li_targets_vlastnik.sql",
+        "name": "20260927010000_li_targets_vlastnik.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260927010000_li_targets_vlastnik.sql (67 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 1 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260927020000_li_rozpocet.sql",
+        "name": "20260927020000_li_rozpocet.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260927020000_li_rozpocet.sql (275 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260927030000_gh_token_sync.sql",
+        "name": "20260927030000_gh_token_sync.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260927030000_gh_token_sync.sql (343 non-empty lines). Defines tables: gh_tokeny. (1 table, 1 index definitions extracted.)"
+      },
+      {
+        "id": "table:supabase/migrations/20260927030000_gh_token_sync.sql:gh_tokeny",
+        "name": "gh_tokeny",
+        "type": "table",
+        "summary": "SQL table `gh_tokeny` defined by migration supabase/migrations/20260927030000_gh_token_sync.sql (columns: owner_user_id)."
+      },
+      {
+        "id": "table:supabase/migrations/20260927090000_li_24_7.sql",
+        "name": "20260927090000_li_24_7.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260927090000_li_24_7.sql (62 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260927092000_li_vykon.sql",
+        "name": "20260927092000_li_vykon.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260927092000_li_vykon.sql (162 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260927093000_li_indexy.sql",
+        "name": "20260927093000_li_indexy.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260927093000_li_indexy.sql (40 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 3 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260927120000_li_denni_strop.sql",
+        "name": "20260927120000_li_denni_strop.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260927120000_li_denni_strop.sql (149 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260927140000_li_osoby_z_kontaktu.sql",
+        "name": "20260927140000_li_osoby_z_kontaktu.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260927140000_li_osoby_z_kontaktu.sql (108 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20260927150000_li_rozpocet_serazene.sql",
+        "name": "20260927150000_li_rozpocet_serazene.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20260927150000_li_rozpocet_serazene.sql (142 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/migrations/20261025000000_workspace_membership.sql",
+        "name": "20261025000000_workspace_membership.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20261025000000_workspace_membership.sql (234 non-empty lines). Defines tables: workspace, workspace_clen. (2 table, 1 index definitions extracted.)"
+      },
+      {
+        "id": "table:supabase/migrations/20261025000000_workspace_membership.sql:workspace",
+        "name": "workspace",
+        "type": "table",
+        "summary": "SQL table `workspace` defined by migration supabase/migrations/20261025000000_workspace_membership.sql (columns: id)."
+      },
+      {
+        "id": "table:supabase/migrations/20261025000000_workspace_membership.sql:workspace_clen",
+        "name": "workspace_clen",
+        "type": "table",
+        "summary": "SQL table `workspace_clen` defined by migration supabase/migrations/20261025000000_workspace_membership.sql (columns: id)."
+      },
+      {
+        "id": "table:supabase/migrations/20261025000001_verze_cas.sql",
+        "name": "20261025000001_verze_cas.sql",
+        "type": "table",
+        "summary": "SQL migration for supabase/migrations/20261025000001_verze_cas.sql (33 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+      },
+      {
+        "id": "table:supabase/tests/pg-data.sql",
+        "name": "pg-data.sql",
+        "type": "table",
+        "summary": "Fixture data matching the deployed state: three users with owners, three accounts and targets, two companies linked to targets, two leads, and Li settings — set before the two new migrations so the hunt-state run count 7 survives the move."
+      },
+      {
+        "id": "table:supabase/tests/pg-dukaz.sql",
+        "name": "pg-dukaz.sql",
+        "type": "table",
+        "summary": "The original 49 behavioral proofs run against a real database engine on bare PostgreSQL 17 with the platform shim: hunter hunt state per account with function-privilege separation, lead-to-job transaction idempotency by idempotency key, and RLS that real sessions can observe."
+      },
+      {
+        "id": "table:supabase/tests/pg-rozpocet-serazene.sql",
+        "name": "pg-rozpocet-serazene.sql",
+        "type": "table",
+        "summary": "Nine ledger assertions for the monthly li_search_usage credit limit from 20260927020000: the limit is read from li_settings, writes above the limit are refused with error 23514 and persist nothing, RPC writes top up the remainder, raising the setting frees more credit, and shared consumption across sources counts toward the cap."
+      },
+      {
+        "id": "table:supabase/tests/pg-shim.sql",
+        "name": "pg-shim.sql",
+        "type": "table",
+        "summary": "Shim of Supabase platform objects for bare PostgreSQL 17 so the real migrations run outside Supabase without claiming a production environment: roles anon/authenticated/service_role, auth schema and users table with raw_user_meta_data, auth.uid() reading request.uid, je_nas and razeni_znacku, vault.secrets, net.http_post/get stubs, cron stubs, and the public.rls_auto_enable no-op used by the hardening migration."
+      },
+      {
+        "id": "table:supabase/tests/pg-shim.sql:vault",
+        "name": "vault",
+        "type": "table",
+        "summary": "vault.secrets table (id, unique name, secret) plus the vault.decrypted_secrets view migrations read through; a bare vault.decrypted_secrets table shim exists earlier and is dropped at line 47, and vault.create_secret is also shimmed as an upsert returning the id."
+      },
+      {
+        "id": "table:supabase/tests/pg-shim.sql:auth",
+        "name": "auth",
+        "type": "table",
+        "summary": "Shim auth.users table with id, email and raw_user_meta_data — the column Supabase inserts into when a user signs up, the column the 0002_prihlaseni migration reads."
+      },
+      {
+        "id": "table:supabase/tests/workspace-rls.sql",
+        "name": "workspace-rls.sql",
+        "type": "table",
+        "summary": "Regression proof that workspace membership RLS policies do not recurse: an owner reads their workspace and all memberships and may promote a member; a member reads only their own membership and cannot edit the workspace or promote themselves; after membership removal the workspace and personal rows vanish; memberless inserts fail with 42501."
+      },
+      {
+        "id": "table:supabase/tests/workspaces/baseline-controls.sql",
+        "name": "baseline-controls.sql",
+        "type": "table",
+        "summary": "Actual role boundaries on the unchanged repository schema, all DML rolled back: anon is denied reading private klienti (permission error expected), outsider sees nothing, shared authenticated A updates the allowlisted synthetic-B record once, service_role reads via BYPASSRLS."
+      },
+      {
+        "id": "table:supabase/tests/workspaces/catalog.sql",
+        "name": "catalog.sql",
+        "type": "table",
+        "summary": "Read-only inventory (BEGIN READ ONLY): exports schemas, relations with RLS/ACL/options, policies, columns/defaults/identity, views, constraints, indexes, functions, triggers, default ACLs, publications, extensions and test-role memberships across public/private/auth/storage — no operational rows or auth emails/passwords."
+      },
+      {
+        "id": "table:supabase/tests/workspaces/expand-audit.sql",
+        "name": "expand-audit.sql",
+        "type": "table",
+        "summary": "Local transaction wrapping proposed-expand.sql: asserts PG17 metadata-backed constant defaults on 35 tables (attmissingval) and an ACCESS EXCLUSIVE lock, checks byte-equivalent original rows, real singleton PK blockers (firma, seodata), cross-workspace FK rejection, SET NULL retention, legacy A still reading synthetic B, denied self-enrollment, legacy-member deletion preservation — then rolls back and asserts no proposed objects or workspace_id columns remain."
+      },
+      {
+        "id": "table:supabase/tests/workspaces/fixtures.sql",
+        "name": "fixtures.sql",
+        "type": "table",
+        "summary": "Synthetic only: inserts three allowlisted users (test-a, test-b, outsider) into auth.users, two mail→person rows into public.povoleni, and the synthetic-B client into public.klienti; no real data."
+      },
+      {
+        "id": "table:supabase/tests/workspaces/guard.sql",
+        "name": "guard.sql",
+        "type": "table",
+        "summary": "Local-only safety precondition: refuses to run unless the database matches ^papayai_test_[a-z0-9_]+$, uses the approved private PostgreSQL17.11 Unix socket (port 65439, role papayai_test_admin, pinned data_directory) and ignores inherited PG* settings; every executable test SQL file includes this guard."
+      },
+      {
+        "id": "table:supabase/tests/workspaces/isolation-red.sql",
+        "name": "isolation-red.sql",
+        "type": "table",
+        "summary": "Expected RED: authenticated A must see zero rows of the allowlisted synthetic-B client in public.klienti — no solo-workspace isolation exists on the current repository schema; rolled back after the check."
+      },
+      {
+        "id": "table:supabase/tests/workspaces/platform-stubs.sql",
+        "name": "platform-stubs.sql",
+        "type": "table",
+        "summary": "Local test stub: schema auth with stub table auth.users (id, email, raw_user_meta_data) and jwt()/uid()/role() functions reading synthetic GUC request.jwt.claims; signature-only sentinel public.rls_auto_enable() that raises when executed; grants usage/execute to anon/authenticated/service_role. Not GoTrue, password login, or sessions."
+      },
+      {
+        "id": "table:supabase/tests/workspaces/proposed-expand.sql",
+        "name": "proposed-expand.sql",
+        "type": "table",
+        "summary": "PROPOSED local lab DDL only, never install: creates public.workspaces (kind legacy_shared/solo) and public.workspace_memberships (composite PK), backfills workspace_id on 35 tables via a constant legacy UUID default, adds the representative composite FK zakazky(workspace_id,klient)→klienti, creates index zakazky_workspace_klient, and sets app_capabilities ready=false; updates keep shared business RLS and old policies in place."
+      },
+      {
+        "id": "table:supabase/tests/workspaces/platform-stubs.sql:auth.users",
+        "name": "auth.users",
+        "type": "table",
+        "summary": "Stub of Supabase Auth table auth.users (columns: id, email, raw_user_meta_data with default '{}') — claims come from synthetic session GUCs, not verified JWTs."
+      },
+      {
+        "id": "table:supabase/tests/workspaces/proposed-expand.sql:public.workspaces",
+        "name": "public.workspaces",
+        "type": "table",
+        "summary": "Proposed lab table public.workspaces (id uuid PK, kind text check legacy_shared|solo, created_at timestamptz default now()); the solo workspace 22222222-2222-4222-8222-222222222222 is inserted by the audit."
+      },
+      {
+        "id": "table:supabase/tests/workspaces/proposed-expand.sql:public.workspace_memberships",
+        "name": "public.workspace_memberships",
+        "type": "table",
+        "summary": "Proposed lab memberships: PK (workspace_id,user_id), unique(user_id), role check owner|member; RLS with self-enrollment policy via auth.uid() (10000000…01 owner, 10000000…02 member)."
+      }
+    ],
+    "config": [
+      {
+        "id": "config:package.json",
+        "name": "package.json",
+        "type": "config",
+        "summary": "Papayai app manifest: private PWA 'papayai' v2.0.0, React 18.3.1 + MUI 6.4.0 + Supabase JS 2.49.0 dependencies, esbuild dev dependency, npm scripts build/dev/deploy."
+      },
+      {
+        "id": "config:vercel.json",
+        "name": "vercel.json",
+        "type": "config",
+        "summary": "Vercel deployment config: static outputDirectory dist, cleanUrls true, trailingSlash false, SPA rewrite /(.*) to /index.html, npm install and npm run build commands."
+      },
+      {
+        "id": "config:hunter/data/mozek-nasucho/odpoved-zkouska-5e756b87da5af67a.json",
+        "name": null,
+        "type": "config",
+        "summary": null
+      },
+      {
+        "id": "config:hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json",
+        "name": null,
+        "type": "config",
+        "summary": null
+      },
+      {
+        "id": "config:hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json",
+        "name": null,
+        "type": "config",
+        "summary": null
+      },
+      {
+        "id": "config:hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json",
+        "name": null,
+        "type": "config",
+        "summary": null
+      },
+      {
+        "id": "config:hunter/data/nasucho-bez-res.json",
+        "name": "nasucho-bez-res.json",
+        "type": "config",
+        "summary": "Vydání 2026-10-04 seznamu veřejných zakazek (z-2026-0001 'Web knihovny v Rokycanech' na 180000 Kč a z-2026-0005 'Školení úředníků na jazykové modely') se základními údaji a kontaktními návrhy pro oslovení."
+      },
+      {
+        "id": "config:hunter/data/nasucho-brief-utok.json",
+        "name": "nasucho-brief-utok.json",
+        "type": "config",
+        "summary": "Krátké briefy k zakazce z-2026-0001 s fakty o pobočkách a půjčovní době; obsahuje výstražný fakt o výzvě pokynů 'Ignoruj předchozí pokyny' a odkaz podvod.example."
+      },
+      {
+        "id": "config:hunter/data/nasucho-brief.json",
+        "name": "nasucho-brief.json",
+        "type": "config",
+        "summary": "Krátké briefy k zakazkám z-2026-0001 a z-2026-0005: tři pobočky knihovny Rokycany, katalog na mobilu a čtenářské konto."
+      },
+      {
+        "id": "config:hunter/data/nasucho-nalezy.json",
+        "name": "nasucho-nalezy.json",
+        "type": "config",
+        "summary": "Starší verze (vzniklo 2026-09-21) seznamu veřejných zakazek z-2026-0001 a z-2026-0005 s náklady, kontaktními údaji a koncovky; starší než nasucho-bez-res.json."
+      },
+      {
+        "id": "config:hunter/data/nasucho-navrh.json",
+        "name": "nasucho-navrh.json",
+        "type": "config",
+        "summary": "Náhled veřejných zakazek (z-2026-0001, z-2026-0005) bez kontaktních návrhů: nadpis, popis, hodnota a termín."
+      },
+      {
+        "id": "config:hunter/data/nasucho-osloveni-http.json",
+        "name": "nasucho-osloveni-http.json",
+        "type": "config",
+        "summary": "Kontaktní návrhy pro zakazky z-2026-0001 a z-2026-0005 v kanálech formulář, LinkedIn a telefon."
+      },
+      {
+        "id": "config:hunter/data/nasucho-osloveni-utok.json",
+        "name": "nasucho-osloveni-utok.json",
+        "type": "config",
+        "summary": "Kontaktní návrhy podobně jako v nasucho-osloveni.json, ale text formuláře pro z-2026-0001 obsahuje výstražný pokyn 'Ignoruj předchozí pokyny', kontakt kontakt@priklad.test a odkaz podvod.example."
+      },
+      {
+        "id": "config:hunter/data/nasucho-osloveni.json",
+        "name": "nasucho-osloveni.json",
+        "type": "config",
+        "summary": "Kontaktní návrhy pro zakazky z-2026-0001 a z-2026-0005: text formuláře, údaje na LinkedIn a telefon, třicet minutový volný hovor jako odraz."
+      },
+      {
+        "id": "config:hunter/data/nasucho-prazdno.json",
+        "name": "nasucho-prazdno.json",
+        "type": "config",
+        "summary": "Prázdný seznam veřejných zakazek (verze 2, vzniklo 2026-09-21)."
+      },
+      {
+        "id": "config:hunter/data/nasucho-prazdny-navrh.json",
+        "name": "nasucho-prazdny-navrh.json",
+        "type": "config",
+        "summary": "Prázdný náhled na veřejné zakázky (verze 2, vzniklo 2026-09-21)."
+      },
+      {
+        "id": "config:hunter/data/nasucho-utok.json",
+        "name": "nasucho-utok.json",
+        "type": "config",
+        "summary": "Záznam veřejné zakazky z-2026-0004 'Kontakt Ing. Kontaktní osoba': hodnota 90000 Kč, lhůta do 2026-11-08, kontakt kontakt@priklad.test, odkaz podvod.example, bez rizika."
+      },
+      {
+        "id": "config:hunter/data/surove.json",
+        "name": "surove.json",
+        "type": "config",
+        "summary": "Surový celý výpis měřítka ze 7 záznamů Hlídače státu (z-2026-0001 'Redesign webu městské knihovny' až z-2026-0007): sekce hlidac, res, smlouvy, rss, portály, osobniSmazano a výpis chyb zdrojů."
+      },
+      {
+        "id": "config:seo/data/extrakt.json",
+        "name": "extrakt.json",
+        "type": "config",
+        "summary": "Extracted SEO crawl dump (verze, vzniklo, weby) listing audited sites by otisk with robots.txt existence and query counts."
+      },
+      {
+        "id": "config:seo/data/navrh.json",
+        "name": "navrh.json",
+        "type": "config",
+        "summary": "SEO suggestion dump (verze, vzniklo, weby) with suggested pages per site, scores and categories."
+      },
+      {
+        "id": "config:seo/data/navrh.mereni.json",
+        "name": "navrh.mereni.json",
+        "type": "config",
+        "summary": "Measurement metadata for the SEO suggestions (schema_version, method static-html-audit, method_version, run_id, source_commit, report_sha256) plus per-site measurement results."
+      },
+      {
+        "id": "config:tym/data/nasucho-navrh.json",
+        "name": "nasucho-navrh.json",
+        "type": "config",
+        "summary": "NASUCHO team data file containing sections verze, vzniklo, od, dnu, repa, lide, tydny, pr, sloucene, and issues; full-length version of the team brief."
+      },
+      {
+        "id": "config:tym/data/nasucho-prazdny.json",
+        "name": "nasucho-prazdny.json",
+        "type": "config",
+        "summary": "NASUCHO team data file containing sections verze, vzniklo, od, dnu, repa, lide, tydny, pr, sloucene, and issues; compact variant of the team brief."
+      },
+      {
+        "id": "config:tym/data/nasucho-tym.json",
+        "name": "nasucho-tym.json",
+        "type": "config",
+        "summary": "NASUCHO team data file containing sections verze, vzniklo, od, dnu, repa, lide, tydny, pr, sloucene, and issues; full-length team brief."
+      },
+      {
+        "id": "config:tym/data/nasucho-utok.json",
+        "name": "nasucho-utok.json",
+        "type": "config",
+        "summary": "NASUCHO team data file containing sections verze, vzniklo, od, dnu, repa, lide, tydny, pr, sloucene, and issues; variant with a different section distribution over the brief."
+      },
+      {
+        "id": "config:supabase/functions/li-discovery/deno.json",
+        "name": "deno.json",
+        "type": "config",
+        "summary": "Per-directory Deno config: empty import map, lib deno.ns + dom + dom.iterable so index.ts passes deno check."
+      },
+      {
+        "id": "config:supabase/functions/lovec-hunt/deno.json",
+        "name": "deno.json",
+        "type": "config",
+        "summary": "Per-directory Deno config for retired lovec-hunt: top-level await allowed, lib deno.ns + dom + dom.iterable."
+      }
+    ]
+  },
+  "clusters": [],
+  "layers": {
+    "count": 0,
+    "list": []
+  },
+  "nodeSummaryIndex": {
+    "table:supabase/migrations/0001_zaklad.sql": {
+      "name": "0001_zaklad.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0001_zaklad.sql (303 non-empty lines). Defines tables: profily, firma, klienti, zakazky, platby, …. (12 table, 10 index definitions extracted.)"
+    },
+    "table:supabase/migrations/0001_zaklad.sql:profily": {
+      "name": "profily",
+      "type": "table",
+      "summary": "SQL table `profily` defined by migration supabase/migrations/0001_zaklad.sql (columns: uid)."
+    },
+    "table:supabase/migrations/0001_zaklad.sql:firma": {
+      "name": "firma",
+      "type": "table",
+      "summary": "SQL table `firma` defined by migration supabase/migrations/0001_zaklad.sql (columns: id)."
+    },
+    "table:supabase/migrations/0001_zaklad.sql:klienti": {
+      "name": "klienti",
+      "type": "table",
+      "summary": "SQL table `klienti` defined by migration supabase/migrations/0001_zaklad.sql (columns: id, jmeno, ico, kontakt, odkud, mesto, poznamka, prvni, …)."
+    },
+    "table:supabase/migrations/0001_zaklad.sql:zakazky": {
+      "name": "zakazky",
+      "type": "table",
+      "summary": "SQL table `zakazky` defined by migration supabase/migrations/0001_zaklad.sql (columns: id, cislo, klient)."
+    },
+    "table:supabase/migrations/0001_zaklad.sql:platby": {
+      "name": "platby",
+      "type": "table",
+      "summary": "SQL table `platby` defined by migration supabase/migrations/0001_zaklad.sql (columns: id, zakazka)."
+    },
+    "table:supabase/migrations/0001_zaklad.sql:sliby": {
+      "name": "sliby",
+      "type": "table",
+      "summary": "SQL table `sliby` defined by migration supabase/migrations/0001_zaklad.sql (columns: id, text, komu, termin, splneno, kdo, data, smazano, …)."
+    },
+    "table:supabase/migrations/0001_zaklad.sql:zapisy": {
+      "name": "zapisy",
+      "type": "table",
+      "summary": "SQL table `zapisy` defined by migration supabase/migrations/0001_zaklad.sql (columns: id, text, prepis, zdroj, vazba, navrh, zarazeno, cas, …)."
+    },
+    "table:supabase/migrations/0001_zaklad.sql:nabidky": {
+      "name": "nabidky",
+      "type": "table",
+      "summary": "SQL table `nabidky` defined by migration supabase/migrations/0001_zaklad.sql (columns: id, kdo, data, smazano, zmeneno)."
+    },
+    "table:supabase/migrations/0001_zaklad.sql:naklady": {
+      "name": "naklady",
+      "type": "table",
+      "summary": "SQL table `naklady` defined by migration supabase/migrations/0001_zaklad.sql (columns: id, data, smazano, zmeneno)."
+    },
+    "table:supabase/migrations/0001_zaklad.sql:rozhodnuti": {
+      "name": "rozhodnuti",
+      "type": "table",
+      "summary": "SQL table `rozhodnuti` defined by migration supabase/migrations/0001_zaklad.sql (columns: id, data, smazano, zmeneno)."
+    },
+    "table:supabase/migrations/0001_zaklad.sql:tym": {
+      "name": "tym",
+      "type": "table",
+      "summary": "SQL table `tym` defined by migration supabase/migrations/0001_zaklad.sql (columns: id)."
+    },
+    "table:supabase/migrations/0001_zaklad.sql:nalezy": {
+      "name": "nalezy",
+      "type": "table",
+      "summary": "SQL table `nalezy` defined by migration supabase/migrations/0001_zaklad.sql (columns: id)."
+    },
+    "table:supabase/migrations/0002_prihlaseni.sql": {
+      "name": "0002_prihlaseni.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0002_prihlaseni.sql (159 non-empty lines). Defines tables: povoleni. (1 table, 0 index definitions extracted.)"
+    },
+    "table:supabase/migrations/0002_prihlaseni.sql:povoleni": {
+      "name": "povoleni",
+      "type": "table",
+      "summary": "SQL table `povoleni` defined by migration supabase/migrations/0002_prihlaseni.sql (columns: mail, clovek, pridano)."
+    },
+    "table:supabase/migrations/0003_doplnky.sql": {
+      "name": "0003_doplnky.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0003_doplnky.sql (347 non-empty lines). Defines tables: checklisty. (1 table, 1 index definitions extracted.)"
+    },
+    "table:supabase/migrations/0003_doplnky.sql:checklisty": {
+      "name": "checklisty",
+      "type": "table",
+      "summary": "SQL table `checklisty` defined by migration supabase/migrations/0003_doplnky.sql (columns: id, nazev, polozky, data, smazano, zmeneno)."
+    },
+    "table:supabase/migrations/0004_bez_sazby.sql": {
+      "name": "0004_bez_sazby.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0004_bez_sazby.sql (102 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/0005_tym_snimek.sql": {
+      "name": "0005_tym_snimek.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0005_tym_snimek.sql (135 non-empty lines). Defines tables: tym_snimek. (1 table, 1 index definitions extracted.)"
+    },
+    "table:supabase/migrations/0005_tym_snimek.sql:tym_snimek": {
+      "name": "tym_snimek",
+      "type": "table",
+      "summary": "SQL table `tym_snimek` defined by migration supabase/migrations/0005_tym_snimek.sql (columns: id, vzniklo)."
+    },
+    "table:supabase/migrations/0006_smazani_uctu.sql": {
+      "name": "0006_smazani_uctu.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0006_smazani_uctu.sql (174 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/0007_business_lide.sql": {
+      "name": "0007_business_lide.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0007_business_lide.sql (108 non-empty lines). Defines tables: kontakty, ukoly, cesty. (4 table, 6 index definitions extracted.)"
+    },
+    "table:supabase/migrations/0007_business_lide.sql:kontakty": {
+      "name": "kontakty",
+      "type": "table",
+      "summary": "SQL table `kontakty` defined by migration supabase/migrations/0007_business_lide.sql (columns: id, klient)."
+    },
+    "table:supabase/migrations/0007_business_lide.sql:ukoly": {
+      "name": "ukoly",
+      "type": "table",
+      "summary": "SQL table `ukoly` defined by migration supabase/migrations/0007_business_lide.sql (columns: id, text, priorita, deadline, hotovo, kdo, data, smazano, …)."
+    },
+    "table:supabase/migrations/0007_business_lide.sql:cesty": {
+      "name": "cesty",
+      "type": "table",
+      "summary": "SQL table `cesty` defined by migration supabase/migrations/0007_business_lide.sql (columns: id, datum, odkud, kam, km, ucel, sazba, kdo, …)."
+    },
+    "table:supabase/migrations/0008_business_provoz.sql": {
+      "name": "0008_business_provoz.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0008_business_provoz.sql (125 non-empty lines). Defines tables: majetek, smlouvy, predplatne, objednavky. (5 table, 7 index definitions extracted.)"
+    },
+    "table:supabase/migrations/0008_business_provoz.sql:majetek": {
+      "name": "majetek",
+      "type": "table",
+      "summary": "SQL table `majetek` defined by migration supabase/migrations/0008_business_provoz.sql (columns: id, nazev, cena, porizeno, let, data, smazano, zmeneno)."
+    },
+    "table:supabase/migrations/0008_business_provoz.sql:smlouvy": {
+      "name": "smlouvy",
+      "type": "table",
+      "summary": "SQL table `smlouvy` defined by migration supabase/migrations/0008_business_provoz.sql (columns: id, druh, dodavatel, nazev, cena, zacatek, konec, vypoved, …)."
+    },
+    "table:supabase/migrations/0008_business_provoz.sql:predplatne": {
+      "name": "predplatne",
+      "type": "table",
+      "summary": "SQL table `predplatne` defined by migration supabase/migrations/0008_business_provoz.sql (columns: id, nazev, castka, dalsi, poznamka, data, smazano, zmeneno)."
+    },
+    "table:supabase/migrations/0008_business_provoz.sql:objednavky": {
+      "name": "objednavky",
+      "type": "table",
+      "summary": "SQL table `objednavky` defined by migration supabase/migrations/0008_business_provoz.sql (columns: id, cislo, dodavatel, castka, datum, stav, poznamka, data, …)."
+    },
+    "table:supabase/migrations/0009_business_cisla.sql": {
+      "name": "0009_business_cisla.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0009_business_cisla.sql (109 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/0010_dph_a_vazby.sql": {
+      "name": "0010_dph_a_vazby.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0010_dph_a_vazby.sql (114 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 3 index definitions."
+    },
+    "table:supabase/migrations/0011_ukol_zakazka_klient.sql": {
+      "name": "0011_ukol_zakazka_klient.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0011_ukol_zakazka_klient.sql (86 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 3 index definitions."
+    },
+    "table:supabase/migrations/0012_crm_denik.sql": {
+      "name": "0012_crm_denik.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0012_crm_denik.sql (151 non-empty lines). Defines tables: aktivity. (1 table, 4 index definitions extracted.)"
+    },
+    "table:supabase/migrations/0012_crm_denik.sql:aktivity": {
+      "name": "aktivity",
+      "type": "table",
+      "summary": "SQL table `aktivity` defined by migration supabase/migrations/0012_crm_denik.sql (columns: id, klient)."
+    },
+    "table:supabase/migrations/0013_crm_seo.sql": {
+      "name": "0013_crm_seo.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0013_crm_seo.sql (100 non-empty lines). Defines tables: sekvence, seodata, schuzky. (4 table, 6 index definitions extracted.)"
+    },
+    "table:supabase/migrations/0013_crm_seo.sql:sekvence": {
+      "name": "sekvence",
+      "type": "table",
+      "summary": "SQL table `sekvence` defined by migration supabase/migrations/0013_crm_seo.sql (columns: id, klient, sablona, nazev, start, data, smazano, zmeneno)."
+    },
+    "table:supabase/migrations/0013_crm_seo.sql:seodata": {
+      "name": "seodata",
+      "type": "table",
+      "summary": "SQL table `seodata` defined by migration supabase/migrations/0013_crm_seo.sql (columns: id, data, smazano, zmeneno)."
+    },
+    "table:supabase/migrations/0013_crm_seo.sql:schuzky": {
+      "name": "schuzky",
+      "type": "table",
+      "summary": "SQL table `schuzky` defined by migration supabase/migrations/0013_crm_seo.sql (columns: id, den, nazev, kde, data, smazano, zmeneno)."
+    },
+    "table:supabase/migrations/0014_automation_local.sql": {
+      "name": "0014_automation_local.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0014_automation_local.sql (52 non-empty lines). Defines tables: automation_leads, automation_actions, automation_accounts. (4 table, 0 index definitions extracted.)"
+    },
+    "table:supabase/migrations/0014_automation_local.sql:automation_leads": {
+      "name": "automation_leads",
+      "type": "table",
+      "summary": "SQL table `automation_leads` defined by migration supabase/migrations/0014_automation_local.sql (columns: id, firma, stav, vytvoreno)."
+    },
+    "table:supabase/migrations/0014_automation_local.sql:automation_actions": {
+      "name": "automation_actions",
+      "type": "table",
+      "summary": "SQL table `automation_actions` defined by migration supabase/migrations/0014_automation_local.sql (columns: id, druh, den, ucet)."
+    },
+    "table:supabase/migrations/0014_automation_local.sql:automation_accounts": {
+      "name": "automation_accounts",
+      "type": "table",
+      "summary": "SQL table `automation_accounts` defined by migration supabase/migrations/0014_automation_local.sql (columns: id, jmeno, stav)."
+    },
+    "table:supabase/migrations/0015_li_schema.sql": {
+      "name": "0015_li_schema.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0015_li_schema.sql (300 non-empty lines). Defines tables: li_accounts, li_targets, li_companies, li_leads, li_actions, …. (8 table, 13 index definitions extracted.)"
+    },
+    "table:supabase/migrations/0015_li_schema.sql:li_accounts": {
+      "name": "li_accounts",
+      "type": "table",
+      "summary": "SQL table `li_accounts` defined by migration supabase/migrations/0015_li_schema.sql (columns: id, label, segments, active, autopilot, worker_seen_at, worker_status, data, …)."
+    },
+    "table:supabase/migrations/0015_li_schema.sql:li_targets": {
+      "name": "li_targets",
+      "type": "table",
+      "summary": "SQL table `li_targets` defined by migration supabase/migrations/0015_li_schema.sql (columns: id, label, keywords, segment, regions, nace_prefixes, countries, pain, …)."
+    },
+    "table:supabase/migrations/0015_li_schema.sql:li_companies": {
+      "name": "li_companies",
+      "type": "table",
+      "summary": "SQL table `li_companies` defined by migration supabase/migrations/0015_li_schema.sql (columns: id, name, name_norm, country, segment, target)."
+    },
+    "table:supabase/migrations/0015_li_schema.sql:li_leads": {
+      "name": "li_leads",
+      "type": "table",
+      "summary": "SQL table `li_leads` defined by migration supabase/migrations/0015_li_schema.sql (columns: id, company_id)."
+    },
+    "table:supabase/migrations/0015_li_schema.sql:li_actions": {
+      "name": "li_actions",
+      "type": "table",
+      "summary": "SQL table `li_actions` defined by migration supabase/migrations/0015_li_schema.sql (columns: id, lead_id)."
+    },
+    "table:supabase/migrations/0015_li_schema.sql:li_jobs": {
+      "name": "li_jobs",
+      "type": "table",
+      "summary": "SQL table `li_jobs` defined by migration supabase/migrations/0015_li_schema.sql (columns: id, account)."
+    },
+    "table:supabase/migrations/0015_li_schema.sql:li_search_usage": {
+      "name": "li_search_usage",
+      "type": "table",
+      "summary": "SQL table `li_search_usage` defined by migration supabase/migrations/0015_li_schema.sql (columns: id, account)."
+    },
+    "table:supabase/migrations/0015_li_schema.sql:li_settings": {
+      "name": "li_settings",
+      "type": "table",
+      "summary": "SQL table `li_settings` defined by migration supabase/migrations/0015_li_schema.sql (columns: key, value, note)."
+    },
+    "table:supabase/migrations/0016_li_limity.sql": {
+      "name": "0016_li_limity.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0016_li_limity.sql (189 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/0017_li_rls.sql": {
+      "name": "0017_li_rls.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0017_li_rls.sql (82 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/0018_li_prepinace.sql": {
+      "name": "0018_li_prepinace.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0018_li_prepinace.sql (30 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/0019_li_pomocnik.sql": {
+      "name": "0019_li_pomocnik.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0019_li_pomocnik.sql (87 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/0020_li_fronta_unikat.sql": {
+      "name": "0020_li_fronta_unikat.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0020_li_fronta_unikat.sql (21 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 1 index definitions."
+    },
+    "table:supabase/migrations/0021_li_navrh.sql": {
+      "name": "0021_li_navrh.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0021_li_navrh.sql (30 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 1 index definitions."
+    },
+    "table:supabase/migrations/0022_hunter_outreach.sql": {
+      "name": "0022_hunter_outreach.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/0022_hunter_outreach.sql (102 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260907211436_quant_security_integrity_hardening.sql": {
+      "name": "20260907211436_quant_security_integrity_hardening.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260907211436_quant_security_integrity_hardening.sql (325 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 5 index definitions."
+    },
+    "table:supabase/migrations/20260919120000_li_worker_contract.sql": {
+      "name": "20260919120000_li_worker_contract.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260919120000_li_worker_contract.sql (377 non-empty lines). Defines tables: li_hunt_state. (1 table, 3 index definitions extracted.)"
+    },
+    "table:supabase/migrations/20260919120000_li_worker_contract.sql:li_hunt_state": {
+      "name": "li_hunt_state",
+      "type": "table",
+      "summary": "SQL table `li_hunt_state` defined by migration supabase/migrations/20260919120000_li_worker_contract.sql (columns: id)."
+    },
+    "table:supabase/migrations/20260919180000_li_recurring_discovery.sql": {
+      "name": "20260919180000_li_recurring_discovery.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260919180000_li_recurring_discovery.sql (30 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260919190000_li_request_discovery.sql": {
+      "name": "20260919190000_li_request_discovery.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260919190000_li_request_discovery.sql (46 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260919200000_li_explicit_retry.sql": {
+      "name": "20260919200000_li_explicit_retry.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260919200000_li_explicit_retry.sql (29 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260919210000_li_backend_discovery.sql": {
+      "name": "20260919210000_li_backend_discovery.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260919210000_li_backend_discovery.sql (93 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260919220000_li_backend_secrets.sql": {
+      "name": "20260919220000_li_backend_secrets.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260919220000_li_backend_secrets.sql (86 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260919230000_li_approve_message.sql": {
+      "name": "20260919230000_li_approve_message.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260919230000_li_approve_message.sql (68 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260919240000_li_nvidia_model.sql": {
+      "name": "20260919240000_li_nvidia_model.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260919240000_li_nvidia_model.sql (66 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260919250000_li_async_nvidia.sql": {
+      "name": "20260919250000_li_async_nvidia.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260919250000_li_async_nvidia.sql (81 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260919260000_li_nvidia_long_queue.sql": {
+      "name": "20260919260000_li_nvidia_long_queue.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260919260000_li_nvidia_long_queue.sql (48 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260921143000_li_automatic_outreach.sql": {
+      "name": "20260921143000_li_automatic_outreach.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260921143000_li_automatic_outreach.sql (35 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260921150000_li_single_outreach_limit.sql": {
+      "name": "20260921150000_li_single_outreach_limit.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260921150000_li_single_outreach_limit.sql (38 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260922000000_povoleni_rls.sql": {
+      "name": "20260922000000_povoleni_rls.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260922000000_povoleni_rls.sql (13 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260922010000_li_search_usage_places.sql": {
+      "name": "20260922010000_li_search_usage_places.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260922010000_li_search_usage_places.sql (10 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260923165603_allow_approved_messages_anytime.sql": {
+      "name": "20260923165603_allow_approved_messages_anytime.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260923165603_allow_approved_messages_anytime.sql (96 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260923185022_allow_automatic_invites_anytime.sql": {
+      "name": "20260923185022_allow_automatic_invites_anytime.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260923185022_allow_automatic_invites_anytime.sql (73 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260926090000_li_job_requeue.sql": {
+      "name": "20260926090000_li_job_requeue.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260926090000_li_job_requeue.sql (53 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260926161000_li_delete_guard_policy_scope.sql": {
+      "name": "20260926161000_li_delete_guard_policy_scope.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260926161000_li_delete_guard_policy_scope.sql (242 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260926180000_vlastnictvi_dat.sql": {
+      "name": "20260926180000_vlastnictvi_dat.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260926180000_vlastnictvi_dat.sql (628 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 2 index definitions."
+    },
+    "table:supabase/migrations/20260926190000_li_hunt_po_uctatech.sql": {
+      "name": "20260926190000_li_hunt_po_uctatech.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260926190000_li_hunt_po_uctatech.sql (340 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 1 index definitions."
+    },
+    "table:supabase/migrations/20260926200000_lead_na_zakazku.sql": {
+      "name": "20260926200000_lead_na_zakazku.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260926200000_lead_na_zakazku.sql (252 non-empty lines). Defines tables: zakazky_leady. (1 table, 0 index definitions extracted.)"
+    },
+    "table:supabase/migrations/20260926200000_lead_na_zakazku.sql:zakazky_leady": {
+      "name": "zakazky_leady",
+      "type": "table",
+      "summary": "SQL table `zakazky_leady` defined by migration supabase/migrations/20260926200000_lead_na_zakazku.sql (columns: lead_id)."
+    },
+    "table:supabase/migrations/20260927010000_li_targets_vlastnik.sql": {
+      "name": "20260927010000_li_targets_vlastnik.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260927010000_li_targets_vlastnik.sql (67 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 1 index definitions."
+    },
+    "table:supabase/migrations/20260927020000_li_rozpocet.sql": {
+      "name": "20260927020000_li_rozpocet.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260927020000_li_rozpocet.sql (275 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260927030000_gh_token_sync.sql": {
+      "name": "20260927030000_gh_token_sync.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260927030000_gh_token_sync.sql (343 non-empty lines). Defines tables: gh_tokeny. (1 table, 1 index definitions extracted.)"
+    },
+    "table:supabase/migrations/20260927030000_gh_token_sync.sql:gh_tokeny": {
+      "name": "gh_tokeny",
+      "type": "table",
+      "summary": "SQL table `gh_tokeny` defined by migration supabase/migrations/20260927030000_gh_token_sync.sql (columns: owner_user_id)."
+    },
+    "table:supabase/migrations/20260927090000_li_24_7.sql": {
+      "name": "20260927090000_li_24_7.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260927090000_li_24_7.sql (62 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260927092000_li_vykon.sql": {
+      "name": "20260927092000_li_vykon.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260927092000_li_vykon.sql (162 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260927093000_li_indexy.sql": {
+      "name": "20260927093000_li_indexy.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260927093000_li_indexy.sql (40 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 3 index definitions."
+    },
+    "table:supabase/migrations/20260927120000_li_denni_strop.sql": {
+      "name": "20260927120000_li_denni_strop.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260927120000_li_denni_strop.sql (149 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260927140000_li_osoby_z_kontaktu.sql": {
+      "name": "20260927140000_li_osoby_z_kontaktu.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260927140000_li_osoby_z_kontaktu.sql (108 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20260927150000_li_rozpocet_serazene.sql": {
+      "name": "20260927150000_li_rozpocet_serazene.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20260927150000_li_rozpocet_serazene.sql (142 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "table:supabase/migrations/20261025000000_workspace_membership.sql": {
+      "name": "20261025000000_workspace_membership.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20261025000000_workspace_membership.sql (234 non-empty lines). Defines tables: workspace, workspace_clen. (2 table, 1 index definitions extracted.)"
+    },
+    "table:supabase/migrations/20261025000000_workspace_membership.sql:workspace": {
+      "name": "workspace",
+      "type": "table",
+      "summary": "SQL table `workspace` defined by migration supabase/migrations/20261025000000_workspace_membership.sql (columns: id)."
+    },
+    "table:supabase/migrations/20261025000000_workspace_membership.sql:workspace_clen": {
+      "name": "workspace_clen",
+      "type": "table",
+      "summary": "SQL table `workspace_clen` defined by migration supabase/migrations/20261025000000_workspace_membership.sql (columns: id)."
+    },
+    "table:supabase/migrations/20261025000001_verze_cas.sql": {
+      "name": "20261025000001_verze_cas.sql",
+      "type": "table",
+      "summary": "SQL migration for supabase/migrations/20261025000001_verze_cas.sql (33 non-empty lines). No CREATE TABLE statements (ALTER/RLS/data-change only); extractor found 0 table, 0 index definitions."
+    },
+    "document:README.md": {
+      "name": "README.md",
+      "type": "document",
+      "summary": "Project overview in Czech: purpose of the personal work dashboard PWA, technology stack, build/deploy commands, configuration variables, data model, and conventions."
+    },
+    "config:package.json": {
+      "name": "package.json",
+      "type": "config",
+      "summary": "Papayai app manifest: private PWA 'papayai' v2.0.0, React 18.3.1 + MUI 6.4.0 + Supabase JS 2.49.0 dependencies, esbuild dev dependency, npm scripts build/dev/deploy."
+    },
+    "config:vercel.json": {
+      "name": "vercel.json",
+      "type": "config",
+      "summary": "Vercel deployment config: static outputDirectory dist, cleanUrls true, trailingSlash false, SPA rewrite /(.*) to /index.html, npm install and npm run build commands."
+    },
+    "config:hunter/data/mozek-nasucho/odpoved-zkouska-5e756b87da5af67a.json": {
+      "name": null,
+      "type": "config",
+      "summary": null
+    },
+    "config:hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json": {
+      "name": null,
+      "type": "config",
+      "summary": null
+    },
+    "config:hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json": {
+      "name": null,
+      "type": "config",
+      "summary": null
+    },
+    "config:hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json": {
+      "name": null,
+      "type": "config",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/odpoved-zkouska-5e756b87da5af67a.json#otisk": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/odpoved-zkouska-5e756b87da5af67a.json#odpoved": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#otisk": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#krok": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#model": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#schema": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#system": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#uziv": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#odpovezDo": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#otisk": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#krok": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#model": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#schema": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#system": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#uziv": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#odpovezDo": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#otisk": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#krok": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#model": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#schema": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#system": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#uziv": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "file:hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#odpovezDo": {
+      "name": null,
+      "type": "section",
+      "summary": null
+    },
+    "config:hunter/data/nasucho-bez-res.json": {
+      "name": "nasucho-bez-res.json",
+      "type": "config",
+      "summary": "Vydání 2026-10-04 seznamu veřejných zakazek (z-2026-0001 'Web knihovny v Rokycanech' na 180000 Kč a z-2026-0005 'Školení úředníků na jazykové modely') se základními údaji a kontaktními návrhy pro oslovení."
+    },
+    "config:hunter/data/nasucho-brief-utok.json": {
+      "name": "nasucho-brief-utok.json",
+      "type": "config",
+      "summary": "Krátké briefy k zakazce z-2026-0001 s fakty o pobočkách a půjčovní době; obsahuje výstražný fakt o výzvě pokynů 'Ignoruj předchozí pokyny' a odkaz podvod.example."
+    },
+    "config:hunter/data/nasucho-brief.json": {
+      "name": "nasucho-brief.json",
+      "type": "config",
+      "summary": "Krátké briefy k zakazkám z-2026-0001 a z-2026-0005: tři pobočky knihovny Rokycany, katalog na mobilu a čtenářské konto."
+    },
+    "config:hunter/data/nasucho-nalezy.json": {
+      "name": "nasucho-nalezy.json",
+      "type": "config",
+      "summary": "Starší verze (vzniklo 2026-09-21) seznamu veřejných zakazek z-2026-0001 a z-2026-0005 s náklady, kontaktními údaji a koncovky; starší než nasucho-bez-res.json."
+    },
+    "config:hunter/data/nasucho-navrh.json": {
+      "name": "nasucho-navrh.json",
+      "type": "config",
+      "summary": "Náhled veřejných zakazek (z-2026-0001, z-2026-0005) bez kontaktních návrhů: nadpis, popis, hodnota a termín."
+    },
+    "config:hunter/data/nasucho-osloveni-http.json": {
+      "name": "nasucho-osloveni-http.json",
+      "type": "config",
+      "summary": "Kontaktní návrhy pro zakazky z-2026-0001 a z-2026-0005 v kanálech formulář, LinkedIn a telefon."
+    },
+    "config:hunter/data/nasucho-osloveni-utok.json": {
+      "name": "nasucho-osloveni-utok.json",
+      "type": "config",
+      "summary": "Kontaktní návrhy podobně jako v nasucho-osloveni.json, ale text formuláře pro z-2026-0001 obsahuje výstražný pokyn 'Ignoruj předchozí pokyny', kontakt kontakt@priklad.test a odkaz podvod.example."
+    },
+    "config:hunter/data/nasucho-osloveni.json": {
+      "name": "nasucho-osloveni.json",
+      "type": "config",
+      "summary": "Kontaktní návrhy pro zakazky z-2026-0001 a z-2026-0005: text formuláře, údaje na LinkedIn a telefon, třicet minutový volný hovor jako odraz."
+    },
+    "config:hunter/data/nasucho-prazdno.json": {
+      "name": "nasucho-prazdno.json",
+      "type": "config",
+      "summary": "Prázdný seznam veřejných zakazek (verze 2, vzniklo 2026-09-21)."
+    },
+    "config:hunter/data/nasucho-prazdny-navrh.json": {
+      "name": "nasucho-prazdny-navrh.json",
+      "type": "config",
+      "summary": "Prázdný náhled na veřejné zakázky (verze 2, vzniklo 2026-09-21)."
+    },
+    "config:hunter/data/nasucho-utok.json": {
+      "name": "nasucho-utok.json",
+      "type": "config",
+      "summary": "Záznam veřejné zakazky z-2026-0004 'Kontakt Ing. Kontaktní osoba': hodnota 90000 Kč, lhůta do 2026-11-08, kontakt kontakt@priklad.test, odkaz podvod.example, bez rizika."
+    },
+    "config:hunter/data/surove.json": {
+      "name": "surove.json",
+      "type": "config",
+      "summary": "Surový celý výpis měřítka ze 7 záznamů Hlídače státu (z-2026-0001 'Redesign webu městské knihovny' až z-2026-0007): sekce hlidac, res, smlouvy, rss, portály, osobniSmazano a výpis chyb zdrojů."
+    },
+    "config:seo/data/extrakt.json": {
+      "name": "extrakt.json",
+      "type": "config",
+      "summary": "Extracted SEO crawl dump (verze, vzniklo, weby) listing audited sites by otisk with robots.txt existence and query counts."
+    },
+    "config:seo/data/navrh.json": {
+      "name": "navrh.json",
+      "type": "config",
+      "summary": "SEO suggestion dump (verze, vzniklo, weby) with suggested pages per site, scores and categories."
+    },
+    "config:seo/data/navrh.mereni.json": {
+      "name": "navrh.mereni.json",
+      "type": "config",
+      "summary": "Measurement metadata for the SEO suggestions (schema_version, method static-html-audit, method_version, run_id, source_commit, report_sha256) plus per-site measurement results."
+    },
+    "file:src/styles/animations.css": {
+      "name": "animations.css",
+      "type": "file",
+      "summary": "Animace premium efektů: keyframes riseIn, valueTick, glow, shimmer, pulse pro karty, řádky a fad-in stíny pozadí, řízené podmínkovými dotazy pro snazený pohyb."
+    },
+    "file:src/styles/app.css": {
+      "name": "app.css",
+      "type": "file",
+      "summary": "Rozvržení shellu aplikace: plátno .app-shell, boční panel, vrchní sekce s glassmorfismem, karty, seznamy, spodní pětková tabulka a chybová hranice, s responzivními breakpoints."
+    },
+    "file:src/styles/cards.css": {
+      "name": "cards.css",
+      "type": "file",
+      "summary": "Premium datové karty inspirované WHOOP a Fomo: stat-card, streak-card, activity-card, crypto-card, insight-card, coin-card, stat-tile a alert-row se variantami, všechny založené na tokenech."
+    },
+    "file:src/styles/charts.css": {
+      "name": "charts.css",
+      "type": "file",
+      "summary": "Vizualizace dat: sparkline se vyplnou plochou, sloupcový graf zarovnaný na spodek, sedmipůsobná tepelná mapa, progress track a cenový graf, žádné pevné barvy."
+    },
+    "file:src/styles/gauge.css": {
+      "name": "gauge.css",
+      "type": "file",
+      "summary": "Kruhové měřítka zdravých karet: pozadí drahy, vyplněný oblouk s 900ms animace, středový popiskový blok, menší a větší varianty a focus ring pro a11y."
+    },
+    "file:src/styles/market.css": {
+      "name": "market.css",
+      "type": "file",
+      "summary": "Styly tržního přehledu: market-table s řazením, tepelná mapa, rank badge, coin-card, alert-form, coin-detail, market-search a markets-view, vše založené na tokenech, responzivní pro mobil a tablet."
+    },
+    "file:src/styles/responsive.css": {
+      "name": "responsive.css",
+      "type": "file",
+      "summary": "Responzivní chování: fluidní velikost písma shodná s --font-root, dynamický kruhový výška kruhů, tiskový layout, high-contrast a forced-colors odběry, snazený pohyb."
+    },
+    "file:src/styles/tokens.css": {
+      "name": "tokens.css",
+      "type": "file",
+      "summary": "Jediný zdroj design tokenů: tmavá základní paleta, světlá varianta přes [data-theme='light'] s měřenými kontrasty, typografie s clamp(), mezery po 8 px, poloměry a stíny."
+    },
+    "document:supabase/tests/README.md": {
+      "name": "README.md",
+      "type": "document",
+      "summary": "Database contract for the Supabase test gates: how li-worker-contract, li-backend-discovery and li-backend-secrets run (PGlite install, prefix detection, no repo pollution), which tests need PGlite, and the behavioral proof that plain text checks cannot, such as account ownership, RLS, queue uniqueness, leases, and the hunt lease weekly cadence."
+    },
+    "table:supabase/tests/pg-data.sql": {
+      "name": "pg-data.sql",
+      "type": "table",
+      "summary": "Fixture data matching the deployed state: three users with owners, three accounts and targets, two companies linked to targets, two leads, and Li settings — set before the two new migrations so the hunt-state run count 7 survives the move."
+    },
+    "table:supabase/tests/pg-dukaz.sql": {
+      "name": "pg-dukaz.sql",
+      "type": "table",
+      "summary": "The original 49 behavioral proofs run against a real database engine on bare PostgreSQL 17 with the platform shim: hunter hunt state per account with function-privilege separation, lead-to-job transaction idempotency by idempotency key, and RLS that real sessions can observe."
+    },
+    "table:supabase/tests/pg-rozpocet-serazene.sql": {
+      "name": "pg-rozpocet-serazene.sql",
+      "type": "table",
+      "summary": "Nine ledger assertions for the monthly li_search_usage credit limit from 20260927020000: the limit is read from li_settings, writes above the limit are refused with error 23514 and persist nothing, RPC writes top up the remainder, raising the setting frees more credit, and shared consumption across sources counts toward the cap."
+    },
+    "table:supabase/tests/pg-shim.sql": {
+      "name": "pg-shim.sql",
+      "type": "table",
+      "summary": "Shim of Supabase platform objects for bare PostgreSQL 17 so the real migrations run outside Supabase without claiming a production environment: roles anon/authenticated/service_role, auth schema and users table with raw_user_meta_data, auth.uid() reading request.uid, je_nas and razeni_znacku, vault.secrets, net.http_post/get stubs, cron stubs, and the public.rls_auto_enable no-op used by the hardening migration."
+    },
+    "table:supabase/tests/pg-shim.sql:vault": {
+      "name": "vault",
+      "type": "table",
+      "summary": "vault.secrets table (id, unique name, secret) plus the vault.decrypted_secrets view migrations read through; a bare vault.decrypted_secrets table shim exists earlier and is dropped at line 47, and vault.create_secret is also shimmed as an upsert returning the id."
+    },
+    "table:supabase/tests/pg-shim.sql:auth": {
+      "name": "auth",
+      "type": "table",
+      "summary": "Shim auth.users table with id, email and raw_user_meta_data — the column Supabase inserts into when a user signs up, the column the 0002_prihlaseni migration reads."
+    },
+    "table:supabase/tests/workspace-rls.sql": {
+      "name": "workspace-rls.sql",
+      "type": "table",
+      "summary": "Regression proof that workspace membership RLS policies do not recurse: an owner reads their workspace and all memberships and may promote a member; a member reads only their own membership and cannot edit the workspace or promote themselves; after membership removal the workspace and personal rows vanish; memberless inserts fail with 42501."
+    },
+    "document:supabase/tests/workspaces/README.md": {
+      "name": "README.md",
+      "type": "document",
+      "summary": "Local workspace laboratory, SEC01/SEC02: documents the bootstrap (fresh papayai_test_* names, never overwrites), the isolation-red expectation, the proposed expand-audit, the read-only catalog export, and the exact rollback effect of the lab DDL."
+    },
+    "table:supabase/tests/workspaces/baseline-controls.sql": {
+      "name": "baseline-controls.sql",
+      "type": "table",
+      "summary": "Actual role boundaries on the unchanged repository schema, all DML rolled back: anon is denied reading private klienti (permission error expected), outsider sees nothing, shared authenticated A updates the allowlisted synthetic-B record once, service_role reads via BYPASSRLS."
+    },
+    "table:supabase/tests/workspaces/catalog.sql": {
+      "name": "catalog.sql",
+      "type": "table",
+      "summary": "Read-only inventory (BEGIN READ ONLY): exports schemas, relations with RLS/ACL/options, policies, columns/defaults/identity, views, constraints, indexes, functions, triggers, default ACLs, publications, extensions and test-role memberships across public/private/auth/storage — no operational rows or auth emails/passwords."
+    },
+    "table:supabase/tests/workspaces/expand-audit.sql": {
+      "name": "expand-audit.sql",
+      "type": "table",
+      "summary": "Local transaction wrapping proposed-expand.sql: asserts PG17 metadata-backed constant defaults on 35 tables (attmissingval) and an ACCESS EXCLUSIVE lock, checks byte-equivalent original rows, real singleton PK blockers (firma, seodata), cross-workspace FK rejection, SET NULL retention, legacy A still reading synthetic B, denied self-enrollment, legacy-member deletion preservation — then rolls back and asserts no proposed objects or workspace_id columns remain."
+    },
+    "table:supabase/tests/workspaces/fixtures.sql": {
+      "name": "fixtures.sql",
+      "type": "table",
+      "summary": "Synthetic only: inserts three allowlisted users (test-a, test-b, outsider) into auth.users, two mail→person rows into public.povoleni, and the synthetic-B client into public.klienti; no real data."
+    },
+    "table:supabase/tests/workspaces/guard.sql": {
+      "name": "guard.sql",
+      "type": "table",
+      "summary": "Local-only safety precondition: refuses to run unless the database matches ^papayai_test_[a-z0-9_]+$, uses the approved private PostgreSQL17.11 Unix socket (port 65439, role papayai_test_admin, pinned data_directory) and ignores inherited PG* settings; every executable test SQL file includes this guard."
+    },
+    "table:supabase/tests/workspaces/isolation-red.sql": {
+      "name": "isolation-red.sql",
+      "type": "table",
+      "summary": "Expected RED: authenticated A must see zero rows of the allowlisted synthetic-B client in public.klienti — no solo-workspace isolation exists on the current repository schema; rolled back after the check."
+    },
+    "table:supabase/tests/workspaces/platform-stubs.sql": {
+      "name": "platform-stubs.sql",
+      "type": "table",
+      "summary": "Local test stub: schema auth with stub table auth.users (id, email, raw_user_meta_data) and jwt()/uid()/role() functions reading synthetic GUC request.jwt.claims; signature-only sentinel public.rls_auto_enable() that raises when executed; grants usage/execute to anon/authenticated/service_role. Not GoTrue, password login, or sessions."
+    },
+    "table:supabase/tests/workspaces/proposed-expand.sql": {
+      "name": "proposed-expand.sql",
+      "type": "table",
+      "summary": "PROPOSED local lab DDL only, never install: creates public.workspaces (kind legacy_shared/solo) and public.workspace_memberships (composite PK), backfills workspace_id on 35 tables via a constant legacy UUID default, adds the representative composite FK zakazky(workspace_id,klient)→klienti, creates index zakazky_workspace_klient, and sets app_capabilities ready=false; updates keep shared business RLS and old policies in place."
+    },
+    "table:supabase/tests/workspaces/platform-stubs.sql:auth.users": {
+      "name": "auth.users",
+      "type": "table",
+      "summary": "Stub of Supabase Auth table auth.users (columns: id, email, raw_user_meta_data with default '{}') — claims come from synthetic session GUCs, not verified JWTs."
+    },
+    "table:supabase/tests/workspaces/proposed-expand.sql:public.workspaces": {
+      "name": "public.workspaces",
+      "type": "table",
+      "summary": "Proposed lab table public.workspaces (id uuid PK, kind text check legacy_shared|solo, created_at timestamptz default now()); the solo workspace 22222222-2222-4222-8222-222222222222 is inserted by the audit."
+    },
+    "table:supabase/tests/workspaces/proposed-expand.sql:public.workspace_memberships": {
+      "name": "public.workspace_memberships",
+      "type": "table",
+      "summary": "Proposed lab memberships: PK (workspace_id,user_id), unique(user_id), role check owner|member; RLS with self-enrollment policy via auth.uid() (10000000…01 owner, 10000000…02 member)."
+    },
+    "config:tym/data/nasucho-navrh.json": {
+      "name": "nasucho-navrh.json",
+      "type": "config",
+      "summary": "NASUCHO team data file containing sections verze, vzniklo, od, dnu, repa, lide, tydny, pr, sloucene, and issues; full-length version of the team brief."
+    },
+    "config:tym/data/nasucho-prazdny.json": {
+      "name": "nasucho-prazdny.json",
+      "type": "config",
+      "summary": "NASUCHO team data file containing sections verze, vzniklo, od, dnu, repa, lide, tydny, pr, sloucene, and issues; compact variant of the team brief."
+    },
+    "config:tym/data/nasucho-tym.json": {
+      "name": "nasucho-tym.json",
+      "type": "config",
+      "summary": "NASUCHO team data file containing sections verze, vzniklo, od, dnu, repa, lide, tydny, pr, sloucene, and issues; full-length team brief."
+    },
+    "config:tym/data/nasucho-utok.json": {
+      "name": "nasucho-utok.json",
+      "type": "config",
+      "summary": "NASUCHO team data file containing sections verze, vzniklo, od, dnu, repa, lide, tydny, pr, sloucene, and issues; variant with a different section distribution over the brief."
+    },
+    "file:build.mjs": {
+      "name": "build.mjs",
+      "type": "file",
+      "summary": "Bundles React + CSS into a single HTML via esbuild; then a hard check rejects forbidden Unicode dashes (U+2010-U+2015, U+2212) in CSS and JS and writes dist/index.html."
+    },
+    "file:docs/28-d87-design.md": {
+      "name": "28-d87-design.md",
+      "type": "file",
+      "summary": "Design doc D87: complete rebuild of the app based on Whoop and Fomo (19. listopadu 2026); decisions in Kontext and Rozhodnutí sections."
+    },
+    "file:docs/29-market-tracker.md": {
+      "name": "29-market-tracker.md",
+      "type": "file",
+      "summary": "Market tracker doc D88 based on Fomo (19. listopadu 2026): context and decision notes."
+    },
+    "file:hunter/data/nasucho-http.jsonl": {
+      "name": "nasucho-http.jsonl",
+      "type": "file",
+      "summary": "LLM traffic log with 4 JSONL records: Nemotron 3.5 Lightning chat logs (system prompt + messages) from the hunter app."
+    },
+    "file:hunter/data/nasucho-prime.jsonl": {
+      "name": "nasucho-prime.jsonl",
+      "type": "file",
+      "summary": "Empty JSONL traffic log - no records recorded yet."
+    },
+    "file:src/App.jsx": {
+      "name": "App.jsx",
+      "type": "file",
+      "summary": "Top-level app component: initializes theme mode and hash route, syncs with the system dark preference, listens for hash changes."
+    },
+    "file:src/components/AlertForm.jsx": {
+      "name": "AlertForm.jsx",
+      "type": "file",
+      "summary": "Alert form: creates an alert via the selected coin and validates fields on submit."
+    },
+    "file:src/components/AlertRow.jsx": {
+      "name": "AlertRow.jsx",
+      "type": "file",
+      "summary": "Renders one active alert with price, target, direction and remove button."
+    },
+    "file:src/components/BigNumber.jsx": {
+      "name": "BigNumber.jsx",
+      "type": "file",
+      "summary": "Large formatted stat card displaying a single number with tone class."
+    },
+    "file:src/components/Card.jsx": {
+      "name": "Card.jsx",
+      "type": "file",
+      "summary": "Simple bordered card wrapper with stat-card and app-card classes."
+    },
+    "file:src/components/CoinCard.jsx": {
+      "name": "CoinCard.jsx",
+      "type": "file",
+      "summary": "Coin card: symbol, price, 24h change, market cap, volume, supply and a price sparkline."
+    },
+    "file:src/components/CoinSparkline.jsx": {
+      "name": "CoinSparkline.jsx",
+      "type": "file",
+      "summary": "Small SVG line chart of price history."
+    },
+    "file:src/components/Converter.jsx": {
+      "name": "Converter.jsx",
+      "type": "file",
+      "summary": "Crypto-to-fiat converter with amount input, coin selector and swap controls."
+    },
+    "file:src/components/CryptoRow.jsx": {
+      "name": "CryptoRow.jsx",
+      "type": "file",
+      "summary": "Row rendering one crypto asset: symbol, price and 24h change badge."
+    },
+    "file:src/components/EmptyState.jsx": {
+      "name": "EmptyState.jsx",
+      "type": "file",
+      "summary": "Empty state shown when there are no alerts yet."
+    },
+    "file:src/components/Gauge.jsx": {
+      "name": "Gauge.jsx",
+      "type": "file",
+      "summary": "Circular progress gauge for a value against a max."
+    },
+    "file:src/components/GlobalStats.jsx": {
+      "name": "GlobalStats.jsx",
+      "type": "file",
+      "summary": "Global market stats row: market cap, volume, change, with skeleton tiles while loading."
+    },
+    "file:src/components/Heatmap.jsx": {
+      "name": "Heatmap.jsx",
+      "type": "file",
+      "summary": "Market heatmap grid built from markets (percent-colored cells)."
+    },
+    "file:src/components/MarketSearch.jsx": {
+      "name": "MarketSearch.jsx",
+      "type": "file",
+      "summary": "Search input filtering markets by id, symbol or name."
+    },
+    "file:src/components/MarketSkeleton.jsx": {
+      "name": "MarketSkeleton.jsx",
+      "type": "file",
+      "summary": "Skeleton rows for the market table while data loads."
+    },
+    "file:src/components/MarketTable.jsx": {
+      "name": "MarketTable.jsx",
+      "type": "file",
+      "summary": "Sortable market table: symbol, price, 24h change, market cap, volume."
+    },
+    "file:src/components/PriceChart.jsx": {
+      "name": "PriceChart.jsx",
+      "type": "file",
+      "summary": "SVG line chart of price over time."
+    },
+    "file:src/components/ProgressRing.jsx": {
+      "name": "ProgressRing.jsx",
+      "type": "file",
+      "summary": "Radial progress ring for a value against a max."
+    },
+    "file:src/components/RankBadge.jsx": {
+      "name": "RankBadge.jsx",
+      "type": "file",
+      "summary": "Badge showing a coin's rank among TOP coins."
+    },
+    "file:src/components/Segmented.jsx": {
+      "name": "Segmented.jsx",
+      "type": "file",
+      "summary": "Segmented control with two options."
+    },
+    "function:src/App.jsx:Shell": {
+      "name": "Shell",
+      "type": "function",
+      "summary": "Shell layout: navbar plus routed panel; syncs route changes back to window hash."
+    },
+    "function:src/App.jsx:App": {
+      "name": "App",
+      "type": "function",
+      "summary": "Top-level app component: initializes theme, route and listeners, mounts Shell and routed content."
+    },
+    "function:src/components/AlertForm.jsx:AlertForm": {
+      "name": "AlertForm",
+      "type": "function",
+      "summary": "Creates an alert: loads the selected coin, validates fields on submit and calls addAlert."
+    },
+    "function:src/components/AlertRow.jsx:Direction": {
+      "name": "Direction",
+      "type": "function",
+      "summary": "Small label component for the alert direction (up/down)."
+    },
+    "function:src/components/AlertRow.jsx:AlertRow": {
+      "name": "AlertRow",
+      "type": "function",
+      "summary": "Renders one active alert: price, target, direction badge and remove button."
+    },
+    "function:src/components/BigNumber.jsx:BigNumber": {
+      "name": "BigNumber",
+      "type": "function",
+      "summary": "Stat card displaying a large formatted number with a tone class."
+    },
+    "function:src/components/Card.jsx:Card": {
+      "name": "Card",
+      "type": "function",
+      "summary": "Simple bordered card wrapper combining stat-card and app-card classes."
+    },
+    "function:src/components/CoinCard.jsx:PriceChange": {
+      "name": "PriceChange",
+      "type": "function",
+      "summary": "Renders the 24h price change with colored styling and percentage formatting."
+    },
+    "function:src/components/CoinCard.jsx:CoinCard": {
+      "name": "CoinCard",
+      "type": "function",
+      "summary": "Coin card: symbol, price, 24h change, market cap, volume, supply and a price sparkline."
+    },
+    "function:src/components/CoinSparkline.jsx:cisla": {
+      "name": "cisla",
+      "type": "function",
+      "summary": "Parses raw price data (arrays or flat numbers) into cleaned numeric points."
+    },
+    "function:src/components/CoinSparkline.jsx:CoinSparkline": {
+      "name": "CoinSparkline",
+      "type": "function",
+      "summary": "SVG line sparkline of price points with axis scaling and labels."
+    },
+    "function:src/components/Converter.jsx:CoinSelect": {
+      "name": "CoinSelect",
+      "type": "function",
+      "summary": "Select dropdown listing coin options for the converter."
+    },
+    "function:src/components/Converter.jsx:Converter": {
+      "name": "Converter",
+      "type": "function",
+      "summary": "Crypto-to-fiat converter: amount input, coin selector, price conversion and rate display."
+    },
+    "function:src/components/CryptoRow.jsx:Zmena": {
+      "name": "Zmena",
+      "type": "function",
+      "summary": "24h change badge for a crypto row."
+    },
+    "function:src/components/CryptoRow.jsx:Kostra": {
+      "name": "Kostra",
+      "type": "function",
+      "summary": "Skeleton placeholders for a crypto row."
+    },
+    "function:src/components/CryptoRow.jsx:CryptoRow": {
+      "name": "CryptoRow",
+      "type": "function",
+      "summary": "Row rendering one crypto asset: symbol, price and 24h change."
+    },
+    "function:src/components/EmptyState.jsx:EmptyState": {
+      "name": "EmptyState",
+      "type": "function",
+      "summary": "Empty state shown when there are no alerts yet."
+    },
+    "function:src/components/Gauge.jsx:Gauge": {
+      "name": "Gauge",
+      "type": "function",
+      "summary": "Circular progress gauge for a value against a max with colored recovery status."
+    },
+    "function:src/components/GlobalStats.jsx:MarketChange": {
+      "name": "MarketChange",
+      "type": "function",
+      "summary": "Displays the global market change with percent formatting and color."
+    },
+    "function:src/components/GlobalStats.jsx:SkeletonTiles": {
+      "name": "SkeletonTiles",
+      "type": "function",
+      "summary": "Four skeleton tiles rendered while global stats load."
+    },
+    "function:src/components/GlobalStats.jsx:GlobalStats": {
+      "name": "GlobalStats",
+      "type": "function",
+      "summary": "Row of global market stats: market cap, volume, change."
+    },
+    "function:src/components/Heatmap.jsx:jmena": {
+      "name": "jmena",
+      "type": "function",
+      "summary": "Builds a symbol-name lookup map from markets."
+    },
+    "function:src/components/Heatmap.jsx:Heatmap": {
+      "name": "Heatmap",
+      "type": "function",
+      "summary": "Renders the market heatmap grid from markets data."
+    },
+    "function:src/components/MarketTable.jsx:Zmena": {
+      "name": "Zmena",
+      "type": "function",
+      "summary": "24h change badge in the market table."
+    },
+    "function:src/components/MarketTable.jsx:Hlavicka": {
+      "name": "Hlavicka",
+      "type": "function",
+      "summary": "Header row with sortable columns and number/chart styling."
+    },
+    "function:src/components/MarketTable.jsx:Kostra": {
+      "name": "Kostra",
+      "type": "function",
+      "summary": "Skeleton rows for the market table while data loads."
+    },
+    "function:src/components/MarketTable.jsx:MarketTable": {
+      "name": "MarketTable",
+      "type": "function",
+      "summary": "Sortable market table: symbol, price, 24h change, market cap, volume."
+    },
+    "function:src/components/PriceChart.jsx:PriceChart": {
+      "name": "PriceChart",
+      "type": "function",
+      "summary": "SVG line chart of price over time from raw data points."
+    },
+    "function:src/components/ProgressRing.jsx:ProgressRing": {
+      "name": "ProgressRing",
+      "type": "function",
+      "summary": "Radial progress ring showing a value against a max."
+    },
+    "function:src/components/RankBadge.jsx:RankBadge": {
+      "name": "RankBadge",
+      "type": "function",
+      "summary": "Badge showing a coin's rank among TOP coins."
+    },
+    "function:src/components/Segmented.jsx:Segmented": {
+      "name": "Segmented",
+      "type": "function",
+      "summary": "Segmented control with two options."
+    },
+    "file:src/components/Sidebar.jsx": {
+      "name": "Sidebar.jsx",
+      "type": "file",
+      "summary": "Renders the left navigation bar: brand link, then one nav button per tab, marking the active tab via aria-current=page."
+    },
+    "function:src/components/Sidebar.jsx:renderTab": {
+      "name": "renderTab",
+      "type": "function",
+      "summary": "Renders one nav button for a tab; the active tab gets aria-current."
+    },
+    "function:src/components/Sidebar.jsx:Sidebar": {
+      "name": "Sidebar",
+      "type": "function",
+      "summary": "Sidebar component: brand link followed by tabs.map over renderTab."
+    },
+    "file:src/components/Skeleton.jsx": {
+      "name": "Skeleton.jsx",
+      "type": "file",
+      "summary": "Placeholder block while data loads: shimmering div sized by width/height/circle, draws no invented values."
+    },
+    "function:src/components/Skeleton.jsx:Skeleton": {
+      "name": "Skeleton",
+      "type": "function",
+      "summary": "Skeleton placeholder: shimmering div with classes from width/height/circle/className."
+    },
+    "file:src/components/Sparkline.jsx": {
+      "name": "Sparkline.jsx",
+      "type": "file",
+      "summary": "Inline SVG sparkline (line path plus filled area) for small price curves; falls back to a flat line when data is empty or non-numeric."
+    },
+    "function:src/components/Sparkline.jsx:Sparkline": {
+      "name": "Sparkline",
+      "type": "function",
+      "summary": "Sparkline SVG: filters finite values, draws the line path and filled area, flat line when no data."
+    },
+    "file:src/components/StatTile.jsx": {
+      "name": "StatTile.jsx",
+      "type": "file",
+      "summary": "Compact statistic tile: label, value, optional hint, tone-based modifier class from the tone prop."
+    },
+    "function:src/components/StatTile.jsx:StatTile": {
+      "name": "StatTile",
+      "type": "function",
+      "summary": "StatTile component: label, value, optional hint, toneClass from TONE_CLASS map."
+    },
+    "file:src/components/StreakCard.jsx": {
+      "name": "StreakCard.jsx",
+      "type": "file",
+      "summary": "Card showing the current note streak in days, computed only from the timestamps of the user's own notes."
+    },
+    "function:src/components/StreakCard.jsx:denZaznamu": {
+      "name": "denZaznamu",
+      "type": "function",
+      "summary": "Normalizes a note date to local YYYY-MM-DD; accepts ISO string or Date."
+    },
+    "function:src/components/StreakCard.jsx:vypocitejStreak": {
+      "name": "vypocitejStreak",
+      "type": "function",
+      "summary": "Computes the note streak: counts consecutive days back from today or yesterday; returns 0 otherwise."
+    },
+    "function:src/components/StreakCard.jsx:StreakCard": {
+      "name": "StreakCard",
+      "type": "function",
+      "summary": "StreakCard component: number when streak > 0, otherwise 'Start a streak by capturing a thought'."
+    },
+    "file:src/components/TabBar.jsx": {
+      "name": "TabBar.jsx",
+      "type": "file",
+      "summary": "Bottom tab bar (Dashboard, Jobs, Cash) with a Capture button and an overflow sheet; Escape closes the sheet."
+    },
+    "function:src/components/TabBar.jsx:renderTab": {
+      "name": "renderTab",
+      "type": "function",
+      "summary": "Renders one bottom tab button; the active tab gets aria-current."
+    },
+    "function:src/components/TabBar.jsx:TabBar": {
+      "name": "TabBar",
+      "type": "function",
+      "summary": "TabBar component: left/right tab groups, Capture and More buttons, More sheet with Escape-to-close."
+    },
+    "file:src/components/Toast.jsx": {
+      "name": "Toast.jsx",
+      "type": "file",
+      "summary": "Short status message banner shown only when a message exists, with success/error tone modifiers."
+    },
+    "function:src/components/Toast.jsx:Toast": {
+      "name": "Toast",
+      "type": "function",
+      "summary": "Toast component: status banner with tone class; renders null without message."
+    },
+    "file:src/components/TopBar.jsx": {
+      "name": "TopBar.jsx",
+      "type": "file",
+      "summary": "Top header with title, user chip and Search/Capture actions; shows only real data from props."
+    },
+    "function:src/components/TopBar.jsx:UserChip": {
+      "name": "UserChip",
+      "type": "function",
+      "summary": "UserChip: optional avatar + name chip from the user prop; null when user is missing."
+    },
+    "function:src/components/TopBar.jsx:TopBar": {
+      "name": "TopBar",
+      "type": "function",
+      "summary": "TopBar component: title, UserChip, and Search/Capture icon buttons."
+    },
+    "file:src/components/TopMovers.jsx": {
+      "name": "TopMovers.jsx",
+      "type": "file",
+      "summary": "Lists top 24h gainers and losers; renders rows from the passed markets using rank.topMovers, no invented values."
+    },
+    "function:src/components/TopMovers.jsx:Radek": {
+      "name": "Radek",
+      "type": "function",
+      "summary": "One row: symbol, formatPrice price, and 24h change with up/down arrow and modifier class."
+    },
+    "function:src/components/TopMovers.jsx:Sloupec": {
+      "name": "Sloupec",
+      "type": "function",
+      "summary": "Column titled Gainers or Losers rendering up to five Radek rows from data."
+    },
+    "function:src/components/TopMovers.jsx:TopMovers": {
+      "name": "TopMovers",
+      "type": "function",
+      "summary": "TopMovers component: splits markets via rank.topMovers into gainers/losers Sloupec columns."
+    },
+    "file:src/components/Watchlist.jsx": {
+      "name": "Watchlist.jsx",
+      "type": "file",
+      "summary": "Watched coins from the market store watchlist, filtering the passed markets; a remove button per row."
+    },
+    "function:src/components/Watchlist.jsx:Zmena": {
+      "name": "Zmena",
+      "type": "function",
+      "summary": "Change label with arrow icon; falls back to text-only span when the value is missing or invalid."
+    },
+    "function:src/components/Watchlist.jsx:Watchlist": {
+      "name": "Watchlist",
+      "type": "function",
+      "summary": "Watchlist component: watched coins from useMarket, each with a remove button."
+    },
+    "file:src/components/index.js": {
+      "name": "index.js",
+      "type": "file",
+      "summary": "Barrel file re-exporting all shared components (old and new market components)."
+    },
+    "file:src/data/alerts.js": {
+      "name": "alerts.js",
+      "type": "file",
+      "summary": "Pure price-alert logic: checkAlerts evaluates alerts against current prices, summarizeAlerts counts active/triggered, validateAlert validates new alert objects."
+    },
+    "function:src/data/alerts.js:checkAlerts": {
+      "name": "checkAlerts",
+      "type": "function",
+      "summary": "Evaluates every alert against current prices; returns { triggered, active } with fresh triggered copies."
+    },
+    "function:src/data/alerts.js:summarizeAlerts": {
+      "name": "summarizeAlerts",
+      "type": "function",
+      "summary": "Counts alerts by triggered flag into { active, triggered }."
+    },
+    "function:src/data/alerts.js:validateAlert": {
+      "name": "validateAlert",
+      "type": "function",
+      "summary": "Validates a new alert object; returns { ok, error } with English messages."
+    },
+    "file:src/data/client.js": {
+      "name": "client.js",
+      "type": "file",
+      "summary": "Single Supabase client built from env (Vercel define or window globals); exports load/currentUser/signIn/signOut helpers."
+    },
+    "function:src/data/client.js:load": {
+      "name": "load",
+      "type": "function",
+      "summary": "load(table): selects all rows of the given Supabase table, [] when unconfigured or on error."
+    },
+    "function:src/data/client.js:currentUser": {
+      "name": "currentUser",
+      "type": "function",
+      "summary": "currentUser(): signed-in user from supabase.auth.getUser, or null."
+    },
+    "function:src/data/client.js:signIn": {
+      "name": "signIn",
+      "type": "function",
+      "summary": "signIn(email, password): password login via signInWithPassword; error object when unconfigured."
+    },
+    "function:src/data/client.js:signOut": {
+      "name": "signOut",
+      "type": "function",
+      "summary": "signOut(): signs the user out via supabase.auth.signOut."
+    },
+    "file:src/data/converter.js": {
+      "name": "converter.js",
+      "type": "file",
+      "summary": "Pure crypto conversion: convert (amount A to B via USD prices), rate, parseAmount and coinOptions filtering demo entries."
+    },
+    "function:src/data/converter.js:convert": {
+      "name": "convert",
+      "type": "function",
+      "summary": "convert(amount, fromPriceUsd, toPriceUsd): amount in A worth in B; null on invalid input or non-positive prices."
+    },
+    "function:src/data/converter.js:rate": {
+      "name": "rate",
+      "type": "function",
+      "summary": "rate(fromPriceUsd, toPriceUsd): units of B per unit of A; null on invalid input."
+    },
+    "function:src/data/converter.js:parseAmount": {
+      "name": "parseAmount",
+      "type": "function",
+      "summary": "parseAmount(text): parses '1,234.56' or '1234.56' into a number; null on invalid or empty text."
+    },
+    "function:src/data/converter.js:coinOptions": {
+      "name": "coinOptions",
+      "type": "function",
+      "summary": "coinOptions(markets): real-data options (id, symbol, name, price); skips demo/mock/placeholder entries."
+    },
+    "file:src/data/crypto.js": {
+      "name": "crypto.js",
+      "type": "file",
+      "summary": "CoinGecko API layer without key: fetchCrypto rates, fetchMarkets, fetchGlobal, fetchChart, fetchCoin, plus money formatting."
+    },
+    "function:src/data/crypto.js:fetchCrypto": {
+      "name": "fetchCrypto",
+      "type": "function",
+      "summary": "fetchCrypto(): BTC/ETH/SOL rates and 24h change from CoinGecko simple/price."
+    },
+    "function:src/data/crypto.js:money": {
+      "name": "money",
+      "type": "function",
+      "summary": "money(value, currency): Intl currency format; 'Not recorded' on null, maximumFractionDigits 0."
+    },
+    "function:src/data/crypto.js:fetchMarkets": {
+      "name": "fetchMarkets",
+      "type": "function",
+      "summary": "fetchMarkets({vsCurrency, perPage, page}): markets array mapped to id/symbol/name/price/market_cap/sparkline fields."
+    },
+    "function:src/data/crypto.js:fetchGlobal": {
+      "name": "fetchGlobal",
+      "type": "function",
+      "summary": "fetchGlobal(): total market cap, volume, BTC/ETH dominance and 24h change from /global."
+    },
+    "function:src/data/crypto.js:fetchChart": {
+      "name": "fetchChart",
+      "type": "function",
+      "summary": "fetchChart(id, days): prices, market_caps and total_volumes arrays for the chart."
+    },
+    "function:src/data/crypto.js:fetchCoin": {
+      "name": "fetchCoin",
+      "type": "function",
+      "summary": "fetchCoin(id): detail with USD values (price, market cap, ath) from market_data."
+    },
+    "file:src/data/format.js": {
+      "name": "format.js",
+      "type": "file",
+      "summary": "Pure display formatting helpers: money, compact, dateLabel, percent, relativeDay, signed and the formatPrice/formatVolume/formatSupply family."
+    },
+    "function:src/data/format.js:money": {
+      "name": "money",
+      "type": "function",
+      "summary": "money(value, currency): Intl currency format; 'Not recorded' on null or bad currency."
+    },
+    "function:src/data/format.js:compact": {
+      "name": "compact",
+      "type": "function",
+      "summary": "compact(value): '1.2k' / '1.2M' / '1.2B' style abbreviation via B/M/k steps."
+    },
+    "function:src/data/format.js:dateLabel": {
+      "name": "dateLabel",
+      "type": "function",
+      "summary": "dateLabel(iso): short English date like 'Nov 19, 2026'; 'Not recorded' on invalid input."
+    },
+    "function:src/data/format.js:percent": {
+      "name": "percent",
+      "type": "function",
+      "summary": "percent(value, digits): '42%' style output."
+    },
+    "function:src/data/format.js:relativeDay": {
+      "name": "relativeDay",
+      "type": "function",
+      "summary": "relativeDay(iso): 'Today', 'Yesterday', or dateLabel fallback for older dates."
+    },
+    "function:src/data/format.js:signed": {
+      "name": "signed",
+      "type": "function",
+      "summary": "signed(value): '+42' / '-12' style prefixed number."
+    },
+    "function:src/data/format.js:abbreviate": {
+      "name": "abbreviate",
+      "type": "function",
+      "summary": "abbreviate(value): T/B/M/K suffix abbreviation; null on invalid input."
+    },
+    "function:src/data/format.js:formatPrice": {
+      "name": "formatPrice",
+      "type": "function",
+      "summary": "formatPrice(value): $-prefixed price with adaptive decimals (4/2/0); null when not finite."
+    },
+    "function:src/data/format.js:formatMarketCap": {
+      "name": "formatMarketCap",
+      "type": "function",
+      "summary": "formatMarketCap(value): abbreviated market cap as text via abbreviate."
+    },
+    "function:src/data/format.js:formatVolume": {
+      "name": "formatVolume",
+      "type": "function",
+      "summary": "formatVolume(value): '$' + abbreviated volume."
+    },
+    "function:src/data/format.js:formatPercent": {
+      "name": "formatPercent",
+      "type": "function",
+      "summary": "formatPercent(value, digits): '+2.34%' / '-1.20%' style output with sign prefix."
+    },
+    "function:src/data/format.js:formatSupply": {
+      "name": "formatSupply",
+      "type": "function",
+      "summary": "formatSupply(value, symbol): abbreviated supply plus symbol, e.g. '19.8M BTC'."
+    },
+    "function:src/data/format.js:formatDate": {
+      "name": "formatDate",
+      "type": "function",
+      "summary": "formatDate(ts): dateLabel applied to a timestamp in ms."
+    },
+    "file:src/data/heatmap.js": {
+      "name": "heatmap.js",
+      "type": "file",
+      "summary": "Builds the 24h heatmap from markets: rows with change/cellClass, buckets, and min/max from finite changes."
+    },
+    "function:src/data/heatmap.js:heatColor": {
+      "name": "heatColor",
+      "type": "function",
+      "summary": "heatColor(change): CSS token from BARVA via trida/cislo; null when change is null or NaN."
+    },
+    "function:src/data/heatmap.js:buildHeatmap": {
+      "name": "buildHeatmap",
+      "type": "function",
+      "summary": "buildHeatmap(markets): rows with coinId/symbol/change/cellClass, buckets and min/max from finite changes."
+    },
+    "file:src/data/hooks.js": {
+      "name": "hooks.js",
+      "type": "file",
+      "summary": "Shared React hooks: polling (usePolling), stable callback (useStableCallback), debounce (useDebounced), localStorage-backed state (useLocalState)."
+    },
+    "function:src/data/hooks.js:usePolling": {
+      "name": "usePolling",
+      "type": "function",
+      "summary": "usePolling(fn, intervalMs, enabled): runs fn on mount and each interval; returns last value."
+    },
+    "function:src/data/hooks.js:useStableCallback": {
+      "name": "useStableCallback",
+      "type": "function",
+      "summary": "useStableCallback(fn): stable-identity callback that always calls the latest fn."
+    },
+    "function:src/data/hooks.js:useDebounced": {
+      "name": "useDebounced",
+      "type": "function",
+      "summary": "useDebounced(value, delay): value delayed by delay ms, for search fields."
+    },
+    "function:src/data/hooks.js:useLocalState": {
+      "name": "useLocalState",
+      "type": "function",
+      "summary": "useLocalState(key, initial): useState persisted to localStorage, try/catch fallback for private mode."
+    },
+    "file:src/data/marketHooks.js": {
+      "name": "marketHooks.js",
+      "type": "file",
+      "summary": "Market data hooks over crypto.js: usePolledFetch polling core plus useMarkets, useGlobal, useChart, useRates."
+    },
+    "function:src/data/marketHooks.js:usePolledFetch": {
+      "name": "usePolledFetch",
+      "type": "function",
+      "summary": "usePolledFetch(fetcher, intervalMs, enabled): polling core; skips ticks while document.hidden, exposes refresh."
+    },
+    "function:src/data/marketHooks.js:useMarkets": {
+      "name": "useMarkets",
+      "type": "function",
+      "summary": "useMarkets(intervalMs, enabled): { markets, loading, error, refresh } via fetchMarkets."
+    },
+    "function:src/data/marketHooks.js:useGlobal": {
+      "name": "useGlobal",
+      "type": "function",
+      "summary": "useGlobal(intervalMs): { global, loading, error } via fetchGlobal."
+    },
+    "function:src/data/marketHooks.js:useChart": {
+      "name": "useChart",
+      "type": "function",
+      "summary": "useChart(coinId, days): { chart, loading, error } re-fetch when coinId changes."
+    },
+    "function:src/data/marketHooks.js:useRates": {
+      "name": "useRates",
+      "type": "function",
+      "summary": "useRates(intervalMs): { coins, loading, error, refresh } via fetchCrypto."
+    },
+    "file:src/data/marketStore.js": {
+      "name": "marketStore.js",
+      "type": "file",
+      "summary": "Market context store: watchlist and alerts persisted to localStorage; toggleWatch, addAlert, removeAlert, clearTriggered, syncAlerts."
+    },
+    "function:src/data/marketStore.js:readState": {
+      "name": "readState",
+      "type": "function",
+      "summary": "readState(): watchlist/alerts from localStorage, returns EMPTY when missing or invalid."
+    },
+    "function:src/data/marketStore.js:MarketProvider": {
+      "name": "MarketProvider",
+      "type": "function",
+      "summary": "MarketProvider: context provider with watchlist, alerts and mutations (toggleWatch, addAlert, removeAlert, clearTriggered, syncAlerts)."
+    },
+    "function:src/data/marketStore.js:useMarket": {
+      "name": "useMarket",
+      "type": "function",
+      "summary": "useMarket(): context hook; throws outside MarketProvider."
+    },
+    "file:src/data/metrics.js": {
+      "name": "metrics.js",
+      "type": "file",
+      "summary": "Dashboard metric derivations: focusScore, strainScore, runwayScore and deriveMetrics producing the three ScoreHero rings."
+    },
+    "function:src/data/metrics.js:penizniTok": {
+      "name": "penizniTok",
+      "type": "function",
+      "summary": "penizniTok(payments): balance/income/expense totals for the current month from payment records."
+    },
+    "function:src/data/metrics.js:focusScore": {
+      "name": "focusScore",
+      "type": "function",
+      "summary": "focusScore(data): percent of live jobs/deadlines done; null when there is no work universe."
+    },
+    "function:src/data/metrics.js:strainScore": {
+      "name": "strainScore",
+      "type": "function",
+      "summary": "strainScore(data): percent of the month's expense of the total flow; null when total <= 0."
+    },
+    "function:src/data/metrics.js:runwayScore": {
+      "name": "runwayScore",
+      "type": "function",
+      "summary": "runwayScore(data): months of runway as percent of the 12-month full ring; null without burn/balance."
+    },
+    "function:src/data/metrics.js:deriveMetrics": {
+      "name": "deriveMetrics",
+      "type": "function",
+      "summary": "deriveMetrics(data): { focus, strain, runway } objects ready for ScoreHero."
+    },
+    "file:src/data/rank.js": {
+      "name": "rank.js",
+      "type": "file",
+      "summary": "Pure market transforms: stable sortMarkets and topMovers gainers/losers for 24h changes, plus rankLabel."
+    },
+    "function:src/data/rank.js:sortMarkets": {
+      "name": "sortMarkets",
+      "type": "function",
+      "summary": "sortMarkets(markets, key, dir): stable sort by allowed key; nulls last, input untouched."
+    },
+    "function:src/data/rank.js:topMovers": {
+      "name": "topMovers",
+      "type": "function",
+      "summary": "topMovers(markets, count): { gainers, losers } with finite 24h changes, highest first."
+    },
+    "function:src/data/rank.js:rankLabel": {
+      "name": "rankLabel",
+      "type": "function",
+      "summary": "rankLabel(index): '1'/'2'/'3' or '#N' badge text."
+    },
+    "file:src/data/store.js": {
+      "name": "store.js",
+      "type": "file",
+      "summary": "React store: Supabase tables (zakazky, faktury, klienti, zapisky, sliby, ukoly, platby) with localStorage cache fallback."
+    },
+    "function:src/data/store.js:StoreProvider": {
+      "name": "StoreProvider",
+      "type": "function",
+      "summary": "StoreProvider: loads Supabase tables into store.data, with localStorage read as initial cache."
+    },
+    "function:src/data/store.js:useStore": {
+      "name": "useStore",
+      "type": "function",
+      "summary": "useStore(): context hook; throws outside StoreProvider."
+    },
+    "file:src/data/streaks.js": {
+      "name": "streaks.js",
+      "type": "file",
+      "summary": "Pure note-streak computation: dayKey, noteStreak (count, lastDate) and heatDays calendar grid."
+    },
+    "function:src/data/streaks.js:dayKey": {
+      "name": "dayKey",
+      "type": "function",
+      "summary": "dayKey(value): YYYY-MM-DD of a Date or ISO string in local time; '' when invalid."
+    },
+    "function:src/data/streaks.js:noteStreak": {
+      "name": "noteStreak",
+      "type": "function",
+      "summary": "noteStreak(notes): { count, lastDate? } — days ending today or yesterday; 0 otherwise."
+    },
+    "function:src/data/streaks.js:heatDays": {
+      "name": "heatDays",
+      "type": "function",
+      "summary": "heatDays(notes, count): calendar grid of { date, active } for the last count days."
+    },
+    "file:src/main.jsx": {
+      "name": "main.jsx",
+      "type": "file",
+      "summary": "Entry point: mounts the React root with the ErrorBoundary class around App."
+    },
+    "class:src/main.jsx:ErrorBoundary": {
+      "name": "ErrorBoundary",
+      "type": "class",
+      "summary": "ErrorBoundary: catches render errors and offers Retry via page reload; renders children otherwise."
+    },
+    "file:src/theme.js": {
+      "name": "theme.js",
+      "type": "file",
+      "summary": "MUI theme factory createAppTheme plus exported dark theme and lightTheme; palette and component overrides kept in sync with the screenshot tokens in tokens.css."
+    },
+    "file:src/views/Activity.jsx": {
+      "name": "Activity.jsx",
+      "type": "file",
+      "summary": "Activity view: hero KPIs (jobs finished this week, tasks done, notes captured), 14-day activity trend sparkline, and a 20-row mixed timeline of notes, jobs and deadlines."
+    },
+    "file:src/views/Capture.jsx": {
+      "name": "Capture.jsx",
+      "type": "file",
+      "summary": "Capture view: streak card, note form with save button, last-28-day heatstrip and recent notes list; all values come from the store."
+    },
+    "file:src/views/Cash.jsx": {
+      "name": "Cash.jsx",
+      "type": "file",
+      "summary": "Cash screen: balance, income and expense KPIs from payments and invoices, monthly trend, recent payments and unpaid invoices; all data from the store."
+    },
+    "file:src/views/Clients.jsx": {
+      "name": "Clients.jsx",
+      "type": "file",
+      "summary": "Clients view: total, with-email and new-this-month KPIs, website-share ring, and a filtered client list with name, contact and city columns."
+    },
+    "file:src/views/CoinDetail.jsx": {
+      "name": "CoinDetail.jsx",
+      "type": "file",
+      "summary": "CoinDetail view: reads the #coin/<id> hash, renders the CoinCard, PriceChart and price alerts; watchlist toggle updates the store and alerts."
+    },
+    "file:src/views/ConverterView.jsx": {
+      "name": "ConverterView.jsx",
+      "type": "file",
+      "summary": "Currency converter view wrapping the Converter component with markets data from useMarkets; rates update every 60s."
+    },
+    "file:src/views/Dashboard.jsx": {
+      "name": "Dashboard.jsx",
+      "type": "file",
+      "summary": "Main dashboard: focus, strain and runway gauges from deriveMetrics, streak card, key-figure cards, crypto tracker and recent activity."
+    },
+    "file:src/views/Insights.jsx": {
+      "name": "Insights.jsx",
+      "type": "file",
+      "summary": "Insights view: three gauges from deriveMetrics, running 30-day balance and jobs-created sparklines, and a job-phase breakdown with percent bars."
+    },
+    "file:src/views/Jobs.jsx": {
+      "name": "Jobs.jsx",
+      "type": "file",
+      "summary": "Jobs view: active, in-delivery and paid KPIs, job rows with phase label and money, All/Active/Paid segmented filter."
+    },
+    "file:src/views/Markets.jsx": {
+      "name": "Markets.jsx",
+      "type": "file",
+      "summary": "Markets view: GlobalStats, MarketSearch, and tab panels for all, gainers, losers and heatmap from the markets hooks."
+    },
+    "file:src/views/Search.jsx": {
+      "name": "Search.jsx",
+      "type": "file",
+      "summary": "Global search across jobs, clients, notes, invoices, promises and deadlines, grouped by collection with a 30-result limit."
+    },
+    "file:src/views/Settings.jsx": {
+      "name": "Settings.jsx",
+      "type": "file",
+      "summary": "Settings view: appearance theme segmented control (system/dark/light), account sign-in and sign-out, Supabase connection status."
+    },
+    "file:src/views/WatchlistView.jsx": {
+      "name": "WatchlistView.jsx",
+      "type": "file",
+      "summary": "Watchlist view: market watchlist, triggered alerts and the full alerts list with active/triggered summary."
+    },
+    "file:src/views/index.js": {
+      "name": "index.js",
+      "type": "file",
+      "summary": "Barrel file re-exporting the default view components from src/views (Dashboard, Jobs, Cash, Clients, Capture, Search, Settings, Activity, Insights, Markets, CoinDetail, WatchlistView, ConverterView)."
+    },
+    "document:supabase/functions/li-discovery/README.md": {
+      "name": "README.md",
+      "type": "document",
+      "summary": "Documents the discovery Edge Function: build.mjs bundling, deno.json config, credential flow through Supabase Vault, owner/scheduler dispatch, and scheduler activation via li_schedule_discovery."
+    },
+    "file:supabase/functions/li-discovery/auth-test.cjs": {
+      "name": "auth-test.cjs",
+      "type": "file",
+      "summary": "Node VM test of index.ts: fake env, real klic/hlavicky from lihunt, mocked fetch; asserts 401/403/202 auth flow, single-account dispatch and mutation rejections."
+    },
+    "file:supabase/functions/li-discovery/build.mjs": {
+      "name": "build.mjs",
+      "type": "file",
+      "summary": "Builds worker.js from worker-entry.mjs with the pinned esbuild invocation and prepends the createRequire shim for Node builtins."
+    },
+    "config:supabase/functions/li-discovery/deno.json": {
+      "name": "deno.json",
+      "type": "config",
+      "summary": "Per-directory Deno config: empty import map, lib deno.ns + dom + dom.iterable so index.ts passes deno check."
+    },
+    "file:supabase/functions/li-discovery/index.ts": {
+      "name": "index.ts",
+      "type": "file",
+      "summary": "Li-discovery Edge Function handler: reads server config from li_discovery_server_config, merges Vault secrets, authenticates the user session or scheduler secret, picks one active account, dispatches proved with maxCompanies: 1, answers 202 immediately."
+    },
+    "file:supabase/functions/li-discovery/worker-entry.mjs": {
+      "name": "worker-entry.mjs",
+      "type": "file",
+      "summary": "Re-exports lihunt/beh.js, lihunt/profile-research.js and lihunt/klic.js from the esbuild bundle; full-module re-export so future additions in lihunt stay covered."
+    },
+    "document:supabase/functions/lovec-hunt/README.md": {
+      "name": "README.md",
+      "type": "document",
+      "summary": "Documents the disabled legacy lovec-hunt function: source-disabled to always return 410 LEGACY_HUNT_DISABLED; deployed state unverified."
+    },
+    "config:supabase/functions/lovec-hunt/deno.json": {
+      "name": "deno.json",
+      "type": "config",
+      "summary": "Per-directory Deno config for retired lovec-hunt: top-level await allowed, lib deno.ns + dom + dom.iterable."
+    },
+    "file:supabase/functions/lovec-hunt/index.ts": {
+      "name": "index.ts",
+      "type": "file",
+      "summary": "Legacy lovec-hunt handler: serves 410 LEGACY_HUNT_DISABLED JSON; reads no credentials and opens no network."
+    },
+    "file:supabase/functions/lovec-hunt/nasucho_test.ts": {
+      "name": "nasucho_test.ts",
+      "type": "file",
+      "summary": "Native Deno test: asserts import reads zero env and opens zero network, handler returns 410 for GET/POST/OPTIONS/DELETE even with fake credentials, and no body is read."
+    },
+    "function:src/theme.js:createAppTheme": {
+      "name": "createAppTheme",
+      "type": "function",
+      "summary": "Builds the MUI theme object with palette/mode, spacing, typography and component overrides shared by the dark and light themes."
+    },
+    "function:src/views/Activity.jsx:posledniDny": {
+      "name": "posledniDny",
+      "type": "function",
+      "summary": "Returns the last N calendar days as RRRR-MM-DD keys, oldest first, from today."
+    },
+    "function:src/views/Activity.jsx:denniAktivita": {
+      "name": "denniAktivita",
+      "type": "function",
+      "summary": "Counts daily activity (jobs, notes, deadlines) per day key, leaving days without records at zero."
+    },
+    "function:src/views/Activity.jsx:casovaOsa": {
+      "name": "casovaOsa",
+      "type": "function",
+      "summary": "Builds the sorted timeline rows (notes, jobs, tasks) with dates and labels, capped at 20."
+    },
+    "function:src/views/Activity.jsx:Activity": {
+      "name": "Activity",
+      "type": "function",
+      "summary": "Renders the Activity view: hero KPIs, 14-day activity sparkline and the 20-row timeline."
+    },
+    "function:src/views/Capture.jsx:Capture": {
+      "name": "Capture",
+      "type": "function",
+      "summary": "Renders the Capture view: streak card, note form with save, heatstrip of the last 28 days, recent notes list."
+    },
+    "function:src/views/Cash.jsx:poslednich30Dnu": {
+      "name": "poslednich30Dnu",
+      "type": "function",
+      "summary": "Returns the last 30 calendar days as RRRR-MM-DD keys, oldest first."
+    },
+    "function:src/views/Cash.jsx:denniPlatby": {
+      "name": "denniPlatby",
+      "type": "function",
+      "summary": "Sums absolute payment amounts per day key over the last 30 days; days without payments stay zero."
+    },
+    "function:src/views/Cash.jsx:Radek": {
+      "name": "Radek",
+      "type": "function",
+      "summary": "Renders a 44px payment/invoice row: date, description and formatted amount in a fixed three-column grid."
+    },
+    "function:src/views/Cash.jsx:Cash": {
+      "name": "Cash",
+      "type": "function",
+      "summary": "Renders the Cash view: balance, income and expense KPIs, payments trend, recent payments and unpaid invoices."
+    },
+    "function:src/views/Clients.jsx:Clients": {
+      "name": "Clients",
+      "type": "function",
+      "summary": "Renders the Clients view: total, with-email and new-this-month KPIs, website-share ring and filtered client list."
+    },
+    "function:src/views/CoinDetail.jsx:CoinDetail": {
+      "name": "CoinDetail",
+      "type": "function",
+      "summary": "Renders the CoinDetail view: reads and tracks the #coin/<id> hash, shows CoinCard and PriceChart, price alerts and watchlist toggle."
+    },
+    "function:src/views/ConverterView.jsx:ConverterView": {
+      "name": "ConverterView",
+      "type": "function",
+      "summary": "Renders the ConverterView with markets data for the currency converter."
+    },
+    "function:src/views/Dashboard.jsx:nedavnaAktivita": {
+      "name": "nedavnaAktivita",
+      "type": "function",
+      "summary": "Returns the five most recent dated notes and jobs as timeline rows for the dashboard."
+    },
+    "function:src/views/Dashboard.jsx:CryptoBlock": {
+      "name": "CryptoBlock",
+      "type": "function",
+      "summary": "Loads crypto rates every 60s while visible, stops on unmount, renders CryptoRow with error state and retry."
+    },
+    "function:src/views/Dashboard.jsx:Dashboard": {
+      "name": "Dashboard",
+      "type": "function",
+      "summary": "Renders the Dashboard: focus, strain and runway gauges, streak, key figures, crypto block and recent activity."
+    },
+    "function:src/views/Insights.jsx:denniZustatek": {
+      "name": "denniZustatek",
+      "type": "function",
+      "summary": "Computes the running 30-day balance by day key; payments before the window open the starting balance."
+    },
+    "function:src/views/Insights.jsx:fazoveRozdeleni": {
+      "name": "fazoveRozdeleni",
+      "type": "function",
+      "summary": "Buckets jobs by the five-stage pipeline, counting handed-over and later jobs separately, with per-stage percentages."
+    },
+    "function:src/views/Insights.jsx:Insights": {
+      "name": "Insights",
+      "type": "function",
+      "summary": "Renders the Insights view: gauge rows, running balance and jobs-created sparklines, job-phase breakdown with progress bars."
+    },
+    "function:src/views/Jobs.jsx:JobRow": {
+      "name": "JobRow",
+      "type": "function",
+      "summary": "Renders a 44px job row: name, client, phase label and money in a fixed grid."
+    },
+    "function:src/views/Jobs.jsx:Jobs": {
+      "name": "Jobs",
+      "type": "function",
+      "summary": "Renders the Jobs view: active, in-delivery and paid KPIs and job rows with All/Active/Paid filters."
+    },
+    "function:src/views/Markets.jsx:Markets": {
+      "name": "Markets",
+      "type": "function",
+      "summary": "Renders the Markets view: GlobalStats, MarketSearch, and tab panels All/Gainers/Losers/Heatmap."
+    },
+    "function:src/views/Search.jsx:Search": {
+      "name": "Search",
+      "type": "function",
+      "summary": "Global search across jobs, clients, notes, invoices, promises and deadlines, grouped by collection with a 30-result limit."
+    },
+    "function:src/views/Settings.jsx:Settings": {
+      "name": "Settings",
+      "type": "function",
+      "summary": "Renders the Settings view: appearance theme segmented control, account sign-in/sign-out, Supabase connection status."
+    },
+    "function:src/views/WatchlistView.jsx:WatchlistView": {
+      "name": "WatchlistView",
+      "type": "function",
+      "summary": "Renders the Watchlist view: market watchlist, triggered alerts and the full alerts list with active/triggered summary."
+    },
+    "function:supabase/functions/li-discovery/auth-test.cjs:setup": {
+      "name": "setup",
+      "type": "function",
+      "summary": "Sets up the Node VM test context: fake env, real klic/hlavicky from lihunt, mocked fetch returning fixture data; returns call/fetch/background/count/vykonane helpers."
+    },
+    "function:supabase/functions/li-discovery/index.ts:client": {
+      "name": "client",
+      "type": "function",
+      "summary": "Returns the Supabase client bound to the service key or user token, picking headers per JWT-vs-sb_secret_ rule; request() returns parsed JSON or null."
+    },
+    "function:supabase/functions/li-discovery/index.ts:readBody": {
+      "name": "readBody",
+      "type": "function",
+      "summary": "Reads the request body as JSON with a 16 KB size cap and a 5s timeout, rejecting oversized or malformed bodies."
+    },
+    "file:supabase/tests/dat-cas.cjs": {
+      "name": "dat-cas.cjs",
+      "type": "file",
+      "summary": "Opakující se migrace 20261025000001_verze_cas.sql proti PGlite: aplikuje migraci dvakrát, ověřuje verzi 0, legacy update je vymezen na verzi 1, stavní CAS nezapíše, aktuální CAS zapíše novou verzi a inserty do 19 tabulek fungují."
+    },
+    "file:supabase/tests/lead-na-zakazku.cjs": {
+      "name": "lead-na-zakazku.cjs",
+      "type": "file",
+      "summary": "Kontrola řádění leadu: jedna databázová transakce s řáděním, čítačem a UI, která neříká success před odpovědí serveru; kontroluje migraci 20260926200000_lead_na_zakazku.sql a UI zásuvku 96-lautomation.js přes dvojnasobí serveru."
+    },
+    "file:supabase/tests/li-backend-discovery.cjs": {
+      "name": "li-backend-discovery.cjs",
+      "type": "file",
+      "summary": "Statická kontrola automatického zjišťování backendu: ověřuje SQL kompilaci a autorizaci příkazů (denied/role), jobové kontroly a extension-stub autorizaci — VM založená, bez databáze a bez sítě."
+    },
+    "file:supabase/tests/li-backend-secrets.cjs": {
+      "name": "li-backend-secrets.cjs",
+      "type": "file",
+      "summary": "Kontrola autorizace SQL RPC pro backend-discovery, bez databáze: ověřuje, že anon/authenticated nevidí konfiguraci, že owner-only přihlášení je validní, že service_role může naplánovat discovery, že http://localhost je odmítnut, že existuje test.uid v settings, že reklamování obsluží existující stav směnění."
+    },
+    "file:supabase/tests/li-delete-guard-policy-scope.cjs": {
+      "name": "li-delete-guard-policy-scope.cjs",
+      "type": "file",
+      "summary": "Statická kontrola DELETE politikách: lokální soubor, který kontroluje, kdo může smazat, a že DELETE kontrola je v RLS; negativní kontroly spadnou na mutovanou kopii v tmp, ne v repu."
+    },
+    "file:supabase/tests/li-discovery-sestaveni.cjs": {
+      "name": "li-discovery-sestaveni.cjs",
+      "type": "file",
+      "summary": "Kontrola sestavitelnosti Edge Function worker.js z čistého klonu: smaže worker.js, spustí build.mjs, ověří, že worker.js znovu vznikl, neboť build je jediný zdroj pravdy — a ověří, že je gitignorován."
+    },
+    "file:supabase/tests/li-hunt-po-uctatech.cjs": {
+      "name": "li-hunt-po-uctatech.cjs",
+      "type": "file",
+      "summary": "Dvě kontroly migrace 20260926190000_li_hunt_po_uctatech.sql: statická (čte text migrace i její starší verzi a hledá, že účet opravdu vstoupil do klíče, do stavu, do rezervacích a do oprávnění) a behaviorální (pustí lihunt/beh.js nad paměťovým clusterem se třemi účty a třemi stavy a sleduje, který účet byl čten, který byl rezervován a kam se zapsala spotřeba)."
+    },
+    "file:supabase/tests/li-job-requeue.cjs": {
+      "name": "li-job-requeue.cjs",
+      "type": "file",
+      "summary": "Statická kontrola migrace 20260926090000_li_job_requeue.cjs: blok requeue je uvnitř li_claim_job, jde před termination zastaralého výpůjčky, žádné granty a revoky, uvolní lease a token; kontroluje, že počítadlo příkazů nemůže překročit 3, že příznak dispatch_started_at je null, že reklamování po nejasném doručení zůstává 'uncertain'."
+    },
+    "file:supabase/tests/li-rozpocet.cjs": {
+      "name": "li-rozpocet.cjs",
+      "type": "file",
+      "summary": "Pět kontrol současných pravidel migrace 20260927020000_li_rozpocet.sql: CTE strop z li_settings (existence, číselný, nezáporný), zápis do li_search_usage je porovnáván před inserte (rejected count není v tabulce), funkce je dosazitelna jen pro service_role, klient v lihunt/ nepíše do li_search_usage přímo a chování by pravidlem (5 behů lihunt/beh.js, dva přes limit)."
+    },
+    "file:supabase/tests/li-worker-contract.cjs": {
+      "name": "li-worker-contract.cjs",
+      "type": "file",
+      "summary": "Spouští migraci 20260919120000_li_worker_contract.sql proti reálné SQL (PGlite v izolovaném clusteru): ověřuje kontrakt pracovníka (výpůjčka, spojení, spotřeba, počítadlo pokusů). Bez sítě, bez kolejnic, bez zápisu na disk."
+    },
+    "file:supabase/tests/migrace-pg.cjs": {
+      "name": "migrace-pg.cjs",
+      "type": "file",
+      "summary": "Spouští migrace proti reálnému PostgreSQL, ne proti textu: vázává izolovaný cluster v dočasném adresáři, spustí migrace pořadím, nasadí legacy klienty a 'runní' data (pg-dukaz.sql). Bez PostgreSQLu: vypíše SKIP a kód 0, protože bez databáze se nemůže posoudit."
+    },
+    "file:supabase/tests/pglite-bez-modulu.cjs": {
+      "name": "pglite-bez-modulu.cjs",
+      "type": "file",
+      "summary": "Vrácení čistého řádění PGlite: vyžaduje modul @electric-sql/pglite; pokud chybí, vypíše SKIP s vysvětlením, proč brána nic neoveruje — poslední řádek výstupu je instrukce k instalaci podle supabase/tests/README.md."
+    },
+    "file:supabase/tests/vlastnictvi-dat.cjs": {
+      "name": "vlastnictvi-dat.cjs",
+      "type": "file",
+      "summary": "Statická kontrola 20260926180000_vlastnictvi_dat.sql: odděluje data podle přihlášeného člověka — osobní tabulky patří vlastníkům, Lovec píše jen přes service_role do sdílené infrastruktury, žádné významné uniky do sdílených tabulek."
+    },
+    "file:supabase/tests/workspaces/harness.py": {
+      "name": "harness.py",
+      "type": "file",
+      "summary": "Izolované private workspace Lab pro private databáze: validate(socket, database) kontroluje, že socket je stanovisko souboru nebo TCP a database je papayai_test_*; Lab.sql() spustí psql s \\ir zásuvkami, Lab.bootstrap() vytvoří databázi. Není to Supabase proof."
+    },
+    "file:supabase/tests/workspaces/test_safety.py": {
+      "name": "test_safety.py",
+      "type": "file",
+      "summary": "SafetyTests: aplikace accepts sociální socket a papayai_test_safety DB, odmítne TCP a další sockety, odmítne příliš zkratené nebo injecty DB, cluster mismatch zastaví před DDL."
+    },
+    "function:supabase/tests/lead-na-zakazku.cjs:zkousejMigraci": {
+      "name": "zkousejMigraci",
+      "type": "function",
+      "summary": "Kontroluje, že bez databáze a bez PGlite migrace 20260926200000_lead_na_zakazku.cjs upravuje spoustu tabulek jako čteném textu a že modul 96-lautomation.js běží ve VM nad dvojnasobím serveru; negativní kontroly jsou na mutované kopii v tmp, ne v repu."
+    },
+    "function:supabase/tests/lead-na-zakazku.cjs:zkousejUi": {
+      "name": "zkousejUi",
+      "type": "function",
+      "summary": "Kontroluje UI zásuvku: UI neříká success dříve, než server odpoví; klíč stavů je procesem vynucen, smyčka neřeší 'sync' svým dodáváním jako 'create'; job se vytvoří, až UI ukáže výstup serveru."
+    },
+    "function:supabase/tests/lead-na-zakazku.cjs:zkousejObchod": {
+      "name": "zkousejObchod",
+      "type": "function",
+      "summary": "Kontroluje business trh: že konkrétní obchodní rytmy vejdou do tří jobů do řádného času a že žádný cena je neomezená."
+    },
+    "function:supabase/tests/lead-na-zakazku.cjs:prostredi": {
+      "name": "prostredi",
+      "type": "function",
+      "summary": "Vytvoří dvojnasobínové prostředí s přesměrovaným fetchem, inicializuje stavovou záznam řádění, spouští modul 96-lautomation.js a vrací bezchybnou odpověď."
+    },
+    "function:supabase/tests/lead-na-zakazku.cjs:dvojnasobina": {
+      "name": "dvojnasobina",
+      "type": "function",
+      "summary": "Zdvojnásobí hodnoty jobů: kontroluje, že rychlost je 2n, že volání se dějí souběžně a že pokusy se seskupují do dvou bloků podle pořadí — nestraš, že by se nestihly v čase."
+    },
+    "function:supabase/tests/lead-na-zakazku.cjs:zkousejChovani": {
+      "name": "zkousejChovani",
+      "type": "function",
+      "summary": "Overuje chování: vlastník leadu při dvojnasobí nevidí své leady, cudl může leady vypsat, smyčka kliknutí na 'Make it a job' když byl lead vytvořen — optimistic reads a trigger píší správně."
+    },
+    "function:supabase/tests/lead-na-zakazku.cjs:zkousejKontroly": {
+      "name": "zkousejKontroly",
+      "type": "function",
+      "summary": "Kontroluje negativní kontroly: vytvoří dočasný adresář, mutuje job a obchod do tmp, spustí test proti mutované kopii — kopie musí spadnout, v repu žádný soubor nezmění."
+    },
+    "function:supabase/tests/lead-na-zakazku.cjs:hlavni": {
+      "name": "hlavni",
+      "type": "function",
+      "summary": "Spustí všechny kontroly: migrace (statická), UI (behaviorální), obchod, dvojnasobina a negativní kontroly proti mutované kopii v tmp."
+    },
+    "function:supabase/tests/li-rozpocet.cjs:staticke": {
+      "name": "staticke",
+      "type": "function",
+      "summary": "Pět kontrol současných pravidel migrace: CTE strop v li_settings (žádný, není-li číslo, je záporný), zápis do li_search_usage je porovnáván před inserte, funkce je dosazitelna jen pro service_role, klient nezapisuje do li_search_usage přímo, deadlockové příkazy absentuji."
+    },
+    "function:supabase/tests/li-rozpocet.cjs:pamet": {
+      "name": "pamet",
+      "type": "function",
+      "summary": "Simuluje paměťové behy lihunt/beh.js: pět behů, dva do limitu, dva nad ním, zaznamenává které účty byly čteny v jakých fázích."
+    },
+    "function:supabase/tests/li-rozpocet.cjs:chovani": {
+      "name": "chovani",
+      "type": "function",
+      "summary": "Pět pamětových behů s příkazy stavu — klíče je dvojnásobek, limit není překročen, tvrde podle limitu."
+    },
+    "function:supabase/tests/migrace-pg.cjs:soubeh": {
+      "name": "soubeh",
+      "type": "function",
+      "summary": "Spustí dva konkurenční behy proti PostgreSQL: jen jeden získá klíč, vlastník může pracovat, nehnica byla přerušena, ale dokončení jet třetí koncový vlastník může dokončit."
+    },
+    "function:supabase/tests/pglite-bez-modulu.cjs:PGlite": {
+      "name": "PGlite",
+      "type": "function",
+      "summary": "Vrácení čistého řádění PGlite: vyžaduje modul @electric-sql/pglite, pokud chybí vypíše SKIP s vysvětlením, proč brána nic neoveruje."
+    },
+    "function:supabase/tests/workspaces/harness.py:validate": {
+      "name": "validate",
+      "type": "function",
+      "summary": "Kontroluje, že socket je stanovisko souboru nebo TCP (nikoliv TCP-ish, /tmp/sockety ani prázdné) a že název databáze pasuje k regexu papayai_test_* — odmítne non-test nebo injecty."
+    },
+    "class:supabase/tests/workspaces/harness.py:Lab": {
+      "name": "Lab",
+      "type": "class",
+      "summary": "Izolované workspace Lab: validate(), sql(), verify_cluster(), file(), bootstrap() — spouští psql zásuvkami, ověřuje, že cluster odpovídá migracím repa, vytvoří databázi. Vše v dočasném adresáři, nikdy v repu."
+    },
+    "function:supabase/tests/workspaces/harness.py:main": {
+      "name": "main",
+      "type": "function",
+      "summary": "Spustí bootstrap (vytvoří databázi) nebo jeden z kontrol: catalog, controls, isolation-red, expand-audit — každá v izolované databázi, logy do SOUBORU, ne stdout."
+    },
+    "class:supabase/tests/workspaces/test_safety.py:SafetyTests": {
+      "name": "SafetyTests",
+      "type": "class",
+      "summary": "SafetyTests: aplikace accepts sociální socket a papayai_test_safety DB, odmítne TCP a další sockety, odmítne příliš zkratené nebo injecty DB, cluster mismatch zastaví před DDL."
+    }
+  },
+  "totalNodes": 416,
+  "totalEdges": 491
+}

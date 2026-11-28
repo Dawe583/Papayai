@@ -1,0 +1,1574 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 22,
+  "filesSkipped": [
+    "docs/examples/cash-import-synthetic-generic.csv",
+    "prototypes/e5-client-portal/index.html",
+    "prototypes/e5-client-portal/portal-demo.css"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 22,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 16,
+      "failed": 0,
+      "skipped": 6
+    }
+  },
+  "results": [
+    {
+      "path": "build.mjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 89,
+      "nonEmptyLines": 81,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "prototypes/e5-client-portal/portal-demo.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 57,
+      "nonEmptyLines": 51,
+      "callGraph": [
+        {
+          "caller": "render",
+          "callee": "fieldControls.filter((control) => control.checked).map",
+          "lineNumber": 14
+        },
+        {
+          "caller": "render",
+          "callee": "fieldControls.filter",
+          "lineNumber": 14
+        },
+        {
+          "caller": "render",
+          "callee": "model.buildClientPreview",
+          "lineNumber": 15
+        },
+        {
+          "caller": "render",
+          "callee": "preview.replaceChildren",
+          "lineNumber": 16
+        },
+        {
+          "caller": "render",
+          "callee": "doc.createElement",
+          "lineNumber": 19
+        },
+        {
+          "caller": "render",
+          "callee": "preview.append",
+          "lineNumber": 22
+        },
+        {
+          "caller": "render",
+          "callee": "doc.createElement",
+          "lineNumber": 27
+        },
+        {
+          "caller": "render",
+          "callee": "doc.createElement",
+          "lineNumber": 29
+        },
+        {
+          "caller": "render",
+          "callee": "item.append",
+          "lineNumber": 31
+        },
+        {
+          "caller": "render",
+          "callee": "Array.isArray",
+          "lineNumber": 33
+        },
+        {
+          "caller": "render",
+          "callee": "doc.createElement",
+          "lineNumber": 34
+        },
+        {
+          "caller": "render",
+          "callee": "doc.createElement",
+          "lineNumber": 36
+        },
+        {
+          "caller": "render",
+          "callee": "list.append",
+          "lineNumber": 38
+        },
+        {
+          "caller": "render",
+          "callee": "item.append",
+          "lineNumber": 40
+        },
+        {
+          "caller": "render",
+          "callee": "doc.createElement",
+          "lineNumber": 42
+        },
+        {
+          "caller": "render",
+          "callee": "item.append",
+          "lineNumber": 44
+        },
+        {
+          "caller": "render",
+          "callee": "preview.append",
+          "lineNumber": 46
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "public/manifest.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 44,
+      "nonEmptyLines": 44,
+      "sections": [
+        {
+          "heading": "name",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "short_name",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "description",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "start_url",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "scope",
+          "level": 1,
+          "line": 6
+        },
+        {
+          "heading": "display",
+          "level": 1,
+          "line": 7
+        },
+        {
+          "heading": "orientation",
+          "level": 1,
+          "line": 8
+        },
+        {
+          "heading": "background_color",
+          "level": 1,
+          "line": 9
+        },
+        {
+          "heading": "theme_color",
+          "level": 1,
+          "line": 10
+        },
+        {
+          "heading": "lang",
+          "level": 1,
+          "line": 11
+        },
+        {
+          "heading": "icons",
+          "level": 1,
+          "line": 12
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 11
+      }
+    },
+    {
+      "path": "public/sw.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 85,
+      "nonEmptyLines": 80,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/FiatRates.jsx",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 87,
+      "nonEmptyLines": 76,
+      "functions": [
+        {
+          "name": "numberOrNull",
+          "startLine": 32,
+          "endLine": 35,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "format",
+          "startLine": 38,
+          "endLine": 44,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "FiatRates",
+          "startLine": 46,
+          "endLine": 87,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "FiatRates",
+          "line": 46,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "numberOrNull",
+          "callee": "Number.isFinite",
+          "lineNumber": 33
+        },
+        {
+          "caller": "format",
+          "callee": "new Intl.NumberFormat(\"en-US\", { maximumFractionDigits: 4 }).format",
+          "lineNumber": 40
+        },
+        {
+          "caller": "format",
+          "callee": "String",
+          "lineNumber": 42
+        },
+        {
+          "caller": "FiatRates",
+          "callee": "CURRENCIES.map",
+          "lineNumber": 51
+        },
+        {
+          "caller": "FiatRates",
+          "callee": "numberOrNull",
+          "lineNumber": 51
+        },
+        {
+          "caller": "FiatRates",
+          "callee": "cells.some",
+          "lineNumber": 52
+        },
+        {
+          "caller": "FiatRates",
+          "callee": "cells.map",
+          "lineNumber": 76
+        },
+        {
+          "caller": "FiatRates",
+          "callee": "format",
+          "lineNumber": 80
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/ShortcutsModal.jsx",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 133,
+      "nonEmptyLines": 121,
+      "functions": [
+        {
+          "name": "renderKeys",
+          "startLine": 24,
+          "endLine": 35,
+          "params": [
+            "keys"
+          ]
+        },
+        {
+          "name": "ShortcutsModal",
+          "startLine": 37,
+          "endLine": 133,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "ShortcutsModal",
+          "line": 37,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "renderKeys",
+          "callee": "keys.map",
+          "lineNumber": 27
+        },
+        {
+          "caller": "ShortcutsModal",
+          "callee": "useRef",
+          "lineNumber": 38
+        },
+        {
+          "caller": "ShortcutsModal",
+          "callee": "useEffect",
+          "lineNumber": 40
+        },
+        {
+          "caller": "ShortcutsModal",
+          "callee": "closeBtnRef.current.focus",
+          "lineNumber": 46
+        },
+        {
+          "caller": "onKeyDown",
+          "callee": "event.preventDefault",
+          "lineNumber": 51
+        },
+        {
+          "caller": "onKeyDown",
+          "callee": "onClose",
+          "lineNumber": 52
+        },
+        {
+          "caller": "ShortcutsModal",
+          "callee": "window.addEventListener",
+          "lineNumber": 55
+        },
+        {
+          "caller": "ShortcutsModal",
+          "callee": "window.removeEventListener",
+          "lineNumber": 59
+        },
+        {
+          "caller": "ShortcutsModal",
+          "callee": "GLOBAL_SHORTCUTS.map",
+          "lineNumber": 106
+        },
+        {
+          "caller": "ShortcutsModal",
+          "callee": "renderKeys",
+          "lineNumber": 109
+        },
+        {
+          "caller": "ShortcutsModal",
+          "callee": "NAV_SHORTCUTS.map",
+          "lineNumber": 121
+        },
+        {
+          "caller": "ShortcutsModal",
+          "callee": "renderKeys",
+          "lineNumber": 124
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/Sidebar.jsx",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 120,
+      "nonEmptyLines": 113,
+      "functions": [
+        {
+          "name": "BrandMark",
+          "startLine": 5,
+          "endLine": 26,
+          "params": []
+        },
+        {
+          "name": "renderRow",
+          "startLine": 28,
+          "endLine": 64,
+          "params": [
+            "item",
+            "route",
+            "onGo",
+            "counts"
+          ]
+        },
+        {
+          "name": "Sidebar",
+          "startLine": 66,
+          "endLine": 120,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "Sidebar",
+          "line": 66,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "renderRow",
+          "callee": "Boolean",
+          "lineNumber": 31
+        },
+        {
+          "caller": "renderRow",
+          "callee": "Number.isFinite",
+          "lineNumber": 33
+        },
+        {
+          "caller": "renderRow",
+          "callee": "onGo",
+          "lineNumber": 43
+        },
+        {
+          "caller": "Sidebar",
+          "callee": "Array.isArray",
+          "lineNumber": 74
+        },
+        {
+          "caller": "Sidebar",
+          "callee": "sections.map",
+          "lineNumber": 108
+        },
+        {
+          "caller": "Sidebar",
+          "callee": "sec.items.map",
+          "lineNumber": 112
+        },
+        {
+          "caller": "Sidebar",
+          "callee": "renderRow",
+          "lineNumber": 112
+        },
+        {
+          "caller": "Sidebar",
+          "callee": "tabs.map",
+          "lineNumber": 116
+        },
+        {
+          "caller": "Sidebar",
+          "callee": "renderRow",
+          "lineNumber": 116
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/Toast.jsx",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 20,
+      "nonEmptyLines": 16,
+      "functions": [
+        {
+          "name": "Toast",
+          "startLine": 9,
+          "endLine": 20,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "Toast",
+          "line": 9,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "Toast",
+          "callee": "[\"app-toast\", toneClass].filter(Boolean).join",
+          "lineNumber": 13
+        },
+        {
+          "caller": "Toast",
+          "callee": "[\"app-toast\", toneClass].filter",
+          "lineNumber": 13
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/fixtures.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 80,
+      "nonEmptyLines": 73,
+      "exports": [
+        {
+          "name": "MARKET_FIELDS",
+          "line": 9,
+          "isDefault": false
+        },
+        {
+          "name": "GLOBAL_FIELDS",
+          "line": 28,
+          "isDefault": false
+        },
+        {
+          "name": "CHART_FIELDS",
+          "line": 38,
+          "isDefault": false
+        },
+        {
+          "name": "TRENDING_FIELDS",
+          "line": 46,
+          "isDefault": false
+        },
+        {
+          "name": "CATEGORY_FIELDS",
+          "line": 57,
+          "isDefault": false
+        },
+        {
+          "name": "FNG_FIELDS",
+          "line": 68,
+          "isDefault": false
+        },
+        {
+          "name": "FIAT_FIELDS",
+          "line": 75,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 7,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/data/pushSubscription.test.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 83,
+      "nonEmptyLines": 78,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/views/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 20,
+      "nonEmptyLines": 20,
+      "exports": [
+        {
+          "name": "Dashboard",
+          "line": 2,
+          "isDefault": false
+        },
+        {
+          "name": "Jobs",
+          "line": 3,
+          "isDefault": false
+        },
+        {
+          "name": "Tasks",
+          "line": 4,
+          "isDefault": false
+        },
+        {
+          "name": "Cash",
+          "line": 5,
+          "isDefault": false
+        },
+        {
+          "name": "Clients",
+          "line": 6,
+          "isDefault": false
+        },
+        {
+          "name": "Search",
+          "line": 7,
+          "isDefault": false
+        },
+        {
+          "name": "Settings",
+          "line": 8,
+          "isDefault": false
+        },
+        {
+          "name": "Activity",
+          "line": 9,
+          "isDefault": false
+        },
+        {
+          "name": "Insights",
+          "line": 10,
+          "isDefault": false
+        },
+        {
+          "name": "Markets",
+          "line": 12,
+          "isDefault": false
+        },
+        {
+          "name": "CoinDetail",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "WatchlistView",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "ConverterView",
+          "line": 15,
+          "isDefault": false
+        },
+        {
+          "name": "Portfolio",
+          "line": 17,
+          "isDefault": false
+        },
+        {
+          "name": "Screener",
+          "line": 18,
+          "isDefault": false
+        },
+        {
+          "name": "Compare",
+          "line": 19,
+          "isDefault": false
+        },
+        {
+          "name": "Trends",
+          "line": 20,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 17,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "supabase/config.toml",
+      "language": "toml",
+      "fileCategory": "config",
+      "totalLines": 419,
+      "nonEmptyLines": 367,
+      "sections": [
+        {
+          "heading": "api",
+          "level": 1,
+          "line": 7
+        },
+        {
+          "heading": "api.tls",
+          "level": 2,
+          "line": 25
+        },
+        {
+          "heading": "db",
+          "level": 1,
+          "line": 32
+        },
+        {
+          "heading": "db.pooler",
+          "level": 2,
+          "line": 45
+        },
+        {
+          "heading": "db.migrations",
+          "level": 2,
+          "line": 60
+        },
+        {
+          "heading": "db.seed",
+          "level": 2,
+          "line": 67
+        },
+        {
+          "heading": "db.network_restrictions",
+          "level": 2,
+          "line": 74
+        },
+        {
+          "heading": "realtime",
+          "level": 1,
+          "line": 88
+        },
+        {
+          "heading": "studio",
+          "level": 1,
+          "line": 95
+        },
+        {
+          "heading": "local_smtp",
+          "level": 1,
+          "line": 106
+        },
+        {
+          "heading": "storage",
+          "level": 1,
+          "line": 116
+        },
+        {
+          "heading": "storage.s3_protocol",
+          "level": 2,
+          "line": 129
+        },
+        {
+          "heading": "storage.analytics",
+          "level": 2,
+          "line": 138
+        },
+        {
+          "heading": "storage.vector",
+          "level": 2,
+          "line": 148
+        },
+        {
+          "heading": "auth",
+          "level": 1,
+          "line": 156
+        },
+        {
+          "heading": "auth.rate_limit",
+          "level": 2,
+          "line": 198
+        },
+        {
+          "heading": "auth.email",
+          "level": 2,
+          "line": 220
+        },
+        {
+          "heading": "auth.sms",
+          "level": 2,
+          "line": 258
+        },
+        {
+          "heading": "auth.sms.twilio",
+          "level": 3,
+          "line": 291
+        },
+        {
+          "heading": "auth.mfa",
+          "level": 2,
+          "line": 299
+        },
+        {
+          "heading": "auth.mfa.totp",
+          "level": 3,
+          "line": 304
+        },
+        {
+          "heading": "auth.mfa.phone",
+          "level": 3,
+          "line": 309
+        },
+        {
+          "heading": "auth.external.apple",
+          "level": 3,
+          "line": 324
+        },
+        {
+          "heading": "auth.web3.solana",
+          "level": 3,
+          "line": 341
+        },
+        {
+          "heading": "auth.third_party.firebase",
+          "level": 3,
+          "line": 345
+        },
+        {
+          "heading": "auth.third_party.auth0",
+          "level": 3,
+          "line": 350
+        },
+        {
+          "heading": "auth.third_party.aws_cognito",
+          "level": 3,
+          "line": 356
+        },
+        {
+          "heading": "auth.third_party.clerk",
+          "level": 3,
+          "line": 362
+        },
+        {
+          "heading": "auth.oauth_server",
+          "level": 2,
+          "line": 368
+        },
+        {
+          "heading": "edge_runtime",
+          "level": 1,
+          "line": 376
+        },
+        {
+          "heading": "analytics",
+          "level": 1,
+          "line": 390
+        },
+        {
+          "heading": "experimental",
+          "level": 1,
+          "line": 397
+        },
+        {
+          "heading": "experimental.pgdelta",
+          "level": 2,
+          "line": 409
+        },
+        {
+          "heading": "functions.morning-brief",
+          "level": 2,
+          "line": 418
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 34
+      }
+    },
+    {
+      "path": "supabase/functions/li-discovery/README.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 271,
+      "nonEmptyLines": 223,
+      "sections": [
+        {
+          "heading": "Papayai discovery backend",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Build and configuration",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "Activating the scheduler after deploy",
+          "level": 2,
+          "line": 86
+        },
+        {
+          "heading": "Recognising a missing activation",
+          "level": 3,
+          "line": 142
+        },
+        {
+          "heading": "Rotating the scheduler secret",
+          "level": 2,
+          "line": 173
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    },
+    {
+      "path": "supabase/functions/li-discovery/auth-test.cjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 86,
+      "nonEmptyLines": 86,
+      "functions": [
+        {
+          "name": "setup",
+          "startLine": 18,
+          "endLine": 44,
+          "params": []
+        },
+        {
+          "name": "rucniSpusteni",
+          "startLine": 48,
+          "endLine": 53,
+          "params": [
+            "x"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "setup",
+          "callee": "vm.createContext",
+          "lineNumber": 23
+        },
+        {
+          "caller": "setup",
+          "callee": "background.push",
+          "lineNumber": 23
+        },
+        {
+          "caller": "setup",
+          "callee": "require",
+          "lineNumber": 29
+        },
+        {
+          "caller": "setup",
+          "callee": "require",
+          "lineNumber": 30
+        },
+        {
+          "caller": "setup",
+          "callee": "assert.equal",
+          "lineNumber": 31
+        },
+        {
+          "caller": "setup",
+          "callee": "vykonane.push",
+          "lineNumber": 31
+        },
+        {
+          "caller": "setup",
+          "callee": "requests.push",
+          "lineNumber": 32
+        },
+        {
+          "caller": "setup",
+          "callee": "url.endsWith",
+          "lineNumber": 33
+        },
+        {
+          "caller": "setup",
+          "callee": "Response.json",
+          "lineNumber": 33
+        },
+        {
+          "caller": "setup",
+          "callee": "url.endsWith",
+          "lineNumber": 34
+        },
+        {
+          "caller": "setup",
+          "callee": "Response.json",
+          "lineNumber": 34
+        },
+        {
+          "caller": "setup",
+          "callee": "url.endsWith",
+          "lineNumber": 35
+        },
+        {
+          "caller": "setup",
+          "callee": "Response.json",
+          "lineNumber": 35
+        },
+        {
+          "caller": "setup",
+          "callee": "url.includes",
+          "lineNumber": 36
+        },
+        {
+          "caller": "setup",
+          "callee": "Response.json",
+          "lineNumber": 36
+        },
+        {
+          "caller": "setup",
+          "callee": "url.includes",
+          "lineNumber": 37
+        },
+        {
+          "caller": "setup",
+          "callee": "Response.json",
+          "lineNumber": 37
+        },
+        {
+          "caller": "setup",
+          "callee": "url.includes",
+          "lineNumber": 38
+        },
+        {
+          "caller": "setup",
+          "callee": "Response.json",
+          "lineNumber": 38
+        },
+        {
+          "caller": "setup",
+          "callee": "url.endsWith",
+          "lineNumber": 39
+        },
+        {
+          "caller": "setup",
+          "callee": "assert.equal",
+          "lineNumber": 39
+        },
+        {
+          "caller": "setup",
+          "callee": "Response.json",
+          "lineNumber": 39
+        },
+        {
+          "caller": "setup",
+          "callee": "vm.runInContext",
+          "lineNumber": 42
+        },
+        {
+          "caller": "setup",
+          "callee": "stripTypeScriptTypes",
+          "lineNumber": 42
+        },
+        {
+          "caller": "setup",
+          "callee": "handler",
+          "lineNumber": 43
+        },
+        {
+          "caller": "setup",
+          "callee": "JSON.stringify",
+          "lineNumber": 43
+        },
+        {
+          "caller": "rucniSpusteni",
+          "callee": "x.count",
+          "lineNumber": 49
+        },
+        {
+          "caller": "rucniSpusteni",
+          "callee": "assert.equal",
+          "lineNumber": 50
+        },
+        {
+          "caller": "rucniSpusteni",
+          "callee": "x.call",
+          "lineNumber": 50
+        },
+        {
+          "caller": "rucniSpusteni",
+          "callee": "Promise.all",
+          "lineNumber": 51
+        },
+        {
+          "caller": "rucniSpusteni",
+          "callee": "assert.deepEqual",
+          "lineNumber": 52
+        },
+        {
+          "caller": "rucniSpusteni",
+          "callee": "x.vykonane().slice",
+          "lineNumber": 52
+        },
+        {
+          "caller": "rucniSpusteni",
+          "callee": "x.vykonane",
+          "lineNumber": 52
+        },
+        {
+          "caller": "rucniSpusteni",
+          "callee": "JSON.stringify",
+          "lineNumber": 52
+        },
+        {
+          "caller": "rucniSpusteni",
+          "callee": "x.vykonane().slice",
+          "lineNumber": 52
+        },
+        {
+          "caller": "rucniSpusteni",
+          "callee": "x.vykonane",
+          "lineNumber": 52
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "supabase/functions/li-discovery/build.mjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 14,
+      "nonEmptyLines": 14,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "supabase/functions/li-discovery/deno.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 9,
+      "nonEmptyLines": 9,
+      "sections": [
+        {
+          "heading": "//",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "//lib",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "//imports",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "imports",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "compilerOptions",
+          "level": 1,
+          "line": 6
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    },
+    {
+      "path": "supabase/functions/li-discovery/index.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 204,
+      "nonEmptyLines": 199,
+      "functions": [
+        {
+          "name": "json",
+          "startLine": 6,
+          "endLine": 6,
+          "params": [
+            "body",
+            "status"
+          ]
+        },
+        {
+          "name": "client",
+          "startLine": 19,
+          "endLine": 59,
+          "params": [
+            "token",
+            "signal"
+          ]
+        },
+        {
+          "name": "sameSecret",
+          "startLine": 62,
+          "endLine": 69,
+          "params": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "name": "readBody",
+          "startLine": 71,
+          "endLine": 94,
+          "params": [
+            "request"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "json",
+          "callee": "JSON.stringify",
+          "lineNumber": 6
+        },
+        {
+          "caller": "hlavickyPro",
+          "callee": "hlavicky",
+          "lineNumber": 35
+        },
+        {
+          "caller": "hlavickyPro",
+          "callee": "hlavicky",
+          "lineNumber": 36
+        },
+        {
+          "caller": "request",
+          "callee": "fetch",
+          "lineNumber": 38
+        },
+        {
+          "caller": "request",
+          "callee": "AbortSignal.timeout",
+          "lineNumber": 39
+        },
+        {
+          "caller": "request",
+          "callee": "hlavickyPro",
+          "lineNumber": 40
+        },
+        {
+          "caller": "request",
+          "callee": "response.text",
+          "lineNumber": 43
+        },
+        {
+          "caller": "request",
+          "callee": "JSON.parse",
+          "lineNumber": 44
+        },
+        {
+          "caller": "client",
+          "callee": "request",
+          "lineNumber": 47
+        },
+        {
+          "caller": "client",
+          "callee": "request",
+          "lineNumber": 48
+        },
+        {
+          "caller": "client",
+          "callee": "JSON.stringify",
+          "lineNumber": 48
+        },
+        {
+          "caller": "client",
+          "callee": "request",
+          "lineNumber": 49
+        },
+        {
+          "caller": "client",
+          "callee": "JSON.stringify",
+          "lineNumber": 49
+        },
+        {
+          "caller": "rpc",
+          "callee": "request",
+          "lineNumber": 53
+        },
+        {
+          "caller": "rpc",
+          "callee": "JSON.stringify",
+          "lineNumber": 53
+        },
+        {
+          "caller": "rpc",
+          "callee": "request",
+          "lineNumber": 56
+        },
+        {
+          "caller": "rpc",
+          "callee": "JSON.stringify",
+          "lineNumber": 56
+        },
+        {
+          "caller": "digest",
+          "callee": "crypto.subtle.digest",
+          "lineNumber": 64
+        },
+        {
+          "caller": "digest",
+          "callee": "new TextEncoder().encode",
+          "lineNumber": 64
+        },
+        {
+          "caller": "sameSecret",
+          "callee": "Promise.all",
+          "lineNumber": 65
+        },
+        {
+          "caller": "sameSecret",
+          "callee": "digest",
+          "lineNumber": 65
+        },
+        {
+          "caller": "sameSecret",
+          "callee": "digest",
+          "lineNumber": 65
+        },
+        {
+          "caller": "readBody",
+          "callee": "Number",
+          "lineNumber": 72
+        },
+        {
+          "caller": "readBody",
+          "callee": "request.headers.get",
+          "lineNumber": 72
+        },
+        {
+          "caller": "readBody",
+          "callee": "request.body?.getReader",
+          "lineNumber": 73
+        },
+        {
+          "caller": "read",
+          "callee": "reader.read",
+          "lineNumber": 80
+        },
+        {
+          "caller": "read",
+          "callee": "chunks.push",
+          "lineNumber": 84
+        },
+        {
+          "caller": "read",
+          "callee": "bytes.set",
+          "lineNumber": 87
+        },
+        {
+          "caller": "read",
+          "callee": "JSON.parse",
+          "lineNumber": 88
+        },
+        {
+          "caller": "read",
+          "callee": "new TextDecoder().decode",
+          "lineNumber": 88
+        },
+        {
+          "caller": "read",
+          "callee": "Array.isArray",
+          "lineNumber": 89
+        },
+        {
+          "caller": "readBody",
+          "callee": "Promise.race",
+          "lineNumber": 92
+        },
+        {
+          "caller": "readBody",
+          "callee": "read",
+          "lineNumber": 92
+        },
+        {
+          "caller": "readBody",
+          "callee": "setTimeout",
+          "lineNumber": 92
+        },
+        {
+          "caller": "readBody",
+          "callee": "reject",
+          "lineNumber": 92
+        },
+        {
+          "caller": "readBody",
+          "callee": "clearTimeout",
+          "lineNumber": 93
+        },
+        {
+          "caller": "readBody",
+          "callee": "reader.cancel().catch",
+          "lineNumber": 93
+        },
+        {
+          "caller": "readBody",
+          "callee": "reader.cancel",
+          "lineNumber": 93
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "supabase/functions/li-discovery/worker-entry.mjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 31,
+      "nonEmptyLines": 30,
+      "exports": [
+        {
+          "name": "proved",
+          "line": 4,
+          "isDefault": false
+        },
+        {
+          "name": "researchPerson",
+          "line": 5,
+          "isDefault": false
+        },
+        {
+          "name": "{ klic, hlavicky, chyba, SLOVNIK }",
+          "line": 31,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 3,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "supabase/functions/lovec-hunt/README.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 43,
+      "nonEmptyLines": 33,
+      "sections": [
+        {
+          "heading": "Lovec-hunt: vypnutá legacy Edge Function",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Zdroj není důkaz nasazení",
+          "level": 2,
+          "line": 19
+        },
+        {
+          "heading": "Ověření bez sítě a credentials",
+          "level": 2,
+          "line": 27
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    },
+    {
+      "path": "supabase/functions/lovec-hunt/deno.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 7,
+      "nonEmptyLines": 7,
+      "sections": [
+        {
+          "heading": "//",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "tasks",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "compilerOptions",
+          "level": 1,
+          "line": 4
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    },
+    {
+      "path": "supabase/functions/lovec-hunt/index.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 9,
+      "nonEmptyLines": 9,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "supabase/functions/lovec-hunt/nasucho_test.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 56,
+      "nonEmptyLines": 56,
+      "functions": [
+        {
+          "name": "equal",
+          "startLine": 18,
+          "endLine": 20,
+          "params": [
+            "actual",
+            "expected"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "equal",
+          "callee": "String",
+          "lineNumber": 19
+        },
+        {
+          "caller": "equal",
+          "callee": "String",
+          "lineNumber": 19
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    }
+  ]
+}

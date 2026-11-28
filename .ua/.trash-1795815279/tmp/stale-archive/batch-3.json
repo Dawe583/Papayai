@@ -1,0 +1,310 @@
+{
+  "nodes": [
+    {
+      "id": "hunter/data/mozek-nasucho/odpoved-zkouska-5e756b87da5af67a.json",
+      "type": "config",
+      "label": "odpoved-zkouska-5e756b87da5af67a.json",
+      "path": "hunter/data/mozek-nasucho/odpoved-zkouska-5e756b87da5af67a.json",
+      "lines": 6
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json",
+      "type": "config",
+      "label": "otazka-zkouska-5e756b87da5af67a.json",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json",
+      "lines": 20
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json",
+      "type": "config",
+      "label": "otazka-zkouska-6a2e609e43d8f4fe.json",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json",
+      "lines": 20
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json",
+      "type": "config",
+      "label": "otazka-zkouska-7c90387401f8f641.json",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json",
+      "lines": 20
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/odpoved-zkouska-5e756b87da5af67a.json#otisk",
+      "type": "section",
+      "label": "otisk",
+      "path": "hunter/data/mozek-nasucho/odpoved-zkouska-5e756b87da5af67a.json",
+      "line": 2
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/odpoved-zkouska-5e756b87da5af67a.json#odpoved",
+      "type": "section",
+      "label": "odpoved",
+      "path": "hunter/data/mozek-nasucho/odpoved-zkouska-5e756b87da5af67a.json",
+      "line": 3
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#otisk",
+      "type": "section",
+      "label": "otisk",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json",
+      "line": 2
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#krok",
+      "type": "section",
+      "label": "krok",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json",
+      "line": 3
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#model",
+      "type": "section",
+      "label": "model",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json",
+      "line": 4
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#schema",
+      "type": "section",
+      "label": "schema",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json",
+      "line": 5
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#system",
+      "type": "section",
+      "label": "system",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json",
+      "line": 17
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#uziv",
+      "type": "section",
+      "label": "uziv",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json",
+      "line": 18
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#odpovezDo",
+      "type": "section",
+      "label": "odpovezDo",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json",
+      "line": 19
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#otisk",
+      "type": "section",
+      "label": "otisk",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json",
+      "line": 2
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#krok",
+      "type": "section",
+      "label": "krok",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json",
+      "line": 3
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#model",
+      "type": "section",
+      "label": "model",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json",
+      "line": 4
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#schema",
+      "type": "section",
+      "label": "schema",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json",
+      "line": 5
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#system",
+      "type": "section",
+      "label": "system",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json",
+      "line": 17
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#uziv",
+      "type": "section",
+      "label": "uziv",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json",
+      "line": 18
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#odpovezDo",
+      "type": "section",
+      "label": "odpovezDo",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json",
+      "line": 19
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#otisk",
+      "type": "section",
+      "label": "otisk",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json",
+      "line": 2
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#krok",
+      "type": "section",
+      "label": "krok",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json",
+      "line": 3
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#model",
+      "type": "section",
+      "label": "model",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json",
+      "line": 4
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#schema",
+      "type": "section",
+      "label": "schema",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json",
+      "line": 5
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#system",
+      "type": "section",
+      "label": "system",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json",
+      "line": 17
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#uziv",
+      "type": "section",
+      "label": "uziv",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json",
+      "line": 18
+    },
+    {
+      "id": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#odpovezDo",
+      "type": "section",
+      "label": "odpovezDo",
+      "path": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json",
+      "line": 19
+    }
+  ],
+  "edges": [
+    {
+      "source": "hunter/data/mozek-nasucho/odpoved-zkouska-5e756b87da5af67a.json",
+      "target": "hunter/data/mozek-nasucho/odpoved-zkouska-5e756b87da5af67a.json#otisk",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/odpoved-zkouska-5e756b87da5af67a.json",
+      "target": "hunter/data/mozek-nasucho/odpoved-zkouska-5e756b87da5af67a.json#odpoved",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#otisk",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#krok",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#model",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#schema",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#system",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#uziv",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-5e756b87da5af67a.json#odpovezDo",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#otisk",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#krok",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#model",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#schema",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#system",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#uziv",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-6a2e609e43d8f4fe.json#odpovezDo",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#otisk",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#krok",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#model",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#schema",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#system",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#uziv",
+      "type": "contains"
+    },
+    {
+      "source": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json",
+      "target": "hunter/data/mozek-nasucho/otazka-zkouska-7c90387401f8f641.json#odpovezDo",
+      "type": "contains"
+    }
+  ]
+}

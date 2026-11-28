@@ -1,0 +1,17 @@
+{
+  "projectRoot": "/Users/dawe/Developer/Claude-Projects/Papayai",
+  "batchFiles": [
+    {"path": "src/components/CashForecastPanel.jsx", "language": "javascript", "sizeLines": 525, "fileCategory": "code"},
+    {"path": "src/data/cashForecast.js", "language": "javascript", "sizeLines": 343, "fileCategory": "code"},
+    {"path": "src/data/cashForecast.test.js", "language": "javascript", "sizeLines": 213, "fileCategory": "code"},
+    {"path": "src/data/cashForecastStorage.js", "language": "javascript", "sizeLines": 102, "fileCategory": "code"},
+    {"path": "src/data/cashForecastStorage.test.js", "language": "javascript", "sizeLines": 151, "fileCategory": "code"}
+  ],
+  "batchImportData": {
+    "src/components/CashForecastPanel.jsx": ["src/data/cashForecast.js", "src/data/cashForecastStorage.js"],
+    "src/data/cashForecast.js": ["src/data/records.js"],
+    "src/data/cashForecast.test.js": ["src/data/cashForecast.js"],
+    "src/data/cashForecastStorage.js": ["src/data/storageScope.js"],
+    "src/data/cashForecastStorage.test.js": ["src/data/cashForecast.js", "src/data/cashForecastStorage.js", "src/data/storageScope.js"]
+  }
+}

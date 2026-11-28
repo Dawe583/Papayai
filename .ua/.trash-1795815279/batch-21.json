@@ -1,0 +1,232 @@
+{
+ "nodes": [
+  {
+   "id": "document:supabase/tests/workspaces/README.md",
+   "type": "document",
+   "name": "README.md",
+   "summary": "Documentation of the local workspace laboratory (SEC01/SEC02): safety constraints, harness commands, real-vs-stubbed boundaries, meaning of RED isolation test and the proposed expansion audit.",
+   "tags": [
+    "workspace-lab",
+    "test-harness",
+    "rls",
+    "documentation",
+    "safety"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/tests/workspaces/README.md"
+  },
+  {
+   "id": "file:supabase/tests/workspaces/baseline-controls.sql",
+   "type": "file",
+   "name": "baseline-controls.sql",
+   "summary": "Baseline authorization control observations on the unchanged repo schema: anon, authenticated and service_role boundaries, all rolled back.",
+   "tags": [
+    "baseline",
+    "controls",
+    "authorization",
+    "rls",
+    "sql"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/tests/workspaces/baseline-controls.sql"
+  },
+  {
+   "id": "file:supabase/tests/workspaces/catalog.sql",
+   "type": "file",
+   "name": "catalog.sql",
+   "summary": "Read-only metadata inventory of schemas, relations, policies, ACLs and RLS flags in the test cluster; no operational row contents.",
+   "tags": [
+    "catalog",
+    "metadata",
+    "inventory",
+    "read-only",
+    "sql"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/tests/workspaces/catalog.sql"
+  },
+  {
+   "id": "file:supabase/tests/workspaces/expand-audit.sql",
+   "type": "file",
+   "name": "expand-audit.sql",
+   "summary": "Audit verifying that the proposed schema expansion is non-destructive: checksums and row counts of original tables unchanged, metadata-backed column defaults.",
+   "tags": [
+    "expand-audit",
+    "verification",
+    "non-destructive",
+    "sql",
+    "workspace"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/tests/workspaces/expand-audit.sql"
+  },
+  {
+   "id": "file:supabase/tests/workspaces/fixtures.sql",
+   "type": "file",
+   "name": "fixtures.sql",
+   "summary": "Synthetic test fixtures: three test users (A/B/outsider) and allowlist entries describing the desired future solo boundary.",
+   "tags": [
+    "fixtures",
+    "synthetic-data",
+    "test-users",
+    "sql",
+    "workspace"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/workspaces/fixtures.sql"
+  },
+  {
+   "id": "file:supabase/tests/workspaces/guard.sql",
+   "type": "file",
+   "name": "guard.sql",
+   "summary": "Safety precondition refusing execution on non-test databases or unapproved clusters: validates database name, socket-only connection, port and data directory.",
+   "tags": [
+    "guard",
+    "safety",
+    "precondition",
+    "sql",
+    "test-infra"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/tests/workspaces/guard.sql"
+  },
+  {
+   "id": "file:supabase/tests/workspaces/isolation-red.sql",
+   "type": "file",
+   "name": "isolation-red.sql",
+   "summary": "Expected-RED test proving the current shared allowlist schema does not implement the planned solo workspace isolation boundary.",
+   "tags": [
+    "isolation",
+    "red-test",
+    "rls",
+    "workspace",
+    "sql"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/tests/workspaces/isolation-red.sql"
+  },
+  {
+   "id": "file:supabase/tests/workspaces/platform-stubs.sql",
+   "type": "file",
+   "name": "platform-stubs.sql",
+   "summary": "Local-only stubs for auth.users and auth.uid/jwt/role functions fed by synthetic session GUCs; not GoTrue or production platform DDL.",
+   "tags": [
+    "platform-stubs",
+    "auth",
+    "test-infra",
+    "sql",
+    "local-only"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/tests/workspaces/platform-stubs.sql"
+  },
+  {
+   "id": "file:supabase/tests/workspaces/proposed-expand.sql",
+   "type": "file",
+   "name": "proposed-expand.sql",
+   "summary": "Proposed local-only draft DDL adding workspaces/memberships tables and workspace columns to 35 operational tables with metadata-backed backfill; never a production migration.",
+   "tags": [
+    "proposed-expand",
+    "ddl",
+    "workspace",
+    "draft",
+    "sql"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/tests/workspaces/proposed-expand.sql"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:supabase/tests/workspaces/baseline-controls.sql",
+   "target": "file:supabase/tests/workspaces/guard.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/workspaces/catalog.sql",
+   "target": "file:supabase/tests/workspaces/guard.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/workspaces/expand-audit.sql",
+   "target": "file:supabase/tests/workspaces/guard.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/workspaces/fixtures.sql",
+   "target": "file:supabase/tests/workspaces/guard.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/workspaces/isolation-red.sql",
+   "target": "file:supabase/tests/workspaces/guard.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/workspaces/platform-stubs.sql",
+   "target": "file:supabase/tests/workspaces/guard.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/workspaces/proposed-expand.sql",
+   "target": "file:supabase/tests/workspaces/guard.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "document:supabase/tests/workspaces/README.md",
+   "target": "file:supabase/tests/workspaces/guard.sql",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "document:supabase/tests/workspaces/README.md",
+   "target": "file:supabase/tests/workspaces/harness.py",
+   "type": "documents",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/workspaces/isolation-red.sql",
+   "target": "file:supabase/tests/workspaces/fixtures.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/workspaces/baseline-controls.sql",
+   "target": "file:supabase/tests/workspaces/fixtures.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/workspaces/expand-audit.sql",
+   "target": "file:supabase/tests/workspaces/proposed-expand.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/tests/workspaces/fixtures.sql",
+   "target": "file:supabase/tests/workspaces/platform-stubs.sql",
+   "type": "depends_on",
+   "weight": 0.6,
+   "direction": "forward"
+  }
+ ]
+}

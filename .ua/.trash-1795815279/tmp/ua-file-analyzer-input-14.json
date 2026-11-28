@@ -1,0 +1,5 @@
+{
+  "projectRoot": "/Users/dawe/Developer/Claude-Projects/Papayai",
+  "batchFiles": [{"path": ".github/workflows/ci.yml", "language": "yaml", "sizeLines": 51, "fileCategory": "infra"}],
+  "batchImportData": {".github/workflows/ci.yml": []}
+}

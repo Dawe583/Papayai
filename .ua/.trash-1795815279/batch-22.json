@@ -1,0 +1,750 @@
+{
+ "nodes": [
+  {
+   "id": "file:build.mjs",
+   "type": "file",
+   "name": "build.mjs",
+   "summary": "Simple esbuild build script that bundles the React app and CSS into dist output with env define injection.",
+   "tags": [
+    "build",
+    "esbuild",
+    "bundle",
+    "script"
+   ],
+   "complexity": "simple",
+   "filePath": "build.mjs"
+  },
+  {
+   "id": "file:docs/examples/cash-import-synthetic-generic.csv",
+   "type": "schema",
+   "name": "cash-import-synthetic-generic.csv",
+   "summary": "Tiny synthetic CSV example of a generic cash import for documentation purposes.",
+   "tags": [
+    "csv",
+    "example",
+    "synthetic-data",
+    "cash-import"
+   ],
+   "complexity": "simple",
+   "filePath": "docs/examples/cash-import-synthetic-generic.csv"
+  },
+  {
+   "id": "file:prototypes/e5-client-portal/index.html",
+   "type": "file",
+   "name": "index.html",
+   "summary": "HTML shell of the e5 client portal prototype: lets a project owner choose what a client can see using synthetic demo data.",
+   "tags": [
+    "html",
+    "prototype",
+    "client-portal",
+    "demo"
+   ],
+   "complexity": "simple",
+   "filePath": "prototypes/e5-client-portal/index.html"
+  },
+  {
+   "id": "file:prototypes/e5-client-portal/portal-demo.css",
+   "type": "file",
+   "name": "portal-demo.css",
+   "summary": "Stylesheet for the client portal prototype preview page.",
+   "tags": [
+    "css",
+    "prototype",
+    "client-portal",
+    "demo"
+   ],
+   "complexity": "simple",
+   "filePath": "prototypes/e5-client-portal/portal-demo.css"
+  },
+  {
+   "id": "file:prototypes/e5-client-portal/portal-demo.js",
+   "type": "file",
+   "name": "portal-demo.js",
+   "summary": "Prototype script rendering the client preview from checked field controls via a demo model.",
+   "tags": [
+    "javascript",
+    "prototype",
+    "client-portal",
+    "demo"
+   ],
+   "complexity": "simple",
+   "filePath": "prototypes/e5-client-portal/portal-demo.js"
+  },
+  {
+   "id": "file:public/manifest.json",
+   "type": "config",
+   "name": "manifest.json",
+   "summary": "PWA web app manifest declaring Papayai name, icons, theme colors and display mode.",
+   "tags": [
+    "pwa",
+    "manifest",
+    "config",
+    "icons"
+   ],
+   "complexity": "simple",
+   "filePath": "public/manifest.json"
+  },
+  {
+   "id": "file:public/sw.js",
+   "type": "file",
+   "name": "sw.js",
+   "summary": "Offline service worker: precaches the app shell, cleans old caches and handles push notification delivery.",
+   "tags": [
+    "service-worker",
+    "offline",
+    "push",
+    "pwa"
+   ],
+   "complexity": "moderate",
+   "filePath": "public/sw.js"
+  },
+  {
+   "id": "file:src/components/FiatRates.jsx",
+   "type": "file",
+   "name": "FiatRates.jsx",
+   "summary": "React component displaying fiat exchange rates with numeric formatting helpers.",
+   "tags": [
+    "react",
+    "component",
+    "fiat",
+    "rates"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/FiatRates.jsx"
+  },
+  {
+   "id": "function:src/components/FiatRates.jsx:numberOrNull",
+   "type": "function",
+   "name": "numberOrNull",
+   "summary": "Function numberOrNull in FiatRates.jsx.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/FiatRates.jsx",
+   "lineRange": {
+    "start": 32,
+    "end": 35
+   }
+  },
+  {
+   "id": "function:src/components/FiatRates.jsx:format",
+   "type": "function",
+   "name": "format",
+   "summary": "Function format in FiatRates.jsx.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/FiatRates.jsx",
+   "lineRange": {
+    "start": 38,
+    "end": 44
+   }
+  },
+  {
+   "id": "function:src/components/FiatRates.jsx:FiatRates",
+   "type": "function",
+   "name": "FiatRates",
+   "summary": "Function FiatRates in FiatRates.jsx.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/FiatRates.jsx",
+   "lineRange": {
+    "start": 46,
+    "end": 87
+   }
+  },
+  {
+   "id": "file:src/components/ShortcutsModal.jsx",
+   "type": "file",
+   "name": "ShortcutsModal.jsx",
+   "summary": "React modal listing keyboard shortcuts with key combination rendering.",
+   "tags": [
+    "react",
+    "component",
+    "modal",
+    "shortcuts"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/ShortcutsModal.jsx"
+  },
+  {
+   "id": "function:src/components/ShortcutsModal.jsx:renderKeys",
+   "type": "function",
+   "name": "renderKeys",
+   "summary": "Function renderKeys in ShortcutsModal.jsx.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/ShortcutsModal.jsx",
+   "lineRange": {
+    "start": 24,
+    "end": 35
+   }
+  },
+  {
+   "id": "function:src/components/ShortcutsModal.jsx:ShortcutsModal",
+   "type": "function",
+   "name": "ShortcutsModal",
+   "summary": "Function ShortcutsModal in ShortcutsModal.jsx.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "complex",
+   "filePath": "src/components/ShortcutsModal.jsx",
+   "lineRange": {
+    "start": 37,
+    "end": 133
+   }
+  },
+  {
+   "id": "file:src/components/Sidebar.jsx",
+   "type": "file",
+   "name": "Sidebar.jsx",
+   "summary": "React sidebar navigation with brand mark, route rows and badge counts.",
+   "tags": [
+    "react",
+    "component",
+    "sidebar",
+    "navigation"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/components/Sidebar.jsx"
+  },
+  {
+   "id": "function:src/components/Sidebar.jsx:BrandMark",
+   "type": "function",
+   "name": "BrandMark",
+   "summary": "Function BrandMark in Sidebar.jsx.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/Sidebar.jsx",
+   "lineRange": {
+    "start": 5,
+    "end": 26
+   }
+  },
+  {
+   "id": "function:src/components/Sidebar.jsx:renderRow",
+   "type": "function",
+   "name": "renderRow",
+   "summary": "Function renderRow in Sidebar.jsx.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/Sidebar.jsx",
+   "lineRange": {
+    "start": 28,
+    "end": 64
+   }
+  },
+  {
+   "id": "function:src/components/Sidebar.jsx:Sidebar",
+   "type": "function",
+   "name": "Sidebar",
+   "summary": "Function Sidebar in Sidebar.jsx.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/Sidebar.jsx",
+   "lineRange": {
+    "start": 66,
+    "end": 120
+   }
+  },
+  {
+   "id": "file:src/components/Toast.jsx",
+   "type": "file",
+   "name": "Toast.jsx",
+   "summary": "Small React toast notification component.",
+   "tags": [
+    "react",
+    "component",
+    "toast",
+    "notification"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/Toast.jsx"
+  },
+  {
+   "id": "function:src/components/Toast.jsx:Toast",
+   "type": "function",
+   "name": "Toast",
+   "summary": "Function Toast in Toast.jsx.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "src/components/Toast.jsx",
+   "lineRange": {
+    "start": 9,
+    "end": 20
+   }
+  },
+  {
+   "id": "file:src/data/fixtures.js",
+   "type": "file",
+   "name": "fixtures.js",
+   "summary": "Static field fixtures for market, global, chart, trending, category, fear-and-greed and fiat data used in tests or demos.",
+   "tags": [
+    "fixtures",
+    "data",
+    "markets",
+    "testing"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/fixtures.js"
+  },
+  {
+   "id": "file:src/data/pushSubscription.test.js",
+   "type": "file",
+   "name": "pushSubscription.test.js",
+   "summary": "Node test contract for push subscription serialization helpers, verifying endpoint keys and schedule normalization.",
+   "tags": [
+    "test",
+    "push",
+    "subscription",
+    "serialization"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/pushSubscription.test.js"
+  },
+  {
+   "id": "file:src/views/index.js",
+   "type": "file",
+   "name": "index.js",
+   "summary": "Barrel module re-exporting all application views such as Dashboard, Jobs, Cash, Markets and Portfolio.",
+   "tags": [
+    "barrel",
+    "exports",
+    "views",
+    "react"
+   ],
+   "complexity": "simple",
+   "filePath": "src/views/index.js"
+  },
+  {
+   "id": "file:supabase/config.toml",
+   "type": "config",
+   "name": "config.toml",
+   "summary": "Supabase project configuration: ports, auth, storage, edge functions and local development settings.",
+   "tags": [
+    "supabase",
+    "config",
+    "toml",
+    "infrastructure"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/config.toml"
+  },
+  {
+   "id": "file:supabase/functions/li-discovery/README.md",
+   "type": "document",
+   "name": "README.md",
+   "summary": "Documentation for the li-discovery edge function: build steps, configuration, secrets and deployment requirements.",
+   "tags": [
+    "docs",
+    "edge-function",
+    "discovery",
+    "deployment"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/functions/li-discovery/README.md"
+  },
+  {
+   "id": "file:supabase/functions/li-discovery/auth-test.cjs",
+   "type": "file",
+   "name": "auth-test.cjs",
+   "summary": "Node gate test running the li-discovery function in a virtual context with a custom environment dictionary.",
+   "tags": [
+    "test",
+    "edge-function",
+    "auth",
+    "gate"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/functions/li-discovery/auth-test.cjs"
+  },
+  {
+   "id": "function:supabase/functions/li-discovery/auth-test.cjs:setup",
+   "type": "function",
+   "name": "setup",
+   "summary": "Function setup in auth-test.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/li-discovery/auth-test.cjs",
+   "lineRange": {
+    "start": 18,
+    "end": 44
+   }
+  },
+  {
+   "id": "function:supabase/functions/li-discovery/auth-test.cjs:rucniSpusteni",
+   "type": "function",
+   "name": "rucniSpusteni",
+   "summary": "Function rucniSpusteni in auth-test.cjs.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/li-discovery/auth-test.cjs",
+   "lineRange": {
+    "start": 48,
+    "end": 53
+   }
+  },
+  {
+   "id": "file:supabase/functions/li-discovery/build.mjs",
+   "type": "file",
+   "name": "build.mjs",
+   "summary": "Build script bundling the li-discovery worker with esbuild and prepending the createRequire shim.",
+   "tags": [
+    "build",
+    "esbuild",
+    "edge-function",
+    "bundle"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/li-discovery/build.mjs"
+  },
+  {
+   "id": "file:supabase/functions/li-discovery/deno.json",
+   "type": "config",
+   "name": "deno.json",
+   "summary": "Deno configuration scoping the edge function directory away from the repository root package.json.",
+   "tags": [
+    "deno",
+    "config",
+    "edge-function"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/li-discovery/deno.json"
+  },
+  {
+   "id": "file:supabase/functions/li-discovery/index.ts",
+   "type": "file",
+   "name": "index.ts",
+   "summary": "Main li-discovery edge function handling discovery, profile retrieval and message preparation with service-key auth.",
+   "tags": [
+    "edge-function",
+    "discovery",
+    "typescript",
+    "supabase"
+   ],
+   "complexity": "complex",
+   "filePath": "supabase/functions/li-discovery/index.ts"
+  },
+  {
+   "id": "function:supabase/functions/li-discovery/index.ts:json",
+   "type": "function",
+   "name": "json",
+   "summary": "Function json in index.ts.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/li-discovery/index.ts",
+   "lineRange": {
+    "start": 6,
+    "end": 6
+   }
+  },
+  {
+   "id": "function:supabase/functions/li-discovery/index.ts:client",
+   "type": "function",
+   "name": "client",
+   "summary": "Function client in index.ts.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/li-discovery/index.ts",
+   "lineRange": {
+    "start": 19,
+    "end": 59
+   }
+  },
+  {
+   "id": "function:supabase/functions/li-discovery/index.ts:sameSecret",
+   "type": "function",
+   "name": "sameSecret",
+   "summary": "Function sameSecret in index.ts.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/li-discovery/index.ts",
+   "lineRange": {
+    "start": 62,
+    "end": 69
+   }
+  },
+  {
+   "id": "function:supabase/functions/li-discovery/index.ts:readBody",
+   "type": "function",
+   "name": "readBody",
+   "summary": "Function readBody in index.ts.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/li-discovery/index.ts",
+   "lineRange": {
+    "start": 71,
+    "end": 94
+   }
+  },
+  {
+   "id": "file:supabase/functions/li-discovery/worker-entry.mjs",
+   "type": "file",
+   "name": "worker-entry.mjs",
+   "summary": "Worker entry re-exporting behavior, research and key-reader modules into the deployable edge function bundle.",
+   "tags": [
+    "worker",
+    "bundle",
+    "edge-function",
+    "reexport"
+   ],
+   "complexity": "moderate",
+   "filePath": "supabase/functions/li-discovery/worker-entry.mjs"
+  },
+  {
+   "id": "file:supabase/functions/lovec-hunt/README.md",
+   "type": "document",
+   "name": "README.md",
+   "summary": "Documentation stating the lovec-hunt edge function is source-disabled and always returns HTTP 410.",
+   "tags": [
+    "docs",
+    "edge-function",
+    "disabled",
+    "legacy"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/lovec-hunt/README.md"
+  },
+  {
+   "id": "file:supabase/functions/lovec-hunt/deno.json",
+   "type": "config",
+   "name": "deno.json",
+   "summary": "Deno configuration for the lovec-hunt edge function directory.",
+   "tags": [
+    "deno",
+    "config",
+    "edge-function"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/lovec-hunt/deno.json"
+  },
+  {
+   "id": "file:supabase/functions/lovec-hunt/index.ts",
+   "type": "file",
+   "name": "index.ts",
+   "summary": "Disabled legacy edge function that always responds with HTTP 410 LEGACY_HUNT_DISABLED.",
+   "tags": [
+    "edge-function",
+    "disabled",
+    "legacy",
+    "typescript"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/lovec-hunt/index.ts"
+  },
+  {
+   "id": "file:supabase/functions/lovec-hunt/nasucho_test.ts",
+   "type": "file",
+   "name": "nasucho_test.ts",
+   "summary": "Offline test verifying the disabled lovec-hunt function returns the fixed 410 response without network access.",
+   "tags": [
+    "test",
+    "edge-function",
+    "offline",
+    "deno"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/lovec-hunt/nasucho_test.ts"
+  },
+  {
+   "id": "function:supabase/functions/lovec-hunt/nasucho_test.ts:equal",
+   "type": "function",
+   "name": "equal",
+   "summary": "Function equal in nasucho_test.ts.",
+   "tags": [
+    "function",
+    "extracted"
+   ],
+   "complexity": "simple",
+   "filePath": "supabase/functions/lovec-hunt/nasucho_test.ts",
+   "lineRange": {
+    "start": 18,
+    "end": 20
+   }
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:src/components/FiatRates.jsx",
+   "target": "function:src/components/FiatRates.jsx:numberOrNull",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/FiatRates.jsx",
+   "target": "function:src/components/FiatRates.jsx:format",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/FiatRates.jsx",
+   "target": "function:src/components/FiatRates.jsx:FiatRates",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/FiatRates.jsx",
+   "target": "function:src/components/FiatRates.jsx:FiatRates",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/ShortcutsModal.jsx",
+   "target": "function:src/components/ShortcutsModal.jsx:renderKeys",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/ShortcutsModal.jsx",
+   "target": "function:src/components/ShortcutsModal.jsx:ShortcutsModal",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/ShortcutsModal.jsx",
+   "target": "function:src/components/ShortcutsModal.jsx:ShortcutsModal",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/Sidebar.jsx",
+   "target": "function:src/components/Sidebar.jsx:BrandMark",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/Sidebar.jsx",
+   "target": "function:src/components/Sidebar.jsx:renderRow",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/Sidebar.jsx",
+   "target": "function:src/components/Sidebar.jsx:Sidebar",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/Sidebar.jsx",
+   "target": "function:src/components/Sidebar.jsx:Sidebar",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/Toast.jsx",
+   "target": "function:src/components/Toast.jsx:Toast",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/components/Toast.jsx",
+   "target": "function:src/components/Toast.jsx:Toast",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/li-discovery/auth-test.cjs",
+   "target": "function:supabase/functions/li-discovery/auth-test.cjs:setup",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/li-discovery/auth-test.cjs",
+   "target": "function:supabase/functions/li-discovery/auth-test.cjs:rucniSpusteni",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/li-discovery/index.ts",
+   "target": "function:supabase/functions/li-discovery/index.ts:json",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/li-discovery/index.ts",
+   "target": "function:supabase/functions/li-discovery/index.ts:client",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/li-discovery/index.ts",
+   "target": "function:supabase/functions/li-discovery/index.ts:sameSecret",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/li-discovery/index.ts",
+   "target": "function:supabase/functions/li-discovery/index.ts:readBody",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:supabase/functions/lovec-hunt/nasucho_test.ts",
+   "target": "function:supabase/functions/lovec-hunt/nasucho_test.ts:equal",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  }
+ ]
+}

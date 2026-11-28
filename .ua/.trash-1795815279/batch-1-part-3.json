@@ -1,0 +1,755 @@
+{
+ "batchIndex": 1,
+ "part": 3,
+ "nodes": [
+  {
+   "id": "file:src/data/screener.test.js",
+   "type": "file",
+   "name": "screener.test.js",
+   "summary": "D95 - testy trzniho filtru",
+   "tags": [
+    "test",
+    "vitest",
+    "unit-test"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/screener.test.js"
+  },
+  {
+   "id": "file:src/data/selftest.js",
+   "type": "file",
+   "name": "selftest.js",
+   "summary": "D89 - samoovereni cistych datovych helperu",
+   "tags": [
+    "react",
+    "component",
+    "ui",
+    "papayai"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/selftest.js"
+  },
+  {
+   "id": "function:src/data/selftest.js:runSelfTests",
+   "type": "function",
+   "name": "runSelfTests",
+   "summary": "Function runSelfTests in selftest.js (106 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "complex",
+   "lineRange": {
+    "start": 25,
+    "end": 130
+   }
+  },
+  {
+   "id": "file:src/data/selftest.test.js",
+   "type": "file",
+   "name": "selftest.test.js",
+   "summary": "D95 - spousti puvodni rucni sadu runSelfTests, kterou dosud nic nevolalo",
+   "tags": [
+    "test",
+    "vitest",
+    "unit-test"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/selftest.test.js"
+  },
+  {
+   "id": "file:src/data/volatility.js",
+   "type": "file",
+   "name": "volatility.js",
+   "summary": "D89 - ciste metriky volatility z realneho cenoveho radu",
+   "tags": [
+    "react",
+    "component",
+    "ui",
+    "papayai"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/volatility.js"
+  },
+  {
+   "id": "function:src/data/volatility.js:returns",
+   "type": "function",
+   "name": "returns",
+   "summary": "Function returns in volatility.js (11 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 16,
+    "end": 26
+   }
+  },
+  {
+   "id": "function:src/data/volatility.js:stddev",
+   "type": "function",
+   "name": "stddev",
+   "summary": "Function stddev in volatility.js (17 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 31,
+    "end": 47
+   }
+  },
+  {
+   "id": "function:src/data/volatility.js:annualizedVol",
+   "type": "function",
+   "name": "annualizedVol",
+   "summary": "Function annualizedVol in volatility.js (5 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 52,
+    "end": 56
+   }
+  },
+  {
+   "id": "function:src/data/volatility.js:volatilityLabel",
+   "type": "function",
+   "name": "volatilityLabel",
+   "summary": "Function volatilityLabel in volatility.js (7 lines).",
+   "tags": [
+    "function",
+    "logic",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 61,
+    "end": 67
+   }
+  },
+  {
+   "id": "file:src/data/volatility.test.js",
+   "type": "file",
+   "name": "volatility.test.js",
+   "summary": "D95 - testy metrik volatility",
+   "tags": [
+    "test",
+    "vitest",
+    "unit-test"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/volatility.test.js"
+  },
+  {
+   "id": "file:src/views/CoinDetail.jsx",
+   "type": "file",
+   "name": "CoinDetail.jsx",
+   "summary": "D88 - obrazovka detailu coinu: karta, cena, alerty a watchlist",
+   "tags": [
+    "react",
+    "component",
+    "ui",
+    "papayai"
+   ],
+   "complexity": "complex",
+   "filePath": "src/views/CoinDetail.jsx"
+  },
+  {
+   "id": "function:src/views/CoinDetail.jsx:CoinDetail",
+   "type": "function",
+   "name": "CoinDetail",
+   "summary": "Function CoinDetail in CoinDetail.jsx (91 lines).",
+   "tags": [
+    "function",
+    "component",
+    "javascript"
+   ],
+   "complexity": "complex",
+   "lineRange": {
+    "start": 23,
+    "end": 113
+   }
+  },
+  {
+   "id": "file:src/views/Compare.jsx",
+   "type": "file",
+   "name": "Compare.jsx",
+   "summary": "D89 - obrazovka srovnani dvou coinu",
+   "tags": [
+    "react",
+    "component",
+    "ui",
+    "papayai"
+   ],
+   "complexity": "complex",
+   "filePath": "src/views/Compare.jsx"
+  },
+  {
+   "id": "function:src/views/Compare.jsx:CoinSelect",
+   "type": "function",
+   "name": "CoinSelect",
+   "summary": "Function CoinSelect in Compare.jsx (14 lines).",
+   "tags": [
+    "function",
+    "component",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 34,
+    "end": 47
+   }
+  },
+  {
+   "id": "function:src/views/Compare.jsx:Compare",
+   "type": "function",
+   "name": "Compare",
+   "summary": "Function Compare in Compare.jsx (70 lines).",
+   "tags": [
+    "function",
+    "component",
+    "javascript"
+   ],
+   "complexity": "moderate",
+   "lineRange": {
+    "start": 49,
+    "end": 118
+   }
+  },
+  {
+   "id": "file:src/views/ConverterView.jsx",
+   "type": "file",
+   "name": "ConverterView.jsx",
+   "summary": "D88 - Obrazovka prevodniku",
+   "tags": [
+    "react",
+    "component",
+    "ui",
+    "papayai"
+   ],
+   "complexity": "simple",
+   "filePath": "src/views/ConverterView.jsx"
+  },
+  {
+   "id": "function:src/views/ConverterView.jsx:ConverterView",
+   "type": "function",
+   "name": "ConverterView",
+   "summary": "Function ConverterView in ConverterView.jsx (13 lines).",
+   "tags": [
+    "function",
+    "component",
+    "javascript"
+   ],
+   "complexity": "simple",
+   "lineRange": {
+    "start": 7,
+    "end": 19
+   }
+  },
+  {
+   "id": "file:src/views/Screener.jsx",
+   "type": "file",
+   "name": "Screener.jsx",
+   "summary": "D89 - Screener view: formular filtru a vysledky nad trhy z hooku",
+   "tags": [
+    "react",
+    "component",
+    "ui",
+    "papayai"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/views/Screener.jsx"
+  },
+  {
+   "id": "function:src/views/Screener.jsx:Screener",
+   "type": "function",
+   "name": "Screener",
+   "summary": "Function Screener in Screener.jsx (30 lines).",
+   "tags": [
+    "function",
+    "component",
+    "javascript"
+   ],
+   "complexity": "moderate",
+   "lineRange": {
+    "start": 11,
+    "end": 40
+   }
+  },
+  {
+   "id": "file:src/views/WatchlistView.jsx",
+   "type": "file",
+   "name": "WatchlistView.jsx",
+   "summary": "D88 - WatchlistView: obrazovka s watchlistem a cenovymi alerty",
+   "tags": [
+    "react",
+    "component",
+    "ui",
+    "papayai"
+   ],
+   "complexity": "complex",
+   "filePath": "src/views/WatchlistView.jsx"
+  },
+  {
+   "id": "function:src/views/WatchlistView.jsx:WatchlistView",
+   "type": "function",
+   "name": "WatchlistView",
+   "summary": "Function WatchlistView in WatchlistView.jsx (80 lines).",
+   "tags": [
+    "function",
+    "component",
+    "javascript"
+   ],
+   "complexity": "moderate",
+   "lineRange": {
+    "start": 17,
+    "end": 96
+   }
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:src/data/screener.test.js",
+   "target": "file:src/data/screener.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/selftest.js",
+   "target": "function:src/data/selftest.js:runSelfTests",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/selftest.js",
+   "target": "function:src/data/selftest.js:runSelfTests",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/selftest.js",
+   "target": "file:src/data/alerts.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/selftest.js",
+   "target": "file:src/data/indicators.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/selftest.js",
+   "target": "file:src/data/portfolio.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/selftest.js",
+   "target": "file:src/data/priceArray.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/selftest.js",
+   "target": "file:src/data/regression.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/selftest.js",
+   "target": "file:src/data/screener.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/selftest.js",
+   "target": "file:src/data/sentiment.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/selftest.js",
+   "target": "file:src/data/volatility.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/selftest.js:runSelfTests",
+   "target": "file:src/data/indicators.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/selftest.js:runSelfTests",
+   "target": "file:src/data/portfolio.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/selftest.js:runSelfTests",
+   "target": "file:src/data/sentiment.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/selftest.test.js",
+   "target": "file:src/data/selftest.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/selftest.js",
+   "target": "file:src/data/selftest.test.js",
+   "type": "tested_by",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/volatility.js",
+   "target": "function:src/data/volatility.js:returns",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/volatility.js",
+   "target": "function:src/data/volatility.js:returns",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/volatility.js",
+   "target": "function:src/data/volatility.js:stddev",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/volatility.js",
+   "target": "function:src/data/volatility.js:stddev",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/volatility.js",
+   "target": "function:src/data/volatility.js:annualizedVol",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/volatility.js",
+   "target": "function:src/data/volatility.js:annualizedVol",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/volatility.js",
+   "target": "function:src/data/volatility.js:volatilityLabel",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/volatility.js",
+   "target": "function:src/data/volatility.js:volatilityLabel",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/volatility.test.js",
+   "target": "file:src/data/volatility.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/volatility.js",
+   "target": "file:src/data/volatility.test.js",
+   "type": "tested_by",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/CoinDetail.jsx",
+   "target": "function:src/views/CoinDetail.jsx:CoinDetail",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/CoinDetail.jsx",
+   "target": "function:src/views/CoinDetail.jsx:CoinDetail",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/CoinDetail.jsx",
+   "target": "file:src/components/AlertForm.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/CoinDetail.jsx",
+   "target": "file:src/components/AlertRow.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/CoinDetail.jsx",
+   "target": "file:src/components/CoinCard.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/CoinDetail.jsx",
+   "target": "file:src/components/IndicatorPanel.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/CoinDetail.jsx",
+   "target": "file:src/components/PriceChart.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/CoinDetail.jsx",
+   "target": "file:src/components/TrendLine.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/CoinDetail.jsx",
+   "target": "file:src/data/marketHooks.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/CoinDetail.jsx",
+   "target": "file:src/data/marketStore.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/CoinDetail.jsx",
+   "target": "file:src/data/priceArray.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Compare.jsx",
+   "target": "function:src/views/Compare.jsx:CoinSelect",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Compare.jsx",
+   "target": "function:src/views/Compare.jsx:Compare",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Compare.jsx",
+   "target": "function:src/views/Compare.jsx:Compare",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Compare.jsx",
+   "target": "file:src/components/CompareChart.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Compare.jsx",
+   "target": "file:src/components/IndicatorPanel.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Compare.jsx",
+   "target": "file:src/components/VolatilityBadge.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Compare.jsx",
+   "target": "file:src/data/marketHooks.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Compare.jsx",
+   "target": "file:src/data/priceArray.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/ConverterView.jsx",
+   "target": "function:src/views/ConverterView.jsx:ConverterView",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/ConverterView.jsx",
+   "target": "function:src/views/ConverterView.jsx:ConverterView",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/ConverterView.jsx",
+   "target": "file:src/components/Converter.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/ConverterView.jsx",
+   "target": "file:src/data/marketHooks.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Screener.jsx",
+   "target": "function:src/views/Screener.jsx:Screener",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Screener.jsx",
+   "target": "function:src/views/Screener.jsx:Screener",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Screener.jsx",
+   "target": "file:src/components/ScreenerForm.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Screener.jsx",
+   "target": "file:src/components/ScreenerResults.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Screener.jsx",
+   "target": "file:src/data/marketHooks.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Screener.jsx",
+   "target": "file:src/data/screener.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/WatchlistView.jsx",
+   "target": "function:src/views/WatchlistView.jsx:WatchlistView",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/WatchlistView.jsx",
+   "target": "function:src/views/WatchlistView.jsx:WatchlistView",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/WatchlistView.jsx",
+   "target": "file:src/components/AlertRow.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/WatchlistView.jsx",
+   "target": "file:src/components/Watchlist.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/WatchlistView.jsx",
+   "target": "file:src/data/alerts.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/WatchlistView.jsx",
+   "target": "file:src/data/marketHooks.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/WatchlistView.jsx",
+   "target": "file:src/data/marketStore.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  }
+ ]
+}

@@ -1,0 +1,1430 @@
+{
+ "batchIndex": 3,
+ "nodes": [
+  {
+   "id": "file:src/data/report.js",
+   "type": "file",
+   "name": "report.js",
+   "summary": "Reporting data module computing business statistics, pipeline status, revenue, and completion metrics.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "pure-functions",
+    "report"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/report.js"
+  },
+  {
+   "id": "function:src/data/report.js:datumDokonceniZakazky",
+   "type": "function",
+   "name": "datumDokonceniZakazky",
+   "summary": "Derives the completion date of a job from its records.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/report.js",
+   "lineRange": [
+    84,
+    98
+   ]
+  },
+  {
+   "id": "function:src/data/report.js:formatMonthLabel",
+   "type": "function",
+   "name": "formatMonthLabel",
+   "summary": "Helper function formatMonthLabel used within report.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/report.js",
+   "lineRange": [
+    129,
+    134
+   ]
+  },
+  {
+   "id": "function:src/data/report.js:availableReportMonths",
+   "type": "function",
+   "name": "availableReportMonths",
+   "summary": "Helper function availableReportMonths used within report.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/report.js",
+   "lineRange": [
+    137,
+    157
+   ]
+  },
+  {
+   "id": "function:src/data/report.js:buildMonthlyExecutiveReport",
+   "type": "function",
+   "name": "buildMonthlyExecutiveReport",
+   "summary": "Helper function buildMonthlyExecutiveReport used within report.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/report.js",
+   "lineRange": [
+    160,
+    357
+   ]
+  },
+  {
+   "id": "function:src/data/report.js:formatExecutiveReportMarkdown",
+   "type": "function",
+   "name": "formatExecutiveReportMarkdown",
+   "summary": "Helper function formatExecutiveReportMarkdown used within report.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/report.js",
+   "lineRange": [
+    360,
+    440
+   ]
+  },
+  {
+   "id": "file:src/data/report.test.js",
+   "type": "file",
+   "name": "report.test.js",
+   "summary": "Test suite for the report module's statistics and aggregation logic.",
+   "tags": [
+    "tests",
+    "unit-tests",
+    "data-layer"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/report.test.js"
+  },
+  {
+   "id": "file:src/data/vault.js",
+   "type": "file",
+   "name": "vault.js",
+   "summary": "Attachment vault module managing file validation, IndexedDB storage, retrieval, and preview metadata.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "pure-functions",
+    "vault"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/vault.js"
+  },
+  {
+   "id": "function:src/data/vault.js:makeEntityKey",
+   "type": "function",
+   "name": "makeEntityKey",
+   "summary": "Helper function makeEntityKey used within vault.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/vault.js",
+   "lineRange": [
+    41,
+    46
+   ]
+  },
+  {
+   "id": "function:src/data/vault.js:formatFileSize",
+   "type": "function",
+   "name": "formatFileSize",
+   "summary": "Helper function formatFileSize used within vault.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/vault.js",
+   "lineRange": [
+    49,
+    57
+   ]
+  },
+  {
+   "id": "function:src/data/vault.js:normalizeMimeType",
+   "type": "function",
+   "name": "normalizeMimeType",
+   "summary": "Helper function normalizeMimeType used within vault.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/vault.js",
+   "lineRange": [
+    60,
+    73
+   ]
+  },
+  {
+   "id": "function:src/data/vault.js:isImageMime",
+   "type": "function",
+   "name": "isImageMime",
+   "summary": "Helper function isImageMime used within vault.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/vault.js",
+   "lineRange": [
+    75,
+    77
+   ]
+  },
+  {
+   "id": "function:src/data/vault.js:isPdfMime",
+   "type": "function",
+   "name": "isPdfMime",
+   "summary": "Helper function isPdfMime used within vault.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/vault.js",
+   "lineRange": [
+    79,
+    81
+   ]
+  },
+  {
+   "id": "function:src/data/vault.js:isPreviewableMime",
+   "type": "function",
+   "name": "isPreviewableMime",
+   "summary": "Helper function isPreviewableMime used within vault.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/vault.js",
+   "lineRange": [
+    83,
+    85
+   ]
+  },
+  {
+   "id": "function:src/data/vault.js:validateAttachment",
+   "type": "function",
+   "name": "validateAttachment",
+   "summary": "Validates attachment file size, type, and metadata before storage.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/vault.js",
+   "lineRange": [
+    88,
+    117
+   ]
+  },
+  {
+   "id": "function:src/data/vault.js:openVaultDB",
+   "type": "function",
+   "name": "openVaultDB",
+   "summary": "Opens (and migrates) the IndexedDB database backing the attachment vault.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/vault.js",
+   "lineRange": [
+    119,
+    154
+   ]
+  },
+  {
+   "id": "function:src/data/vault.js:readAttachmentFromIDB",
+   "type": "function",
+   "name": "readAttachmentFromIDB",
+   "summary": "Reads a single attachment blob and metadata from IndexedDB.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/vault.js",
+   "lineRange": [
+    173,
+    195
+   ]
+  },
+  {
+   "id": "function:src/data/vault.js:resolveOptions",
+   "type": "function",
+   "name": "resolveOptions",
+   "summary": "Resolves and normalizes vault operation options.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/vault.js",
+   "lineRange": [
+    197,
+    208
+   ]
+  },
+  {
+   "id": "function:src/data/vault.js:saveAttachment",
+   "type": "function",
+   "name": "saveAttachment",
+   "summary": "Validates and persists an attachment blob into the vault.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/vault.js",
+   "lineRange": [
+    211,
+    271
+   ]
+  },
+  {
+   "id": "function:src/data/vault.js:listAttachments",
+   "type": "function",
+   "name": "listAttachments",
+   "summary": "Helper function listAttachments used within vault.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/vault.js",
+   "lineRange": [
+    274,
+    329
+   ]
+  },
+  {
+   "id": "function:src/data/vault.js:getAttachment",
+   "type": "function",
+   "name": "getAttachment",
+   "summary": "Helper function getAttachment used within vault.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/vault.js",
+   "lineRange": [
+    332,
+    344
+   ]
+  },
+  {
+   "id": "function:src/data/vault.js:deleteAttachment",
+   "type": "function",
+   "name": "deleteAttachment",
+   "summary": "Helper function deleteAttachment used within vault.js.",
+   "tags": [
+    "data-layer",
+    "logic",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/vault.js",
+   "lineRange": [
+    347,
+    391
+   ]
+  },
+  {
+   "id": "file:src/data/vault.test.js",
+   "type": "file",
+   "name": "vault.test.js",
+   "summary": "Test suite for the attachment vault using a fake IndexedDB implementation.",
+   "tags": [
+    "tests",
+    "unit-tests",
+    "data-layer"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/vault.test.js"
+  },
+  {
+   "id": "function:src/data/vault.test.js:createFakeVaultIDB",
+   "type": "function",
+   "name": "createFakeVaultIDB",
+   "summary": "Creates an in-memory fake IndexedDB implementation for vault tests.",
+   "tags": [
+    "tests",
+    "unit-tests",
+    "function"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/vault.test.js",
+   "lineRange": [
+    32,
+    167
+   ]
+  },
+  {
+   "id": "file:src/views/Clients.jsx",
+   "type": "file",
+   "name": "Clients.jsx",
+   "summary": "React view listing all clients with search, monthly grouping, and navigation into client inspectors.",
+   "tags": [
+    "react",
+    "view",
+    "screen",
+    "clients"
+   ],
+   "complexity": "complex",
+   "filePath": "src/views/Clients.jsx"
+  },
+  {
+   "id": "function:src/views/Clients.jsx:Clients",
+   "type": "function",
+   "name": "Clients",
+   "summary": "Clients list view component with search, grouping, and inspector navigation.",
+   "tags": [
+    "react",
+    "view",
+    "function"
+   ],
+   "complexity": "complex",
+   "filePath": "src/views/Clients.jsx",
+   "lineRange": [
+    79,
+    362
+   ]
+  },
+  {
+   "id": "file:src/views/Jobs.jsx",
+   "type": "file",
+   "name": "Jobs.jsx",
+   "summary": "React view listing jobs with phase status, worked time, and row-level navigation.",
+   "tags": [
+    "react",
+    "view",
+    "screen",
+    "jobs"
+   ],
+   "complexity": "complex",
+   "filePath": "src/views/Jobs.jsx"
+  },
+  {
+   "id": "function:src/views/Jobs.jsx:JobRow",
+   "type": "function",
+   "name": "JobRow",
+   "summary": "Renders a single job row with phase, client, and worked-time summary.",
+   "tags": [
+    "react",
+    "view",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/views/Jobs.jsx",
+   "lineRange": [
+    62,
+    101
+   ]
+  },
+  {
+   "id": "function:src/views/Jobs.jsx:Jobs",
+   "type": "function",
+   "name": "Jobs",
+   "summary": "Jobs list view component with sorting and row navigation.",
+   "tags": [
+    "react",
+    "view",
+    "function"
+   ],
+   "complexity": "complex",
+   "filePath": "src/views/Jobs.jsx",
+   "lineRange": [
+    103,
+    307
+   ]
+  },
+  {
+   "id": "file:src/views/Tasks.jsx",
+   "type": "file",
+   "name": "Tasks.jsx",
+   "summary": "Large React view managing tasks, deadlines, promises, and notes with sorting, filtering, and note dialogs.",
+   "tags": [
+    "react",
+    "view",
+    "screen",
+    "tasks"
+   ],
+   "complexity": "complex",
+   "filePath": "src/views/Tasks.jsx"
+  },
+  {
+   "id": "function:src/views/Tasks.jsx:raditTerminy",
+   "type": "function",
+   "name": "raditTerminy",
+   "summary": "Sorts deadline entries by date and priority.",
+   "tags": [
+    "react",
+    "view",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/views/Tasks.jsx",
+   "lineRange": [
+    88,
+    100
+   ]
+  },
+  {
+   "id": "function:src/views/Tasks.jsx:raditSliby",
+   "type": "function",
+   "name": "raditSliby",
+   "summary": "Sorts promise entries by urgency and date.",
+   "tags": [
+    "react",
+    "view",
+    "function"
+   ],
+   "complexity": "simple",
+   "filePath": "src/views/Tasks.jsx",
+   "lineRange": [
+    102,
+    112
+   ]
+  },
+  {
+   "id": "function:src/views/Tasks.jsx:NoteDialog",
+   "type": "function",
+   "name": "NoteDialog",
+   "summary": "Dialog component for editing a note attached to a task, job, or client.",
+   "tags": [
+    "react",
+    "view",
+    "function"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/views/Tasks.jsx",
+   "lineRange": [
+    114,
+    181
+   ]
+  },
+  {
+   "id": "function:src/views/Tasks.jsx:Tasks",
+   "type": "function",
+   "name": "Tasks",
+   "summary": "Main tasks view orchestrating tasks, deadlines, promises, and notes tabs.",
+   "tags": [
+    "react",
+    "view",
+    "function"
+   ],
+   "complexity": "complex",
+   "filePath": "src/views/Tasks.jsx",
+   "lineRange": [
+    183,
+    871
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:src/data/report.js",
+   "target": "function:src/data/report.js:datumDokonceniZakazky",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/report.js",
+   "target": "function:src/data/report.js:formatMonthLabel",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/report.js",
+   "target": "function:src/data/report.js:availableReportMonths",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/report.js",
+   "target": "function:src/data/report.js:buildMonthlyExecutiveReport",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/report.js",
+   "target": "function:src/data/report.js:formatExecutiveReportMarkdown",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/report.js",
+   "target": "function:src/data/report.js:formatMonthLabel",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/report.js",
+   "target": "function:src/data/report.js:availableReportMonths",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/report.js",
+   "target": "function:src/data/report.js:buildMonthlyExecutiveReport",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/report.js",
+   "target": "function:src/data/report.js:formatExecutiveReportMarkdown",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:makeEntityKey",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:formatFileSize",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:normalizeMimeType",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:isImageMime",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:isPdfMime",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:isPreviewableMime",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:validateAttachment",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:openVaultDB",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:readAttachmentFromIDB",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:resolveOptions",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:saveAttachment",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:listAttachments",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:getAttachment",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:deleteAttachment",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:makeEntityKey",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:formatFileSize",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:normalizeMimeType",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:isImageMime",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:isPdfMime",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:isPreviewableMime",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:validateAttachment",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:saveAttachment",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:listAttachments",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:getAttachment",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "function:src/data/vault.js:deleteAttachment",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.test.js",
+   "target": "function:src/data/vault.test.js:createFakeVaultIDB",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Clients.jsx",
+   "target": "function:src/views/Clients.jsx:Clients",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Clients.jsx",
+   "target": "function:src/views/Clients.jsx:Clients",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Jobs.jsx",
+   "target": "function:src/views/Jobs.jsx:JobRow",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Jobs.jsx",
+   "target": "function:src/views/Jobs.jsx:Jobs",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Jobs.jsx",
+   "target": "function:src/views/Jobs.jsx:Jobs",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Tasks.jsx",
+   "target": "function:src/views/Tasks.jsx:raditTerminy",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Tasks.jsx",
+   "target": "function:src/views/Tasks.jsx:raditSliby",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Tasks.jsx",
+   "target": "function:src/views/Tasks.jsx:NoteDialog",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Tasks.jsx",
+   "target": "function:src/views/Tasks.jsx:Tasks",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Tasks.jsx",
+   "target": "function:src/views/Tasks.jsx:Tasks",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/report.js",
+   "target": "file:src/data/companyProfile.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/report.js",
+   "target": "file:src/data/finance.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/report.js",
+   "target": "file:src/data/format.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/report.js",
+   "target": "file:src/data/invoiceCurrency.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/report.js",
+   "target": "file:src/data/records.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/report.test.js",
+   "target": "file:src/data/report.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "file:src/data/records.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.test.js",
+   "target": "file:src/data/records.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.test.js",
+   "target": "file:src/data/vault.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Clients.jsx",
+   "target": "file:src/components/BigNumber.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Clients.jsx",
+   "target": "file:src/components/ClientForm.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Clients.jsx",
+   "target": "file:src/components/ClientInspector.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Clients.jsx",
+   "target": "file:src/components/EmptyState.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Clients.jsx",
+   "target": "file:src/components/ProgressRing.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Clients.jsx",
+   "target": "file:src/data/format.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Clients.jsx",
+   "target": "file:src/data/kanban.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Clients.jsx",
+   "target": "file:src/data/store.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Jobs.jsx",
+   "target": "file:src/components/BigNumber.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Jobs.jsx",
+   "target": "file:src/components/EmptyState.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Jobs.jsx",
+   "target": "file:src/components/FocusTimerBar.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Jobs.jsx",
+   "target": "file:src/components/JobForm.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Jobs.jsx",
+   "target": "file:src/components/JobInspector.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Jobs.jsx",
+   "target": "file:src/components/JobsKanban.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Jobs.jsx",
+   "target": "file:src/components/Segmented.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Jobs.jsx",
+   "target": "file:src/data/finance.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Jobs.jsx",
+   "target": "file:src/data/format.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Jobs.jsx",
+   "target": "file:src/data/kanban.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Jobs.jsx",
+   "target": "file:src/data/records.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Jobs.jsx",
+   "target": "file:src/data/store.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Tasks.jsx",
+   "target": "file:src/components/BigNumber.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Tasks.jsx",
+   "target": "file:src/components/Card.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Tasks.jsx",
+   "target": "file:src/components/EmptyState.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Tasks.jsx",
+   "target": "file:src/components/PromiseForm.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Tasks.jsx",
+   "target": "file:src/components/Segmented.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Tasks.jsx",
+   "target": "file:src/components/TaskForm.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Tasks.jsx",
+   "target": "file:src/components/TasksCalendar.jsx",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Tasks.jsx",
+   "target": "file:src/data/kanban.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Tasks.jsx",
+   "target": "file:src/data/records.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/views/Tasks.jsx",
+   "target": "file:src/data/store.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/report.js:buildMonthlyExecutiveReport",
+   "target": "file:src/data/companyProfile.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/report.js:buildMonthlyExecutiveReport",
+   "target": "file:src/data/finance.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/report.js:buildMonthlyExecutiveReport",
+   "target": "file:src/data/format.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/report.js:buildMonthlyExecutiveReport",
+   "target": "file:src/data/invoiceCurrency.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/report.js:buildMonthlyExecutiveReport",
+   "target": "file:src/data/records.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/vault.js:saveAttachment",
+   "target": "file:src/data/records.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/vault.test.js:createFakeVaultIDB",
+   "target": "file:src/data/records.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/vault.test.js:createFakeVaultIDB",
+   "target": "file:src/data/vault.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Clients.jsx:Clients",
+   "target": "file:src/components/BigNumber.jsx",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Clients.jsx:Clients",
+   "target": "file:src/components/ClientForm.jsx",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Clients.jsx:Clients",
+   "target": "file:src/components/ClientInspector.jsx",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Clients.jsx:Clients",
+   "target": "file:src/components/EmptyState.jsx",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Clients.jsx:Clients",
+   "target": "file:src/components/ProgressRing.jsx",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Clients.jsx:Clients",
+   "target": "file:src/data/format.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Clients.jsx:Clients",
+   "target": "file:src/data/kanban.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Clients.jsx:Clients",
+   "target": "file:src/data/store.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Jobs.jsx:Jobs",
+   "target": "file:src/components/BigNumber.jsx",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Jobs.jsx:Jobs",
+   "target": "file:src/components/EmptyState.jsx",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Jobs.jsx:Jobs",
+   "target": "file:src/components/FocusTimerBar.jsx",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Jobs.jsx:Jobs",
+   "target": "file:src/components/JobForm.jsx",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Jobs.jsx:Jobs",
+   "target": "file:src/components/JobInspector.jsx",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Jobs.jsx:Jobs",
+   "target": "file:src/components/JobsKanban.jsx",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Jobs.jsx:Jobs",
+   "target": "file:src/components/Segmented.jsx",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Jobs.jsx:Jobs",
+   "target": "file:src/data/finance.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Jobs.jsx:Jobs",
+   "target": "file:src/data/format.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Jobs.jsx:Jobs",
+   "target": "file:src/data/kanban.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Jobs.jsx:Jobs",
+   "target": "file:src/data/records.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Jobs.jsx:Jobs",
+   "target": "file:src/data/store.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Tasks.jsx:Tasks",
+   "target": "file:src/components/BigNumber.jsx",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Tasks.jsx:Tasks",
+   "target": "file:src/components/Card.jsx",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Tasks.jsx:Tasks",
+   "target": "file:src/components/EmptyState.jsx",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Tasks.jsx:Tasks",
+   "target": "file:src/components/PromiseForm.jsx",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Tasks.jsx:Tasks",
+   "target": "file:src/components/Segmented.jsx",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Tasks.jsx:Tasks",
+   "target": "file:src/components/TaskForm.jsx",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Tasks.jsx:Tasks",
+   "target": "file:src/components/TasksCalendar.jsx",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Tasks.jsx:Tasks",
+   "target": "file:src/data/kanban.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Tasks.jsx:Tasks",
+   "target": "file:src/data/records.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/views/Tasks.jsx:Tasks",
+   "target": "file:src/data/store.js",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/report.js",
+   "target": "file:src/data/report.test.js",
+   "type": "tested_by",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/vault.js",
+   "target": "file:src/data/vault.test.js",
+   "type": "tested_by",
+   "weight": 0.5,
+   "direction": "forward"
+  }
+ ]
+}

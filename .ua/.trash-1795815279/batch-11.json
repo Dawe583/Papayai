@@ -1,0 +1,895 @@
+{
+  "batchIndex": 11,
+  "nodes": [
+    {
+      "id": "file:src/components/CashForecastPanel.jsx",
+      "type": "file",
+      "name": "CashForecastPanel.jsx",
+      "summary": "React panel component rendering the 13-week cash forecast: estimate CRUD, opening balances per currency, weekly drill-down, and baseline comparison.",
+      "tags": [
+        "react",
+        "cash-forecast",
+        "ui-panel",
+        "financial-planning"
+      ],
+      "complexity": "complex",
+      "filePath": "src/components/CashForecastPanel.jsx"
+    },
+    {
+      "id": "file:src/data/cashForecast.js",
+      "type": "file",
+      "name": "cashForecast.js",
+      "summary": "Pure computation module building a 13-week multi-currency cash flow forecast from invoices, payments, subscriptions and user estimates.",
+      "tags": [
+        "cash-flow",
+        "forecasting",
+        "finance-logic",
+        "pure-functions"
+      ],
+      "complexity": "complex",
+      "filePath": "src/data/cashForecast.js"
+    },
+    {
+      "id": "file:src/data/cashForecast.test.js",
+      "type": "file",
+      "name": "cashForecast.test.js",
+      "summary": "Vitest unit tests for buildCashForecast and weekContributors covering date windows, currency lanes, overdue exclusion and opening balances.",
+      "tags": [
+        "tests",
+        "vitest",
+        "cash-forecast",
+        "unit-tests"
+      ],
+      "complexity": "moderate",
+      "filePath": "src/data/cashForecast.test.js"
+    },
+    {
+      "id": "file:src/data/cashForecastStorage.js",
+      "type": "file",
+      "name": "cashForecastStorage.js",
+      "summary": "localStorage persistence layer for cash forecast inputs and saved forecast baselines, scoped per user account.",
+      "tags": [
+        "storage",
+        "persistence",
+        "localstorage",
+        "cash-forecast"
+      ],
+      "complexity": "simple",
+      "filePath": "src/data/cashForecastStorage.js"
+    },
+    {
+      "id": "file:src/data/cashForecastStorage.test.js",
+      "type": "file",
+      "name": "cashForecastStorage.test.js",
+      "summary": "Vitest unit tests for cash forecast storage helpers using an in-memory storage shim.",
+      "tags": [
+        "tests",
+        "vitest",
+        "storage",
+        "unit-tests"
+      ],
+      "complexity": "simple",
+      "filePath": "src/data/cashForecastStorage.test.js"
+    },
+    {
+      "id": "file:src/data/records.js",
+      "type": "file",
+      "name": "records.js",
+      "summary": "Neighbor module (batch 3) providing record helpers incl. advanceSubscriptionDate used by the forecast engine.",
+      "tags": [
+        "records",
+        "neighbor-reference",
+        "data-layer"
+      ],
+      "complexity": "complex",
+      "filePath": "src/data/records.js"
+    },
+    {
+      "id": "file:src/data/storageScope.js",
+      "type": "file",
+      "name": "storageScope.js",
+      "summary": "Neighbor module (batch 2) providing account-scoped localStorage keys used by forecast storage.",
+      "tags": [
+        "storage",
+        "neighbor-reference",
+        "scoping"
+      ],
+      "complexity": "simple",
+      "filePath": "src/data/storageScope.js"
+    },
+    {
+      "id": "function:src/components/CashForecastPanel.jsx:forecastWarningText",
+      "type": "function",
+      "name": "forecastWarningText",
+      "summary": "Formats a forecast warning object into human-readable text for the warnings list.",
+      "tags": [
+        "formatting",
+        "warnings",
+        "ui-text"
+      ],
+      "complexity": "simple",
+      "filePath": "src/components/CashForecastPanel.jsx",
+      "lineRange": {
+        "start": 30,
+        "end": 33
+      }
+    },
+    {
+      "id": "function:src/components/CashForecastPanel.jsx:cashAmount",
+      "type": "function",
+      "name": "cashAmount",
+      "summary": "Formats a numeric value as a currency string using Intl.NumberFormat, with safe fallback for invalid input.",
+      "tags": [
+        "currency",
+        "formatting",
+        "money"
+      ],
+      "complexity": "simple",
+      "filePath": "src/components/CashForecastPanel.jsx",
+      "lineRange": {
+        "start": 35,
+        "end": 47
+      }
+    },
+    {
+      "id": "function:src/components/CashForecastPanel.jsx:estimateSummary",
+      "type": "function",
+      "name": "estimateSummary",
+      "summary": "Builds a concise text summary of a user cash-flow estimate including per-currency amounts.",
+      "tags": [
+        "estimates",
+        "formatting",
+        "summary"
+      ],
+      "complexity": "simple",
+      "filePath": "src/components/CashForecastPanel.jsx",
+      "lineRange": {
+        "start": 49,
+        "end": 59
+      }
+    },
+    {
+      "id": "function:src/components/CashForecastPanel.jsx:CashForecastPanel",
+      "type": "function",
+      "name": "CashForecastPanel",
+      "summary": "Main React component: manages forecast input state, estimates editing, opening balances, baseline save/remove, and renders weekly forecast tables with contributor drill-down.",
+      "tags": [
+        "react",
+        "component",
+        "cash-forecast",
+        "state-management"
+      ],
+      "complexity": "complex",
+      "filePath": "src/components/CashForecastPanel.jsx",
+      "lineRange": {
+        "start": 61,
+        "end": 525
+      }
+    },
+    {
+      "id": "function:src/data/cashForecast.js:isCalendarDate",
+      "type": "function",
+      "name": "isCalendarDate",
+      "summary": "Validates that a string is a real ISO calendar date (YYYY-MM-DD) via UTC round-trip.",
+      "tags": [
+        "validation",
+        "dates"
+      ],
+      "complexity": "simple",
+      "filePath": "src/data/cashForecast.js",
+      "lineRange": {
+        "start": 8,
+        "end": 18
+      }
+    },
+    {
+      "id": "function:src/data/cashForecast.js:addDays",
+      "type": "function",
+      "name": "addDays",
+      "summary": "Adds a number of days to an ISO date string using UTC arithmetic.",
+      "tags": [
+        "dates",
+        "arithmetic"
+      ],
+      "complexity": "simple",
+      "filePath": "src/data/cashForecast.js",
+      "lineRange": {
+        "start": 26,
+        "end": 29
+      }
+    },
+    {
+      "id": "function:src/data/cashForecast.js:amountOrNull",
+      "type": "function",
+      "name": "amountOrNull",
+      "summary": "Parses a value into a finite rounded money amount, or null if invalid.",
+      "tags": [
+        "parsing",
+        "money",
+        "validation"
+      ],
+      "complexity": "simple",
+      "filePath": "src/data/cashForecast.js",
+      "lineRange": {
+        "start": 31,
+        "end": 35
+      }
+    },
+    {
+      "id": "function:src/data/cashForecast.js:isUnpaidInvoice",
+      "type": "function",
+      "name": "isUnpaidInvoice",
+      "summary": "Determines whether an invoice counts as unpaid, matching bilingual Cash status rules.",
+      "tags": [
+        "invoices",
+        "status",
+        "classification"
+      ],
+      "complexity": "simple",
+      "filePath": "src/data/cashForecast.js",
+      "lineRange": {
+        "start": 41,
+        "end": 46
+      }
+    },
+    {
+      "id": "function:src/data/cashForecast.js:dateIndex",
+      "type": "function",
+      "name": "dateIndex",
+      "summary": "Computes the week bucket index of a date relative to the as-of date, or -1 when outside the window.",
+      "tags": [
+        "dates",
+        "bucketing",
+        "weeks"
+      ],
+      "complexity": "simple",
+      "filePath": "src/data/cashForecast.js",
+      "lineRange": {
+        "start": 53,
+        "end": 59
+      }
+    },
+    {
+      "id": "function:src/data/cashForecast.js:buildCashForecast",
+      "type": "function",
+      "name": "buildCashForecast",
+      "summary": "Core engine: aggregates invoices, payments, subscriptions and manual estimates into 13 exclusive weekly currency lanes with totals, running balances and warnings.",
+      "tags": [
+        "forecasting",
+        "cash-flow",
+        "aggregation",
+        "core-logic"
+      ],
+      "complexity": "complex",
+      "filePath": "src/data/cashForecast.js",
+      "lineRange": {
+        "start": 61,
+        "end": 271
+      }
+    },
+    {
+      "id": "function:src/data/cashForecast.js:weekContributors",
+      "type": "function",
+      "name": "weekContributors",
+      "summary": "Extracts sorted contributor items for a given week and currency with source routing metadata for drill-down UI.",
+      "tags": [
+        "drill-down",
+        "contributors",
+        "filtering"
+      ],
+      "complexity": "moderate",
+      "filePath": "src/data/cashForecast.js",
+      "lineRange": {
+        "start": 276,
+        "end": 293
+      }
+    },
+    {
+      "id": "function:src/data/cashForecast.js:weeklyActuals",
+      "type": "function",
+      "name": "weeklyActuals",
+      "summary": "Buckets actual payment records into the same weekly windows as the forecast for baseline comparison.",
+      "tags": [
+        "payments",
+        "actuals",
+        "bucketing"
+      ],
+      "complexity": "moderate",
+      "filePath": "src/data/cashForecast.js",
+      "lineRange": {
+        "start": 297,
+        "end": 317
+      }
+    },
+    {
+      "id": "function:src/data/cashForecast.js:compareForecastBaseline",
+      "type": "function",
+      "name": "compareForecastBaseline",
+      "summary": "Compares a saved forecast baseline against actual weekly payment totals, producing per-week variance data.",
+      "tags": [
+        "baseline",
+        "comparison",
+        "variance"
+      ],
+      "complexity": "moderate",
+      "filePath": "src/data/cashForecast.js",
+      "lineRange": {
+        "start": 321,
+        "end": 343
+      }
+    },
+    {
+      "id": "function:src/data/cashForecastStorage.js:normalizeState",
+      "type": "function",
+      "name": "normalizeState",
+      "summary": "Sanitizes persisted forecast input state, dropping malformed entries and invalid estimates.",
+      "tags": [
+        "validation",
+        "normalization",
+        "state"
+      ],
+      "complexity": "simple",
+      "filePath": "src/data/cashForecastStorage.js",
+      "lineRange": {
+        "start": 18,
+        "end": 30
+      }
+    },
+    {
+      "id": "function:src/data/cashForecastStorage.js:readCashForecastState",
+      "type": "function",
+      "name": "readCashForecastState",
+      "summary": "Reads and normalizes persisted forecast inputs from account-scoped localStorage, falling back to an empty state.",
+      "tags": [
+        "storage",
+        "read",
+        "persistence"
+      ],
+      "complexity": "simple",
+      "filePath": "src/data/cashForecastStorage.js",
+      "lineRange": {
+        "start": 32,
+        "end": 43
+      }
+    },
+    {
+      "id": "function:src/data/cashForecastStorage.js:writeCashForecastState",
+      "type": "function",
+      "name": "writeCashForecastState",
+      "summary": "Serializes and persists normalized forecast inputs to account-scoped localStorage.",
+      "tags": [
+        "storage",
+        "write",
+        "persistence"
+      ],
+      "complexity": "simple",
+      "filePath": "src/data/cashForecastStorage.js",
+      "lineRange": {
+        "start": 45,
+        "end": 53
+      }
+    },
+    {
+      "id": "function:src/data/cashForecastStorage.js:normalizeBaseline",
+      "type": "function",
+      "name": "normalizeBaseline",
+      "summary": "Sanitizes a persisted forecast baseline snapshot including opening balances and weekly totals.",
+      "tags": [
+        "validation",
+        "normalization",
+        "baseline"
+      ],
+      "complexity": "simple",
+      "filePath": "src/data/cashForecastStorage.js",
+      "lineRange": {
+        "start": 57,
+        "end": 69
+      }
+    },
+    {
+      "id": "function:src/data/cashForecastStorage.js:readForecastBaseline",
+      "type": "function",
+      "name": "readForecastBaseline",
+      "summary": "Reads and normalizes the saved forecast baseline from account-scoped localStorage.",
+      "tags": [
+        "storage",
+        "read",
+        "baseline"
+      ],
+      "complexity": "simple",
+      "filePath": "src/data/cashForecastStorage.js",
+      "lineRange": {
+        "start": 71,
+        "end": 80
+      }
+    },
+    {
+      "id": "function:src/data/cashForecastStorage.js:writeForecastBaseline",
+      "type": "function",
+      "name": "writeForecastBaseline",
+      "summary": "Persists a normalized forecast baseline snapshot to account-scoped localStorage.",
+      "tags": [
+        "storage",
+        "write",
+        "baseline"
+      ],
+      "complexity": "simple",
+      "filePath": "src/data/cashForecastStorage.js",
+      "lineRange": {
+        "start": 82,
+        "end": 92
+      }
+    },
+    {
+      "id": "function:src/data/cashForecastStorage.js:deleteForecastBaseline",
+      "type": "function",
+      "name": "deleteForecastBaseline",
+      "summary": "Removes the saved forecast baseline from account-scoped localStorage.",
+      "tags": [
+        "storage",
+        "delete",
+        "baseline"
+      ],
+      "complexity": "simple",
+      "filePath": "src/data/cashForecastStorage.js",
+      "lineRange": {
+        "start": 94,
+        "end": 102
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/components/CashForecastPanel.jsx",
+      "target": "function:src/components/CashForecastPanel.jsx:forecastWarningText",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CashForecastPanel.jsx",
+      "target": "function:src/components/CashForecastPanel.jsx:cashAmount",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CashForecastPanel.jsx",
+      "target": "function:src/components/CashForecastPanel.jsx:estimateSummary",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CashForecastPanel.jsx",
+      "target": "function:src/components/CashForecastPanel.jsx:CashForecastPanel",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/components/CashForecastPanel.jsx:estimateSummary",
+      "target": "function:src/components/CashForecastPanel.jsx:cashAmount",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/components/CashForecastPanel.jsx:CashForecastPanel",
+      "target": "function:src/data/cashForecast.js:buildCashForecast",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/components/CashForecastPanel.jsx:CashForecastPanel",
+      "target": "function:src/data/cashForecast.js:compareForecastBaseline",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/components/CashForecastPanel.jsx:CashForecastPanel",
+      "target": "function:src/data/cashForecast.js:weekContributors",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/components/CashForecastPanel.jsx:CashForecastPanel",
+      "target": "function:src/data/cashForecastStorage.js:readCashForecastState",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/components/CashForecastPanel.jsx:CashForecastPanel",
+      "target": "function:src/data/cashForecastStorage.js:writeCashForecastState",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/components/CashForecastPanel.jsx:CashForecastPanel",
+      "target": "function:src/data/cashForecastStorage.js:readForecastBaseline",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/components/CashForecastPanel.jsx:CashForecastPanel",
+      "target": "function:src/data/cashForecastStorage.js:writeForecastBaseline",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/components/CashForecastPanel.jsx:CashForecastPanel",
+      "target": "function:src/data/cashForecastStorage.js:deleteForecastBaseline",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CashForecastPanel.jsx",
+      "target": "function:src/components/CashForecastPanel.jsx:CashForecastPanel",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecast.js",
+      "target": "function:src/data/cashForecast.js:isCalendarDate",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecast.js",
+      "target": "function:src/data/cashForecast.js:addDays",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecast.js",
+      "target": "function:src/data/cashForecast.js:amountOrNull",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecast.js",
+      "target": "function:src/data/cashForecast.js:isUnpaidInvoice",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecast.js",
+      "target": "function:src/data/cashForecast.js:dateIndex",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecast.js",
+      "target": "function:src/data/cashForecast.js:buildCashForecast",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecast.js",
+      "target": "function:src/data/cashForecast.js:weekContributors",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecast.js",
+      "target": "function:src/data/cashForecast.js:weeklyActuals",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecast.js",
+      "target": "function:src/data/cashForecast.js:compareForecastBaseline",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/data/cashForecast.js:buildCashForecast",
+      "target": "function:src/data/cashForecast.js:isCalendarDate",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/data/cashForecast.js:buildCashForecast",
+      "target": "function:src/data/cashForecast.js:addDays",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/data/cashForecast.js:buildCashForecast",
+      "target": "function:src/data/cashForecast.js:amountOrNull",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/data/cashForecast.js:buildCashForecast",
+      "target": "function:src/data/cashForecast.js:isUnpaidInvoice",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/data/cashForecast.js:buildCashForecast",
+      "target": "function:src/data/cashForecast.js:dateIndex",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/data/cashForecast.js:weeklyActuals",
+      "target": "function:src/data/cashForecast.js:addDays",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/data/cashForecast.js:weeklyActuals",
+      "target": "function:src/data/cashForecast.js:dateIndex",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/data/cashForecast.js:compareForecastBaseline",
+      "target": "function:src/data/cashForecast.js:isCalendarDate",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/data/cashForecast.js:compareForecastBaseline",
+      "target": "function:src/data/cashForecast.js:weeklyActuals",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecast.js",
+      "target": "function:src/data/cashForecast.js:buildCashForecast",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecast.js",
+      "target": "function:src/data/cashForecast.js:weekContributors",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecast.js",
+      "target": "function:src/data/cashForecast.js:weeklyActuals",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecast.js",
+      "target": "function:src/data/cashForecast.js:compareForecastBaseline",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecast.js",
+      "target": "file:src/data/records.js",
+      "type": "depends_on",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecastStorage.js",
+      "target": "function:src/data/cashForecastStorage.js:normalizeState",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecastStorage.js",
+      "target": "function:src/data/cashForecastStorage.js:readCashForecastState",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecastStorage.js",
+      "target": "function:src/data/cashForecastStorage.js:writeCashForecastState",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecastStorage.js",
+      "target": "function:src/data/cashForecastStorage.js:normalizeBaseline",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecastStorage.js",
+      "target": "function:src/data/cashForecastStorage.js:readForecastBaseline",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecastStorage.js",
+      "target": "function:src/data/cashForecastStorage.js:writeForecastBaseline",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecastStorage.js",
+      "target": "function:src/data/cashForecastStorage.js:deleteForecastBaseline",
+      "type": "contains",
+      "weight": 1.0,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/data/cashForecastStorage.js:readCashForecastState",
+      "target": "function:src/data/cashForecastStorage.js:normalizeState",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/data/cashForecastStorage.js:writeCashForecastState",
+      "target": "function:src/data/cashForecastStorage.js:normalizeState",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/data/cashForecastStorage.js:readForecastBaseline",
+      "target": "function:src/data/cashForecastStorage.js:normalizeBaseline",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/data/cashForecastStorage.js:writeForecastBaseline",
+      "target": "function:src/data/cashForecastStorage.js:normalizeBaseline",
+      "type": "calls",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecastStorage.js",
+      "target": "function:src/data/cashForecastStorage.js:readCashForecastState",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecastStorage.js",
+      "target": "function:src/data/cashForecastStorage.js:writeCashForecastState",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecastStorage.js",
+      "target": "function:src/data/cashForecastStorage.js:readForecastBaseline",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecastStorage.js",
+      "target": "function:src/data/cashForecastStorage.js:writeForecastBaseline",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecastStorage.js",
+      "target": "function:src/data/cashForecastStorage.js:deleteForecastBaseline",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CashForecastPanel.jsx",
+      "target": "file:src/data/cashForecast.js",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CashForecastPanel.jsx",
+      "target": "file:src/data/cashForecastStorage.js",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecast.js",
+      "target": "file:src/data/records.js",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecast.test.js",
+      "target": "file:src/data/cashForecast.js",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecastStorage.js",
+      "target": "file:src/data/storageScope.js",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecastStorage.test.js",
+      "target": "file:src/data/cashForecast.js",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecastStorage.test.js",
+      "target": "file:src/data/cashForecastStorage.js",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecastStorage.test.js",
+      "target": "file:src/data/storageScope.js",
+      "type": "imports",
+      "weight": 0.7,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecast.js",
+      "target": "file:src/data/cashForecast.test.js",
+      "type": "tested_by",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/data/cashForecastStorage.js",
+      "target": "file:src/data/cashForecastStorage.test.js",
+      "type": "tested_by",
+      "weight": 0.5,
+      "direction": "forward"
+    }
+  ],
+  "metadata": {
+    "filesAnalyzed": [
+      "src/components/CashForecastPanel.jsx",
+      "src/data/cashForecast.js",
+      "src/data/cashForecast.test.js",
+      "src/data/cashForecastStorage.js",
+      "src/data/cashForecastStorage.test.js"
+    ],
+    "nodeCount": 27,
+    "edgeCount": 63
+  }
+}

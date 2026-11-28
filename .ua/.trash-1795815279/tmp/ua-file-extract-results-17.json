@@ -1,0 +1,612 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 8,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 8,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 8
+    }
+  },
+  "results": [
+    {
+      "path": "docs/28-d87-design.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 26,
+      "nonEmptyLines": 19,
+      "sections": [
+        {
+          "heading": "D87 - Kompletní přestavba podle Whoop a Fomo (19. listopadu 2026)",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Kontext",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "Rozhodnutí",
+          "level": 2,
+          "line": 12
+        },
+        {
+          "heading": "Důsledky",
+          "level": 2,
+          "line": 21
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 4
+      }
+    },
+    {
+      "path": "docs/29-market-tracker.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 26,
+      "nonEmptyLines": 19,
+      "sections": [
+        {
+          "heading": "D88 - Market tracker podle Fomo (19. listopadu 2026)",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Kontext",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "Rozhodnutí",
+          "level": 2,
+          "line": 12
+        },
+        {
+          "heading": "Důsledky",
+          "level": 2,
+          "line": 20
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 4
+      }
+    },
+    {
+      "path": "docs/30-d89-market-v2.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 29,
+      "nonEmptyLines": 22,
+      "sections": [
+        {
+          "heading": "D89 - Market v2 design",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Kontext",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "Rozhodnuti",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "Dusledky",
+          "level": 2,
+          "line": 24
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 4
+      }
+    },
+    {
+      "path": "docs/31-pwa-apple-architecture.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 71,
+      "nonEmptyLines": 51,
+      "sections": [
+        {
+          "heading": "D95 - Apple UI, architektura PWA a plan dalsiho vyvoje (19. listopadu 2026)",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. Diagnoza vychoziho stavu a co resi vlna D95",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "2. Pravidla Apple HIG pro mobilni a desktopovou navigaci v PWA",
+          "level": 2,
+          "line": 13
+        },
+        {
+          "heading": "3. Technicke limity a schopnosti WebKit / iOS PWA (podklad pro architekturu)",
+          "level": 2,
+          "line": 22
+        },
+        {
+          "heading": "4. Plan finalniho napojeni na Supabase (az prijde na radu)",
+          "level": 2,
+          "line": 35
+        },
+        {
+          "heading": "Doporuceny synchronizacni protokol (Outbox + LWW nad `zmeneno`)",
+          "level": 3,
+          "line": 49
+        },
+        {
+          "heading": "5. Navrh dalsich vyvojovych vln (Roadmapa po D95)",
+          "level": 2,
+          "line": 55
+        },
+        {
+          "heading": "Vlna D96 - IndexedDB uloziste, Storage Persistence a App Badging",
+          "level": 3,
+          "line": 57
+        },
+        {
+          "heading": "Vlna D97 - Danova rezerva, Cashflow projekce a Multi-mena (CZK / EUR / USD)",
+          "level": 3,
+          "line": 62
+        },
+        {
+          "heading": "Vlna D98 - Detail zakazky a klienta (Master-Detail Inspector)",
+          "level": 3,
+          "line": 66
+        },
+        {
+          "heading": "Vlna D99 - Finalni zapojeni Supabase Sync, Auth Passkeys a Web Push",
+          "level": 3,
+          "line": 69
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 11
+      }
+    },
+    {
+      "path": "docs/33-master-upgrade-plan-d104-d110.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 37,
+      "nonEmptyLines": 30,
+      "sections": [
+        {
+          "heading": "Papayai Master Upgrade Plan (D104-D110)",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Current Verified Baseline (`df9a6d95`, live on `https://dsakapp.vercel.app`)",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "Wave 3 - Immediate Execution (4 Parallel Graph Nodes, D104-D107)",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "D104 (Node G8) - Growth Studio, Proposals & Contracts Hub",
+          "level": 3,
+          "line": 11
+        },
+        {
+          "heading": "D105 (Node G9) - Apple Craftsmanship, Dock Customizer, Tasks Calendar & Shortcuts",
+          "level": 3,
+          "line": 16
+        },
+        {
+          "heading": "D106 (Node G10) - Offline Receipt & Contract Vault + CRM Activity Timeline",
+          "level": 3,
+          "line": 23
+        },
+        {
+          "heading": "D107 (Node G11) - Executive Monthly PDF/Markdown Report, Company Profile & Portfolio Pro",
+          "level": 3,
+          "line": 28
+        },
+        {
+          "heading": "Wave 4 - Next Horizon (D108-D109; nativni klient zrusen 2026-11-27)",
+          "level": 2,
+          "line": 33
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 8
+      }
+    },
+    {
+      "path": "docs/34-product-architecture-and-roadmap.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 341,
+      "nonEmptyLines": 243,
+      "sections": [
+        {
+          "heading": "Papayai: produktový směr, architektura a roadmapa webové aplikace",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Shrnutí",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "1. Metoda a jistota tvrzení",
+          "level": 2,
+          "line": 22
+        },
+        {
+          "heading": "2. Aktuální aplikace: ověřený stav",
+          "level": 2,
+          "line": 33
+        },
+        {
+          "heading": "2.1 Obrazovky a hlavní toky",
+          "level": 3,
+          "line": 35
+        },
+        {
+          "heading": "2.2 Data a hranice úložiště",
+          "level": 3,
+          "line": 48
+        },
+        {
+          "heading": "2.3 Supabase, synchronizace a bezpečnost",
+          "level": 3,
+          "line": 57
+        },
+        {
+          "heading": "2.4 Již implementované funkce a mezery",
+          "level": 3,
+          "line": 67
+        },
+        {
+          "heading": "2.5 Testy a ověřovací běhy",
+          "level": 3,
+          "line": 73
+        },
+        {
+          "heading": "3. Produktový směr",
+          "level": 2,
+          "line": 81
+        },
+        {
+          "heading": "4. Cílová architektura",
+          "level": 2,
+          "line": 89
+        },
+        {
+          "heading": "4.1 Moduly a odpovědnosti",
+          "level": 3,
+          "line": 91
+        },
+        {
+          "heading": "4.2 Sdílená data, offline a konflikty",
+          "level": 3,
+          "line": 101
+        },
+        {
+          "heading": "4.3 Oprávnění a bezpečnost",
+          "level": 3,
+          "line": 109
+        },
+        {
+          "heading": "5. Prioritizované moduly a funkce",
+          "level": 2,
+          "line": 116
+        },
+        {
+          "heading": "P0. Izolace účtu/workspace",
+          "level": 3,
+          "line": 126
+        },
+        {
+          "heading": "P1. Growth Follow-up Queue",
+          "level": 3,
+          "line": 134
+        },
+        {
+          "heading": "P2. Krátkodobý cash forecast",
+          "level": 3,
+          "line": 142
+        },
+        {
+          "heading": "P3. Client Delivery Portal",
+          "level": 3,
+          "line": 150
+        },
+        {
+          "heading": "P4. Import výpisu a párování plateb",
+          "level": 3,
+          "line": 158
+        },
+        {
+          "heading": "6. Realizační graf: ověřitelné etapy",
+          "level": 2,
+          "line": 166
+        },
+        {
+          "heading": "E0. Přijetí směrů a pravidla přenosu dat",
+          "level": 3,
+          "line": 170
+        },
+        {
+          "heading": "E1. Izolace workspace v Supabase schématu a RLS",
+          "level": 3,
+          "line": 179
+        },
+        {
+          "heading": "E2. Lokální cache, IDB a outbox svázané s účtem",
+          "level": 3,
+          "line": 188
+        },
+        {
+          "heading": "E3. Growth Follow-up Queue (P1 vertikální řez)",
+          "level": 3,
+          "line": 197
+        },
+        {
+          "heading": "E4. 13týdenní forecast (P2)",
+          "level": 3,
+          "line": 206
+        },
+        {
+          "heading": "Společné hranice lokálního pokračování E5/E6 (2026-11-22)",
+          "level": 3,
+          "line": 217
+        },
+        {
+          "heading": "E5. Validace Client Portal bez sdílení dat",
+          "level": 3,
+          "line": 227
+        },
+        {
+          "heading": "E6. CSV bankovní import/párování (P4)",
+          "level": 3,
+          "line": 238
+        },
+        {
+          "heading": "7. Doporučený první implementační krok",
+          "level": 2,
+          "line": 249
+        },
+        {
+          "heading": "8. Veřejné zdroje a relevance",
+          "level": 2,
+          "line": 255
+        },
+        {
+          "heading": "9. Záznam původní auditní revize (historický, před E1/E2)",
+          "level": 2,
+          "line": 263
+        },
+        {
+          "heading": "10. E1: lokální implementační checkpoint (2026-11-22)",
+          "level": 2,
+          "line": 271
+        },
+        {
+          "heading": "11. E2: lokální UID scope (2026-11-22)",
+          "level": 2,
+          "line": 280
+        },
+        {
+          "heading": "12. E2 follow-up: další lokální data účtu (2026-11-22)",
+          "level": 2,
+          "line": 288
+        },
+        {
+          "heading": "13. Aktuální ověření plánu (2026-11-22)",
+          "level": 2,
+          "line": 296
+        },
+        {
+          "heading": "14. Sync pull parity test (2026-11-22)",
+          "level": 2,
+          "line": 304
+        },
+        {
+          "heading": "15. E3 lokální implementace follow-upů (2026-11-22)",
+          "level": 2,
+          "line": 312
+        },
+        {
+          "heading": "16. E3 paralelní statická review (2026-11-22)",
+          "level": 2,
+          "line": 320
+        },
+        {
+          "heading": "17. E4 lokální forecast: feasibility audit (2026-11-22)",
+          "level": 2,
+          "line": 328
+        },
+        {
+          "heading": "18. E3: importované leady pouze pro čtení v Growth a Store (2026-11-22)",
+          "level": 2,
+          "line": 336
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 41
+      }
+    },
+    {
+      "path": "docs/35-sync-conflict-policy.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 62,
+      "nonEmptyLines": 41,
+      "sections": [
+        {
+          "heading": "Sync conflict policy — produktové rozhodnutí (SYNC-CONFLICT-POLICY-01)",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. Rozsah spolupráce: single-owner, multi-device",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "2. Ratifikovaný konfliktní model pro podporovaný rozsah",
+          "level": 2,
+          "line": 16
+        },
+        {
+          "heading": "2.1 Granularita: celý řádek (record-level LWW)",
+          "level": 3,
+          "line": 20
+        },
+        {
+          "heading": "2.2 Hodinová osa: klientem generované `zmeneno`, server jako tie-breaker",
+          "level": 3,
+          "line": 25
+        },
+        {
+          "heading": "2.3 Tombstoned řádky (smazano)",
+          "level": 3,
+          "line": 31
+        },
+        {
+          "heading": "2.4 Idempotence zápisů",
+          "level": 3,
+          "line": 36
+        },
+        {
+          "heading": "3. Validační hranice (povinná před změnou modelu)",
+          "level": 2,
+          "line": 42
+        },
+        {
+          "heading": "4. Co rozhodnutí výslovně nepovoluje",
+          "level": 2,
+          "line": 48
+        },
+        {
+          "heading": "5. Podmínky pro otevření týmového režimu (kdyby se schválil)",
+          "level": 2,
+          "line": 55
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 10
+      }
+    },
+    {
+      "path": "docs/36-production-recovery-runbook.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 204,
+      "nonEmptyLines": 168,
+      "sections": [
+        {
+          "heading": "Production recovery runbook",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Předpoklady",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "Kroky obnovy",
+          "level": 2,
+          "line": 18
+        },
+        {
+          "heading": "Co se neobnovuje",
+          "level": 2,
+          "line": 55
+        },
+        {
+          "heading": "Stav po obnove (2026-11-26 vecer) — FAKTICKY",
+          "level": 2,
+          "line": 64
+        },
+        {
+          "heading": "Migrace na novy ucet (2026-11-26 noc) - FAKTICKY",
+          "level": 2,
+          "line": 89
+        },
+        {
+          "heading": "Finalni stav (2026-11-26 pozde vecer) - SYSTEM PLNE FUNKCNI",
+          "level": 2,
+          "line": 110
+        },
+        {
+          "heading": "Push pipeline live verifikace (2026-11-26 ~23:00) - KOMPLETNI",
+          "level": 2,
+          "line": 124
+        },
+        {
+          "heading": "E6 CSV import browser acceptance (2026-11-27) - OVĚŘENO LIVE",
+          "level": 2,
+          "line": 142
+        },
+        {
+          "heading": "Sync kontrakty: audit a restore sémantika (2026-11-27)",
+          "level": 2,
+          "line": 168
+        },
+        {
+          "heading": "RLS audit (2026-11-27) - bezpecny, jedna nekonzistence",
+          "level": 2,
+          "line": 192
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 11
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "issues": [],
+  "warnings": [
+    "Node 'file:supabase/migrations/0018_li_prepinace.sql' has no edges (orphan)",
+    "Node 'file:supabase/migrations/0020_li_fronta_unikat.sql' has no edges (orphan)",
+    "Node 'file:supabase/migrations/20260922000000_povoleni_rls.sql' has no edges (orphan)",
+    "Node 'file:supabase/migrations/20260922010000_li_search_usage_places.sql' has no edges (orphan)",
+    "Node 'file:supabase/migrations/20260927093000_li_indexy.sql' has no edges (orphan)",
+    "Node 'file:supabase/migrations/20260927140000_li_osoby_z_kontaktu.sql' has no edges (orphan)",
+    "Node 'file:docs/examples/cash-import-synthetic-generic.csv' has no edges (orphan)",
+    "Node 'file:prototypes/e5-client-portal/index.html' has no edges (orphan)",
+    "Node 'file:prototypes/e5-client-portal/portal-demo.css' has no edges (orphan)",
+    "Node 'file:prototypes/e5-client-portal/portal-demo.js' has no edges (orphan)",
+    "Node 'file:public/manifest.json' has no edges (orphan)",
+    "Node 'file:src/data/fixtures.js' has no edges (orphan)",
+    "Node 'file:src/views/index.js' has no edges (orphan)",
+    "Node 'file:supabase/config.toml' has no edges (orphan)",
+    "Node 'file:supabase/functions/li-discovery/README.md' has no edges (orphan)",
+    "Node 'file:supabase/functions/li-discovery/build.mjs' has no edges (orphan)",
+    "Node 'file:supabase/functions/li-discovery/deno.json' has no edges (orphan)",
+    "Node 'file:supabase/functions/li-discovery/worker-entry.mjs' has no edges (orphan)",
+    "Node 'file:supabase/functions/lovec-hunt/README.md' has no edges (orphan)",
+    "Node 'file:supabase/functions/lovec-hunt/deno.json' has no edges (orphan)",
+    "Node 'file:supabase/functions/lovec-hunt/index.ts' has no edges (orphan)",
+    "Node 'file:supabase/functions/morning-brief/README.md' has no edges (orphan)",
+    "Node 'file:supabase/functions/morning-brief/deno.json' has no edges (orphan)",
+    "Node 'file:supabase/tests/li-discovery-sestaveni.cjs' has no edges (orphan)",
+    "Node 'file:tasks/full-app-graph.yaml' has no edges (orphan)"
+  ],
+  "stats": {
+    "totalNodes": 1157,
+    "totalEdges": 2116,
+    "totalLayers": 10,
+    "tourSteps": 11,
+    "nodeTypes": {
+      "file": 328,
+      "function": 730,
+      "schema": 19,
+      "class": 4,
+      "pipeline": 1,
+      "step": 2,
+      "table": 48,
+      "document": 15,
+      "config": 10
+    },
+    "edgeTypes": {
+      "contains": 802,
+      "exports": 386,
+      "imports": 482,
+      "calls": 226,
+      "tested_by": 57,
+      "depends_on": 37,
+      "migrates": 48,
+      "documents": 76,
+      "configures": 1,
+      "deploys": 1
+    }
+  }
+}

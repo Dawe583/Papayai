@@ -1,0 +1,882 @@
+{
+ "batchIndex": 9,
+ "part": 1,
+ "nodes": [
+  {
+   "id": "file:src/data/metrics.js",
+   "type": "file",
+   "name": "metrics.js",
+   "summary": "D87 - vypocet Focus/Strain/Runway metrik pro ScoreHero ciste ze store.data, vcetne cash-flow helperu a bandu barev",
+   "tags": [
+    "metrics",
+    "focus",
+    "strain",
+    "runway",
+    "cash-flow"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/metrics.js"
+  },
+  {
+   "id": "function:src/data/metrics.js:penizniTok",
+   "type": "function",
+   "name": "penizniTok",
+   "summary": "Agregace prijmu a vydaju z plateb pro aktualni mesic i celkovou bilanci v CZK",
+   "tags": [
+    "cash-flow",
+    "aggregation",
+    "payments"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/metrics.js",
+   "lineRange": {
+    "start": 81,
+    "end": 98
+   }
+  },
+  {
+   "id": "function:src/data/metrics.js:focusScore",
+   "type": "function",
+   "name": "focusScore",
+   "summary": "Podil dokoncenych zakazek a terminu na vsech zivych zaznamech, null bez dat",
+   "tags": [
+    "focus",
+    "score",
+    "completion"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/metrics.js",
+   "lineRange": {
+    "start": 103,
+    "end": 113
+   }
+  },
+  {
+   "id": "function:src/data/metrics.js:strainScore",
+   "type": "function",
+   "name": "strainScore",
+   "summary": "Podil vydaju na celkovem mesicnim peniznim toku v procentech",
+   "tags": [
+    "strain",
+    "score",
+    "expenses"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/metrics.js",
+   "lineRange": {
+    "start": 118,
+    "end": 124
+   }
+  },
+  {
+   "id": "function:src/data/metrics.js:runwayScore",
+   "type": "function",
+   "name": "runwayScore",
+   "summary": "Mesice pokryti ze zustatku a mesicniho vypalu prevedene na ring 0-100",
+   "tags": [
+    "runway",
+    "score",
+    "burn-rate"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/metrics.js",
+   "lineRange": {
+    "start": 129,
+    "end": 135
+   }
+  },
+  {
+   "id": "function:src/data/metrics.js:deriveMetrics",
+   "type": "function",
+   "name": "deriveMetrics",
+   "summary": "Verejny vstup pro ScoreHero - sestavi tri hotove metric objekty focus/strain/runway",
+   "tags": [
+    "derive",
+    "metrics",
+    "scorehero",
+    "api"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/metrics.js",
+   "lineRange": {
+    "start": 167,
+    "end": 173
+   }
+  },
+  {
+   "id": "file:src/data/metrics.test.js",
+   "type": "file",
+   "name": "metrics.test.js",
+   "summary": "Testy metrics.js - focusScore, strainScore, runwayScore, deriveMetrics a cash-flow helpery",
+   "tags": [
+    "test",
+    "metrics",
+    "node-test"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/metrics.test.js"
+  },
+  {
+   "id": "file:src/data/records.test.js",
+   "type": "file",
+   "name": "records.test.js",
+   "summary": "Rozsahle testy records.js a metrik - CRUD operace, mazani, filtry a vypocty nad zaznamy",
+   "tags": [
+    "test",
+    "records",
+    "crud"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/records.test.js"
+  },
+  {
+   "id": "file:src/data/storageScope.test.js",
+   "type": "file",
+   "name": "storageScope.test.js",
+   "summary": "Testy storageScope a supabaseSync - workspace-scoped storage klice s memory storage mockem",
+   "tags": [
+    "test",
+    "storage",
+    "workspace"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/storageScope.test.js"
+  },
+  {
+   "id": "function:src/data/storageScope.test.js:memoryStorage",
+   "type": "function",
+   "name": "memoryStorage",
+   "summary": "In-memory implementace localStorage rozhrani pro testy",
+   "tags": [
+    "mock",
+    "storage",
+    "test-helper"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/storageScope.test.js",
+   "lineRange": {
+    "start": 6,
+    "end": 13
+   }
+  },
+  {
+   "id": "file:src/data/streaks.js",
+   "type": "file",
+   "name": "streaks.js",
+   "summary": "D87 - cisty vypocet streaku a denni aktivity z vlastnich poznamek bez socialnich dat",
+   "tags": [
+    "streaks",
+    "activity",
+    "notes",
+    "dates"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/streaks.js"
+  },
+  {
+   "id": "function:src/data/streaks.js:dayKey",
+   "type": "function",
+   "name": "dayKey",
+   "summary": "Prevede ISO retezec nebo Date na lokalni kalendarni den RRRR-MM-DD",
+   "tags": [
+    "date",
+    "local-time",
+    "parsing"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/streaks.js",
+   "lineRange": {
+    "start": 11,
+    "end": 27
+   }
+  },
+  {
+   "id": "function:src/data/streaks.js:daySet",
+   "type": "function",
+   "name": "daySet",
+   "summary": "Mnozina dnu, ve kterych si uzivatel neco zapsal",
+   "tags": [
+    "dates",
+    "set",
+    "notes"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/streaks.js",
+   "lineRange": {
+    "start": 30,
+    "end": 38
+   }
+  },
+  {
+   "id": "function:src/data/streaks.js:noteStreak",
+   "type": "function",
+   "name": "noteStreak",
+   "summary": "Pocet po sobe jdoucich dnu zapisu koncici dnes nebo vcera, starsi zaznam znamena nulu",
+   "tags": [
+    "streak",
+    "counting",
+    "consecutive-days"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/streaks.js",
+   "lineRange": {
+    "start": 42,
+    "end": 64
+   }
+  },
+  {
+   "id": "function:src/data/streaks.js:heatDays",
+   "type": "function",
+   "name": "heatDays",
+   "summary": "Poslednich N dnu s priznakem aktivity pro heatmapu",
+   "tags": [
+    "heatmap",
+    "activity",
+    "dates"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/streaks.js",
+   "lineRange": {
+    "start": 68,
+    "end": 80
+   }
+  },
+  {
+   "id": "file:src/data/streaks.test.js",
+   "type": "file",
+   "name": "streaks.test.js",
+   "summary": "Testy streaks.js - dayKey parsovani, noteStreak pocitani a heatDays",
+   "tags": [
+    "test",
+    "streaks",
+    "dates"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/streaks.test.js"
+  },
+  {
+   "id": "file:src/data/supabaseSync.js",
+   "type": "file",
+   "name": "supabaseSync.js",
+   "summary": "D100 - obousmerne adaptery mezi lokalnim store a Supabase schematem plus offline Outbox fronta s topologickym poradim cizich klicu",
+   "tags": [
+    "supabase",
+    "sync",
+    "outbox",
+    "offline-first",
+    "serialization"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/supabaseSync.js"
+  },
+  {
+   "id": "function:src/data/supabaseSync.js:resolveKnownIds",
+   "type": "function",
+   "name": "resolveKnownIds",
+   "summary": "Vyresolvuje zname identifikatory zaznamu pro mapovani cizich klicu",
+   "tags": [
+    "ids",
+    "foreign-keys",
+    "resolution"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/supabaseSync.js",
+   "lineRange": {
+    "start": 92,
+    "end": 110
+   }
+  },
+  {
+   "id": "function:src/data/supabaseSync.js:toDbRow",
+   "type": "function",
+   "name": "toDbRow",
+   "summary": "Serializace lokalniho zaznamu do Supabase DB radky pro vsechny tabulky",
+   "tags": [
+    "serialization",
+    "supabase",
+    "adapter"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/supabaseSync.js",
+   "lineRange": {
+    "start": 130,
+    "end": 409
+   }
+  },
+  {
+   "id": "function:src/data/supabaseSync.js:fromDbRow",
+   "type": "function",
+   "name": "fromDbRow",
+   "summary": "Deserializace Supabase DB radky zpet do lokalniho tvaru zaznamu",
+   "tags": [
+    "deserialization",
+    "supabase",
+    "adapter"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/supabaseSync.js",
+   "lineRange": {
+    "start": 412,
+    "end": 589
+   }
+  },
+  {
+   "id": "function:src/data/supabaseSync.js:readOutbox",
+   "type": "function",
+   "name": "readOutbox",
+   "summary": "Nacte offline outbox frontu z storage",
+   "tags": [
+    "outbox",
+    "storage",
+    "offline"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/supabaseSync.js",
+   "lineRange": {
+    "start": 601,
+    "end": 611
+   }
+  },
+  {
+   "id": "function:src/data/supabaseSync.js:writeOutbox",
+   "type": "function",
+   "name": "writeOutbox",
+   "summary": "Zapise offline outbox frontu do storage",
+   "tags": [
+    "outbox",
+    "storage",
+    "offline"
+   ],
+   "complexity": "simple",
+   "filePath": "src/data/supabaseSync.js",
+   "lineRange": {
+    "start": 613,
+    "end": 622
+   }
+  },
+  {
+   "id": "function:src/data/supabaseSync.js:enqueueOutbox",
+   "type": "function",
+   "name": "enqueueOutbox",
+   "summary": "Zaradi operaci do outbox fronty s koalescenci duplicit",
+   "tags": [
+    "outbox",
+    "queue",
+    "offline"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/supabaseSync.js",
+   "lineRange": {
+    "start": 625,
+    "end": 657
+   }
+  },
+  {
+   "id": "function:src/data/supabaseSync.js:flushOutbox",
+   "type": "function",
+   "name": "flushOutbox",
+   "summary": "Vyprazdni outbox frontu do Supabase v topologickem poradi cizich klicu",
+   "tags": [
+    "outbox",
+    "sync",
+    "topological-order"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/supabaseSync.js",
+   "lineRange": {
+    "start": 675,
+    "end": 796
+   }
+  },
+  {
+   "id": "function:src/data/supabaseSync.js:pullAllCollections",
+   "type": "function",
+   "name": "pullAllCollections",
+   "summary": "Stahne vsechny kolekce ze Supabase do lokalniho storu",
+   "tags": [
+    "pull",
+    "sync",
+    "supabase"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/supabaseSync.js",
+   "lineRange": {
+    "start": 799,
+    "end": 828
+   }
+  },
+  {
+   "id": "function:src/data/supabaseSync.js:pullReadOnlyLeads",
+   "type": "function",
+   "name": "pullReadOnlyLeads",
+   "summary": "Stahne read-only leady z LinkedIn pipeline",
+   "tags": [
+    "pull",
+    "leads",
+    "read-only"
+   ],
+   "complexity": "moderate",
+   "filePath": "src/data/supabaseSync.js",
+   "lineRange": {
+    "start": 831,
+    "end": 850
+   }
+  },
+  {
+   "id": "file:src/data/supabaseSync.test.js",
+   "type": "file",
+   "name": "supabaseSync.test.js",
+   "summary": "Testy supabaseSync - toDbRow/fromDbRow roundtrip, outbox fronta, flush a pull operace",
+   "tags": [
+    "test",
+    "sync",
+    "outbox"
+   ],
+   "complexity": "complex",
+   "filePath": "src/data/supabaseSync.test.js"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:src/data/metrics.js",
+   "target": "function:src/data/metrics.js:penizniTok",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/metrics.js",
+   "target": "function:src/data/metrics.js:focusScore",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/metrics.js",
+   "target": "function:src/data/metrics.js:strainScore",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/metrics.js",
+   "target": "function:src/data/metrics.js:runwayScore",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/metrics.js",
+   "target": "function:src/data/metrics.js:deriveMetrics",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/metrics.js",
+   "target": "function:src/data/metrics.js:focusScore",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/metrics.js",
+   "target": "function:src/data/metrics.js:strainScore",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/metrics.js",
+   "target": "function:src/data/metrics.js:runwayScore",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/metrics.js",
+   "target": "function:src/data/metrics.js:deriveMetrics",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/metrics.js:strainScore",
+   "target": "function:src/data/metrics.js:penizniTok",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/metrics.js:runwayScore",
+   "target": "function:src/data/metrics.js:penizniTok",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/metrics.js:deriveMetrics",
+   "target": "function:src/data/metrics.js:focusScore",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/metrics.js:deriveMetrics",
+   "target": "function:src/data/metrics.js:strainScore",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/metrics.js:deriveMetrics",
+   "target": "function:src/data/metrics.js:runwayScore",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/storageScope.test.js",
+   "target": "function:src/data/storageScope.test.js:memoryStorage",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/streaks.js",
+   "target": "function:src/data/streaks.js:dayKey",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/streaks.js",
+   "target": "function:src/data/streaks.js:daySet",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/streaks.js",
+   "target": "function:src/data/streaks.js:noteStreak",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/streaks.js",
+   "target": "function:src/data/streaks.js:heatDays",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/streaks.js",
+   "target": "function:src/data/streaks.js:dayKey",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/streaks.js",
+   "target": "function:src/data/streaks.js:noteStreak",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/streaks.js",
+   "target": "function:src/data/streaks.js:heatDays",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/streaks.js:daySet",
+   "target": "function:src/data/streaks.js:dayKey",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/streaks.js:noteStreak",
+   "target": "function:src/data/streaks.js:daySet",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.js",
+   "target": "function:src/data/supabaseSync.js:resolveKnownIds",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.js",
+   "target": "function:src/data/supabaseSync.js:toDbRow",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.js",
+   "target": "function:src/data/supabaseSync.js:fromDbRow",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.js",
+   "target": "function:src/data/supabaseSync.js:readOutbox",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.js",
+   "target": "function:src/data/supabaseSync.js:writeOutbox",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.js",
+   "target": "function:src/data/supabaseSync.js:enqueueOutbox",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.js",
+   "target": "function:src/data/supabaseSync.js:flushOutbox",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.js",
+   "target": "function:src/data/supabaseSync.js:pullAllCollections",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.js",
+   "target": "function:src/data/supabaseSync.js:pullReadOnlyLeads",
+   "type": "contains",
+   "weight": 1.0,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.js",
+   "target": "function:src/data/supabaseSync.js:toDbRow",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.js",
+   "target": "function:src/data/supabaseSync.js:fromDbRow",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.js",
+   "target": "function:src/data/supabaseSync.js:readOutbox",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.js",
+   "target": "function:src/data/supabaseSync.js:writeOutbox",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.js",
+   "target": "function:src/data/supabaseSync.js:enqueueOutbox",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.js",
+   "target": "function:src/data/supabaseSync.js:flushOutbox",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.js",
+   "target": "function:src/data/supabaseSync.js:pullAllCollections",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.js",
+   "target": "function:src/data/supabaseSync.js:pullReadOnlyLeads",
+   "type": "exports",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/supabaseSync.js:toDbRow",
+   "target": "function:src/data/supabaseSync.js:resolveKnownIds",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/supabaseSync.js:enqueueOutbox",
+   "target": "function:src/data/supabaseSync.js:readOutbox",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/supabaseSync.js:flushOutbox",
+   "target": "function:src/data/supabaseSync.js:readOutbox",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/supabaseSync.js:flushOutbox",
+   "target": "function:src/data/supabaseSync.js:writeOutbox",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/supabaseSync.js:flushOutbox",
+   "target": "function:src/data/supabaseSync.js:toDbRow",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "function:src/data/supabaseSync.js:pullAllCollections",
+   "target": "function:src/data/supabaseSync.js:fromDbRow",
+   "type": "calls",
+   "weight": 0.8,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/metrics.js",
+   "target": "file:src/data/metrics.test.js",
+   "type": "tested_by",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/streaks.js",
+   "target": "file:src/data/streaks.test.js",
+   "type": "tested_by",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.js",
+   "target": "file:src/data/supabaseSync.test.js",
+   "type": "tested_by",
+   "weight": 0.5,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/metrics.js",
+   "target": "file:src/data/invoiceCurrency.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/metrics.test.js",
+   "target": "file:src/data/metrics.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.test.js",
+   "target": "file:src/data/metrics.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/records.test.js",
+   "target": "file:src/data/records.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/storageScope.test.js",
+   "target": "file:src/data/storageScope.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/storageScope.test.js",
+   "target": "file:src/data/supabaseSync.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/streaks.test.js",
+   "target": "file:src/data/streaks.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.js",
+   "target": "file:src/data/growth.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.test.js",
+   "target": "file:src/data/metrics.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.test.js",
+   "target": "file:src/data/records.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.test.js",
+   "target": "file:src/data/storageScope.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.test.js",
+   "target": "file:src/data/streaks.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  },
+  {
+   "source": "file:src/data/supabaseSync.test.js",
+   "target": "file:src/data/supabaseSync.js",
+   "type": "imports",
+   "weight": 0.7,
+   "direction": "forward"
+  }
+ ]
+}
