@@ -13,10 +13,11 @@ const json = (body: unknown, status = 200) =>
 function serviceKey(env: Record<string, string>): { klic: string; jwt: boolean } {
   /* sb_secret_ (nove klice) nejsou JWT - patri jen do apikey. Legacy
      service_role je JWT a musi jet v obou. Stejne pravidlo jako li-discovery. */
+  const legacy = env.SUPABASE_SERVICE_ROLE_KEY || '';
+  if (legacy) return { klic: legacy, jwt: true };
   const dict = (env.SUPABASE_SECRET_KEYS || '').split(',').map((s) => s.trim()).filter(Boolean);
   if (dict.length > 0) return { klic: dict[0], jwt: false };
-  const legacy = env.SUPABASE_SERVICE_ROLE_KEY || '';
-  return { klic: legacy, jwt: true };
+  return { klic: '', jwt: false };
 }
 
 function headersFor(key: { klic: string; jwt: boolean }) {

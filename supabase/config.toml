@@ -417,3 +417,8 @@ enabled = true
 
 [functions.morning-brief]
 verify_jwt = false
+
+[functions.fio-import]
+verify_jwt = false
+# Handler sam validuje x-fio-secret z vaultu; gateway JWT by cron volani
+# z pg_net zablokovalo. Endpoint neni anonymni - bez spravneho secretu 401.
