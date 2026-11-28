@@ -77,7 +77,12 @@ export default function AllocationChart({ rows }) {
         {/* Otoceni o -90 stupnu zacina prvni usek nahoru. */}
         <g transform={`rotate(-90 ${STRED} ${STRED})`}>
           {casti.map((c, i) => {
-            const delka = (c.pct / 100) * OBVOD;
+            /* Mezera 2.5 jednotky mezi useky - oddelene segmenty ctou lip
+               nez souvisly prstenec. Ochrana proti zapornym delkam u malych
+               podilu, kde by mezera prekryla cely usek. */
+            const plna = (c.pct / 100) * OBVOD;
+            const mezera = casti.length > 1 ? 2.5 : 0;
+            const delka = Math.max(plna - mezera, plna > 1.5 ? 0.8 : 0);
             return (
               <circle
                 key={c.symbol + "-" + i}
@@ -88,7 +93,7 @@ export default function AllocationChart({ rows }) {
                 stroke={c.barva}
                 strokeWidth={VNEJSI - VNITRNI}
                 strokeDasharray={`${delka} ${OBVOD - delka}`}
-                strokeDashoffset={-((c.zacatek / 100) * OBVOD)}
+                strokeDashoffset={-((c.zacatek / 100) * OBVOD - mezera / 2)}
               />
             );
           })}

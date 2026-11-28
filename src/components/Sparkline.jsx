@@ -1,5 +1,6 @@
 /* D87 - Sparkline: krivka s vyplnenou plochou. UI anglicky, komentare cesky. */
 import { useId } from "react";
+import { hladkaCesta } from "../data/smoothPath";
 
 // Pevna sirka viewBoxu, obdoba se roztahne pres container (preserveAspectRatio none).
 const SIRKA = 100;
@@ -62,8 +63,9 @@ export default function Sparkline({ values, color = "var(--accent-cyan)", height
     body = cisla.map((v, i) => [(i / (cisla.length - 1)) * SIRKA, yPro(v)]);
   }
 
-  const casti = body.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`);
-  const cesta = "M " + casti.join(" L ");
+  /* Hladka interpolace jako u hlavniho cenoveho grafu - jednotny jazyk
+     krivek v cele aplikaci, bez falesnych spiku mezi body. */
+  const cesta = hladkaCesta(body);
   const plocha = `${cesta} L ${SIRKA},${height} L 0,${height} Z`;
 
   return (
