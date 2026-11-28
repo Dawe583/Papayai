@@ -134,10 +134,19 @@ Deno.serve(async (request) => {
     report.due = due.length;
 
     for (const { subscription, localDate } of due) {
-      const invoices = await rest(
-        url, key,
-        'faktury?owner_user_id=eq.' + subscription.owner_user_id + '&splatnost=lt.' + localDate + '&select=cislo,castka,splatnost,zaplaceno,stav'
-      );
+      /* Fetch faktur je uvnitr per-subscription zpracovani - selhani u jednoho
+         uzivatele inkrementuje failed a beh pokracuje pro ostatni. Drive byl
+         fetch mimo try a jeden padly dotaz zabil cely digest (review infra). */
+      let invoices: unknown;
+      try {
+        invoices = await rest(
+          url, key,
+          'faktury?owner_user_id=eq.' + subscription.owner_user_id + '&splatnost=lt.' + localDate + '&select=cislo,castka,splatnost,zaplaceno,stav'
+        );
+      } catch {
+        report.failed += 1;
+        continue;
+      }
       const digest = buildDigestContent(Array.isArray(invoices) ? invoices : [], localDate);
       try {
         const status = await sendWebPush(
@@ -167,6 +176,9 @@ Deno.serve(async (request) => {
     }
     return json({ ok: true, at: now.toISOString(), ...report });
   } catch (error) {
-    return json({ ok: false, error: error instanceof Error ? error.message : 'digest failed' }, 500);
+    /* Interni detail (url, key fragmenty v error.message) se klientovi
+       nevraci - jen diagnosticky log (review infra medium). */
+    console.error('morning-brief digest failed', error);
+    return json({ ok: false, error: 'digest failed' }, 500);
   }
 });

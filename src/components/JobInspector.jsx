@@ -28,6 +28,7 @@ import {
 import { checklistStats, jobFinancials } from "../data/finance";
 import { money } from "../data/format";
 import AttachmentTray from "./AttachmentTray";
+import { lockScroll } from "../data/scrollLock";
 
 const DEFAULT_PHASES = [
   "Inquiry",
@@ -184,8 +185,7 @@ export default function JobInspector({
 
   useEffect(() => {
     if (!isOpen) return undefined;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const releaseScroll = lockScroll();
 
     if (closeBtnRef.current && typeof closeBtnRef.current.focus === "function") {
       closeBtnRef.current.focus({ preventScroll: true });
@@ -200,7 +200,7 @@ export default function JobInspector({
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      releaseScroll();
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [isOpen, onClose]);

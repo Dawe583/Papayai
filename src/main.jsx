@@ -60,8 +60,10 @@ if (host) {
 /* Registrace offline service workeru. Pri chybe bezi aplikace dal bez vyjimky. */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => {
-      /* Registrace selhala, bez offline rezimu. */
+    /* Subpath deploy: root-absolutni "/sw.js" se pod vercelfy/base-url
+       nenasel a registrace tise selhala (review shell medium). */
+    navigator.serviceWorker.register((import.meta.env.BASE_URL || "/") + "sw.js").catch((err) => {
+      console.warn("Service worker registration failed; offline mode unavailable.", err);
     });
   });
 }

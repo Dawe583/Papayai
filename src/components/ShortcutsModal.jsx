@@ -2,6 +2,7 @@
    UI anglicky, komentare cesky bez diakritiky, pouze ASCII. */
 import { useEffect, useRef } from "react";
 import { Command, Keyboard, Navigation, X } from "lucide-react";
+import { lockScroll } from "../data/scrollLock";
 
 const GLOBAL_SHORTCUTS = [
   { keys: ["Cmd", "K"], altKeys: ["Ctrl", "K"], label: "Open Spotlight Search" },
@@ -39,8 +40,7 @@ export default function ShortcutsModal({ open, onClose }) {
 
   useEffect(() => {
     if (!open) return undefined;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const releaseScroll = lockScroll();
 
     if (closeBtnRef.current && typeof closeBtnRef.current.focus === "function") {
       closeBtnRef.current.focus({ preventScroll: true });
@@ -55,7 +55,7 @@ export default function ShortcutsModal({ open, onClose }) {
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      releaseScroll();
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [open, onClose]);

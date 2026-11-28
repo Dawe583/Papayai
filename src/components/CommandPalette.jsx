@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { money } from "../data/format";
+import { lockScroll } from "../data/scrollLock";
 
 const PHASE_LABELS = [
   "Inquiry",
@@ -67,15 +68,14 @@ export default function CommandPalette({
       return undefined;
     }
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const releaseScroll = lockScroll();
 
     if (inputRef.current && typeof inputRef.current.focus === "function") {
       inputRef.current.focus({ preventScroll: true });
     }
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      releaseScroll();
     };
   }, [open]);
 

@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Monitor, Moon, Search, Sun, X } from "lucide-react";
 import { PALETTES, resolveMode, writeAppearance } from "../themeData";
+import { lockScroll } from "../data/scrollLock";
 
 const THEME_OPTIONS = [
   { key: "dark", label: "Dark", icon: Moon },
@@ -35,8 +36,7 @@ export default function MenuSheet({
       return undefined;
     }
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const releaseScroll = lockScroll();
 
     /* Na mysi/klavesnici ostime vyhledavani, na dotyku tlacitko zavreni bez klavesnice. */
     const finePointer =
@@ -57,7 +57,7 @@ export default function MenuSheet({
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      releaseScroll();
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [open, onClose]);

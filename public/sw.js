@@ -72,13 +72,16 @@ self.addEventListener("fetch", (event) => {
       .then((response) => {
         if (response && response.ok) {
           const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy));
+          /* Zapis do cache musi byt v waitUntil - bez nej muze browser
+             SW zabit hned po respondWith a cache zustane neaktualni
+             (review infra medium). */
+          event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)));
         }
         return response;
       })
       .catch(() => caches.match(request).then((hit) => {
         if (hit) return hit;
-        if (request.mode === "navigate") return caches.match("/index.html");
+        if (request.mode === "navigate") return caches.match(new URL("index.html", self.registration.scope).pathname);
         return Response.error();
       }))
   );

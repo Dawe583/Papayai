@@ -30,6 +30,7 @@ import {
   normalizeActivityType,
 } from "../data/records";
 import AttachmentTray from "./AttachmentTray";
+import { lockScroll } from "../data/scrollLock";
 
 const PHASE_LABELS = [
   "Inquiry",
@@ -226,8 +227,7 @@ export default function ClientInspector({
 
   useEffect(() => {
     if (!isOpen) return undefined;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const releaseScroll = lockScroll();
 
     if (closeBtnRef.current && typeof closeBtnRef.current.focus === "function") {
       closeBtnRef.current.focus({ preventScroll: true });
@@ -242,7 +242,7 @@ export default function ClientInspector({
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      releaseScroll();
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [isOpen, onClose]);
