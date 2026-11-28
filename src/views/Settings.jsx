@@ -224,6 +224,13 @@ export default function Settings() {
               ))}
             </div>
 
+            {/* Vault prilohy (doklady, uctenky) nejsou soucasti zalohy - ziji
+                v IndexedDB vaultu a jejich binarni obsah by zalohu neumerne
+                zvetsoval. Uzivatel musi vedet, ze pri restore na cistem
+                zarizeni prilohy chybi (review data medium). */}
+            <p className="app-kpi-hint" role="note">
+              Backups include records and settings only — vault attachments (receipts, documents) are not exported.
+            </p>
             <div className="form-actions-bar">
               <Button
                 variant="contained"

@@ -42,7 +42,12 @@ function formatSpdDate(dt) {
   if (!dt) return "";
   if (dt instanceof Date) {
     if (Number.isNaN(dt.getTime())) return "";
-    return dt.toISOString().slice(0, 10).replace(/-/g, "");
+    /* Lokalni slozky, ne UTC: toISOString posune datum o den zpet v casovych
+       pasmech pred UTC (SPD due date review medium). */
+    const yyyy = dt.getFullYear();
+    const mm = String(dt.getMonth() + 1).padStart(2, "0");
+    const dd = String(dt.getDate()).padStart(2, "0");
+    return String(yyyy) + mm + dd;
   }
   const s = String(dt).trim();
   if (/^\d{8}$/.test(s)) return s;

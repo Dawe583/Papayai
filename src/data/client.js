@@ -149,7 +149,9 @@ export function clearSupabaseConfig() {
    musi lisit, jinak by slouceni ve store prepsalo mistni data. */
 export async function load(table) {
   const client = getSupabase();
-  if (!client) return [];
+  /* Chybejici klient = stav "nelze nacist", ne prazdna data. Navrat []
+       by ve store merge prepsal mistni data prazdnotou (review data medium). */
+  if (!client) return null;
   const { data, error } = await client.from(table).select("*");
   if (error) return null;
   return data || [];

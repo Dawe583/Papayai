@@ -129,7 +129,6 @@ const LABELS = {
   leads: "Lead",
 };
 
-const EXTRA_IDB_COLLECTIONS = ["subscriptions", "activities", "proposals", "contracts", "leads"];
 
 export function StoreProvider({ children }) {
   const [data, setData] = useState(() => ({ ...EMPTY }));
@@ -230,13 +229,11 @@ export function StoreProvider({ children }) {
       const idbPayload = idbRecord && typeof idbRecord === "object"
         ? Object.prototype.hasOwnProperty.call(idbRecord, "data") ? idbRecord.data : idbRecord
         : null;
+      /* reconcileWorkspace pokryva vsechny kolekce vcetne proposals/contracts/
+         leads - workaround s EXTRA_IDB_COLLECTIONS uz neni potreba
+         (review data medium). idbPayload promenna zustava pro jasnost. */
+      void idbPayload;
       const merged = { ...EMPTY, ...reconcileWorkspace(local, idbRecord) };
-      for (const key of EXTRA_IDB_COLLECTIONS) {
-        const idbRows = idbPayload && typeof idbPayload === "object" && Array.isArray(idbPayload[key])
-          ? idbPayload[key]
-          : null;
-        merged[key] = mergeCollection(local[key], idbRows);
-      }
       const writesDuringLoad = dataRef.current;
       for (const key of Object.keys(EMPTY)) {
         merged[key] = mergeCollection(merged[key], writesDuringLoad[key]);

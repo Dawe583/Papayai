@@ -34,6 +34,9 @@ function prazdnyProstor() {
     payments: [],
     subscriptions: [],
     activities: [],
+    proposals: [],
+    contracts: [],
+    leads: [],
   };
 }
 
