@@ -196,9 +196,9 @@ export default function Activity() {
         <div className="app-hero">
           <BigNumber
             icon={BriefcaseBusiness}
-            label="Jobs finished this week"
+            label="Recently delivered jobs"
             value={hotoveJobs}
-            hint="Phase 5 and later"
+            hint="Phase 5+, deadline in the last 7 days"
             tone="blue"
           />
           <BigNumber
