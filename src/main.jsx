@@ -20,6 +20,7 @@ import "./styles/kanban.css";
 import "./styles/responsive.css";
 import "./styles/animations.css";
 import "./styles/polish.css";
+import "./styles/skeuo.css";
 
 /* Chybova hranice zachyti chybu vykresleni a nabidne obnoveni stranky. */
 class ErrorBoundary extends React.Component {

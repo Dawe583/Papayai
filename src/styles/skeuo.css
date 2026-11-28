@@ -1,0 +1,1155 @@
+/* Skeuomorphic surface material - hmatatelny vrstveny design.
+   Tmavy rezim: kartoteka z tvrzeneho kovu, perlektove hrany, hluboke stiny.
+   Svetly rezim: papir/len, kremove karty, mekka svetla shora vlevo.
+   Komentare cesky bez diakritiky, pouze ASCII, zadne zelene odstiny. */
+
+/* ==========================================================================
+   1. Zakladni povrchove tokeny - svetlo pada shora vlevo (jednotny zdroj)
+   ========================================================================== */
+
+[data-surface="skeuo"] {
+  /* Hloubkove stiny nesou odstin pozadi (tmave modro-fialove v dark,
+     teple hnede v light) - ne cernobily generickej stin. */
+  --skeuo-shadow-dark: 0 1px 2px rgba(2, 4, 12, 0.55),
+    0 6px 18px rgba(2, 4, 12, 0.42),
+    0 18px 44px rgba(2, 4, 12, 0.32);
+  --skeuo-shadow-raised: 0 1px 1px rgba(2, 4, 12, 0.5),
+    0 4px 10px rgba(2, 4, 12, 0.36),
+    0 12px 28px rgba(2, 4, 12, 0.26);
+  --skeuo-shadow-pressed: inset 0 2px 5px rgba(2, 4, 12, 0.5),
+    inset 0 1px 2px rgba(2, 4, 12, 0.6);
+  /* Perlektova horni hrana - imitace odrazu svetla na leskle hranici. */
+  --skeuo-edge-hi: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --skeuo-edge-hi-soft: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  /* Spodni obrysova hrana - temna linka zduraznuje vyrez/zdvih. */
+  --skeuo-edge-lo: inset 0 -1px 0 rgba(0, 0, 0, 0.42);
+  /* Drsna struktura kovu platna - jemne fractal noise, sotva citelne. */
+  --skeuo-grain-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --shadow-1: var(--skeuo-shadow-raised);
+  --shadow-2: var(--skeuo-shadow-dark);
+  /* Tlacitkova hloubkova hrana - gradient zdola nahoru pro plastiku. */
+  --skeuo-btn-grad: linear-gradient(180deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(255, 255, 255, 0.02) 48%,
+    rgba(0, 0, 0, 0.16) 100%);
+  --skeuo-btn-grad-hover: linear-gradient(180deg,
+    rgba(255, 255, 255, 0.19) 0%,
+    rgba(255, 255, 255, 0.05) 48%,
+    rgba(0, 0, 0, 0.10) 100%);
+  /* Vnorne zlabky pro inputy - tma v horni hrane, svetlo ve spodni. */
+  --skeuo-well: inset 0 2px 4px rgba(2, 4, 12, 0.55),
+    inset 0 1px 2px rgba(2, 4, 12, 0.42),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+}
+
+[data-surface="skeuo"][data-theme="light"] {
+  --skeuo-shadow-dark: 0 1px 2px rgba(74, 54, 30, 0.18),
+    0 5px 14px rgba(74, 54, 30, 0.14),
+    0 16px 36px rgba(74, 54, 30, 0.10);
+  --skeuo-shadow-raised: 0 1px 1px rgba(74, 54, 30, 0.16),
+    0 3px 9px rgba(74, 54, 30, 0.12),
+    0 10px 22px rgba(74, 54, 30, 0.08);
+  --skeuo-shadow-pressed: inset 0 2px 4px rgba(74, 54, 30, 0.22),
+    inset 0 1px 2px rgba(74, 54, 30, 0.26);
+  --skeuo-edge-hi: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --skeuo-edge-hi-soft: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --skeuo-edge-lo: inset 0 -1px 0 rgba(74, 54, 30, 0.14);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-1: var(--skeuo-shadow-raised);
+  --shadow-2: var(--skeuo-shadow-dark);
+  --skeuo-btn-grad: linear-gradient(180deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0.25) 48%,
+    rgba(74, 54, 30, 0.10) 100%);
+  --skeuo-btn-grad-hover: linear-gradient(180deg,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0.4) 48%,
+    rgba(74, 54, 30, 0.06) 100%);
+  --skeuo-well: inset 0 2px 4px rgba(74, 54, 30, 0.16),
+    inset 0 1px 2px rgba(74, 54, 30, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* ==========================================================================
+   2. Platno aplikace - vrstvene pozadi s vinjetou a zrnem
+   ========================================================================== */
+
+[data-surface="skeuo"] .app-shell {
+  background:
+    radial-gradient(1400px 900px at 18% -10%, rgba(56, 130, 255, 0.07), transparent 55%),
+    radial-gradient(1000px 700px at 88% 110%, rgba(167, 139, 250, 0.05), transparent 60%),
+    var(--skeuo-grain-url),
+    linear-gradient(180deg, #0d1017 0%, var(--bg) 34%, #070910 100%);
+}
+
+[data-surface="skeuo"][data-theme="light"] .app-shell {
+  background:
+    radial-gradient(1400px 900px at 18% -10%, rgba(255, 255, 255, 0.7), transparent 55%),
+    var(--skeuo-grain-url),
+    linear-gradient(180deg, #efe9dd 0%, var(--bg) 34%, #e9e2d4 100%);
+}
+
+/* ==========================================================================
+   3. Karty a panely - zdvihnute platinky s perlektovou horni hranou
+   ========================================================================== */
+
+[data-surface="skeuo"] .app-card,
+[data-surface="skeuo"] .stat-card,
+[data-surface="skeuo"] .menu-tile,
+[data-surface="skeuo"] .stat-tile,
+[data-surface="skeuo"] .app-list,
+[data-surface="skeuo"] .bento-card,
+[data-surface="skeuo"] .streak-card,
+[data-surface="skeuo"] .activity-card {
+  border: 1px solid rgba(0, 0, 0, 0.38);
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.055) 0%,
+      rgba(255, 255, 255, 0.012) 42%,
+      rgba(0, 0, 0, 0.10) 100%),
+    var(--surface-2);
+  box-shadow:
+    var(--skeuo-edge-hi),
+    var(--skeuo-edge-lo),
+    var(--skeuo-shadow-raised);
+}
+
+[data-surface="skeuo"][data-theme="light"] .app-card,
+[data-surface="skeuo"][data-theme="light"] .stat-card,
+[data-surface="skeuo"][data-theme="light"] .menu-tile,
+[data-surface="skeuo"][data-theme="light"] .stat-tile,
+[data-surface="skeuo"][data-theme="light"] .app-list,
+[data-surface="skeuo"][data-theme="light"] .bento-card,
+[data-surface="skeuo"][data-theme="light"] .streak-card,
+[data-surface="skeuo"][data-theme="light"] .activity-card {
+  border: 1px solid rgba(74, 54, 30, 0.14);
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(255, 255, 255, 0.45) 55%,
+      rgba(226, 216, 200, 0.35) 100%),
+    var(--surface-2);
+  box-shadow:
+    var(--skeuo-edge-hi),
+    var(--skeuo-edge-lo),
+    var(--skeuo-shadow-raised);
+}
+
+[data-surface="skeuo"] .stat-card:hover,
+[data-surface="skeuo"] .app-card:hover,
+[data-surface="skeuo"] .menu-tile:hover {
+  border-color: var(--accent-border);
+  box-shadow:
+    var(--skeuo-edge-hi),
+    var(--skeuo-edge-lo),
+    0 2px 3px rgba(2, 4, 12, 0.5),
+    0 10px 26px rgba(2, 4, 12, 0.4),
+    0 0 0 1px var(--accent-soft),
+    0 0 22px rgba(10, 132, 255, 0.12);
+  transform: translateY(-1px);
+}
+
+/* Barevne varianty kartovych hran - mesto tenky pas, tlacitkova trojrozmerna spicka. */
+[data-surface="skeuo"] .stat-card--lime,
+[data-surface="skeuo"] .stat-card--cyan,
+[data-surface="skeuo"] .stat-card--violet,
+[data-surface="skeuo"] .stat-card--amber {
+  border-top-width: 3px;
+  border-top-style: solid;
+}
+
+/* ==========================================================================
+   4. Tlacitka - lisovane plastikove beze zavedeneho okraje
+   ========================================================================== */
+
+[data-surface="skeuo"] .app-cta-btn,
+[data-surface="skeuo"] .record-action,
+[data-surface="skeuo"] .app-icon-btn,
+[data-surface="skeuo"] .cash-forecast__button,
+[data-surface="skeuo"] .bento-kpi-btn,
+[data-surface="skeuo"] button[class*="action"] {
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  background:
+    var(--skeuo-btn-grad),
+    var(--surface-3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.32),
+    0 1px 2px rgba(2, 4, 12, 0.42),
+    0 3px 8px rgba(2, 4, 12, 0.24);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+  transition: filter 140ms ease, box-shadow 140ms ease, transform 90ms ease;
+}
+
+[data-surface="skeuo"][data-theme="light"] .app-cta-btn,
+[data-surface="skeuo"][data-theme="light"] .record-action,
+[data-surface="skeuo"][data-theme="light"] .app-icon-btn,
+[data-surface="skeuo"][data-theme="light"] .cash-forecast__button,
+[data-surface="skeuo"][data-theme="light"] .bento-kpi-btn,
+[data-surface="skeuo"][data-theme="light"] button[class*="action"] {
+  border: 1px solid rgba(74, 54, 30, 0.28);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(74, 54, 30, 0.14),
+    0 1px 2px rgba(74, 54, 30, 0.14),
+    0 3px 7px rgba(74, 54, 30, 0.10);
+}
+
+[data-surface="skeuo"] .app-cta-btn:hover,
+[data-surface="skeuo"] .record-action:hover,
+[data-surface="skeuo"] .app-icon-btn:hover,
+[data-surface="skeuo"] .cash-forecast__button:hover,
+[data-surface="skeuo"] .bento-kpi-btn:hover {
+  background:
+    var(--skeuo-btn-grad-hover),
+    var(--surface-3);
+  filter: brightness(1.08);
+}
+
+/* Stisk - tlacitko se fyzicky zaprici do povrchu. */
+[data-surface="skeuo"] .app-cta-btn:active,
+[data-surface="skeuo"] .record-action:active,
+[data-surface="skeuo"] .app-icon-btn:active,
+[data-surface="skeuo"] .cash-forecast__button:active,
+[data-surface="skeuo"] .bento-kpi-btn:active {
+  transform: translateY(1px) scale(0.99);
+  box-shadow:
+    var(--skeuo-shadow-pressed),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  background:
+    linear-gradient(180deg,
+      rgba(0, 0, 0, 0.14) 0%,
+      rgba(255, 255, 255, 0.02) 60%,
+      rgba(255, 255, 255, 0.06) 100%),
+    var(--surface-3);
+}
+
+/* Primarni CTA - leskly akcent s hlubokou spodni hranou. */
+[data-surface="skeuo"] .app-cta-btn--primary {
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(255, 255, 255, 0.04) 46%,
+      rgba(0, 0, 0, 0.22) 100%),
+    var(--accent);
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.28),
+    0 1px 2px rgba(2, 4, 12, 0.5),
+    0 5px 14px rgba(10, 132, 255, 0.30);
+}
+
+[data-surface="skeuo"] .app-cta-btn--primary:hover {
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.36) 0%,
+      rgba(255, 255, 255, 0.08) 46%,
+      rgba(0, 0, 0, 0.16) 100%),
+    var(--accent-hover);
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.24),
+    0 1px 2px rgba(2, 4, 12, 0.5),
+    0 6px 18px rgba(10, 132, 255, 0.42);
+}
+
+[data-surface="skeuo"] .app-cta-btn--primary:active {
+  transform: translateY(1px) scale(0.99);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.42),
+    inset 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* ==========================================================================
+   5. Inputy - zapustene zlabky ve povrchu
+   ========================================================================== */
+
+[data-surface="skeuo"] .form-input,
+[data-surface="skeuo"] input[type="text"],
+[data-surface="skeuo"] input[type="email"],
+[data-surface="skeuo"] input[type="password"],
+[data-surface="skeuo"] input[type="number"],
+[data-surface="skeuo"] input[type="date"],
+[data-surface="skeuo"] input[type="search"],
+[data-surface="skeuo"] textarea,
+[data-surface="skeuo"] select {
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  background:
+    linear-gradient(180deg,
+      rgba(0, 0, 0, 0.24) 0%,
+      rgba(0, 0, 0, 0.10) 100%),
+    var(--surface);
+  box-shadow: var(--skeuo-well);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+}
+
+[data-surface="skeuo"][data-theme="light"] .form-input,
+[data-surface="skeuo"][data-theme="light"] input[type="text"],
+[data-surface="skeuo"][data-theme="light"] input[type="email"],
+[data-surface="skeuo"][data-theme="light"] input[type="password"],
+[data-surface="skeuo"][data-theme="light"] input[type="number"],
+[data-surface="skeuo"][data-theme="light"] input[type="date"],
+[data-surface="skeuo"][data-theme="light"] input[type="search"],
+[data-surface="skeuo"][data-theme="light"] textarea,
+[data-surface="skeuo"][data-theme="light"] select {
+  border: 1px solid rgba(74, 54, 30, 0.24);
+  background:
+    linear-gradient(180deg,
+      rgba(74, 54, 30, 0.07) 0%,
+      rgba(74, 54, 30, 0.02) 100%),
+    #f6f1e7;
+  text-shadow: none;
+}
+
+[data-surface="skeuo"] .form-input:focus-visible,
+[data-surface="skeuo"] input:focus-visible,
+[data-surface="skeuo"] textarea:focus-visible,
+[data-surface="skeuo"] select:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow:
+    var(--skeuo-well),
+    0 0 0 3px var(--accent-soft);
+}
+
+/* ==========================================================================
+   6. Navigace - kartoteka a chromove listy
+   ========================================================================== */
+
+[data-surface="skeuo"] .app-sidebar {
+  background:
+    linear-gradient(90deg,
+      rgba(255, 255, 255, 0.035) 0%,
+      transparent 12%,
+      transparent 88%,
+      rgba(0, 0, 0, 0.22) 100%),
+    var(--skeuo-grain-url),
+    var(--surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-right: 1px solid rgba(0, 0, 0, 0.5);
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.05),
+    4px 0 18px rgba(2, 4, 12, 0.35);
+}
+
+[data-surface="skeuo"][data-theme="light"] .app-sidebar {
+  background:
+    linear-gradient(90deg,
+      rgba(255, 255, 255, 0.5) 0%,
+      transparent 14%,
+      transparent 88%,
+      rgba(74, 54, 30, 0.08) 100%),
+    var(--skeuo-grain-url),
+    var(--surface);
+  border-right: 1px solid rgba(74, 54, 30, 0.18);
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.7),
+    4px 0 14px rgba(74, 54, 30, 0.08);
+}
+
+/* Aktivni polozka menu - zapustena vlozka jak ve stroji. */
+[data-surface="skeuo"] .app-sidebar__item[aria-current],
+[data-surface="skeuo"] .app-sidebar__item--active,
+[data-surface="skeuo"] .app-sidebar__item[data-active="true"] {
+  background:
+    linear-gradient(180deg,
+      rgba(0, 0, 0, 0.28) 0%,
+      rgba(0, 0, 0, 0.12) 100%),
+    var(--accent-soft);
+  box-shadow:
+    inset 0 2px 4px rgba(2, 4, 12, 0.45),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+
+[data-surface="skeuo"] .app-sidebar__item:hover:not([aria-current]) {
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.05) 0%,
+      rgba(255, 255, 255, 0.01) 100%),
+    var(--surface-3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.24);
+}
+
+[data-surface="skeuo"] .app-topbar,
+[data-surface="skeuo"] .app-tabbar {
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.05) 0%,
+      rgba(255, 255, 255, 0.01) 60%,
+      rgba(0, 0, 0, 0.14) 100%),
+    var(--skeuo-grain-url),
+    var(--surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+    0 4px 14px rgba(2, 4, 12, 0.3);
+}
+
+[data-surface="skeuo"][data-theme="light"] .app-topbar,
+[data-surface="skeuo"][data-theme="light"] .app-tabbar {
+  border-bottom: 1px solid rgba(74, 54, 30, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(74, 54, 30, 0.12),
+    0 3px 10px rgba(74, 54, 30, 0.08);
+}
+
+/* ==========================================================================
+   7. Badgy, pilly, progress - vlys do kovu nebo leskla glyfa
+   ========================================================================== */
+
+[data-surface="skeuo"] .record-badge,
+[data-surface="skeuo"] .bento-due-pill,
+[data-surface="skeuo"] .bento-link-pill {
+  box-shadow:
+    inset 0 1px 2px rgba(2, 4, 12, 0.4),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  background:
+    linear-gradient(180deg,
+      rgba(0, 0, 0, 0.16) 0%,
+      rgba(0, 0, 0, 0.05) 100%),
+    var(--surface);
+  border-color: rgba(0, 0, 0, 0.4);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+[data-surface="skeuo"] .activity-card__bar,
+[data-surface="skeuo"] [class*="progress"],
+[data-surface="skeuo"] [class*="track"] {
+  box-shadow:
+    inset 0 2px 3px rgba(2, 4, 12, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+  background:
+    linear-gradient(180deg,
+      rgba(0, 0, 0, 0.3) 0%,
+      rgba(0, 0, 0, 0.12) 100%),
+    var(--track);
+}
+
+[data-surface="skeuo"] .activity-card__fill {
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.3) 0%,
+      rgba(255, 255, 255, 0.02) 50%,
+      rgba(0, 0, 0, 0.22) 100%),
+    var(--accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 1px 3px rgba(2, 4, 12, 0.4);
+}
+
+/* ==========================================================================
+   8. Dialogy, sheety, menu - tezke kovove desky
+   ========================================================================== */
+
+[data-surface="skeuo"] .menu-sheet,
+[data-surface="skeuo"] [role="dialog"],
+[data-surface="skeuo"] .MuiPaper-root {
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.055) 0%,
+      rgba(255, 255, 255, 0.01) 30%,
+      rgba(0, 0, 0, 0.16) 100%),
+    var(--skeuo-grain-url),
+    var(--surface-2) !important;
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  box-shadow:
+    var(--skeuo-edge-hi),
+    var(--skeuo-edge-lo),
+    0 2px 4px rgba(2, 4, 12, 0.55),
+    0 18px 50px rgba(2, 4, 12, 0.55),
+    0 40px 90px rgba(2, 4, 12, 0.4) !important;
+}
+
+[data-surface="skeuo"][data-theme="light"] .menu-sheet,
+[data-surface="skeuo"][data-theme="light"] [role="dialog"],
+[data-surface="skeuo"][data-theme="light"] .MuiPaper-root {
+  border: 1px solid rgba(74, 54, 30, 0.2);
+  box-shadow:
+    var(--skeuo-edge-hi),
+    var(--skeuo-edge-lo),
+    0 2px 4px rgba(74, 54, 30, 0.16),
+    0 16px 44px rgba(74, 54, 30, 0.2) !important;
+}
+
+/* ==========================================================================
+   9. Checkboxy a prepinace - skutecna mechanicka kontrolka
+   ========================================================================== */
+
+[data-surface="skeuo"] .record-check[aria-pressed="true"] {
+  background:
+    radial-gradient(circle at 50% 32%, rgba(56, 189, 248, 0.5), transparent 70%),
+    linear-gradient(180deg,
+      rgba(0, 0, 0, 0.3) 0%,
+      rgba(0, 0, 0, 0.12) 100%),
+    var(--surface);
+  box-shadow:
+    inset 0 2px 4px rgba(2, 4, 12, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 0 12px rgba(56, 189, 248, 0.25);
+  border-radius: var(--radius-control);
+}
+
+/* ==========================================================================
+   10. Typograficke detaily - text ma vryseny otisk
+   ========================================================================== */
+
+[data-surface="skeuo"] .app-view-title,
+[data-surface="skeuo"] .app-title,
+[data-surface="skeuo"] .app-brand__name {
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06),
+    0 2px 4px rgba(2, 4, 12, 0.6);
+  letter-spacing: -0.02em;
+}
+
+[data-surface="skeuo"] .stat-card__value,
+[data-surface="skeuo"] .app-kpi-value,
+[data-surface="skeuo"] .app-big-number {
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.07),
+    0 3px 8px rgba(2, 4, 12, 0.55);
+}
+
+[data-surface="skeuo"][data-theme="light"] .app-view-title,
+[data-surface="skeuo"][data-theme="light"] .app-title,
+[data-surface="skeuo"][data-theme="light"] .stat-card__value,
+[data-surface="skeuo"][data-theme="light"] .app-kpi-value,
+[data-surface="skeuo"][data-theme="light"] .app-big-number {
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.8),
+    0 1px 2px rgba(74, 54, 30, 0.14);
+}
+
+/* ==========================================================================
+   11. Toast a alerty - vystupujici plakety
+   ========================================================================== */
+
+[data-surface="skeuo"] .app-toast {
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  box-shadow:
+    var(--skeuo-edge-hi),
+    var(--skeuo-edge-lo),
+    0 4px 14px rgba(2, 4, 12, 0.5),
+    0 12px 32px rgba(2, 4, 12, 0.4);
+}
+
+/* ==========================================================================
+   12. Scrollbar - zapustena vodici draha
+   ========================================================================== */
+
+[data-surface="skeuo"] ::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+[data-surface="skeuo"] ::-webkit-scrollbar-track {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.08)),
+    var(--surface);
+  box-shadow: inset 0 1px 3px rgba(2, 4, 12, 0.4);
+}
+
+[data-surface="skeuo"] ::-webkit-scrollbar-thumb {
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.04) 50%,
+      rgba(0, 0, 0, 0.18) 100%),
+    var(--surface-3);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+}
+
+[data-surface="skeuo"] ::-webkit-scrollbar-thumb:hover {
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.2) 0%,
+      rgba(255, 255, 255, 0.07) 50%,
+      rgba(0, 0, 0, 0.12) 100%),
+    var(--surface-3);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+/* ==========================================================================
+   13. Zesileni fyzikalniho efektu - hlubsi vrstvy po vizualni kontrole
+   ========================================================================== */
+
+/* Karty: vicevrstvy zdvih - spodni kontaktni stin + hluboka ambientni cast. */
+[data-surface="skeuo"] .app-card,
+[data-surface="skeuo"] .stat-card,
+[data-surface="skeuo"] .menu-tile,
+[data-surface="skeuo"] .stat-tile,
+[data-surface="skeuo"] .app-list,
+[data-surface="skeuo"] .bento-card,
+[data-surface="skeuo"] .streak-card,
+[data-surface="skeuo"] .activity-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.19),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+    0 1px 2px rgba(2, 4, 12, 0.6),
+    0 8px 22px rgba(2, 4, 12, 0.5),
+    0 22px 55px rgba(2, 4, 12, 0.38);
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.085) 0%,
+      rgba(255, 255, 255, 0.022) 38%,
+      rgba(0, 0, 0, 0.05) 72%,
+      rgba(0, 0, 0, 0.16) 100%),
+    var(--surface-2);
+}
+
+[data-surface="skeuo"][data-theme="light"] .app-card,
+[data-surface="skeuo"][data-theme="light"] .stat-card,
+[data-surface="skeuo"][data-theme="light"] .menu-tile,
+[data-surface="skeuo"][data-theme="light"] .stat-tile,
+[data-surface="skeuo"][data-theme="light"] .app-list,
+[data-surface="skeuo"][data-theme="light"] .bento-card,
+[data-surface="skeuo"][data-theme="light"] .streak-card,
+[data-surface="skeuo"][data-theme="light"] .activity-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(74, 54, 30, 0.18),
+    0 1px 2px rgba(74, 54, 30, 0.2),
+    0 8px 20px rgba(74, 54, 30, 0.16),
+    0 20px 44px rgba(74, 54, 30, 0.12);
+}
+
+/* ==========================================================================
+   14. Kanban sloupce - zahloubene zasobniky; karty uvnitr vystupuji
+   ========================================================================== */
+
+[data-surface="skeuo"] [class*="kanban-column"],
+[data-surface="skeuo"] .kanban__column,
+[data-surface="skeuo"] .kanban-column {
+  background:
+    linear-gradient(180deg,
+      rgba(0, 0, 0, 0.3) 0%,
+      rgba(0, 0, 0, 0.14) 100%),
+    var(--surface);
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  box-shadow:
+    inset 0 2px 6px rgba(2, 4, 12, 0.55),
+    inset 0 1px 2px rgba(2, 4, 12, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+}
+
+[data-surface="skeuo"][data-theme="light"] [class*="kanban-column"],
+[data-surface="skeuo"][data-theme="light"] .kanban__column,
+[data-surface="skeuo"][data-theme="light"] .kanban-column {
+  border: 1px solid rgba(74, 54, 30, 0.2);
+  box-shadow:
+    inset 0 2px 5px rgba(74, 54, 30, 0.2),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* ==========================================================================
+   15. Timer a velka cisla - vakuove LCD v zapustenem panelu
+   ========================================================================== */
+
+[data-surface="skeuo"] [class*="timer-display"],
+[data-surface="skeuo"] .timer-display,
+[data-surface="skeuo"] [class*="time-display"] {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--accent-2);
+  text-shadow:
+    0 0 8px rgba(56, 189, 248, 0.55),
+    0 0 20px rgba(56, 189, 248, 0.3),
+    0 1px 0 rgba(0, 0, 0, 0.8);
+}
+
+/* ==========================================================================
+   16. Filter/segment prepinace - mechanicka packa s vybranym vlys
+   ========================================================================== */
+
+[data-surface="skeuo"] .app-tab,
+[data-surface="skeuo"] [class*="segment"],
+[data-surface="skeuo"] [class*="filter-btn"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    0 1px 2px rgba(2, 4, 12, 0.35);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+}
+
+[data-surface="skeuo"] .app-tab[aria-selected="true"],
+[data-surface="skeuo"] .app-tab[data-active="true"],
+[data-surface="skeuo"] [class*="segment"][data-active="true"] {
+  box-shadow:
+    inset 0 2px 4px rgba(2, 4, 12, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  background:
+    linear-gradient(180deg,
+      rgba(0, 0, 0, 0.24) 0%,
+      rgba(0, 0, 0, 0.08) 100%),
+    var(--accent-soft);
+}
+
+/* ==========================================================================
+   17. Hrany tabulek a listu - ryhovane oddeleni
+   ========================================================================== */
+
+[data-surface="skeuo"] .app-list-item {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.35);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+[data-surface="skeuo"][data-theme="light"] .app-list-item {
+  border-bottom: 1px solid rgba(74, 54, 30, 0.14);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* ==========================================================================
+   18. Search pill - zapustena zdinka
+   ========================================================================== */
+
+[data-surface="skeuo"] .app-search-pill {
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  background:
+    linear-gradient(180deg,
+      rgba(0, 0, 0, 0.26) 0%,
+      rgba(0, 0, 0, 0.1) 100%),
+    var(--surface);
+  box-shadow:
+    inset 0 2px 4px rgba(2, 4, 12, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+}
+
+[data-surface="skeuo"][data-theme="light"] .app-search-pill {
+  border: 1px solid rgba(74, 54, 30, 0.22);
+  box-shadow:
+    inset 0 2px 4px rgba(74, 54, 30, 0.16),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* ==========================================================================
+   19. Gauge / kruhova meridla - fyzicky cifernik
+   ========================================================================== */
+
+[data-surface="skeuo"] [class*="gauge"] circle[stroke],
+[data-surface="skeuo"] .gauge-ring {
+  filter: drop-shadow(0 1px 2px rgba(2, 4, 12, 0.5));
+}
+
+[data-surface="skeuo"] [class*="gauge"] {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 6px rgba(2, 4, 12, 0.6);
+}
+
+/* ==========================================================================
+   20. Tlacitka - jemne ostreni hrany pri najeti pro mechanicky feeling
+   ========================================================================== */
+
+[data-surface="skeuo"] button {
+  transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+
+/* ==========================================================================
+   21. Vysokokontrastni finalni vrstva - dramaticky svetelny model
+   ========================================================================== */
+
+/* Hlavni karty: vyrazna horni odrazova hrana + hluboka spodni vrstva. */
+[data-surface="skeuo"] .app-card,
+[data-surface="skeuo"] .stat-card,
+[data-surface="skeuo"] .menu-tile,
+[data-surface="skeuo"] .stat-tile,
+[data-surface="skeuo"] .app-list,
+[data-surface="skeuo"] .bento-card,
+[data-surface="skeuo"] .streak-card,
+[data-surface="skeuo"] .activity-card {
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.13) 0%,
+      rgba(255, 255, 255, 0.035) 34%,
+      rgba(255, 255, 255, 0) 52%,
+      rgba(0, 0, 0, 0.10) 78%,
+      rgba(0, 0, 0, 0.24) 100%),
+    var(--surface-2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 1px 1px rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    0 1px 2px rgba(2, 4, 12, 0.65),
+    0 10px 26px rgba(2, 4, 12, 0.55),
+    0 26px 60px rgba(2, 4, 12, 0.42);
+}
+
+/* Vnitrni panely v kartach (networth rozpad, ukazatele) - zapustene zlabky. */
+[data-surface="skeuo"] .networth-hero,
+[data-surface="skeuo"] [class*="networth"] [class*="item"],
+[data-surface="skeuo"] .bento-card [class*="mini"],
+[data-surface="skeuo"] .cash-forecast,
+[data-surface="skeuo"] [class*="stat-detail"] {
+  background:
+    linear-gradient(180deg,
+      rgba(0, 0, 0, 0.34) 0%,
+      rgba(0, 0, 0, 0.16) 100%),
+    var(--surface);
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  border-radius: var(--radius-control);
+  box-shadow:
+    inset 0 2px 6px rgba(2, 4, 12, 0.55),
+    inset 0 1px 2px rgba(2, 4, 12, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Networth progress bar - zahloubena draska s lesklou vlozkou. */
+[data-surface="skeuo"] .networth-bar {
+  background:
+    linear-gradient(180deg,
+      rgba(0, 0, 0, 0.42) 0%,
+      rgba(0, 0, 0, 0.18) 100%);
+  border-radius: var(--radius-capsule);
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  box-shadow:
+    inset 0 2px 4px rgba(2, 4, 12, 0.6),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  padding: 2px;
+}
+
+[data-surface="skeuo"] .networth-bar__segment {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+    0 1px 3px rgba(2, 4, 12, 0.5);
+  background-image:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.3) 0%,
+      rgba(255, 255, 255, 0.02) 50%,
+      rgba(0, 0, 0, 0.24) 100%);
+}
+
+/* Gauge - zapusteny cifernik s kovovym rameckem. */
+[data-surface="skeuo"] .gauge {
+  filter: drop-shadow(0 2px 5px rgba(2, 4, 12, 0.55)) drop-shadow(0 8px 18px rgba(2, 4, 12, 0.35));
+}
+
+/* ==========================================================================
+   22. Akcentove glosy na tlacitkach - vyraznejsi plasticky lesk
+   ========================================================================== */
+
+[data-surface="skeuo"] .app-cta-btn--primary {
+  background:
+    radial-gradient(120% 160% at 50% -20%,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.10) 42%,
+      transparent 55%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.10) 0%,
+      rgba(0, 0, 0, 0.05) 55%,
+      rgba(0, 0, 0, 0.3) 100%),
+    var(--accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    inset 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset -1px 0 0 rgba(0, 0, 0, 0.18),
+    0 1px 2px rgba(2, 4, 12, 0.55),
+    0 6px 18px rgba(10, 132, 255, 0.38),
+    0 14px 34px rgba(2, 4, 12, 0.35);
+}
+
+/* Sekundarni tlacitka - matny metalik tvrzeny povrch. */
+[data-surface="skeuo"] .app-cta-btn:not(.app-cta-btn--primary),
+[data-surface="skeuo"] .app-cta-btn--secondary,
+[data-surface="skeuo"] .record-action {
+  background:
+    radial-gradient(120% 150% at 50% -30%,
+      rgba(255, 255, 255, 0.20) 0%,
+      rgba(255, 255, 255, 0.04) 45%,
+      transparent 60%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.05) 0%,
+      rgba(0, 0, 0, 0.06) 55%,
+      rgba(0, 0, 0, 0.26) 100%),
+    var(--surface-3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.38),
+    0 1px 2px rgba(2, 4, 12, 0.5),
+    0 5px 12px rgba(2, 4, 12, 0.32);
+}
+
+/* ==========================================================================
+   23. Aktivni sidebar polozka - vyrazne zapustena vlozka s akcentnim LED
+   ========================================================================== */
+
+[data-surface="skeuo"] .app-sidebar__item[aria-current="page"],
+[data-surface="skeuo"] .app-sidebar__item[aria-current] {
+  position: relative;
+  background:
+    linear-gradient(180deg,
+      rgba(0, 0, 0, 0.34) 0%,
+      rgba(0, 0, 0, 0.14) 100%),
+    var(--surface-3);
+  box-shadow:
+    inset 0 2px 5px rgba(2, 4, 12, 0.55),
+    inset 0 1px 2px rgba(2, 4, 12, 0.45),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.09);
+}
+
+[data-surface="skeuo"] .app-sidebar__item[aria-current="page"]::before,
+[data-surface="skeuo"] .app-sidebar__item[aria-current]::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 60%;
+  border-radius: 3px;
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.5) 0%,
+      var(--accent) 30%,
+      var(--accent) 100%);
+  box-shadow:
+    0 0 8px rgba(10, 132, 255, 0.75),
+    0 0 16px rgba(10, 132, 255, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* ==========================================================================
+   24. Popisky sekci - razena microtype
+   ========================================================================== */
+
+[data-surface="skeuo"] .app-sidebar__group-title,
+[data-surface="skeuo"] .bento-eyebrow,
+[data-surface="skeuo"] .stat-card__label {
+  letter-spacing: 0.09em;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.05),
+    0 1px 2px rgba(2, 4, 12, 0.7);
+}
+
+/* ==========================================================================
+   25. Select a dropdowny - lisovana placka
+   ========================================================================== */
+
+[data-surface="skeuo"] select {
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.02) 45%,
+      rgba(0, 0, 0, 0.22) 100%),
+    var(--surface-3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 1px 2px rgba(2, 4, 12, 0.45);
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   26. Posledni stupen svetelneho modelu - extremne citelny relief
+   ========================================================================== */
+
+[data-surface="skeuo"] .app-card,
+[data-surface="skeuo"] .stat-card,
+[data-surface="skeuo"] .menu-tile,
+[data-surface="skeuo"] .stat-tile,
+[data-surface="skeuo"] .app-list,
+[data-surface="skeuo"] .bento-card,
+[data-surface="skeuo"] .streak-card,
+[data-surface="skeuo"] .activity-card {
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.05) 30%,
+      rgba(255, 255, 255, 0) 50%,
+      rgba(0, 0, 0, 0.14) 75%,
+      rgba(0, 0, 0, 0.32) 100%),
+    var(--surface-2);
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 2px 3px rgba(255, 255, 255, 0.06),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.65),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.2),
+    0 1px 2px rgba(2, 4, 12, 0.7),
+    0 12px 28px rgba(2, 4, 12, 0.6),
+    0 28px 64px rgba(2, 4, 12, 0.5);
+}
+
+[data-surface="skeuo"][data-theme="light"] .app-card,
+[data-surface="skeuo"][data-theme="light"] .stat-card,
+[data-surface="skeuo"][data-theme="light"] .menu-tile,
+[data-surface="skeuo"][data-theme="light"] .stat-tile,
+[data-surface="skeuo"][data-theme="light"] .app-list,
+[data-surface="skeuo"][data-theme="light"] .bento-card,
+[data-surface="skeuo"][data-theme="light"] .streak-card,
+[data-surface="skeuo"][data-theme="light"] .activity-card {
+  border: 1px solid rgba(74, 54, 30, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(74, 54, 30, 0.22),
+    0 1px 2px rgba(74, 54, 30, 0.24),
+    0 10px 24px rgba(74, 54, 30, 0.18),
+    0 24px 50px rgba(74, 54, 30, 0.14);
+}
+
+/* Platno pozadi - hlubsi vineta pro kontrast vuci kartam */
+[data-surface="skeuo"] .app-shell {
+  background:
+    radial-gradient(1500px 900px at 20% -12%, rgba(66, 134, 255, 0.09), transparent 55%),
+    radial-gradient(1100px 800px at 90% 112%, rgba(167, 139, 250, 0.06), transparent 60%),
+    var(--skeuo-grain-url),
+    linear-gradient(180deg, #10141d 0%, #0b0e15 40%, #05070c 100%);
+}
+
+/* ==========================================================================
+   27. MUI komponenty - jednotny skeuomorfni vzhled pres material vrstvu
+   ========================================================================== */
+
+[data-surface="skeuo"] .MuiButton-root,
+[data-surface="skeuo"] .MuiIconButton-root {
+  border-radius: var(--radius-capsule);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+  transition: filter 140ms ease, box-shadow 140ms ease, transform 90ms ease;
+}
+
+[data-surface="skeuo"] .MuiButton-contained {
+  background:
+    radial-gradient(120% 160% at 50% -20%,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.10) 42%,
+      transparent 55%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.10) 0%,
+      rgba(0, 0, 0, 0.05) 55%,
+      rgba(0, 0, 0, 0.3) 100%),
+    var(--accent) !important;
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    0 1px 2px rgba(2, 4, 12, 0.55),
+    0 6px 18px rgba(10, 132, 255, 0.38) !important;
+}
+
+[data-surface="skeuo"] .MuiButton-contained:hover {
+  filter: brightness(1.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.3),
+    0 1px 2px rgba(2, 4, 12, 0.55),
+    0 8px 22px rgba(10, 132, 255, 0.5) !important;
+}
+
+[data-surface="skeuo"] .MuiButton-contained:active {
+  transform: translateY(1px) scale(0.99);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.45),
+    inset 0 1px 2px rgba(0, 0, 0, 0.55) !important;
+}
+
+[data-surface="skeuo"] .MuiButton-outlined {
+  background:
+    radial-gradient(120% 150% at 50% -30%,
+      rgba(255, 255, 255, 0.20) 0%,
+      rgba(255, 255, 255, 0.04) 45%,
+      transparent 60%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.05) 0%,
+      rgba(0, 0, 0, 0.06) 55%,
+      rgba(0, 0, 0, 0.26) 100%),
+    var(--surface-3) !important;
+  border: 1px solid rgba(0, 0, 0, 0.5) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.38),
+    0 1px 2px rgba(2, 4, 12, 0.5),
+    0 5px 12px rgba(2, 4, 12, 0.32);
+}
+
+[data-surface="skeuo"] .MuiButton-outlined:hover {
+  filter: brightness(1.12);
+  background:
+    radial-gradient(120% 150% at 50% -30%,
+      rgba(255, 255, 255, 0.26) 0%,
+      rgba(255, 255, 255, 0.06) 45%,
+      transparent 60%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(0, 0, 0, 0.04) 55%,
+      rgba(0, 0, 0, 0.2) 100%),
+    var(--surface-3) !important;
+}
+
+[data-surface="skeuo"] .MuiButton-outlined:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px rgba(2, 4, 12, 0.5),
+    inset 0 1px 2px rgba(2, 4, 12, 0.55);
+}
+
+/* MUI textove inputy - zapustene zlabky */
+[data-surface="skeuo"] .MuiOutlinedInput-root {
+  background:
+    linear-gradient(180deg,
+      rgba(0, 0, 0, 0.24) 0%,
+      rgba(0, 0, 0, 0.10) 100%),
+    var(--surface);
+  box-shadow:
+    inset 0 2px 4px rgba(2, 4, 12, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+}
+
+[data-surface="skeuo"] .MuiOutlinedInput-notchedOutline {
+  border-color: rgba(0, 0, 0, 0.5) !important;
+}
+
+[data-surface="skeuo"] .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: var(--accent) !important;
+}
+
+[data-surface="skeuo"] .MuiOutlinedInput-root.Mui-focused {
+  box-shadow:
+    inset 0 2px 4px rgba(2, 4, 12, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+    0 0 0 3px var(--accent-soft);
+}
+
+/* MUI select v timeru a filtrech - lisovana placka */
+[data-surface="skeuo"] .MuiSelect-select {
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+/* MUI chips - vlys */
+[data-surface="skeuo"] .MuiChip-root {
+  box-shadow:
+    inset 0 1px 2px rgba(2, 4, 12, 0.4),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* MUI prepinace - mechanicky slide */
+[data-surface="skeuo"] .MuiSwitch-track {
+  box-shadow:
+    inset 0 2px 3px rgba(2, 4, 12, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+}
+
+[data-surface="skeuo"] .MuiSwitch-thumb {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+    0 2px 5px rgba(2, 4, 12, 0.5) !important;
+}

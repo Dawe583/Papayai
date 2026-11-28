@@ -367,13 +367,18 @@ test("createTheme with buildAppThemeOptions builds valid MUI themes for every pa
   );
   assert.equal(soft.shape.borderRadius, 16);
   assert.equal(MODE_OPTIONS.length, 3);
-  assert.equal(SURFACE_OPTIONS.length, 3);
+  assert.equal(SURFACE_OPTIONS.length, 4);
   assert.equal(CORNER_OPTIONS.length, 3);
   assert.equal(DENSITY_OPTIONS.length, 2);
   assert.deepEqual(
     FONT_OPTIONS.map((o) => o.id),
     ["apple", "editorial", "terminal"]
   );
+  assert.deepEqual(
+    SURFACE_OPTIONS.map((o) => o.id),
+    ["skeuo", "glass", "matte", "oled"]
+  );
+
 
   const editorialMui = createTheme(
     buildAppThemeOptions("dark", { font: "editorial" })
