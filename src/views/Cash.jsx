@@ -782,7 +782,13 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     setInvoiceForm(null);
   };
 
+  /* Dvojklik behem jednoho render cyklu by vytvoril duplicitni platby:
+     maPropojenouPlatbu cte store snapshot, ktery prvni zapis jeste nevi.
+     Pending ref blokujeme az do dalsiho renderu (review views medium). */
+  const paidInFlight = useRef(new Set());
   const oznacitZaplaceno = (invoice) => {
+    if (!invoice || paidInFlight.current.has(String(invoice.id))) return;
+    paidInFlight.current.add(String(invoice.id));
     const dnesni = localDate();
     updateRecord("invoices", invoice.id, { stav: "paid", zaplaceno: dnesni });
     if (!maPropojenouPlatbu(invoice)) {
@@ -829,6 +835,13 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         const currency = data.mena || "CZK";
         if (currency !== "CZK") {
           const quote = quotes.get(`${currency}:${row.zaplaceno}`);
+          /* Historicky kurz muze chybet (vila v API datech): NaN rate by se
+             zapsal do castkaCzk a rozbil vsechny nasledne soucty. Radky bez
+             validniho kurzu import selze jako celek - uzivatel opravi vstup
+             nebo zvoli jiny zdroj (review views medium). */
+          if (!quote || !Number.isFinite(quote.rate) || quote.rate <= 0) {
+            throw new Error("missing-rate");
+          }
           const converted = Math.round((Math.abs(castka(row)) * quote.rate + Number.EPSILON) * 100) / 100;
           data.kurzDatum = quote.date;
           data.kurzProDatum = quote.forDate;
@@ -849,8 +862,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           ? addRecords("payments", unique.rows)
           : unique.rows.map((row) => addRecord("payments", row));
       const undoIds = cashCsvUndoIds(created);
-      if (undoIds.length > 0) setCsvImportUndoBatches((current) => [{ ids: undoIds }, ...current]);
-
+      const autoPaid = [];
       const matchedAmounts = new Map();
       for (const row of unique.rows) {
         const invoiceId = row.data && row.data.faktura;
@@ -879,7 +891,18 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         if (alreadyLinked + matchedTotal >= Math.abs(castka(invoice)) - 0.009) {
           const paidDate = matchedRows.map((row) => row.zaplaceno).sort().at(-1) || dnes;
           updateRecord("invoices", invoice.id, { stav: "paid", zaplaceno: paidDate });
+          /* Undo batch si pamatuje auto-paid faktury vcetne predchoziho stavu,
+             jinak by zruseni importu nechalo fakturu zaplacenou bez platby
+             (review views medium). */
+          autoPaid.push({
+            id: invoice.id,
+            stav: invoice.stav || "unpaid",
+            zaplaceno: invoice.zaplaceno || null,
+          });
         }
+      }
+      if (undoIds.length > 0) {
+        setCsvImportUndoBatches((current) => [{ ids: undoIds, autoPaidInvoices: autoPaid }, ...current]);
       }
       notify(`Imported ${unique.rows.length} payment${unique.rows.length === 1 ? "" : "s"}; skipped ${unique.duplicateCount} duplicate${unique.duplicateCount === 1 ? "" : "s"}`, "success");
       setCsvOpen(false);
@@ -897,6 +920,23 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     const removedIds = new Set(cashCsvUndoIds(removePaymentRecords(idsToRemove)));
     const remainingIds = idsToRemove.filter((id) => !removedIds.has(id));
     const removedCount = removedIds.size;
+
+    /* Auto-paid faktury se vrati do predchoziho stavu, kdyz se jeji platby
+       odstranily - jinak zustane zaplacena bez jedine platby (review views). */
+    if (removedCount > 0 && Array.isArray(batch.autoPaidInvoices)) {
+      const currentPayments = payments.filter((payment) => !removedIds.has(payment.id));
+      for (const entry of batch.autoPaidInvoices) {
+        const stillLinked = currentPayments.some(
+          (payment) =>
+            payment.data &&
+            payment.data.faktura &&
+            String(payment.data.faktura) === String(entry.id)
+        );
+        if (!stillLinked) {
+          updateRecord("invoices", entry.id, { stav: entry.stav, zaplaceno: entry.zaplaceno });
+        }
+      }
+    }
 
     if (remainingIds.length === 0) {
       setCsvImportUndoBatches((current) => current.filter((item) => item !== batch));
