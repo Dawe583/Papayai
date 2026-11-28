@@ -20,6 +20,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import ContactsPanel from "./ContactsPanel";
 import { clientFinancials } from "../data/finance";
 import { dateLabel, money } from "../data/format";
 import {
@@ -207,6 +208,9 @@ export default function ClientInspector({
   onLogActivity,
   onDeleteActivity,
   onNotify,
+  contacts = [],
+  onAddContact,
+  onDeleteContact,
 }) {
   const closeBtnRef = useRef(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -534,6 +538,14 @@ export default function ClientInspector({
               </div>
             ) : null}
           </section>
+
+          {/* D110 B6: kontaktni osoby klienta (multi-contact) */}
+          <ContactsPanel
+            client={client}
+            contacts={contacts}
+            onAdd={onAddContact}
+            onDelete={onDeleteContact}
+          />
 
           {/* Souhrn hodnoty klienta */}
           <section className="inspector-section" aria-labelledby="client-value-heading">

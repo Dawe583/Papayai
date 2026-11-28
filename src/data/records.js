@@ -444,6 +444,30 @@ export function clientFields(input, existingData) {
   };
 }
 
+/* D110 B6 - kontaktni osoby (kolekce contacts / tabulka kontakty).
+   Multi-contact support: kazdy klient muze mit nekolik osob s roli,
+   mailem a telefonem. Misto plaintext kontakt sloupce, ktery zustava
+   legacy fallback. */
+export function validateContact(input) {
+  const v = input || {};
+  const errors = {};
+  if (orez(v.jmeno) === "") errors.jmeno = "Enter a contact name.";
+  return errors;
+}
+
+export function contactFields(input, existingData) {
+  const v = input || {};
+  const data = kopieDat(existingData);
+  return {
+    klient: textNeboNull(v.klient),
+    jmeno: orez(v.jmeno),
+    role: textNeboNull(v.role),
+    mail: textNeboNull(v.mail),
+    tel: textNeboNull(v.tel),
+    data,
+  };
+}
+
 const DRUHY_PLATBY = ["income", "expense"];
 const STAVY_FAKTURY = ["unpaid", "paid"];
 const CYKLY_PREDPLATNE = ["monthly", "yearly"];
@@ -499,6 +523,9 @@ export function validatePayment(input) {
 
 /* Prevod platby na sloupce tabulky platby. Znamenko castky a data.typ drzi
    shodu s metrics.js i Cash.jsx, popis je v data.popis. */
+/* D110 B2: DPH rozpad pro platce DPH. castka = castka VCETNE DPH (workflow
+   OSVC), sazba v %; zaklad a dph se dopocitaji. Bez sazby se rozpad maze -
+   neplatce DPH rozpad neeviduje vubec. */
 export function paymentFields(input, existingData) {
   const v = input || {};
   const kind = orez(v.druh) === "expense" ? "expense" : "income";
@@ -506,12 +533,27 @@ export function paymentFields(input, existingData) {
   const data = kopieDat(existingData);
   data.popis = orez(v.popis);
   data.typ = kind;
+
+  const rateRaw = orez(v.sazba);
+  const rate = rateRaw === "" ? null : Number(rateRaw);
+  let zaklad = null;
+  let dph = null;
+  let sazba = null;
+  if (rate !== null && Number.isFinite(rate) && rate > 0 && amount > 0) {
+    sazba = rate;
+    zaklad = Math.round((amount / (1 + rate / 100)) * 100) / 100;
+    dph = Math.round((amount - zaklad) * 100) / 100;
+  }
+
   return {
     zakazka: textNeboNull(v.zakazka),
     cislo: textNeboNull(v.cislo),
     castka: kind === "expense" ? -amount : amount,
     druh: kind,
     zaplaceno: orez(v.zaplaceno),
+    zaklad,
+    sazba,
+    dph,
     data,
   };
 }

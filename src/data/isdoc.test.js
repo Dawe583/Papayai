@@ -1,0 +1,96 @@
+/* D110 B4 - testy ISDOC exportu. Bez site, validace struktury textove.
+   Spusteni: node --test src/data/isdoc.test.js */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildIsdocInvoice, invoiceAmountCzk } from "./isdoc.js";
+
+const PROFILE = {
+  companyName: "David Novak",
+  ico: "12345678",
+  dic: "CZ12345678",
+  iban: "CZ6508000000192000145399",
+  address: "Hlavni 1, 110 00 Praha 1",
+  vatPayer: false,
+};
+
+const INVOICE = {
+  id: "inv-1",
+  cislo: "2026/007",
+  castka: 12500,
+  vystaveno: "2026-11-15",
+  splatnost: "2026-11-29",
+  stav: "unpaid",
+  data: { popis: "SEO retainer - November" },
+};
+
+const BUYER = { name: "Klient s.r.o.", ico: "87654321", dic: "CZ87654321", address: "Vedlejsi 2, 602 00 Brno" };
+
+test("buildIsdocInvoice: validni ISDOC pro neplatce DPH", () => {
+  const out = buildIsdocInvoice(INVOICE, PROFILE, BUYER);
+  assert.equal(out.ok, true);
+  assert.match(out.xml, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
+  assert.match(out.xml, /<Invoice xmlns="http:\/\/isdoc\.cz\/namespace\/2013" version="6\.0\.2">/);
+  assert.match(out.xml, /<ID>2026\/007<\/ID>/);
+  assert.match(out.xml, /<IssueDate>2026-11-15<\/IssueDate>/);
+  assert.match(out.xml, /<VATApplicable>false<\/VATApplicable>/);
+  assert.match(out.xml, /<PercentInvoiced>0\.00<\/PercentInvoiced>/);
+  assert.match(out.xml, /<PayableAmount>12500\.00<\/PayableAmount>/);
+  assert.match(out.xml, /<Name>David Novak<\/Name>/);
+  assert.match(out.xml, /<Name>Klient s\.r\.o\.<\/Name>/);
+  assert.match(out.xml, /<ID>CZ6508000000192000145399<\/ID>/);
+  /* variabilni symbol: cislice z cisla, max 10 - 2026007 */
+  assert.match(out.xml, /<VariableSymbol>2026007<\/VariableSymbol>/);
+  assert.match(out.xml, /<PaymentDueDate>2026-11-29<\/PaymentDueDate>/);
+});
+
+test("buildIsdocInvoice: XML escaping specialnich znaku", () => {
+  const inv = { ...INVOICE, data: { popis: 'Sluzba <A&B> "test"' } };
+  const out = buildIsdocInvoice(inv, PROFILE, BUYER);
+  assert.match(out.xml, /Sluzba &lt;A&amp;B&gt; &quot;test&quot;/);
+  assert.ok(!out.xml.includes("<A&B>"));
+});
+
+test("buildIsdocInvoice: VAT payer s explicitni sazbou", () => {
+  const vatProfile = { ...PROFILE, vatPayer: true };
+  const inv = { ...INVOICE, castka: 12100, data: { popis: "Prace", dphSazba: 21 } };
+  const out = buildIsdocInvoice(inv, vatProfile, BUYER);
+  assert.equal(out.ok, true);
+  assert.match(out.xml, /<VATApplicable>true<\/VATApplicable>/);
+  /* 12100 s DPH 21% -> zaklad 10000, dan 2100 */
+  assert.match(out.xml, /<TaxableAmount>10000\.00<\/TaxableAmount>/);
+  assert.match(out.xml, /<TaxAmount>2100\.00<\/TaxAmount>/);
+});
+
+test("buildIsdocInvoice: chybejici minimum = error, ne vadne XML", () => {
+  assert.equal(buildIsdocInvoice(null, PROFILE, BUYER).ok, false);
+  assert.equal(buildIsdocInvoice({ ...INVOICE, cislo: null }, PROFILE, BUYER).ok, false);
+  assert.equal(buildIsdocInvoice({ ...INVOICE, vystaveno: null }, PROFILE, BUYER).ok, false);
+  assert.equal(buildIsdocInvoice({ ...INVOICE, castka: 0 }, PROFILE, BUYER).ok, false);
+  assert.equal(buildIsdocInvoice(INVOICE, { ...PROFILE, companyName: "", ownerName: "" }, BUYER).ok, false);
+});
+
+test("buildIsdocInvoice: bez klienta unnamed, bez IBANu bez ID", () => {
+  const out = buildIsdocInvoice(INVOICE, { ...PROFILE, iban: "" }, null);
+  assert.equal(out.ok, true);
+  assert.match(out.xml, /<Name>Unnamed customer<\/Name>/);
+  assert.ok(!out.xml.includes("<ID>CZ6508000000192000145399</ID>"));
+});
+
+test("buildIsdocInvoice: hodinova faktura z time trackingu ma HUR mnozstvi", () => {
+  const inv = { ...INVOICE, data: { popis: "Time", hours: 3.5, hourlyRate: 1500 }, castka: 5250 };
+  const out = buildIsdocInvoice(inv, PROFILE, BUYER);
+  assert.match(out.xml, /<InvoicedQuantity unitCode="HUR">3\.5<\/InvoicedQuantity>/);
+});
+
+test("invoiceAmountCzk: FX faktura pouzije zamcenou castkaCzk", () => {
+  const fx = { castka: 500, data: { mena: "EUR", castkaCzk: 12450.5 } };
+  assert.equal(invoiceAmountCzk(fx), 12450.5);
+  assert.equal(invoiceAmountCzk({ castka: 500, data: {} }), 500);
+  assert.equal(invoiceAmountCzk({ castka: "abc" }), 0);
+});
+
+test("buildIsdocInvoice: FX faktura exportuje CZK hodnotu", () => {
+  const fx = { ...INVOICE, castka: 500, data: { popis: "EUR work", mena: "EUR", castkaCzk: 12450 } };
+  const out = buildIsdocInvoice(fx, PROFILE, BUYER);
+  assert.match(out.xml, /<PayableAmount>12450\.00<\/PayableAmount>/);
+});

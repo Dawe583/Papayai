@@ -1,0 +1,99 @@
+/* D110 B5 - upominky overdue faktur. Loop: faktura -> aging -> akce
+   (pripomenout klienta). Generuje mailto sablonu a payload aktivity do
+   CRM timeline. Cista domena - zadny zapis ani IO. */
+
+function text(value) {
+  return value === null || value === undefined ? "" : String(value).trim();
+}
+
+function daysOverdue(invoice, today) {
+  const due = text(invoice && invoice.splatnost).slice(0, 10);
+  if (!due || !today) return 0;
+  const dueMs = Date.parse(due + "T00:00:00Z");
+  const todayMs = Date.parse(today.slice(0, 10) + "T00:00:00Z");
+  if (!Number.isFinite(dueMs) || !Number.isFinite(todayMs)) return 0;
+  return Math.max(0, Math.round((todayMs - dueMs) / 86400000));
+}
+
+/* Formatovani castky pro e-mail: tisice oddelene normalni mezerou (ne
+   nedelitelnou z locale - v plaintext mailu se spatne kopiruje), koruna
+   cesky. 12500 -> "12 500 Kč". */
+function fmtCzk(n) {
+  const num = Number(n);
+  if (!Number.isFinite(num)) return "";
+  const grouped = String(Math.round(num)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return grouped + " Kč";
+}
+
+/* Je faktura po splatnosti a nezaplacena - kandidat na upominku. */
+export function isReminderCandidate(invoice, today) {
+  if (!invoice || invoice.smazano) return false;
+  const stav = text(invoice.stav).toLowerCase();
+  if (stav === "paid" || invoice.zaplaceno) return false;
+  return daysOverdue(invoice, today) > 0;
+}
+
+/* Obsah upominkoveho e-mailu. Zpusobuje se jen plain text - mailto nepodporuje HTML. */
+export function buildReminderEmail(invoice, { clientName, issuerName, today } = {}) {
+  if (!invoice) return null;
+  const cislo = text(invoice.cislo) || "(no number)";
+  const client = text(clientName) || "there";
+  const issuer = text(issuerName) || "";
+  const overdue = daysOverdue(invoice, today);
+  const amount = fmtCzk(invoice.castka);
+  const due = text(invoice.splatnost).slice(0, 10);
+  const subject = "Reminder: invoice " + cislo + (overdue > 0 ? " overdue" : "");
+  const lines = [
+    "Hello " + client + ",",
+    "",
+    "this is a friendly reminder that invoice " + cislo +
+      (amount ? " for " + amount : "") +
+      (due ? " was due on " + due : "") +
+      (overdue > 0 ? " (" + overdue + " days overdue)" : "") +
+      " and is still unpaid.",
+    "",
+    "If you have already sent the payment, please disregard this message.",
+    "Could you let me know when I can expect it?",
+    "",
+    "Thank you,",
+    issuer || "your partner",
+  ];
+  return { subject, body: lines.join("\n") };
+}
+
+/* mailto: href pro e-mail klienta. Prazdny mail = null (UI tlacitko disable). */
+export function reminderMailto(invoice, { clientEmail, clientName, issuerName, today } = {}) {
+  const email = text(clientEmail);
+  if (!email) return null;
+  const mail = buildReminderEmail(invoice, { clientName, issuerName, today });
+  if (!mail) return null;
+  return (
+    "mailto:" + encodeURIComponent(email) +
+    "?subject=" + encodeURIComponent(mail.subject) +
+    "&body=" + encodeURIComponent(mail.body)
+  );
+}
+
+/* Payload aktivity typu Email pro CRM timeline po odeslani upominky.
+   Klient navazany na zakazku/klienta faktury, poznamka shrnuje kontext. */
+export function buildReminderActivity(invoice, { clientId, today } = {}) {
+  if (!invoice || !invoice.id) return null;
+  const cislo = text(invoice.cislo) || "(no number)";
+  const overdue = daysOverdue(invoice, today);
+  return {
+    typ: "Email",
+    klient: clientId || invoice.klient || null,
+    zakazka: invoice.zakazka || null,
+    text: "Payment reminder sent for invoice " + cislo + (overdue > 0 ? " (" + overdue + " days overdue)" : "") + ".",
+    datum: today || null,
+    data: { reminderForInvoice: invoice.id },
+  };
+}
+
+/* E-mail klienta z plaintext kontaktu - bere prvni e-mailovou adresu. */
+export function extractEmail(kontakt) {
+  const raw = text(kontakt);
+  if (!raw) return null;
+  const m = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.exec(raw);
+  return m ? m[0] : null;
+}

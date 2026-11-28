@@ -47,6 +47,11 @@ import CashForecastPanel from "../components/CashForecastPanel";
 import { resolveNextInvoiceNumber } from "../data/invoiceNumbering";
 import { recurringInvoiceQueue, buildRecurringInvoice } from "../data/recurringInvoices";
 import { getSupabase } from "../data/client";
+import { buildIsdocInvoice } from "../data/isdoc";
+import { readCompanyProfile } from "../data/companyProfile";
+import { accountantInvoiceRows, accountantPaymentRows, ACCOUNTANT_INVOICE_COLUMNS, ACCOUNTANT_PAYMENT_COLUMNS } from "../data/accountantExport";
+import { isReminderCandidate, reminderMailto, buildReminderActivity, extractEmail } from "../data/reminders";
+import { activityFields } from "../data/records";
 
 const PAYMENT_FILTERS = ["All", "Income", "Expenses"];
 const INVOICE_FILTERS = ["All", "Unpaid", "Paid"];
@@ -822,6 +827,61 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     }
   };
 
+  /* D110 B5: upominka overdue faktury. Otevře mailto sablonu v mail klientu
+     (zadna automatika - uzivatel posila sam) a zapise aktivitu typu Email do
+     CRM timeline. Loop faktura -> aging -> akce je uzavreny. */
+  const pripomenoutFakturu = (invoice) => {
+    if (!invoice) return;
+    const client = invoice.klient ? clients.find((c) => c && c.id === invoice.klient) : null;
+    const email = client ? extractEmail(client.kontakt) : null;
+    if (!email) {
+      notify("Client has no email in contact details.", "error");
+      return;
+    }
+    const profile = readCompanyProfile(undefined, userId);
+    const issuerName = profile && (profile.ownerName || profile.companyName);
+    const href = reminderMailto(invoice, {
+      clientEmail: email,
+      clientName: client ? client.jmeno || client.name : "",
+      issuerName,
+      today: dnes,
+    });
+    if (!href) {
+      notify("Reminder could not be prepared.", "error");
+      return;
+    }
+    const fields = activityFields(
+      buildReminderActivity(invoice, { clientId: client && client.id, today: new Date() }),
+      new Date()
+    );
+    if (fields) addRecord("activities", fields);
+    window.open(href, "_self");
+  };
+
+  /* D110 B4: ISDOC export jedne faktury. Nevalidni vstupy (bez cisla/data/
+     firemniho profilu) hlasi chybu misto ticheho vadneho XML. */
+  const exportovatIsdoc = (invoice) => {
+    if (!invoice) return;
+    const profile = readCompanyProfile(undefined, userId);
+    const client = invoice.klient ? clients.find((c) => c && c.id === invoice.klient) : null;
+    const buyer = client
+      ? {
+          name: client.jmeno || client.name || "",
+          ico: client.data && client.data.ico,
+          dic: client.data && client.data.dic,
+          address: client.mesto || "",
+        }
+      : null;
+    const result = buildIsdocInvoice(invoice, profile || {}, buyer);
+    if (!result.ok) {
+      notify(result.error, "error");
+      return;
+    }
+    const filename = "isdoc-" + String(invoice.cislo || "faktura").replace(/[^0-9A-Za-z]+/g, "-") + ".xml";
+    downloadText(result.xml, filename, "application/xml;charset=utf-8");
+    notify("ISDOC exported for " + invoice.cislo + ".", "success");
+  };
+
   /* D110 A4: nove fakture bez cisla se prideli cislo ze serverove sekvence
      (RPC dalsi_cislo_faktury). Offline / host bez prihlaseni -> lokalni
      scan max+1 jako provizorium. Edit existujici faktury cislo nemeni.
@@ -879,6 +939,25 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         zakazka: invoice.zakazka || "",
       });
     }
+  };
+
+  /* D110 B3: export pro ucetni - faktury a platby aktualniho roku do dvou
+     CSV se sloupci v CZK (FX pres zamceny kurz). Jeden klik, dva soubory. */
+  const exportovatProUcetni = () => {
+    const rok = dnes.slice(0, 4);
+    const invRows = accountantInvoiceRows(invoices, rok, { clientName: (id) => (id ? jmenoKlienta(id) : "") });
+    const payRows = accountantPaymentRows(payments, rok, { jobName: (id) => (id ? jmenoZakazky(id) : "") });
+    if (invRows.length === 0 && payRows.length === 0) {
+      notify("Nothing to export for " + rok + ".");
+      return;
+    }
+    if (invRows.length > 0) {
+      downloadText(toCSV(invRows, ACCOUNTANT_INVOICE_COLUMNS), "papayai-invoices-" + rok + ".csv", "text/csv;charset=utf-8");
+    }
+    if (payRows.length > 0) {
+      downloadText(toCSV(payRows, ACCOUNTANT_PAYMENT_COLUMNS), "papayai-payments-" + rok + ".csv", "text/csv;charset=utf-8");
+    }
+    notify("Accountant export for " + rok + " downloaded.", "success");
   };
 
   const exportovatCsv = () => {
@@ -1121,6 +1200,14 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           </Button>
           <Button
             variant="outlined"
+            startIcon={<Download size={18} aria-hidden="true" />}
+            disabled={invoices.length === 0 && payments.length === 0}
+            onClick={exportovatProUcetni}
+          >
+            For accountant
+          </Button>
+          <Button
+            variant="outlined"
             startIcon={<FileText size={18} aria-hidden="true" />}
             onClick={() => setReportOpen(true)}
           >
@@ -1333,6 +1420,24 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                     <QrCode size={15} aria-hidden="true" />
                     QR & Invoice
                   </button>
+                  <button
+                    type="button"
+                    className="record-action"
+                    onClick={() => exportovatIsdoc(f)}
+                    aria-label={"ISDOC export for " + nazev}
+                  >
+                    ISDOC
+                  </button>
+                  {isReminderCandidate(f, dnes) ? (
+                    <button
+                      type="button"
+                      className="record-action"
+                      onClick={() => pripomenoutFakturu(f)}
+                      aria-label={"Send payment reminder for " + nazev}
+                    >
+                      Remind
+                    </button>
+                  ) : null}
                   {!zaplaceno && f.id ? (
                     <button
                       type="button"
@@ -1441,6 +1546,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           onSave={ulozitPlatbu}
           onDelete={smazatPlatbu}
           onClose={() => setPaymentForm(null)}
+          vatPayer={Boolean((readCompanyProfile(undefined, userId) || {}).vatPayer)}
         />
       ) : null}
 

@@ -481,6 +481,9 @@ test("paymentFields: sloupce platby se znamenkem a data.popis + kompatibilita s 
     castka: 20000,
     druh: "income",
     zaplaceno: dnes,
+    zaklad: null,
+    sazba: null,
+    dph: null,
     data: { custom: 1, popis: "Retainer", typ: "income" },
   });
 
@@ -501,6 +504,22 @@ test("paymentFields: sloupce platby se znamenkem a data.popis + kompatibilita s 
   /* metrics.js musi rozpoznat prijem i vydaj bez dalsi upravy */
   assert.equal(strainScore({ payments: [prijem, vydaj] }), 20);
   assert.equal(runwayScore({ payments: [prijem, vydaj] }), 25);
+});
+
+test("paymentFields: DPH rozpad se sazbou (D110 B2)", () => {
+  const vat = paymentFields({ popis: "Konzultace", castka: "12100", druh: "income", zaplaceno: "2026-11-28", sazba: "21" });
+  assert.equal(vat.castka, 12100, "castka zustava vcetne DPH");
+  assert.equal(vat.sazba, 21);
+  assert.equal(vat.zaklad, 10000, "zaklad = castka / 1.21");
+  assert.equal(vat.dph, 2100, "dph = rozdil");
+
+  const noVat = paymentFields({ popis: "X", castka: "1000", druh: "income", zaplaceno: "2026-11-28", sazba: "" });
+  assert.equal(noVat.sazba, null, "bez sazby se rozpad neeviduje (neplatce)");
+  assert.equal(noVat.zaklad, null);
+  assert.equal(noVat.dph, null);
+
+  const zeroRate = paymentFields({ popis: "X", castka: "1000", druh: "income", zaplaceno: "2026-11-28", sazba: "0" });
+  assert.equal(zeroRate.zaklad, null, "sazba 0 = bez rozpadu");
 });
 
 /* --- faktury (invoices) --- */
@@ -675,6 +694,9 @@ test("parseCashCSV keeps external references separate from invoice numbers", () 
     castka: 25000,
     druh: "income",
     zaplaceno: "2026-03-01",
+    zaklad: null,
+    sazba: null,
+    dph: null,
     data: {
       popis: 'Acme, Inc. - "Phase 1"',
       typ: "income",
@@ -690,6 +712,9 @@ test("parseCashCSV keeps external references separate from invoice numbers", () 
     castka: -1250.5,
     druh: "expense",
     zaplaceno: "2026-03-02",
+    zaklad: null,
+    sazba: null,
+    dph: null,
     data: {
       popis: "Cloud hosting",
       typ: "expense",

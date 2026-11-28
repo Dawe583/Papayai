@@ -18,6 +18,7 @@ export const SYNC_TABLES = {
   activities: "aktivity",
   proposals: "nabidky",
   contracts: "smlouvy",
+  contacts: "kontakty",
 };
 
 export const SYNC_ORDER = [
@@ -32,6 +33,7 @@ export const SYNC_ORDER = [
   "activities",
   "proposals",
   "contracts",
+  "contacts",
 ];
 
 function str(value) {
@@ -427,6 +429,22 @@ export function toDbRow(collection, record, options = {}) {
       data: baseData,
     };
   }
+  if (collection === "contacts") {
+    const klient = fkOrNull(r.klient, known.clients) || textOrNull(r.klient ?? baseData.klient);
+    baseData.role = textOrNull(r.role ?? baseData.role);
+    if (klient !== null) baseData.klient = klient;
+    else delete baseData.klient;
+    return {
+      ...baseMeta,
+      klient,
+      jmeno: str(r.jmeno ?? baseData.jmeno),
+      role: textOrNull(r.role ?? baseData.role),
+      mail: textOrNull(r.mail ?? baseData.mail),
+      tel: textOrNull(r.tel ?? baseData.tel),
+      data: baseData,
+    };
+  }
+
   throw new Error("Unknown collection: " + collection);
 }
 
@@ -601,6 +619,20 @@ export function fromDbRow(collection, row) {
       konec: dateOrNull(row.konec ?? data.konec),
       stav,
       poznamka: textOrNull(row.poznamka ?? data.poznamka),
+      data,
+    };
+  }
+
+  if (collection === "contacts") {
+    const klient = textOrNull(row.klient ?? data.klient);
+    if (klient !== null) data.klient = klient;
+    return {
+      ...row,
+      klient,
+      jmeno: str(row.jmeno ?? data.jmeno),
+      role: textOrNull(row.role ?? data.role),
+      mail: textOrNull(row.mail ?? data.mail),
+      tel: textOrNull(row.tel ?? data.tel),
       data,
     };
   }

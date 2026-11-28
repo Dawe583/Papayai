@@ -26,6 +26,7 @@ import {
   validateDeadline,
 } from "../data/records";
 import { checklistStats, jobFinancials } from "../data/finance";
+import { jobMarginDetail } from "../data/costMargins";
 import { money } from "../data/format";
 import AttachmentTray from "./AttachmentTray";
 import { lockScroll } from "../data/scrollLock";
@@ -245,6 +246,12 @@ export default function JobInspector({
 
   const fin = useMemo(
     () => (job ? computeJobFinancials(job, invoices, payments) : null),
+    [job, invoices, payments]
+  );
+
+  /* D110 B7: marze zakazky - prijmy minus naklady, vuci hodinam (A2). */
+  const margin = useMemo(
+    () => (job ? jobMarginDetail(job, payments) : null),
     [job, invoices, payments]
   );
 
@@ -664,6 +671,32 @@ export default function JobInspector({
                     {money(fin.paid)}
                   </span>
                 </div>
+                <div className="inspector-stat">
+                  <span className="inspector-stat__label">Costs</span>
+                  <span className="inspector-stat__value">
+                    {margin ? money(margin.costs) : "Not recorded"}
+                  </span>
+                </div>
+                <div className="inspector-stat">
+                  <span className="inspector-stat__label">Margin</span>
+                  <span
+                    className={
+                      "inspector-stat__value" +
+                      (margin && margin.margin < 0 ? " inspector-stat__value--warning" : "")
+                    }
+                  >
+                    {margin
+                      ? money(margin.margin) +
+                        (margin.marginPct !== null ? " (" + margin.marginPct + "%)" : "")
+                      : "Not recorded"}
+                  </span>
+                </div>
+                {margin && margin.marginPerHour !== null ? (
+                  <div className="inspector-stat">
+                    <span className="inspector-stat__label">Margin / hour</span>
+                    <span className="inspector-stat__value">{money(margin.marginPerHour)}</span>
+                  </div>
+                ) : null}
                 <div className="inspector-stat">
                   <span className="inspector-stat__label">Remaining</span>
                   <span

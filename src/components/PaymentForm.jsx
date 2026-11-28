@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { localDate, validatePayment, paymentFields } from "../data/records";
 
-const FIELDS = ["popis", "druh", "castka", "zaplaceno", "zakazka", "cislo"];
+const FIELDS = ["popis", "druh", "castka", "sazba", "zaplaceno", "zakazka", "cislo"];
 
 function text(value) {
   return value === null || value === undefined ? "" : String(value);
@@ -45,11 +45,13 @@ function vychoziDatum(payment) {
   return d || localDate();
 }
 
-export default function PaymentForm({ payment, jobs, onSave, onDelete, onClose }) {
+/* vatPayer: sazba pole se ukaze jen plátci DPH (neplatce rozpad neeviduje). */
+export default function PaymentForm({ payment, jobs, onSave, onDelete, onClose, vatPayer }) {
   const [values, setValues] = useState(() => ({
     popis: vychoziPopis(payment),
     druh: vychoziDruh(payment),
     castka: vychoziCastka(payment),
+    sazba: payment && payment.sazba != null ? String(payment.sazba) : "",
     zaplaceno: vychoziDatum(payment),
     zakazka: text(payment && payment.zakazka),
     cislo: text(payment && payment.cislo),
@@ -81,7 +83,10 @@ export default function PaymentForm({ payment, jobs, onSave, onDelete, onClose }
       if (input && input.focus) input.focus();
       return;
     }
-    onSave(paymentFields(values, payment && payment.data));
+    /* Neplatci sazbu vubec neposilat - paymentFields by ji sice ignoroval,
+       ale cistejsi je ji z hodnot odebrat. */
+    const fieldsInput = vatPayer ? values : { ...values, sazba: "" };
+    onSave(paymentFields(fieldsInput, payment && payment.data));
   };
 
   return (
@@ -131,6 +136,29 @@ export default function PaymentForm({ payment, jobs, onSave, onDelete, onClose }
             helperText={errors.castka}
             slotProps={{ htmlInput: { inputMode: "decimal" } }}
           />
+          {vatPayer ? (
+            <TextField
+              select
+              name="sazba"
+              label="VAT rate (amount includes VAT)"
+              value={values.sazba}
+              onChange={set("sazba")}
+              helperText={
+                values.sazba !== "" && Number(values.castka) > 0 && Number(values.sazba) > 0
+                  ? "Base: " +
+                    (Number(values.castka) / (1 + Number(values.sazba) / 100)).toFixed(2) +
+                    " CZK · VAT: " +
+                    (Number(values.castka) - Number(values.castka) / (1 + Number(values.sazba) / 100)).toFixed(2) +
+                    " CZK"
+                  : "Leave empty for non-VAT payment"
+              }
+              slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
+            >
+              <option value="">No VAT</option>
+              <option value="21">21 % (standard)</option>
+              <option value="12">12 % (reduced)</option>
+            </TextField>
+          ) : null}
           <TextField
             type="date"
             name="zaplaceno"

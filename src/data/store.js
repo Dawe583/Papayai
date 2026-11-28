@@ -61,6 +61,7 @@ const EMPTY = {
   proposals: [],
   contracts: [],
   leads: [],
+  contacts: [],
 };
 
 const CACHE_KEY = "papayai-cache-v2";

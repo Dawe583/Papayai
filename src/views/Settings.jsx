@@ -7,6 +7,7 @@ import {
   Cloud,
   Download,
   HardDrive,
+  Landmark,
   ShieldCheck,
   Trash2,
   Upload,
@@ -23,6 +24,7 @@ import CompanyProfileCard from "../components/CompanyProfileCard";
 import Card from "../components/Card";
 import SupabaseCloudPanel from "../components/SupabaseCloudPanel";
 import MorningBriefCard from "../components/MorningBriefCard";
+import FioBankPanel from "../components/FioBankPanel";
 
 const PORTFOLIO_KEY = "papayai-portfolio-v1";
 
@@ -324,6 +326,15 @@ export default function Settings() {
           </h2>
         </div>
         <SupabaseCloudPanel />
+      </section>
+
+      <section className="app-section" aria-labelledby="fio-bank-heading">
+        <div className="app-section-head">
+          <h2 id="fio-bank-heading">
+            <Landmark size={20} aria-hidden="true" /> Bank Sync (Fio)
+          </h2>
+        </div>
+        <FioBankPanel userId={user && user.id} notify={notify} />
       </section>
 
       {pendingBackup ? (
