@@ -1,0 +1,110 @@
+/* D110 A2 - testy time tracking -> faktura.
+   Spusteni: node --test src/data/timeBilling.test.js */
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  hourlyRateForJob,
+  unbilledSessions,
+  unbilledTimeSummary,
+  unbilledJobsQueue,
+  buildSessionInvoice,
+  markSessionsBilled,
+  withHourlyRate,
+} from "./timeBilling.js";
+
+const JOB = {
+  id: "j1",
+  nazev: "Web redesign",
+  klient: "kl-1",
+  data: {
+    hourlyRate: 1500,
+    sessions: [
+      { id: "s1", minutes: 90, startedAt: "2026-11-01T09:00:00Z", savedAt: "2026-11-01T10:30:00Z" },
+      { id: "s2", minutes: 60, startedAt: "2026-11-05T09:00:00Z", savedAt: "2026-11-05T10:00:00Z" },
+      { id: "s3", minutes: 45, startedAt: "2026-10-20T09:00:00Z", savedAt: "2026-10-20T09:45:00Z", billedInvoiceId: "inv-old" },
+      { id: "s4", minutes: 0, startedAt: "2026-11-06T09:00:00Z" },
+    ],
+  },
+};
+
+test("hourlyRateForJob cte data.hourlyRate, neplatne = null", () => {
+  assert.equal(hourlyRateForJob(JOB), 1500);
+  assert.equal(hourlyRateForJob({ id: "x", data: {} }), null);
+  assert.equal(hourlyRateForJob({ id: "x", data: { hourlyRate: -5 } }), null);
+  assert.equal(hourlyRateForJob(null), null);
+});
+
+test("unbilledSessions preskoci zafakturovane a nulove", () => {
+  const out = unbilledSessions(JOB);
+  assert.equal(out.length, 2);
+  assert.deepEqual(out.map((s) => s.id), ["s1", "s2"]);
+});
+
+test("unbilledTimeSummary pocita minuty a castku ze sazby", () => {
+  const sum = unbilledTimeSummary(JOB);
+  assert.equal(sum.minutes, 150);
+  assert.equal(sum.hours, 2.5);
+  assert.equal(sum.amount, 3750);
+  assert.equal(sum.sessionCount, 2);
+  assert.equal(sum.oldestAt, "2026-11-01T09:00:00Z");
+  assert.equal(sum.klient, "kl-1");
+});
+
+test("unbilledTimeSummary: bez sazby amount null, bez sessions null", () => {
+  const noRate = unbilledTimeSummary({ ...JOB, data: { sessions: JOB.data.sessions } });
+  assert.equal(noRate.amount, null);
+  assert.equal(noRate.minutes, 150);
+  const empty = unbilledTimeSummary({ id: "x", data: { sessions: [] } });
+  assert.equal(empty, null);
+});
+
+test("unbilledJobsQueue razeni od nejstarsi session, smazane ven", () => {
+  const other = {
+    id: "j2", nazev: "Audit", data: { hourlyRate: 2000, sessions: [
+      { id: "s9", minutes: 120, startedAt: "2026-09-01T09:00:00Z" },
+    ] },
+  };
+  const queue = unbilledJobsQueue([JOB, other, { ...other, id: "j3", smazano: true }]);
+  assert.equal(queue.length, 2);
+  assert.equal(queue[0].jobId, "j2", "starsi session driv");
+  assert.equal(queue[1].jobId, "j1");
+});
+
+test("buildSessionInvoice: payload s vazbou a hodinami", () => {
+  const sum = unbilledTimeSummary(JOB);
+  const inv = buildSessionInvoice(JOB, sum, { cislo: "2026/010", today: "2026-11-28", splatnost: "2026-12-12" });
+  assert.equal(inv.cislo, "2026/010");
+  assert.equal(inv.castka, 3750);
+  assert.equal(inv.zakazka, "j1");
+  assert.equal(inv.klient, "kl-1");
+  assert.equal(inv.data.hours, 2.5);
+  assert.equal(inv.data.hourlyRate, 1500);
+  assert.match(inv.popis, /2,5h/);
+  assert.match(inv.popis, /Web redesign/);
+});
+
+test("buildSessionInvoice: null pro prazdny vstup", () => {
+  assert.equal(buildSessionInvoice(null, null), null);
+  assert.equal(buildSessionInvoice(JOB, { minutes: 0 }), null);
+});
+
+test("markSessionsBilled oznaci jen nezafakturovane, idempotentne", () => {
+  const data = markSessionsBilled(JOB, "inv-new");
+  assert.ok(data);
+  const billed = data.sessions.filter((s) => s.billedInvoiceId === "inv-new").map((s) => s.id);
+  assert.deepEqual(billed.sort(), ["s1", "s2"]);
+  assert.equal(data.sessions.find((s) => s.id === "s3").billedInvoiceId, "inv-old", "puvodni znacka zustava");
+  /* druhy pruchod uz nic nemeni - oznacene zustanou oznacene */
+  const again = markSessionsBilled({ ...JOB, data }, "inv-newer");
+  assert.equal(again, null);
+});
+
+test("withHourlyRate zapisuje a maze sazbu", () => {
+  const data = withHourlyRate({ id: "x", data: { sessions: [] } }, 1200);
+  assert.equal(data.hourlyRate, 1200);
+  assert.deepEqual(data.sessions, []);
+  const cleared = withHourlyRate({ id: "x", data }, null);
+  assert.equal("hourlyRate" in cleared, false);
+  const invalid = withHourlyRate({ id: "x", data }, -100);
+  assert.equal("hourlyRate" in invalid, false);
+});

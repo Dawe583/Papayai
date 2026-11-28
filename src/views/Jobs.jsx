@@ -1,19 +1,22 @@
 /* D87/D98 - obrazovka Jobs s Apple JobInspectorem a zivym checklistem.
    Vsechna data jen ze store.data, zadna vymyslena cisla. UI anglicky, jen ASCII. */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@mui/material";
 import { BriefcaseBusiness, ChevronRight, Plus } from "lucide-react";
 import BigNumber from "../components/BigNumber";
 import Segmented from "../components/Segmented";
 import EmptyState from "../components/EmptyState";
 import JobForm from "../components/JobForm";
+import { unbilledJobsQueue, buildSessionInvoice, markSessionsBilled } from "../data/timeBilling";
+import { resolveNextInvoiceNumber } from "../data/invoiceNumbering";
+import { getSupabase } from "../data/client";
 import JobInspector from "../components/JobInspector";
 import FocusTimerBar from "../components/FocusTimerBar";
 import JobsKanban from "../components/JobsKanban";
 import { useStore } from "../data/store";
 import { checklistStats } from "../data/finance";
 import { money } from "../data/format";
-import { jobEffectiveHourlyRate, jobFocusMinutes } from "../data/records";
+import { jobEffectiveHourlyRate, jobFocusMinutes, localDate } from "../data/records";
 import {
   JOBS_VIEW_OPTIONS,
   JOB_PHASES,
@@ -101,7 +104,7 @@ function JobRow({ job, klient, workedMinutes, hourlyRate, onInspect }) {
 }
 
 export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
-  const { data, addRecord, updateRecord, removeRecord, logFocusSession, notify } = useStore();
+  const { data, user, addRecord, updateRecord, removeRecord, logFocusSession, notify } = useStore();
   const [filter, setFilter] = useState("All");
   const [viewMode, setViewMode] = useState(() => readJobsView());
   /* D95 - null = formular zavreny, { job: null } = nova zakazka, { job } = uprava. */
@@ -140,6 +143,55 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
     if (klic === null || klic === undefined || klic === "") return "Unassigned";
     const klient = clients.find((c) => c && c.id === klic);
     return (klient && (klient.jmeno || klient.name)) || String(klic);
+  };
+
+  /* D110 A2: fronta zakazek s nevyfakturovanym casem. Potvrzovaci flow -
+     uzivatel vidi hodiny a sazbu a explicitne vystavi fakturu; sessions se
+     oznaci billedInvoiceId, takze se z fronty odstrani (idempotence pres data). */
+  const unbilledQueue = useMemo(() => unbilledJobsQueue(data && data.jobs), [data]);
+  const timeBillInFlight = useRef(new Set());
+  const invoiceTime = async (summary) => {
+    if (!summary || !summary.jobId) return;
+    if (!(summary.amount > 0)) {
+      notify("Set an hourly rate on the job first.", "error");
+      return;
+    }
+    if (timeBillInFlight.current.has(summary.jobId)) return;
+    timeBillInFlight.current.add(summary.jobId);
+    try {
+      const jobsNow = data && data.jobs ? data.jobs : [];
+      const job = jobsNow.find((j) => j && j.id === summary.jobId);
+      if (!job) return;
+      const userId = user && user.id ? user.id : null;
+      const sb = userId ? getSupabase() : null;
+      const fetchServer = sb
+        ? async () => {
+            const { data: rpcData, error } = await sb.rpc("dalsi_cislo_faktury");
+            if (error) return null;
+            return typeof rpcData === "string" ? rpcData : null;
+          }
+        : undefined;
+      const invoicesNow = data && data.invoices ? data.invoices : [];
+      const cislo = await resolveNextInvoiceNumber(invoicesNow, { fetchServer });
+      const dnes = localDate();
+      const splatnostDate = new Date();
+      splatnostDate.setDate(splatnostDate.getDate() + 14);
+      const splatnost = splatnostDate.toISOString().slice(0, 10);
+      const payload = buildSessionInvoice(job, summary, { cislo, today: dnes, splatnost });
+      if (!payload) return;
+      const created = addRecord("invoices", payload);
+      if (!created || !created.id) {
+        notify("Invoice could not be created.", "error");
+        return;
+      }
+      const billedData = markSessionsBilled(job, created.id);
+      if (billedData) {
+        updateRecord("jobs", job.id, { data: billedData });
+      }
+      notify("Invoice " + cislo + " created for " + summary.hours + "h.", "success");
+    } finally {
+      timeBillInFlight.current.delete(summary.jobId);
+    }
   };
 
   const ulozit = (fields) => {
@@ -205,6 +257,47 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
       </div>
 
       <FocusTimerBar jobs={jobs} onLogSession={logFocusSession} />
+
+      {unbilledQueue.length > 0 && (
+        <section className="app-section unbilled-panel" aria-labelledby="unbilled-heading" data-testid="unbilled-panel">
+          <div className="app-section-head record-head">
+            <h2 id="unbilled-heading">
+              <BriefcaseBusiness size={20} aria-hidden="true" /> Unbilled time
+            </h2>
+          </div>
+          <p className="app-kpi-hint">
+            {unbilledQueue.length} job{unbilledQueue.length === 1 ? "" : "s"} with tracked time waiting for invoicing
+            {" - "}confirm to issue:
+          </p>
+          <div className="app-list">
+            {unbilledQueue.map((item) => (
+              <div className="app-list-item record-item" key={item.jobId}>
+                <div className="record-row record-row--embedded unbilled-panel__row">
+                  <span className="app-list-main record-row__grid record-row__grid--invoice">
+                    <span className="record-row__name">{item.nazev}</span>
+                    <span className="app-kpi-hint record-row__client">{jmenoKlienta(item.klient)}</span>
+                    <span className="app-kpi-hint record-row__due">
+                      {item.hours}h x {item.hourlyRate === null ? "no rate" : money(item.hourlyRate, "CZK") + "/h"}
+                      {" - "}{item.sessionCount} session{item.sessionCount === 1 ? "" : "s"}
+                    </span>
+                    <span className="app-list-value record-row__price record-row__end">
+                      {item.amount === null ? "-" : money(item.amount, "CZK")}
+                    </span>
+                  </span>
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    disabled={item.amount === null}
+                    onClick={() => invoiceTime(item)}
+                  >
+                    {item.amount === null ? "Set rate first" : "Invoice time"}
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="app-section">
         <div className="app-section-head record-head">

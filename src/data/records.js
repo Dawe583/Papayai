@@ -244,6 +244,12 @@ export function validateJob(input) {
     errors.faze = "Choose one of the listed phases.";
   }
 
+  const hourlyRate = orez(v.hourlyRate);
+  if (hourlyRate !== "") {
+    const hr = Number(hourlyRate);
+    if (!Number.isFinite(hr) || hr < 0) errors.hourlyRate = "Hourly rate must be a number, 0 or more.";
+  }
+
   const termin = orez(v.termin);
   if (termin !== "" && !jeDatum(termin)) {
     errors.termin = "Deadline must be a valid date in the format YYYY-MM-DD.";
@@ -397,6 +403,18 @@ export function jobFields(input, existingJob) {
     : v.checklist === undefined && existingJob && Array.isArray(existingJob.checklist)
       ? existingJob.checklist.map((item) => (item && typeof item === "object" ? { ...item } : item))
       : [];
+  /* Hodinova sazba zije v data.hourlyRate (D110 A2). data se merge-preservuji
+     z existujici zakazky - sessions a ostatni klice zustavaji. 0/prazdne
+     maze sazbu (billing bez sazby se nevystavuje). */
+  const data = existingJob && existingJob.data && typeof existingJob.data === "object"
+    ? { ...existingJob.data }
+    : {};
+  const hourlyRaw = orez(v.hourlyRate);
+  if (hourlyRaw !== "" && Number.isFinite(Number(hourlyRaw)) && Number(hourlyRaw) > 0) {
+    data.hourlyRate = Math.round(Number(hourlyRaw));
+  } else if (v.hourlyRate !== undefined) {
+    delete data.hourlyRate;
+  }
   return {
     nazev: orez(v.nazev),
     klient: textNeboNull(v.klient),
@@ -405,6 +423,7 @@ export function jobFields(input, existingJob) {
     termin: textNeboNull(v.termin),
     dalsiKrok,
     checklist,
+    data,
   };
 }
 

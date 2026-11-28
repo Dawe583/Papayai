@@ -2,6 +2,7 @@
    Cisty node:test + node:assert/strict, zadne externi zavislosti, pouze ASCII. */
 import test from "node:test";
 import assert from "node:assert/strict";
+import { flatBandMonthlyCzk } from "./flatTax.js";
 import {
   TAX_RESERVE_MODES,
   uhrazenoFaktury,
@@ -267,13 +268,13 @@ test("taxReserveSummary: OSVC pausalni pasma Band 1 / Band 2 / Band 3", () => {
   const b2 = taxReserveSummary(payments, { mode: "cz_band_2", today: "2026-11-19" });
   const b3 = taxReserveSummary(payments, { mode: "cz_band_3", today: "2026-11-19" });
 
-  const def1 = TAX_RESERVE_MODES.find((m) => m.id === "cz_band_1");
-  const def2 = TAX_RESERVE_MODES.find((m) => m.id === "cz_band_2");
-  const def3 = TAX_RESERVE_MODES.find((m) => m.id === "cz_band_3");
-
-  assert.equal(b1.estimatedReserve, def1.monthlyCzk * 11);
-  assert.equal(b2.estimatedReserve, def2.monthlyCzk * 11);
-  assert.equal(b3.estimatedReserve, def3.monthlyCzk * 11);
+  /* Mesicni zaloha je rocne zavisla - 2026 pasmo 1 zpetne snizeno z 9 984
+     na 9 162 Kc (overeno u zdroje 2026-11-28). Kontrakt drzi tabulku
+     flatTax, ne prime konstanty TAX_RESERVE_MODES. */
+  assert.equal(b1.estimatedReserve, flatBandMonthlyCzk(1, "2026") * 11);
+  assert.equal(b1.estimatedReserve, 9162 * 11);
+  assert.equal(b2.estimatedReserve, flatBandMonthlyCzk(2, "2026") * 11);
+  assert.equal(b3.estimatedReserve, flatBandMonthlyCzk(3, "2026") * 11);
   assert.equal(b1.spendableCash, 350000 - b1.estimatedReserve);
 
   /* Bez zadnych penez v pokladne ani prijmu letos je rezerva nulova. */

@@ -1,0 +1,128 @@
+/* D110 A2 - time tracking -> faktura. Focus sessions ziji v job.data.sessions
+   jako { id, minutes, note, startedAt, savedAt }. Fakturace je potvrzovaci:
+   uzivatel vidi nevyfakturovane hodiny zakazky a jednim kliknutim vytvori
+   fakturu; sessions se oznaci billedInvoiceId (idempotence pres data).
+   Hodinova sazba je job.data.hourlyRate (CZK/h) - zakladni datovy kontrakt. */
+
+function sessionsOf(job) {
+  return job && job.data && Array.isArray(job.data.sessions) ? job.data.sessions : [];
+}
+
+/* Hodinova sazba zakazky v CZK/h. data.hourlyRate ma prednost; validni je
+   kladne konecne cislo. 0 se chape jako zadna sazba - faktura za 0 Kc
+   nema smysl a zakazka bez sazby se nefakturuje. */
+export function hourlyRateForJob(job) {
+  const raw = job && job.data ? job.data.hourlyRate : null;
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return n;
+}
+
+/* Nevyfakturovane sessions jedne zakazky: bez billedInvoiceId, minutes > 0. */
+export function unbilledSessions(job) {
+  const out = [];
+  for (const s of sessionsOf(job)) {
+    if (!s || typeof s !== "object") continue;
+    if (s.billedInvoiceId) continue;
+    const minutes = Number(s.minutes);
+    if (!Number.isFinite(minutes) || minutes <= 0) continue;
+    out.push({ id: s.id ?? null, minutes, note: s.note || null, startedAt: s.startedAt || null });
+  }
+  return out;
+}
+
+/* Souhrn nevyfakturovane prace jedne zakazky. Vraci null kdyz neni co
+   fakturovat (zadne sessions) - sazba chybi zvlast, to hlida UI. */
+export function unbilledTimeSummary(job) {
+  if (!job || !job.id) return null;
+  const items = unbilledSessions(job);
+  if (items.length === 0) return null;
+  const minutes = items.reduce((sum, s) => sum + s.minutes, 0);
+  const rate = hourlyRateForJob(job);
+  const amount = rate === null ? null : Math.round((minutes / 60) * rate);
+  return {
+    jobId: job.id,
+    nazev: job.nazev || job.title || job.name || "Job",
+    klient: job.klient || null,
+    minutes,
+    hours: Math.round((minutes / 60) * 10) / 10,
+    hourlyRate: rate,
+    amount,
+    sessionCount: items.length,
+    oldestAt: items.reduce((min, s) => (s.startedAt && (!min || s.startedAt < min) ? s.startedAt : min), null),
+  };
+}
+
+/* Fronta zakazek s nevyfakturovanym casem, serazena od nejstarsi session. */
+export function unbilledJobsQueue(jobs) {
+  const list = Array.isArray(jobs) ? jobs : [];
+  const out = [];
+  for (const job of list) {
+    if (!job || job.smazano) continue;
+    const summary = unbilledTimeSummary(job);
+    if (summary) out.push(summary);
+  }
+  out.sort((a, b) => {
+    if (!a.oldestAt) return 1;
+    if (!b.oldestAt) return -1;
+    return a.oldestAt < b.oldestAt ? -1 : a.oldestAt > b.oldestAt ? 1 : 0;
+  });
+  return out;
+}
+
+function fmtHours(minutes) {
+  const h = minutes / 60;
+  return (Math.round(h * 10) / 10).toString().replace(".", ",") + "h";
+}
+
+/* Payload faktury za nevyfakturovany cas. cislo doplnuje invoiceNumbering
+   vrstva. amount null bez sazby - UI v tu chvili fakturu nevytvari. */
+export function buildSessionInvoice(job, summary, { cislo = null, today, splatnost = null } = {}) {
+  if (!job || !job.id || !summary || !(summary.minutes > 0)) return null;
+  const issued = typeof today === "string" && /^\d{4}-\d{2}-\d{2}/.test(today) ? today.slice(0, 10) : null;
+  return {
+    cislo,
+    popis: "Time " + fmtHours(summary.minutes) + " - " + summary.nazev,
+    klient: job.klient || null,
+    zakazka: job.id,
+    castka: summary.amount,
+    stav: "unpaid",
+    vystaveno: issued,
+    splatnost,
+    zaplaceno: null,
+    data: {
+      fromTimeTracking: true,
+      hours: summary.hours,
+      hourlyRate: summary.hourlyRate,
+      sessionCount: summary.sessionCount,
+    },
+  };
+}
+
+/* Oznaceni sessions jako zafakturovane - merge do job.data. Cista funkce:
+   vraci nove data objekt nebo null, kdyz neni co menit. */
+export function markSessionsBilled(job, invoiceId) {
+  if (!job || !job.data || !invoiceId) return null;
+  const sessions = sessionsOf(job);
+  let changed = false;
+  const nextSessions = sessions.map((s) => {
+    if (!s || typeof s !== "object") return s;
+    if (s.billedInvoiceId) return s;
+    const minutes = Number(s.minutes);
+    if (!Number.isFinite(minutes) || minutes <= 0) return s;
+    changed = true;
+    return { ...s, billedInvoiceId: invoiceId };
+  });
+  if (!changed) return null;
+  return { ...job.data, sessions: nextSessions };
+}
+
+/* Zapis/editace hodinove sazby na zakazce - merge do job.data. */
+export function withHourlyRate(job, rate) {
+  if (!job) return null;
+  const data = job.data && typeof job.data === "object" ? { ...job.data } : {};
+  const n = Number(rate);
+  if (!Number.isFinite(n) || n <= 0) delete data.hourlyRate;
+  else data.hourlyRate = Math.round(n);
+  return data;
+}

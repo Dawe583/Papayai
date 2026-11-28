@@ -6,7 +6,7 @@ import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } 
 import { validateJob, jobFields } from "../data/records";
 
 /* Poradi poli ve formulari, podle nej se hleda prvni chybne pole. */
-const FIELDS = ["nazev", "klient", "faze", "cena", "termin"];
+const FIELDS = ["nazev", "klient", "faze", "cena", "hourlyRate", "termin"];
 
 function text(value) {
   return value === null || value === undefined ? "" : String(value);
@@ -30,6 +30,7 @@ export default function JobForm({
       klient: text((job && job.klient) || initialClientId),
       faze: String(Number.isInteger(faze) && faze >= 0 && faze < phases.length ? faze : 0),
       cena: text(job && job.cena),
+      hourlyRate: text(job && job.data && job.data.hourlyRate),
       termin: text(job && job.termin).slice(0, 10),
     };
   });
@@ -130,6 +131,16 @@ export default function JobForm({
             onChange={set("cena")}
             error={Boolean(errors.cena)}
             helperText={errors.cena}
+            slotProps={{ htmlInput: { inputMode: "decimal" } }}
+          />
+          <TextField
+            name="hourlyRate"
+            label="Hourly rate (CZK/h)"
+            autoComplete="off"
+            value={values.hourlyRate}
+            onChange={set("hourlyRate")}
+            error={Boolean(errors.hourlyRate)}
+            helperText={errors.hourlyRate || "Optional - enables time invoicing"}
             slotProps={{ htmlInput: { inputMode: "decimal" } }}
           />
           <TextField

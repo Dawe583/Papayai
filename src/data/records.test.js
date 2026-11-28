@@ -325,6 +325,7 @@ test("jobFields: jen sloupce tabulky zakazky, typy jako v databazi", () => {
     termin: "2026-06-01",
     dalsiKrok: null,
     checklist: [],
+    data: {},
   });
 });
 
@@ -338,6 +339,7 @@ test("jobFields: prazdne volitelne hodnoty jsou null", () => {
     termin: null,
     dalsiKrok: null,
     checklist: [],
+    data: {},
   });
 });
 
@@ -372,6 +374,19 @@ test("jobFields: normalizuje dalsiKrok a checklist a pri undefined zachova exist
   );
   assert.equal(cleared.dalsiKrok, null);
   assert.deepEqual(cleared.checklist, []);
+});
+
+test("jobFields: hourlyRate se uklada do data a sessions zustavaji zachovany (D110 A2)", () => {
+  const existing = { data: { sessions: [{ id: "s1", minutes: 30 }], hourlyRate: 900 } };
+  const out = jobFields({ nazev: "Web", faze: 2, hourlyRate: "1500" }, existing);
+  assert.equal(out.data.hourlyRate, 1500);
+  assert.deepEqual(out.data.sessions, [{ id: "s1", minutes: 30 }], "sessions se nemaze");
+
+  const clearedRate = jobFields({ nazev: "Web", faze: 2, hourlyRate: "0" }, existing);
+  assert.equal("hourlyRate" in clearedRate.data, false, "0 maze sazbu");
+
+  const noInput = jobFields({ nazev: "Web", faze: 2 }, existing);
+  assert.equal(noInput.data.hourlyRate, 900, "bez vstupu sazba zustava");
 });
 
 test("checklist helpery: pridani, prepnuti a odebrani bez mutace vstupu", () => {

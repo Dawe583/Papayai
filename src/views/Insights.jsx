@@ -8,8 +8,10 @@ import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { TAX_RESERVE_MODES, invoiceAging, taxReserveSummary } from "../data/finance";
+import { flatTaxSummary } from "../data/flatTax";
 import { amountInCzk } from "../data/invoiceCurrency";
 import { money } from "../data/format";
+import { localDate } from "../data/records";
 import Card from "../components/Card";
 import Gauge from "../components/Gauge";
 import RunwaySimulator from "../components/RunwaySimulator";
@@ -213,6 +215,16 @@ function InsightsForUser({ userId }) {
     () => taxReserveSummary(platby, { mode: taxMode }),
     [platby, taxMode]
   );
+  /* A5: pausalni dan widget - vyuziti limitu pasma, povinne pasmo, projekce.
+     Pocita se jen pro flat mody; elapsedMonths stejna logika jako v
+     taxReserveSummary (aktualni rok -> ubehnuty mesic). */
+  const pausalni = useMemo(() => {
+    if (!/^cz_band_\d$/.test(taxMode)) return null;
+    const dnes = localDate();
+    const rok = dnes.slice(0, 4);
+    const mesic = Math.max(1, Math.min(12, Number(dnes.slice(5, 7)) || 1));
+    return flatTaxSummary(platby, { modeId: taxMode, year: rok, elapsedMonths: mesic });
+  }, [platby, taxMode]);
   const starnutiFaktur = useMemo(() => invoiceAging(faktury, undefined, platby), [faktury, platby]);
 
   const pasmaFaktur = useMemo(() => {
@@ -376,6 +388,83 @@ function InsightsForUser({ userId }) {
                     " | YTD net: " +
                     money(danovySouhrn.ytdNet)}
                 </span>
+
+                {pausalni && (
+                  <div className="flat-tax-widget" data-testid="flat-tax-widget">
+                    <div className="form-stats" aria-label="Flat tax band breakdown">
+                      <div className="form-stat">
+                        <span className="form-stat__label">Flat tax band</span>
+                        <span className="form-stat__value">
+                          {pausalni.overLimit ? "Over 2M - not eligible" : "Band " + pausalni.requiredBand}
+                        </span>
+                      </div>
+                      <div className="form-stat">
+                        <span className="form-stat__label">Monthly advance</span>
+                        <span className="form-stat__value">
+                          {pausalni.activeMonthlyCzk === null ? "-" : money(pausalni.activeMonthlyCzk)}
+                        </span>
+                      </div>
+                      <div className="form-stat">
+                        <span className="form-stat__label">Band limit headroom</span>
+                        <span
+                          className="form-stat__value"
+                          style={{
+                            color:
+                              pausalni.utilization !== null && pausalni.utilization >= 0.9
+                                ? "var(--danger)"
+                                : pausalni.utilization !== null && pausalni.utilization >= 0.7
+                                  ? "var(--warning)"
+                                  : "var(--text)",
+                          }}
+                        >
+                          {pausalni.headroomCzk === null ? "-" : money(pausalni.headroomCzk)}
+                        </span>
+                      </div>
+                    </div>
+                    {pausalni.utilization !== null && !pausalni.overLimit && (
+                      <div
+                        className="progress-track"
+                        role="progressbar"
+                        aria-label={"Band limit usage: " + pausalni.utilizationPct + "%"}
+                        aria-valuenow={pausalni.utilizationPct}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                      >
+                        <div
+                          className="progress-fill"
+                          style={{
+                            width: Math.min(100, pausalni.utilizationPct) + "%",
+                            background:
+                              pausalni.utilization >= 0.9
+                                ? "var(--danger)"
+                                : pausalni.utilization >= 0.7
+                                  ? "var(--warning)"
+                                  : "var(--accent)",
+                          }}
+                        />
+                      </div>
+                    )}
+                    <span className="app-kpi-hint">
+                      {"Band limit usage: " +
+                        (pausalni.utilizationPct === null ? "-" : pausalni.utilizationPct + "%") +
+                        " of " +
+                        money(pausalni.limitCzk || 0) +
+                        (pausalni.projectedAnnual !== null && pausalni.projectedBand !== null
+                          ? " | projection: " + money(pausalni.projectedAnnual) + "/yr -> band " + pausalni.projectedBand
+                          : "")}
+                    </span>
+                    {pausalni.mismatch && (
+                      <span className="app-kpi-hint" role="alert" style={{ color: "var(--warning)" }}>
+                        {"Selected band " + pausalni.selectedBand + " but income already requires band " + pausalni.requiredBand + " - check your registration."}
+                      </span>
+                    )}
+                    {pausalni.overLimit && (
+                      <span className="app-kpi-hint" role="alert" style={{ color: "var(--danger)" }}>
+                        Income over 2M CZK - flat tax regime is not available this year.
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             </Card>
           </section>

@@ -7,6 +7,8 @@ import { amountInCzk } from "./invoiceCurrency.js";
 import { linkedToInvoice } from "./bankReconciliation.js";
 
 const FAZE_PAID = 6;
+import { flatBandMonthlyCzk } from "./flatTax.js";
+
 const MS_PER_DAY = 86400000;
 
 export const TAX_RESERVE_MODES = [
@@ -480,8 +482,15 @@ export function taxReserveSummary(payments = [], options = {}, todayArg = undefi
     const currentMonth = Math.max(1, Math.min(12, Number(today.slice(5, 7)) || 1));
     const monthNum =
       year < currentYear ? 12 : year === currentYear ? currentMonth : 0;
+    /* Mesicni zaloha je rocne zavisla (2026: 1. pasmo zpetne snizeno na
+       9 162 Kc). flatBandMonthlyCzk drzi overenou tabulku, mode.monthlyCzk
+       je jen fallback pro nezname pasmo. */
+    const bandMatch = /^cz_band_(\d)$/.exec(mode.id);
+    const monthlyCzk = bandMatch
+      ? flatBandMonthlyCzk(Number(bandMatch[1]), year) ?? mode.monthlyCzk
+      : mode.monthlyCzk;
     if (ytdIncome > 0 && monthNum > 0) {
-      estimatedReserve = mode.monthlyCzk * monthNum;
+      estimatedReserve = monthlyCzk * monthNum;
     }
     if (ytdIncome > 0) {
       ratePct = Math.round((estimatedReserve / ytdIncome) * 100);

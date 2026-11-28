@@ -729,3 +729,21 @@
   gap: 0.75rem;
   width: 100%;
 }
+
+/* D110 A2 - unbilled time panel v Jobs. */
+.unbilled-panel__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.flat-tax-widget {
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+  margin-top: 0.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
