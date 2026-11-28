@@ -187,7 +187,7 @@ export function StoreProvider({ children }) {
     const ok = persistOutbox(box, storage);
     if (!ok && !outboxWarned.current) {
       outboxWarned.current = true;
-      notify("Changes can't be saved permanently in this browser session — they may be lost when the tab closes.", "error");
+      notify("Changes can't be saved permanently in this browser session - they may be lost when the tab closes.", "error");
     }
     return ok;
   };
@@ -807,7 +807,7 @@ export function StoreProvider({ children }) {
       proposals: patchRecord(baseState.proposals || [], proposalId, proposalPatchInput, now),
     };
     if (!ulozitOdolne(nextState, true, userId, epoch)) {
-      return { ok: false, error: "Workspace changed while converting — try again." };
+      return { ok: false, error: "Workspace changed while converting - try again." };
     }
     setData((prev) =>
       epoch === scopeEpoch.current && scopeUserId.current === userId ? nextState : prev

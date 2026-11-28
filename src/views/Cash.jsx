@@ -395,7 +395,7 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
                             const invoice = invoiceById.get(id);
                             const detail = (reviewed.candidates || []).find((candidate) => candidate.invoiceId === id);
                             const base = invoice
-                              ? `${invoice.cislo || invoice.data?.popis || id} — ${money(invoice.castka, (invoice.data && invoice.data.mena) || "CZK")}`
+                              ? `${invoice.cislo || invoice.data?.popis || id} - ${money(invoice.castka, (invoice.data && invoice.data.mena) || "CZK")}`
                               : id;
                             const fxNote = detail && detail.crossCurrency
                               ? ` (≈ ${Math.round(detail.paymentInInvoiceCurrency * 100) / 100} of ${Math.round(detail.remainingInInvoiceCurrency * 100) / 100} ${(invoice?.data?.mena) || ""} remaining)`

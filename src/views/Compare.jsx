@@ -98,7 +98,7 @@ export default function Compare() {
 
       {missing ? (
         <p className="app-kpi-hint" role="status">
-          Coin history is loading or unavailable — try switching the selection.
+          Coin history is loading or unavailable - try switching the selection.
         </p>
       ) : (
         <>

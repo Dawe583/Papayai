@@ -229,7 +229,7 @@ export default function Settings() {
                 zvetsoval. Uzivatel musi vedet, ze pri restore na cistem
                 zarizeni prilohy chybi (review data medium). */}
             <p className="app-kpi-hint" role="note">
-              Backups include records and settings only — vault attachments (receipts, documents) are not exported.
+              Backups include records and settings only - vault attachments (receipts, documents) are not exported.
             </p>
             <div className="form-actions-bar">
               <Button
