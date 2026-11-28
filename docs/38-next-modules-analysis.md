@@ -1,0 +1,68 @@
+# Papayai: analýza dalších modulů a funkcí
+
+**Stav:** rozhodovací podklad, 28. listopadu 2026.
+**Metoda:** interní gap analýza (kód + migrace, vše ukotveno file:line) + externí feature scan (Bonsai/Harlow/Bloom/Cushion/Fiverr Workspace, Fakturoid/iDoklad, EU e-invoicing; citace v `.ua-review/external-scan.md`).
+
+## 0. Kontext: co už je hotové
+
+Roadmapa z 22. 11. je částečně zastaralá — P0 (izolace), P1 (follow-up queue), P2 (13týdenní forecast), P4 (CSV import+párování) jsou implementované a live ověřené. Multi-měnové faktury, QR platby, aging, focus timer, morning-brief server push — vše v produkci. Zbývající roadmap položka: P3 Client Portal (jen syntetický prototyp, validace visí) a týmová spolupráce (zadefinovaný epic, rozhodnutí status quo).
+
+## 1. Klíčový strukturální nález
+
+Největší nevyužitý inventář v repozitáři: **serverové tabulky a funkce připravené k použití, ke kterým frontend nikdy nevznikl nebo je poloviční**. Největší hodnota za nejmenší peníze je dotáhnout existující smyčky, ne stavět nové moduly. Tři konkrétní slepé uličky:
+
+- DB má číselné sekvence faktur/záloh/objednávek s grantem — frontend je nepoužívá (ruční číslování).
+- DB má DPH rozpad plateb (`zaklad/sazba/dph`) — formulář ho neumí zadat.
+- Zakázka má `cenatyp` (hourly/fixed) a `odhad` — formulář je neumí editovat; focus sessions jsou write-only bez seznamu/opravy.
+
+## 2. Prioritizované návrhy
+
+### Tier A — dotáhnutí core loopů (vysoká hodnota, S–M náročnost, žádná nová infrastruktura)
+
+| # | Funkce | Proč | Náročnost | Závislosti |
+|---|---|---|---|---|
+| A1 | **Recurring faktury z retainer smluv** | Smlouvy mají cyklus monthly/yearly + částku (`growth.js` MRR výpočet existuje), ale nic negeneruje faktury — freelancer každý měsíc duplikuje ručně. Stejný potvrzovací pattern jako CSV import: návrh → potvrdit → vznikne faktura. Opakované náklady už pattern mají (`predplatne.dalsi`) | M | žádné nové |
+| A2 | **Time tracking → faktura** | Sessions existují (FocusTimerBar → `job.data.sessions`), efektivní hodinovka se počítá, ale: sessions nejde zobrazit/editovat, `cenatyp`/`odhad` nejde zadat v UI, žádný timesheet. Dotáhnout: editace cenatyp/odhad ve formu, seznam sessions v inspektoru, návrh faktury z nevyfakturovaných sessions (hourly jobs). Core loop každého konzultanta (Bonsai/Harlow standard) | M | žádné nové |
+| A3 | **PDF faktury + odeslání** | Jediný výstup je `window.print()` v QR modalu; „vystavit a poslat fakturu" je základní loop, který dnes končí mimo Papayai. Klient-side PDF generace (bez serveru), mailto akce s předvyplněným textem | M | čistý renderer, žádné externí API |
+| A4 | **Serverové číslování faktur** | Sekvence `cislo_faktury` + `dalsi_cislo_faktury()`/`dalsi_cislo_zalohy()` existují v DB s granty, frontend je nepoužívá. Napojit při vytváření faktury (RPC) + fallback offline čísla | S | žádné |
+| A5 | **Paušální daň widget** | `taxReserveSummary` už pásma podporuje; chybí „využití limitu pásma" (2026: 9 162/16 745/27 139 Kč, limity 1–2 mil). Jedinečně česká funkce, žádný západní nástroj ji nemá. Ukazatel: aktuální pásmo, % využití limitu, projekce do konce roku | S | existující finance modul |
+| A6 | **Vazba platba↔faktura editovatelná** | Po importu jde vazbu opravit jen smazáním platby. PaymentForm nemá pole faktury vůbec | S | žádné |
+
+### Tier B — české specifikum a rozšiřující evidence (M náročnost)
+
+| # | Funkce | Proč | Poznámka |
+|---|---|---|---|
+| B1 | **Fio banka API párování** | Fakturoid/iDoklad párují automaticky; Fio má jednoduché token REST API (read-only pohyby). Papayai má už CSV import + matching logiku — API jen nahradí zdroj. Top pick externího scanu | Bezpečnostní brána: token v edge function, ne v browseru; bankovní credentials = samostatná review dle roadmapy §4.3 |
+| B2 | **DPH rozpad v UI** | Sloupce `platby.zaklad/sazba/dph` + `firma.dphPlatce` existují a sync je přenáší — formulář je nezadává. Pro plátce DPH nekompletní evidence | Pouze pokud je uživatel plátce DPH; jinak YAGNI |
+| B3 | **Export pro účetní** | Faktury/platby za rok do CSV/ISDOC — typická OSVČ potřeba, dnes export umí jen platby. Selektivní backup (klient/rok) | S–M |
+| B4 | **ISDOC export faktur** | Český de-facto standard, levná investice (XML z existujících dat). EU povinnost není urgentní: ViDA přeshraniční B2B až 1. 7. 2030, ČR tuzemskou povinnost nemá | Kombinovat s A3 |
+| B5 | **Upomínky** | Aging + overdue notifikace existují, aktivita typy Call/Email existují — chybí akce „připomenout klienta" (mailto template + záznam do timeline). Zavře loop faktura → aging → akce | S |
+| B6 | **Kontakty jako entita** | Tabulka `kontakty` (osoby u klienta: role/mail/tel) připravená od září — frontend drží jeden plaintext kontakt + regex email. Přirozená CRM evoluce | M; sync + migrace UI |
+| B7 | **Nákladové doklady + marže zakázky** | Tabulka `naklady` s FK na zakázku existuje, komentář migrace: „Bez ní se marze zakázky spocítat nedá". AttachmentTray rozšířit na náklady (účtenky) | M |
+
+### Tier C — velké epicy (L–XL, potřebují rozhodnutí/validaci)
+
+| # | Funkce | Stav poznámek |
+|---|---|---|
+| C1 | **Client Delivery Portal** | Syntetický prototyp existuje; validace s klienty nikdy neproběhla. Blokéry: cloud attachment storage (vault je local-only), auth model, RLS cross-tenant testy. Roadmapa dovoluje i rozhodnutí „nestavět" |
+| C2 | **LI hunting control surface** | Masivní backend (8 tabulek, ~40 migrací, 2 edge funkce) běží „ve tmě" — jediný UI povrch je read-only leads. Schvalování zpráv, rozpočty, pause/resume, výkonnostní metriky. Rozhodnout: je hunting aktivně používaný, nebo jen zůstatek? |
+| C3 | **Týmová spolupráce** | Zadefinovaný epic z 28. 11. rozhodnutí: RLS rework, invite flow, sync merge napříč uživateli |
+| C4 | **EET 2.0 / e-invoicing compliance** | Neurgentní: EET 2.0 pro IT freelance okrajové, EU ViDA až 2030. Sledovat, ne stavět |
+
+### Anti-priority (nestavět)
+
+- **Crypto tracker rozšiřování** — trh nasycený (CoinGecko free, Delta Pro $60/rok); modul je retence bonus, ne diferenciátor. Udržovat, ne investovat.
+- **Další izolované dashboardy/kalkulačky** — produktová zásada roadmapy: propojovat s existujícími klienty/zakázkami.
+- **Mrtvé tabulky bez poptávky** (`cesty` kilometrovník, `majetek` odpisy, `objednavky`, `seodata`, `sekvence`) — implementovat jen na explicitní požadavek; zvážit dokumentované vyřazení z roadmapy.
+
+## 3. Doporučené pořadí
+
+1. **A1 recurring faktury + A4 číslování** — nejvyšší poměr hodnota/náročnost, čistě v existujícím modelu
+2. **A2 time tracking loop** — hourly billing je core konzultantský use case, všechny stavební kameny existují
+3. **A3+A5 PDF/odeslání + paušální daň** — viditelný produktový rozdíl pro českého freelancera
+4. **B1 Fio API** — největší UX skok v Cash, ale bezpečnostní brána (server-side token) = samostatné rozhodnutí
+5. C-tier pouze po validaci/rozhodnutí
+
+## 4. Zdroje
+
+Interní evidence: `.ua-review` gap scan (vše file:line). Externí: `.ua-review/external-scan.md` (Bonsai/Harlow/Bloom/Cushion/Fiverr, Fakturoid/iDoklad, ViDA/EN16931, paušální daň 2026, EET 2.0) s URL citacemi.
