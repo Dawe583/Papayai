@@ -360,6 +360,66 @@ export function StoreProvider({ children }) {
           return next;
         });
         zajistitTrvaleUloziste();
+        /* Initial-backfill (sync po prihlaseni oprava 2026-11-28): radky
+           vytvorene pred prvnim prihlasenim nebo offline se drive NIKDY
+           nenahraly, protoze sync pushuje jen mutace z outboxu a lokalni
+           data oproti prazdnemu serveru bez outbox zaznamu zustala navzdy
+           lokalni (produkce mela 0 radku). Po pullu zname serverova id -
+           lokalni radky, ktere na serveru chybi, zafrontujeme jako upsert
+           a flushneme. Radky, ktere server uz ma, se neresi - LWW merge
+           sjednotil obe strany. Tombstony se neposilaji: na serveru nikdy
+           neexistovaly. Idempotentni: opakovany sync znovu zatriduje jen
+           to, co na serveru stale chybi (neuspesny flush). */
+        const mergedState = dataRef.current || {};
+        let backfillBox = readOutbox(storage);
+        const backfillKeys = new Set(
+          backfillBox.filter((x) => x && x.key).map((x) => x.key)
+        );
+        let backfillCount = 0;
+        for (const key of Object.keys(SYNC_TABLES)) {
+          const pulledRows = pulled.collections[key];
+          if (!Array.isArray(pulledRows)) continue;
+          const serverIds = new Set(
+            pulledRows.filter((r) => r && r.id != null).map((r) => String(r.id))
+          );
+          const localRows = Array.isArray(mergedState[key]) ? mergedState[key] : [];
+          for (const row of localRows) {
+            if (!row || row.id == null || row.smazano === true) continue;
+            const rowId = String(row.id);
+            const rowKey = key + ":" + rowId;
+            if (serverIds.has(rowId) || backfillKeys.has(rowKey)) continue;
+            backfillBox = enqueueOutbox(backfillBox, {
+              collection: key,
+              id: rowId,
+              op: "update",
+              record: row,
+            });
+            backfillKeys.add(rowKey);
+            backfillCount += 1;
+          }
+        }
+        if (backfillCount > 0) {
+          persistOutbox(backfillBox, storage);
+          const backfillRes = await flushOutbox(client, backfillBox, {
+            data: dataRef.current,
+            expectedUserId: userId,
+            storage,
+          });
+          if (
+            requestEpoch !== scopeEpoch.current ||
+            scopeUserId.current !== userId ||
+            resetAtStart !== resetEpoch.current
+          ) {
+            return { ok: false, reason: "scope-changed" };
+          }
+          flushRes.flushedCount = (flushRes.flushedCount || 0) + (backfillRes.flushedCount || 0);
+          flushRes.errors = [...(flushRes.errors || []), ...(backfillRes.errors || [])];
+          if (backfillRes.reason === "user-mismatch" || backfillRes.reason === "user-unverified") {
+            return { ok: false, reason: backfillRes.reason };
+          }
+        }
+        setPendingCount(readOutbox(storage).length);
+
 
         const allErrors = [...(flushRes.errors || []), ...(pulled.errors || [])];
         if (allErrors.length > 0) {
