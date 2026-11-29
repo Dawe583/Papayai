@@ -49,6 +49,11 @@ import { accountStorageKey, scopedStorage } from "./storageScope.js";
 
 const StoreContext = createContext(null);
 
+/* Jednou za session: automaticke uklizeni orphan priloh po prvnim
+   uspesnem syncu (review misc low). Module-level flag je zamer - sweep
+   ma bezet jednou bez ohledu na remounty provideru. */
+let vaultSweepDone = false;
+
 const EMPTY = {
   jobs: [],
   invoices: [],

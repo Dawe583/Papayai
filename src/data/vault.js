@@ -278,7 +278,7 @@ export async function saveAttachment({ entityType, entityId, file, name } = {}, 
     /* IndexedDB je nedostupna (private mode, blokovana) - trvale ulozeni
        nelze zarucit. Polozka zustane v pameti pro aktualni session, ale
        volajici musi vedet, ze prezije jen do zavreni tabu (issue #58). */
-    memoryStore.set(item.id, item);
+    memoryVaultPut(memoryStore, item.id, item);
     try {
       console.warn("papayai vault: IndexedDB unavailable, attachment kept in memory only -", item.id);
     } catch { /* konzole nesmi shodit aplikaci */ }
@@ -324,7 +324,7 @@ export async function saveAttachment({ entityType, entityId, file, name } = {}, 
     try {
       console.warn("papayai vault: IndexedDB write failed, attachment kept in memory only -", item.id);
     } catch { /* konzole nesmi shodit aplikaci */ }
-    memoryStore.set(item.id, item);
+    memoryVaultPut(memoryStore, item.id, item);
     return {
       ok: false,
       item,
@@ -537,6 +537,145 @@ export async function cleanupOrphanAttachments(data, options = {}) {
     } catch (err) {
       result.errors.push({ id: row.id, message: (err && err.message) || "delete failed" });
     }
+  }
+  return result;
+}
+
+/* --- Backup export/import priloh (review misc medium: backup omitoval vault) ---
+   Bloby se serializuji jako base64. Export cteme pres listAllAttachments,
+   import zapisuje raw put se zachovanim id/createdAt - restore semantika
+   je "zaloha je pravda" pro existujici prilohy, neduplikuje zaznamy.
+   Bez browserovych API (FileReader/atob nemusi existovat v testech). */
+
+function bytesToBase64(bytes) {
+  let out = "";
+  const CHUNK = 0x8000;
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    out += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+  }
+  /* btoa je v browseru i novem Node; fallback pro prostredi bez nej. */
+  if (typeof btoa === "function") return btoa(out);
+  return Buffer.from(bytes).toString("base64");
+}
+
+function base64ToBytes(text) {
+  if (typeof atob === "function") {
+    const bin = atob(text);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  return new Uint8Array(Buffer.from(text, "base64"));
+}
+
+async function blobToBase64(blob) {
+  if (!blob || typeof blob.arrayBuffer !== "function") return null;
+  const buf = await blob.arrayBuffer();
+  return bytesToBase64(new Uint8Array(buf));
+}
+
+/* Vrati {attachments, totalBytes, errors}. attachments: pole serializovanych
+   zaznamu {id, entityType, entityId, name, mime, size, createdAt, dataBase64}.
+   Prilohy bez citelneho blobu se preskakuji do errors, export nezhavaruje. */
+export async function exportVaultAttachments(options = {}) {
+  const rows = await listAllAttachments(options);
+  const attachments = [];
+  const errors = [];
+  let totalBytes = 0;
+  for (const row of rows) {
+    try {
+      const dataBase64 = await blobToBase64(row && row.blob);
+      if (!dataBase64) {
+        errors.push({ id: row && row.id, message: "blob unreadable" });
+        continue;
+      }
+      totalBytes += row.size || 0;
+      attachments.push({
+        id: row.id,
+        entityType: row.entityType,
+        entityId: row.entityId,
+        name: row.name,
+        mime: row.mime,
+        size: row.size,
+        createdAt: row.createdAt,
+        dataBase64,
+      });
+    } catch (err) {
+      errors.push({ id: row && row.id, message: (err && err.message) || "read failed" });
+    }
+  }
+  return { attachments, totalBytes, errors };
+}
+
+async function putRawAttachment(db, item) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (ok) => {
+      if (done) return;
+      done = true;
+      resolve(ok);
+    };
+    try {
+      const tx = db.transaction(VAULT_STORE, "readwrite");
+      const store = tx.objectStore(VAULT_STORE);
+      const req = store.put(item);
+      if ("oncomplete" in tx) {
+        tx.oncomplete = () => finish(true);
+      } else {
+        req.onsuccess = () => finish(true);
+      }
+      req.onerror = () => finish(false);
+      tx.onabort = () => finish(false);
+      tx.onerror = () => finish(false);
+    } catch {
+      finish(false);
+    }
+  });
+}
+
+/* Import serializovanych priloh z backupu. Zapisuje primo (zachova id a
+   createdAt); scope se prevezme z options/accountScope importere - priloha
+   patri tomu, kdo zalohu obnovuje. Vrati {imported, skipped, errors}. */
+export async function importVaultAttachments(entries, options = {}) {
+  const result = { imported: 0, skipped: 0, errors: [] };
+  if (!Array.isArray(entries)) return result;
+  const { idbFactory, memoryStore, accountScope } = resolveOptions(options);
+  const db = await openVaultDB(idbFactory);
+  try {
+    for (const entry of entries) {
+      if (!entry || typeof entry.id !== "string" || typeof entry.dataBase64 !== "string") {
+        result.skipped += 1;
+        continue;
+      }
+      try {
+        const bytes = base64ToBytes(entry.dataBase64);
+        const blob = new Blob([bytes], { type: cleanStr(entry.mime) || "application/octet-stream" });
+        const item = {
+          id: entry.id,
+          accountScope,
+          entityKey: makeEntityKey(entry.entityType, entry.entityId),
+          entityType: cleanStr(entry.entityType).toLowerCase(),
+          entityId: cleanStr(entry.entityId),
+          name: cleanStr(entry.name) || "attachment",
+          mime: cleanStr(entry.mime) || "application/octet-stream",
+          size: Number(entry.size) || bytes.length,
+          createdAt: cleanStr(entry.createdAt) || new Date().toISOString(),
+          blob,
+        };
+        if (!db) {
+          memoryVaultPut(memoryStore, item.id, item);
+          result.imported += 1;
+          continue;
+        }
+        const ok = await putRawAttachment(db, item);
+        if (ok) result.imported += 1;
+        else result.errors.push({ id: entry.id, message: "idb write failed" });
+      } catch (err) {
+        result.errors.push({ id: entry.id, message: (err && err.message) || "decode failed" });
+      }
+    }
+  } finally {
+    closeVaultDB(db);
   }
   return result;
 }

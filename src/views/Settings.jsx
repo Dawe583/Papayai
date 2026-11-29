@@ -212,6 +212,10 @@ export default function Settings() {
     if (!Array.isArray(snapshot.portfolioHoldings) || snapshot.portfolioHoldings.length === 0) {
       parts.push("no portfolio");
     }
+    parts.push(vault.attachments.length + " attachment" + (vault.attachments.length === 1 ? "" : "s"));
+    if (vault.errors.length > 0) {
+      parts.push(vault.errors.length + " unreadable attachment" + (vault.errors.length === 1 ? "" : "s"));
+    }
     if (storeTotal === 0) {
       notify("Backup exported but the store is empty - nothing to restore (" + parts.join(", ") + ").", "warning");
     } else {
