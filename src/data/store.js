@@ -669,7 +669,7 @@ export function StoreProvider({ children }) {
     return created;
   };
 
-  const updateRecord = (collection, id, patch) => {
+  const updateRecord = (collection, id, patch, options = {}) => {
     if (!existuje(collection, id)) return false;
     const currentRecord = (dataRef.current[collection] || []).find((row) => row && row.id === id);
     if (shouldBlockLeadMutation(collection, currentRecord)) return false;
@@ -683,7 +683,11 @@ export function StoreProvider({ children }) {
        outbox payload nese synchronne spocitany radek. */
     zapsat(collection, (rows) => patchRecord(rows, id, patch));
     if (updatedRow) queueMutation(collection, "update", updatedRow);
-    notify(LABELS[collection] + " saved", "success");
+    /* options.silent pro programaticke vedlejsi zapisy (napr. reconcile
+       zaplacenosti faktury po ulozeni platby): bez nej by genericky toast
+       vedlejsiho zapisu prebil toast hlavni akce a uzivatel videl "Invoice
+       saved" misto "Payment saved" (peer visual-pass drobnost). */
+    if (!options || options.silent !== true) notify(LABELS[collection] + " saved", "success");
     return true;
   };
 

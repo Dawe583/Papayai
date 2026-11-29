@@ -52,6 +52,7 @@ import { fioImportNow } from "../data/fio";
 import { buildIsdocInvoice } from "../data/isdoc";
 import { readCompanyProfile } from "../data/companyProfile";
 import { accountantInvoiceRows, accountantPaymentRows, ACCOUNTANT_INVOICE_COLUMNS, ACCOUNTANT_PAYMENT_COLUMNS } from "../data/accountantExport";
+import { isdocBatchRows, buildZip } from "../data/isdocBatch";
 import { isReminderCandidate, reminderMailto, buildReminderActivity, extractEmail, sendInvoiceMailto, buildSendInvoiceActivity, resolveClientEmail } from "../data/reminders";
 import { activityFields } from "../data/records";
 
@@ -759,7 +760,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
             .reduce((sum, p) => sum + Math.abs(Number(p.castka) || 0), 0);
           const total = paidSum + Math.abs(Number(fields.castka) || 0);
           if (total + 0.009 >= Math.abs(castka(invoice))) {
-            updateRecord("invoices", invId, { stav: "paid", zaplaceno: localDate() });
+            updateRecord("invoices", invId, { stav: "paid", zaplaceno: localDate() }, { silent: true });
           }
         }
       }
@@ -1020,6 +1021,62 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       downloadText(toCSV(payRows, ACCOUNTANT_PAYMENT_COLUMNS), "papayai-payments-" + rok + ".csv", "text/csv;charset=utf-8");
     }
     notify("Accountant export for " + rok + " downloaded.", "success");
+  };
+
+  /* Stazeni binarniho souboru (ZIP) - stejny pattern jako downloadText,
+     jen Blob dostane Uint8Array. Lokalni kopie, protoze export.js je mimo
+     scope tohoto ukolu. */
+  const downloadBinary = (bytes, filename, mime) => {
+    try {
+      const blob = new Blob([bytes], { type: mime || "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      requestAnimationFrame(() => {
+        anchor.remove();
+        URL.revokeObjectURL(url);
+      });
+    } catch {
+      // Stazeni je volitelna akce, selhani nerusi aplikaci.
+    }
+  };
+
+  /* D110 B5: batch ISDOC export - vsechny faktury aktualniho roku v jednom
+     ZIPu. Nevalidni faktury se nevynecheji mlcky: toast hlasi pocet a duvody.
+     Rok bez faktur nebo samotne nevalidni faktury = zadny zip. */
+  const exportovatIsdocZip = () => {
+    const rok = dnes.slice(0, 4);
+    const profile = readCompanyProfile(undefined, userId) || {};
+    const clientById = (id) => {
+      const client = clients.find((c) => c && c.id === id);
+      if (!client) return null;
+      return {
+        name: client.jmeno || client.name || "",
+        ico: client.data && client.data.ico,
+        dic: client.data && client.data.dic,
+        address: client.mesto || "",
+      };
+    };
+    const batch = isdocBatchRows(invoices, rok, { profile, clientById });
+    if (batch.total === 0) {
+      notify("No invoices issued in " + rok + " - nothing to export.");
+      return;
+    }
+    if (batch.entries.length === 0) {
+      const reasons = batch.errors.map((e) => e.filename.replace(/^isdoc-|\.xml$/g, "") + ": " + e.error).slice(0, 3).join("; ");
+      notify("No valid invoices for ISDOC export (" + batch.errors.length + " skipped). " + reasons, "error");
+      return;
+    }
+    downloadBinary(buildZip(batch.entries), "isdoc-export-" + rok + ".zip", "application/zip");
+    let message = "ISDOC ZIP for " + rok + ": " + batch.entries.length + " invoice" + (batch.entries.length === 1 ? "" : "s") + " exported";
+    if (batch.errors.length > 0) {
+      const reasons = batch.errors.map((e) => String(e.invoice.cislo || e.invoice.id) + ": " + e.error).slice(0, 3).join("; ");
+      message += ", " + batch.errors.length + " skipped (" + reasons + (batch.errors.length > 3 ? "; ..." : "") + ")";
+    }
+    notify(message + ".", batch.errors.length > 0 ? "warning" : "success");
   };
 
   /* B1 Fio banka: manualni trigger server-side importu. Import bezi async
@@ -1308,6 +1365,14 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
             onClick={exportovatProUcetni}
           >
             For accountant
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<Download size={18} aria-hidden="true" />}
+            disabled={invoices.length === 0}
+            onClick={exportovatIsdocZip}
+          >
+            ISDOC ZIP
           </Button>
           <Button
             variant="outlined"
