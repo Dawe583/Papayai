@@ -143,10 +143,10 @@ export function toDbRow(collection, record, options = {}) {
   const baseMeta = {
     id: str(r.id),
     smazano: Boolean(r.smazano),
-    /* zmeneno neni fabricovane na now: dotkni_se trigger ho na serveru vzdy
-       prepise vlastnim casem a vymysleny "now" by v lokalu pusobil jako
+    /* zmeneno neni fabricovane na now: vymysleny cas by v lokalu pusobil jako
        nejnovejsi pri LWW merge i pro radky bez realne zmeny (issue #54).
-       Sloupec je NOT NULL DEFAULT now(), takze NULL insert doplni server. */
+       Klientem nesene zmeneno server po migraci 20261129140000 zachova -
+       trigger dotkni_se doplni serverovy cas jen kdyz zadny neni. */
     zmeneno: isoOrNull(r.zmeneno),
   };
 

@@ -113,11 +113,13 @@ function casZmeny(row) {
    server === null znamena, ze nacteni selhalo: lokal zustava beze zmeny.
 
    Volitelny `options.pendingKeys` (Set retezcu "collection:id") implementuje
-   outbox-aware merge: server zmeneno prestempluje trigger dotkni_se v okamziku
-   upsertu, takze z jeho pohledu je radek vzdy "nejnovejsi". Lokalni edit,
-   ktery jeste ceka ve fronte, by se proto pri pullu ztratil. Radek s pending
-   zapisem v outboxu proto vzdycky vyhrava lokalni verzi - po uspesnem flushi
-   pending zanikne a merge se vrati k cistemu LWW (review 2026-11, issue #54). */
+   outbox-aware merge: lokalni edit, ktery jeste ceka ve fronte, by se pri
+   pullu mohl ztratit, kdyby serverova verze nesla novsi zmeneno (napr. po
+   flushi jineho zarizeni). Radek s pending zapisem v outboxu proto vzdycky
+   vyhrava lokalni verzi - po uspesnem flushi pending zanikne a merge se
+   vrati k cistemu LWW (review 2026-11, issue #54). Trigger dotkni_se uz
+   zmeneno neprestempluje - klientem nesene casy editaci se zachovavaji,
+   migrace 20261129140000. */
 export function mergeCollection(local, server, options = {}) {
   const mistni = seznam(local);
   if (!Array.isArray(server)) return mistni;

@@ -27,6 +27,7 @@ Současné chování se **ratifikuje jako cílové**, s explicitně zdokumentova
 - `zmeneno` vytváří zařízení v okamžiku zápisu; synchronizace tuto hodnotu nepřepočítává.
 - **Přijaté riziko:** skew hodin mezi zařízeními může v ojedinělém případě zvítězit starší obsah. Pro jednoho vlastníka s typicky minutovými offline okny je dopad malý a reverzibilní (data nejsou ztracena, jen přepsána novější verzí — žádná verze se nemaže fyzicky).
 - Žádné version vectory ani server-revision ordering se nezavádějí; tie při shodě timestampu vyhrává server, čímž je výsledek deterministický.
+- **Implementační stav (2026-11-29):** trigger `dotkni_se` původně tuto osu rozbíjel — při každém upsertu přepisoval `zmeneno` serverovým `now()` (časem příchozího zápisu, ne editace), takže pozdě flushnutá offline editace vypadala čerstvější než skutečně novější editace a LWW jí nechal vyhrát. Migrace `20261129140000_zmeneno_client_causality.sql` funkci opravila: klientem nesené `zmeneno` se zachová, serverový čas se doplní jen při chybějící hodnotě (server-side mutace, legacy importy). Kontrakt hlídá `supabase/tests/zmeneno-lww-causality.cjs` včetně reprodukce původního bugu. High nález `records.js:114` z review 27. 11. je tím uzavřen.
 
 ### 2.3 Tombstoned řádky (smazano)
 
