@@ -57,6 +57,18 @@ function LoadingState() {
   );
 }
 
+/* Klientovska stranka nesmi ukazovat surove technicke hlasky ("TypeError:
+   Failed to fetch" apod.). RPC chyby z portal_read_share jsou uzivatelsky
+   citelne ("This link expired."), technicke zvyky se poznaji podle vzoru
+   a prelozi se do neutralni copy. */
+function clientFacingError(raw) {
+  const text = typeof raw === "string" ? raw : "";
+  if (!text) return "The portal could not be loaded.";
+  const technical = /TypeError|Failed to fetch|NetworkError|ECONN|fetch failed|Unexpected token|JSON|status\s*\d{3}|timeout/i.test(text);
+  if (technical) return "The portal could not be loaded - check your connection and try again.";
+  return text;
+}
+
 function ErrorState({ message }) {
   return (
     <main className="portal-state">
@@ -83,7 +95,7 @@ export default function Portal({ token }) {
         const { data, error } = await sb.rpc("portal_read_share", { share_token: token });
         if (!alive) return;
         if (error) {
-          setState({ loading: false, data: null, error: error.message || "This link is not valid." });
+          setState({ loading: false, data: null, error: error.message ? clientFacingError(error.message) : "This link is not valid." });
         } else {
           setState({ loading: false, data, error: "" });
         }
@@ -97,7 +109,7 @@ export default function Portal({ token }) {
   }, [token]);
 
   if (state.loading) return <LoadingState />;
-  if (state.error) return <ErrorState message={state.error} />;
+  if (state.error) return <ErrorState message={clientFacingError(state.error)} />;
 
   const d = state.data || {};
   const milestones = Array.isArray(d.milestones) ? d.milestones : [];
