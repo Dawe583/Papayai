@@ -87,28 +87,33 @@ test("generateQrMatrix: zvlada i delsi payload nad verzi 7 s version info bloky"
 
 test("penaltyScore: pravidlo 3 prida 40 za finder-like vzor 1011101 se 4 svetlymi moduly", () => {
   const size = 21;
-  const blank = () => Array.from({ length: size }, () => Array(size).fill(0));
+  /* Sachovnicovy baseline nema zadne behy delsi nez 1, zadne 2x2 bloky
+     a pomer cernych modulu ~50%, takze skore 0 az do dosazeneho vzoru. */
+  const chess = () =>
+    Array.from({ length: size }, (_, r) =>
+      Array.from({ length: size }, (_, c) => (r + c) % 2 === 0 ? 0 : 1)
+    );
 
-  /* Baseline: prazdna matice - zadna penalta. */
-  assert.equal(penaltyScore(blank()), 0);
-
-  /* 0000 1011101 0000 v prvni radce: pred i za vzorem 4 svetle moduly.
-     Ocekavame presne +40 (jedna occurrence). */
-  const rowPattern = blank();
+  /* 0000 1011101 0000 v prvni radce (sloupce 4-10): pred i za vzorem 4
+     svetle moduly. Ocekavame presne +40 (jedna occurrence). */
+  const rowPattern = chess();
+  for (let c = 0; c <= 10; c += 1) rowPattern[0][c] = 0;
   for (const col of [4, 6, 7, 8, 10]) {
     rowPattern[0][col] = 1;
   }
   assert.equal(penaltyScore(rowPattern), 40, "radek s 1011101 + 4 bile strany = N3");
 
   /* Totez ve sloupci - pravidlo plati pro obe orientace. */
-  const colPattern = blank();
+  const colPattern = chess();
+  for (let r = 0; r <= 10; r += 1) colPattern[r][0] = 0;
   for (const row of [4, 6, 7, 8, 10]) {
     colPattern[row][0] = 1;
   }
   assert.equal(penaltyScore(colPattern), 40, "sloupec s 1011101 + 4 bile strany = N3");
 
-  /* Vzor bez 4 svetlych modulu (obklopen cernymi) se netresta. */
-  const surrounded = blank();
+  /* Vzor bez 4 svetlych modulu (obklopen cernymi po 3 bilych) se netresta. */
+  const surrounded = chess();
+  for (let c = 0; c <= 14; c += 1) surrounded[0][c] = 0;
   for (const col of [0, 4, 6, 7, 8, 10, 14]) {
     surrounded[0][col] = 1;
   }
@@ -117,7 +122,8 @@ test("penaltyScore: pravidlo 3 prida 40 za finder-like vzor 1011101 se 4 svetlym
 
   /* Vzor u hrany matice: quiet zone mimo matici se pocita jako svetla,
      proto 1011101 na pozici 0-6 s bilymi moduly 7-10 je penalizovan. */
-  const edgePattern = blank();
+  const edgePattern = chess();
+  for (let c = 0; c <= 10; c += 1) edgePattern[0][c] = 0;
   for (const col of [0, 2, 3, 4, 6]) {
     edgePattern[0][col] = 1;
   }

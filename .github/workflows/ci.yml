@@ -4,6 +4,10 @@ on:
   push:
   pull_request:
 
+# Nejrestriktivnejsi vychozi opravneni; job deploy-pages si sve predefinuje.
+permissions:
+  contents: read
+
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
