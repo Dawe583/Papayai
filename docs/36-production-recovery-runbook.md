@@ -125,7 +125,9 @@ napric org). Uzivatel zalozil novy Supabase ucet a backend se komplet premigrova
 
 - **Hosting**: primarni je Vercel (`dsakapp.vercel.app`) s Git integration na main.
   gh-pages je jen redirect stub na Vercel (legacy branch deploy nejde vypnout pres API).
-  POZOR: denni free limit 100 Vercel deployu se dnes vyčerpal - pri prekroceni cekat na reset.
+  POZOR: denni free limit 100 Vercel deployu se vyčerpal - obchod pres deploy hook
+  `main-auto` (POST na URL v projektu pod Settings > Git > Deploy Hooks).
+  Hook builduje HEAD main i kdyz API deployments hlasi api-deployments-free-per-day.
   `.env` SUPABASE_PROJECT_REF ukazuje na spravny novy projekt.
 - **Signup politika**: invite-only (rozhodnuti uzivatele). Migrace 20261129130000:
   signup trigger i workspace_bootstrap gatuji pres `povoleni` allowlist (seed: dsak5@email.cz).
