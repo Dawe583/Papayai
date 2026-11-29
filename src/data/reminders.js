@@ -98,6 +98,22 @@ export function extractEmail(kontakt) {
   return m ? m[0] : null;
 }
 
+/* E-mail klienta pro fakturacni akce. Kontaktni osoby (kolekce contacts,
+   tabulka kontakty) maji prednost pred legacy plaintext kontaktem: osoba je
+   strukturovany zaznam s polem mail, zatimco kontakt je volny text. Smazane
+   osoby a osoby bez mailu se preskakuji; jineho klienta se necte. */
+export function resolveClientEmail(client, contacts) {
+  if (!client || !client.id) return null;
+  const list = Array.isArray(contacts) ? contacts : [];
+  for (const osoba of list) {
+    if (!osoba || osoba.smazano) continue;
+    if (osoba.klient !== client.id) continue;
+    const mail = extractEmail(osoba.mail);
+    if (mail) return mail;
+  }
+  return extractEmail(client.kontakt);
+}
+
 /* D110 A3b: odeslani faktury klientovi e-mailem (ne upominka - prvni doruceni).
    Plain text mailto sablona s cislem, castkou, splatnosti a variabilnim
    symbolem; PDF si uzivatel prilozi sam (mailto prilohy nepodporuje). */

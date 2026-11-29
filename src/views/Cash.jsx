@@ -52,7 +52,7 @@ import { fioImportNow } from "../data/fio";
 import { buildIsdocInvoice } from "../data/isdoc";
 import { readCompanyProfile } from "../data/companyProfile";
 import { accountantInvoiceRows, accountantPaymentRows, ACCOUNTANT_INVOICE_COLUMNS, ACCOUNTANT_PAYMENT_COLUMNS } from "../data/accountantExport";
-import { isReminderCandidate, reminderMailto, buildReminderActivity, extractEmail, sendInvoiceMailto, buildSendInvoiceActivity } from "../data/reminders";
+import { isReminderCandidate, reminderMailto, buildReminderActivity, extractEmail, sendInvoiceMailto, buildSendInvoiceActivity, resolveClientEmail } from "../data/reminders";
 import { activityFields } from "../data/records";
 
 const PAYMENT_FILTERS = ["All", "Income", "Expenses"];
@@ -633,6 +633,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   const subscriptions = useMemo(() => seznam(data && data.subscriptions).filter(jeZivy), [data]);
   const jobs = useMemo(() => seznam(data && data.jobs), [data]);
   const clients = useMemo(() => seznam(data && data.clients), [data]);
+  const contacts = useMemo(() => seznam(data && data.contacts).filter(jeZivy), [data]);
   const contracts = useMemo(() => seznam(data && data.contracts), [data]);
 
   const dnes = localDate();
@@ -862,7 +863,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   const pripomenoutFakturu = (invoice) => {
     if (!invoice) return;
     const client = invoice.klient ? clients.find((c) => c && c.id === invoice.klient) : null;
-    const email = client ? extractEmail(client.kontakt) : null;
+    const email = client ? resolveClientEmail(client, contacts) : null;
     if (!email) {
       notify("Client has no email in contact details.", "error");
       return;
@@ -894,7 +895,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   const odeslatFakturu = (invoice) => {
     if (!invoice) return;
     const client = invoice.klient ? clients.find((c) => c && c.id === invoice.klient) : null;
-    const email = client ? extractEmail(client.kontakt) : null;
+    const email = client ? resolveClientEmail(client, contacts) : null;
     if (!email) {
       notify("Client has no email in contact details.", "error");
       return;

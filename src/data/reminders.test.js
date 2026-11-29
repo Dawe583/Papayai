@@ -2,7 +2,7 @@
    Spusteni: node --test src/data/reminders.test.js */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isReminderCandidate, buildReminderEmail, reminderMailto, buildReminderActivity, extractEmail, buildSendInvoiceEmail, sendInvoiceMailto, buildSendInvoiceActivity } from "./reminders.js";
+import { isReminderCandidate, buildReminderEmail, reminderMailto, buildReminderActivity, extractEmail, buildSendInvoiceEmail, sendInvoiceMailto, buildSendInvoiceActivity, resolveClientEmail } from "./reminders.js";
 
 const OVERDUE = {
   id: "inv-1",
@@ -83,4 +83,24 @@ test("buildSendInvoiceActivity: payload pro timeline", () => {
   assert.equal(act.klient, "k1");
   assert.equal(act.data.invoiceSent, "inv-1");
   assert.equal(buildSendInvoiceActivity({}), null);
+});
+
+/* Kontaktni osoby (kolekce contacts) maji prednost pred legacy plaintext
+   kontaktem - peer finding: klient s osobou s mailem, ale prazdnym kontakt
+   textem, by jinak dostal "Client has no email". */
+test("resolveClientEmail: kontaktni osoba ma prednost pred plaintext kontaktem", () => {
+  const client = { id: "k1", kontakt: "legacy@spad.cz" };
+  const contacts = [
+    { klient: "k1", jmeno: "Pavel", mail: "pavel@firma.cz" },
+    { klient: "jiny", jmeno: "Cizi", mail: "cizi@firma.cz" },
+  ];
+  assert.equal(resolveClientEmail(client, contacts), "pavel@firma.cz");
+  assert.equal(resolveClientEmail(client, []), "legacy@spad.cz", "fallback na plaintext");
+  assert.equal(resolveClientEmail({ id: "k1", kontakt: "" }, contacts), "pavel@firma.cz", "hlavni scenar findingu");
+  assert.equal(resolveClientEmail({ id: "k1", kontakt: "" }, []), null);
+  assert.equal(resolveClientEmail(null, contacts), null);
+  const smazane = [{ klient: "k1", jmeno: "X", mail: "x@x.cz", smazano: true }];
+  assert.equal(resolveClientEmail(client, smazane), "legacy@spad.cz", "smazane kontakty se ignoruji");
+  const bezMailu = [{ klient: "k1", jmeno: "X", mail: "" }];
+  assert.equal(resolveClientEmail(client, bezMailu), "legacy@spad.cz", "kontakt bez mailu se preskoci");
 });
