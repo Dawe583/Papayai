@@ -55,7 +55,7 @@ Tier A **kompletní** (commity 022f4d47 a predchozi D110 vlna): A1 recurring fak
 
 Review ledger (.ua-review, 27. 11.): ze 39 overenych high/medium nalezu mimo crypto 0 live. Crypto/markets nalez uzavreny druhou session (shared poller cache, Compare lockout).
 
-C-tier otevreny: C1 client portal funguje (share link z JobInspector, validace s klienty neprobehla), C2 LI hunting control surface ceka na rozhodnuti jestli je hunting aktivne pouzivany, C3 tymova spoluprace - backend (team_convergence, invite flow, TeamPanel) hotovy, sync merge napric uzivateli neovereny.
+C-tier uzavren rozhodnutim uzivatele (29. 11.): C1 client portal funguje (share link z JobInspector, editorial redesign, validace s klienty neprobehla). C2 LI hunting a C3 tymova spoluprace uzivatel nepouziva - implementace v repozitari zustava jako nevyuzita kapacita, dalsi investice zamrznuta do zmeny rozhodnuti.
 
 
 ### Anti-priority (nestavět)
@@ -64,7 +64,6 @@ C-tier otevreny: C1 client portal funguje (share link z JobInspector, validace s
 - **Další izolované dashboardy/kalkulačky** — produktová zásada roadmapy: propojovat s existujícími klienty/zakázkami.
 - **Mrtvé tabulky bez poptávky** (`cesty` kilometrovník, `majetek` odpisy, `objednavky`, `seodata`, `sekvence`) — implementovat jen na explicitní požadavek; zvážit dokumentované vyřazení z roadmapy.
 
-## 3. Doporučené pořadí
 
 1. **A1 recurring faktury + A4 číslování** — nejvyšší poměr hodnota/náročnost, čistě v existujícím modelu
 2. **A2 time tracking loop** — hourly billing je core konzultantský use case, všechny stavební kameny existují
