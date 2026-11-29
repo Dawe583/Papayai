@@ -53,7 +53,9 @@ Největší nevyužitý inventář v repozitáři: **serverové tabulky a funkce
 
 Tier A **kompletní** (commity 022f4d47 a predchozi D110 vlna): A1 recurring faktury, A2 time tracking loop vcetne sessions vieweru a cenatyp/odhad editace, A3 PDF faktury (hand-rolled generator, vektorove SPD QR) + odeslani mailto s CRM zaznamem, A4 serverove cislovani, A5 pausalni dan widget, A6 editovatelna vazba platba-faktura s auto-reconcile. Tier B hotove: B2 DPH rozpad, B3 export pro ucetni, B5 upominky, B6 kontakty. B1 Fio backend kompletni, frontend ve vystavbe. B7 marze z plateb hotove, uctenky u plateb ve vystavbe (samostatna entita naklady zamerne mimo sync - anti-priority).
 
-Review ledger (.ua-review, 27. 11.): ze 39 overenych high/medium nalezu mimo crypto 0 live. Crypto/markets nalez uzavreny druhou session (shared poller cache, Compare lockout).
+Review ledger (.ua-review, 27. 11.): ze 39 overenych high/medium nalezu mimo crypto 0 live. Wave 2 sweep (29. 11.): Low polozky projety ctyrmi paralelnimi agenty - 11/11 infra (dist clean, SW cache cap, CI permissions, export revoke, G-prefix), 8/11 sync engine/store fixu (writeOutbox warn, promises timestamp, vault warn; zbytek jiz opraven drive), 7/15 views fixu (credit-notes guard, kanban validace, Activity keys, Settings report; zbytek jiz opraven), QR ISO/IEC 18004 rule 3 penalty doplmneno. Crypto/markets nalez uzavreny druhou session (shared poller cache, Compare lockout).
+
+PDF faktury 29. 11. doplnovky: ceska desetinna carka (12 500,00), embedded Roboto Bold pro titulek/hlavicky/castku, DPH rozpad per-faktura sazba, ICO/DIC odberatele, CZK ekvivalent se zamcenym kurzem na cizomenovych. Migrace legacy plaintext kontaktu jednim klikem z ContactsPanelu.
 
 C-tier uzavren rozhodnutim uzivatele (29. 11.): C1 client portal funguje (share link z JobInspector, editorial redesign, validace s klienty neprobehla). C2 LI hunting a C3 tymova spoluprace uzivatel nepouziva - implementace v repozitari zustava jako nevyuzita kapacita, dalsi investice zamrznuta do zmeny rozhodnuti.
 
