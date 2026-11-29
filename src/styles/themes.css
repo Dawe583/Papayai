@@ -728,7 +728,6 @@
 [data-font="editorial"] .app-view-title,
 [data-font="editorial"] .app-section-head h2,
 [data-font="editorial"] .app-brand__name,
-[data-font="editorial"] .insight-card__title,
 [data-font="editorial"] .coin-card__name {
   font-family: var(--font-display);
   letter-spacing: -0.015em;

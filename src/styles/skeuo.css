@@ -100,7 +100,6 @@
 [data-surface="skeuo"] .stat-tile,
 [data-surface="skeuo"] .app-list,
 [data-surface="skeuo"] .bento-card,
-[data-surface="skeuo"] .streak-card,
 [data-surface="skeuo"] .activity-card {
   border: 1px solid rgba(0, 0, 0, 0.38);
   background:
@@ -121,7 +120,6 @@
 [data-surface="skeuo"][data-theme="light"] .stat-tile,
 [data-surface="skeuo"][data-theme="light"] .app-list,
 [data-surface="skeuo"][data-theme="light"] .bento-card,
-[data-surface="skeuo"][data-theme="light"] .streak-card,
 [data-surface="skeuo"][data-theme="light"] .activity-card {
   border: 1px solid rgba(74, 54, 30, 0.14);
   background:
@@ -598,7 +596,6 @@
 [data-surface="skeuo"] .stat-tile,
 [data-surface="skeuo"] .app-list,
 [data-surface="skeuo"] .bento-card,
-[data-surface="skeuo"] .streak-card,
 [data-surface="skeuo"] .activity-card {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.19),
@@ -621,7 +618,6 @@
 [data-surface="skeuo"][data-theme="light"] .stat-tile,
 [data-surface="skeuo"][data-theme="light"] .app-list,
 [data-surface="skeuo"][data-theme="light"] .bento-card,
-[data-surface="skeuo"][data-theme="light"] .streak-card,
 [data-surface="skeuo"][data-theme="light"] .activity-card {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 1),
@@ -772,7 +768,6 @@
 [data-surface="skeuo"] .stat-tile,
 [data-surface="skeuo"] .app-list,
 [data-surface="skeuo"] .bento-card,
-[data-surface="skeuo"] .streak-card,
 [data-surface="skeuo"] .activity-card {
   background:
     linear-gradient(180deg,
@@ -986,7 +981,6 @@
 [data-surface="skeuo"] .stat-tile,
 [data-surface="skeuo"] .app-list,
 [data-surface="skeuo"] .bento-card,
-[data-surface="skeuo"] .streak-card,
 [data-surface="skeuo"] .activity-card {
   background:
     linear-gradient(180deg,
@@ -1013,7 +1007,6 @@
 [data-surface="skeuo"][data-theme="light"] .stat-tile,
 [data-surface="skeuo"][data-theme="light"] .app-list,
 [data-surface="skeuo"][data-theme="light"] .bento-card,
-[data-surface="skeuo"][data-theme="light"] .streak-card,
 [data-surface="skeuo"][data-theme="light"] .activity-card {
   border: 1px solid rgba(74, 54, 30, 0.22);
   box-shadow:
