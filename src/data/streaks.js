@@ -1,5 +1,7 @@
 /* D87 - cisty vypocet streakyu a denni aktivity vyhradne z dat vlastnich poznimek.
-   Zadne socialni udaje, zadne zebricky, zadne odhady, zadna data navic. */
+   Zadne socialni udaje, zadne zebricky, zadne odhady, zadna data navic.
+   activityFeed zobecnuje vstup: pracovni aktivita = poznamky + focus sessions
+   z jobu, obe vlastni uzivatelovo rucni zaznamy. */
 
 /* Sestaveni kalendarniho dne v mistnim case do tvaru RRRR-MM-DD. */
 function key(r, m, d) {
@@ -77,4 +79,27 @@ export function heatDays(notes, count = 28) {
     vysledek.push({ date: klic, active: dny.has(klic) });
   }
   return vysledek;
+}
+
+/* Sjednoceni zdroju aktivity pro streak widget: poznamky (cas) a focus
+   sessions (startedAt) se prevedou na jeden tvar {cas}, ktery daySet umi.
+   Sessions bez casu se preskakuji - zadne odvozovani z createdAt zaznamu,
+   jinak by streak fungoval i pri cistem importu bez realne aktivity. */
+export function activityFeed(notes, jobs) {
+  const out = [];
+  for (const n of Array.isArray(notes) ? notes : []) {
+    if (!n || n.smazano) continue;
+    const cas = typeof n.cas === "string" ? n.cas : null;
+    if (cas) out.push({ cas });
+  }
+  for (const job of Array.isArray(jobs) ? jobs : []) {
+    if (!job || job.smazano || !job.data) continue;
+    const sessions = Array.isArray(job.data.sessions) ? job.data.sessions : [];
+    for (const s of sessions) {
+      if (!s || typeof s !== "object") continue;
+      const cas = typeof s.startedAt === "string" ? s.startedAt : null;
+      if (cas) out.push({ cas });
+    }
+  }
+  return out;
 }

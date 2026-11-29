@@ -4,7 +4,7 @@
    Spusteni: node --test src/data/streaks.test.js */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { dayKey, noteStreak, heatDays } from "./streaks.js";
+import { dayKey, noteStreak, heatDays, activityFeed } from "./streaks.js";
 
 /* Mistni pulnoc dne posunuteho o dany pocet dnu od dneska. */
 function posun(dny) {
@@ -146,4 +146,35 @@ test("heatDays: count is floored, never negative, and falls back to 28", () => {
   assert.deepEqual(heatDays([], -3), []);
   assert.equal(heatDays([], NaN).length, 28);
   assert.equal(heatDays(null).length, 28);
+});
+
+test("activityFeed slucuje poznamky a focus sessions do jednoho tvaru", () => {
+  const notes = [{ cas: "2026-11-20T10:00:00Z" }, { cas: "2026-11-21T09:00:00Z", smazano: true }];
+  const jobs = [{
+    id: "j1",
+    data: { sessions: [
+      { id: "s1", startedAt: "2026-11-22T08:00:00Z", minutes: 60 },
+      { id: "s2", minutes: 30 }, /* bez startedAt - preskoci */
+    ]},
+  }];
+  const feed = activityFeed(notes, jobs);
+  const keys = feed.map((f) => f.cas.slice(0, 10)).sort();
+  assert.deepEqual(keys, ["2026-11-20", "2026-11-22"], "smazana poznamka i session bez casu se preskoci");
+});
+
+test("activityFeed z prazdnych vstupu vraci prazdny seznam", () => {
+  assert.deepEqual(activityFeed(null, null), []);
+  assert.deepEqual(activityFeed([], [{ id: "j", data: {} }]), []);
+});
+
+test("noteStreak nad activityFeed spocita pracovni streak pres oba zdroje", () => {
+  const dnes = new Date();
+  const iso = (offset) => {
+    const d = new Date(dnes.getFullYear(), dnes.getMonth(), dnes.getDate() - offset, 12);
+    return d.toISOString();
+  };
+  const notes = [{ cas: iso(0) }];
+  const jobs = [{ id: "j1", data: { sessions: [{ startedAt: iso(1), minutes: 50 }, { startedAt: iso(2), minutes: 25 }] } }];
+  const streak = noteStreak(activityFeed(notes, jobs));
+  assert.equal(streak.count, 3, "dnes(v poznamce) + vcera a predevcirem (sessions)");
 });

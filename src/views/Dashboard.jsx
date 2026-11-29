@@ -35,6 +35,7 @@ import BigNumber from "../components/BigNumber";
 import CryptoRow from "../components/CryptoRow";
 import EmptyState from "../components/EmptyState";
 import NetWorthCard from "../components/NetWorthCard";
+import { activityFeed, noteStreak, heatDays } from "../data/streaks";
 import CashFlowChart from "../components/CashFlowChart";
 
 const BENTO_KEY = "papayai-bento-v1";
@@ -47,6 +48,7 @@ const BENTO_WIDGETS = [
   { key: "deadlines", label: "Action Queue" },
   { key: "crypto", label: "Crypto Tracker" },
   { key: "activity", label: "Recent Activity" },
+  { key: "streak", label: "Work Streak" },
 ];
 
 const DEFAULT_LAYOUT = {
@@ -57,6 +59,7 @@ const DEFAULT_LAYOUT = {
   deadlines: true,
   crypto: true,
   activity: true,
+  streak: true,
 };
 
 function readBentoLayout() {
@@ -386,6 +389,12 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
 
   const metriky = useMemo(() => deriveMetrics(data), [data]);
   const aktivita = useMemo(() => nedavnaAktivita(jobs, deadlines), [jobs, deadlines]);
+  /* Streak z vlastni aktivity: poznamky + focus sessions. Zadne importovane
+     zaznamy - feed sklada jen uzivatelem zadane udalosti (activityFeed). */
+  const streakData = useMemo(() => {
+    const feed = activityFeed(data && data.notes, jobs);
+    return { streak: noteStreak(feed), days: heatDays(feed, 28) };
+  }, [data, jobs]);
 
   /* Implikovany kurz z BTC czk/usd jako zaloha kdyz Frankfurter API neni dostupne. */
   const effectiveUsdToCzk = useMemo(() => {
@@ -860,6 +869,49 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
                   detail="Scheduled jobs and tasks with a due date will appear here."
                 />
               )}
+            </section>
+          ) : null}
+
+          {layout.streak ? (
+            <section className="bento-card bento-streak" aria-labelledby="streak-title">
+              <div className="bento-card__head">
+                <div>
+                  <span className="bento-eyebrow">Consistency</span>
+                  <h2 id="streak-title" className="bento-title">
+                    Work Streak
+                  </h2>
+                </div>
+              </div>
+              <div className="bento-streak__body">
+                <div className="bento-streak__count">
+                  <span className="bento-streak__number">{streakData.streak.count}</span>
+                  <span className="app-kpi-hint">
+                    {streakData.streak.count === 1 ? "day" : "days"} in a row
+                  </span>
+                </div>
+                <div
+                  className="bento-streak__heat"
+                  role="img"
+                  aria-label={
+                    "Activity over the last 28 days: " +
+                    streakData.days.filter((d) => d.active).length +
+                    " active days"
+                  }
+                >
+                  {streakData.days.map((d) => (
+                    <span
+                      key={d.date}
+                      className={
+                        "bento-streak__cell" + (d.active ? " bento-streak__cell--active" : "")
+                      }
+                      title={d.date + (d.active ? " - active" : "")}
+                    />
+                  ))}
+                </div>
+                <span className="app-kpi-hint">
+                  Notes and focus sessions count. Log work daily to keep the streak.
+                </span>
+              </div>
             </section>
           ) : null}
         </div>
