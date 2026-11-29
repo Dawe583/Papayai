@@ -1,9 +1,9 @@
 /* D94 - offline service worker. Vsechny znaky jsou ASCII, zakazane pomlcky
    U+2010 az U+2015 a U+2212 se sem nedostanou. Komentare cesky. */
-const CACHE = "papayai-fdaa37ce92";
+const CACHE = "papayai-94179099f9";
 /* Cesty jsou scope-relative - appka zije pod /Papayai/ subpath na GitHub Pages
    a absolutni /app.js by precache addAll shodil (404 mimo scope). */
-const SHELL = ["./", "./index.html", "./app.037ad262.js", "./app.c45aed95.css", "./manifest.json", "./icon.svg", "./icon-192.png"];
+const SHELL = ["./", "./index.html", "./app.ff6e7b07.js", "./app.c45aed95.css", "./manifest.json", "./icon.svg", "./icon-192.png"];
 
 /* Horni mez poctu polozek runtime cache (review infra): bez ni kazdy same-origin
    GET rostl cache donekonecna a kvota prohlizece je sdilena. keys() vraci polozky
