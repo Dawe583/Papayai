@@ -21,8 +21,8 @@ const JOB = {
   data: {
     hourlyRate: 1500,
     sessions: [
-      { id: "s1", minutes: 90, startedAt: "2026-11-01T09:00:00Z", savedAt: "2026-11-01T10:30:00Z" },
-      { id: "s2", minutes: 60, startedAt: "2026-11-05T09:00:00Z", savedAt: "2026-11-05T10:00:00Z" },
+      { id: "s1", minutes: 90, note: "API integrace", startedAt: "2026-11-01T09:00:00Z", savedAt: "2026-11-01T10:30:00Z" },
+      { id: "s2", minutes: 60, note: "Testy a review", startedAt: "2026-11-05T09:00:00Z", savedAt: "2026-11-05T10:00:00Z" },
       { id: "s3", minutes: 45, startedAt: "2026-10-20T09:00:00Z", savedAt: "2026-10-20T09:45:00Z", billedInvoiceId: "inv-old" },
       { id: "s4", minutes: 0, startedAt: "2026-11-06T09:00:00Z" },
     ],
@@ -83,6 +83,33 @@ test("buildSessionInvoice: payload s vazbou a hodinami", () => {
   assert.equal(inv.data.hourlyRate, 1500);
   assert.match(inv.popis, /2,5h/);
   assert.match(inv.popis, /Web redesign/);
+});
+
+test("buildSessionInvoice: popis obsahuje rozpis sessions s poznamkami", () => {
+  const sum = unbilledTimeSummary(JOB);
+  const inv = buildSessionInvoice(JOB, sum, { cislo: "2026/010", today: "2026-11-28" });
+  /* Radky rozpisu jsou v invoice.data.timeLines jako struktura -
+     pdf/render vrstva z nich sklada viceradkovy popis. */
+  assert.ok(Array.isArray(inv.data.timeLines), "timeLines existuji");
+  assert.equal(inv.data.timeLines.length, 2, "jen nezafakturovane sessions");
+  assert.equal(inv.data.timeLines[0].note, "API integrace");
+  assert.equal(inv.data.timeLines[0].hours, 1.5);
+  assert.equal(inv.data.timeLines[1].note, "Testy a review");
+  /* strohy popis zustava hlavni radkou pro ISDOC/exporty */
+  assert.match(inv.popis, /^Time 2,5h - Web redesign/);
+});
+
+test("buildSessionInvoice: timeLines bez poznamek nesou null, ne prazdne retezce", () => {
+  const jobBezPoznamek = {
+    id: "j9",
+    nazev: "Tichy job",
+    data: { hourlyRate: 1000, sessions: [{ id: "x1", minutes: 30, startedAt: "2026-11-02T08:00:00Z" }] },
+  };
+  const sum = unbilledTimeSummary(jobBezPoznamek);
+  const inv = buildSessionInvoice(jobBezPoznamek, sum, { cislo: "2026/011", today: "2026-11-28" });
+  assert.equal(inv.data.timeLines.length, 1);
+  assert.equal(inv.data.timeLines[0].note, null);
+  assert.equal(inv.data.timeLines[0].hours, 0.5);
 });
 
 test("buildSessionInvoice: null pro prazdny vstup", () => {

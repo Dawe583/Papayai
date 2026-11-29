@@ -49,6 +49,7 @@ export function unbilledTimeSummary(job) {
     hourlyRate: rate,
     amount,
     sessionCount: items.length,
+    items,
     oldestAt: items.reduce((min, s) => (s.startedAt && (!min || s.startedAt < min) ? s.startedAt : min), null),
   };
 }
@@ -95,6 +96,14 @@ export function buildSessionInvoice(job, summary, { cislo = null, today, splatno
       hours: summary.hours,
       hourlyRate: summary.hourlyRate,
       sessionCount: summary.sessionCount,
+      /* Rozpis jednotlivych sessions pro viceradkovy popis na PDF. Hlavni
+         popis zustava strohy (ISDOC, exporty, prehledy); timeLines doplnuji
+         detail pro klienta - co presne se za hodiny delo. Poznamka chybi =
+         null, ne prazdny retezec, at render pozna, ze nema co tisknout. */
+      timeLines: (Array.isArray(summary.items) ? summary.items : []).map((s) => ({
+        hours: Math.round((s.minutes / 60) * 10) / 10,
+        note: typeof s.note === "string" && s.note.trim() ? s.note.trim() : null,
+      })),
     },
   };
 }

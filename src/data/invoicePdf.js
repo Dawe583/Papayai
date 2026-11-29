@@ -224,6 +224,27 @@ function buildContentStream({ invoice, profile, client, qrMatrix }) {
   line(MARGIN, y, 10, shortDesc || "Služby");
   lineRight(PAGE_W - MARGIN, y, 10, formatPdfAmount(amount));
   y -= 8;
+
+  /* Casove faktury: rozpis sessions pod hlavni radkou. Format "1,5h - poznamka",
+     mensi sedivejsi sazba, max 8 radku + pripadne "+N dalsich". Radky bez
+     poznamky se netisknou (samotna hodinovka klientovi nic nerekne). */
+  const timeLines = invoice.data && Array.isArray(invoice.data.timeLines) ? invoice.data.timeLines : [];
+  const noted = timeLines.filter((t) => t && typeof t.note === "string" && t.note.trim());
+  if (noted.length > 0) {
+    const fmtH = (h) => String(Number(h) || 0).replace(".", ",");
+    const cap = 8;
+    for (const t of noted.slice(0, cap)) {
+      y -= 13;
+      const rowText = fmtH(t.hours) + "h - " + t.note.trim();
+      const short = rowText.length > maxDescChars ? rowText.slice(0, maxDescChars - 1) + "." : rowText;
+      line(MARGIN + 12, y, 8, short, "F1");
+    }
+    if (noted.length > cap) {
+      y -= 13;
+      line(MARGIN + 12, y, 8, "+" + (noted.length - cap) + " more sessions", "F1");
+    }
+    y -= 4;
+  }
   hline(MARGIN, PAGE_W - MARGIN, y);
   y -= 20;
 

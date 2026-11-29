@@ -102,6 +102,51 @@ test("PDF embedduje composite font s CIDFontType2 a FontFile2", () => {
   assert.ok(latin.includes("/ToUnicode"), "copy-paste mapa");
 });
 
+test("time faktura rendruje rozpis sessions pod hlavni radkou", () => {
+  const invoice = {
+    cislo: "2026/099",
+    popis: "Time 3,5h - Web redesign",
+    castka: 5250,
+    vystaveno: "2026-11-29",
+    splatnost: "2026-12-13",
+    data: {
+      dphSazba: 21,
+      timeLines: [
+        { hours: 1.5, note: "API integrace" },
+        { hours: 2, note: "Testy a review" },
+      ],
+    },
+  };
+  const pdf = buildInvoicePdf(invoice, { companyName: "Test", iban: "CZ00" }, { jmeno: "Klient" }, []);
+  /* obsah je v hex UTF-16BE - dekodovat content stream a hledat poznamky */
+  const latin = Buffer.from(pdf).toString("latin1");
+  const decodeHex = (needle) => {
+    const hex = Buffer.from(needle, "utf16le").swap16().toString("hex").toUpperCase();
+    return latin.includes(hex);
+  };
+  assert.ok(decodeHex("API integrace"), "poznamka session je v PDF");
+  assert.ok(decodeHex("Testy a review"), "druha poznamka je v PDF");
+  assert.ok(decodeHex("1,5h"), "hodinovy udaj radku");
+});
+
+test("timeLines bez poznamek se na PDF nerendruji jako prazdne radky", () => {
+  const invoice = {
+    cislo: "2026/100",
+    popis: "Konference fee",
+    castka: 1000,
+    vystaveno: "2026-11-29",
+    splatnost: "2026-12-13",
+    popis: "Konference fee",
+    data: { timeLines: [{ hours: 2, note: null }] },
+  };
+  const pdf = buildInvoicePdf(invoice, { companyName: "Test", iban: "CZ00" }, { jmeno: "Klient" }, []);
+  const latin = Buffer.from(pdf).toString("latin1");
+  /* null poznamka nerendruje radku - "2h" by se objevilo jen z rozpisu,
+     hlavni popis zadne hodiny neobsahuje. */
+  const hexBare = Buffer.from("2h", "utf16le").swap16().toString("hex").toUpperCase();
+  assert.ok(!latin.includes(hexBare), "radka bez poznamky se netiskne");
+});
+
 test("cesky text je v content streamu jako hex UTF-16BE, ne escapovany latin", () => {
   const bytes = buildInvoicePdf(
     { ...INVOICE, data: { popis: "Konzultace žluťoučká", mena: "CZK" } },
