@@ -4,6 +4,12 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, cpSync, existsSync, rmSync, readdirSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
+/* VAPID verejny klic pro web push (D108). Verejny klic neni tajny - je
+   distribuovany klientum v bundle, stejne jako publishable anon key v
+   src/data/client.js. Privatni JWK zustava v edge function secrets.
+   Env VITE_VAPID_PUBLIC_KEY ho muze prebit (napr. rotace bez rebuildu). */
+const DEFAULT_VAPID_PUBLIC_KEY = "BL_hyYQUc-gvErZ2bq6gUJ1yag45XbOqkYUsZV8LI2w90KkUrsPzqN96bRyA0L_RDdY__nwAKVvcBipwjMC_Kw4";
+
 const outArg = process.argv.includes("--out")
   ? process.argv[process.argv.indexOf("--out") + 1]
   : "dist";
@@ -30,7 +36,7 @@ if (WATCH) {
       "process.env.NODE_ENV": '"development"',
       PROCESS_ENV_SUPABASE_URL: JSON.stringify(process.env.VITE_SUPABASE_URL || ""),
       PROCESS_ENV_SUPABASE_ANON_KEY: JSON.stringify(process.env.VITE_SUPABASE_ANON_KEY || ""),
-      PROCESS_ENV_VAPID_PUBLIC_KEY: JSON.stringify(process.env.VITE_VAPID_PUBLIC_KEY || ""),
+      PROCESS_ENV_VAPID_PUBLIC_KEY: JSON.stringify(process.env.VITE_VAPID_PUBLIC_KEY || DEFAULT_VAPID_PUBLIC_KEY),
     },
     jsx: "automatic",
     loader: { ".js": "jsx", ".jsx": "jsx", ".woff2": "dataurl", ".svg": "dataurl" },
@@ -89,7 +95,7 @@ await build({
     "process.env.NODE_ENV": '"production"',
     PROCESS_ENV_SUPABASE_URL: JSON.stringify(process.env.VITE_SUPABASE_URL || ""),
     PROCESS_ENV_SUPABASE_ANON_KEY: JSON.stringify(process.env.VITE_SUPABASE_ANON_KEY || ""),
-    PROCESS_ENV_VAPID_PUBLIC_KEY: JSON.stringify(process.env.VITE_VAPID_PUBLIC_KEY || ""),
+    PROCESS_ENV_VAPID_PUBLIC_KEY: JSON.stringify(process.env.VITE_VAPID_PUBLIC_KEY || DEFAULT_VAPID_PUBLIC_KEY),
   },
   jsx: "automatic",
   loader: { ".js": "jsx", ".jsx": "jsx", ".woff2": "dataurl", ".svg": "dataurl" },
