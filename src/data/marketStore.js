@@ -1,5 +1,5 @@
 /* D88 - market store: watchlist a cenové alerty, uloženo v localStorage. */
-import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { checkAlerts, validateAlert } from "../data/alerts";
 import { useStore } from "./store";
 import { readMarketState, writeMarketState } from "./marketStorage";

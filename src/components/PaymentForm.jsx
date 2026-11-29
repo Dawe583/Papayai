@@ -200,10 +200,10 @@ export default function PaymentForm({ payment, jobs, onSave, onDelete, onClose, 
             <p className="record-form__confirm" role="alert">
               Delete this payment? It will be removed from your cash balance.
             </p>
-            <Button key="keep" autoFocus onClick={() => setConfirming(false)}>
+            <Button key="keep" variant="outlined" autoFocus onClick={() => setConfirming(false)}>
               Keep payment
             </Button>
-            <Button key="confirm" color="error" variant="outlined" onClick={onDelete}>
+            <Button key="confirm" color="error" variant="contained" onClick={onDelete}>
               Delete payment
             </Button>
           </>

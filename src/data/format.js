@@ -19,27 +19,11 @@ export function money(value, currency = "CZK") {
   }
 }
 
-/* Zkraceni velkych cisel na jedno desetinarne misto: 1200 -> 1.2k, 3400000 -> 3.4M. */
+/* Zkraceni velkych cisel na jedno desetinne misto: 1200 -> 1.2K, 3400000 -> 3.4M.
+   Jedina implementace pro celou appku - market cap, supply i volume sdili stupne. */
 export function compact(value) {
-  if (value == null) return NOT_RECORDED;
-  const n = Number(value);
-  if (!Number.isFinite(n)) return NOT_RECORDED;
-  const abs = Math.abs(n);
-  const steps = [
-    [1e9, "B"],
-    [1e6, "M"],
-    [1e3, "k"],
-  ];
-  for (let i = 0; i < steps.length; i += 1) {
-    const [limit, suffix] = steps[i];
-    if (abs >= limit) {
-      const scaled = Math.round((n / limit) * 10) / 10;
-      /* D95 - zaokrouhleni muze dat 1000 jednotek, to uz patri o stupen vys. */
-      if (i > 0 && Math.abs(scaled) >= 1000) return `${scaled / 1000}${steps[i - 1][1]}`;
-      return `${scaled}${suffix}`;
-    }
-  }
-  return String(n);
+  const out = shorten(value);
+  return out == null ? NOT_RECORDED : out;
 }
 
 /* D95 - cisty datum RRRR-MM-DD je kalendarni den, ne pulnoc v UTC. Bez toho
@@ -57,6 +41,19 @@ export function dateLabel(iso) {
   const date = parseDate(iso);
   if (Number.isNaN(date.getTime())) return NOT_RECORDED;
   return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
+}
+
+/* Den v tydnu a kratke datum, napr. Tuesday, Dec 1, 2026. */
+export function weekdayDateLabel(iso) {
+  if (iso == null) return NOT_RECORDED;
+  const date = parseDate(iso);
+  if (Number.isNaN(date.getTime())) return NOT_RECORDED;
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -94,8 +91,8 @@ export function signed(value) {
   return `${prefix}${n}`;
 }
 
-/* Spolecna zkratka castky na T/B/M/K podle velikosti. Vraci null pri neplatnem vstupu. */
-function abbreviate(value) {
+/* Interni zkracovani castky na T/B/M/K. Vraci null pri neplatnem vstupu. */
+function shorten(value) {
   if (value == null) return null;
   const n = Number(value);
   if (!Number.isFinite(n)) return null;
@@ -130,13 +127,13 @@ export function formatPrice(value) {
 
 /* Trzni kapitalizace jako zkracena castka, napr. 1.2T nebo 890M. */
 export function formatMarketCap(value) {
-  const out = abbreviate(value);
+  const out = shorten(value);
   return out == null ? NOT_RECORDED : out;
 }
 
 /* Objem jako zkracena castka s dolarovou znackou, napr. $45.3B. */
 export function formatVolume(value) {
-  const out = abbreviate(value);
+  const out = shorten(value);
   return out == null ? NOT_RECORDED : `$${out}`;
 }
 
@@ -151,7 +148,7 @@ export function formatPercent(value, digits = 2) {
 
 /* Nabidka (supply) se zkratkou a symbolem, napr. 19.8M BTC. */
 export function formatSupply(value, symbol) {
-  const out = abbreviate(value);
+  const out = shorten(value);
   if (out == null) return NOT_RECORDED;
   return symbol ? `${out} ${symbol}` : out;
 }

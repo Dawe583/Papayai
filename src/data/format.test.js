@@ -7,6 +7,7 @@ import {
   money,
   compact,
   dateLabel,
+  weekdayDateLabel,
   percent,
   relativeDay,
   signed,
@@ -92,11 +93,11 @@ test("compact: missing or non-numeric value is Not recorded", () => {
 test("compact: shortens thousands, millions and billions to one decimal", () => {
   assert.equal(compact(0), "0");
   assert.equal(compact(999), "999");
-  assert.equal(compact(1000), "1k");
-  assert.equal(compact(1200), "1.2k");
+  assert.equal(compact(1000), "1K");
+  assert.equal(compact(1200), "1.2K");
   assert.equal(compact(3400000), "3.4M");
   assert.equal(compact(2000000000), "2B");
-  assert.equal(compact(-1500), "-1.5k");
+  assert.equal(compact(-1500), "-1.5K");
 });
 
 test("compact: rounding up to a thousand moves to the next unit", () => {
@@ -127,6 +128,13 @@ test("dateLabel: date-only string keeps its calendar day west of UTC", () => {
     assert.equal(dateLabel("2021-01-15"), "Jan 15, 2021");
     assert.equal(dateLabel("2021-01-01"), "Jan 1, 2021");
   });
+});
+
+test("weekdayDateLabel: weekday, short month, day and year", () => {
+  assert.equal(weekdayDateLabel("2026-12-01"), "Tuesday, Dec 1, 2026");
+  assert.equal(weekdayDateLabel("2026-11-29"), "Sunday, Nov 29, 2026");
+  assert.equal(weekdayDateLabel(null), NR);
+  assert.equal(weekdayDateLabel("not-a-date"), NR);
 });
 
 test("formatDate: millisecond timestamp gives the same label", () => {

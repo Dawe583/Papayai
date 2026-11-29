@@ -27,8 +27,3 @@ export function lockScroll() {
 }
 
 /* Hook varianta: zamkne pri mountu/open=true, odemkne pri unmountu/zmene. */
-export function scrollLockEffect(active) {
-  if (!active) return undefined;
-  const release = lockScroll();
-  return release;
-}

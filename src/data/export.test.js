@@ -17,11 +17,11 @@ test("toCSV: header from labels and one line per row", () => {
     { a: 1, b: "x" },
     { a: 2, b: "y" },
   ];
-  assert.equal(toCSV(rows, SLOUPCE), "A,B\n1,x\n2,y");
+  assert.equal(toCSV(rows, SLOUPCE), "A,B\r\n1,x\r\n2,y");
 });
 
 test("toCSV: column without a label uses its key", () => {
-  assert.equal(toCSV([{ a: 1 }], [{ key: "a" }]), "a\n1");
+  assert.equal(toCSV([{ a: 1 }], [{ key: "a" }]), "a\r\n1");
 });
 
 test("toCSV: only the listed columns are exported, in column order", () => {
@@ -29,23 +29,23 @@ test("toCSV: only the listed columns are exported, in column order", () => {
     { key: "b", label: "B" },
     { key: "a", label: "A" },
   ];
-  assert.equal(toCSV([{ a: 1, b: 2, c: 3 }], columns), "B,A\n2,1");
+  assert.equal(toCSV([{ a: 1, b: 2, c: 3 }], columns), "B,A\r\n2,1");
 });
 
 test("toCSV: a comma is quoted", () => {
-  assert.equal(toCSV([{ a: "x,y", b: 1 }], SLOUPCE), 'A,B\n"x,y",1');
+  assert.equal(toCSV([{ a: "x,y", b: 1 }], SLOUPCE), 'A,B\r\n"x,y",1');
 });
 
 test("toCSV: a quote is doubled and the cell is quoted", () => {
-  assert.equal(toCSV([{ a: 'say "hi"', b: 1 }], SLOUPCE), 'A,B\n"say ""hi""",1');
+  assert.equal(toCSV([{ a: 'say "hi"', b: 1 }], SLOUPCE), 'A,B\r\n"say ""hi""",1');
 });
 
 test("toCSV: line breaks are quoted", () => {
-  assert.equal(toCSV([{ a: "x\ny", b: "x\ry" }], SLOUPCE), 'A,B\n"x\ny","x\ry"');
+  assert.equal(toCSV([{ a: "x\ny", b: "x\ry" }], SLOUPCE), 'A,B\r\n"x\ny","x\ry"');
 });
 
 test("toCSV: the header is quoted by the same rules", () => {
-  assert.equal(toCSV([{ a: 1 }], [{ key: "a", label: 'A, "B"' }]), '"A, ""B"""\n1');
+  assert.equal(toCSV([{ a: 1 }], [{ key: "a", label: 'A, "B"' }]), '"A, ""B"""\r\n1');
 });
 
 test("toCSV: null and undefined are empty, zero and false are kept", () => {
@@ -54,15 +54,15 @@ test("toCSV: null and undefined are empty, zero and false are kept", () => {
     { a: 0, b: false },
     {},
   ];
-  assert.equal(toCSV(rows, SLOUPCE), "A,B\n,\n0,false\n,");
+  assert.equal(toCSV(rows, SLOUPCE), "A,B\r\n,\r\n0,false\r\n,");
 });
 
 test("toCSV: a missing row is a line of empty cells", () => {
-  assert.equal(toCSV([null, { a: 1, b: 2 }], SLOUPCE), "A,B\n,\n1,2");
+  assert.equal(toCSV([null, { a: 1, b: 2 }], SLOUPCE), "A,B\r\n,\r\n1,2");
 });
 
 test("toCSV: a missing column is an empty cell and does not throw", () => {
-  assert.equal(toCSV([{ a: 1 }], [{ key: "a" }, null]), "a,\n1,");
+  assert.equal(toCSV([{ a: 1 }], [{ key: "a" }, null]), "a,\r\n1,");
 });
 
 test("toCSV: empty or missing rows or columns give an empty string", () => {

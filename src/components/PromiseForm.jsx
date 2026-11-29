@@ -124,10 +124,10 @@ export default function PromiseForm({ promise, onSave, onDelete, onClose }) {
             <p className="record-form__confirm" role="alert">
               Delete this promise? It will disappear from your lists.
             </p>
-            <Button key="keep" autoFocus onClick={() => setConfirming(false)}>
+            <Button key="keep" variant="outlined" autoFocus onClick={() => setConfirming(false)}>
               Keep promise
             </Button>
-            <Button key="confirm" color="error" variant="outlined" onClick={onDelete}>
+            <Button key="confirm" color="error" variant="contained" onClick={onDelete}>
               Delete promise
             </Button>
           </>

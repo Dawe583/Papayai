@@ -168,10 +168,10 @@ export default function TaskForm({ task, initialDate = "", jobs, clients, onSave
             <p className="record-form__confirm" role="alert">
               Delete this deadline? It will disappear from your tasks and focus score.
             </p>
-            <Button key="keep" autoFocus onClick={() => setConfirming(false)}>
+            <Button key="keep" variant="outlined" autoFocus onClick={() => setConfirming(false)}>
               Keep deadline
             </Button>
-            <Button key="confirm" color="error" variant="outlined" onClick={onDelete}>
+            <Button key="confirm" color="error" variant="contained" onClick={onDelete}>
               Delete deadline
             </Button>
           </>

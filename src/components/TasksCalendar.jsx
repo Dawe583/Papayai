@@ -19,7 +19,7 @@ import {
   shiftMonth,
   yearMonthFromYmd,
 } from "../data/calendar";
-import { money } from "../data/format";
+import { money, weekdayDateLabel } from "../data/format";
 import { localDate } from "../data/records";
 
 function text(value) {
@@ -204,7 +204,8 @@ export default function TasksCalendar({
         <div className="tasks-calendar__agenda-head">
           <div className="tasks-calendar__agenda-titles">
             <h3 className="tasks-calendar__agenda-date">
-              {selectedDate === today ? "Today, " + selectedDate : selectedDate}
+              {weekdayDateLabel(selectedDate)}
+              {selectedDate === today ? " (Today)" : ""}
             </h3>
             <span className="tasks-calendar__agenda-count">
               {totalForDay} {totalForDay === 1 ? "item" : "items"}

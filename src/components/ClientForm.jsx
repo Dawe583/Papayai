@@ -104,10 +104,10 @@ export default function ClientForm({ client, onSave, onDelete, onClose }) {
             </p>
             {/* Klice vynuti nove tlacitko, jinak by React znovu pouzil Cancel
                 a autoFocus by se neprovedl. Fokus jde na bezpecnou volbu. */}
-            <Button key="keep" autoFocus onClick={() => setConfirming(false)}>
+            <Button key="keep" variant="outlined" autoFocus onClick={() => setConfirming(false)}>
               Keep client
             </Button>
-            <Button key="confirm" color="error" variant="outlined" onClick={onDelete}>
+            <Button key="confirm" color="error" variant="contained" onClick={onDelete}>
               Delete client
             </Button>
           </>

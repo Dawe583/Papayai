@@ -1,7 +1,9 @@
 /* D94 - offline service worker. Vsechny znaky jsou ASCII, zakazane pomlcky
    U+2010 az U+2015 a U+2212 se sem nedostanou. Komentare cesky. */
-const CACHE = "papayai-b895bac145";
-const SHELL = ["/", "/index.html", "/app.a29b542f.js", "/app.7f142709.css", "/manifest.json", "/icon.svg", "/icon-192.png"];
+const CACHE = "papayai-648552dc7d";
+/* Cesty jsou scope-relative - appka zije pod /Papayai/ subpath na GitHub Pages
+   a absolutni /app.js by precache addAll shodil (404 mimo scope). */
+const SHELL = ["./", "./index.html", "./app.e1af28d0.js", "./app.1625d1b8.css", "./manifest.json", "./icon.svg", "./icon-192.png"];
 
 /* Instalace predcacheje aplikanec shell a ihned se ujme kontroly. */
 self.addEventListener("install", (event) => {
@@ -40,9 +42,9 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
-      icon: "/icon-192.png",
-      badge: "/icon-192.png",
-      data: { url: "/" },
+      icon: "./icon-192.png",
+      badge: "./icon-192.png",
+      data: { url: "./" },
     })
   );
 });
@@ -55,7 +57,7 @@ self.addEventListener("notificationclick", (event) => {
       for (const client of clients) {
         if ("focus" in client) return client.focus();
       }
-      return self.clients.openWindow("/");
+      return self.clients.openWindow("./");
     })
   );
 });

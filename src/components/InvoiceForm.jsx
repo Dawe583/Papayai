@@ -303,10 +303,10 @@ export default function InvoiceForm({
             <p className="record-form__confirm" role="alert">
               Delete this invoice? It will disappear from your lists.
             </p>
-            <Button key="keep" autoFocus onClick={() => setConfirming(false)}>
+            <Button key="keep" variant="outlined" autoFocus onClick={() => setConfirming(false)}>
               Keep invoice
             </Button>
-            <Button key="confirm" color="error" variant="outlined" onClick={onDelete}>
+            <Button key="confirm" color="error" variant="contained" onClick={onDelete}>
               Delete invoice
             </Button>
           </>

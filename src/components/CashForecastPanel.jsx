@@ -390,6 +390,7 @@ export default function CashForecastPanel({ userId, scopeLoaded, payments, invoi
                                         type="button"
                                         className="cash-forecast__week-toggle"
                                         aria-expanded={expanded}
+                                        aria-controls={`week-contributors-${currency}-${weekIndex}`}
                                         aria-label={`Show contributors for week of ${week.start}`}
                                         onClick={() => toggleWeek(weekIndex, currency)}
                                       >
@@ -401,7 +402,7 @@ export default function CashForecastPanel({ userId, scopeLoaded, payments, invoi
                                     <td>{totals.balance === null ? "Incomplete" : cashAmount(totals.balance, currency)}</td>
                                   </tr>
                                   {expanded ? (
-                                    <tr className="cash-forecast__contributors">
+                                    <tr className="cash-forecast__contributors" id={`week-contributors-${currency}-${weekIndex}`}>
                                       <td colSpan={4}>
                                         {contributors.length === 0 ? (
                                           <span className="app-kpi-hint">No contributors this week.</span>

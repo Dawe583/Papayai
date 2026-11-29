@@ -4,7 +4,6 @@
    prohlizece a nikdy nevyhazuji vyjimku. Komentare cesky bez diakritiky. */
 
 import { localDate, mergeCollection } from "./records.js";
-import { accountStorageKey } from "./storageScope.js";
 
 export const IDB_NAME = "papayai-db-v1";
 export const IDB_VERSION = 1;

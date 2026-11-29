@@ -49,6 +49,7 @@ export default function ContactsPanel({ client, contacts = [], onAdd, onDelete }
           className="record-action"
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
+          aria-controls="contacts-add-form"
         >
           <Plus size={14} aria-hidden="true" /> Add contact
         </button>
@@ -94,7 +95,7 @@ export default function ContactsPanel({ client, contacts = [], onAdd, onDelete }
       )}
 
       {open ? (
-        <form className="record-form" onSubmit={submit} style={{ marginTop: "0.5rem" }}>
+        <form id="contacts-add-form" className="record-form" onSubmit={submit} style={{ marginTop: "0.5rem" }}>
           <input
             type="text"
             name="jmeno"

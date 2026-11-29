@@ -153,10 +153,10 @@ export default function SubscriptionForm({ subscription, onSave, onDelete, onClo
             <p className="record-form__confirm" role="alert">
               Delete this subscription? It will be removed from recurring burn.
             </p>
-            <Button key="keep" autoFocus onClick={() => setConfirming(false)}>
+            <Button key="keep" variant="outlined" autoFocus onClick={() => setConfirming(false)}>
               Keep subscription
             </Button>
-            <Button key="confirm" color="error" variant="outlined" onClick={onDelete}>
+            <Button key="confirm" color="error" variant="contained" onClick={onDelete}>
               Delete subscription
             </Button>
           </>

@@ -68,6 +68,7 @@ export default function NotificationCenter({ items = [], onNavigate }) {
         }
         aria-expanded={open}
         aria-haspopup="dialog"
+        aria-controls="notif-popover"
         onClick={() => setOpen((prev) => !prev)}
       >
         <Bell size={18} aria-hidden="true" />
@@ -85,6 +86,7 @@ export default function NotificationCenter({ items = [], onNavigate }) {
         <div
           className="notif-popover"
           role="dialog"
+          id="notif-popover"
           aria-label="Notifications"
         >
           <div className="notif-popover__head">

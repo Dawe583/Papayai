@@ -49,42 +49,6 @@
 .stat-card--violet { border-top: 2px solid var(--accent-violet); }
 .stat-card--amber { border-top: 2px solid var(--warning); }
 
-/* Streak: ikona plamene, pocet dnu a popisek */
-.streak-card {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--s2);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: var(--radius-card);
-  padding: var(--s2);
-}
-
-.streak-card__icon {
-  font-size: var(--font-section);
-  color: var(--warning);
-  line-height: 1;
-}
-
-.streak-card__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s1);
-}
-
-.streak-card__number {
-  font-size: var(--font-title);
-  line-height: var(--line-tight);
-  font-variant-numeric: tabular-nums;
-  font-weight: 800;
-}
-
-.streak-card__label {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
 /* Aktivita: datum, hodnota a pruh */
 .activity-card {
   display: flex;
@@ -162,24 +126,6 @@
 .crypto-card__arrow { color: inherit; }
 .crypto-card__change--up { color: var(--success); }
 .crypto-card__change--down { color: var(--danger); }
-
-/* Postreh: tichy blok s nadpisem a textem */
-.insight-card {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: var(--radius-card);
-  padding: var(--s2);
-}
-
-.insight-card__title {
-  margin: 0 0 var(--s1);
-  font-size: var(--font-section);
-}
-
-.insight-card__body {
-  color: var(--text-secondary);
-  max-width: 52ch;
-}
 
 /* D88 - detail coinu, dlazdice a radky alertu. Vse pres tokeny s fallbacky. */
 
@@ -807,6 +753,12 @@
   margin: 0;
   font-size: 0.8125rem;
   color: var(--text-secondary);
+}
+/* Ve skeuo LCD panelu ctecka popisku vypada jako slabou fosforovou kontrolka. */
+[data-surface="skeuo"] .networth-hero__sub {
+  color: rgba(126, 214, 255, 0.62);
+  text-shadow: 0 0 8px rgba(64, 156, 255, 0.35);
+  letter-spacing: 0.02em;
 }
 
 .networth-bar {

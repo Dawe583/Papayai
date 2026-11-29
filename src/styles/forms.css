@@ -652,15 +652,32 @@
 }
 .cash-forecast__week-toggle {
   min-height: var(--touch);
-  padding: 0;
-  border: 0;
+  padding: 0 var(--s2);
+  border: 1px solid var(--border, var(--separator));
+  border-radius: var(--radius-capsule, 999px);
   background: transparent;
   color: var(--accent);
   font: inherit;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+}
+/* Otocene chevrony: zbaleno sipka vpravo, rozbaleno dolu. */
+.cash-forecast__week-toggle::after {
+  content: "›";
+  display: inline-block;
+  margin-left: 6px;
+  transition: transform 0.15s ease;
+}
+.cash-forecast__week-toggle[aria-expanded="true"]::after {
+  transform: rotate(90deg);
+}
+.cash-forecast__week-toggle:hover {
+  background: var(--surface);
+}
+.cash-forecast__week-toggle:active {
+  background: var(--surface);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 .cash-forecast__week-toggle:focus-visible,
 .cash-forecast__open-source:focus-visible {

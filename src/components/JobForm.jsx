@@ -163,10 +163,10 @@ export default function JobForm({
             </p>
             {/* Klice vynuti nove tlacitko, jinak by React znovu pouzil Cancel
                 a autoFocus by se neprovedl. Fokus jde na bezpecnou volbu. */}
-            <Button key="keep" autoFocus onClick={() => setConfirming(false)}>
+            <Button key="keep" variant="outlined" autoFocus onClick={() => setConfirming(false)}>
               Keep job
             </Button>
-            <Button key="confirm" color="error" variant="outlined" onClick={onDelete}>
+            <Button key="confirm" color="error" variant="contained" onClick={onDelete}>
               Delete job
             </Button>
           </>

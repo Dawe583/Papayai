@@ -736,11 +736,6 @@ export function enqueueOutbox(outbox, entry, now = new Date()) {
   return list;
 }
 
-export function enqueueAndSaveOutbox(entry, storage = defaultStorage(), now = new Date()) {
-  const next = enqueueOutbox(readOutbox(storage), entry, now);
-  writeOutbox(next, storage);
-  return next;
-}
 
 function coalesceOutbox(outbox) {
   let acc = [];

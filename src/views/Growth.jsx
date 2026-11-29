@@ -25,30 +25,7 @@ import { resolveNextInvoiceNumber } from "../data/invoiceNumbering";
 import { getSupabase } from "../data/client";
 import { dateLabel, money, percent } from "../data/format";
 import { localDate } from "../data/records";
-import {
-  CONTRACT_CYCLES,
-  CONTRACT_STATUSES,
-  LEAD_FUNNEL_STAGES,
-  LEAD_STATUSES,
-  PROPOSAL_STATUSES,
-  contractFields,
-  contractMetrics,
-  daysUntilDate,
-  buildFollowUpQueue,
-  findFollowUpByIntent,
-  snoozeFollowUpDate,
-  leadFields,
-  isReadOnlyImportedLead,
-  leadFunnelStats,
-  normalizeContract,
-  normalizeLead,
-  normalizeProposal,
-  proposalFields,
-  proposalMetrics,
-  validateContract,
-  validateLead,
-  validateProposal,
-} from "../data/growth";
+import { CONTRACT_CYCLES, CONTRACT_STATUSES, LEAD_STATUSES, PROPOSAL_STATUSES, contractFields, contractMetrics, daysUntilDate, buildFollowUpQueue, findFollowUpByIntent, snoozeFollowUpDate, leadFields, isReadOnlyImportedLead, leadFunnelStats, normalizeContract, normalizeLead, normalizeProposal, proposalFields, proposalMetrics, validateContract, validateLead, validateProposal,  } from "../data/growth";
 import BigNumber from "../components/BigNumber";
 import LiControlPanel from "../components/LiControlPanel";
 import EmptyState from "../components/EmptyState";

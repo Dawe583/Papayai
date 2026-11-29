@@ -9,6 +9,11 @@ import { ArrowRight } from "lucide-react";
    Umělá položka s cenou 1 zajistí, že převod do USD vyjde správně. */
 const USD_OPTION = Object.freeze({ id: "usd", symbol: "USD", name: "US Dollar", price: 1 });
 
+/* Ticker symboly se zobrazuji velkymi pismeny, i kdyz API posila lowercase. */
+function tick(symbol) {
+  return typeof symbol === "string" ? symbol.toUpperCase() : symbol;
+}
+
 /* Skupinování tisícovek pro výsledek: 63182 -> 63,182. Chyba není nula. */
 function grouped(value) {
   if (value == null || !Number.isFinite(value)) return "Not recorded";
@@ -32,7 +37,7 @@ function CoinSelect({ label, value, options, onChange }) {
       >
         {options.map((option) => (
           <option key={option.id} value={option.id}>
-            {option.symbol}
+            {typeof option.symbol === "string" ? option.symbol.toUpperCase() : option.symbol}
           </option>
         ))}
       </select>
@@ -117,24 +122,24 @@ export default function Converter({ markets }) {
           </span>
         ) : (
           <span className="converter__result-value">
-            {grouped(amount)} {from.symbol}
+            {grouped(amount)} {tick(from.symbol)}
             <ArrowRight size={20} aria-hidden="true" className="converter__arrow" />
-            {grouped(converted)} {to.symbol}
+            {grouped(converted)} {tick(to.symbol)}
           </span>
         )}
         <span className="converter__rate">
           {oneRate == null
             ? "Rate unavailable"
-            : `1 ${from.symbol} = ${grouped(oneRate)} ${to.symbol}`}
+            : `1 ${tick(from.symbol)} = ${grouped(oneRate)} ${tick(to.symbol)}`}
         </span>
       </div>
 
       <div className="converter__prices">
         <span>
-          {from.symbol}: {formatPrice(from.price)}
+          {tick(from.symbol)}: {formatPrice(from.price)}
         </span>
         <span>
-          {to.symbol}: {formatPrice(to.price)}
+          {tick(to.symbol)}: {formatPrice(to.price)}
         </span>
       </div>
     </section>

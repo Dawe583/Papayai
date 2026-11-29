@@ -1,14 +1,65 @@
 /* D86G1 - jednoduchy build. React + CSS do jednoho HTML. */
-import { build } from "esbuild";
+import { build, context } from "esbuild";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, cpSync, existsSync, rmSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
-const OUT = process.argv.includes("--out")
+const outArg = process.argv.includes("--out")
   ? process.argv[process.argv.indexOf("--out") + 1]
   : "dist";
+if (typeof outArg !== "string" || !outArg || outArg.startsWith("--")) {
+  throw new Error("Chybi hodnota za --out, napr. --out dist");
+}
+const OUT = outArg;
+const WATCH = process.argv.includes("--watch");
 const root = resolve(".");
 const dist = resolve(root, OUT);
+
+/* Watch je dev rezim: rychly rebundle bez hash pipeline a SW verzovani,
+   produkcni `npm run build` prochazi celym post-processingem jako driv. */
+if (WATCH) {
+  const ctx = await context({
+    entryPoints: [resolve(root, "src/main.jsx")],
+    outfile: resolve(dist, "app.js"),
+    bundle: true,
+    minify: false,
+    format: "iife",
+    platform: "browser",
+    target: ["es2020"],
+    define: {
+      "process.env.NODE_ENV": '"development"',
+      PROCESS_ENV_SUPABASE_URL: JSON.stringify(process.env.VITE_SUPABASE_URL || ""),
+      PROCESS_ENV_SUPABASE_ANON_KEY: JSON.stringify(process.env.VITE_SUPABASE_ANON_KEY || ""),
+      PROCESS_ENV_VAPID_PUBLIC_KEY: JSON.stringify(process.env.VITE_VAPID_PUBLIC_KEY || ""),
+    },
+    jsx: "automatic",
+    loader: { ".js": "jsx", ".jsx": "jsx", ".woff2": "dataurl", ".svg": "dataurl" },
+    legalComments: "none",
+    external: [],
+  });
+  await ctx.rebuild();
+  /* Dev shell: stabilni jmena app.js/app.css, zadne hashovani - prohlizec
+     proste refresne. Bez tohohle dist-dev nemelo vstupni stranku. */
+  const devHtml = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Papayai dev</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="root"></div>
+<script src="app.js"></script>
+</body>
+</html>`;
+  writeFileSync(resolve(dist, "index.html"), devHtml);
+  const publicDir = resolve(root, "public");
+  if (existsSync(publicDir)) cpSync(publicDir, dist, { recursive: true });
+  await ctx.watch();
+  console.log("watching src/ for changes, serve", dist);
+  await new Promise(() => {});
+}
 
 await build({
   entryPoints: [resolve(root, "src/main.jsx")],
@@ -49,15 +100,17 @@ const jsName = `app.${hashOf(js)}.js`;
 const cssName = `app.${hashOf(css)}.css`;
 /* Zaseknuti artefakty predchozich buildu: hashovane soubory jsou immutable,
    takze stare verze jen smazat - nikdy se nerecycluji. */
-for (const entry of readdirSync(dist)) {
-  if (/^app\.[a-f0-9]{8}\.(js|css)$/.test(entry)) {
-    rmSync(resolve(dist, entry), { force: true });
-  }
-}
+/* Poradi zapisu je race-safe: nejdriv vzniknou nove hashovane soubory, az pak
+   se maze - ctenar na webu vzdycky najde kompletni par index+assety. */
 writeFileSync(resolve(dist, jsName), js);
 writeFileSync(resolve(dist, cssName), css);
 rmSync(resolve(dist, "app.js"), { force: true });
 rmSync(resolve(dist, "app.css"), { force: true });
+for (const entry of readdirSync(dist)) {
+  if (/^app\.[a-f0-9]{8}\.(js|css)$/.test(entry) && entry !== jsName && entry !== cssName) {
+    rmSync(resolve(dist, entry), { force: true });
+  }
+}
 
 /* D94 - staticka PWA: manifest, ikona a service worker z public/ do dist/. */
 const publicDir = resolve(root, "public");
@@ -72,9 +125,9 @@ const html = `<!doctype html>
 <meta name="description" content="Personal work and money dashboard with live market tracking.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="/manifest.json">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Papayai</title>
 <link rel="stylesheet" href="${cssName}">
 </head>
@@ -104,7 +157,7 @@ if (existsSync(distSwPath)) {
   let swVersioned = swSource.replace(cachePattern, `const CACHE = "papayai-${buildHash}";`);
   /* Precache shell musi odkazovat na hashovane nazvy, jinak by instalace
      nove verze tahala neexistujici app.js/app.css a addAll by selhal. */
-  swVersioned = swVersioned.replaceAll('"/app.js"', `"/${jsName}"`).replaceAll('"/app.css"', `"/${cssName}"`);
+  swVersioned = swVersioned.replaceAll('"./app.js"', `"./${jsName}"`).replaceAll('"./app.css"', `"./${cssName}"`);
   if (bad.test(swVersioned)) throw new Error("Zakazana pomlcka v sw.js");
   writeFileSync(distSwPath, swVersioned);
 }

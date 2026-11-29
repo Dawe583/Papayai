@@ -101,7 +101,11 @@ export default function Heatmap({ markets, loading }) {
                   className={"heatmap-cell " + row.cellClass}
                   role="listitem"
                   key={row.coinId ?? row.symbol ?? i}
-                  title={`${jmeno} ${formatPercent(row.change)}`}
+                  title={
+                    row.change == null
+                      ? `${jmeno} - no 24h change recorded`
+                      : `${jmeno} - ${formatPercent(row.change)} in 24h`
+                  }
                   style={{ flex: `0 1 ${podil}%` }}
                 >
                   <span className={"heatmap-symbol" + (maloMista ? " heatmap-symbol--tiny" : "")}>

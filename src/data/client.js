@@ -180,9 +180,6 @@ export async function signInWithPassword(email, password) {
   return client.auth.signInWithPassword({ email, password });
 }
 
-export async function signIn(email, password) {
-  return signInWithPassword(email, password);
-}
 
 export async function signInWithOtp(email, options = {}) {
   const client = getSupabase();

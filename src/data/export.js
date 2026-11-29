@@ -33,7 +33,8 @@ export function toCSV(rows, columns) {
     /* D95 - chybejici sloupec je prazdna bunka stejne jako v hlavicce, ne pad. */
     lines.push(columns.map((column) => csvCell(row && (column ? row[column.key] : null))).join(","));
   }
-  return lines.join("\n");
+  /* RFC 4180 radky konci CRLF, jinak je Excel na Windows slepi dohromady. */
+  return lines.join("\r\n");
 }
 
 /* Pretty JSON z radku. Vstup se nemeni. */

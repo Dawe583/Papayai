@@ -89,9 +89,3 @@ export function useChart(coinId, days = 7) {
   return { chart: data, loading, error };
 }
 
-/* Kurzy pro Dashboard, stejna data jako fetchCrypto, s rucnim refresh. */
-export function useRates(intervalMs = 60000) {
-  const fetcher = useCallback(() => fetchCrypto(), []);
-  const { data, loading, error, refresh } = usePolledFetch(fetcher, intervalMs);
-  return { coins: data, loading, error, refresh };
-}
