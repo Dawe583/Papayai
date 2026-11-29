@@ -7,7 +7,8 @@
     "build": "node build.mjs",
     "dev": "node build.mjs --watch --out dist-dev",
     "test": "node --test \"src/**/*.test.js\" \"supabase/functions/**/*.test.mjs\"",
-    "deploy": "vercel --prod"
+    "deploy": "vercel --prod",
+    "deploy:pages": "node deploy-pages.mjs"
   },
   "dependencies": {
     "@emotion/react": "11.14.0",
