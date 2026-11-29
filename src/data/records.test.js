@@ -1274,3 +1274,20 @@ test("paymentFields prenasi vazbu faktura a umi ji odebrat", () => {
   const untouched = paymentFields(base, { faktura: "inv-1" });
   assert.equal(untouched.data.faktura, "inv-1", "vstup bez klice faktura vazbu zachova");
 });
+
+/* D110 B2-faktury: sazba DPH na fakture se persistuje v data.dphSazba,
+   dopocitane hodnoty v data.zakladDph a data.dphCastka; bez sazby se klice maze. */
+test("invoiceFields: dph sazba se persistuje a dopocita zaklad", () => {
+  const fields = invoiceFields({ ...OK_INVOICE, dphSazba: "21" }, {});
+  assert.equal(fields.data.dphSazba, 21);
+  assert.equal(fields.data.zakladDph, 26446.28);
+  assert.equal(fields.data.dphCastka, 5553.72);
+
+  const noRate = invoiceFields({ ...OK_INVOICE, dphSazba: "" }, { dphSazba: 21, zakladDph: 1, dphCastka: 1 });
+  assert.equal(noRate.data.dphSazba, undefined);
+  assert.equal(noRate.data.zakladDph, undefined);
+  assert.equal(noRate.data.dphCastka, undefined);
+
+  const existing = invoiceFields({ ...OK_INVOICE }, { dphSazba: 12, zakladDph: 100, dphCastka: 12 });
+  assert.equal(existing.data.dphSazba, 12, "bez klice ve vstupu se existujici sazba zachova");
+});

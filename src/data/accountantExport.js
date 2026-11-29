@@ -49,6 +49,9 @@ export const ACCOUNTANT_INVOICE_COLUMNS = [
   { key: "status", label: "status" },
   { key: "amount_czk", label: "amount_czk" },
   { key: "currency", label: "currency" },
+  { key: "vat_rate", label: "vat_rate" },
+  { key: "base_czk", label: "base_czk" },
+  { key: "vat_czk", label: "vat_czk" },
 ];
 
 export const ACCOUNTANT_PAYMENT_COLUMNS = [
@@ -60,6 +63,9 @@ export const ACCOUNTANT_PAYMENT_COLUMNS = [
   { key: "currency", label: "currency" },
   { key: "reference", label: "reference" },
   { key: "job", label: "job" },
+  { key: "vat_rate", label: "vat_rate" },
+  { key: "base_czk", label: "base_czk" },
+  { key: "vat_czk", label: "vat_czk" },
 ];
 
 /* Faktury za rok -> radky pro ucetni CSV. year jako string "2026". */
@@ -78,6 +84,9 @@ export function accountantInvoiceRows(invoices, year, { clientName } = {}) {
       status: text(f.stav) || "unpaid",
       amount_czk: amount2(czkAmount(f)),
       currency,
+      vat_rate: f.data && Number(f.data.dphSazba) > 0 ? String(Number(f.data.dphSazba)) : "",
+      base_czk: f.data && Number.isFinite(Number(f.data.zakladDph)) ? amount2(Number(f.data.zakladDph)) : "",
+      vat_czk: f.data && Number.isFinite(Number(f.data.dphCastka)) ? amount2(Number(f.data.dphCastka)) : "",
     };
   });
 }
@@ -96,6 +105,9 @@ export function accountantPaymentRows(payments, year, { jobName } = {}) {
       currency,
       reference: text(p.cislo),
       job: typeof jobName === "function" ? jobName(p.zakazka) : text(p.zakazka),
+      vat_rate: Number(p.sazba) > 0 ? String(Number(p.sazba)) : "",
+      base_czk: Number.isFinite(Number(p.zaklad)) && Number(p.sazba) > 0 ? amount2(Number(p.zaklad)) : "",
+      vat_czk: Number.isFinite(Number(p.dph)) && Number(p.sazba) > 0 ? amount2(Number(p.dph)) : "",
     };
   });
 }

@@ -667,6 +667,25 @@ export function invoiceFields(input, existingData) {
       delete data.castkaCzk;
     }
   }
+
+  /* D110 B2: sazba DPH na fakture (platce). castka je VCETNE DPH stejne jako
+     u plateb; zaklad a dph se dopocitaji pro ISDOC export a PDF. Klic se
+     zpracovava jen kdyz je ve vstupu pritomen - programaticke volani bez nej
+     (recurring faktury, konverze) existujici sazbu zachova. */
+  if ("dphSazba" in v) {
+    const rateRaw = orez(v.dphSazba);
+    const rate = rateRaw === "" ? null : Number(rateRaw);
+    const amount = Math.abs(Number(orez(v.castka)));
+    if (rate !== null && Number.isFinite(rate) && rate > 0 && amount > 0) {
+      data.dphSazba = rate;
+      data.zakladDph = Math.round((amount / (1 + rate / 100)) * 100) / 100;
+      data.dphCastka = Math.round((amount - data.zakladDph) * 100) / 100;
+    } else {
+      delete data.dphSazba;
+      delete data.zakladDph;
+      delete data.dphCastka;
+    }
+  }
   return {
     cislo: textNeboNull(v.cislo),
     popis,

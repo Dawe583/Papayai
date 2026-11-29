@@ -39,3 +39,25 @@ test("rows jsou prazdne pro rok bez dat", () => {
   assert.equal(accountantInvoiceRows(INVOICES, "2024").length, 0);
   assert.equal(accountantPaymentRows([], "2026").length, 0);
 });
+
+/* D110 B2: platce DPH potrebuje v exportu rozpad - sazba, zaklad, dph. */
+test("accountantPaymentRows: vat sloupce se exportuji pro platby se sazbou", () => {
+  const rows = accountantPaymentRows([
+    { id: "p1", castka: 12100, druh: "income", zaplaceno: "2026-03-05", zaklad: 10000, sazba: 21, dph: 2100, popis: "Faktura 001", data: {} },
+    { id: "p2", castka: 500, druh: "expense", zaplaceno: "2026-03-06", data: {} },
+  ], "2026", {});
+  assert.equal(rows[0].vat_rate, "21");
+  assert.equal(rows[0].base_czk, "10000.00");
+  assert.equal(rows[0].vat_czk, "2100.00");
+  assert.equal(rows[1].vat_rate, "");
+  assert.equal(rows[1].base_czk, "");
+});
+
+test("accountantInvoiceRows: vat sloupce z invoice data", () => {
+  const rows = accountantInvoiceRows([
+    { id: "i1", cislo: "2026-1", castka: 12100, vystaveno: "2026-03-01", data: { dphSazba: 21, zakladDph: 10000, dphCastka: 2100 } },
+  ], "2026", {});
+  assert.equal(rows[0].vat_rate, "21");
+  assert.equal(rows[0].base_czk, "10000.00");
+  assert.equal(rows[0].vat_czk, "2100.00");
+});

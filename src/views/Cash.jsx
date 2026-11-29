@@ -1767,6 +1767,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           onSave={ulozitFakturu}
           onDelete={smazatFakturu}
           onClose={() => setInvoiceForm(null)}
+          vatPayer={Boolean((readCompanyProfile(undefined, userId) || {}).vatPayer)}
         />
       ) : null}
 

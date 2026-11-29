@@ -31,6 +31,7 @@ export default function InvoiceForm({
   onSave,
   onDelete,
   onClose,
+  vatPayer = false,
 }) {
   const [values, setValues] = useState(() => {
     const stav = vychoziStav(invoice);
@@ -43,6 +44,7 @@ export default function InvoiceForm({
       zakazka: text(invoice && invoice.zakazka),
       castka: vychoziCastka(invoice),
       mena: text(invoice && invoice.data && invoice.data.mena) || "CZK",
+      dphSazba: text(invoice && invoice.data && invoice.data.dphSazba != null ? invoice.data.dphSazba : ""),
       stav,
       vystaveno: invoice ? text(invoice.vystaveno).slice(0, 10) : localDate(),
       splatnost: text(invoice && (invoice.splatnost || invoice.dueDate || invoice.due)).slice(0, 10),
@@ -237,6 +239,25 @@ export default function InvoiceForm({
             helperText={errors.castka}
             slotProps={{ htmlInput: { inputMode: "decimal" } }}
           />
+          {vatPayer ? (
+            <TextField
+              select
+              name="dphSazba"
+              label="VAT rate"
+              value={values.dphSazba}
+              onChange={set("dphSazba")}
+              helperText={
+                values.dphSazba !== "" && Number(values.castka) > 0
+                  ? `Base ${(Number(values.castka) / (1 + Number(values.dphSazba) / 100)).toFixed(2)} + VAT ${(Number(values.castka) - Number(values.castka) / (1 + Number(values.dphSazba) / 100)).toFixed(2)} (amount incl. VAT)`
+                  : "Amount is entered incl. VAT"
+              }
+              slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
+            >
+              <option value="">No VAT breakdown</option>
+              <option value="21">21 %</option>
+              <option value="12">12 %</option>
+            </TextField>
+          ) : null}
           <TextField
             select
             name="stav"

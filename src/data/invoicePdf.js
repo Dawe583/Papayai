@@ -208,6 +208,23 @@ function buildContentStream({ invoice, profile, client, qrMatrix }) {
   hline(MARGIN, PAGE_W - MARGIN, y);
   y -= 20;
 
+  /* DPH rozpad pro platce: sazba je ulozena v invoice.data.dphSazba, zaklad
+     a dph v data.zakladDph/dphCastka (dopocitava invoiceFields). Ciselne
+     hodnoty se berou preferencne z persistu, fallback je dopocet z castky. */
+  const vatRate = invoice.data && Number(invoice.data.dphSazba) > 0 ? Number(invoice.data.dphSazba) : 0;
+  if (vatRate > 0) {
+    const base = invoice.data && Number.isFinite(Number(invoice.data.zakladDph))
+      ? Number(invoice.data.zakladDph)
+      : Math.round((amount / (1 + vatRate / 100)) * 100) / 100;
+    const vatPart = Math.round((amount - base) * 100) / 100;
+    line(MARGIN, y, 9, "Základ daně " + vatRate + " %");
+    lineRight(PAGE_W - MARGIN, y, 9, formatPdfAmount(base) + " " + currency);
+    y -= 14;
+    line(MARGIN, y, 9, "DPH " + vatRate + " %");
+    lineRight(PAGE_W - MARGIN, y, 9, formatPdfAmount(vatPart) + " " + currency);
+    y -= 16;
+  }
+
   /* Celkem. */
   line(MARGIN, y, 11, "Celkem");
   lineRight(PAGE_W - MARGIN, y, 11, formatPdfAmount(amount) + " " + currency);
