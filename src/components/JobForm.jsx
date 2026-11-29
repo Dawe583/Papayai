@@ -6,7 +6,7 @@ import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } 
 import { validateJob, jobFields } from "../data/records";
 
 /* Poradi poli ve formulari, podle nej se hleda prvni chybne pole. */
-const FIELDS = ["nazev", "klient", "faze", "cena", "hourlyRate", "termin"];
+const FIELDS = ["nazev", "klient", "faze", "cenatyp", "cena", "hourlyRate", "odhad", "termin"];
 
 function text(value) {
   return value === null || value === undefined ? "" : String(value);
@@ -31,6 +31,8 @@ export default function JobForm({
       faze: String(Number.isInteger(faze) && faze >= 0 && faze < phases.length ? faze : 0),
       cena: text(job && job.cena),
       hourlyRate: text(job && job.data && job.data.hourlyRate),
+      cenatyp: text((job && (job.cenatyp || job.cenaTyp))) ,
+      odhad: text(job && job.odhad),
       termin: text(job && job.termin).slice(0, 10),
     };
   });
@@ -124,6 +126,20 @@ export default function JobForm({
             ))}
           </TextField>
           <TextField
+            select
+            name="cenatyp"
+            label="Billing type"
+            value={values.cenatyp}
+            onChange={set("cenatyp")}
+            error={Boolean(errors.cenatyp)}
+            helperText={errors.cenatyp || "Hourly enables time invoicing"}
+            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
+          >
+            <option value="">Not set</option>
+            <option value="fixed">Fixed price</option>
+            <option value="hourly">Hourly</option>
+          </TextField>
+          <TextField
             name="cena"
             label="Price (CZK)"
             autoComplete="off"
@@ -141,6 +157,16 @@ export default function JobForm({
             onChange={set("hourlyRate")}
             error={Boolean(errors.hourlyRate)}
             helperText={errors.hourlyRate || "Optional - enables time invoicing"}
+            slotProps={{ htmlInput: { inputMode: "decimal" } }}
+          />
+          <TextField
+            name="odhad"
+            label={values.cenatyp === "hourly" ? "Estimate (hours)" : "Estimate (CZK)"}
+            autoComplete="off"
+            value={values.odhad}
+            onChange={set("odhad")}
+            error={Boolean(errors.odhad)}
+            helperText={errors.odhad || "Optional - hours for hourly jobs, amount otherwise"}
             slotProps={{ htmlInput: { inputMode: "decimal" } }}
           />
           <TextField

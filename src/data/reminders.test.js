@@ -2,7 +2,7 @@
    Spusteni: node --test src/data/reminders.test.js */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isReminderCandidate, buildReminderEmail, reminderMailto, buildReminderActivity, extractEmail } from "./reminders.js";
+import { isReminderCandidate, buildReminderEmail, reminderMailto, buildReminderActivity, extractEmail, buildSendInvoiceEmail, sendInvoiceMailto, buildSendInvoiceActivity } from "./reminders.js";
 
 const OVERDUE = {
   id: "inv-1",
@@ -55,4 +55,32 @@ test("extractEmail z plaintext kontaktu", () => {
   assert.equal(extractEmail("+420 777 123 456"), null);
   assert.equal(extractEmail(""), null);
   assert.equal(extractEmail(null), null);
+});
+
+test("buildSendInvoiceEmail: subject s cislem, body se splatnosti a VS", () => {
+  const mail = buildSendInvoiceEmail(
+    { cislo: "2026-007", castka: 12500, splatnost: "2026-11-15", data: { mena: "CZK" } },
+    { clientName: "Firma", issuerName: "Jan", iban: "CZ6508000000192000145399" }
+  );
+  assert.equal(mail.subject, "Invoice 2026-007");
+  assert.ok(mail.body.includes("12 500.00 CZK"), "castka v tele");
+  assert.ok(mail.body.includes("Due date: 2026-11-15"), "splatnost");
+  assert.ok(mail.body.includes("Variable symbol: 2026007"), "VS z cislic cisla");
+  assert.ok(mail.body.includes("CZ6508000000192000145399"), "IBAN");
+});
+
+test("sendInvoiceMailto: encoded href, bez mailu null", () => {
+  const inv = { cislo: "2026-007", castka: 100, splatnost: "2026-11-15" };
+  assert.equal(sendInvoiceMailto(inv, {}), null);
+  const href = sendInvoiceMailto(inv, { clientEmail: "a@b.cz", clientName: "Firma" });
+  assert.ok(href.startsWith("mailto:a%40b.cz?subject="), "mailto href");
+  assert.ok(href.includes("Invoice%20"), "encoded subject");
+});
+
+test("buildSendInvoiceActivity: payload pro timeline", () => {
+  const act = buildSendInvoiceActivity({ id: "inv-1", cislo: "2026-007", klient: "k1" }, { today: new Date(0) });
+  assert.equal(act.typ, "Email");
+  assert.equal(act.klient, "k1");
+  assert.equal(act.data.invoiceSent, "inv-1");
+  assert.equal(buildSendInvoiceActivity({}), null);
 });

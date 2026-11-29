@@ -126,3 +126,48 @@ export function withHourlyRate(job, rate) {
   else data.hourlyRate = Math.round(n);
   return data;
 }
+
+function orezText(value) {
+  return value === null || value === undefined ? "" : String(value).trim();
+}
+
+/* Zmena jedne session - jen minuty a poznamka, jen nevyfakturovane.
+   Vyfakturovane jsou soucasti fakturacni integrity. Cista funkce: vraci
+   nove data objekt nebo null, kdyz neni co menit (neplatne cislo, zafakturovana
+   session, nezname id, prazdny patch). */
+export function updateSession(job, sessionId, patch) {
+  if (!job || !job.data || !sessionId || !patch || typeof patch !== "object") return null;
+  const sessions = sessionsOf(job);
+  let changed = false;
+  const nextSessions = sessions.map((s) => {
+    if (!s || typeof s !== "object" || s.id !== sessionId) return s;
+    if (s.billedInvoiceId) return s;
+    const next = { ...s };
+    if (patch.minutes !== undefined) {
+      const n = Number(patch.minutes);
+      if (!Number.isFinite(n) || n <= 0) return s;
+      if (n === Number(s.minutes)) return s;
+      next.minutes = n;
+    }
+    if (patch.note !== undefined) {
+      const note = orezText(patch.note);
+      const nextNote = note === "" ? null : note;
+      if (nextNote !== (s.note || null)) next.note = nextNote;
+    }
+    if (next.minutes === s.minutes && next.note === s.note) return s;
+    changed = true;
+    return next;
+  });
+  if (!changed) return null;
+  return { ...job.data, sessions: nextSessions };
+}
+
+/* Smazani jedne session - jen nevyfakturovane. Cista funkce: nove data
+   objekt nebo null kdyz session neexistuje nebo je zafakturovana. */
+export function removeSession(job, sessionId) {
+  if (!job || !job.data || !sessionId) return null;
+  const sessions = sessionsOf(job);
+  const target = sessions.find((s) => s && s.id === sessionId);
+  if (!target || target.billedInvoiceId) return null;
+  return { ...job.data, sessions: sessions.filter((s) => s && s.id !== sessionId) };
+}

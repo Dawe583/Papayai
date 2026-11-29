@@ -46,7 +46,7 @@ function vychoziDatum(payment) {
 }
 
 /* vatPayer: sazba pole se ukaze jen plátci DPH (neplatce rozpad neeviduje). */
-export default function PaymentForm({ payment, jobs, onSave, onDelete, onClose, vatPayer }) {
+export default function PaymentForm({ payment, jobs, invoices, onSave, onDelete, onClose, vatPayer }) {
   const [values, setValues] = useState(() => ({
     popis: vychoziPopis(payment),
     druh: vychoziDruh(payment),
@@ -55,6 +55,7 @@ export default function PaymentForm({ payment, jobs, onSave, onDelete, onClose, 
     zaplaceno: vychoziDatum(payment),
     zakazka: text(payment && payment.zakazka),
     cislo: text(payment && payment.cislo),
+    faktura: text(payment && payment.data && payment.data.faktura),
   }));
   const [submitted, setSubmitted] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -71,6 +72,23 @@ export default function PaymentForm({ payment, jobs, onSave, onDelete, onClose, 
     }));
   if (puvodniZakazka && !nabidkaZakazek.some((z) => z.id === puvodniZakazka)) {
     nabidkaZakazek.push({ id: puvodniZakazka, label: puvodniZakazka });
+  }
+
+  /* D110 A6: editovatelna vazba platba -> faktura. Select naplneny vsemi
+     nesmazanymi fakturami; prazdna volba = zadna vazba. Hodnota je invoice
+     id jako string, konzistentne s CSV importem (data.faktura). */
+  const puvodniFaktura = text(payment && payment.data && payment.data.faktura);
+  const nabidkaFaktur = (invoices || [])
+    .filter((f) => f && f.id != null && (!f.smazano || String(f.id) === puvodniFaktura))
+    .map((f) => ({
+      id: String(f.id),
+      label:
+        (text(f.cislo) || "No number") +
+        (f.smazano ? " (deleted)" : "") +
+        (f.zaplaceno || f.stav === "paid" ? " (paid)" : ""),
+    }));
+  if (puvodniFaktura && !nabidkaFaktur.some((f) => f.id === puvodniFaktura)) {
+    nabidkaFaktur.push({ id: puvodniFaktura, label: puvodniFaktura });
   }
 
   const odeslat = (event) => {
@@ -182,6 +200,22 @@ export default function PaymentForm({ payment, jobs, onSave, onDelete, onClose, 
             {nabidkaZakazek.map((z) => (
               <option key={z.id} value={z.id}>
                 {z.label}
+              </option>
+            ))}
+          </TextField>
+          <TextField
+            select
+            name="faktura"
+            label="Linked invoice"
+            value={values.faktura}
+            onChange={set("faktura")}
+            helperText="Marks the invoice as covered when payments reach its amount"
+            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
+          >
+            <option value="">No invoice</option>
+            {nabidkaFaktur.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.label}
               </option>
             ))}
           </TextField>

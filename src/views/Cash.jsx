@@ -50,7 +50,7 @@ import { getSupabase } from "../data/client";
 import { buildIsdocInvoice } from "../data/isdoc";
 import { readCompanyProfile } from "../data/companyProfile";
 import { accountantInvoiceRows, accountantPaymentRows, ACCOUNTANT_INVOICE_COLUMNS, ACCOUNTANT_PAYMENT_COLUMNS } from "../data/accountantExport";
-import { isReminderCandidate, reminderMailto, buildReminderActivity, extractEmail } from "../data/reminders";
+import { isReminderCandidate, reminderMailto, buildReminderActivity, extractEmail, sendInvoiceMailto, buildSendInvoiceActivity } from "../data/reminders";
 import { activityFields } from "../data/records";
 
 const PAYMENT_FILTERS = ["All", "Income", "Expenses"];
@@ -647,9 +647,12 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
 
   const maPropojenouPlatbu = (invoice) => {
     if (!invoice) return false;
+    /* String() normalizace obou stran - numericke/cizi id z importu by se
+       strict === nikdy nespadlo (review live). */
     return payments.some(
       (p) =>
-        (p.data && p.data.faktura && invoice.id && p.data.faktura === invoice.id) ||
+        (p.data && p.data.faktura != null && invoice.id != null &&
+          String(p.data.faktura) === String(invoice.id)) ||
         (invoice.cislo &&
           (String((p.data && p.data.importReference) || "") === String(invoice.cislo) ||
             (p.cislo && String(p.cislo) === String(invoice.cislo))))
@@ -734,6 +737,27 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     if (paymentForm.payment) updateRecord("payments", paymentForm.payment.id, fields);
     else addRecord("payments", fields);
     setPaymentForm(null);
+    /* D110 A6: vazba platba -> faktura uzavira loop. Kdyz soucet navazanych
+       plateb pokryje castku faktury, oznaci se jako zaplacena. Zadne
+       automaticke odznaceni pri odebrani vazby - zaplacenost je uzivatelsky
+       fakt (stejne konzervativni jako oznacitZaplaceno). Meny: nominalni
+       soucet v mene faktury jen pro CZK; FX parovani resi importni matcher. */
+    const invId = fields && fields.data && fields.data.faktura;
+    if (invId) {
+      const invoice = invoices.find((f) => f && f.id === invId);
+      if (invoice && invoice.stav !== "paid" && !invoice.zaplaceno) {
+        const currency = String((invoice.data && invoice.data.mena) || "CZK").toUpperCase();
+        if (currency === "CZK") {
+          const paidSum = payments
+            .filter((p) => String((p.data && p.data.faktura) || "") === String(invId))
+            .reduce((sum, p) => sum + Math.abs(Number(p.castka) || 0), 0);
+          const total = paidSum + Math.abs(Number(fields.castka) || 0);
+          if (total + 0.009 >= Math.abs(castka(invoice))) {
+            updateRecord("invoices", invId, { stav: "paid", zaplaceno: localDate() });
+          }
+        }
+      }
+    }
   };
 
   const smazatPlatbu = () => {
@@ -852,6 +876,38 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     }
     const fields = activityFields(
       buildReminderActivity(invoice, { clientId: client && client.id, today: new Date() }),
+      new Date()
+    );
+    if (fields) addRecord("activities", fields);
+    window.open(href, "_self");
+  };
+
+  /* D110 A3b: odeslani faktury klientovi - mailto sablona (subject/body s
+     cislem, castkou, splatnosti a VS) a zapis aktivity typu Email do CRM
+     timeline, stejny pattern jako pripomenoutFakturu. PDF prilohu uzivatel
+     pripoji z mail klienta (mailto prilohy nepodporuje). */
+  const odeslatFakturu = (invoice) => {
+    if (!invoice) return;
+    const client = invoice.klient ? clients.find((c) => c && c.id === invoice.klient) : null;
+    const email = client ? extractEmail(client.kontakt) : null;
+    if (!email) {
+      notify("Client has no email in contact details.", "error");
+      return;
+    }
+    const profile = readCompanyProfile(undefined, userId);
+    const issuerName = profile && (profile.ownerName || profile.companyName);
+    const href = sendInvoiceMailto(invoice, {
+      clientEmail: email,
+      clientName: client ? client.jmeno || client.name : "",
+      issuerName,
+      iban: profile && profile.iban,
+    });
+    if (!href) {
+      notify("Invoice e-mail could not be prepared.", "error");
+      return;
+    }
+    const fields = activityFields(
+      buildSendInvoiceActivity(invoice, { clientId: client && client.id, today: new Date() }),
       new Date()
     );
     if (fields) addRecord("activities", fields);
@@ -1428,6 +1484,14 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                   >
                     ISDOC
                   </button>
+                  <button
+                    type="button"
+                    className="record-action"
+                    onClick={() => odeslatFakturu(f)}
+                    aria-label={"Send invoice by e-mail: " + nazev}
+                  >
+                    Send invoice
+                  </button>
                   {isReminderCandidate(f, dnes) ? (
                     <button
                       type="button"
@@ -1543,6 +1607,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         <PaymentForm
           payment={paymentForm.payment}
           jobs={jobs}
+          invoices={invoices}
           onSave={ulozitPlatbu}
           onDelete={smazatPlatbu}
           onClose={() => setPaymentForm(null)}

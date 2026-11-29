@@ -9,6 +9,7 @@ import {
   readOutbox,
   writeOutbox,
   enqueueOutbox,
+  mergeOutboxEntries,
   flushOutbox,
   pullAllCollections,
   pullReadOnlyLeads,
@@ -890,4 +891,117 @@ test("activities: zakazka prochazi FK-konzistentni cestou fkOrNull (truthful, ne
     smazano: false, zmeneno: "2026-11-20T10:00:00.000Z",
   });
   assert.equal(empty.zakazka, null, "prazdny string je null FK");
+});
+
+/* --- mergeOutboxEntries: cross-tab merge outboxu (review sync high 2026-11) --- */
+
+test("mergeOutboxEntries: soubezne zapisy dvou tabu se slouci by-key bez ztrat", () => {
+  /* Tab A precetl prazdnou frontu a chce zapsat svuj create; tab B mezitim
+     zapsal svuj update. Merge tesne pred zapisem musi zachovat obe polozky. */
+  const tabBWrite = enqueueOutbox([], {
+    collection: "jobs",
+    id: "j-2",
+    op: "update",
+    record: { id: "j-2", nazev: "Tab B edit" },
+  });
+  const tabAPending = enqueueOutbox([], {
+    collection: "jobs",
+    id: "j-1",
+    op: "create",
+    record: { id: "j-1", nazev: "Tab A create" },
+  });
+  const merged = mergeOutboxEntries(tabBWrite, tabAPending);
+  assert.equal(merged.length, 2);
+  const ids = merged.map((x) => x.key).sort();
+  assert.deepEqual(ids, ["jobs:j-1", "jobs:j-2"]);
+  /* Stored polozky zachovavaji poradi pred pending-only novinkami. */
+  assert.equal(merged[0].key, "jobs:j-2");
+  assert.equal(merged[1].key, "jobs:j-1");
+});
+
+test("mergeOutboxEntries: pending polozka vyhrava nad stored pri stejnem klici", () => {
+  const stored = enqueueOutbox([], {
+    collection: "jobs",
+    id: "j-1",
+    op: "update",
+    record: { id: "j-1", nazev: "Stara verze" },
+  });
+  const pending = enqueueOutbox([], {
+    collection: "jobs",
+    id: "j-1",
+    op: "update",
+    record: { id: "j-1", nazev: "Novejsi verze" },
+  });
+  const merged = mergeOutboxEntries(stored, pending);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].record.nazev, "Novejsi verze");
+});
+
+test("mergeOutboxEntries: remove ve stored ma prednost pred pozdejsim update", () => {
+  /* Tombstone nikdy nesmi byt prepsan updatem - resurrection ochrana z
+     enqueueOutbox se prenasi i pres cross-tab merge. */
+  const stored = enqueueOutbox([], {
+    collection: "clients",
+    id: "c-1",
+    op: "remove",
+    record: { id: "c-1", jmeno: "Mazany" },
+  });
+  const pending = enqueueOutbox([], {
+    collection: "clients",
+    id: "c-1",
+    op: "update",
+    record: { id: "c-1", jmeno: "Zombie edit" },
+  });
+  const merged = mergeOutboxEntries(stored, pending);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].op, "remove");
+});
+
+test("mergeOutboxEntries: create+remove z jineho tabu se degraduje na tombstone", () => {
+  const stored = enqueueOutbox([], {
+    collection: "jobs",
+    id: "j-1",
+    op: "create",
+    record: { id: "j-1", nazev: "Novy job" },
+  });
+  const pending = enqueueOutbox([], {
+    collection: "jobs",
+    id: "j-1",
+    op: "remove",
+    record: { id: "j-1", smazano: true },
+  });
+  const merged = mergeOutboxEntries(stored, pending);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].op, "remove");
+});
+
+test("mergeOutboxEntries: deterministicke poradi a dedupe pri prazdnych vstupech", () => {
+  assert.deepEqual(mergeOutboxEntries([], []), []);
+  assert.deepEqual(mergeOutboxEntries(null, undefined), []);
+  const only = enqueueOutbox([], {
+    collection: "notes",
+    id: "n-1",
+    op: "create",
+    record: { id: "n-1", text: "x" },
+  });
+  const merged = mergeOutboxEntries(only, []);
+  assert.equal(merged.length, 1);
+  /* Opakovany merge stejnych vstupu je idempotentni - zadne duplikaty. */
+  const remerged = mergeOutboxEntries(merged, merged);
+  assert.equal(remerged.length, 1);
+});
+
+test("mergeOutboxEntries: nepopsane/starsi polozky bez key se dedupe pres collection+id", () => {
+  /* Legacy polozky v localStorage nemusi mit key - merge nesmi zduplikovat
+     entry, kdyz je stejna polozka v obou seznamech. */
+  const legacy = {
+    collection: "jobs",
+    id: "j-9",
+    op: "update",
+    record: { id: "j-9" },
+    queuedAt: "2026-11-01T00:00:00.000Z",
+  };
+  const merged = mergeOutboxEntries([legacy], [legacy]);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].key, "jobs:j-9");
 });

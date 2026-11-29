@@ -27,6 +27,7 @@ import {
   validateDeadline,
 } from "../data/records";
 import { checklistStats, jobFinancials } from "../data/finance";
+import { removeSession, updateSession } from "../data/timeBilling";
 import { jobMarginDetail } from "../data/costMargins";
 import { getSupabase } from "../data/client";
 import { money } from "../data/format";
@@ -177,6 +178,8 @@ export default function JobInspector({
     priorita: "",
   });
   const [deadlineErrors, setDeadlineErrors] = useState({});
+  const [editingSessionId, setEditingSessionId] = useState(null);
+  const [sessionDraft, setSessionDraft] = useState({ minutes: "", note: "" });
 
   const isOpen = Boolean(job);
 
@@ -186,6 +189,7 @@ export default function JobInspector({
     setAddingDeadline(false);
     setDeadlineErrors({});
     setDeadlineDraft({ text: "", deadline: "", priorita: "" });
+    setEditingSessionId(null);
   }, [job && job.id, job && job.dalsiKrok]);
 
   useEffect(() => {
@@ -271,6 +275,17 @@ export default function JobInspector({
   const checklist = Array.isArray(job.checklist) ? job.checklist.filter(Boolean) : [];
   const chkStats = checklistStats(checklist);
 
+  /* Sessions z FocusTimeru, serazene od nejnovejsi. */
+  const sessions = (
+    job.data && Array.isArray(job.data.sessions) ? job.data.sessions.filter(Boolean) : []
+  )
+    .slice()
+    .sort((a, b) => String(b.startedAt || "").localeCompare(String(a.startedAt || "")));
+  const unbilledMinutes = sessions.reduce(
+    (sum, sess) => (!sess.billedInvoiceId && Number(sess.minutes) > 0 ? sum + Number(sess.minutes) : sum),
+    0
+  );
+
   const savedNextStep = text(job.dalsiKrok).trim();
   const nextStepDirty = nextStepDraft.trim() !== savedNextStep;
 
@@ -304,6 +319,34 @@ export default function JobInspector({
     if (next.length !== checklist.length) {
       onUpdateJob(job.id, { checklist: next });
     }
+  };
+
+  /* D110 A2: editace sessions jen u nevyfakturovanych - zafakturovane jsou
+     soucasti fakturacni integrity. updateSession/removeSession vraci null,
+     kdyz neni co menit, a v takovem pripade se nic neposila. */
+  const commitSessionData = (nextData) => {
+    if (nextData) onUpdateJob(job.id, { data: nextData });
+  };
+
+  const handleRemoveSession = (sessionId) => {
+    if (editingSessionId === sessionId) setEditingSessionId(null);
+    commitSessionData(removeSession(job, sessionId));
+  };
+
+  const handleEditSession = (session) => {
+    setEditingSessionId(session.id);
+    setSessionDraft({ minutes: String(session.minutes), note: session.note || "" });
+  };
+
+  const handleSaveSession = (event) => {
+    event.preventDefault();
+    commitSessionData(
+      updateSession(job, editingSessionId, {
+        minutes: sessionDraft.minutes,
+        note: sessionDraft.note,
+      })
+    );
+    setEditingSessionId(null);
   };
 
   const handleCreateDeadline = (event) => {
@@ -682,6 +725,119 @@ export default function JobInspector({
                       >
                         <X size={15} aria-hidden="true" />
                       </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* D110 A2: odpracovane focus sessions - vyfakturovane jsou read-only */}
+          <section className="inspector-section" aria-labelledby="job-sessions-heading">
+            <div className="inspector-section__head">
+              <div className="inspector-section__title-wrap">
+                <h3 id="job-sessions-heading" className="inspector-section__title">
+                  Time sessions
+                </h3>
+                <span className="inspector-section__count">
+                  {Math.round((unbilledMinutes / 60) * 10) / 10}h unbilled
+                </span>
+              </div>
+            </div>
+
+            {sessions.length === 0 ? (
+              <div className="inspector-empty">
+                No time logged yet. Use the focus timer in Jobs to track work.
+              </div>
+            ) : (
+              <div className="inspector-list">
+                {sessions.map((sess) => {
+                  const billed = Boolean(sess.billedInvoiceId);
+                  const editing = editingSessionId === sess.id;
+                  const mins = Number(sess.minutes);
+                  const hours = Number.isFinite(mins) ? Math.round((mins / 60) * 100) / 100 : 0;
+                  if (editing) {
+                    return (
+                      <form
+                        className="inspector-quick-form"
+                        key={sess.id}
+                        onSubmit={handleSaveSession}
+                        aria-label="Edit session"
+                      >
+                        <div className="inspector-inline-row">
+                          <input
+                            type="number"
+                            className="inspector-input"
+                            aria-label="Minutes"
+                            min="1"
+                            step="1"
+                            required
+                            autoFocus
+                            value={sessionDraft.minutes}
+                            onChange={(event) =>
+                              setSessionDraft((prev) => ({ ...prev, minutes: event.target.value }))
+                            }
+                          />
+                          <input
+                            type="text"
+                            className="inspector-input"
+                            aria-label="Session note"
+                            placeholder="Note (optional)"
+                            value={sessionDraft.note}
+                            onChange={(event) =>
+                              setSessionDraft((prev) => ({ ...prev, note: event.target.value }))
+                            }
+                          />
+                        </div>
+                        <div className="inspector-quick-form__actions">
+                          <button
+                            type="button"
+                            className="inspector-btn"
+                            onClick={() => setEditingSessionId(null)}
+                          >
+                            Cancel
+                          </button>
+                          <button type="submit" className="inspector-btn inspector-btn--primary">
+                            <Check size={14} aria-hidden="true" />
+                            <span>Save</span>
+                          </button>
+                        </div>
+                      </form>
+                    );
+                  }
+                  return (
+                    <div className="inspector-list-row" key={sess.id}>
+                      <div className="inspector-row-main">
+                        <span className="inspector-row-title">
+                          {hours}h
+                          {sess.startedAt ? " · " + daySlice(sess.startedAt) : ""}
+                          {sess.note ? " · " + sess.note : ""}
+                        </span>
+                      </div>
+                      {billed ? (
+                        <span className="inspector-pill" title="Invoiced - read-only">
+                          <span className="inspector-pill__text">Invoiced</span>
+                        </span>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className="inspector-item-remove"
+                            aria-label={"Edit session of " + hours + "h"}
+                            onClick={() => handleEditSession(sess)}
+                          >
+                            <Pencil size={14} aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            className="inspector-item-remove"
+                            aria-label={"Delete session of " + hours + "h"}
+                            onClick={() => handleRemoveSession(sess.id)}
+                          >
+                            <X size={15} aria-hidden="true" />
+                          </button>
+                        </>
+                      )}
                     </div>
                   );
                 })}

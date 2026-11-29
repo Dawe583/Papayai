@@ -2,7 +2,7 @@
    UI anglicky, komentare cesky bez diakritiky, zadna zelena barva. */
 import { useEffect, useMemo, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
-import { Check, Copy, Printer, QrCode } from "lucide-react";
+import { Check, Copy, FileDown, Printer, QrCode } from "lucide-react";
 import {
   buildSpdString,
   formatIbanPretty,
@@ -12,6 +12,7 @@ import {
   validateIban,
 } from "../data/qr";
 import { money } from "../data/format";
+import { buildInvoicePdf } from "../data/invoicePdf";
 import { COMPANY_PROFILE_EVENT, readCompanyProfile } from "../data/companyProfile";
 import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
@@ -105,7 +106,7 @@ function InvoiceQrModalForUser({ invoice, client, onClose, onNotify, userId }) {
 
   const qrData = useMemo(() => {
     if (!ibanValid || !Number.isFinite(amount) || amount <= 0) {
-      return { spd: "", svg: null, error: "" };
+      return { spd: "", svg: null, matrix: null, error: "" };
     }
     try {
       const spd = buildSpdString({
@@ -118,9 +119,9 @@ function InvoiceQrModalForUser({ invoice, client, onClose, onNotify, userId }) {
       });
       const matrix = generateQrMatrix(spd);
       const svg = qrMatrixToSvgPath(matrix, 4);
-      return { spd, svg, error: "" };
+      return { spd, svg, matrix, error: "" };
     } catch (err) {
-      return { spd: "", svg: null, error: (err && err.message) || "Cannot generate QR." };
+      return { spd: "", svg: null, matrix: null, error: (err && err.message) || "Cannot generate QR." };
     }
   }, [iban, ibanValid, amount, currency, vsDigits, invNo, invDesc, dueDate]);
 
@@ -150,6 +151,40 @@ function InvoiceQrModalForUser({ invoice, client, onClose, onNotify, userId }) {
 
   const handlePrint = () => {
     window.print();
+  };
+
+  /* D110 A3a: stazeni PDF faktury. Generuje hand-rolled PDF 1.4
+     (src/data/invoicePdf.js), QR kod se vlozi vektorove z matice SPD
+     platby - bez QR se faktura vygeneruje take, jen bez platebniho kodu. */
+  const handleDownloadPdf = () => {
+    try {
+      const bytes = buildInvoicePdf(invoice, {
+        profile: {
+          ...(companyProfile || {}),
+          companyName: supplierName.trim() || companyProfile.companyName,
+          ico: supplierIco.trim() || companyProfile.ico,
+          address: supplierAddress.trim() || companyProfile.address,
+          iban: ibanValid ? normalizeIban(iban) : companyProfile.iban,
+        },
+        client,
+        qrMatrix: qrData.matrix,
+      });
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const safeNo = (invNo || "invoice").replace(/[^0-9A-Za-z]+/g, "-");
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "faktura-" + safeNo + ".pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+      if (typeof onNotify === "function") onNotify("Invoice PDF downloaded", "success");
+    } catch (err) {
+      if (typeof onNotify === "function") {
+        onNotify("PDF could not be generated: " + ((err && err.message) || "unknown error"), "error");
+      }
+    }
   };
 
   return (
@@ -297,6 +332,13 @@ function InvoiceQrModalForUser({ invoice, client, onClose, onNotify, userId }) {
           onClick={handleCopySpd}
         >
           {copied ? "Copied" : "Copy SPD"}
+        </Button>
+        <Button
+          variant="outlined"
+          startIcon={<FileDown size={16} />}
+          onClick={handleDownloadPdf}
+        >
+          Download PDF
         </Button>
         <Button
           variant="outlined"

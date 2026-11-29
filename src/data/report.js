@@ -81,7 +81,7 @@ function datumVznikuZakazky(job) {
   return hodnota ? String(hodnota).slice(0, 10) : "";
 }
 
-function datumDokonceniZakazky(job) {
+export function datumDokonceniZakazky(job) {
   const hodnota = pole(
     job,
     "dokonceno",

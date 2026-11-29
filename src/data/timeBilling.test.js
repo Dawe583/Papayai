@@ -10,6 +10,8 @@ import {
   buildSessionInvoice,
   markSessionsBilled,
   withHourlyRate,
+  updateSession,
+  removeSession,
 } from "./timeBilling.js";
 
 const JOB = {
@@ -107,4 +109,43 @@ test("withHourlyRate zapisuje a maze sazbu", () => {
   assert.equal("hourlyRate" in cleared, false);
   const invalid = withHourlyRate({ id: "x", data }, -100);
   assert.equal("hourlyRate" in invalid, false);
+});
+
+test("updateSession meni jen nevyfakturovane sessions, minutes/note", () => {
+  const data = updateSession(JOB, "s1", { minutes: 120, note: "Deep work" });
+  assert.ok(data);
+  const s1 = data.sessions.find((s) => s.id === "s1");
+  assert.equal(s1.minutes, 120);
+  assert.equal(s1.note, "Deep work");
+  /* zafakturovana je read-only - zadna zmena */
+  assert.equal(updateSession(JOB, "s3", { minutes: 999 }), null);
+  /* nezname id = zadna zmena */
+  assert.equal(updateSession(JOB, "nope", { minutes: 10 }), null);
+  /* ostatni sessions zustavaji beze zmeny */
+  assert.equal(data.sessions.find((s) => s.id === "s2").minutes, 60);
+});
+
+test("updateSession validuje minutes - neplatne cislo nic nemeni", () => {
+  assert.equal(updateSession(JOB, "s1", { minutes: -5 }), null);
+  assert.equal(updateSession(JOB, "s1", { minutes: 0 }), null);
+  assert.equal(updateSession(JOB, "s1", { minutes: "abc" }), null);
+  /* prazdny patch nic nemeni */
+  assert.equal(updateSession(JOB, "s1", {}), null);
+});
+
+test("updateSession: note lze vymazat prazdnym textem", () => {
+  const job = { ...JOB, data: { ...JOB.data, sessions: JOB.data.sessions.map((s) => s.id === "s1" ? { ...s, note: "old" } : s) } };
+  const data = updateSession(job, "s1", { note: "" });
+  const s1 = data.sessions.find((s) => s.id === "s1");
+  assert.equal(s1.note, null);
+});
+
+test("removeSession maze jen nevyfakturovane sessions", () => {
+  const data = removeSession(JOB, "s2");
+  assert.ok(data);
+  assert.equal(data.sessions.some((s) => s.id === "s2"), false);
+  assert.equal(data.sessions.length, 3);
+  /* zafakturovana nejde smazat */
+  assert.equal(removeSession(JOB, "s3"), null);
+  assert.equal(removeSession(JOB, "nope"), null);
 });

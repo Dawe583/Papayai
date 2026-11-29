@@ -97,3 +97,69 @@ export function extractEmail(kontakt) {
   const m = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.exec(raw);
   return m ? m[0] : null;
 }
+
+/* D110 A3b: odeslani faktury klientovi e-mailem (ne upominka - prvni doruceni).
+   Plain text mailto sablona s cislem, castkou, splatnosti a variabilnim
+   symbolem; PDF si uzivatel prilozi sam (mailto prilohy nepodporuje). */
+function fmtAmount(n, currency) {
+  const num = Number(n);
+  if (!Number.isFinite(num)) return "";
+  const cc = text(currency).toUpperCase() || "CZK";
+  const grouped = Math.abs(num).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return grouped + " " + cc;
+}
+
+export function buildSendInvoiceEmail(invoice, { clientName, issuerName, iban } = {}) {
+  if (!invoice) return null;
+  const cislo = text(invoice.cislo) || "(no number)";
+  const client = text(clientName) || "there";
+  const issuer = text(issuerName) || "";
+  const currency = invoice.data && invoice.data.mena;
+  const amount = fmtAmount(invoice.castka, currency);
+  const due = text(invoice.splatnost).slice(0, 10);
+  const vs = String(invoice.cislo || "").replace(/\D/g, "").slice(0, 10);
+  const subject = "Invoice " + cislo;
+  const lines = [
+    "Hello " + client + ",",
+    "",
+    "please find invoice " + cislo + (amount ? " for " + amount : "") + " attached as a PDF.",
+    "",
+  ];
+  if (due) lines.push("Due date: " + due);
+  if (vs) lines.push("Variable symbol: " + vs);
+  if (text(iban)) lines.push("IBAN: " + text(iban));
+  if (due || vs || text(iban)) lines.push("");
+  lines.push(
+    "The invoice also contains a QR payment code for Czech banking apps.",
+    "",
+    "Thank you,",
+    issuer || "your partner"
+  );
+  return { subject, body: lines.join("\n") };
+}
+
+export function sendInvoiceMailto(invoice, { clientEmail, clientName, issuerName, iban } = {}) {
+  const email = text(clientEmail);
+  if (!email) return null;
+  const mail = buildSendInvoiceEmail(invoice, { clientName, issuerName, iban });
+  if (!mail) return null;
+  return (
+    "mailto:" + encodeURIComponent(email) +
+    "?subject=" + encodeURIComponent(mail.subject) +
+    "&body=" + encodeURIComponent(mail.body)
+  );
+}
+
+/* Aktivita typu Email pro CRM timeline po odeslani faktury. */
+export function buildSendInvoiceActivity(invoice, { clientId, today } = {}) {
+  if (!invoice || !invoice.id) return null;
+  const cislo = text(invoice.cislo) || "(no number)";
+  return {
+    typ: "Email",
+    klient: clientId || invoice.klient || null,
+    zakazka: invoice.zakazka || null,
+    text: "Invoice " + cislo + " sent to client.",
+    datum: today || null,
+    data: { invoiceSent: invoice.id },
+  };
+}

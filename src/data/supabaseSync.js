@@ -745,6 +745,38 @@ function coalesceOutbox(outbox) {
   return acc;
 }
 
+/* Cross-tab merge outboxu (review sync high, 2026-11): vice otevrenych tabu
+   sdili jediny localStorage klic. Read-modify-write v tabu A muze prepsat
+   soubezny zapis tabu B a mutace se ztrati. Nejrychlejsi korektni obrana pro
+   single-user freelance app je re-read + merge-by-key bezprostredne pred
+   zapisem: okno race se zmensi z delek user akci na mikrosekundy JS bloku.
+   BroadcastChannel mutex zamyslene NEPOUZIVAME - localStorage operace jsou
+   same synchronni a nepreemptivni, takze po re-readu mezi ctenim a zapisem
+   v jednom tasku nemuze zadny jiny tab zasahnout; merge slouzi jen k tomu,
+   aby do zapisu znovu dorazily polozky, ktere druhy tab zapsal mezi nasim
+   puvodnim readOutbox a writeOutbox.
+   Pravidla:
+   - klic je collection + ":" + id (fallback pro starsi polozky bez key)
+   - pending polozky vyhravaji nad stored pri stejnem klici (jsou novejsi);
+     remove ma prednost pred update/create pres koalescenci enqueueOutbox
+   - poradi je deterministicke: stored v puvodnim poradi, pending-only
+   polozky pridane za ne, dedupe pres enqueueOutbox
+   - stored polozka, kterou tento tab mezitim acknul (flush ji odebral), se
+   muze znovu objevit - flush push je upsert/tombstone idempotentni, takze
+   opakovane odeslani je bezne neuskodne a levnejsi nez lockovani.
+   Pouziva se POUZE pri enqueue writech; reconcile po flushi a restore/clear
+   zapisuji absolutni stav (overwrite) a merge by znehodnotil ack odebrani. */
+export function mergeOutboxEntries(stored, pending) {
+  let acc = [];
+  for (const item of Array.isArray(stored) ? stored : []) {
+    acc = enqueueOutbox(acc, item);
+  }
+  for (const item of Array.isArray(pending) ? pending : []) {
+    acc = enqueueOutbox(acc, item);
+  }
+  return acc;
+}
+
 /* Poison-message handling: polozka, ktera opakovane pada i v single-row
    upsertu, se po capu prestane zkouset. Bez capu by trvale vadna radka
    (constraint, schema drift) retryovala nekonecne a zahlcovala errors

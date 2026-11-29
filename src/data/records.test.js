@@ -325,6 +325,8 @@ test("jobFields: jen sloupce tabulky zakazky, typy jako v databazi", () => {
     termin: "2026-06-01",
     dalsiKrok: null,
     checklist: [],
+    cenatyp: null,
+    odhad: null,
     data: {},
   });
 });
@@ -339,6 +341,8 @@ test("jobFields: prazdne volitelne hodnoty jsou null", () => {
     termin: null,
     dalsiKrok: null,
     checklist: [],
+    cenatyp: null,
+    odhad: null,
     data: {},
   });
 });
@@ -1059,6 +1063,65 @@ test("validateWorkspaceBackup: odmitne poskozeny JSON, cizi soubor i vadne kolek
   assert.equal(validateWorkspaceBackup({ storeData: {}, portfolioHoldings: "bad" }).ok, false);
 });
 
+test("validateWorkspaceBackup: odmitne zkorumpovane typy klicovych poli", () => {
+  /* castka jako neciselny text by se po restore dostala do reportu a rozpadla
+     by finance prepocty - zaloha se musi zamitnout se srozumitelnou chybou */
+  const badAmount = { storeData: { payments: [{ id: "p1", castka: "abc" }] } };
+  const res = validateWorkspaceBackup(badAmount);
+  assert.equal(res.ok, false);
+  assert.match(res.error, /castka/);
+  assert.match(res.error, /payments/);
+
+  /* ciselne retezce jsou zpetne kompatibilni, zaloha projde */
+  assert.equal(validateWorkspaceBackup({ storeData: { payments: [{ id: "p1", castka: "1200" }] } }).ok, true);
+  assert.equal(validateWorkspaceBackup({ storeData: { payments: [{ id: "p1", castka: 1200 }] } }).ok, true);
+  assert.equal(validateWorkspaceBackup({ storeData: { payments: [{ id: "p1", castka: null }] } }).ok, true);
+  assert.equal(validateWorkspaceBackup({ storeData: { payments: [{ id: "p1" }] } }).ok, true);
+
+  /* numericke pole jako objekt nebo boolean = zkorumpovana zaloha */
+  assert.equal(validateWorkspaceBackup({ storeData: { jobs: [{ id: "j1", odhad: { x: 1 } }] } }).ok, false);
+  assert.equal(validateWorkspaceBackup({ storeData: { jobs: [{ id: "j1", zaloha: true }] } }).ok, false);
+  assert.equal(validateWorkspaceBackup({ storeData: { invoices: [{ id: "i1", castka: NaN }] } }).ok, false);
+
+  /* minuty v timesheet datach */
+  assert.equal(validateWorkspaceBackup({ storeData: { jobs: [{ id: "j1", minutes: "abc" }] } }).ok, false);
+  assert.equal(validateWorkspaceBackup({ storeData: { jobs: [{ id: "j1", minutes: 90 }] } }).ok, true);
+});
+
+test("validateWorkspaceBackup: odmitne poskozena datumova pole a cenatyp", () => {
+  /* zaplaceno musi byt textova datumova hodnota, ne cislo */
+  const badDate = validateWorkspaceBackup({ storeData: { invoices: [{ id: "i1", zaplaceno: 42 }] } });
+  assert.equal(badDate.ok, false);
+  assert.match(badDate.error, /zaplaceno/);
+
+  /* nevalidni kalendarni text je take zkorumpovany */
+  assert.equal(validateWorkspaceBackup({ storeData: { jobs: [{ id: "j1", termin: "nevim" }] } }).ok, false);
+  assert.equal(validateWorkspaceBackup({ storeData: { jobs: [{ id: "j1", termin: "2026-02-30" }] } }).ok, false);
+
+  /* platne hodnoty projdou vcetne ISO timestampu a null */
+  assert.equal(validateWorkspaceBackup({ storeData: { jobs: [{ id: "j1", termin: "2026-11-29" }] } }).ok, true);
+  assert.equal(validateWorkspaceBackup({ storeData: { jobs: [{ id: "j1", termin: "2026-11-29T10:00:00.000Z" }] } }).ok, true);
+  assert.equal(validateWorkspaceBackup({ storeData: { jobs: [{ id: "j1", termin: null }] } }).ok, true);
+
+  /* cenatyp zna jen fixed/hourly (stejne jako jobFields), jine hodnoty zamitnout */
+  assert.equal(validateWorkspaceBackup({ storeData: { jobs: [{ id: "j1", cenatyp: "monthly" }] } }).ok, false);
+  assert.equal(validateWorkspaceBackup({ storeData: { jobs: [{ id: "j1", cenatyp: "fixed" }] } }).ok, true);
+  assert.equal(validateWorkspaceBackup({ storeData: { jobs: [{ id: "j1", cenatyp: "hourly" }] } }).ok, true);
+  assert.equal(validateWorkspaceBackup({ storeData: { jobs: [{ id: "j1" }] } }).ok, true);
+});
+
+test("validateWorkspaceBackup: platne plne zalohy projdou beze zmeny", () => {
+  const res = validateWorkspaceBackup({
+    storeData: {
+      invoices: [{ id: "i1", cislo: "2026-001", castka: 12000, zaplaceno: "2026-11-01", vystaveno: "2026-10-01" }],
+      clients: [{ id: "c1", jmeno: "Acme" }],
+      activities: [{ id: "a1", minutes: 45, datum: "2026-11-20" }],
+    },
+  });
+  assert.equal(res.ok, true);
+  assert.equal(res.storeData.invoices[0].castka, 12000);
+});
+
 test("buildRestoreData: re-stampuje znemeno na cas obnovy a zachova obsah radku", () => {
   const backup = {
     jobs: [
@@ -1176,4 +1239,38 @@ test("validateJob: zaloha a odhad se validuji jako nezaporna cisla", () => {
   assert.equal(errors.odhad, "Estimate must be a number, 0 or more.");
   const ok = validateJob({ nazev: "Job", faze: "1", zaloha: "1500", odhad: "8000" });
   assert.deepEqual(ok, {});
+});
+
+test("jobFields: cenatyp fixed/hourly a odhad jako cislo", () => {
+  const out = jobFields({ nazev: "Web", faze: "3", cenatyp: "hourly", odhad: " 40 " });
+  assert.equal(out.cenatyp, "hourly");
+  assert.equal(out.odhad, 40);
+  const fixed = jobFields({ nazev: "Web", faze: "3", cenatyp: "fixed", odhad: "" });
+  assert.equal(fixed.cenatyp, "fixed");
+  assert.equal(fixed.odhad, null);
+  /* neznamy cenatyp se nezapise - sync kontrakt zna jen fixed/hourly */
+  const bad = jobFields({ nazev: "Web", faze: "3", cenatyp: "nonsense" });
+  assert.equal(bad.cenatyp, null);
+});
+
+test("jobFields: editace zachova odhad i cenatyp z existingJob pri undefined", () => {
+  const existing = { cenatyp: "fixed", odhad: 8000, dalsiKrok: "x", checklist: [], data: {} };
+  const out = jobFields({ nazev: "Web", faze: "3" }, existing);
+  assert.equal(out.cenatyp, "fixed");
+  assert.equal(out.odhad, 8000);
+  /* explicitni zmena prepise */
+  const changed = jobFields({ nazev: "Web", faze: "3", cenatyp: "hourly", odhad: "12" }, existing);
+  assert.equal(changed.cenatyp, "hourly");
+  assert.equal(changed.odhad, 12);
+});
+
+/* D110 A6: vazba platba -> faktura pres paymentFields. */
+test("paymentFields prenasi vazbu faktura a umi ji odebrat", () => {
+  const base = { popis: "Prijem", druh: "income", castka: "100", zaplaceno: "2026-11-01" };
+  const linked = paymentFields({ ...base, faktura: "inv-1" }, {});
+  assert.equal(linked.data.faktura, "inv-1", "vazba se ulozi do data.faktura");
+  const cleared = paymentFields({ ...base, faktura: "" }, { faktura: "inv-1", popis: "x" });
+  assert.ok(!("faktura" in cleared.data), "prazdna volba vazbu odebere");
+  const untouched = paymentFields(base, { faktura: "inv-1" });
+  assert.equal(untouched.data.faktura, "inv-1", "vstup bez klice faktura vazbu zachova");
 });

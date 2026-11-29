@@ -38,6 +38,7 @@ import {
   pullReadOnlyLeads,
   readOutbox,
   writeOutbox,
+  mergeOutboxEntries,
 } from "./supabaseSync";
 import {
   buildLeadConversion,
@@ -184,13 +185,23 @@ export function StoreProvider({ children }) {
      (private mode / quota). Bez varovani by uzivatel nevedel, ze neflushnute
      zmeny zmizi pri zavreni tabu (review sync medium). */
   const outboxWarned = useRef(false);
-  const persistOutbox = (box, storage) => {
-    const ok = writeOutbox(box, storage);
+  const persistOutbox = (box, storage, { merge = true } = {}) => {
+    /* Cross-tab obrana (review sync high, 2026-11): pri merge=true se tesne
+       pred zapisem znovu precte storage a polozky druheho tabu se do vysledku
+       slouci by-key - bez toho by soubezny read-modify-write dvou tabu ztratil
+       jeden zapis. Race window se zmensi na synchronni JS blok, ktery je
+       nepreemptivni, takze mutex (BroadcastChannel) neni potreba. Enqueue
+       writey merguji; restore/clear a reconcile po flushi zapisuji absolutni
+       stav s merge=false, protoze merge by zresurrectoval acknute polozky
+       trvale. Vraci skutecne zapsanou frontu, aby setPendingCount pocital
+       ze spravne delky. */
+    const finalBox = merge ? mergeOutboxEntries(readOutbox(storage), box) : box;
+    const ok = writeOutbox(finalBox, storage);
     if (!ok && !outboxWarned.current) {
       outboxWarned.current = true;
       notify("Changes can't be saved permanently in this browser session - they may be lost when the tab closes.", "error");
     }
-    return ok;
+    return finalBox;
   };
 
   const notify = useCallback((message, tone = "info") => {
@@ -332,31 +343,36 @@ export function StoreProvider({ children }) {
         ) {
           return { ok: false, reason: "scope-changed" };
         }
+        /* Merge a persistence se pocitaji synchronne z dataRef mimo React
+           updater - updater musi byt cisty (StrictMode ho muze spustit
+           opakovane/zahodit) a dataRef je autoritativni mirror (stejny fix
+           jako zapsat, review sync high 2026-11). */
+        const mirror = dataRef.current || { ...EMPTY };
+        const next = { ...EMPTY, ...mirror };
+        /* Outbox-aware merge: radky s pending zapisem ve fronte vyhravaji
+           lokalni verzi, protoze server zmeneno prestempluje trigger v
+           okamziku upsertu a ciste LWW by pending edit prepsalo zpet
+           (review 2026-11, issue #54). */
+        const pendingBox = readOutbox(scopedLocalStorage(userId));
+        const pendingKeys = new Set(
+          pendingBox.filter((x) => x && x.collection && x.id).map((x) => x.key)
+        );
+        for (const key of Object.keys(SYNC_TABLES)) {
+          next[key] = mergeCollection(mirror[key], pulled.collections[key], {
+            collection: key,
+            pendingKeys,
+          });
+        }
+        if (pulledLeads && pulledLeads.ok && Array.isArray(pulledLeads.leads)) {
+          next.leads = mergeCollection(mirror.leads, pulledLeads.leads);
+        }
+        ulozitOdolne(next, false, userId, requestEpoch);
         setData((prev) => {
           if (
             requestEpoch !== scopeEpoch.current ||
             scopeUserId.current !== userId ||
             resetAtStart !== resetEpoch.current
           ) return prev;
-          const next = { ...EMPTY, ...prev };
-          /* Outbox-aware merge: radky s pending zapisem ve fronte vyhravaji
-             lokalni verzi, protoze server zmeneno prestempluje trigger v
-             okamziku upsertu a ciste LWW by pending edit prepsalo zpet
-             (review 2026-11, issue #54). */
-          const pendingBox = readOutbox(scopedLocalStorage(userId));
-          const pendingKeys = new Set(
-            pendingBox.filter((x) => x && x.collection && x.id).map((x) => x.key)
-          );
-          for (const key of Object.keys(SYNC_TABLES)) {
-            next[key] = mergeCollection(prev[key], pulled.collections[key], {
-              collection: key,
-              pendingKeys,
-            });
-          }
-          if (pulledLeads && pulledLeads.ok && Array.isArray(pulledLeads.leads)) {
-            next.leads = mergeCollection(prev.leads, pulledLeads.leads);
-          }
-          ulozitOdolne(next, false, userId, requestEpoch);
           return next;
         });
         zajistitTrvaleUloziste();
@@ -571,8 +587,8 @@ export function StoreProvider({ children }) {
         op,
         record,
       });
-      persistOutbox(nextOutbox, storage);
-      setPendingCount(nextOutbox.length);
+      const persisted = persistOutbox(nextOutbox, storage);
+      setPendingCount(persisted.length);
       scheduleBackgroundFlush();
     },
     [scheduleBackgroundFlush]
@@ -591,11 +607,15 @@ export function StoreProvider({ children }) {
        vstupu a oba vedou ke stejnemu vysledku. */
     const base = dataRef.current[collection] || [];
     dataRef.current = { ...dataRef.current, [collection]: change(base) };
+    /* Persistence bezi synchronne z dataRef MIMO React updater (review sync
+       high, 2026-11): updaty musi byt ciste funkce - ve StrictMode nebo pri
+       opakovanem/zahozenem renderu by writeCache/writeWorkspaceIDB uvnitr
+       updateru bezel zdvojene nebo se spustil i pro stav, ktery React zahodi.
+       dataRef je autoritativni mirror, takze next stav zname synchronne. */
+    ulozitOdolne(dataRef.current, true, userId, epoch);
     setData((prev) => {
       if (epoch !== scopeEpoch.current || scopeUserId.current !== userId) return prev;
-      const next = { ...prev, [collection]: change(prev[collection] || []) };
-      ulozitOdolne(next, true, userId, epoch);
-      return next;
+      return { ...prev, [collection]: change(prev[collection] || []) };
     });
   };
 
@@ -640,8 +660,8 @@ export function StoreProvider({ children }) {
     for (const record of created) {
       box = enqueueOutbox(box, { collection, id: record.id, op: "create", record }, now);
     }
-    persistOutbox(box, storage);
-    setPendingCount(box.length);
+    const persistedBox = persistOutbox(box, storage);
+    setPendingCount(persistedBox.length);
     scheduleBackgroundFlush();
     const singular = LABELS[collection].toLowerCase();
     const label = created.length === 1 ? singular : singular + "s";
@@ -741,12 +761,16 @@ export function StoreProvider({ children }) {
     const epoch = scopeEpoch.current;
     const storage = scopedLocalStorage(userId);
 
-    setData((prev) => {
-      if (epoch !== scopeEpoch.current || scopeUserId.current !== userId) return prev;
-      const nextClients = clientCreated ? [clientRecord, ...(prev.clients || [])] : prev.clients || [];
-      const nextJobs = [jobRecord, ...(prev.jobs || [])];
-      const nextLeads = patchRecord(
-        prev.leads || [],
+    /* Next stav se pocita synchronne z dataRef a persistence bezi mimo
+       updater - React updaty musi byt ciste (stejny fix jako zapsat a
+       convertProposalToJob, review sync high 2026-11). */
+    const baseState = dataRef.current;
+    const next = {
+      ...baseState,
+      clients: clientCreated ? [clientRecord, ...(baseState.clients || [])] : baseState.clients || [],
+      jobs: [jobRecord, ...(baseState.jobs || [])],
+      leads: patchRecord(
+        baseState.leads || [],
         leadId,
         {
           ...conv.leadPatch,
@@ -757,25 +781,23 @@ export function StoreProvider({ children }) {
           },
         },
         now
-      );
-      const next = {
-        ...prev,
-        clients: nextClients,
-        jobs: nextJobs,
-        leads: nextLeads,
-      };
-      ulozitOdolne(next, true, userId, epoch);
-      return next;
-    });
+      ),
+    };
+    if (!ulozitOdolne(next, true, userId, epoch)) {
+      return { ok: false, error: "Workspace changed while converting - try again." };
+    }
+    setData((prev) =>
+      epoch === scopeEpoch.current && scopeUserId.current === userId ? next : prev
+    );
 
     let box = readOutbox(storage);
     if (clientCreated) {
       box = enqueueOutbox(box, { collection: "clients", id: clientRecord.id, op: "create", record: clientRecord }, now);
     }
     box = enqueueOutbox(box, { collection: "jobs", id: jobRecord.id, op: "create", record: jobRecord }, now);
-    persistOutbox(box, storage);
+    const persistedBox = persistOutbox(box, storage);
     if (epoch === scopeEpoch.current && scopeUserId.current === userId) {
-      setPendingCount(box.length);
+      setPendingCount(persistedBox.length);
       scheduleBackgroundFlush();
     }
     notify("Lead converted to Client & Job", "success");
@@ -882,9 +904,9 @@ export function StoreProvider({ children }) {
     if (updatedProposal) {
       box = enqueueOutbox(box, { collection: "proposals", id: updatedProposal.id, op: "update", record: updatedProposal }, now);
     }
-    persistOutbox(box, storage);
+    const persistedBox = persistOutbox(box, storage);
     if (epoch === scopeEpoch.current && scopeUserId.current === userId) {
-      setPendingCount(box.length);
+      setPendingCount(persistedBox.length);
       scheduleBackgroundFlush();
     }
     notify(invoiceRecord ? "Job & deposit invoice created" : "Proposal converted to Job", "success");
@@ -935,7 +957,7 @@ export function StoreProvider({ children }) {
     for (const entry of plan) {
       box = enqueueOutbox(box, entry, now);
     }
-    persistOutbox(box, storage);
+    persistOutbox(box, storage, { merge: false });
     setPendingCount(box.length);
     scheduleBackgroundFlush();
     scopeReady.current = true;

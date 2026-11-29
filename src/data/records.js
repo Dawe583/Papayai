@@ -403,6 +403,26 @@ export function jobFields(input, existingJob) {
     : v.checklist === undefined && existingJob && Array.isArray(existingJob.checklist)
       ? existingJob.checklist.map((item) => (item && typeof item === "object" ? { ...item } : item))
       : [];
+  /* cenatyp/odhad jsou DB sloupce (D110 A2). cenatyp zna jen fixed/hourly,
+     jina hodnota se nezapise. Pri undefined editace zachova existujici
+     hodnotu, stejne jako u dalsiKrok. */
+  const cenatypRaw = orez(v.cenatyp ?? v.cenaTyp);
+  const cenatypValid = cenatypRaw === "fixed" || cenatypRaw === "hourly" ? cenatypRaw : null;
+  const cenatyp =
+    v.cenatyp === undefined && v.cenaTyp === undefined
+      ? existingJob && (existingJob.cenatyp || existingJob.cenaTyp) != null
+        ? (orez(existingJob.cenatyp ?? existingJob.cenaTyp) || null)
+        : null
+      : cenatypValid;
+  const odhadRaw = orez(v.odhad);
+  const odhad =
+    v.odhad === undefined
+      ? existingJob && existingJob.odhad != null && Number.isFinite(Number(existingJob.odhad))
+        ? Number(existingJob.odhad)
+        : null
+      : odhadRaw === "" || !Number.isFinite(Number(odhadRaw))
+        ? null
+        : Number(odhadRaw);
   /* Hodinova sazba zije v data.hourlyRate (D110 A2). data se merge-preservuji
      z existujici zakazky - sessions a ostatni klice zustavaji. 0/prazdne
      maze sazbu (billing bez sazby se nevystavuje). */
@@ -423,6 +443,8 @@ export function jobFields(input, existingJob) {
     termin: textNeboNull(v.termin),
     dalsiKrok,
     checklist,
+    cenatyp,
+    odhad,
     data,
   };
 }
@@ -533,6 +555,16 @@ export function paymentFields(input, existingData) {
   const data = kopieDat(existingData);
   data.popis = orez(v.popis);
   data.typ = kind;
+
+  /* D110 A6: editovatelna vazba platba -> faktura. Klic se zapisuje jen
+     kdyz je ve vstupu pritomen (formular ji posila vzdy); programaticke
+     volani bez klice faktura (zaznamenatPlatbuZFaktury) vazbu z existingData
+     zachova. Prazdna hodnota = zadna vazba, klic se maze. */
+  if ("faktura" in v) {
+    const fakturaId = orez(v.faktura);
+    if (fakturaId) data.faktura = fakturaId;
+    else delete data.faktura;
+  }
 
   const rateRaw = orez(v.sazba);
   const rate = rateRaw === "" ? null : Number(rateRaw);
@@ -1143,6 +1175,45 @@ export function createCashCsvReadGuard() {
   };
 }
 
+/* Typova validace klicovych poli radku zalohy. Shape kontrola (kolekce, id)
+   pozna jen rozbitou strukturu, ale zkorumpovane typy (castka jako text,
+   zaplaceno jako cislo) by prosly az do restore a rozpadly finance prepocty.
+   Pravidla sdili konvenci validateX funkci: jeDatum pro datumove texty,
+   ciselne retezce povazujeme za platne (zpetna kompatibilita starsich zaloh),
+   enum cenatyp jen fixed/hourly stejne jako jobFields. Zamitame celou zalohu,
+   silent clamp by schoval poskozeni (review live). */
+const ZALOHA_CISELNA_POLE = ["castka", "cena", "zaloha", "odhad", "minutes", "minuty", "castkaCzk"];
+const ZALOHA_DATUMOVA_POLE = [
+  "termin", "zaplaceno", "vystaveno", "splatnost", "datum", "dokonceno",
+  "completedAt", "deadline", "zmeneno", "vytvoreno", "created_at", "updated_at",
+];
+function jeCiselnaHodnotaZalohy(value) {
+  if (typeof value === "number") return Number.isFinite(value);
+  if (typeof value === "string") return value.trim() !== "" && Number.isFinite(Number(value));
+  return false;
+}
+function jeDatumovaHodnotaZalohy(value) {
+  if (typeof value !== "string") return false;
+  /* ISO timestampy (zmeneno, created_at) prijimame cele, datum kontrolujeme na prvnich 10 znacich */
+  return jeDatum(value.slice(0, 10));
+}
+function chybaTypuPoleZalohy(item) {
+  for (const pole of ZALOHA_CISELNA_POLE) {
+    const hodnota = item[pole];
+    if (hodnota === undefined || hodnota === null) continue;
+    if (!jeCiselnaHodnotaZalohy(hodnota)) return pole;
+  }
+  for (const pole of ZALOHA_DATUMOVA_POLE) {
+    const hodnota = item[pole];
+    if (hodnota === undefined || hodnota === null || hodnota === "") continue;
+    if (!jeDatumovaHodnotaZalohy(hodnota)) return pole;
+  }
+  const cenatyp = item.cenatyp !== undefined ? item.cenatyp : item.cenaTyp;
+  if (cenatyp !== undefined && cenatyp !== null && cenatyp !== "" && cenatyp !== "fixed" && cenatyp !== "hourly") {
+    return "cenatyp";
+  }
+  return null;
+}
 /* Overeni a normalizace JSON zalohy pracovniho prostoru. Prijima bud obalku
    { version, exportedAt, storeData, marketData, portfolioHoldings }, nebo
    samotny objekt storeData s alespon jednou znamou kolekci. */
@@ -1187,6 +1258,15 @@ export function validateWorkspaceBackup(rawJson) {
     if (!kolekce.every(jeProstyObjekt)) {
       return { ok: false, error: 'Collection "' + key + '" contains an invalid record.' };
     }
+    for (const item of kolekce) {
+      const vadnePole = chybaTypuPoleZalohy(item);
+      if (vadnePole !== null) {
+        return {
+          ok: false,
+          error: 'Collection "' + key + '" has a corrupted "' + vadnePole + '" field. Restore rejected.',
+        };
+      }
+    }
     /* Radky bez id by se obnovily lokalne, ale nikdy by nesly syncnout
        (server vyzaduje pk id) a uzivatel by zaznam videl zivym, pritom mrtvym.
        Opravime je cerstvym id misto zamitnuti cele zalohy (review store low). */
@@ -1198,6 +1278,7 @@ export function validateWorkspaceBackup(rawJson) {
       return copy;
     });
   }
+
 
   let marketData = null;
   if (maObalku && parsed.marketData !== undefined && parsed.marketData !== null) {

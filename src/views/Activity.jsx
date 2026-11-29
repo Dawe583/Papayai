@@ -3,6 +3,7 @@
    UI anglicky, komentare cesky bez diakritiky, pouze ASCII. */
 import { ArrowRight, BriefcaseBusiness, CalendarClock, CheckSquare } from "lucide-react";
 import { useStore } from "../data/store";
+import { datumDokonceniZakazky } from "../data/report";
 import BigNumber from "../components/BigNumber";
 import Sparkline from "../components/Sparkline";
 import EmptyState from "../components/EmptyState";
@@ -140,10 +141,12 @@ export default function Activity() {
 
   const tydnyZacatek = zacatekOkna(7);
   const dnesniKlic = dnes();
-  // Hotova prace: faze >= 5 a datum spada do poslednich sedmi dni.
+  // Hotova prace: faze >= 5 a datum dokonceni spada do poslednich sedmi dni.
+  // Pouzivame datumDokonceniZakazky z report.js (dokonceno/completedAt/zmeneno
+  // s fallbackem), ne termin - termin je plan, ne dokonceni (review live).
   const hotoveJobs = jobs.filter((j) => {
     if (cisloFaze(j) < 5) return false;
-    const datum = den(j.termin);
+    const datum = datumDokonceniZakazky(j);
     return Boolean(datum) && datum >= tydnyZacatek && datum <= dnesniKlic;
   }).length;
   const hotoveUkoly = deadlines.filter((u) => Boolean(u && u.hotovo)).length;
