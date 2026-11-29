@@ -4,7 +4,7 @@
    tabulky kontakty. Akce jdou pres callbacky do store - panel nic nezapisuje sam. */
 import { useState } from "react";
 import { Mail, Phone, Plus, Trash2 } from "lucide-react";
-import { validateContact, contactFields } from "../data/records";
+import { validateContact, contactFields, parseLegacyContact } from "../data/records";
 
 function text(value) {
   return value === null || value === undefined ? "" : String(value);
@@ -18,6 +18,23 @@ export default function ContactsPanel({ client, contacts = [], onAdd, onDelete }
   const list = (contacts || []).filter(
     (c) => c && !c.smazano && client && c.klient === client.id
   );
+
+  /* Migrace legacy plaintext kontaktu: klient ho ma a zadne osoby ne -
+     nabidnout jednorazovy import. Originalni kontakt sloupec zustava
+     nedotcen (fallback pro starsi zaznamy). */
+  const legacyRaw = text(client && (client.kontakt || client.contact)).trim();
+  const legacyParsed = legacyRaw && list.length === 0 ? parseLegacyContact(legacyRaw) : null;
+  const importLegacy = () => {
+    if (!legacyParsed) return;
+    const fields = contactFields({
+      jmeno: legacyParsed.jmeno || legacyRaw,
+      role: "",
+      mail: legacyParsed.mail,
+      tel: legacyParsed.tel,
+      klient: client && client.id,
+    });
+    if (typeof onAdd === "function") onAdd(fields);
+  };
 
   const set = (key) => (event) => {
     setValues((prev) => ({ ...prev, [key]: event.target.value }));
@@ -56,7 +73,19 @@ export default function ContactsPanel({ client, contacts = [], onAdd, onDelete }
       </div>
 
       {list.length === 0 ? (
-        <p className="inspector-empty">No contact people yet.</p>
+        <>
+          <p className="inspector-empty">No contact people yet.</p>
+          {legacyParsed ? (
+            <button
+              type="button"
+              className="record-action"
+              onClick={importLegacy}
+              title={"Import: " + legacyRaw}
+            >
+              <Plus size={14} aria-hidden="true" /> Import legacy contact
+            </button>
+          ) : null}
+        </>
       ) : (
         <ul className="contacts-list" style={{ listStyle: "none", margin: 0, padding: 0 }}>
           {list.map((c) => (

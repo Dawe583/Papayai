@@ -35,11 +35,11 @@ function latin1(bytes) {
 }
 
 test("formatPdfAmount formatuje tisice a desetinna mista", () => {
-  assert.equal(formatPdfAmount(12500), "12 500.00");
-  assert.equal(formatPdfAmount(0), "0.00");
-  assert.equal(formatPdfAmount(1234567.5), "1 234 567.50");
-  assert.equal(formatPdfAmount("42.1"), "42.10");
-  assert.equal(formatPdfAmount(NaN), "0.00");
+  assert.equal(formatPdfAmount(12500), "12 500,00");
+  assert.equal(formatPdfAmount(0), "0,00");
+  assert.equal(formatPdfAmount(1234567.5), "1 234 567,50");
+  assert.equal(formatPdfAmount("42.1"), "42,10");
+  assert.equal(formatPdfAmount(NaN), "0,00");
 });
 
 test("pdfHexText koduje unicode jako UTF-16BE hex (CID = codepoint)", () => {

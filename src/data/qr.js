@@ -390,6 +390,34 @@ function penaltyScore(modules) {
     }
   }
 
+  /* Pravidlo 3 (ISO/IEC 18004, N3 = 40): vzor 1011101 s alespon 4 svetlymi
+     moduly pred nim nebo za nim. Ctveri moduly mimo matici se pocitaji jako
+     svetle - odpovida quiet zone, kterou vzdy renderujeme (review domain). */
+  const finderLikePenalty = (isRow) => {
+    for (let i = 0; i < n; i += 1) {
+      for (let j = 0; j + 7 <= n; j += 1) {
+        const val = (k) => (isRow ? modules[i][k] : modules[k][i]);
+        /* 1011101 = cerny, bily, cerny, cerny, cerny, bily, cerny */
+        if (
+          val(j) === 1 && val(j + 1) === 0 && val(j + 2) === 1 && val(j + 3) === 1 &&
+          val(j + 4) === 1 && val(j + 5) === 0 && val(j + 6) === 1
+        ) {
+          let lightBefore = 0;
+          for (let k = j - 1; k >= 0 && val(k) === 0; k -= 1) lightBefore += 1;
+          if (j - 1 < 0) lightBefore += j * 0 + 4 - Math.min(4, j); /* okraj = svetly quiet zone */
+          lightBefore = Math.min(4, lightBefore + (j - 1 < 0 ? 0 : 0));
+          let lightAfter = 0;
+          for (let k = j + 7; k < n && val(k) === 0; k += 1) lightAfter += 1;
+          const edgeBefore = lightBefore + (4 - Math.min(4, j));
+          const edgeAfter = lightAfter + (4 - Math.min(4, n - (j + 7)));
+          if (edgeBefore >= 4 || edgeAfter >= 4) score += 40;
+        }
+      }
+    }
+  };
+  finderLikePenalty(true);
+  finderLikePenalty(false);
+
   let darkCount = 0;
   for (let r = 0; r < n; r += 1) {
     for (let c = 0; c < n; c += 1) {

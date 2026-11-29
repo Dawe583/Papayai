@@ -40,11 +40,13 @@ const CID_TO_GID = new Map(FONT_CID_TO_GID);
    mista s teckou (PDF je dokument, ne locale text). 12500.5 -> "12 500.50". */
 export function formatPdfAmount(value) {
   const num = Number(value);
-  if (!Number.isFinite(num)) return "0.00";
+  if (!Number.isFinite(num)) return "0,00";
   const fixed = Math.abs(num).toFixed(2);
   const [intPart, frac] = fixed.split(".");
   const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-  return (num < 0 ? "-" : "") + grouped + "." + frac;
+  /* Ceska typografie: desetinna carka, tisice oddelene mezerou. ISDOC/XML
+     export pouziva tecku podle schematu - tohle je jen vizualni PDF vrstva. */
+  return (num < 0 ? "-" : "") + grouped + "," + frac;
 }
 
 function text(value) {

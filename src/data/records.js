@@ -499,6 +499,31 @@ export function contactFields(input, existingData) {
   };
 }
 
+/* D110 B6-migrace: rozparsovani legacy plaintext kontaktu na strukturovane
+   osoby. Mail a telefon se poznaji regexem, zbytek retezce je jmeno. Cisty
+   prevod pro jednorazovy import v ContactsPanelu - zadna destrukce originalu. */
+export function parseLegacyContact(raw) {
+  const s = orez(raw);
+  if (s === "") return null;
+  let rest = s;
+  let mail = "";
+  const mailMatch = rest.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/);
+  if (mailMatch) {
+    mail = mailMatch[0];
+    rest = rest.replace(mailMatch[0], " ");
+  }
+  let tel = "";
+  const telMatch = rest.match(/\+?\d[\d\s\-()\/]{5,}\d/);
+  if (telMatch) {
+    /* citelny format zachovame (mezery), pomlcky/zavorky/lomitka zahodime -
+       tel: odkaz si mezery stripne sam, zobrazeni zustane lidsky citelne. */
+    tel = telMatch[0].replace(/[\-()\/]/g, " ").replace(/\s+/g, " ").trim();
+    rest = rest.replace(telMatch[0], " ");
+  }
+  const jmeno = rest.replace(/[,;\-]+/g, " ").replace(/\s+/g, " ").trim();
+  return { jmeno, mail, tel };
+}
+
 const DRUHY_PLATBY = ["income", "expense"];
 const STAVY_FAKTURY = ["unpaid", "paid"];
 const CYKLY_PREDPLATNE = ["monthly", "yearly"];

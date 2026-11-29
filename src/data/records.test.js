@@ -30,6 +30,7 @@ import {
   invoiceFields,
   invoiceFieldsWithDefaults,
   shouldMarkInvoicePaid,
+  parseLegacyContact,
   deadlineFields,
   promiseFields,
   parseCashCSV,
@@ -1355,4 +1356,32 @@ test("shouldMarkInvoicePaid: editace navazane platby nepocita castku dvakrat", (
   /* cizi mena se neresolvuje nominalne. */
   const eur = { ...invoice, data: { mena: "EUR" } };
   assert.equal(shouldMarkInvoicePaid(eur, existing, { id: null, castka: 5000, data: { faktura: invId } }), false);
+});
+
+/* D110 B6-migrace: stary plaintext kontakt ("Jana Novakova, jana@firma.cz,
+   +420 777 123 456") se jednim klikem prevede na strukturovanou osobu. */
+
+test("parseLegacyContact: pozna mail, tel a zbytek jako jmeno", () => {
+  const parsed = parseLegacyContact("Jana Novakova, jana@firma.cz, +420 777 123 456");
+  assert.equal(parsed.jmeno, "Jana Novakova");
+  assert.equal(parsed.mail, "jana@firma.cz");
+  assert.equal(parsed.tel, "+420 777 123 456");
+});
+
+test("parseLegacyContact: jen mail bez jmena vrati null jmeno oznacitelne", () => {
+  const parsed = parseLegacyContact("info@firma.cz");
+  assert.equal(parsed.mail, "info@firma.cz");
+  assert.equal(parsed.jmeno, "");
+});
+
+test("parseLegacyContact: prazdny vstup vraci null", () => {
+  assert.equal(parseLegacyContact(""), null);
+  assert.equal(parseLegacyContact(null), null);
+  assert.equal(parseLegacyContact("   "), null);
+});
+
+test("parseLegacyContact: telefon bez mezer a s pomlckami", () => {
+  const parsed = parseLegacyContact("Petr - 777123456");
+  assert.equal(parsed.jmeno, "Petr");
+  assert.equal(parsed.tel, "777123456");
 });
