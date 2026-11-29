@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { RefreshCw, Landmark } from "lucide-react";
 import { getSupabase } from "../data/client";
-import { fioStatus, fioConfigure, fioImportNow } from "../data/fio";
+import { fioStatus, fioConfigure, fioImportNow, fioRemove } from "../data/fio";
 
 export default function FioBankPanel({ userId, online, notify }) {
   const [configured, setConfigured] = useState(null);
@@ -103,6 +103,24 @@ export default function FioBankPanel({ userId, online, notify }) {
     }
   };
 
+  const removeToken = async () => {
+    if (busy) return;
+    if (!window.confirm("Remove the Fio token? Scheduled imports stop and imported payments stay.")) {
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const status = await fioRemove(getSupabase());
+      setConfigured(Boolean(status && status.FIO_TOKEN));
+      say("Fio token removed. Scheduled imports are stopped.", "success");
+    } catch (err) {
+      setError((err && err.message) || "Removing the token failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="form-stack" data-testid="fio-bank-panel">
       <p className="app-kpi-hint">
@@ -155,10 +173,17 @@ export default function FioBankPanel({ userId, online, notify }) {
             <RefreshCw size={13} aria-hidden="true" />
             {importBusy ? "Starting..." : "Import now"}
           </button>
+          {configured === true ? (
+            <button
+              type="button"
+              className="record-action"
+              disabled={busy}
+              onClick={removeToken}
+            >
+              Remove token
+            </button>
+          ) : null}
         </div>
-        <span className="app-kpi-hint">
-          Removal is not supported by the server yet - saving a new token overwrites the old one.
-        </span>
       </div>
 
       {error ? (

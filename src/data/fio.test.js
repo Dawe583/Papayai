@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fioStatus, fioConfigure, fioImportNow, FioError } from "./fio.js";
+import { fioStatus, fioConfigure, fioImportNow, fioRemove, FioError } from "./fio.js";
 
 /* Mock supabase klienta - rpc(name, params) se chova podle testovaci
    scenarizovane mapy. Zadny network. */
@@ -125,5 +125,20 @@ test("neznama chyba zustane srozumitelna a code je unknown", async () => {
   await assert.rejects(
     () => fioImportNow(client),
     (err) => err.code === "unknown" && /Something odd/.test(err.message)
+  );
+});
+
+test("fioRemove vola serverove smazani a vraci novy status", async () => {
+  const client = mockClient(() => ({ data: { FIO_TOKEN: false }, error: null }));
+  const status = await fioRemove(client);
+  assert.deepEqual(status, { FIO_TOKEN: false });
+  assert.deepEqual(client.calls, [["fio_remove", undefined]]);
+});
+
+test("fioRemove mapuje owner gate na unauthorized", async () => {
+  const client = mockClient(() => rpcError("Workspace owner required.", { code: "42501" }));
+  await assert.rejects(
+    () => fioRemove(client),
+    (err) => err instanceof FioError && err.code === "unauthorized"
   );
 });

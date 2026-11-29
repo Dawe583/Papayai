@@ -64,3 +64,9 @@ export async function fioConfigure(client, token) {
 export async function fioImportNow(client) {
   return callRpc(client, "fio_import_now", undefined);
 }
+
+/* Odstraneni tokenu z vaultu. Po smazani je cron import no-op; platby
+   importovane driv zustavaji. Vraci nove config status. */
+export async function fioRemove(client) {
+  return callRpc(client, "fio_remove", undefined);
+}
