@@ -25,7 +25,7 @@ Výstup: `dist/index.html`, `dist/app.js`, `dist/app.css`. Vývojový režim: `n
 
 ## Nasazení
 
-Vercel Git integrace, produkce běží na `dsakapp.vercel.app`. Ruční nasazení: `npm run deploy` (`vercel --prod`).
+Primární produkce je GitHub Pages na `dawe583.github.io/Papayai`, nasazená z větve `gh-pages` (mirror `dist/`). Druhá produkce běží na Vercelu `dsakapp.vercel.app` přes Git integraci nebo `npm run deploy` (`vercel --prod`) - vyžaduje přihlášení se scopem týmu `sitespot`; osobní token bez týmového přístupu nasazení odmítne. Obě produkce by měly nést stejnou verzi, kontrola: otisk `CACHE` v `sw.js` na obou doménách.
 
 ## Konfigurace
 
