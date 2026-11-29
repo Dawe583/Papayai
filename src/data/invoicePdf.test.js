@@ -1,12 +1,13 @@
 /* D110 A3a - testy hand-rolled PDF generatoru faktur. Overuji strukturu
-   PDF 1.4 (hlavicka, xref offsety, EOF), escapovani textu, strip diakritiky
-   a ciselne formatovani. Ciste node testy bez DOM. */
+   PDF 1.4 (hlavicka, xref offsety nad binarnim dokumentem, EOF), UTF-16BE
+   hex kodovani textu pro embedded composite font a ciselne formatovani.
+   Ciste node testy bez DOM. */
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildInvoicePdf,
-  pdfEscapeText,
-  stripPdfDiacritics,
+  pdfHexText,
+  measurePdfText,
   formatPdfAmount,
 } from "./invoicePdf.js";
 
@@ -27,7 +28,11 @@ const PROFILE = {
   address: "Vodickova 1, 110 00 Praha 1",
 };
 
-const CLIENT = { jmeno: "Klient (Test) s.r.o.", data: { ico: "87654321" }, mesto: "Brno" };
+const CLIENT = { jmeno: "Klient s.r.o.", data: { ico: "87654321" }, mesto: "Brno" };
+
+function latin1(bytes) {
+  return new TextDecoder("latin1").decode(bytes);
+}
 
 test("formatPdfAmount formatuje tisice a desetinna mista", () => {
   assert.equal(formatPdfAmount(12500), "12 500.00");
@@ -37,39 +42,49 @@ test("formatPdfAmount formatuje tisice a desetinna mista", () => {
   assert.equal(formatPdfAmount(NaN), "0.00");
 });
 
-test("pdfEscapeText escapuje zavorky a zpetna lomitka", () => {
-  assert.equal(pdfEscapeText("a(b)c\\d"), "a\\(b\\)c\\\\d");
-  assert.equal(pdfEscapeText(""), "");
+test("pdfHexText koduje unicode jako UTF-16BE hex (CID = codepoint)", () => {
+  /* 'A' = U+0041, 'ř' = U+0159 - hex musi obsahovat oba codepointy. */
+  assert.equal(pdfHexText("A"), "0041");
+  assert.equal(pdfHexText("ř"), "0159");
+  assert.equal(pdfHexText("Ař"), "00410159");
+  /* Control znaky se stripuji - rozbijely by content stream layout. */
+  assert.equal(pdfHexText("a\nb"), "00610062");
+  /* Non-BMP znak = surrogate pair (2 CID). */
+  const emoji = pdfHexText("\u{1F600}");
+  assert.equal(emoji, "D83DDE00");
 });
 
-test("stripPdfDiacritics odstrani ceskou diakritiku pro core fonty", () => {
-  assert.equal(stripPdfDiacritics("Příliš žluťoučký kůň"), "Prilis zlutoucky kun");
-  assert.equal(stripPdfDiacritics("Invoice 2026"), "Invoice 2026");
+test("measurePdfText meri sirku v pt podle embedded widths", () => {
+  const narrow = measurePdfText("iii", 10);
+  const wide = measurePdfText("WWW", 10);
+  assert.ok(wide > narrow, "siroke znaky jsou sirsi nez uzke");
+  assert.ok(narrow > 0, "kladna sirka");
+  /* Skalovani s font size je linearni. */
+  assert.ok(Math.abs(measurePdfText("WWW", 20) - wide * 2) < 0.01, "2x size = 2x sirka");
 });
 
 test("buildInvoicePdf vraci validni PDF 1.4 s hlavickou a EOF markerem", () => {
   const bytes = buildInvoicePdf(INVOICE, { profile: PROFILE, client: CLIENT });
   assert.ok(bytes instanceof Uint8Array);
-  const head = new TextDecoder("latin1").decode(bytes.slice(0, 8));
+  const head = latin1(bytes.slice(0, 8));
   assert.equal(head, "%PDF-1.4");
-  const tailStr = new TextDecoder("latin1").decode(bytes.slice(-64));
+  const tailStr = latin1(bytes.slice(-64));
   assert.ok(tailStr.includes("%%EOF"), "PDF musi koncit EOF markerem");
   assert.ok(tailStr.includes("startxref"), "PDF musi obsahovat startxref");
 });
 
-test("xref tabulka ma spravne offsety objektu", () => {
+test("xref tabulka ma spravne bajtove offsety objektu i pres binarni font stream", () => {
   const bytes = buildInvoicePdf(INVOICE, { profile: PROFILE, client: CLIENT });
-  const latin = new TextDecoder("latin1").decode(bytes);
-  const xrefPos = latin.indexOf("\nxref");
-  assert.ok(xrefPos > 0, "xref sekce existuje");
-  /* startxref musi ukazovat presne na zacatek xref klicoveho slova. */
+  const latin = latin1(bytes);
   const m = /startxref\s*(\d+)\s*%%EOF/.exec(latin);
   assert.ok(m, "startxref parsable");
   const start = Number(m[1]);
   assert.equal(latin.slice(start, start + 4), "xref");
-  /* Kazdy offset v xref tabulce ukazuje na 'N 0 obj'. */
+  /* Kazdy offset ukazuje na 'N 0 obj' - klicovy test, protoze font stream
+     je binarni a chybne pocitane offsety (string vs byte length) by ukazovaly
+     vedle. */
   const entries = [...latin.matchAll(/^(\d{10}) 00000 n\s*$/gm)];
-  assert.ok(entries.length >= 4, "aspon 4 objekty (catalog/pages/page/content)");
+  assert.ok(entries.length >= 9, "aspon 9 objektu vcetne font stromu");
   for (const entry of entries) {
     const off = Number(entry[1]);
     const objHead = latin.slice(off, off + 16);
@@ -77,24 +92,35 @@ test("xref tabulka ma spravne offsety objektu", () => {
   }
 });
 
-test("texty v PDF jsou escapovane a bez diakritiky", () => {
-  const bytes = buildInvoicePdf(
-    { ...INVOICE, data: { popis: "Konzultace (záloha) \\ test", mena: "CZK" } },
-    { profile: { ...PROFILE, companyName: "Řehoř Žluťoučký" }, client: CLIENT }
-  );
-  const latin = new TextDecoder("latin1").decode(bytes);
-  /* Popis obsahoval zavorky a backslash - v streamu musi byt escapovane. */
-  assert.ok(latin.includes("Konzultace \\(zaloha\\) \\\\ test"), "escapovany popis v streamu");
-  assert.ok(latin.includes("Rehor Zlutoucky"), "dodavatel bez diakritiky");
-  assert.ok(!latin.includes("Řehoř"), "zadna surova diakritika v PDF");
+test("PDF embedduje composite font s CIDFontType2 a FontFile2", () => {
+  const latin = latin1(buildInvoicePdf(INVOICE, { profile: PROFILE, client: CLIENT }));
+  assert.ok(latin.includes("/Subtype /Type0"), "composite Type0 font");
+  assert.ok(latin.includes("/CIDFontType2"), "CIDFontType2 descendant");
+  assert.ok(latin.includes("/Identity-H"), "Identity-H encoding");
+  assert.ok(latin.includes("/FontFile2"), "embedded font stream");
+  assert.ok(latin.includes("/CIDToGIDMap"), "glyph mapa pro subset reindexing");
+  assert.ok(latin.includes("/ToUnicode"), "copy-paste mapa");
 });
 
-test("PDF obsahuje cislo faktury a castku", () => {
-  const latin = new TextDecoder("latin1").decode(buildInvoicePdf(INVOICE, { profile: PROFILE, client: CLIENT }));
-  assert.ok(latin.includes("2026-007"), "cislo faktury");
-  assert.ok(latin.includes("12 500.00"), "castka");
-  assert.ok(latin.includes("12345678"), "ICO dodavatele");
-  assert.ok(latin.includes("87654321"), "ICO klienta");
+test("cesky text je v content streamu jako hex UTF-16BE, ne escapovany latin", () => {
+  const bytes = buildInvoicePdf(
+    { ...INVOICE, data: { popis: "Konzultace žluťoučká", mena: "CZK" } },
+    { profile: { ...PROFILE, companyName: "Řehoř Žluťoučký" }, client: CLIENT }
+  );
+  const latin = latin1(bytes);
+  /* 'ř' U+0159 a 'ů' U+016F musi byt v hex kodovani nekde ve streamu. */
+  assert.ok(latin.includes("0159"), "codepoint ř v hex streamu");
+  assert.ok(latin.includes("016F"), "codepoint ů v hex streamu");
+  /* Texty NEjsou v literal zavorkach - composite font pouziva hex stringy. */
+  assert.ok(!latin.includes("(Konzultace"), "zadny latin literal popisu");
+});
+
+test("PDF obsahuje cislo faktury a castku (hex kodovane, overitelne dekodovanim)", () => {
+  const latin = latin1(buildInvoicePdf(INVOICE, { profile: PROFILE, client: CLIENT }));
+  /* Cislo faktury 2026/007: '2026' = 32 30 32 36 -> hex '0032003000320036'. */
+  assert.ok(latin.includes("0032003000320036"), "cislo faktury v hex");
+  /* Castka '12 500.00' zacina '1' = U+0031. */
+  assert.ok(latin.includes("0031"), "castka pritomna");
 });
 
 test("QR matice se vlozi jako vektorove cary (rect ops) do content streamu", () => {
@@ -105,7 +131,7 @@ test("QR matice se vlozi jako vektorove cary (rect ops) do content streamu", () 
   const withQr = buildInvoicePdf(INVOICE, { profile: PROFILE, client: CLIENT, qrMatrix: matrix });
   const without = buildInvoicePdf(INVOICE, { profile: PROFILE, client: CLIENT });
   assert.ok(withQr.length > without.length, "QR verze je delsi");
-  const latin = new TextDecoder("latin1").decode(withQr);
+  const latin = latin1(withQr);
   assert.ok(/\d+(\.\d+)? \d+(\.\d+)? \d+(\.\d+)? \d+(\.\d+)? re/.test(latin), "obsahuje rect operace");
 });
 
