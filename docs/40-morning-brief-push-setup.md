@@ -37,14 +37,17 @@ select public.brief_configure_scheduler('https://joibquoxyefqvhfiywem.supabase.c
 Bez tohoto kroku tick hlasi warning `vault secret papayai_brief_endpoint chybi`
 a nic neposle.
 
-### 3. Vercel env (pokud se vercel deployment obnovi)
+### 3. ~~Vercel env / GitHub Actions~~ - neni potreba (od 29. 11. vecer)
 
-`VITE_VAPID_PUBLIC_KEY` = stejny verejny klic jako v bode 1. Verejny klic neni
-tajny; je distribuovany klientum v JS bundle.
+Verejny klic je od commitu `0bd0ad5a` zapečen jako vychozi primo v `build.mjs`
+(DEFAULT_VAPID_PUBLIC_KEY) - stejny pattern jako publishable anon key v
+`src/data/client.js`. Env promenna `VITE_VAPID_PUBLIC_KEY` ho muze prebit
+pri rotaci, ale zadne nastavovani v CI/Vercelu neni potreba.
 
-### 4. GitHub Actions (az se opravi billing)
-
-Stejna promenna `VITE_VAPID_PUBLIC_KEY` v repo variables pro `.github/workflows/ci.yml`.
+Poznamka k deployi: gh-pages se obsluhuje dvema cestami (CI artifact deploy
+z `.github/workflows/ci.yml` i rucni `npm run deploy:pages`). Protoze obe
+stavi ze stejneho `build.mjs`, vysledny obsah je deterministicky stejny;
+CDN propagace artifact deployu trva radeji 10-15 minut.
 
 ## Overeni po nastaveni
 
