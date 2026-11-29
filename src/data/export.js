@@ -43,8 +43,10 @@ export function toJSON(rows) {
 }
 
 /* Stazeni textu jako souboru pres docasny Blob a anchor.
-   Bez zapisu do uloziste. Odstraneni anchoru a zruseni URL az v dalsim ramci,
-   aby prohlizec stihl stazeni spustit. Chyba prohlizece nerusi aplikaci. */
+   Bez zapisu do uloziste. Odstraneni anchoru a zruseni URL az po pevnem
+   timeoutu: requestAnimationFrame bezel jeste pred tim, nez Firefox vubec
+   zacal stahovat, a revoke pak stazeni zabil (review infra). Sekunda staci
+   na dispatch downloadu a blob i tak brzy zanikne. Chyba prohlizece nerusi aplikaci. */
 export function downloadText(text, filename, mime) {
   try {
     const blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
@@ -54,10 +56,10 @@ export function downloadText(text, filename, mime) {
     anchor.download = filename;
     document.body.appendChild(anchor);
     anchor.click();
-    requestAnimationFrame(() => {
+    window.setTimeout(() => {
       anchor.remove();
       URL.revokeObjectURL(url);
-    });
+    }, 1000);
   } catch {
     // Selhani je v tichu, stazeni je volitelna akce uzivatele.
   }

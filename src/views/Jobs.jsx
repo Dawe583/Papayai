@@ -344,7 +344,13 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
             clients={clients}
             phases={FAZE_LABELS}
             onInspect={(job) => setInspectedJobId(job.id)}
-            onMovePhase={(id, targetPhase) => updateRecord("jobs", id, { faze: targetPhase })}
+            onMovePhase={(id, targetPhase) => {
+              /* Faze z drag&drop je externi hodnota; zapis jen validni index
+                 do enumu JOB_PHASES, jinak ignorujeme (review views low). */
+              const faze = Number(targetPhase);
+              if (!Number.isInteger(faze) || faze < 0 || faze >= JOB_PHASES.length) return;
+              updateRecord("jobs", id, { faze });
+            }}
           />
         ) : viditelne.length === 0 ? (
           <EmptyState title="No matching jobs." />

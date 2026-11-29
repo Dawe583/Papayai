@@ -109,13 +109,10 @@ function LeadDialog({ lead, onSave, onDelete, onClose }) {
       if (el && el.focus) el.focus();
       return;
     }
-    const fields = leadFields(values, lead && lead.data);
-    if (isImportedLead) {
-      for (const key of ["nextContactAt", "nextContactNote"]) {
-        if (Object.hasOwn(lead.data, key)) fields.data[key] = lead.data[key];
-      }
-    }
-    onSave(fields);
+    /* Importovane leady jsou read-only a handleSubmit pro ne vraci drive -
+       puvodni isImportedLead vetev tu byla nedostupny mrtvy kod, ktery by
+       navic spadl na undefined lead.data (review views low). */
+    onSave(leadFields(values, lead && lead.data));
   };
 
   return (

@@ -24,6 +24,13 @@ import {
   FONT_CAP_HEIGHT,
   FONT_WIDTHS,
   FONT_CID_TO_GID,
+  BOLD_FONT_B64,
+  BOLD_FONT_BBOX,
+  BOLD_FONT_ASCENDER,
+  BOLD_FONT_DESCENDER,
+  BOLD_FONT_CAP_HEIGHT,
+  BOLD_FONT_WIDTHS,
+  BOLD_FONT_CID_TO_GID,
 } from "./invoiceFont.js";
 
 function base64ToBytes(b64) {
@@ -35,6 +42,11 @@ function base64ToBytes(b64) {
 
 const FONT_BYTES = base64ToBytes(FONT_B64);
 const CID_TO_GID = new Map(FONT_CID_TO_GID);
+const BOLD_FONT_BYTES = base64ToBytes(BOLD_FONT_B64);
+const BOLD_CID_TO_GID = new Map(BOLD_FONT_CID_TO_GID);
+
+/* Sirky glyfu podle vahy: F1 = regular, F2 = bold. Text ops berou fontKey. */
+const WIDTH_TABLES = { F1: { widths: FONT_WIDTHS, cmap: CID_TO_GID }, F2: { widths: BOLD_FONT_WIDTHS, cmap: BOLD_CID_TO_GID } };
 
 /* Ciselne formatovani castky: tisice oddelene obycejnou mezerou, 2 desetinna
    mista s teckou (PDF je dokument, ne locale text). 12500.5 -> "12 500.50". */
@@ -94,11 +106,13 @@ export function pdfHexText(str) {
 
 /* Sirka textu v pt pro dany font size. Widths jsou v glyph units upem=2048;
    znak bez glyphu v subsetu ma sirku .notdef (500/1000 em odhad). */
-export function measurePdfText(str, size) {
+export function measurePdfText(str, size, fontKey) {
+  const table = WIDTH_TABLES[fontKey] || WIDTH_TABLES.F1;
   let units = 0;
-  for (const cp of codepoints(str)) {
-    const gid = CID_TO_GID.get(cp);
-    if (gid !== undefined && FONT_WIDTHS[gid] !== undefined) units += FONT_WIDTHS[gid];
+  for (const ch of String(str)) {
+    const cp = ch.codePointAt(0);
+    const gid = table.cmap.get(cp);
+    if (gid !== undefined && table.widths[gid] !== undefined) units += table.widths[gid];
     else units += Math.round(FONT_UNITS_PER_EM * 0.5);
   }
   return (units / FONT_UNITS_PER_EM) * size;
@@ -130,15 +144,16 @@ function buildContentStream({ invoice, profile, client, qrMatrix }) {
 
   const ops = [];
   /* pozice se pocitaji odspodu stranky; y roste nahoru. */
-  const line = (x, y, size, str) => {
+  const line = (x, y, size, str, fontKey) => {
+    const font = fontKey === "F2" ? "F2" : "F1";
     ops.push(
-      "BT /F1 " + size + " Tf " + x.toFixed(2) + " " + y.toFixed(2) + " Td <" +
+      "BT /" + font + " " + size + " Tf " + x.toFixed(2) + " " + y.toFixed(2) + " Td <" +
         pdfHexText(str) + "> Tj ET"
     );
   };
-  const lineRight = (xRight, y, size, str) => {
-    const w = measurePdfText(str, size);
-    line(xRight - w, y, size, str);
+  const lineRight = (xRight, y, size, str, fontKey) => {
+    const w = measurePdfText(str, size, fontKey);
+    line(xRight - w, y, size, str, fontKey);
   };
   const hline = (x1, x2, y) => {
     ops.push(x1.toFixed(2) + " " + y.toFixed(2) + " m " + x2.toFixed(2) + " " + y.toFixed(2) + " l S");
@@ -147,7 +162,7 @@ function buildContentStream({ invoice, profile, client, qrMatrix }) {
   let y = PAGE_H - MARGIN;
 
   /* Hlavicka. */
-  line(MARGIN, y, 20, "FAKTURA" + (cislo ? " " + cislo : ""));
+  line(MARGIN, y, 20, "FAKTURA" + (cislo ? " " + cislo : ""), "F2");
   y -= 16;
   line(MARGIN, y, 9, "Daňový doklad - vystaveno podle českého práva");
   y -= 24;
@@ -157,7 +172,7 @@ function buildContentStream({ invoice, profile, client, qrMatrix }) {
   const blockStart = y;
   const party = (x, label, lines) => {
     let yy = blockStart;
-    line(x, yy, 9, label);
+    line(x, yy, 9, label, "F2");
     yy -= 14;
     for (const l of lines) {
       if (!l) continue;
@@ -198,8 +213,8 @@ function buildContentStream({ invoice, profile, client, qrMatrix }) {
   /* Polozkova tabulka: jedna radka popis + castka (jednoladkova faktura). */
   hline(MARGIN, PAGE_W - MARGIN, y);
   y -= 16;
-  line(MARGIN, y, 9, "Popis");
-  lineRight(PAGE_W - MARGIN, y, 9, "Částka " + currency);
+  line(MARGIN, y, 9, "Popis", "F2");
+  lineRight(PAGE_W - MARGIN, y, 9, "Částka " + currency, "F2");
   y -= 6;
   hline(MARGIN, PAGE_W - MARGIN, y);
   y -= 16;
@@ -230,8 +245,8 @@ function buildContentStream({ invoice, profile, client, qrMatrix }) {
   }
 
   /* Celkem. */
-  line(MARGIN, y, 11, "Celkem");
-  lineRight(PAGE_W - MARGIN, y, 11, formatPdfAmount(amount) + " " + currency);
+  line(MARGIN, y, 11, "Celkem", "F2");
+  lineRight(PAGE_W - MARGIN, y, 11, formatPdfAmount(amount) + " " + currency, "F2");
   y -= 26;
 
   /* Cizomenova faktura: ceska uctarnice potrebuje CZK ekvivalent se zamcenym
@@ -285,21 +300,21 @@ function utf8Bytes(str) {
 }
 
 /* Widths array pro CIDFont: kompaktne jen pouzite CID, jako runy [c [w...]]. */
-function buildWidthsArray() {
+function buildWidthsArray(widths, cmap) {
   const scale = 1000 / FONT_UNITS_PER_EM;
-  const cids = [...CID_TO_GID.keys()].sort((a, b) => a - b);
+  const cids = [...cmap.keys()].sort((a, b) => a - b);
   const runs = [];
   let i = 0;
   while (i < cids.length) {
     const start = cids[i];
-    const widths = [];
+    const ws = [];
     let j = i;
     while (j < cids.length && cids[j] === start + (j - i)) {
-      const gid = CID_TO_GID.get(cids[j]);
-      widths.push(Math.round((FONT_WIDTHS[gid] || 0) * scale));
+      const gid = cmap.get(cids[j]);
+      ws.push(Math.round((widths[gid] || 0) * scale));
       j += 1;
     }
-    runs.push(start + " [" + widths.join(" ") + "]");
+    runs.push(start + " [" + ws.join(" ") + "]");
     i = j;
   }
   return "[" + runs.join(" ") + "]";
@@ -308,7 +323,10 @@ function buildWidthsArray() {
 /* ToUnicode CMap: CID je unicode codepoint, mapovani je identita v UTF-16BE.
    Vyzaduje se pro copy-paste a hledani v PDF. */
 function buildToUnicodeCmap() {
-  const cids = [...CID_TO_GID.keys()].sort((a, b) => a - b);
+  /* union CID regular+bold: mapovani je identita unicode->unicode, sdileny
+     objekt pro oba fonty je validni (ToUnicode nezavisi na vaze). */
+  const union = new Set([...CID_TO_GID.keys(), ...BOLD_CID_TO_GID.keys()]);
+  const cids = [...union].sort((a, b) => a - b);
   const lines = [];
   for (let i = 0; i < cids.length; i += 100) {
     const chunk = cids.slice(i, i + 100);
@@ -340,11 +358,11 @@ function buildToUnicodeCmap() {
 /* CIDToGIDMap stream: pro kazdy CID (unicode) index glyfu v embeddovane
    subsetu. Bez nej ctecky predpokladaji identitu a subset by se rendroval
    spatne - glyfy subsetu jsou reindexovane. */
-function buildCidToGidStream() {
-  const cids = [...CID_TO_GID.keys()];
+function buildCidToGidStream(cmap) {
+  const cids = [...cmap.keys()];
   const maxCid = cids.length > 0 ? Math.max(...cids) : 0;
   const out = new Uint8Array((maxCid + 1) * 2);
-  for (const [cp, gid] of CID_TO_GID) {
+  for (const [cp, gid] of cmap) {
     out[cp * 2] = (gid >> 8) & 0xff;
     out[cp * 2 + 1] = gid & 0xff;
   }
@@ -405,17 +423,26 @@ export function buildInvoicePdf(invoice, { profile, client, qrMatrix } = {}) {
 
   obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
   obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
-  obj(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PAGE_W + " " + PAGE_H + "] /Resources << /Font << /F1 4 0 R >> >> /Contents 10 0 R >>");
+  obj(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PAGE_W + " " + PAGE_H + "] /Resources << /Font << /F1 4 0 R /F2 11 0 R >> >> /Contents 16 0 R >>");
   obj(4, "<< /Type /Font /Subtype /Type0 /BaseFont /RobotoCZ /Encoding /Identity-H /DescendantFonts [5 0 R] /ToUnicode 8 0 R >>");
-  obj(5, "<< /Type /Font /Subtype /CIDFontType2 /BaseFont /RobotoCZ /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor 6 0 R /W " + buildWidthsArray() + " /CIDToGIDMap 9 0 R >>");
+  obj(5, "<< /Type /Font /Subtype /CIDFontType2 /BaseFont /RobotoCZ /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor 6 0 R /W " + buildWidthsArray(FONT_WIDTHS, CID_TO_GID) + " /CIDToGIDMap 9 0 R >>");
   obj(6, "<< /Type /FontDescriptor /FontName /RobotoCZ /Flags 4 /FontBBox [" + bbox + "] /Ascent " + ascent + " /Descent " + descent + " /CapHeight " + capHeight + " /StemV 80 /FontFile2 7 0 R >>");
   objStream(7, "/Length1 " + FONT_BYTES.length, FONT_BYTES);
   objStream(8, "", utf8Bytes(buildToUnicodeCmap()));
-  objStream(9, "", buildCidToGidStream());
-  objStream(10, "", utf8Bytes(content));
+  objStream(9, "", buildCidToGidStream(CID_TO_GID));
+  /* Bold varianta: stejny subsetting pipeline, BaseFont /RobotoCZ-Bold.
+     Pouziva se pro titulek, hlavicky a zaverecnou castku. */
+  const boldScale = 1000 / FONT_UNITS_PER_EM;
+  const boldBbox = BOLD_FONT_BBOX.map((v) => Math.round(v * boldScale)).join(" ");
+  obj(11, "<< /Type /Font /Subtype /Type0 /BaseFont /RobotoCZ-Bold /Encoding /Identity-H /DescendantFonts [12 0 R] /ToUnicode 8 0 R >>");
+  obj(12, "<< /Type /Font /Subtype /CIDFontType2 /BaseFont /RobotoCZ-Bold /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor 13 0 R /W " + buildWidthsArray(BOLD_FONT_WIDTHS, BOLD_CID_TO_GID) + " /CIDToGIDMap 15 0 R >>");
+  obj(13, "<< /Type /FontDescriptor /FontName /RobotoCZ-Bold /Flags 4 /FontBBox [" + boldBbox + "] /Ascent " + Math.round(BOLD_FONT_ASCENDER * boldScale) + " /Descent " + Math.round(BOLD_FONT_DESCENDER * boldScale) + " /CapHeight " + Math.round(BOLD_FONT_CAP_HEIGHT * boldScale) + " /StemV 120 /FontFile2 14 0 R >>");
+  objStream(14, "/Length1 " + BOLD_FONT_BYTES.length, BOLD_FONT_BYTES);
+  objStream(15, "", buildCidToGidStream(BOLD_CID_TO_GID));
+  objStream(16, "", utf8Bytes(content));
 
   const xrefStart = pos;
-  const count = 11;
+  const count = 17;
   let xref = "xref\n0 " + count + "\n0000000000 65535 f \n";
   for (let n = 1; n < count; n += 1) {
     xref += String(offsets[n]).padStart(10, "0") + " 00000 n \n";

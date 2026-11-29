@@ -31,6 +31,14 @@ const EXT_TO_MIME = {
   json: "application/json",
 };
 
+/* Pametovy fallback je sdileny napric ucty a drzi File objekty (do 8 MB/kus)
+   po celou session - zamerne: slouzi jen kdyz je IndexedDB nedostupna
+   (private mode/testy) a alternativa je okamzita ztrata blobu. Spravce
+   pristupu je accountScope ve vsech ctenich. Orphan bloby: smazani entity
+   (zakazky/klienta) necaskuje mazani priloh, protoze entities nevidi na
+   vault a prilohy k sobe nemaji TTL - plne reseni (cascading cleanup nebo
+   reference counting) by vyzadovalo redesign mazacich cest store, coz je
+   mimo minimalni opravu; dokumentovano zde (review vault low, 2026-11). */
 const DEFAULT_MEMORY_VAULT = new Map();
 
 function cleanStr(value) {
@@ -238,6 +246,9 @@ export async function saveAttachment({ entityType, entityId, file, name } = {}, 
        nelze zarucit. Polozka zustane v pameti pro aktualni session, ale
        volajici musi vedet, ze prezije jen do zavreni tabu (issue #58). */
     memoryStore.set(item.id, item);
+    try {
+      console.warn("papayai vault: IndexedDB unavailable, attachment kept in memory only -", item.id);
+    } catch { /* konzole nesmi shodit aplikaci */ }
     return {
       ok: false,
       item,
@@ -277,6 +288,9 @@ export async function saveAttachment({ entityType, entityId, file, name } = {}, 
        existuje (issue #58). Pametovy fallback se pouziva jen jako docasny
        buffer pro aktualni session, ale vysledek je ok:false, aby se
        uzivateli oznamilo, ze trvale ulozeni selhalo. */
+    try {
+      console.warn("papayai vault: IndexedDB write failed, attachment kept in memory only -", item.id);
+    } catch { /* konzole nesmi shodit aplikaci */ }
     memoryStore.set(item.id, item);
     return {
       ok: false,

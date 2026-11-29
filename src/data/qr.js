@@ -357,7 +357,9 @@ function maskBit(maskIdx, r, c) {
   }
 }
 
-function penaltyScore(modules) {
+/* Vnitrne i exportovane pro testy pravidla 3 - mask selection se ridi timto
+   skore, takze jeho vypocet musi byt overitelny izolovane. */
+export function penaltyScore(modules) {
   const n = modules.length;
   let score = 0;
 
@@ -404,12 +406,13 @@ function penaltyScore(modules) {
         ) {
           let lightBefore = 0;
           for (let k = j - 1; k >= 0 && val(k) === 0; k -= 1) lightBefore += 1;
-          if (j - 1 < 0) lightBefore += j * 0 + 4 - Math.min(4, j); /* okraj = svetly quiet zone */
-          lightBefore = Math.min(4, lightBefore + (j - 1 < 0 ? 0 : 0));
           let lightAfter = 0;
           for (let k = j + 7; k < n && val(k) === 0; k += 1) lightAfter += 1;
-          const edgeBefore = lightBefore + (4 - Math.min(4, j));
-          const edgeAfter = lightAfter + (4 - Math.min(4, n - (j + 7)));
+          /* Pozice mimo matici jsou svetla quiet zone - zplna 4+ moduly,
+             takze u hrany je zaruzeno min. 4 - zasah_do_matice. */
+          const edgeBefore = lightBefore + (lightBefore === j ? 4 - Math.min(4, j) : 0);
+          const afterReach = n - (j + 7);
+          const edgeAfter = lightAfter + (lightAfter === afterReach ? 4 - Math.min(4, afterReach) : 0);
           if (edgeBefore >= 4 || edgeAfter >= 4) score += 40;
         }
       }

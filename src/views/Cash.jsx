@@ -784,7 +784,10 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   };
 
   const zaznamenatPlatbuZFaktury = (invoiceId, fields) => {
-    const castkaNum = Math.abs(Number(fields.castka));
+    /* Bez Math.abs: zaporna castka faktury (credit note z importu) by se
+       tise obratila na prijmovou platbu. Zaporna ci nevalidni castka =
+       zadna platba (review views low). */
+    const castkaNum = Number(fields.castka);
     if (!Number.isFinite(castkaNum) || castkaNum <= 0) return;
     const popis = fields.cislo
       ? "Invoice " + fields.cislo + (fields.popis ? " - " + fields.popis : "")
@@ -1004,16 +1007,25 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
      maPropojenouPlatbu cte store snapshot, ktery prvni zapis jeste nevi.
      Pending ref blokujeme az do dalsiho renderu (review views medium). */
   const paidInFlight = useRef(new Set());
+  /* Guard se cisti az po renderu, ve kterem store uz prvni zapis zna -
+     nechat ho naplneny naporad by zablokovalo opakovane oznaceni po
+     zruseni zaplacenosti (review views medium). */
+  useEffect(() => {
+    paidInFlight.current.clear();
+  }, [payments, invoices]);
   const oznacitZaplaceno = (invoice) => {
     if (!invoice || paidInFlight.current.has(String(invoice.id))) return;
     paidInFlight.current.add(String(invoice.id));
     const dnesni = localDate();
     updateRecord("invoices", invoice.id, { stav: "paid", zaplaceno: dnesni });
-    if (!maPropojenouPlatbu(invoice)) {
+    /* Faktura se zapornou castkou (credit note z importu) nesmi vytvorit
+       prijmovou platbu v absolutni hodnote - to by castku zdanlive obratilo
+       na prijem (review views low). Zaplatbu zapisujeme jen pro kladne castky. */
+    if (!maPropojenouPlatbu(invoice) && castka(invoice) > 0) {
       zaznamenatPlatbuZFaktury(invoice.id, {
         cislo: invoice.cislo || "",
         popis: (invoice.data && invoice.data.popis) || invoice.popis || "",
-        castka: Math.abs(castka(invoice)),
+        castka: castka(invoice),
         zaplaceno: dnesni,
         zakazka: invoice.zakazka || "",
       });

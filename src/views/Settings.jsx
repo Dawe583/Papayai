@@ -139,7 +139,22 @@ export default function Settings() {
       "papayai-backup-" + localDate() + ".json",
       "application/json;charset=utf-8"
     );
-    notify("Backup exported", "success");
+    /* Reportujeme skutecny obsah snapshotu - "success" pri prazdnych
+       kolekcich by uzivatele klamal (review views low). */
+    const storeTotal = LOCAL_COLLECTIONS.reduce(
+      (sum, col) => sum + aktivniPocet(data && data[col.key]),
+      0
+    );
+    const parts = [storeTotal + " record" + (storeTotal === 1 ? "" : "s")];
+    if (!snapshot.marketData) parts.push("no market cache");
+    if (!Array.isArray(snapshot.portfolioHoldings) || snapshot.portfolioHoldings.length === 0) {
+      parts.push("no portfolio");
+    }
+    if (storeTotal === 0) {
+      notify("Backup exported but the store is empty - nothing to restore (" + parts.join(", ") + ").", "warning");
+    } else {
+      notify("Backup exported: " + parts.join(", ") + ".", "success");
+    }
   };
 
   const importovatZalohu = (event) => {

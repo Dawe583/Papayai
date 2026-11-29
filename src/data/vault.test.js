@@ -581,3 +581,27 @@ test("saveAttachment: selhany IDB write hlasi ok:false, ne tichy downgrade (issu
   assert.match(res.error || "", /permanently|unavailable/i);
   assert.equal(res.storage, "memory");
 });
+
+test("saveAttachment: memory fallback zaloguje console.warn (neni tichy)", async () => {
+  const failingFactory = {
+    open: () => {
+      const req = { result: null, error: null, onsuccess: null, onerror: null, onupgradeneeded: null };
+      setTimeout(() => { if (req.onerror) req.onerror(); }, 0);
+      return req;
+    },
+  };
+  const originalWarn = console.warn;
+  const warnings = [];
+  console.warn = (...args) => { warnings.push(args.join(" ")); };
+  try {
+    const res = await saveAttachment(
+      { entityType: "job", entityId: "j-2", file: new Blob(["x"], { type: "text/plain" }), name: "b.txt" },
+      { idbFactory: failingFactory, memoryStore: new Map(), userId: null }
+    );
+    assert.equal(res.ok, false);
+    assert.equal(warnings.length > 0, true, "fallback se zaloguje");
+    assert.match(warnings.join("\n"), /vault|attachment/i);
+  } finally {
+    console.warn = originalWarn;
+  }
+});

@@ -527,7 +527,10 @@ export function fromDbRow(collection, row) {
     if (typeof row.splneno === "string" && /^\d{4}-\d{2}-\d{2}/.test(row.splneno)) {
       splneno = row.splneno.slice(0, 10);
     } else if (row.splneno === true) {
-      splneno = new Date().toISOString().slice(0, 10);
+      /* Boolean true = legacy "splneno bez data". Symetrie s toDbRow: den
+         pullu by se pri kazdem syncu posouval dopredu, zmeneno radku je
+         stabilni odhad data dokonceni. */
+      splneno = dateOrNull(row.zmeneno) ?? new Date().toISOString().slice(0, 10);
     }
     return {
       ...row,
@@ -669,10 +672,18 @@ export function writeOutbox(outbox, storage = defaultStorage()) {
     if (list.length === 0) storage.removeItem(OUTBOX_KEY);
     else storage.setItem(OUTBOX_KEY, JSON.stringify(list));
     return true;
-  } catch {
+  } catch (err) {
     /* private mode nebo quota - zapis selhal, fronta zije jen v pameti.
        Volajici muze podle false zobrazit trvalou notifikaci, ze neflushnute
-       zmeny se pri zavreni tabu ztrati (review sync medium). */
+       zmeny se pri zavreni tabu ztrati (review sync medium). Warn loguje
+       modul sam, protoze ne vsichni volajici navratovou hodnotu kontroluji
+       (flushOutbox reconcile cesta) - bez logu by ztrata byla ticha. */
+    try {
+      console.warn(
+        "papayai outbox: persistence failed - queued changes live in memory only",
+        err && err.message ? err.message : err
+      );
+    } catch { /* konzole nesmi shodit aplikaci */ }
     return false;
   }
 }

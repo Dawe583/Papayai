@@ -5,6 +5,19 @@ const CACHE = "papayai-v1";
    a absolutni /app.js by precache addAll shodil (404 mimo scope). */
 const SHELL = ["./", "./index.html", "./app.js", "./app.css", "./manifest.json", "./icon.svg", "./icon-192.png"];
 
+/* Horni mez poctu polozek runtime cache (review infra): bez ni kazdy same-origin
+   GET rostl cache donekonecna a kvota prohlizece je sdilena. keys() vraci polozky
+   v poradi vlozeni, takze se maze od nejstarsich - chuda LRU, ktere pro shell
+   a posledni navstivene stranky staci. */
+const CACHE_LIMIT = 64;
+
+function trimCache(cache) {
+  return cache.keys().then((keys) => {
+    if (keys.length <= CACHE_LIMIT) return undefined;
+    return Promise.all(keys.slice(0, keys.length - CACHE_LIMIT).map((key) => cache.delete(key)));
+  });
+}
+
 /* Instalace predcacheje aplikanec shell a ihned se ujme kontroly. */
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -77,7 +90,10 @@ self.addEventListener("fetch", (event) => {
           /* Zapis do cache musi byt v waitUntil - bez nej muze browser
              SW zabit hned po respondWith a cache zustane neaktualni
              (review infra medium). */
-          event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)));
+          event.waitUntil(
+            caches.open(CACHE)
+              .then((cache) => cache.put(request, copy).then(() => trimCache(cache)))
+          );
         }
         return response;
       })

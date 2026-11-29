@@ -7,6 +7,7 @@ import {
   formatIbanPretty,
   buildSpdString,
   generateQrMatrix,
+  penaltyScore,
   qrMatrixToSvgPath,
 } from "./qr.js";
 
@@ -82,4 +83,43 @@ test("generateQrMatrix: zvlada i delsi payload nad verzi 7 s version info bloky"
     "Delsi popis zakazky pro testovani verze sedm a vyssi matice QR kodu";
   const m = generateQrMatrix(longText);
   assert.ok(m.length >= 45);
+});
+
+test("penaltyScore: pravidlo 3 prida 40 za finder-like vzor 1011101 se 4 svetlymi moduly", () => {
+  const size = 21;
+  const blank = () => Array.from({ length: size }, () => Array(size).fill(0));
+
+  /* Baseline: prazdna matice - zadna penalta. */
+  assert.equal(penaltyScore(blank()), 0);
+
+  /* 0000 1011101 0000 v prvni radce: pred i za vzorem 4 svetle moduly.
+     Ocekavame presne +40 (jedna occurrence). */
+  const rowPattern = blank();
+  for (const col of [4, 6, 7, 8, 10]) {
+    rowPattern[0][col] = 1;
+  }
+  assert.equal(penaltyScore(rowPattern), 40, "radek s 1011101 + 4 bile strany = N3");
+
+  /* Totez ve sloupci - pravidlo plati pro obe orientace. */
+  const colPattern = blank();
+  for (const row of [4, 6, 7, 8, 10]) {
+    colPattern[row][0] = 1;
+  }
+  assert.equal(penaltyScore(colPattern), 40, "sloupec s 1011101 + 4 bile strany = N3");
+
+  /* Vzor bez 4 svetlych modulu (obklopen cernymi) se netresta. */
+  const surrounded = blank();
+  for (const col of [0, 4, 6, 7, 8, 10, 14]) {
+    surrounded[0][col] = 1;
+  }
+  /* Sloupce 1-3 a 11-13 jsou bile (3 < 4), okraje nedosazitelne - zadna penalta. */
+  assert.equal(penaltyScore(surrounded), 0, "vzor bez 4 bileho kontextu netresta");
+
+  /* Vzor u hrany matice: quiet zone mimo matici se pocita jako svetla,
+     proto 1011101 na pozici 0-6 s bilymi moduly 7-10 je penalizovan. */
+  const edgePattern = blank();
+  for (const col of [0, 2, 3, 4, 6]) {
+    edgePattern[0][col] = 1;
+  }
+  assert.equal(penaltyScore(edgePattern), 40, "u hrany doplni quiet zone do 4 svetlych");
 });

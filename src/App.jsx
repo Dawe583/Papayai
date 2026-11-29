@@ -423,8 +423,10 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
         }
         if (lower === "g" && !event.shiftKey) {
           armG();
+          return;
         }
-        return;
+        /* Nezmapovana klavesa po g-prefixu nema byt spolknuta (review infra):
+           propadne dal do normalniho zpracovani, treba p pro privacy. */
       }
 
       if (lower === "g" && !event.shiftKey) {

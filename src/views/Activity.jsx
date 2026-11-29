@@ -92,42 +92,44 @@ function denniAktivita(jobs, deadlines, promises, dny) {
 // Vsechny datovane zaznamy serazene sestupne.
 function casovaOsa(jobs, deadlines, promises) {
   const polozky = [];
-  for (const j of jobs) {
+  /* Fallback key bez id: datum samo kolizuje pro dva zaznamy ve stejny den,
+     proto se prida pozice v seznamu - vzdy unikatni React key (review views). */
+  jobs.forEach((j, i) => {
     const datum = den(j && j.termin);
     const cas = Date.parse(datum);
-    if (!datum || !Number.isFinite(cas)) continue;
+    if (!datum || !Number.isFinite(cas)) return;
     polozky.push({
-      id: "job-" + String((j && j.id) || datum),
+      id: "job-" + (j && j.id ? String(j.id) : datum + "-" + i),
       datum,
       label: String(prvni(j, "nazev", "title", "name") || "Untitled job"),
       source: "Job",
       cas,
     });
-  }
-  for (const u of deadlines) {
+  });
+  deadlines.forEach((u, i) => {
     const datum = den(u && u.deadline);
     const cas = Date.parse(datum);
-    if (!datum || !Number.isFinite(cas)) continue;
+    if (!datum || !Number.isFinite(cas)) return;
     polozky.push({
-      id: "task-" + String((u && u.id) || datum),
+      id: "task-" + (u && u.id ? String(u.id) : datum + "-" + i),
       datum,
       label: String(prvni(u, "nazev", "text", "title", "ukol") || "Untitled task"),
       source: "Task",
       cas,
     });
-  }
-  for (const p of promises) {
+  });
+  promises.forEach((p, i) => {
     const datum = den(p && (p.termin || p.datum || p.deadline));
     const cas = Date.parse(datum);
-    if (!datum || !Number.isFinite(cas)) continue;
+    if (!datum || !Number.isFinite(cas)) return;
     polozky.push({
-      id: "promise-" + String((p && p.id) || datum),
+      id: "promise-" + (p && p.id ? String(p.id) : datum + "-" + i),
       datum,
       label: String(prvni(p, "co", "text", "title", "nazev") || "Untitled promise"),
       source: "Promise",
       cas,
     });
-  }
+  });
   polozky.sort((a, b) => b.cas - a.cas);
   return polozky.slice(0, 20);
 }

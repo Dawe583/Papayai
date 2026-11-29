@@ -48,7 +48,10 @@ export default function InvoiceForm({
       stav,
       vystaveno: invoice ? text(invoice.vystaveno).slice(0, 10) : localDate(),
       splatnost: text(invoice && (invoice.splatnost || invoice.dueDate || invoice.due)).slice(0, 10),
-      zaplaceno: text(invoice && invoice.zaplaceno).slice(0, 10) || (stav === "paid" ? localDate() : ""),
+      /* U editovane zaplacene faktury bez data zaplaceni nedoplnujeme dnesek -
+         to by pri ulozeni tise vymyslelo datum uhrady (review views). Prazdne
+         pole zustane prazdne a validace paid-stavu vyzada explicitni datum. */
+      zaplaceno: text(invoice && invoice.zaplaceno).slice(0, 10),
     };
   });
   const [recordPayment, setRecordPayment] = useState(() => !hasLinkedPayment);

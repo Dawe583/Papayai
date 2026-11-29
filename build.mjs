@@ -1,7 +1,7 @@
 /* D86G1 - jednoduchy build. React + CSS do jednoho HTML. */
 import { build, context } from "esbuild";
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync, cpSync, existsSync, rmSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, cpSync, existsSync, rmSync, readdirSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 const outArg = process.argv.includes("--out")
@@ -60,6 +60,22 @@ if (WATCH) {
   console.log("watching src/ for changes, serve", dist);
   await new Promise(() => {});
 }
+
+/* Chybejici VITE_ promenne se jinak potichu zapekou jako prazdne stringy
+   do produkcniho bundle a Supabase sync pak zdrcne funguje. Jen varovani,
+   ne fail - lokalni offline build bez backendu je legitimni rezim. */
+for (const envName of ["VITE_SUPABASE_URL", "VITE_SUPABASE_ANON_KEY"]) {
+  if (!process.env[envName]) {
+    console.warn("build warning: chybi", envName, "- do bundle se zapece prazdny retezec, cloud sync bude vypnuty");
+  }
+}
+
+/* Cisty dist pred zapisem (review infra): build kopiruje public/ a sam
+   zapise vsechno ostatni, takze cokoli, co do dist nepatri, je zbytek
+   predchoziho buildu a do deploy artefaktu se nema dostat. rm+mkdir je
+   atomicky az vuci tomuto buildu; deploy cte dist az po skonceni. */
+rmSync(dist, { recursive: true, force: true });
+mkdirSync(dist, { recursive: true });
 
 await build({
   entryPoints: [resolve(root, "src/main.jsx")],

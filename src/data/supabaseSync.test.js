@@ -1005,3 +1005,37 @@ test("mergeOutboxEntries: nepopsane/starsi polozky bez key se dedupe pres collec
   assert.equal(merged.length, 1);
   assert.equal(merged[0].key, "jobs:j-9");
 });
+
+test("promises fromDbRow: legacy boolean true fallbackuje na zmeneno, ne na den syncu", () => {
+  /* Symetrie s toDbRow: boolean true v datech znamena "splneno, datum nezname".
+     Materializace na den pullu by pri kazdem syncu posouvala datum dopredu. */
+  const ui = fromDbRow("promises", {
+    id: "pr-9",
+    text: "Legacy",
+    splneno: true,
+    zmeneno: "2026-10-05T09:00:00.000Z",
+  });
+  assert.equal(ui.splneno, "2026-10-05", "fallback z zmeneno, ne now()");
+});
+
+test("writeOutbox: selhani persistence se oznami console.warn (quota/private mode)", () => {
+  const brokenStorage = {
+    getItem: () => null,
+    setItem: () => { throw new Error("QuotaExceededError"); },
+    removeItem: () => {},
+  };
+  const originalWarn = console.warn;
+  const warnings = [];
+  console.warn = (...args) => { warnings.push(args.join(" ")); };
+  try {
+    const ok = writeOutbox(
+      [{ collection: "jobs", id: "j-1", op: "update", record: { id: "j-1" } }],
+      brokenStorage
+    );
+    assert.equal(ok, false, "zapis sehlasi jako neuspesny");
+    assert.equal(warnings.length, 1, "varovani se zaloguje");
+    assert.match(warnings[0], /outbox/i);
+  } finally {
+    console.warn = originalWarn;
+  }
+});
