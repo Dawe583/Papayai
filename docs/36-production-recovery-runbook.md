@@ -121,6 +121,25 @@ napric org). Uzivatel zalozil novy Supabase ucet a backend se komplet premigrova
 - Deploy pipeline: ~/.papayai-deploy/redeploy-backend.sh + redeploy-client.sh.
 
 
+## Aktualizace 2026-11-29 - hosting a signup politika
+
+- **Hosting**: primarni je Vercel (`dsakapp.vercel.app`) s Git integration na main.
+  gh-pages je jen redirect stub na Vercel (legacy branch deploy nejde vypnout pres API).
+  POZOR: denni free limit 100 Vercel deployu se dnes vyčerpal - pri prekroceni cekat na reset.
+  `.env` SUPABASE_PROJECT_REF ukazuje na spravny novy projekt.
+- **Signup politika**: invite-only (rozhodnuti uzivatele). Migrace 20261129130000:
+  signup trigger i workspace_bootstrap gatuji pres `povoleni` allowlist (seed: dsak5@email.cz).
+  Nepovoleny ucet se registruje, ale workspace nedostane.
+- **Leak fix**: legacy sdilene tabulky (li_hunt_state, li_search_usage, li_settings,
+  nalezy, tym) a singleton firma jsou RLS deny-all pro klienty - je_nas() na nich
+  davalo pristup komukoliv registrovanemu. Zadny klient je nepouziva; edge funkce
+  jedou pres service role a nejsou dotcene. Data zustavaji v DB.
+- **Migrace aplikace mimo CLI**: CLI token (sbp_fc28...) nema privilegia na novy ucet.
+  Aplikace primo pres pooler: `psql -h aws-1-eu-west-1.pooler.supabase.com -p 5432
+  -U postgres.joibquoxyefqvhfiywem` s heslem z ~/.papayai-deploy/db-password-new.txt,
+  pak INSERT do supabase_migrations.schema_migrations. Heslo v db-password.txt je STARE.
+
+
 ## Push pipeline live verifikace (2026-11-26 ~23:00) - KOMPLETNI
 
 - Webhook.site test subscription v push_subscriptions, manualni trigger fn:
