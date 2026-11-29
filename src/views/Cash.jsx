@@ -206,6 +206,17 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
     () => (preview ? findCashCsvDuplicateCandidates(preview.rows, existingPayments) : []),
     [preview, existingPayments]
   );
+  /* Per-render vypocty se nesmi opakovat pro kazdy radek: match a mapa faktur
+     zavisi jen na preview/invoices/payments, ne na stavu selectu (review low). */
+  const reviewedRows = useMemo(
+    () => (preview ? matchImportedPayments(preview.rows, invoices, existingPayments) : []),
+    [preview, invoices, existingPayments]
+  );
+  const invoiceByIdPreview = useMemo(
+    () => new Map(seznam(invoices).map((invoice) => [String(invoice.id), invoice])),
+    [invoices]
+  );
+
   const candidateRows = duplicateCandidates.filter(
     (candidate) => candidate.existingMatches.length > 0 || candidate.earlierImportIndexes.length > 0
   );
@@ -230,6 +241,9 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
   const vybratSoubor = (event) => {
     const readId = readGuard.current.begin();
     const file = event.target.files && event.target.files[0];
+    /* Bez resetu value prohlizec nefunguje pro opetovny vyber stejneho souboru -
+       change se nepropali, protoze hodnota inputu se nezmeni (review low). */
+    event.target.value = "";
     setReadError("");
     setConfirmedCzk(false);
     setSkippedDuplicates(new Set());
@@ -381,9 +395,9 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
               <p className="app-kpi-hint">Review each suggested invoice link; importing confirms the selected matches. Partial payments remain partial.</p>
               <div className="csv-review">
                 {preview.rows.map((row, index) => {
-                  const reviewed = matchImportedPayments([row], invoices, existingPayments)[0];
+                  const reviewed = reviewedRows[index] || { candidateInvoiceIds: [], candidates: [] };
                   const currency = (row.data && row.data.mena) || "CZK";
-                  const invoiceById = new Map(seznam(invoices).map((invoice) => [String(invoice.id), invoice]));
+                  const invoiceById = invoiceByIdPreview;
                   const skipped = skippedDuplicates.has(index);
                   const manualLink = invoiceLinks.get(index);
                   return (
@@ -1130,7 +1144,11 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         .filter((row) => row.data && row.data.mena && row.data.mena !== "CZK")
         .map((row) => `${row.data.mena}:${row.zaplaceno}`))];
       const quotes = new Map(await Promise.all(quoteKeys.map(async (key) => {
-        const [currency, date] = key.split(":");
+        /* Datum muze obsahovat ISO cas s dvojteckami; split na vsechny ":"
+           by cas usekl a kurz se hledal k neexistujicimu datu (review low). */
+        const sep = key.indexOf(":");
+        const currency = key.slice(0, sep);
+        const date = key.slice(sep + 1);
         return [key, await fetchHistoricalCzkRate(currency, date)];
       })));
       const withRates = rows.map((row) => {
@@ -1192,7 +1210,20 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           return converted === null ? sum : sum + converted;
         }, 0);
         if (alreadyLinked + matchedTotal >= Math.abs(castka(invoice)) - 0.009) {
-          const paidDate = matchedRows.map((row) => row.zaplaceno).sort().at(-1) || dnes;
+          /* Auto-paid datum ma byt casove nejnovejsi uhrada z validnich dat,
+             ne lexikograficky posledni retezec (ten muze byt prazdny/neplatny
+             a tise by rozbil zaplaceno faktury - review low). */
+          const paidDate =
+            matchedRows
+              .map((row) => String(row.zaplaceno || "").slice(0, 10))
+              .filter((d) => {
+                const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+                if (!m) return false;
+                const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+                return dt.toISOString().slice(0, 10) === d;
+              })
+              .sort()
+              .at(-1) || dnes;
           updateRecord("invoices", invoice.id, { stav: "paid", zaplaceno: paidDate });
           /* Undo batch si pamatuje auto-paid faktury vcetne predchoziho stavu,
              jinak by zruseni importu nechalo fakturu zaplacenou bez platby

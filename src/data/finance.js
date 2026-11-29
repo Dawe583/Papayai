@@ -95,10 +95,21 @@ function jeVydaj(rad) {
   return castka(rad) < 0;
 }
 
+/* Platba bez platneho kalendarniho data nema casove zarazeni: v kumulativnim
+   cash a danove rezerve by balancovala bez moznosti mesicniho/rocniho
+   prirazeni (review low). Volajici ji preskoci skrze prazdny vysledek. */
+function jeKalendarniDatum(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return false;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return d.toISOString().slice(0, 10) === s;
+}
+
 function datumPlatby(rad) {
   const hodnota = pole(rad, "zaplaceno", "datum", "date", "vystaveno", "paidAt");
   if (hodnota === null || hodnota === undefined || hodnota === "") return "";
-  return String(hodnota).slice(0, 10);
+  const s = String(hodnota).slice(0, 10);
+  return jeKalendarniDatum(s) ? s : "";
 }
 
 function jeZaplacenaFaktura(rad) {
@@ -457,10 +468,11 @@ export function taxReserveSummary(payments = [], options = {}, todayArg = undefi
     const amt = Math.abs(castkaCzk(p));
     const expense = jeVydaj(p);
     const pDate = datumPlatby(p);
-    /* Platby s budoucim datumem jeste nenastaly: nemaji byt v balance ani
-       v ytd bucketech, jinak rezerva preplaci penize, ktere na uctu nejsou
-       (review domain medium). */
-    if (pDate > today) continue;
+    /* Platby bez platneho data nelze casove zaradit - z kumulativniho cash
+       a rezervy se vynechaji, jinak by tise menily spendable soucty
+       (review low). Platby s budoucim datumem jeste nenastaly (review domain
+       medium). */
+    if (pDate === "" || pDate > today) continue;
     balance += expense ? -amt : amt;
 
     if (pDate.slice(0, 4) === year) {

@@ -244,3 +244,25 @@ test("report: aging v backdated mesici se pocita ke konci mesice, ne k dnesku", 
   const nov = buildMonthlyExecutiveReport({ data, month: "2026-11", today: "2026-11-28" });
   assert.equal(nov.overdueInvoicesCount, 1, "ke konci listopadu uz po splatnosti je");
 });
+
+test("report: platby bez platneho data se nepocitaji do kumulativni danove rezervy", () => {
+  /* Review low: prazdne zaplaceno davalo pYm="" a "" <= targetMonth je true,
+     takze nedatovane/nevalidni platby tise zvedaly kumulativni zaklad pro
+     danovou rezervu. Validni datum je podminka zarazeni, ne bonus. */
+  const data = {
+    payments: [
+      { id: "ok", castka: 100000, druh: "income", zaplaceno: "2026-04-10" },
+      { id: "no-date", castka: 50000, druh: "income" },
+      { id: "bad-date", castka: 50000, druh: "income", zaplaceno: "neplatne" },
+      { id: "bad-cal", castka: 50000, druh: "income", zaplaceno: "2026-13-40" },
+    ],
+    invoices: [],
+    jobs: [],
+    clients: [],
+  };
+  const report = buildMonthlyExecutiveReport({ data, month: "2026-04", taxMode: "pct_20", today: "2026-04-28" });
+  assert.equal(report.income, 100000);
+  /* Jen validni platba 100000, 20% = 20000; bez fixu by bylo 50000+ (vse). */
+  assert.equal(report.taxReserve, 20000);
+  assert.equal(report.spendableCash, 80000);
+});

@@ -21,17 +21,26 @@ import "./styles/responsive.css";
 import "./styles/animations.css";
 import "./styles/polish.css";
 import "./styles/skeuo.css";
+import "./styles/portal.css";
 
 /* Chybova hranice zachyti chybu vykresleni a nabidne obnoveni stranky. */
 class ErrorBoundary extends React.Component {
   state = { failed: false };
 
+  /* React mergeuje vraceny objekt do existujiciho state, softRetried prezije. */
   static getDerivedStateFromError() {
     return { failed: true };
   }
 
+  /* Retry nejprve zkusi soft reset v pameti: full reload zahodi vsechny
+     neulozene formulare a stav aplikace (review low). Kdyz chyba pretrva i
+     po soft retry, teprve pak se provede reload jako posledni zachrana. */
   retry = () => {
-    window.location.reload();
+    if (!this.state.softRetried) {
+      this.setState({ failed: false, softRetried: true });
+    } else {
+      window.location.reload();
+    }
   };
 
   render() {

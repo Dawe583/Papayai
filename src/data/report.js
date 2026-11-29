@@ -64,9 +64,20 @@ function jeVydaj(rad) {
   return castka(rad) < 0;
 }
 
+/* Platby bez platneho kalendarniho data nelze zaradit do mesice. Prazdny
+   mesicni klic "" by prosel testem "" <= targetMonth a nedatovane platby by
+   tise nafoukly kumulativni danovou rezervu (review low). */
+function jeKalendarniDatum(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return false;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return d.toISOString().slice(0, 10) === s;
+}
+
 function datumPlatby(rad) {
   const hodnota = pole(rad, "zaplaceno", "datum", "date", "vystaveno", "paidAt");
-  return hodnota ? String(hodnota).slice(0, 10) : "";
+  const s = hodnota ? String(hodnota).slice(0, 10) : "";
+  return jeKalendarniDatum(s) ? s : "";
 }
 
 function jeZaplacenaFaktura(rad) {
