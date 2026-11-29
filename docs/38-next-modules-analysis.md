@@ -49,6 +49,15 @@ Největší nevyužitý inventář v repozitáři: **serverové tabulky a funkce
 | C3 | **Týmová spolupráce** | Zadefinovaný epic z 28. 11. rozhodnutí: RLS rework, invite flow, sync merge napříč uživateli |
 | C4 | **EET 2.0 / e-invoicing compliance** | Neurgentní: EET 2.0 pro IT freelance okrajové, EU ViDA až 2030. Sledovat, ne stavět |
 
+## Stav implementace (aktualizace 29. 11. 2026)
+
+Tier A **kompletní** (commity 022f4d47 a predchozi D110 vlna): A1 recurring faktury, A2 time tracking loop vcetne sessions vieweru a cenatyp/odhad editace, A3 PDF faktury (hand-rolled generator, vektorove SPD QR) + odeslani mailto s CRM zaznamem, A4 serverove cislovani, A5 pausalni dan widget, A6 editovatelna vazba platba-faktura s auto-reconcile. Tier B hotove: B2 DPH rozpad, B3 export pro ucetni, B5 upominky, B6 kontakty. B1 Fio backend kompletni, frontend ve vystavbe. B7 marze z plateb hotove, uctenky u plateb ve vystavbe (samostatna entita naklady zamerne mimo sync - anti-priority).
+
+Review ledger (.ua-review, 27. 11.): ze 39 overenych high/medium nalezu mimo crypto 0 live. Crypto/markets nalez uzavreny druhou session (shared poller cache, Compare lockout).
+
+C-tier otevreny: C1 client portal funguje (share link z JobInspector, validace s klienty neprobehla), C2 LI hunting control surface ceka na rozhodnuti jestli je hunting aktivne pouzivany, C3 tymova spoluprace - backend (team_convergence, invite flow, TeamPanel) hotovy, sync merge napric uzivateli neovereny.
+
+
 ### Anti-priority (nestavět)
 
 - **Crypto tracker rozšiřování** — trh nasycený (CoinGecko free, Delta Pro $60/rok); modul je retence bonus, ne diferenciátor. Udržovat, ne investovat.

@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { localDate, validatePayment, paymentFields } from "../data/records";
+import AttachmentTray from "./AttachmentTray";
 
 const FIELDS = ["popis", "druh", "castka", "sazba", "zaplaceno", "zakazka", "cislo"];
 
@@ -227,6 +228,17 @@ export default function PaymentForm({ payment, jobs, invoices, onSave, onDelete,
             onChange={set("cislo")}
           />
         </div>
+        {/* B7: uctenky k uctovane platbe. Uloziste je offline vault
+            klicovany "payment:<id>"; pri vytvareni platba jeste nema id,
+            proto se tray ukaze az pri editaci. onNotify zde nemame,
+            tray ale chyby a stav vypisuje inline. */}
+        {payment && payment.id != null ? (
+          <AttachmentTray entityType="payment" entityId={payment.id} />
+        ) : (
+          <p style={{ margin: "8px 0 0", fontSize: "0.8rem", opacity: 0.7 }}>
+            Save the payment first to attach receipts.
+          </p>
+        )}
       </DialogContent>
       <DialogActions className="record-form__actions">
         {confirming ? (

@@ -298,6 +298,37 @@ test("vault CRUD over mock IndexedDB (papayai-blobs-v1 / attachments / entityKey
   assert.equal(filePdf.name, "receipt-01.pdf");
 });
 
+/* B7: uctenky u plateb - entityType "payment" je v generickem vaultu
+   bez whitelistu, test kryje roundtrip save/list pro klic "payment:<id>". */
+test("vault roundtrip for payment receipts (entityType payment)", async () => {
+  const fakeIdb = createFakeVaultIDB();
+  const blobPdf = new Blob(["%PDF-1.4 expense receipt"], { type: "application/pdf" });
+
+  assert.equal(makeEntityKey("Payment", "p-42"), "payment:p-42");
+
+  const saved = await saveAttachment(
+    { entityType: "payment", entityId: "p-42", file: blobPdf, name: "receipt.pdf" },
+    { idbFactory: fakeIdb, now: new Date("2026-11-29T10:00:00.000Z") }
+  );
+  assert.equal(saved.ok, true);
+  assert.equal(saved.item.entityKey, "payment:p-42");
+  assert.equal(saved.item.entityType, "payment");
+
+  /* Izolace: jina entita se stejnym id nesmi uctenku videt. */
+  await saveAttachment(
+    { entityType: "job", entityId: "p-42", file: blobPdf, name: "job-file.pdf" },
+    { idbFactory: fakeIdb, now: new Date("2026-11-29T11:00:00.000Z") }
+  );
+
+  const list = await listAttachments("payment", "p-42", { idbFactory: fakeIdb });
+  assert.equal(list.length, 1);
+  assert.equal(list[0].name, "receipt.pdf");
+
+  const deleted = await deleteAttachment(saved.item.id, { idbFactory: fakeIdb });
+  assert.equal(deleted, true);
+  assert.equal((await listAttachments("payment", "p-42", { idbFactory: fakeIdb })).length, 0);
+});
+
 test("vault isolates attachments by account and leaves unscoped legacy blobs untouched", async () => {
   const fakeIdb = createFakeVaultIDB();
   const entityType = "job";

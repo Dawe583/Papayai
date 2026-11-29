@@ -5,6 +5,7 @@ import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/
 import {
   Bell,
   Cloud,
+  Landmark,
   Download,
   HardDrive,
   ShieldCheck,
@@ -25,6 +26,7 @@ import Card from "../components/Card";
 import SupabaseCloudPanel from "../components/SupabaseCloudPanel";
 import MorningBriefCard from "../components/MorningBriefCard";
 import TeamPanel from "../components/TeamPanel";
+import FioBankPanel from "../components/FioBankPanel";
 
 const PORTFOLIO_KEY = "papayai-portfolio-v1";
 
@@ -50,6 +52,7 @@ export default function Settings() {
     storagePersisted,
     user,
     notify,
+    online,
     replaceAllData,
     clearAllData,
   } = useStore();
@@ -335,6 +338,17 @@ export default function Settings() {
           </h2>
         </div>
         <TeamPanel userId={user && user.id} notify={notify} />
+      </section>
+
+      <section className="app-section" aria-labelledby="fio-bank-heading">
+        <div className="app-section-head">
+          <h2 id="fio-bank-heading">
+            <Landmark size={20} aria-hidden="true" /> Fio bank sync
+          </h2>
+        </div>
+        <Card>
+          <FioBankPanel userId={user && user.id} online={online} notify={notify} />
+        </Card>
       </section>
 
       {pendingBackup ? (

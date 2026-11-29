@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Download,
   FileText,
+  Landmark,
   Plus,
   QrCode,
   Repeat,
@@ -47,6 +48,7 @@ import CashForecastPanel from "../components/CashForecastPanel";
 import { resolveNextInvoiceNumber } from "../data/invoiceNumbering";
 import { recurringInvoiceQueue, buildRecurringInvoice } from "../data/recurringInvoices";
 import { getSupabase } from "../data/client";
+import { fioImportNow } from "../data/fio";
 import { buildIsdocInvoice } from "../data/isdoc";
 import { readCompanyProfile } from "../data/companyProfile";
 import { accountantInvoiceRows, accountantPaymentRows, ACCOUNTANT_INVOICE_COLUMNS, ACCOUNTANT_PAYMENT_COLUMNS } from "../data/accountantExport";
@@ -596,9 +598,12 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     updateSubscription,
     deleteSubscription,
     notify,
+    syncNow,
+    online,
   } = useStore();
   const [paymentFilter, setPaymentFilter] = useState("All");
   const [invoiceFilter, setInvoiceFilter] = useState("All");
+  const [fioBusy, setFioBusy] = useState(false);
   const [paymentForm, setPaymentForm] = useState(null);
   const [invoiceForm, setInvoiceForm] = useState(null);
   const [subscriptionForm, setSubscriptionForm] = useState(null);
@@ -1016,6 +1021,32 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     notify("Accountant export for " + rok + " downloaded.", "success");
   };
 
+  /* B1 Fio banka: manualni trigger server-side importu. Import bezi async
+     na serveru (edge fn), takze nikdy netvrdit, ze je hotovo - jen naplanovat
+     tichy sync, po kterem se nove platby dotahnou do lokalniho store. */
+  const syncovatFio = async () => {
+    if (fioBusy || !userId) return;
+    setFioBusy(true);
+    try {
+      await fioImportNow(getSupabase());
+      notify(
+        "Fio import is running on the server - new payments will appear after sync.",
+        "success"
+      );
+      setTimeout(() => {
+        syncNow({ silent: true });
+      }, 8000);
+    } catch (err) {
+      if (err && err.code === "not-configured") {
+        notify("Fio token is not configured yet - set it in Settings.", "error");
+      } else {
+        notify((err && err.message) || "Fio import failed.", "error");
+      }
+    } finally {
+      setFioBusy(false);
+    }
+  };
+
   const exportovatCsv = () => {
     if (serazenePlatby.length === 0) {
       notify("No payments to export");
@@ -1253,6 +1284,21 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
             onClick={exportovatCsv}
           >
             Export CSV
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<Landmark size={18} aria-hidden="true" />}
+            disabled={!userId || !online || fioBusy}
+            title={
+              !userId
+                ? "Sign in to sync with Fio bank"
+                : !online
+                  ? "Fio sync needs a connection"
+                  : "Import payments from Fio bank"
+            }
+            onClick={syncovatFio}
+          >
+            {fioBusy ? "Starting Fio sync..." : "Sync Fio bank"}
           </Button>
           <Button
             variant="outlined"
