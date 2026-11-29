@@ -457,6 +457,15 @@ export function clientFields(input, existingData) {
   const web = orez(v.web);
   if (web === "") delete data.web;
   else data.web = web;
+  /* ICO/DIC odberatele pro ceske danove doklady - bez nich je faktura
+     nekompletni (PDF je ukazuje, ISDOC mapuje do PartyTaxScheme). */
+  for (const key of ["ico", "dic"]) {
+    if (key in v) {
+      const val = orez(v[key]);
+      if (val === "") delete data[key];
+      else data[key] = val;
+    }
+  }
   return {
     jmeno: orez(v.jmeno),
     kontakt: textNeboNull(v.kontakt),

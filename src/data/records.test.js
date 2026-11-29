@@ -1291,3 +1291,19 @@ test("invoiceFields: dph sazba se persistuje a dopocita zaklad", () => {
   const existing = invoiceFields({ ...OK_INVOICE }, { dphSazba: 12, zakladDph: 100, dphCastka: 12 });
   assert.equal(existing.data.dphSazba, 12, "bez klice ve vstupu se existujici sazba zachova");
 });
+
+/* D110 B6-ico: ICO/DIC klienta se persistuji v data - potrebne pro ceske
+   faktury (odberatel s ICO je povinna nalexitost danoveho dokladu). */
+test("clientFields: ico a dic se persistuji v data, prazdne se maze", () => {
+  const fields = clientFields({ jmeno: "Klient", ico: "12345678", dic: "CZ12345678" }, {});
+  assert.equal(fields.data.ico, "12345678");
+  assert.equal(fields.data.dic, "CZ12345678");
+
+  const cleared = clientFields({ jmeno: "Klient", ico: "", dic: "", web: "w.cz" }, { ico: "1", dic: "X" });
+  assert.equal(cleared.data.ico, undefined);
+  assert.equal(cleared.data.dic, undefined);
+  assert.equal(cleared.data.web, "w.cz", "ostatni data zustavaji");
+
+  const noKeys = clientFields({ jmeno: "Klient", web: "w.cz" }, { ico: "111", dic: "CZ1" });
+  assert.equal(noKeys.data.ico, "111", "bez klicu ve vstupu se existujici ico zachova");
+});

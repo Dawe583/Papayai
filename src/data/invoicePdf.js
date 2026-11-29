@@ -123,6 +123,7 @@ function buildContentStream({ invoice, profile, client, qrMatrix }) {
 
   const clientName = text(client && (client.jmeno || client.name));
   const clientIco = text(client && client.data && client.data.ico) || text(client && client.ico);
+  const clientDic = text(client && client.data && client.data.dic) || text(client && client.dic);
   const clientCity = text(client && client.mesto);
 
   const ops = [];
@@ -172,6 +173,7 @@ function buildContentStream({ invoice, profile, client, qrMatrix }) {
   const clientEnd = party(col2x, "Odběratel", [
     clientName || "Klient",
     clientIco ? "IČO: " + clientIco : "",
+    clientDic ? "DIČ: " + clientDic : "",
     clientCity,
   ]);
   y = Math.min(supplierEnd, clientEnd) - 12;

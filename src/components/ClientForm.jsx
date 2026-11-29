@@ -17,6 +17,8 @@ export default function ClientForm({ client, onSave, onDelete, onClose }) {
     kontakt: text(client && client.kontakt),
     mesto: text(client && client.mesto),
     web: text(client && ((client.data && client.data.web) || client.web || client.website)),
+    ico: text(client && client.data && (client.data.ico || client.data.ICO)),
+    dic: text(client && client.data && (client.data.dic || client.data.DIC)),
     poznamka: text(client && client.poznamka),
   }));
   const [submitted, setSubmitted] = useState(false);
@@ -84,6 +86,23 @@ export default function ClientForm({ client, onSave, onDelete, onClose }) {
             value={values.web}
             onChange={set("web")}
             slotProps={{ htmlInput: { inputMode: "url", autoCapitalize: "none" } }}
+          />
+          <TextField
+            name="ico"
+            label="Company ID (IČO)"
+            autoComplete="off"
+            value={values.ico}
+            onChange={set("ico")}
+            helperText="Required on Czech invoices for company clients"
+            slotProps={{ htmlInput: { inputMode: "numeric" } }}
+          />
+          <TextField
+            name="dic"
+            label="VAT ID (DIČ)"
+            autoComplete="off"
+            value={values.dic}
+            onChange={set("dic")}
+            slotProps={{ htmlInput: { autoCapitalize: "characters" } }}
           />
           <TextField
             name="poznamka"
