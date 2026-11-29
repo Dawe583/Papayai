@@ -263,6 +263,100 @@
   color: var(--p-accent);
 }
 
+/* ---------- invoice share stranka (D111) ---------- */
+
+.portal-invoice-total {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #eee9de;
+}
+.portal-invoice-total__amount {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2rem;
+  line-height: 1.1;
+  color: var(--p-ink);
+  font-variant-numeric: tabular-nums;
+}
+.portal-invoice-total__vat {
+  color: var(--p-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.portal-invoice-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px 20px;
+  margin: 1rem 0 0;
+}
+.portal-invoice-fact dt {
+  margin: 0 0 3px;
+  color: var(--p-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.portal-invoice-fact dd {
+  margin: 0;
+  color: var(--p-ink);
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.portal-invoice-desc {
+  margin: 1rem 0 0;
+  color: var(--p-ink);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.portal-qr {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.portal-qr svg {
+  flex: 0 0 auto;
+  border: 1px solid #eee9de;
+  border-radius: 10px;
+  padding: 10px;
+  background: #fff;
+}
+.portal-qr__hint {
+  margin: 0;
+  color: var(--p-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  max-width: 24ch;
+}
+.portal-invoice-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.6rem;
+}
+.portal-invoice-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 1px solid var(--p-accent);
+  border-radius: 99px;
+  background: var(--p-accent);
+  color: #fdfcf9;
+  font-size: 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+.portal-invoice-download:hover { box-shadow: 0 6px 18px rgba(168, 79, 52, 0.25); transform: translateY(-1px); }
+.portal-invoice-download:disabled { opacity: 0.6; cursor: wait; transform: none; box-shadow: none; }
+@media (max-width: 520px) {
+  .portal-qr { flex-direction: column; align-items: flex-start; }
+  .portal-invoice-total__amount { font-size: 1.6rem; }
+}
+
 /* ---------- paticka ---------- */
 
 .portal-footer {

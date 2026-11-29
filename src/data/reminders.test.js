@@ -104,3 +104,28 @@ test("resolveClientEmail: kontaktni osoba ma prednost pred plaintext kontaktem",
   const bezMailu = [{ klient: "k1", jmeno: "X", mail: "" }];
   assert.equal(resolveClientEmail(client, bezMailu), "legacy@spad.cz", "kontakt bez mailu se preskoci");
 });
+
+test("buildSendInvoiceEmail: share link se vlozi do tela mailu", () => {
+  const mail = buildSendInvoiceEmail(
+    { cislo: "2026-007", castka: 12500, splatnost: "2026-11-15", data: { mena: "CZK" } },
+    { clientName: "Klient", issuerName: "David", shareLink: "https://app.example/#invoice/tok123" }
+  );
+  assert.match(mail.body, /View or download the invoice online: https:\/\/app\.example\/#invoice\/tok123/);
+  const bez = buildSendInvoiceEmail(
+    { cislo: "2026-007", castka: 12500, splatnost: "2026-11-15", data: { mena: "CZK" } },
+    { clientName: "Klient", issuerName: "David" }
+  );
+  assert.doesNotMatch(bez.body, /View or download/);
+});
+
+test("buildReminderEmail: share link se vlozi do tela upominky", () => {
+  const mail = buildReminderEmail(OVERDUE, {
+    clientName: "Klient A",
+    issuerName: "David",
+    today: "2026-11-28",
+    shareLink: "https://app.example/#invoice/tok123",
+  });
+  assert.match(mail.body, /View or download the invoice online: https:\/\/app\.example\/#invoice\/tok123/);
+  const bez = buildReminderEmail(OVERDUE, { clientName: "Klient A", issuerName: "David", today: "2026-11-28" });
+  assert.doesNotMatch(bez.body, /View or download/);
+});

@@ -34,7 +34,7 @@ export function isReminderCandidate(invoice, today) {
 }
 
 /* Obsah upominkoveho e-mailu. Zpusobuje se jen plain text - mailto nepodporuje HTML. */
-export function buildReminderEmail(invoice, { clientName, issuerName, today } = {}) {
+export function buildReminderEmail(invoice, { clientName, issuerName, today, shareLink } = {}) {
   if (!invoice) return null;
   const cislo = text(invoice.cislo) || "(no number)";
   const client = text(clientName) || "there";
@@ -54,6 +54,7 @@ export function buildReminderEmail(invoice, { clientName, issuerName, today } = 
     "",
     "If you have already sent the payment, please disregard this message.",
     "Could you let me know when I can expect it?",
+    ...(text(shareLink) ? ["", "View or download the invoice online: " + text(shareLink)] : []),
     "",
     "Thank you,",
     issuer || "your partner",
@@ -62,10 +63,10 @@ export function buildReminderEmail(invoice, { clientName, issuerName, today } = 
 }
 
 /* mailto: href pro e-mail klienta. Prazdny mail = null (UI tlacitko disable). */
-export function reminderMailto(invoice, { clientEmail, clientName, issuerName, today } = {}) {
+export function reminderMailto(invoice, { clientEmail, clientName, issuerName, today, shareLink } = {}) {
   const email = text(clientEmail);
   if (!email) return null;
-  const mail = buildReminderEmail(invoice, { clientName, issuerName, today });
+  const mail = buildReminderEmail(invoice, { clientName, issuerName, today, shareLink });
   if (!mail) return null;
   return (
     "mailto:" + encodeURIComponent(email) +
@@ -125,7 +126,7 @@ function fmtAmount(n, currency) {
   return grouped + " " + cc;
 }
 
-export function buildSendInvoiceEmail(invoice, { clientName, issuerName, iban } = {}) {
+export function buildSendInvoiceEmail(invoice, { clientName, issuerName, iban, shareLink } = {}) {
   if (!invoice) return null;
   const cislo = text(invoice.cislo) || "(no number)";
   const client = text(clientName) || "there";
@@ -145,6 +146,7 @@ export function buildSendInvoiceEmail(invoice, { clientName, issuerName, iban } 
   if (vs) lines.push("Variable symbol: " + vs);
   if (text(iban)) lines.push("IBAN: " + text(iban));
   if (due || vs || text(iban)) lines.push("");
+  if (text(shareLink)) lines.push("View or download the invoice online: " + text(shareLink), "");
   lines.push(
     "The invoice also contains a QR payment code for Czech banking apps.",
     "",
@@ -154,10 +156,10 @@ export function buildSendInvoiceEmail(invoice, { clientName, issuerName, iban } 
   return { subject, body: lines.join("\n") };
 }
 
-export function sendInvoiceMailto(invoice, { clientEmail, clientName, issuerName, iban } = {}) {
+export function sendInvoiceMailto(invoice, { clientEmail, clientName, issuerName, iban, shareLink } = {}) {
   const email = text(clientEmail);
   if (!email) return null;
-  const mail = buildSendInvoiceEmail(invoice, { clientName, issuerName, iban });
+  const mail = buildSendInvoiceEmail(invoice, { clientName, issuerName, iban, shareLink });
   if (!mail) return null;
   return (
     "mailto:" + encodeURIComponent(email) +

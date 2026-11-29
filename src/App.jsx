@@ -55,6 +55,7 @@ import Screener from "./views/Screener";
 import Compare from "./views/Compare";
 import Trends from "./views/Trends";
 import Portal from "./views/Portal";
+import InvoiceShare from "./views/InvoiceShare";
 
 /* Mapa tras: titulek, podtitulek, skupina, ikona a komponenta obrazovky. */
 const ROUTES = {
@@ -255,6 +256,7 @@ function currentRoute() {
   if (Object.prototype.hasOwnProperty.call(ROUTES, hash)) return hash;
   if (hash.startsWith("coin/")) return "coin";
   if (hash.startsWith("portal/")) return "portal";
+  if (hash.startsWith("invoice/")) return "invoice";
   return "dashboard";
 }
 
@@ -513,6 +515,13 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
   if (route === "portal") {
     const portalToken = (window.location.hash || "").replace(/^#portal\/?/, "");
     return <Portal token={portalToken} />;
+  }
+
+  /* D111: sdilena faktura je verejna stranka pro klienta - stejny model
+     jako portal, bez app shellu. Token nese opravneni. */
+  if (route === "invoice") {
+    const invoiceToken = (window.location.hash || "").replace(/^#invoice\/?/, "");
+    return <InvoiceShare token={invoiceToken} />;
   }
 
   return (

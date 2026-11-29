@@ -55,6 +55,7 @@ import { readCompanyProfile } from "../data/companyProfile";
 import { accountantInvoiceRows, accountantPaymentRows, ACCOUNTANT_INVOICE_COLUMNS, ACCOUNTANT_PAYMENT_COLUMNS } from "../data/accountantExport";
 import { isdocBatchRows, buildZip } from "../data/isdocBatch";
 import { isReminderCandidate, reminderMailto, buildReminderActivity, extractEmail, sendInvoiceMailto, buildSendInvoiceActivity, resolveClientEmail } from "../data/reminders";
+import { buildShareSnapshot, buildShareLink, pickActiveShare } from "../data/invoiceShares";
 import { activityFields } from "../data/records";
 
 const PAYMENT_FILTERS = ["All", "Income", "Expenses"];
@@ -877,10 +878,41 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     }
   };
 
+  /* D111: verejny share link na fakturu. Nejprve zkusi existujici aktivni
+     share (RLS select povoluje je_nas), jinak vytvori novy se snapshotem
+     firemniho profilu. Offline/neprihlaseny uzivatel dostane null a mailto
+     se slozí bez linku - odeslani nikdy neblokujeme siti. */
+  const resolveShareLink = async (invoice, profile) => {
+    const sb = userId ? getSupabase() : null;
+    if (!sb || !invoice || !invoice.id) return null;
+    try {
+      const existing = await sb
+        .from("invoice_shares")
+        .select("id, token, created_at, expires_at, revoked_at")
+        .eq("faktura", invoice.id)
+        .is("revoked_at", null)
+        .order("created_at", { ascending: false })
+        .limit(5);
+      if (!existing.error) {
+        const active = pickActiveShare(existing.data, new Date());
+        if (active) return buildShareLink(active.token);
+      }
+      const snapshot = buildShareSnapshot(profile || {});
+      const created = await sb.rpc("invoice_create_share", {
+        invoice_id: invoice.id,
+        share_snapshot: snapshot,
+      });
+      if (created.error || !created.data || !created.data.token) return null;
+      return buildShareLink(created.data.token);
+    } catch {
+      return null;
+    }
+  };
+
   /* D110 B5: upominka overdue faktury. Otevře mailto sablonu v mail klientu
      (zadna automatika - uzivatel posila sam) a zapise aktivitu typu Email do
      CRM timeline. Loop faktura -> aging -> akce je uzavreny. */
-  const pripomenoutFakturu = (invoice) => {
+  const pripomenoutFakturu = async (invoice) => {
     if (!invoice) return;
     const client = invoice.klient ? clients.find((c) => c && c.id === invoice.klient) : null;
     const email = client ? resolveClientEmail(client, contacts) : null;
@@ -890,11 +922,13 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     }
     const profile = readCompanyProfile(undefined, userId);
     const issuerName = profile && (profile.ownerName || profile.companyName);
+    const shareLink = await resolveShareLink(invoice, profile);
     const href = reminderMailto(invoice, {
       clientEmail: email,
       clientName: client ? client.jmeno || client.name : "",
       issuerName,
       today: dnes,
+      shareLink,
     });
     if (!href) {
       notify("Reminder could not be prepared.", "error");
@@ -912,7 +946,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
      cislem, castkou, splatnosti a VS) a zapis aktivity typu Email do CRM
      timeline, stejny pattern jako pripomenoutFakturu. PDF prilohu uzivatel
      pripoji z mail klienta (mailto prilohy nepodporuje). */
-  const odeslatFakturu = (invoice) => {
+  const odeslatFakturu = async (invoice) => {
     if (!invoice) return;
     const client = invoice.klient ? clients.find((c) => c && c.id === invoice.klient) : null;
     const email = client ? resolveClientEmail(client, contacts) : null;
@@ -922,11 +956,13 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     }
     const profile = readCompanyProfile(undefined, userId);
     const issuerName = profile && (profile.ownerName || profile.companyName);
+    const shareLink = await resolveShareLink(invoice, profile);
     const href = sendInvoiceMailto(invoice, {
       clientEmail: email,
       clientName: client ? client.jmeno || client.name : "",
       issuerName,
       iban: profile && profile.iban,
+      shareLink,
     });
     if (!href) {
       notify("Invoice e-mail could not be prepared.", "error");

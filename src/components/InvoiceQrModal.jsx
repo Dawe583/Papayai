@@ -2,7 +2,7 @@
    UI anglicky, komentare cesky bez diakritiky, zadna zelena barva. */
 import { useEffect, useMemo, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
-import { Check, Copy, FileDown, Printer, QrCode } from "lucide-react";
+import { Check, Copy, FileDown, Printer, QrCode, Share2 } from "lucide-react";
 import {
   buildSpdString,
   formatIbanPretty,
@@ -14,6 +14,8 @@ import {
 import { money } from "../data/format";
 import { buildInvoicePdf } from "../data/invoicePdf";
 import { COMPANY_PROFILE_EVENT, readCompanyProfile } from "../data/companyProfile";
+import { getSupabase } from "../data/client";
+import { buildShareSnapshot, buildShareLink, pickActiveShare } from "../data/invoiceShares";
 import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
 
@@ -72,6 +74,8 @@ function InvoiceQrModalForUser({ invoice, client, onClose, onNotify, userId }) {
     () => readPref(SUPPLIER_ADDRESS_KEY, "", userId) || readCompanyProfile(undefined, userId).address || ""
   );
   const [copied, setCopied] = useState(false);
+  const [shareBusy, setShareBusy] = useState(false);
+  const [shareLink, setShareLink] = useState("");
 
   useEffect(() => {
     const syncProfile = () => {
@@ -146,6 +150,74 @@ function InvoiceQrModalForUser({ invoice, client, onClose, onNotify, userId }) {
       if (typeof onNotify === "function") onNotify("SPD string copied", "success");
     } catch {
       if (typeof onNotify === "function") onNotify("Copy failed", "error");
+    }
+  };
+
+  /* D111: verejny share link na fakturu pro klienta. Nejprve existujici
+     aktivni share, jinak vytvorime novy se snapshotem firemnich udaju.
+     Server RPC je zdroj pravdy; offline nebo neprihlaseny uzivatel dostane
+     jen chybovou hlasku, nic se nesklada lokalne. */
+  const handleShareLink = async () => {
+    if (shareBusy) return;
+    const sb = userId ? getSupabase() : null;
+    if (!sb) {
+      if (typeof onNotify === "function") onNotify("Sign in to share an invoice link.", "error");
+      return;
+    }
+    if (!invoice || !invoice.id) {
+      if (typeof onNotify === "function") onNotify("Save the invoice first.", "error");
+      return;
+    }
+    setShareBusy(true);
+    try {
+      let token = "";
+      const existing = await sb
+        .from("invoice_shares")
+        .select("id, token, created_at, expires_at, revoked_at")
+        .eq("faktura", invoice.id)
+        .is("revoked_at", null)
+        .order("created_at", { ascending: false })
+        .limit(5);
+      if (!existing.error) {
+        const active = pickActiveShare(existing.data, new Date());
+        if (active) token = active.token;
+      }
+      if (!token) {
+        const snapshot = buildShareSnapshot(
+          {
+            ...(companyProfile || {}),
+            companyName: supplierName.trim() || companyProfile.companyName,
+            ico: supplierIco.trim() || companyProfile.ico,
+            address: supplierAddress.trim() || companyProfile.address,
+          },
+          { iban: ibanValid ? normalizeIban(iban) : "", ibanValid }
+        );
+        const { data, error } = await sb.rpc("invoice_create_share", {
+          invoice_id: invoice.id,
+          share_snapshot: snapshot,
+        });
+        if (error) {
+          if (typeof onNotify === "function") onNotify(error.message || "Share failed.", "error");
+          return;
+        }
+        token = data && data.token;
+      }
+      if (!token) {
+        if (typeof onNotify === "function") onNotify("Share failed.", "error");
+        return;
+      }
+      const link = buildShareLink(token);
+      setShareLink(link);
+      try {
+        await navigator.clipboard.writeText(link);
+        if (typeof onNotify === "function") onNotify("Invoice link copied - send it to the client.", "success");
+      } catch {
+        if (typeof onNotify === "function") onNotify("Invoice link created - copy it below.", "success");
+      }
+    } catch {
+      if (typeof onNotify === "function") onNotify("Share failed.", "error");
+    } finally {
+      setShareBusy(false);
     }
   };
 
@@ -324,6 +396,14 @@ function InvoiceQrModalForUser({ invoice, client, onClose, onNotify, userId }) {
           </div>
         </div>
       </DialogContent>
+      {shareLink ? (
+        <div className="invoice-share-link no-print" style={{ padding: "0 24px 8px" }}>
+          <div className="app-label">Invoice link for the client</div>
+          <code className="invoice-share-link__url" style={{ display: "block", overflowWrap: "anywhere", fontSize: "0.8125rem" }}>
+            {shareLink}
+          </code>
+        </div>
+      ) : null}
       <DialogActions className="record-form__actions no-print">
         <Button
           variant="outlined"
@@ -339,6 +419,14 @@ function InvoiceQrModalForUser({ invoice, client, onClose, onNotify, userId }) {
           onClick={handleDownloadPdf}
         >
           Download PDF
+        </Button>
+        <Button
+          variant="outlined"
+          disabled={shareBusy}
+          startIcon={<Share2 size={16} />}
+          onClick={handleShareLink}
+        >
+          {shareBusy ? "Sharing..." : shareLink ? "Copy invoice link" : "Share invoice link"}
         </Button>
         <Button
           variant="outlined"
