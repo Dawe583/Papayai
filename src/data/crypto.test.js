@@ -164,6 +164,67 @@ test("fetchGlobal: failed request reports Global data unavailable", async () => 
   await assert.rejects(fetchGlobal(), { message: "Global data unavailable" });
 });
 
+test("fetchGlobal: vypadek CoinGecko odhaduje soucty z CoinLore trhu", async () => {
+  /* /global padne, coinlore trhy ale jedou - kapitalizace a objem se sectou,
+     dominance BTC je podil. drive tato logika zila v mrtvem marketFallback. */
+  sit({
+    coinlore: {
+      data: [
+        { id: "90", nameid: "bitcoin", symbol: "BTC", price_usd: "1", market_cap_usd: "600", volume24: 60 },
+        { id: "1", nameid: "ethereum", symbol: "ETH", price_usd: "1", market_cap_usd: "400", volume24: 40 },
+      ],
+    },
+  });
+  const out = await fetchGlobal();
+  assert.equal(out.total_market_cap_usd, 1000);
+  assert.equal(out.total_volume_usd, 100);
+  assert.equal(out.market_cap_percentage_btc, 60);
+  assert.equal(out.active_cryptocurrencies, 2);
+});
+
+test("fetchCoin: vypadek CoinGecko pada na CoinLore ticker", async () => {
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (u.includes("coingecko")) return { ok: false, status: 500, json: async () => null };
+    if (u.includes("/tickers/")) {
+      return { ok: true, status: 200, json: async () => ({ data: [{ id: "90", nameid: "bitcoin", symbol: "BTC" }] }) };
+    }
+    if (u.includes("/ticker/")) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => [{ id: "90", symbol: "BTC", name: "Bitcoin", price_usd: "60000", rank: "1" }],
+      };
+    }
+    return { ok: false, status: 500, json: async () => null };
+  };
+  const detail = await fetchCoin("bitcoin");
+  assert.equal(detail.id, "bitcoin");
+  assert.equal(detail.current_price, 60000);
+});
+
+test("fetchCoin: coinlore fallback s canonical id i pro mapovane slugu", async () => {
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (u.includes("coingecko")) return { ok: false, status: 500, json: async () => null };
+    if (u.includes("/tickers/")) {
+      return { ok: true, status: 200, json: async () => ({ data: [{ id: "777", nameid: "toncoin", symbol: "TON" }] }) };
+    }
+    if (u.includes("/ticker/")) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => [{ id: "777", symbol: "TON", name: "Toncoin", price_usd: "5" }],
+      };
+    }
+    return { ok: false, status: 500, json: async () => null };
+  };
+  const detail = await fetchCoin("the-open-network");
+  assert.ok(detail, "detail pres fallback");
+  assert.equal(detail.id, "the-open-network");
+  assert.equal(detail.symbol, "TON");
+});
+
 /* --- fetchChart --- */
 
 test("fetchChart: passes the three series through", async () => {

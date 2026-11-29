@@ -1,5 +1,5 @@
 /* D86 - crypto tracker z verejneho CoinGecko API, bez klice. */
-import { fetchCoinLoreMarkets } from "./coinlore.js";
+import { fetchCoinLoreCoin, fetchCoinLoreMarkets } from "./coinlore.js";
 
 const API =
   "https://api.coingecko.com/api/v3/simple/price" +
@@ -129,7 +129,46 @@ export async function fetchMarkets({ vsCurrency = "usd", perPage = 50, page = 1 
 
 /* Globalni statistiky trhu z endpointu /global. */
 export async function fetchGlobal() {
-  const raw = await cachedFetch("global", () => getJson("/global", "Global data unavailable"));
+  let raw;
+  try {
+    raw = await cachedFetch("global", () => getJson("/global", "Global data unavailable"));
+  } catch {
+    /* Vypadek CoinGecko: odhad z CoinLore trhu. Kapitalizace a objem se
+       sectou pres zaznamy, dominanci BTC dopocita podil - mene presne
+       nez /global (jen top N), ale lepsi nez prazdna obrazovka. Logiku
+       drive nesl mrtvy marketFallback.js, ktery nic nevolalo. */
+    let markets;
+    try {
+      markets = await fetchCoinLoreMarkets();
+    } catch {
+      throw new Error("Global data unavailable");
+    }
+    const sum = (key) => {
+      let total = 0;
+      let seen = false;
+      for (const m of markets) {
+        const v = m && typeof m[key] === "number" && Number.isFinite(m[key]) ? m[key] : null;
+        if (v != null) {
+          total += v;
+          seen = true;
+        }
+      }
+      return seen ? total : null;
+    };
+    const totalCap = sum("market_cap");
+    const btc = markets.find(
+      (m) => m && typeof m.symbol === "string" && m.symbol.toUpperCase() === "BTC"
+    );
+    return {
+      total_market_cap_usd: totalCap,
+      total_volume_usd: sum("total_volume"),
+      market_cap_percentage_btc:
+        btc && btc.market_cap != null && totalCap ? (btc.market_cap / totalCap) * 100 : null,
+      market_cap_percentage_eth: null,
+      market_cap_change_percentage_24h_usd: null,
+      active_cryptocurrencies: markets.length,
+    };
+  }
   const d = raw && raw.data ? raw.data : {};
   const cap = d.total_market_cap || {};
   const vol = d.total_volume || {};
@@ -163,7 +202,17 @@ export async function fetchChart(id, days = 7) {
 /* Detail coinu vcetne zakladnich trznich udaju z market_data. */
 export async function fetchCoin(id) {
   const path = "/coins/" + encodeURIComponent(id);
-  const raw = await getJson(path, "Coin unavailable");
+  let raw;
+  try {
+    raw = await getJson(path, "Coin unavailable");
+  } catch (err) {
+    /* Vypadek CoinGecko: zkusit CoinLore ticker. Id uz je canonical diky
+       mape v coinlore.js, takze parovani s watchlistem a alerty zustava.
+       Bez pokryti coinlorem (mimo top100/cache) propadne puvodni chyba. */
+    const fallback = await fetchCoinLoreCoin(id);
+    if (fallback) return fallback;
+    throw err;
+  }
   const d = raw || {};
   const m = d.market_data || {};
   const usd = (key) => (m[key] && m[key].usd != null ? m[key].usd : null);
