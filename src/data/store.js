@@ -947,6 +947,11 @@ export function StoreProvider({ children }) {
     for (const key of Object.keys(EMPTY)) {
       next[key] = restored[key];
     }
+    /* previous se musi cist PRED ulozitOdolne - to prepise dataRef.current
+       na next, takze pozdejsi cteni by vratilo identicky snapshot a tombstony
+       za radky chybejici v zaloze by se nikdy negenerovaly (zombie rows
+       resurrectujici se na serveru i ostatnich zarizenich). */
+    const previous = dataRef.current;
     setData(next);
     ulozitOdolne(next, true);
     const storage = scopedLocalStorage(scopeUserId.current ?? null);
@@ -955,7 +960,6 @@ export function StoreProvider({ children }) {
        uplny snapshot: radky, ktere lokalne existovaly, ale v zaloze chybi,
        se maji smazat - jinak by se po pushu objevily zpet na serveru i na
        ostatnich zarizenich. Generujeme pro ne tombstones. */
-    const previous = dataRef.current;
     const plan = buildRestoreOutboxPlan(previous, next, Object.keys(SYNC_TABLES));
     let box = [];
     for (const entry of plan) {

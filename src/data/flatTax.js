@@ -71,6 +71,17 @@ function castkaCzkPlatby(p) {
   if (p && p.data && typeof p.data.castkaCzk === "number" && Number.isFinite(p.data.castkaCzk)) {
     return Math.abs(p.data.castkaCzk);
   }
+  /* Cizomenova platba bez zamcene castkaCzk se face-value NEmicha do CZK
+     souctu - 1000 EUR by se pocitalo jako 1000 Kc a podhodnotilo limit
+     pasma (review high #18). Konzervativni skip; kurzove dolozene platby
+     pres amountInCzk pokryva data.castkaCzk z create-paths. */
+  const mena = text(p && p.data && p.data.mena).toUpperCase();
+  if (mena !== "" && mena !== "CZK") {
+    const kurz = Number(p && p.data && p.data.kurzCzk);
+    if (!(Number.isFinite(kurz) && kurz > 0)) return 0;
+    const n = Number(p && (p.castka != null ? p.castka : p.amount));
+    return Number.isFinite(n) ? Math.abs(n) * kurz : 0;
+  }
   const n = Number(p && (p.castka != null ? p.castka : p.amount));
   return Number.isFinite(n) ? Math.abs(n) : 0;
 }

@@ -315,6 +315,25 @@ test("invoiceAging: FX faktura bez kurzu se nemaze, hlasi se v unpriced (issue #
   assert.equal(aging.unpricedOriginalAmount, 1000, "v puvodnim nominalu");
 });
 
+test("invoiceAging: unpriced FX faktura hlasi zbytek v mene, ne gross (issue #9)", () => {
+  const inv = {
+    id: "inv-1", cislo: "F-1", castka: 1000, smazano: false,
+    stav: "unpaid", splatnost: "2027-01-01",
+    data: { mena: "EUR" },
+  };
+  const castecna = {
+    id: "p-1", castka: 400, smazano: false,
+    data: { mena: "EUR", faktura: "inv-1" },
+    zaplaceno: "2026-06-01",
+  };
+  const aging = invoiceAging([inv], "2026-06-15", [castecna]);
+  assert.equal(aging.unpricedOriginalAmount, 600, "zbytek je 1000 - 400 v EUR, bez kurzu");
+  /* Plne uhrazena ve vlastni mene se z unpriced bucketu vypusti. */
+  const plna = { ...castecna, castka: 1000 };
+  const agingPlna = invoiceAging([inv], "2026-06-15", [plna]);
+  assert.equal(agingPlna.unpricedCount, 0, "plne zaplacena neni unpriced pohledavka");
+});
+
 test("taxReserveSummary: pausalni pasma se pocitaji za hodnoceny rok (issue #57)", () => {
   const payments = [
     { id: "p-1", castka: 100000, zaplaceno: "2024-03-15", smazano: false, data: {} },

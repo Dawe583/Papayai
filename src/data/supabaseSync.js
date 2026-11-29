@@ -922,13 +922,15 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
         const { error } = await supabaseClient.from(table).update(tombstone).eq("id", item.id);
         if (error) {
           errors.push(table + ": " + (error.message || "remove failed"));
-          remaining.push(item);
+          /* Stejny poison cap jako writes: trvale vadny remove (napr. FK
+             restrict) by se jinak retryoval donekonecna (review high #4). */
+          remaining.push(bumpAttempts(item));
         } else {
           flushedCount += 1;
         }
       } catch (err) {
         errors.push(table + ": " + ((err && err.message) || "network error"));
-        remaining.push(item);
+        remaining.push(bumpAttempts(item));
       }
     }
 

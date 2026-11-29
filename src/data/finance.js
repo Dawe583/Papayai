@@ -4,7 +4,7 @@
 
 import { localDate } from "./records.js";
 import { amountInCzk } from "./invoiceCurrency.js";
-import { linkedToInvoice } from "./bankReconciliation.js";
+import { linkedToInvoice, invoiceRemainingInOwnCurrency } from "./bankReconciliation.js";
 
 const FAZE_PAID = 6;
 import { flatBandMonthlyCzk } from "./flatTax.js";
@@ -367,8 +367,16 @@ export function invoiceAging(invoices = [], todayStr = localDate(), payments = [
        z aging vypadla uplne. Odecita se proto primo amountInCzk. */
     const grossRaw = amountInCzk(inv);
     if (grossRaw === null) {
-      result.unpricedCount += 1;
-      result.unpricedOriginalAmount += Math.abs(castka(inv));
+      /* Zbytek v puvodni mene, ne gross: plne uhrazena FX faktura bez kurzu
+         (legacy/import data - pres UI kurz vzdy vyzadovan) nesmi hlásit
+         celou castku jako neuhrazenou (issue #57/#9). Platba bez dokladu
+         kurzu se nepocita, zbytek zustava konzervativne vetsi. */
+      const remainingOwn = invoiceRemainingInOwnCurrency(inv, aktivni(payments));
+      const remaining = remainingOwn === null ? Math.abs(castka(inv)) : remainingOwn;
+      if (remaining > 0.009) {
+        result.unpricedCount += 1;
+        result.unpricedOriginalAmount += remaining;
+      }
       continue;
     }
     const gross = Math.abs(grossRaw);
