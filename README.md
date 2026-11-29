@@ -8,7 +8,7 @@ Osobní pracovní dashboard jako PWA. Jedno místo pro práci i peníze: zakázk
 
 ### Fakturace a cashflow
 
-Serverové číslování faktur (RPC sekvence s offline fallbackem), recurring faktury z retainer smluv, time tracking → faktura z focus sessions, PDF faktury s českou diakritikou a vektorovým SPD QR (embedded Roboto subset), odeslání faktury mailto s CRM záznamem, upomínky overdue faktur, ISDOC 6.0.2 export jednotlivě i batch ZIP pro účetní, editovatelná vazba platba↔faktura s auto-reconcile zaplacenosti, DPH rozpad plateb a CSV import s párováním. Fio banka API: read-only token ve vaultu na serveru, edge funkce importuje pohyby 3 dny zpět s dedup idempotencí; nastavení v Settings, manuální sync v Cash.
+Serverové číslování faktur (RPC sekvence s offline fallbackem), recurring faktury z retainer smluv, time tracking → faktura z focus sessions, PDF faktury s českou diakritikou (embedded Roboto regular+bold subset), českou desetinnou čárkou, DPH rozpadem pro plátce, IČO/DIČ odběratele a vektorovým SPD QR; cizoměnové faktury tisknou CZK ekvivalent se zamčeným kurzem. Odeslání faktury mailto s CRM záznamem, upomínky overdue faktur, ISDOC 6.0.2 export jednotlivě i batch ZIP pro účetní (CSV s DPH sloupci), editovatelná vazba platba↔faktura s auto-reconcile zaplacenosti, migrace legacy kontaktů jedním klikem, CSV import s párováním. Fio banka API: read-only token ve vaultu na serveru, edge funkce importuje pohyby 3 dny zpět s dedup idempotencí; nastavení v Settings, manuální sync v Cash.
 
 ### Market tracker (D88 a D89)
 
