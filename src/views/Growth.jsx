@@ -792,7 +792,9 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
       <section className="growth-funnel-card" aria-label="Follow-up queue">
         <div className="growth-toolbar">
           <h2 className="section-title">Follow-up queue</h2>
-          <span className="growth-chip">{followUps.length} scheduled</span>
+          {followUps.length > 0 ? (
+            <span className="growth-chip">{followUps.length} scheduled</span>
+          ) : null}
         </div>
         {followUps.length === 0 ? (
           <EmptyState
@@ -885,7 +887,7 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
           <div className="growth-funnel-card">
             <div className="app-section-head" style={{ marginBottom: 0 }}>
               <h2>Outreach Funnel</h2>
-              <span className="app-kpi-hint">New -&gt; Contacted -&gt; Replied -&gt; Meeting -&gt; Won</span>
+              <span className="app-kpi-hint">New → Contacted → Replied → Meeting → Won</span>
             </div>
 
             <div className="growth-funnel-bar" aria-label="Leads funnel distribution">

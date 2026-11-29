@@ -66,10 +66,9 @@ export function topMovers(markets, count = 5) {
   return { gainers, losers };
 }
 
-/* Jednoduchy textovy odznak poradi bez medaili. Prvni tri jsou cisla,
-   zbytek ma pred cislem mrizku. */
+/* Jednoduchy textovy odznak poradi - vzdycky holé cislo. Mrizka jen u radu
+   4+ pusobila jako chyba renderingu a ctenarsky nic nepridavala: sloupec se
+   jmenuje "#" uz v hlavicce (design review markets). */
 export function rankLabel(index) {
-  const n = Number(index);
-  if (n === 1 || n === 2 || n === 3) return String(n);
-  return "#" + index;
+  return String(Number(index) || index);
 }

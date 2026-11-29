@@ -36,6 +36,7 @@ export default function MarketSearch({ markets, query, onChange, onSelect }) {
         id="market-search-input"
         className="market-search__input"
         type="search"
+        placeholder="Search by name or symbol"
         value={typeof query === "string" ? query : ""}
         onChange={(e) => (onChange ? onChange(e.target.value) : undefined)}
         autoComplete="off"

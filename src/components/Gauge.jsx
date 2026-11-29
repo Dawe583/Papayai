@@ -69,7 +69,9 @@ export default function Gauge({ value, max = 100, label, color, hint, size }) {
           {display}
         </div>
         {label ? <div className="gauge-label">{label}</div> : null}
-        {hint ? (
+        {/* Bez dat hint "No data" zamlcujeme - hodnota samotna uz "No data"
+            ukazuje a trojice gauge by jinak opakovala totéz 6x (design review). */}
+        {hint && hasData ? (
           <div style={{ fontSize: 10, color: "var(--text-secondary)" }}>{hint}</div>
         ) : null}
       </div>

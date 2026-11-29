@@ -130,11 +130,11 @@ test("topMovers: missing list gives empty sides", () => {
 
 /* --- rankLabel --- */
 
-test("rankLabel: first three are plain numbers, the rest has a hash", () => {
+test("rankLabel: vzdy holé cislo, sloupec uz se v hlavicce jmenuje mrizkou", () => {
   assert.equal(rankLabel(1), "1");
   assert.equal(rankLabel(2), "2");
   assert.equal(rankLabel(3), "3");
   assert.equal(rankLabel("2"), "2");
-  assert.equal(rankLabel(4), "#4");
-  assert.equal(rankLabel(120), "#120");
+  assert.equal(rankLabel(4), "4");
+  assert.equal(rankLabel(120), "120");
 });
