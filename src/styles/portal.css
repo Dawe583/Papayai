@@ -1,0 +1,358 @@
+/* C1 - verejny client portal. Editorialske svetle stranky pro klienta,
+   nezavisle na dark/light tematu hlavni appky. Kontrast proti internimu
+   neonovemu skeu je zamer: portal je dokument, ne nastroj. */
+
+.portal-shell,
+.portal-state {
+  /* Lokalni paleta - necteme app tokeny, aby prepinani tematu uzivatele
+     nemohlo rozbjit klientovi stranku. Sdilene pro shell i stavove obrazovky. */
+  --p-paper: #f4f1e9;
+  --p-panel: #fffdf8;
+  --p-ink: #2e2c28;
+  --p-muted: #6e6a62;
+  --p-line: #d8d2c7;
+  --p-accent: #a84f34;
+  --p-accent-ink: #68402f;
+  --p-success: #3e7a4e;
+  --p-warning: #9a6a1f;
+}
+
+.portal-shell {
+  min-height: 100vh;
+  margin: 0 -8px; /* kompenzace pripadneho body paddingu v hostitelskem shellu */
+  padding: clamp(1.5rem, 4vw, 4rem) 1.25rem 3rem;
+  background:
+    radial-gradient(1100px 500px at 85% -10%, rgba(168, 79, 52, 0.055), transparent 60%),
+    var(--p-paper);
+  color: var(--p-ink);
+  color-scheme: light;
+  font-family: var(--font-body, ui-sans-serif, system-ui, sans-serif);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+.portal-shell *,
+.portal-shell *::before,
+.portal-shell *::after { box-sizing: border-box; }
+
+.portal-frame {
+  width: min(680px, 100%);
+  margin-inline: auto;
+}
+
+/* ---------- hlavicka ---------- */
+
+.portal-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  color: var(--p-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.portal-eyebrow::before {
+  content: "";
+  width: 26px;
+  height: 2px;
+  background: var(--p-accent);
+}
+
+.portal-title {
+  margin: 0 0 12px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 6vw, 3.1rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--p-ink);
+}
+
+.portal-subline {
+  margin: 0 0 2.2rem;
+  color: var(--p-muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+.portal-subline strong { color: var(--p-ink); font-weight: 600; }
+
+/* ---------- phase progress ---------- */
+
+.portal-phase {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 2.4rem;
+  padding: 14px 18px;
+  border: 1px solid var(--p-line);
+  border-radius: 10px;
+  background: var(--p-panel);
+}
+.portal-phase__label {
+  color: var(--p-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.portal-phase__name {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.15rem;
+  color: var(--p-ink);
+}
+.portal-phase__track {
+  flex: 1 1 140px;
+  display: flex;
+  gap: 4px;
+  min-width: 120px;
+}
+.portal-phase__seg {
+  flex: 1;
+  height: 5px;
+  border-radius: 99px;
+  background: #e6e1d5;
+}
+.portal-phase__seg--done { background: var(--p-accent); }
+.portal-phase__count {
+  color: var(--p-muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.portal-phase__deadline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 4px 10px;
+  border: 1px solid var(--p-line);
+  border-radius: 99px;
+  color: var(--p-accent-ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- karty sekcí ---------- */
+
+.portal-card {
+  margin: 0 0 1.4rem;
+  padding: clamp(1.3rem, 3.5vw, 1.9rem);
+  border: 1px solid var(--p-line);
+  border-radius: 12px;
+  background: var(--p-panel);
+  box-shadow: 0 1px 2px rgba(46, 44, 40, 0.04), 0 12px 32px -18px rgba(46, 44, 40, 0.18);
+}
+.portal-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 1.1rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--p-line);
+}
+.portal-card__title {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.45rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--p-ink);
+}
+.portal-card__meta {
+  color: var(--p-muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- milestones ---------- */
+
+.portal-milestones {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.portal-milestone {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 0.62rem 0;
+}
+.portal-milestone + .portal-milestone { border-top: 1px solid #eee9de; }
+.portal-milestone__icon {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--p-success);
+}
+.portal-milestone__icon--open { color: #c9c2b2; }
+.portal-milestone__text {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--p-ink);
+}
+.portal-milestone--done .portal-milestone__text { color: var(--p-muted); }
+
+/* ---------- invoices ---------- */
+
+.portal-invoices {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.portal-invoice {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0.8rem 0;
+}
+.portal-invoice + .portal-invoice { border-top: 1px solid #eee9de; }
+.portal-invoice__main { min-width: 0; }
+.portal-invoice__number {
+  font-weight: 650;
+  font-size: 0.95rem;
+  color: var(--p-ink);
+  font-variant-numeric: tabular-nums;
+}
+.portal-invoice__desc {
+  display: block;
+  margin-top: 2px;
+  color: var(--p-muted);
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+.portal-invoice__side {
+  flex: 0 0 auto;
+  text-align: right;
+}
+.portal-invoice__amount {
+  display: block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.1rem;
+  color: var(--p-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.portal-invoice__status {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.portal-invoice__status--paid {
+  background: rgba(62, 122, 78, 0.12);
+  color: var(--p-success);
+}
+.portal-invoice__status--due {
+  background: rgba(154, 106, 31, 0.13);
+  color: var(--p-warning);
+}
+.portal-invoice__status--overdue {
+  background: rgba(168, 79, 52, 0.13);
+  color: var(--p-accent);
+}
+
+/* ---------- paticka ---------- */
+
+.portal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 2.6rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--p-line);
+  color: var(--p-muted);
+  font-size: 0.78rem;
+}
+.portal-footer__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  color: var(--p-ink);
+}
+.portal-footer__brand svg { color: var(--p-accent); }
+
+/* ---------- stavove obrazovky ---------- */
+
+.portal-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem 1.25rem;
+  background: var(--p-paper);
+  color: var(--p-ink);
+  text-align: center;
+}
+.portal-state__card {
+  width: min(460px, 100%);
+  padding: 2.4rem 2rem;
+  border: 1px solid var(--p-line);
+  border-radius: 14px;
+  background: var(--p-panel);
+  box-shadow: 0 12px 32px -18px rgba(46, 44, 40, 0.22);
+}
+.portal-state__title {
+  margin: 0 0 0.6rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.6rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.portal-state__text {
+  margin: 0;
+  color: var(--p-muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+.portal-state__spinner {
+  width: 30px;
+  height: 30px;
+  margin: 0 auto 1.2rem;
+  border: 3px solid #e6e1d5;
+  border-top-color: var(--p-accent);
+  border-radius: 50%;
+  animation: portal-spin 0.9s linear infinite;
+}
+@keyframes portal-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal-state__spinner { animation: none; }
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 560px) {
+  .portal-invoice { flex-direction: column; gap: 6px; }
+  .portal-invoice__side { text-align: left; }
+  .portal-phase { flex-direction: column; align-items: flex-start; }
+  .portal-phase__deadline { margin-left: 0; }
+  .portal-phase__track { width: 100%; flex-basis: auto; }
+}
+
+/* ---------- print: klient si stranku muze vytisknout/ulozit ---------- */
+
+@media print {
+  .portal-shell {
+    min-height: auto;
+    padding: 0;
+    background: #fff;
+  }
+  .portal-card, .portal-phase { box-shadow: none; border-color: #ccc; }
+  .portal-state__spinner { display: none; }
+}

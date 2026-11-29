@@ -1,8 +1,11 @@
 /* D110 C1 - verejna client portal stranka. Cte jen tokenem pres RPC
    portal_read_share - nikdy nevraci interni data (server-side allowlist).
-   Bez prihlaseni: portal je pro klienta, ne pro uzivatele Papayai. */
+   Bez prihlaseni: portal je pro klienta, ne pro uzivatele Papayai.
+   Vizuale je editorialske svetle stranky (portal.css), nezavisle na tematu
+   hlavni appky - kontrast proti internimu nastroji je zamer, portal je
+   dokument pro klienta. */
 import { useEffect, useState } from "react";
-import { CheckCircle2, Circle, FileText } from "lucide-react";
+import { CalendarDays, CheckCircle2, Circle, FileText, Sprout } from "lucide-react";
 import { getSupabase } from "../data/client";
 import { money } from "../data/format";
 
@@ -22,6 +25,47 @@ function fmtDate(value) {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return String(value).slice(0, 10);
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function isDone(m) {
+  return m && (m.done === true || m.done === 1 || m.done === "true");
+}
+
+/* Splatnost: due se pocita od zacatku dnesniho dne, aby faktura splatna
+   dnes nebyla overdue. */
+function invoiceStatus(inv) {
+  if (inv.stav === "paid") return { kind: "paid", label: "Paid" };
+  const due = inv.splatnost ? new Date(inv.splatnost) : null;
+  if (due && !Number.isNaN(due.getTime())) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (due < today) return { kind: "overdue", label: "Overdue since " + fmtDate(inv.splatnost) };
+    return { kind: "due", label: "Due " + fmtDate(inv.splatnost) };
+  }
+  return { kind: "due", label: "Unpaid" };
+}
+
+function LoadingState() {
+  return (
+    <main className="portal-state">
+      <div className="portal-state__card">
+        <div className="portal-state__spinner" role="progressbar" aria-label="Loading project portal" />
+        <h1 className="portal-state__title">Project portal</h1>
+        <p className="portal-state__text">Loading your project...</p>
+      </div>
+    </main>
+  );
+}
+
+function ErrorState({ message }) {
+  return (
+    <main className="portal-state">
+      <div className="portal-state__card">
+        <h1 className="portal-state__title">Project portal</h1>
+        <p className="portal-state__text" role="alert">{message}</p>
+      </div>
+    </main>
+  );
 }
 
 export default function Portal({ token }) {
@@ -52,22 +96,8 @@ export default function Portal({ token }) {
     };
   }, [token]);
 
-  if (state.loading) {
-    return (
-      <main className="portal-shell" style={{ maxWidth: 640, margin: "4rem auto", padding: "0 1rem" }}>
-        <p>Loading project portal...</p>
-      </main>
-    );
-  }
-
-  if (state.error) {
-    return (
-      <main className="portal-shell" style={{ maxWidth: 640, margin: "4rem auto", padding: "0 1rem" }}>
-        <h1>Project portal</h1>
-        <p role="alert">{state.error}</p>
-      </main>
-    );
-  }
+  if (state.loading) return <LoadingState />;
+  if (state.error) return <ErrorState message={state.error} />;
 
   const d = state.data || {};
   const milestones = Array.isArray(d.milestones) ? d.milestones : [];
@@ -75,77 +105,107 @@ export default function Portal({ token }) {
   const phaseIdx = Number.isFinite(Number(d.phase)) ? Number(d.phase) : null;
   const phaseName = phaseIdx !== null && PHASES[phaseIdx] ? PHASES[phaseIdx] : null;
   const deadline = d.timeline && d.timeline.deadline;
+  const doneCount = milestones.filter(isDone).length;
+  const unpaidCount = invoices.filter((inv) => inv.stav !== "paid").length;
 
   return (
-    <main className="portal-shell" style={{ maxWidth: 640, margin: "3rem auto", padding: "0 1rem" }}>
-      <header>
-        <p className="app-kpi-hint" style={{ marginBottom: 4 }}>Project portal</p>
-        <h1 style={{ marginTop: 0 }}>{d.projectName || "Project"}</h1>
-        <p className="app-kpi-hint">
-          {d.clientName ? "for " + d.clientName : ""}
-          {phaseName ? (d.clientName ? " · " : "") + phaseName : ""}
-          {deadline ? " · deadline " + fmtDate(deadline) : ""}
-        </p>
-      </header>
+    <main className="portal-shell">
+      <div className="portal-frame">
+        <header>
+          <p className="portal-eyebrow">Project portal</p>
+          <h1 className="portal-title">{d.projectName || "Project"}</h1>
+          <p className="portal-subline">
+            {d.clientName ? <>Prepared for <strong>{d.clientName}</strong></> : "Project overview"}
+          </p>
+        </header>
 
-      {milestones.length > 0 ? (
-        <section aria-labelledby="portal-milestones">
-          <h2 id="portal-milestones" style={{ fontSize: "1.1rem" }}>Milestones</h2>
-          <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-            {milestones.map((m, i) => (
-              <li key={i} style={{ display: "flex", alignItems: "center", gap: 8, padding: "0.3rem 0" }}>
-                {m.done === true || m.done === 1 || m.done === "true" ? (
-                  <CheckCircle2 size={16} aria-hidden="true" style={{ color: "var(--success)" }} />
-                ) : (
-                  <Circle size={16} aria-hidden="true" style={{ color: "var(--muted)" }} />
-                )}
-                <span>{m.text || "Milestone"}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+        {phaseName ? (
+          <div className="portal-phase" aria-label={"Project phase: " + phaseName}>
+            <span className="portal-phase__label">Phase</span>
+            <span className="portal-phase__name">{phaseName}</span>
+            <span className="portal-phase__track" aria-hidden="true">
+              {PHASES.map((_, i) => (
+                <span
+                  key={i}
+                  className={"portal-phase__seg" + (phaseIdx !== null && i <= phaseIdx ? " portal-phase__seg--done" : "")}
+                />
+              ))}
+            </span>
+            <span className="portal-phase__count">{phaseIdx + 1} / {PHASES.length}</span>
+            {deadline ? (
+              <span className="portal-phase__deadline">
+                <CalendarDays size={13} aria-hidden="true" />
+                {fmtDate(deadline)}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
 
-      {invoices.length > 0 ? (
-        <section aria-labelledby="portal-invoices" style={{ marginTop: "1.5rem" }}>
-          <h2 id="portal-invoices" style={{ fontSize: "1.1rem" }}>
-            <FileText size={16} aria-hidden="true" style={{ verticalAlign: "-2px" }} /> Invoices
-          </h2>
-          <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-            {invoices.map((inv, i) => (
-              <li
-                key={i}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "baseline",
-                  gap: 12,
-                  padding: "0.4rem 0",
-                  borderBottom: "1px solid var(--border)",
-                }}
-              >
-                <span>
-                  <strong>{inv.cislo || "Invoice"}</strong>
-                  {inv.popis ? <span className="app-kpi-hint"> - {inv.popis}</span> : null}
-                </span>
-                <span style={{ whiteSpace: "nowrap" }}>
-                  {money(Number(inv.castka) || 0)}{" "}
-                  <span
-                    className="app-kpi-hint"
-                    style={{ color: inv.stav === "paid" ? "var(--success)" : "var(--warning)" }}
-                  >
-                    {inv.stav === "paid" ? "paid" : "due " + fmtDate(inv.splatnost)}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+        {milestones.length > 0 ? (
+          <section className="portal-card" aria-labelledby="portal-milestones">
+            <div className="portal-card__head">
+              <h2 className="portal-card__title" id="portal-milestones">Milestones</h2>
+              <span className="portal-card__meta">{doneCount} of {milestones.length} done</span>
+            </div>
+            <ul className="portal-milestones">
+              {milestones.map((m, i) => {
+                const done = isDone(m);
+                return (
+                  <li key={i} className={"portal-milestone" + (done ? " portal-milestone--done" : "")}>
+                    {done ? (
+                      <CheckCircle2 size={17} className="portal-milestone__icon" aria-label="Done" />
+                    ) : (
+                      <Circle size={17} className="portal-milestone__icon portal-milestone__icon--open" aria-label="Open" />
+                    )}
+                    <span className="portal-milestone__text">{m.text || "Milestone"}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
 
-      <footer style={{ marginTop: "2.5rem" }}>
-        <p className="app-kpi-hint">Powered by Papayai</p>
-      </footer>
+        {invoices.length > 0 ? (
+          <section className="portal-card" aria-labelledby="portal-invoices">
+            <div className="portal-card__head">
+              <h2 className="portal-card__title" id="portal-invoices">
+                <FileText size={17} aria-hidden="true" style={{ verticalAlign: "-2px", marginRight: 8 }} />
+                Invoices
+              </h2>
+              <span className="portal-card__meta">
+                {unpaidCount > 0 ? unpaidCount + " open" : "all settled"}
+              </span>
+            </div>
+            <ul className="portal-invoices">
+              {invoices.map((inv, i) => {
+                const status = invoiceStatus(inv);
+                return (
+                  <li key={i} className="portal-invoice">
+                    <span className="portal-invoice__main">
+                      <span className="portal-invoice__number">{inv.cislo || "Invoice"}</span>
+                      {inv.popis ? <span className="portal-invoice__desc">{inv.popis}</span> : null}
+                    </span>
+                    <span className="portal-invoice__side">
+                      <span className="portal-invoice__amount">{money(Number(inv.castka) || 0)}</span>
+                      <span className={"portal-invoice__status portal-invoice__status--" + status.kind}>
+                        {status.label}
+                      </span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
+
+        <footer className="portal-footer">
+          <span className="portal-footer__brand">
+            <Sprout size={15} aria-hidden="true" />
+            Papayai
+          </span>
+          <span>Private link - do not share</span>
+        </footer>
+      </div>
     </main>
   );
 }
