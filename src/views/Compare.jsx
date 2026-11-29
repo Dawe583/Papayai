@@ -62,20 +62,6 @@ export default function Compare() {
      vykreslit smysluplne - misto neho ukazeme jen stavovy text. */
   const missing = pricesA.length === 0 || pricesB.length === 0;
 
-  /* Bez obou grafu neni co srovnavat, zadna data se nevymysleji. */
-  if (!chartA || !chartB) {
-    return (
-      <section className="app-section compare-view" aria-labelledby="compare-view-title">
-        <div className="app-section-head">
-          <h2 id="compare-view-title">Compare coins</h2>
-        </div>
-        <p className="app-kpi-hint" role="status">
-          Select coins with history.
-        </p>
-      </section>
-    );
-  }
-
   return (
     <section className="app-section compare-view" aria-labelledby="compare-view-title">
       <div className="app-section-head">
@@ -102,7 +88,7 @@ export default function Compare() {
 
       {missing ? (
         <p className="app-kpi-hint" role="status">
-          Coin history is loading or unavailable - try switching the selection.
+          Coin history is loading or unavailable - the chart appears once the data arrives, or try switching the selection.
         </p>
       ) : (
         <>

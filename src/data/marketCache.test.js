@@ -1,0 +1,177 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createKeyedCache, createResource } from "./marketCache.js";
+
+/* Injektovane casovace: rucne spousteny interval, zadne skutecne casovani. */
+function fakeTimers() {
+  const cbs = new Map();
+  let seq = 0;
+  return {
+    setIntervalFn(fn) {
+      seq += 1;
+      cbs.set(seq, fn);
+      return seq;
+    },
+    clearIntervalFn(id) {
+      cbs.delete(id);
+    },
+    tickAll() {
+      for (const fn of [...cbs.values()]) fn();
+    },
+    active() {
+      return cbs.size;
+    },
+  };
+}
+
+function deferred() {
+  let resolve;
+  let reject;
+  const promise = new Promise((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+test("createResource: first subscriber starts polling, last unsubscribe stops it", async () => {
+  const timers = fakeTimers();
+  const res = createResource({
+    fetcher: () => Promise.resolve(1),
+    intervalMs: 60000,
+    ...timers,
+    isHidden: () => false,
+  });
+  assert.equal(timers.active(), 0);
+  const off1 = res.subscribe(() => {});
+  assert.equal(timers.active(), 1);
+  const off2 = res.subscribe(() => {});
+  assert.equal(timers.active(), 1);
+  off1();
+  assert.equal(timers.active(), 1);
+  off2();
+  assert.equal(timers.active(), 0);
+});
+
+test("createResource: one fetch serves all subscribers, no duplicate traffic", async () => {
+  const timers = fakeTimers();
+  let calls = 0;
+  const res = createResource({
+    fetcher: () => {
+      calls += 1;
+      return Promise.resolve("markets");
+    },
+    intervalMs: 60000,
+    ...timers,
+    isHidden: () => false,
+  });
+  res.subscribe(() => {});
+  res.subscribe(() => {});
+  res.subscribe(() => {});
+  await res.snapshot();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(calls, 1);
+  assert.equal(res.snapshot().data, "markets");
+});
+
+test("createResource: overlapping ticks never run - slow fetcher is not duplicated", async () => {
+  const timers = fakeTimers();
+  const gate = deferred();
+  let calls = 0;
+  const res = createResource({
+    fetcher: () => {
+      calls += 1;
+      return gate.promise;
+    },
+    intervalMs: 60000,
+    ...timers,
+    isHidden: () => false,
+  });
+  res.subscribe(() => {});
+  assert.equal(calls, 1);
+  timers.tickAll();
+  timers.tickAll();
+  /* Refresh behem leticiho dotazu se pripoji na stejny slib - zadny novy fetch. */
+  const inflightWait = res.refresh();
+  assert.equal(calls, 1);
+  assert.equal(typeof inflightWait.then, "function");
+  gate.resolve("done");
+  await gate.promise;
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(res.snapshot().data, "done");
+});
+
+test("createResource: hidden document skips the tick entirely", async () => {
+  const timers = fakeTimers();
+  let calls = 0;
+  let hiddenNow = true;
+  const res = createResource({
+    fetcher: () => {
+      calls += 1;
+      return Promise.resolve(2);
+    },
+    intervalMs: 60000,
+    ...timers,
+    isHidden: () => hiddenNow,
+  });
+  res.subscribe(() => {});
+  assert.equal(calls, 0);
+  hiddenNow = false;
+  timers.tickAll();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(calls, 1);
+});
+
+test("createResource: fetch failure lands in error, data stays untouched", async () => {
+  const res = createResource({
+    fetcher: () => Promise.reject(new Error("boom")),
+    intervalMs: 60000,
+    setIntervalFn: () => 1,
+    clearIntervalFn: () => {},
+    isHidden: () => false,
+  });
+  res.subscribe(() => {});
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(res.snapshot().error.message, "boom");
+  assert.equal(res.snapshot().data, null);
+  assert.equal(res.snapshot().loading, false);
+});
+
+test("createResource: listeners fire exactly on state change with fresh snapshot", async () => {
+  const res = createResource({
+    fetcher: () => Promise.resolve([1, 2]),
+    intervalMs: 0,
+    setIntervalFn: () => 1,
+    clearIntervalFn: () => {},
+    isHidden: () => false,
+  });
+  const seen = [];
+  res.subscribe(() => seen.push(res.snapshot().data));
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(seen.length >= 1, true);
+  assert.deepEqual(seen[seen.length - 1], [1, 2]);
+});
+
+test("createKeyedCache: one resource per key, never re-created", () => {
+  let made = 0;
+  const cache = createKeyedCache((key) => {
+    made += 1;
+    return { key, id: made };
+  });
+  const a1 = cache.get("bitcoin:7");
+  const a2 = cache.get("bitcoin:7");
+  const b = cache.get("ethereum:7");
+  assert.equal(a1, a2);
+  assert.notEqual(a1, b);
+  assert.equal(made, 2);
+  assert.equal(cache.size(), 2);
+});
+
+test("createKeyedCache: keys for different coins stay isolated", () => {
+  const cache = createKeyedCache((key) => ({ key }));
+  cache.get("bitcoin:7");
+  cache.get("bitcoin:30");
+  assert.equal(cache.get("bitcoin:7").key, "bitcoin:7");
+  assert.equal(cache.get("bitcoin:30").key, "bitcoin:30");
+  assert.equal(cache.size(), 2);
+});

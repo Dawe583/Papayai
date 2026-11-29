@@ -1,91 +1,70 @@
-/* D88 - trzni hooky nad crypto.js: polling s cistenim a respektem k document.hidden. */
-import { useCallback, useEffect, useRef, useState } from "react";
+/* D88 - trzni hooky nad crypto.js. Od D112 data sdili jeden poller na druh
+   dat (marketCache.js): osm primountovanych view uz nenasobi API traffic,
+   posledni unmount polling zastavi. */
+import { useCallback, useSyncExternalStore } from "react";
+import { createKeyedCache, createResource } from "./marketCache.js";
 import { fetchChart, fetchCrypto, fetchGlobal, fetchMarkets } from "./crypto.js";
 
-/* Spolecny polling: dotaz hned pri mountu a pak kazdy intervalMs.
-   Skryty dokument tick preskoci. alive brani setState po unmountu,
-   clearInterval zastavuje casovac. intervalMs=0 znamena jednorazovy dotaz
-   pri zmene fetcheru (pouzito u grafu). refresh spousti dotaz rucne. */
-function usePolledFetch(fetcher, intervalMs = 60000, enabled = true) {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(enabled);
-  const [error, setError] = useState(null);
+/* Zdroje existuji na urovni modulu - jedna instance pro celou stranku. */
+const marketsResource = createResource({ fetcher: () => fetchMarkets(), intervalMs: 60000 });
+const globalResource = createResource({ fetcher: () => fetchGlobal(), intervalMs: 120000 });
+const ratesResource = createResource({ fetcher: () => fetchCrypto(), intervalMs: 60000 });
 
-  /* Cancellation je per-effect-run token, ne sdileny boolean ref. Drivejsi
-     aliveRef znovuzivil in-flight fetch predchoziho efektu, kdyz se fetcher
-     zmenil (napr. prepnuti coinId): cleanup stareho efektu ho vypnul, novy
-     efekt ho hned zapnul a zastarala odpoved prepsala cerstvou (issue #58). */
-  const tokenRef = useRef({ alive: false });
+const chartCache = createKeyedCache((key) => {
+  const [coinId, days] = key.split(":");
+  return createResource({
+    fetcher: () => fetchChart(coinId, Number(days)),
+    intervalMs: 0,
+  });
+});
 
-  const run = useCallback(async () => {
-    const token = tokenRef.current;
-    if (!token.alive) return;
-    setLoading(true);
-    try {
-      const value = await fetcher();
-      if (tokenRef.current !== token || !token.alive) return;
-      setData(value);
-      setError(null);
-    } catch (err) {
-      if (tokenRef.current === token && token.alive) {
-        setError(err instanceof Error ? err : new Error(String(err)));
-      }
-    } finally {
-      if (tokenRef.current === token && token.alive) setLoading(false);
-    }
-  }, [fetcher]);
-
-  const refresh = useCallback(() => {
-    run();
-  }, [run]);
-
-  useEffect(() => {
-    if (!enabled) {
-      setLoading(false);
-      return undefined;
-    }
-    const token = { alive: true };
-    tokenRef.current = token;
-    /* Fetcher se zmenil -> stara data reprezentuji jiny dotaz (jiny coin,
-       jine obdobi) a nesmi zustat zobrazena do dokonceni noveho fetchu
-       (issue #58 useChart). */
-    setData(null);
-    const tick = () => {
-      if (typeof document !== "undefined" && document.hidden) return;
-      run();
-    };
-    tick();
-    const id = intervalMs > 0 ? window.setInterval(tick, intervalMs) : null;
-    return () => {
-      token.alive = false;
-      if (id !== null) window.clearInterval(id);
-    };
-  }, [enabled, intervalMs, run]);
-
-  return { data, loading, error, refresh };
+/* Pripojeni komponenty ke sdilenemu zdroji. enabled=false odhlasi odebirani -
+   tim se muze polling zastavit, kdyz ho nikdo nepotrebuje. */
+function useResource(resource, enabled = true) {
+  const subscribe = useCallback(
+    (listener) => {
+      if (!enabled) return () => {};
+      return resource.subscribe(listener);
+    },
+    [resource, enabled]
+  );
+  const getSnapshot = useCallback(() => resource.snapshot(), [resource]);
+  const state = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  return state;
 }
 
-/* Seznam trhu, volitelne zapnuty polling a rucni refresh. */
+/* Seznam trhu, sdileny polling a rucni refresh. */
 export function useMarkets(intervalMs = 60000, enabled = true) {
-  const fetcher = useCallback(() => fetchMarkets(), []);
-  const { data, loading, error, refresh } = usePolledFetch(fetcher, intervalMs, enabled);
-  return { markets: data, loading, error, refresh };
+  const state = useResource(marketsResource, enabled);
+  return {
+    markets: state.data,
+    loading: enabled ? state.loading : false,
+    error: state.error,
+    refresh: () => marketsResource.refresh(),
+  };
 }
 
-/* Globalni statistiky trhu, pomalejsi interval. */
+/* Globalni statistiky trhu, pomalejsi sdileny interval. */
 export function useGlobal(intervalMs = 120000) {
-  const fetcher = useCallback(() => fetchGlobal(), []);
-  const { data, loading, error } = usePolledFetch(fetcher, intervalMs);
-  return { global: data, loading, error };
+  const state = useResource(globalResource, true);
+  return { global: state.data, loading: state.loading, error: state.error };
 }
 
-/* Historie grafu, znovu dotaz pri zmene coinId nebo days, bez intervalu. */
+/* Fiat/crypto rates pro converter - stejna sdilena logika. */
+export function useRates(intervalMs = 60000) {
+  const state = useResource(ratesResource, true);
+  return { rates: state.data, loading: state.loading, error: state.error };
+}
+
+/* Historie grafu klicovana coin+days. Data zustavaji po relaci v cache,
+   takze navrat na driv otevreny coin je okamzity. */
 export function useChart(coinId, days = 7) {
-  const fetcher = useCallback(() => {
-    if (!coinId) return Promise.resolve(null);
-    return fetchChart(coinId, days);
-  }, [coinId, days]);
-  const { data, loading, error } = usePolledFetch(fetcher, 0);
-  return { chart: data, loading, error };
+  const key = coinId ? `${coinId}:${days}` : null;
+  const resource = key ? chartCache.get(key) : null;
+  const state = useResource(resource || noopResource, !!coinId);
+  if (!coinId) return { chart: null, loading: false, error: null };
+  return { chart: state.data, loading: state.loading, error: state.error };
 }
 
+/* Prazdny zdroj pro neexistujici coinId - nikdy nespusti dotaz. */
+const noopResource = createResource({ fetcher: () => Promise.resolve(null), intervalMs: 0 });
