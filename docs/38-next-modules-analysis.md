@@ -78,3 +78,26 @@ D111 invoice share linky (29. 11.): klient dostane verejny read-only link na jed
 ## 4. Zdroje
 
 Interní evidence: `.ua-review` gap scan (vše file:line). Externí: `.ua-review/external-scan.md` (Bonsai/Harlow/Bloom/Cushion/Fiverr, Fakturoid/iDoklad, ViDA/EN16931, paušální daň 2026, EET 2.0) s URL citacemi.
+
+## Aktualizace 2026-11-29 (vecer) - medium backlog verifikace
+
+Cely medium backlog z docs/37 (39 nalezu) verifikovan ctyrmi paralelnimi agenty
+proti aktualnimu kodu: **0x LIVE, 35x FIXED, 4x PARTIAL**.
+
+Partial rezidua (dokumentovana rozhodnuti, ne prehlednute):
+1. **Vault prilohy nejsou v backup exportu** - ticha omise vyresena explicitnim
+   varovanim v UI; zarazeni priloh do backupu je vlastni feature (IDB bloby).
+2. **Backup restore nesmaze radky existujici jen na serveru** - zombie cesta
+   opravena tombstony; plne "zaloha je pravda" by vyzadovalo server pull pred
+   restore. Prijate jako dokumentovany limit.
+3. **Outbox cross-tab mikrosekundovy race** - merge-by-key pred zapisem resi
+   prakticky dopad; plny mutex nad localStorage neexistuje (platformni limit).
+4. **crypto.js error-shaped odpovedi** - fetchMarkets mel shape kontrolu,
+   fetchChart/fetchGlobal/fetchCoin ne; opraveno v getJson centralne (status
+   object => chyba, regresni testy 804/804).
+
+Zverazek z wave 2: unique index `workspace_clen_uzivatel_key` (20261128120000)
+znamena, ze invite flow funguje jen pro ucty zatim bez jakehokoliv clenstvi -
+auto-provisioned ucet pozvanku neprijme. Konzistentni se zamrazenym C3
+(tymova spoluprace se nepouziva); pokud se rozhodnuti zmeni, invite flow je
+prvni vec k oprave.

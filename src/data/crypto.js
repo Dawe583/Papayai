@@ -37,7 +37,15 @@ export { money } from "./format.js";
 async function getJson(path, errorMessage) {
   const res = await fetch(BASE + path, { headers: { accept: "application/json" } });
   if (!res.ok) throw new Error(errorMessage);
-  return res.json();
+  /* CoinGecko hlasi i rate-limit a cast chyb jako HTTP 200 s telem
+     {status:{error_code,...}} - bez kontroly se error-shaped odpoved
+     normalizovala na prazdna data a ulozila do cache jako validni
+     (review views medium reziduum). */
+  const body = await res.json();
+  if (body && typeof body === "object" && !Array.isArray(body) && body.status && typeof body.status === "object") {
+    throw new Error(errorMessage);
+  }
+  return body;
 }
 
 /* Single-flight + TTL cache pro sdilene endpointy (markets, global). Kazdy

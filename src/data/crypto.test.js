@@ -305,6 +305,41 @@ test("fetchCoin: failed request reports Coin unavailable", async () => {
   await assert.rejects(fetchCoin("a"), { message: "Coin unavailable" });
 });
 
+/* --- error-shaped odpovedi (HTTP 200 s {status:{error_code}}) --- */
+
+test("getJson shape: error-shaped body se hlasi jako chyba, ne jako prazdna data", async () => {
+  sit({ coingecko: { status: { error_code: 429, error_message: "rate limited" } } });
+  await assert.rejects(fetchCoin("a"), { message: "Coin unavailable" });
+});
+
+test("fetchChart: error-shaped body nepadne do cache jako prazdny chart", async () => {
+  sit({ coingecko: { status: { error_code: 429, error_message: "rate limited" } } });
+  await assert.rejects(fetchChart("a"), { message: "Chart unavailable" });
+});
+
+test("fetchGlobal: error-shaped body spadne na coinlore fallback, ne na prazdne nuly", async () => {
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (u.includes("coingecko")) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ status: { error_code: 429, error_message: "rate limited" } }),
+      };
+    }
+    if (u.includes("/tickers/")) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ data: [{ id: "90", nameid: "bitcoin", symbol: "BTC", price_usd: "60000", market_cap_usd: "1200", volume24: "60" }] }),
+      };
+    }
+    return { ok: false, status: 500, json: async () => null };
+  };
+  const out = await fetchGlobal();
+  assert.equal(out.total_market_cap_usd, 1200, "fallback musi secist coinlore trhy, ne nuly");
+});
+
 /* --- money --- */
 
 test("money: the export is the format.js implementation", () => {
