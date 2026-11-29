@@ -6,6 +6,10 @@ Osobní pracovní dashboard jako PWA. Jedno místo pro práci i peníze: zakázk
 
 17 tras: Dashboard, Jobs, Cash, Clients, Capture, Search, Settings, Activity, Insights, Markets, Watchlist, Converter, Portfolio, Screener, Compare, Trends a detail mince.
 
+### Fakturace a cashflow
+
+Serverové číslování faktur (RPC sekvence s offline fallbackem), recurring faktury z retainer smluv, time tracking → faktura z focus sessions, PDF faktury s českou diakritikou a vektorovým SPD QR (embedded Roboto subset), odeslání faktury mailto s CRM záznamem, upomínky overdue faktur, ISDOC 6.0.2 export jednotlivě i batch ZIP pro účetní, editovatelná vazba platba↔faktura s auto-reconcile zaplacenosti, DPH rozpad plateb a CSV import s párováním. Fio banka API: read-only token ve vaultu na serveru, edge funkce importuje pohyby 3 dny zpět s dedup idempotencí; nastavení v Settings, manuální sync v Cash.
+
 ### Market tracker (D88 a D89)
 
 Trhy z veřejného CoinGecko API bez klíče: 50 mincí, globální statistiky, historický graf, heatmapa, trending coiny, kategorie a sentiment (Fear and Greed z alternative.me). Technické ukazatele SMA, EMA, RSI, lineární trend a volatilita se počítají z reálné historie cen. Screener filtruje mince podle tržní kapitalizace, objemu a změny. Portfolio počítá P and L z vlastních držeb v localStorage. Konvertor převádí mezi mincemi a fiat měnami (kurzy z Frankfurter API). Cenové alerty a watchlist se ukládají v localStorage. Export do CSV a JSON.
