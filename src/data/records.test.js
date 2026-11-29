@@ -29,6 +29,7 @@ import {
   paymentFields,
   invoiceFields,
   invoiceFieldsWithDefaults,
+  shouldMarkInvoicePaid,
   deadlineFields,
   promiseFields,
   parseCashCSV,
@@ -1325,4 +1326,33 @@ test("invoiceFieldsWithDefaults: nova faktura pro platce dostane sazbu 21", () =
 
   const nonPayer = invoiceFieldsWithDefaults({ cislo: "X", castka: 100, stav: "unpaid" }, {}, { vatPayer: false });
   assert.equal(nonPayer.data.dphSazba, undefined);
+});
+
+/* D110 A6-fix: auto-reconcile pri editaci navazane platby nesmi zapocitat
+   jeji castku dvakrat (snapshot obsahuje starou hodnotu, fields novou). */
+
+test("shouldMarkInvoicePaid: editace navazane platby nepocita castku dvakrat", () => {
+  const invId = "inv-1";
+  const invoice = { id: invId, castka: 1000, stav: "unpaid", data: { mena: "CZK" } };
+  const existing = [
+    { id: "pay-1", castka: 600, data: { faktura: invId } },
+    { id: "pay-2", castka: 50, data: { faktura: invId } },
+  ];
+
+  /* editace pay-1 z 600 na 900: skutecny soucet 900+50=950 < 1000, faktura
+     se NESMI oznacit (double-count by dal 600+50+900=1550). */
+  const result = shouldMarkInvoicePaid(invoice, existing, { id: "pay-1", castka: 900, data: { faktura: invId } });
+  assert.equal(result, false);
+
+  /* editace pay-1 na 950: skutecny soucet 950+50=1000 - oznaci se. */
+  const covered = shouldMarkInvoicePaid(invoice, existing, { id: "pay-1", castka: 950, data: { faktura: invId } });
+  assert.equal(covered, true);
+
+  /* nova platba (bez id shody) pokryje zbytek: 600+50+400=1050. */
+  const fresh = shouldMarkInvoicePaid(invoice, existing, { id: null, castka: 400, data: { faktura: invId } });
+  assert.equal(fresh, true);
+
+  /* cizi mena se neresolvuje nominalne. */
+  const eur = { ...invoice, data: { mena: "EUR" } };
+  assert.equal(shouldMarkInvoicePaid(eur, existing, { id: null, castka: 5000, data: { faktura: invId } }), false);
 });

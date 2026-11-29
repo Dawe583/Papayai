@@ -34,6 +34,7 @@ import {
   monthlySubscriptionBurn,
   paymentFields,
   parseCashCSV,
+  shouldMarkInvoicePaid,
 } from "../data/records";
 import BigNumber from "../components/BigNumber";
 import Sparkline from "../components/Sparkline";
@@ -766,17 +767,13 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     const invId = fields && fields.data && fields.data.faktura;
     if (invId) {
       const invoice = invoices.find((f) => f && f.id === invId);
-      if (invoice && invoice.stav !== "paid" && !invoice.zaplaceno) {
-        const currency = String((invoice.data && invoice.data.mena) || "CZK").toUpperCase();
-        if (currency === "CZK") {
-          const paidSum = payments
-            .filter((p) => String((p.data && p.data.faktura) || "") === String(invId))
-            .reduce((sum, p) => sum + Math.abs(Number(p.castka) || 0), 0);
-          const total = paidSum + Math.abs(Number(fields.castka) || 0);
-          if (total + 0.009 >= Math.abs(castka(invoice))) {
-            updateRecord("invoices", invId, { stav: "paid", zaplaceno: localDate() }, { silent: true });
-          }
-        }
+      const paymentRow = {
+        id: paymentForm.payment ? paymentForm.payment.id : null,
+        castka: fields.castka,
+        data: fields.data,
+      };
+      if (invoice && shouldMarkInvoicePaid(invoice, payments, paymentRow)) {
+        updateRecord("invoices", invId, { stav: "paid", zaplaceno: localDate() }, { silent: true });
       }
     }
   };

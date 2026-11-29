@@ -599,6 +599,37 @@ export function paymentFields(input, existingData) {
   };
 }
 
+/* D110 A6: rozhodnuti auto-reconcile zaplacenosti. Soucet navazanych plateb
+   vuci castce faktury, pricemz editovana platba se v snapshotu NAHRADI novou
+   hodnotou z fields (ne pricte - double count bug: editace platby by ji
+   zapocitala jednou se starou a jednou s novou castkou). Jen CZK faktury,
+   FX parovani necha matcher. Cista funkce pro testovatelnost. */
+export function shouldMarkInvoicePaid(invoice, payments, paymentWithFields) {
+  if (!invoice || invoice.stav === "paid" || invoice.zaplaceno) return false;
+  const currency = String((invoice.data && invoice.data.mena) || "CZK").toUpperCase();
+  if (currency !== "CZK") return false;
+  const invId = String(invoice.id);
+  const editedId = paymentWithFields && paymentWithFields.id != null ? String(paymentWithFields.id) : null;
+  const list = Array.isArray(payments) ? payments : [];
+  let total = 0;
+  let editedIncluded = false;
+  for (const p of list) {
+    if (!p || p.smazano) continue;
+    if (String((p.data && p.data.faktura) || "") !== invId) continue;
+    if (editedId !== null && String(p.id) === editedId) {
+      total += Math.abs(Number(paymentWithFields.castka) || 0);
+      editedIncluded = true;
+    } else {
+      total += Math.abs(Number(p.castka) || 0);
+    }
+  }
+  if (!editedIncluded && paymentWithFields) {
+    total += Math.abs(Number(paymentWithFields.castka) || 0);
+  }
+  const target = Math.abs(Number(invoice.castka != null ? invoice.castka : invoice.amount) || 0);
+  return target > 0 && total + 0.009 >= target;
+}
+
 /* Validace faktury (kolekce invoices). Staci cislo nebo popis, zaplacena
    faktura musi mit platne datum uhrady. */
 export function validateInvoice(input) {
