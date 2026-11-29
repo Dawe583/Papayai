@@ -1,9 +1,22 @@
 /* D94 - offline service worker. Vsechny znaky jsou ASCII, zakazane pomlcky
    U+2010 az U+2015 a U+2212 se sem nedostanou. Komentare cesky. */
-const CACHE = "papayai-ab73ce53d7";
+const CACHE = "papayai-fdaa37ce92";
 /* Cesty jsou scope-relative - appka zije pod /Papayai/ subpath na GitHub Pages
    a absolutni /app.js by precache addAll shodil (404 mimo scope). */
-const SHELL = ["./", "./index.html", "./app.ae0ad950.js", "./app.c45aed95.css", "./manifest.json", "./icon.svg", "./icon-192.png"];
+const SHELL = ["./", "./index.html", "./app.037ad262.js", "./app.c45aed95.css", "./manifest.json", "./icon.svg", "./icon-192.png"];
+
+/* Horni mez poctu polozek runtime cache (review infra): bez ni kazdy same-origin
+   GET rostl cache donekonecna a kvota prohlizece je sdilena. keys() vraci polozky
+   v poradi vlozeni, takze se maze od nejstarsich - chuda LRU, ktere pro shell
+   a posledni navstivene stranky staci. */
+const CACHE_LIMIT = 64;
+
+function trimCache(cache) {
+  return cache.keys().then((keys) => {
+    if (keys.length <= CACHE_LIMIT) return undefined;
+    return Promise.all(keys.slice(0, keys.length - CACHE_LIMIT).map((key) => cache.delete(key)));
+  });
+}
 
 /* Instalace predcacheje aplikanec shell a ihned se ujme kontroly. */
 self.addEventListener("install", (event) => {
@@ -77,7 +90,10 @@ self.addEventListener("fetch", (event) => {
           /* Zapis do cache musi byt v waitUntil - bez nej muze browser
              SW zabit hned po respondWith a cache zustane neaktualni
              (review infra medium). */
-          event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)));
+          event.waitUntil(
+            caches.open(CACHE)
+              .then((cache) => cache.put(request, copy).then(() => trimCache(cache)))
+          );
         }
         return response;
       })
