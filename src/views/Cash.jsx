@@ -843,6 +843,11 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         : undefined;
       const cislo = await resolveNextInvoiceNumber(invoices, { fetchServer });
       const payload = buildRecurringInvoice(item, { cislo, today: dnesniDatum });
+      /* Platce DPH: retainer faktura dostava vychozi sazbu 21 % stejne jako
+         casova - zpetne editovatelne ve formulari. */
+      if (payload && Boolean((readCompanyProfile(undefined, userId) || {}).vatPayer)) {
+        payload.data = { ...(payload.data || {}), dphSazba: 21 };
+      }
       if (!payload) return;
       /* Klient smlouvy muze byt jmeno nebo id - stejne resolvi jako konverze. */
       if (payload.klient) {

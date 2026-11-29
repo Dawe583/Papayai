@@ -10,6 +10,7 @@ import JobForm from "../components/JobForm";
 import { unbilledJobsQueue, buildSessionInvoice, markSessionsBilled } from "../data/timeBilling";
 import { resolveNextInvoiceNumber } from "../data/invoiceNumbering";
 import { getSupabase } from "../data/client";
+import { readCompanyProfile } from "../data/companyProfile";
 import JobInspector from "../components/JobInspector";
 import FocusTimerBar from "../components/FocusTimerBar";
 import JobsKanban from "../components/JobsKanban";
@@ -150,6 +151,8 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
      oznaci billedInvoiceId, takze se z fronty odstrani (idempotence pres data). */
   const unbilledQueue = useMemo(() => unbilledJobsQueue(data && data.jobs), [data]);
   const timeBillInFlight = useRef(new Set());
+  /* Profil firmy urcuje vychozi DPH sazbu casovych faktur - cte se az
+     v akci, ne v renderu, protoze se muze menit bez remountu. */
   const invoiceTime = async (summary) => {
     if (!summary || !summary.jobId) return;
     if (!(summary.amount > 0)) {
@@ -177,7 +180,13 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
       const splatnostDate = new Date();
       splatnostDate.setDate(splatnostDate.getDate() + 14);
       const splatnost = splatnostDate.toISOString().slice(0, 10);
+      const vatPayerProfile = Boolean((readCompanyProfile(undefined, userId) || {}).vatPayer);
       const payload = buildSessionInvoice(job, summary, { cislo, today: dnes, splatnost });
+      /* Platce DPH: casova faktura dostane vychozi sazbu 21 % (zpetne
+         editovatelna ve formulari). Neplatce nic. */
+      if (payload && vatPayerProfile) {
+        payload.data = { ...(payload.data || {}), dphSazba: 21 };
+      }
       if (!payload) return;
       const created = addRecord("invoices", payload);
       if (!created || !created.id) {

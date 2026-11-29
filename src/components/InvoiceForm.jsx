@@ -2,7 +2,7 @@
    a smazani s potvrzenim. UI anglicky, komentare cesky bez diakritiky. */
 import { useEffect, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
-import { localDate, validateInvoice, invoiceFields } from "../data/records";
+import { localDate, validateInvoice, invoiceFields, invoiceFieldsWithDefaults } from "../data/records";
 import { fetchHistoricalCzkRate } from "../data/fiat";
 
 const FIELDS = ["cislo", "popis", "klient", "zakazka", "castka", "mena", "stav", "vystaveno", "splatnost", "zaplaceno"];
@@ -149,7 +149,7 @@ export default function InvoiceForm({
       if (input && input.focus) input.focus();
       return;
     }
-    const fields = invoiceFields(valuesWithFx, invoice && invoice.data);
+    const fields = invoiceFieldsWithDefaults(valuesWithFx, invoice && invoice.data, { vatPayer });
     const vytvoritPlatbu = fields.stav === "paid" && !hasLinkedPayment && recordPayment;
     onSave(fields, vytvoritPlatbu);
   };

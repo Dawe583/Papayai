@@ -709,6 +709,19 @@ export function invoiceFields(input, existingData) {
   };
 }
 
+/* Wrapper pro vytvareni faktur u platce DPH: nova faktura (bez existujicich
+   dat) dostane vychozi sazbu 21 %, pokud ji vstup explicitne neresi. Editace
+   existujici faktury (existingData) se vychozi sazbou NEdotkne - uzivatel
+   ji mohl zamerne vymazat. */
+export function invoiceFieldsWithDefaults(input, existingData, options = {}) {
+  const v = input || {};
+  const isNew = !existingData || Object.keys(existingData).length === 0;
+  if (options.vatPayer === true && isNew && !("dphSazba" in v)) {
+    return invoiceFields({ ...v, dphSazba: "21" }, existingData);
+  }
+  return invoiceFields(input, existingData);
+}
+
 /* Validace terminu / ukolu (tabulka ukoly, kolekce deadlines). Podporuje
    vstupni aliasy text/nazev a deadline/termin. */
 export function validateDeadline(input) {

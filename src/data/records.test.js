@@ -28,6 +28,7 @@ import {
   clientFields,
   paymentFields,
   invoiceFields,
+  invoiceFieldsWithDefaults,
   deadlineFields,
   promiseFields,
   parseCashCSV,
@@ -1306,4 +1307,22 @@ test("clientFields: ico a dic se persistuji v data, prazdne se maze", () => {
 
   const noKeys = clientFields({ jmeno: "Klient", web: "w.cz" }, { ico: "111", dic: "CZ1" });
   assert.equal(noKeys.data.ico, "111", "bez klicu ve vstupu se existujici ico zachova");
+});
+
+/* Vychozi sazba 21% pro platce: nova faktura vytvarena programove (time
+   billing, recurring) dostane sazbu, pokud ji uzivatel nezmenil. Aplikuje
+   se jen kdyz se klic ve vstupu vubec nevyskytuje. */
+test("invoiceFieldsWithDefaults: nova faktura pro platce dostane sazbu 21", () => {
+  const fields = invoiceFieldsWithDefaults({ cislo: "X", castka: 12100, stav: "unpaid" }, {}, { vatPayer: true });
+  assert.equal(fields.data.dphSazba, 21);
+  assert.equal(fields.data.zakladDph, 10000);
+
+  const explicit = invoiceFieldsWithDefaults({ cislo: "X", castka: 12100, stav: "unpaid", dphSazba: "12" }, {}, { vatPayer: true });
+  assert.equal(explicit.data.dphSazba, 12, "explicitni volba uzivatele vitezi");
+
+  const cleared = invoiceFieldsWithDefaults({ cislo: "X", castka: 100, stav: "unpaid", dphSazba: "" }, {}, { vatPayer: true });
+  assert.equal(cleared.data.dphSazba, undefined, "uzivatel muze rozpad zrusit");
+
+  const nonPayer = invoiceFieldsWithDefaults({ cislo: "X", castka: 100, stav: "unpaid" }, {}, { vatPayer: false });
+  assert.equal(nonPayer.data.dphSazba, undefined);
 });
