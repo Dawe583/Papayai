@@ -232,6 +232,18 @@ function buildContentStream({ invoice, profile, client, qrMatrix }) {
   lineRight(PAGE_W - MARGIN, y, 11, formatPdfAmount(amount) + " " + currency);
   y -= 26;
 
+  /* Cizomenova faktura: ceska uctarnice potrebuje CZK ekvivalent se zamcenym
+     kurzem (lockInvoiceFx persistuje data.castkaCzk/kurzCzk/kurzProDatum). */
+  if (currency !== "CZK" && invoice.data && Number.isFinite(Number(invoice.data.castkaCzk))) {
+    const fxRate = Number(invoice.data.kurzCzk);
+    const fxDate = date10(invoice.data.kurzProDatum || invoice.data.kurzDatum);
+    const fxNote = "Přepočet: 1 " + currency + " = " + (Number.isFinite(fxRate) ? String(fxRate) : "?") +
+      " CZK" + (fxDate ? " (kurz k " + fxDate + ")" : "");
+    line(MARGIN, y, 8, fxNote);
+    lineRight(PAGE_W - MARGIN, y, 8, "Celkem " + formatPdfAmount(Number(invoice.data.castkaCzk)) + " CZK");
+    y -= 16;
+  }
+
   /* QR platba jako vektorove ctverce (matica z generateQrMatrix). */
   if (Array.isArray(qrMatrix) && qrMatrix.length > 0) {
     const n = qrMatrix.length;
