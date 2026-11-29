@@ -59,6 +59,8 @@ PDF faktury 29. 11. doplnovky: ceska desetinna carka (12 500,00), embedded Robot
 
 C-tier uzavren rozhodnutim uzivatele (29. 11.): C1 client portal funguje (share link z JobInspector, editorial redesign, validace s klienty neprobehla). C2 LI hunting a C3 tymova spoluprace uzivatel nepouziva - implementace v repozitari zustava jako nevyuzita kapacita, dalsi investice zamrznuta do zmeny rozhodnuti.
 
+D111 invoice share linky (29. 11.): klient dostane verejny read-only link na jednotlivou fakturu (`#invoice/<token>`) - castka, splatnost, popis, DPH rozpad, QR platba ze snapshotu IBANu, PDF download; poznamka faktury ani interni data se nikdy nevraci. Server RPC `invoice_create_share` (jen workspace owner, auth), `invoice_read_share` (anon token read, error mapping na prirozene hlasky, audit views/last_viewed_at), `invoice_revoke_share`. Mailto sablony send-invoice a reminder dostaly share link, InvoiceQrModal ma "Share invoice link" tlacitko s reuse aktivniho share. Migrace aplikovana do produkce, verifikovano live na gh-pages.
+
 
 ### Anti-priority (nestavět)
 
