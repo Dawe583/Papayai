@@ -810,6 +810,24 @@
     inset 0 -1px 0 rgba(255, 255, 255, 0.05);
 }
 
+/* Ve svetlem rezimu cerne zahloubeni ztmavuje panel na spinavou sedou -
+   jemnejsi teple stiny drzi zapusteny vzhled citelny. */
+[data-surface="skeuo"][data-theme="light"] .networth-hero,
+[data-surface="skeuo"][data-theme="light"] [class*="networth"] [class*="item"],
+[data-surface="skeuo"][data-theme="light"] .bento-card [class*="mini"],
+[data-surface="skeuo"][data-theme="light"] .cash-forecast,
+[data-surface="skeuo"][data-theme="light"] [class*="stat-detail"] {
+  background:
+    linear-gradient(180deg,
+      rgba(74, 54, 30, 0.07) 0%,
+      rgba(74, 54, 30, 0.03) 100%),
+    var(--surface);
+  border: 1px solid rgba(74, 54, 30, 0.18);
+  box-shadow:
+    inset 0 2px 5px rgba(74, 54, 30, 0.16),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.8);
+}
+
 /* Networth progress bar - zahloubena draska s lesklou vlozkou. */
 [data-surface="skeuo"] .networth-bar {
   background:

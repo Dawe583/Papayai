@@ -760,6 +760,13 @@
   text-shadow: 0 0 8px rgba(64, 156, 255, 0.35);
   letter-spacing: 0.02em;
 }
+/* Ve svetlem LCD je svetla fosforova kontrolka necitelna - hlubsi tyrkysova
+   bez glow efektu zustava v jazyku stareho kalkulatoru. */
+[data-theme="light"] [data-surface="skeuo"] .networth-hero__sub,
+[data-theme="light"][data-surface="skeuo"] .networth-hero__sub {
+  color: rgba(21, 101, 133, 0.85);
+  text-shadow: none;
+}
 
 .networth-bar {
   display: flex;
