@@ -8,7 +8,7 @@ import { resolve } from "node:path";
    distribuovany klientum v bundle, stejne jako publishable anon key v
    src/data/client.js. Privatni JWK zustava v edge function secrets.
    Env VITE_VAPID_PUBLIC_KEY ho muze prebit (napr. rotace bez rebuildu). */
-const DEFAULT_VAPID_PUBLIC_KEY = "BL_hyYQUc-gvErZ2bq6gUJ1yag45XbOqkYUsZV8LI2w90KkUrsPzqN96bRyA0L_RDdY__nwAKVvcBipwjMC_Kw4";
+const DEFAULT_VAPID_PUBLIC_KEY = "BHYuLMmFmnqceyduBKs4nLe7xEag-vzLEwQRzFYAAtaP0MO3PWk8GeEc12D4rLrZ4uXKABkRoQL16Y7m1dkSJoo";
 
 const outArg = process.argv.includes("--out")
   ? process.argv[process.argv.indexOf("--out") + 1]
