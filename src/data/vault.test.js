@@ -8,10 +8,12 @@ import {
   VAULT_DB_NAME,
   VAULT_INDEX_ENTITY,
   VAULT_STORE,
+  cleanupOrphanAttachments,
   deleteAttachment,
   formatFileSize,
   getAttachment,
   isPreviewableMime,
+  listAllAttachments,
   listAttachments,
   makeEntityKey,
   normalizeMimeType,
@@ -604,4 +606,58 @@ test("saveAttachment: memory fallback zaloguje console.warn (neni tichy)", async
   } finally {
     console.warn = originalWarn;
   }
+});
+
+test("listAllAttachments vrati vsechny prilohy napric entitami v scope", async () => {
+  const fakeIdb = createFakeVaultIDB();
+  const blob = new Blob(["x"], { type: "image/png" });
+  await saveAttachment({ entityType: "job", entityId: "j-1", file: blob, name: "a.png" }, { idbFactory: fakeIdb });
+  await saveAttachment({ entityType: "payment", entityId: "p-1", file: blob, name: "b.png" }, { idbFactory: fakeIdb });
+  await saveAttachment({ entityType: "client", entityId: "c-1", file: blob, name: "c.png" }, { idbFactory: fakeIdb });
+  const all = await listAllAttachments({ idbFactory: fakeIdb });
+  assert.equal(all.length, 3);
+  const keys = all.map((r) => r.entityKey).sort();
+  assert.deepEqual(keys, ["client:c-1", "job:j-1", "payment:p-1"]);
+});
+
+test("cleanupOrphanAttachments maze jen prilohy bez zive entity", async () => {
+  const fakeIdb = createFakeVaultIDB();
+  const blob = new Blob(["x"], { type: "image/png" });
+  const live = await saveAttachment({ entityType: "job", entityId: "j-live", file: blob, name: "live.png" }, { idbFactory: fakeIdb });
+  const orphan1 = await saveAttachment({ entityType: "job", entityId: "j-dead", file: blob, name: "orphan1.png" }, { idbFactory: fakeIdb });
+  const orphan2 = await saveAttachment({ entityType: "payment", entityId: "p-dead", file: blob, name: "orphan2.png" }, { idbFactory: fakeIdb });
+  const orphan3 = await saveAttachment({ entityType: "client", entityId: "c-dead", file: blob, name: "orphan3.png" }, { idbFactory: fakeIdb });
+
+  const data = {
+    jobs: [{ id: "j-live", smazano: false }],
+    payments: [],
+    clients: [],
+  };
+  /* smazane entity se nepocitaji jako zive - jejich prilohy jsou taky orphans */
+  const res = await cleanupOrphanAttachments(data, { idbFactory: fakeIdb });
+  assert.equal(res.scanned, 4);
+  assert.equal(res.removed, 3);
+  assert.deepEqual(res.errors, []);
+
+  const after = await listAllAttachments({ idbFactory: fakeIdb });
+  assert.equal(after.length, 1);
+  assert.equal(after[0].id, live.item.id);
+});
+
+test("cleanupOrphanAttachments: smazana (soft-deleted) entita drzi prilohy jako orphan", async () => {
+  const fakeIdb = createFakeVaultIDB();
+  const blob = new Blob(["x"], { type: "image/png" });
+  await saveAttachment({ entityType: "job", entityId: "j-soft", file: blob, name: "soft.png" }, { idbFactory: fakeIdb });
+  const data = { jobs: [{ id: "j-soft", smazano: true }], payments: [], clients: [] };
+  const res = await cleanupOrphanAttachments(data, { idbFactory: fakeIdb });
+  assert.equal(res.removed, 1);
+});
+
+test("cleanupOrphanAttachments: neznamy entityType se netyka - zustava zachovan", async () => {
+  const fakeIdb = createFakeVaultIDB();
+  const blob = new Blob(["x"], { type: "image/png" });
+  await saveAttachment({ entityType: "invoice", entityId: "i-1", file: blob, name: "inv.png" }, { idbFactory: fakeIdb });
+  const data = { jobs: [], payments: [], clients: [] };
+  const res = await cleanupOrphanAttachments(data, { idbFactory: fakeIdb });
+  assert.equal(res.removed, 0, "invoice entityType neni v cleanup mape - konzervativne zustava");
 });

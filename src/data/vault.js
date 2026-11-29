@@ -36,9 +36,10 @@ const EXT_TO_MIME = {
    (private mode/testy) a alternativa je okamzita ztrata blobu. Spravce
    pristupu je accountScope ve vsech ctenich. Orphan bloby: smazani entity
    (zakazky/klienta) necaskuje mazani priloh, protoze entities nevidi na
-   vault a prilohy k sobe nemaji TTL - plne reseni (cascading cleanup nebo
-   reference counting) by vyzadovalo redesign mazacich cest store, coz je
-   mimo minimalni opravu; dokumentovano zde (review vault low, 2026-11). */
+   vault a prilohy k sobe nemaji TTL. Kaskadove mazani pri delete entity
+   zustava mimo scope (mazaci cesty store prilohy neznaji), ale orphans
+   uklizet lze zpetne: cleanupOrphanAttachments projede vault a smaze
+   prilohy, jejichz entita uz v datech neexistuje (nebo je soft-smazana). */
 const DEFAULT_MEMORY_VAULT = new Map();
 
 function cleanStr(value) {
@@ -420,4 +421,90 @@ export async function deleteAttachment(id, options = {}) {
   });
 
   return deletedIdb || hadMem;
+}
+
+/* Vsechny prilohy v aktualnim account scope - potreba pro cleanup a
+   diagnostiku. Slouci IndexedDB i memory fallback, IDB ma prednost. */
+export async function listAllAttachments(options = {}) {
+  const { idbFactory, memoryStore, accountScope } = resolveOptions(options);
+  const memRows = Array.from(memoryStore.values()).filter(
+    (row) => row && row.accountScope === accountScope
+  );
+
+  const db = await openVaultDB(idbFactory);
+  if (!db) {
+    return sortAttachmentsDesc(memRows);
+  }
+
+  const idbRows = await new Promise((resolve) => {
+    let done = false;
+    const finish = (rows) => {
+      if (done) return;
+      done = true;
+      closeVaultDB(db);
+      resolve(Array.isArray(rows) ? rows : []);
+    };
+    try {
+      const tx = db.transaction(VAULT_STORE, "readonly");
+      const store = tx.objectStore(VAULT_STORE);
+      const req = typeof store.getAll === "function" ? store.getAll() : null;
+      if (!req) {
+        finish([]);
+        return;
+      }
+      req.onsuccess = () => {
+        const res = Array.isArray(req.result) ? req.result : [];
+        finish(res.filter((row) => row && row.accountScope === accountScope));
+      };
+      req.onerror = () => finish([]);
+      tx.onabort = () => finish([]);
+      tx.onerror = () => finish([]);
+    } catch {
+      finish([]);
+    }
+  });
+
+  const byId = new Map();
+  for (const row of idbRows) byId.set(row.id, row);
+  for (const row of memRows) byId.set(row.id, row);
+  return sortAttachmentsDesc(Array.from(byId.values()));
+}
+
+/* Zpetna uklid orphan priloh: entita typu job/payment/client uz neexistuje
+   (nebo je soft-smazena), priloha v IDB ale zustava a zere kvotu. Entitytype
+   mimo tyto tri kolekce (invoice apod.) se konzervativne preskoci - bez
+   zname kolekce nelze bezpecne rozhodnout. Vraci pocitadla pro UI report. */
+const ORPHAN_COLLECTIONS = {
+  job: "jobs",
+  payment: "payments",
+  client: "clients",
+};
+
+export async function cleanupOrphanAttachments(data, options = {}) {
+  const source = data && typeof data === "object" ? data : {};
+  const liveIds = {};
+  for (const [entityType, collection] of Object.entries(ORPHAN_COLLECTIONS)) {
+    const rows = Array.isArray(source[collection]) ? source[collection] : [];
+    liveIds[entityType] = new Set(rows.filter((row) => row && row.id && !row.smazano).map((row) => String(row.id)));
+  }
+
+  const all = await listAllAttachments(options);
+  const result = { scanned: all.length, removed: 0, errors: [] };
+  for (const row of all) {
+    if (!row || typeof row.entityKey !== "string") continue;
+    const sep = row.entityKey.indexOf(":");
+    if (sep <= 0) continue;
+    const entityType = row.entityKey.slice(0, sep);
+    const entityId = row.entityKey.slice(sep + 1);
+    const live = liveIds[entityType];
+    if (!live) continue; /* neznamy typ - konzervativne zustava */
+    if (live.has(entityId)) continue;
+    try {
+      const ok = await deleteAttachment(row.id, options);
+      if (ok) result.removed += 1;
+    } catch (err) {
+      result.errors.push({ id: row.id, message: (err && err.message) || "delete failed" });
+    }
+  }
+  return result;
 }
