@@ -1,9 +1,9 @@
 /* D94 - offline service worker. Vsechny znaky jsou ASCII, zakazane pomlcky
    U+2010 az U+2015 a U+2212 se sem nedostanou. Komentare cesky. */
-const CACHE = "papayai-c461475fda";
+const CACHE = "papayai-85b599d222";
 /* Cesty jsou scope-relative - appka zije pod /Papayai/ subpath na GitHub Pages
    a absolutni /app.js by precache addAll shodil (404 mimo scope). */
-const SHELL = ["./", "./index.html", "./app.ca3fed9a.js", "./app.c45aed95.css", "./manifest.json", "./icon.svg", "./icon-192.png"];
+const SHELL = ["./", "./index.html", "./app.11ce28df.js", "./app.c45aed95.css", "./manifest.json", "./icon.svg", "./icon-192.png"];
 
 /* Instalace predcacheje aplikanec shell a ihned se ujme kontroly. */
 self.addEventListener("install", (event) => {
