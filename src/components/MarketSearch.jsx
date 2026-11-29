@@ -40,14 +40,16 @@ export default function MarketSearch({ markets, query, onChange, onSelect }) {
         onChange={(e) => (onChange ? onChange(e.target.value) : undefined)}
         autoComplete="off"
       />
-      <button
-        type="button"
-        className="app-nav-btn market-search__clear"
-        aria-label="Clear search"
-        onClick={() => (onChange ? onChange("") : undefined)}
-      >
-        <X size={14} aria-hidden="true" />
-      </button>
+      {text ? (
+        <button
+          type="button"
+          className="app-nav-btn market-search__clear"
+          aria-label="Clear search"
+          onClick={() => (onChange ? onChange("") : undefined)}
+        >
+          <X size={14} aria-hidden="true" />
+        </button>
+      ) : null}
 
       {text ? (
         <div className="crypto-card market-search__results" role="listbox" aria-label="Market results">

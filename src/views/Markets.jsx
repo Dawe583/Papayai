@@ -80,12 +80,14 @@ export default function Markets() {
       </section>
 
       <section className="app-section" aria-label="Search markets">
-        <MarketSearch
-          markets={seznam}
-          query={query}
-          onChange={setQuery}
-          onSelect={vybrat}
-        />
+        <div className="app-card">
+          <MarketSearch
+            markets={seznam}
+            query={query}
+            onChange={setQuery}
+            onSelect={vybrat}
+          />
+        </div>
       </section>
 
       <section className="app-section" aria-label="Market panels">

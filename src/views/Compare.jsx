@@ -69,7 +69,7 @@ export default function Compare() {
         <p className="app-kpi-hint">Compare two coins over the last 7 days.</p>
       </div>
 
-      <div className="compare-controls">
+      <div className="compare-controls app-card">
         <CoinSelect
           id="compare-coin-a"
           label="Coin A"
@@ -97,7 +97,7 @@ export default function Compare() {
             <VolatilityBadge prices={pricesB} />
           </div>
 
-          <div className="compare-chart-wrap">
+          <div className="compare-chart-wrap app-card">
             <CompareChart
               pricesA={pricesA}
               pricesB={pricesB}

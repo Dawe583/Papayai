@@ -2,6 +2,7 @@
    hodnotou, zadne vymyslene udaje. UI anglicky, komentare cesky. Zadne
    zakazane pomlcky ani CJK. Barvy jen z design tokenu. */
 import { compact, percent } from "../data/format";
+import EmptyState from "./EmptyState";
 
 /* Paleta Apple tokenu bez zelene, kazdy usek ma odlisny odstin. */
 const PALETA = [
@@ -41,9 +42,10 @@ export default function AllocationChart({ rows }) {
   /* Bez pouzitelnych dat zadny graf ani legenda, jen stavovy text. */
   if (rady.length === 0) {
     return (
-      <div className="allocation-chart" role="img" aria-label="No allocation data.">
-        No allocation data.
-      </div>
+      <EmptyState
+        title="No allocation data."
+        detail="Holdings with a positive value will appear here."
+      />
     );
   }
 

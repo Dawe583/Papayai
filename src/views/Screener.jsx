@@ -26,13 +26,15 @@ export default function Screener() {
         <div className="app-section-head">
           <h2 id="screener-title">Market screener</h2>
         </div>
-        <ScreenerForm filters={filters} onChange={setFilters} />
+        <div className="app-card">
+          <ScreenerForm filters={filters} onChange={setFilters} />
+        </div>
       </section>
 
       <section className="app-section" aria-labelledby="screener-results-title">
-        <h2 id="screener-results-title" className="app-section-head">
-          Results
-        </h2>
+        <div className="app-section-head">
+          <h2 id="screener-results-title">Results</h2>
+        </div>
         <ScreenerResults markets={markets} filters={filters} onSelect={onSelect} />
       </section>
     </div>

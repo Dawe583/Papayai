@@ -8,6 +8,7 @@ import IndicatorPanel from "../components/IndicatorPanel";
 import TrendLine from "../components/TrendLine";
 import AlertForm from "../components/AlertForm";
 import AlertRow from "../components/AlertRow";
+import EmptyState from "../components/EmptyState";
 import { priceValues } from "../data/priceArray";
 import { useChart, useMarkets } from "../data/marketHooks";
 import { useMarket } from "../data/marketStore";
@@ -54,11 +55,11 @@ export default function CoinDetail() {
   /* Bez coin id zobrazíme jen výzvu s odkazem zpět na trhy. */
   if (!coinId) {
     return (
-      <div className="app-empty" role="status">
-        <p className="app-empty-detail">
-          Select a coin from <a href="#markets">Markets</a>.
-        </p>
-      </div>
+      <EmptyState
+        icon={Star}
+        title="No coin selected."
+        detail={<>Select a coin from <a href="#markets">Markets</a>.</>}
+      />
     );
   }
 

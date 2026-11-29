@@ -6,6 +6,7 @@
    anglicky. */
 import { useRef, useState } from "react";
 import { normalizeSeries, compareStats } from "../data/compare";
+import EmptyState from "./EmptyState";
 import { formatPercent } from "../data/format";
 import { hladkaCesta } from "../data/smoothPath";
 
@@ -69,9 +70,10 @@ export default function CompareChart({ pricesA, pricesB, symbolA, symbolB, heigh
   /* Bez radku nebo bez jedine platne hodnoty zadny graf, jen stavovy text. */
   if (rows.length === 0 || hodnoty.length === 0) {
     return (
-      <div className="compare-chart" role="img" aria-label="No comparison data.">
-        No comparison data.
-      </div>
+      <EmptyState
+        title="No comparison data."
+        detail="Pick two coins with price history to compare them."
+      />
     );
   }
 

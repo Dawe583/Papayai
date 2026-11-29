@@ -1,9 +1,10 @@
 /* D88 - watchlist. Filtruje predane trhy podle id ulozenych v market store.
    Vykresli jen data z props, zadne vymyslene hodnoty.
    UI anglicky, komentare cesky. Zadne zakazane pomlcky ani CJK. */
-import { ArrowDown, ArrowUp, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Bookmark, X } from "lucide-react";
 import { useMarket } from "../data/marketStore";
 import { formatPercent, formatPrice } from "../data/format";
+import EmptyState from "./EmptyState";
 
 /* Sipka a text zmeny za 24h. Pri chybejici nebo neplatne hodnote
    zustava jen text z formatovaciho helperu bez sipky. */
@@ -31,11 +32,11 @@ export default function Watchlist({ markets, onSelect }) {
 
   if (watched.length === 0) {
     return (
-      <div className="app-empty" role="status">
-        <p className="app-empty-detail">
-          Your watchlist is empty. Add a coin from Markets.
-        </p>
-      </div>
+      <EmptyState
+        icon={Bookmark}
+        title="Your watchlist is empty."
+        detail="Add a coin from Markets to track it here."
+      />
     );
   }
 

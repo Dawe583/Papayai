@@ -1,6 +1,9 @@
 /* D89 - seznam prave trendujicich minci. Vykresli jen predane polozky,
    zadne vymyslene hodnoty. UI anglicky, komentare cesky bez diakritiky.
    Zakazane pomlcky ani CJK se do souboru nedostanou. */
+import { Flame } from "lucide-react";
+import EmptyState from "./EmptyState";
+
 
 /* Jeden radek trending mince. Poradi, symbol, nazev, skore a pripadny
    obrazek. Klik odesle celou polozku, pokud je onSelect predan. */
@@ -41,9 +44,7 @@ export default function TrendingList({ items, loading, onSelect }) {
   /* Nacitani je samostatny stav, zadne casticove ci falesne radky. */
   if (loading) {
     return (
-      <div className="app-empty" role="status" aria-label="Loading trending coins">
-        <p className="app-empty-detail">Loading trending coins...</p>
-      </div>
+      <EmptyState title="Loading trending coins..." />
     );
   }
 
@@ -52,9 +53,11 @@ export default function TrendingList({ items, loading, onSelect }) {
 
   if (seznam.length === 0) {
     return (
-      <div className="app-empty" role="status">
-        <p className="app-empty-detail">No trending coins.</p>
-      </div>
+      <EmptyState
+        icon={Flame}
+        title="No trending coins."
+        detail="Trending coins will appear here once market data loads."
+      />
     );
   }
 

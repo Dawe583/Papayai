@@ -3,6 +3,7 @@
    ani CJK. Smer PnL nese hint s sipkou, ne barva: StatTile zna jen
    odstiny lime/cyan/violet, odstin danger nema. */
 import StatTile from "./StatTile";
+import EmptyState from "./EmptyState";
 import { formatPercent, formatPrice } from "../data/format";
 
 /* Rozvrzeni ctiri dlazdic v rade. */
@@ -25,9 +26,10 @@ export default function PortfolioSummary({ stats }) {
 
   if (rows.length === 0) {
     return (
-      <div className="portfolio-summary app-label" role="status">
-        No holdings yet.
-      </div>
+      <EmptyState
+        title="No holdings yet."
+        detail="Add your first holding below to see portfolio statistics."
+      />
     );
   }
 

@@ -8,6 +8,7 @@ import { useMarket } from "../data/marketStore";
 import { checkAlerts, summarizeAlerts } from "../data/alerts";
 import Watchlist from "../components/Watchlist";
 import AlertRow from "../components/AlertRow";
+import EmptyState from "../components/EmptyState";
 
 /* Pole z hooku muze chybet nebo mit jiny typ, vzdy vratime pole. */
 function seznam(arr) {
@@ -86,9 +87,11 @@ export default function WatchlistView() {
             ))}
           </div>
         ) : (
-          <div className="app-empty" role="status">
-            <p className="app-empty-detail">No price alerts configured.</p>
-          </div>
+          <EmptyState
+            icon={Bell}
+            title="No price alerts configured."
+            detail="Set an alert on a coin detail page to watch its price."
+          />
         )}
       </section>
     </div>
