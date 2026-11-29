@@ -20,6 +20,8 @@ import { readMarketState, writeMarketState, MARKET_STORAGE_KEY } from "../data/m
 import { scopedStorage } from "../data/storageScope";
 import { downloadText, toJSON } from "../data/export";
 import { localDate, validateWorkspaceBackup } from "../data/records";
+import { getSupabase } from "../data/client";
+import { fetchServerIds } from "../data/supabaseSync";
 import AppearanceStudio from "../components/AppearanceStudio";
 import CompanyProfileCard from "../components/CompanyProfileCard";
 import Card from "../components/Card";
@@ -27,7 +29,7 @@ import SupabaseCloudPanel from "../components/SupabaseCloudPanel";
 import MorningBriefCard from "../components/MorningBriefCard";
 import TeamPanel from "../components/TeamPanel";
 import FioBankPanel from "../components/FioBankPanel";
-import { cleanupOrphanAttachments, listAllAttachments } from "../data/vault";
+import { cleanupOrphanAttachments, exportVaultAttachments, importVaultAttachments, listAllAttachments } from "../data/vault";
 
 const PORTFOLIO_KEY = "papayai-portfolio-v1";
 
@@ -181,14 +183,18 @@ export default function Settings() {
     [pocty]
   );
 
-  const exportovatZalohu = () => {
+  const exportovatZalohu = async () => {
     setBackupError("");
+    /* Vault prilohy jdou do zalohy jako base64 (review misc medium) - bez nich
+       by obnova na novem zarizeni ztratila vsechny doklady a uctenky. */
+    const vault = await exportVaultAttachments({ accountScope: userId });
     const snapshot = {
       version: 1,
       exportedAt: new Date().toISOString(),
       storeData: data,
       marketData: readMarketState(userId),
       portfolioHoldings: readHoldings(userId),
+      vaultAttachments: vault.attachments,
     };
     downloadText(
       toJSON(snapshot),
@@ -244,7 +250,7 @@ export default function Settings() {
     reader.readAsText(file);
   };
 
-  const potvrditObnovu = () => {
+  const potvrditObnovu = async () => {
     const overeno = pendingBackup;
     setPendingBackup(null);
     if (!overeno) return;
@@ -258,8 +264,46 @@ export default function Settings() {
     } catch {
       /* soukromy rezim - obnovi se alespon pamet store */
     }
-    replaceAllData(overeno.storeData);
+    /* Server-only radky (review store medium reziduum): bez serverIds by
+       restore nemazal radky existujici jen na serveru (vznikle na jinem
+       zarizeni po poslednim syncu) a po pushu by zily dal. Best-effort:
+       offline nebo bez klienta restore probehne jen z lokalniho snapshotu. */
+    let serverIds = null;
+    const supa = getSupabase();
+    if (supa) {
+      const idsRes = await fetchServerIds(supa).catch(() => null);
+      if (idsRes && idsRes.ids) {
+        serverIds = idsRes.ids;
+        if (!idsRes.ok) {
+          notify("Some server rows could not be checked - restore continues with local data only.", "warning");
+        }
+      } else {
+        notify("Server unreachable - rows existing only in the cloud will not be removed by this restore.", "warning");
+      }
+    }
+    replaceAllData(overeno.storeData, { serverIds });
     window.dispatchEvent(new Event("storage"));
+    /* Vault prilohy z backupu (review misc medium). Nasazujeme additive -
+       mazat prilohy, ktere v zaloze nejsou, by pri restore ze stareho
+       souboru ireversibilne zabilo novejsi doklady; orphans resi
+       cleanupOrphanAttachments. Import bezi asynchronne, restore store
+       je hotovy okamzite. */
+    if (Array.isArray(overeno.vaultAttachments) && overeno.vaultAttachments.length > 0) {
+      importVaultAttachments(overeno.vaultAttachments, { accountScope: userId })
+        .then((vysledek) => {
+          if (vysledek.errors.length > 0) {
+            notify(
+              "Attachments restored: " + vysledek.imported + ", failed: " + vysledek.errors.length + ".",
+              "warning"
+            );
+          } else {
+            notify("Attachments restored: " + vysledek.imported + ".", "success");
+          }
+        })
+        .catch(() => {
+          notify("Attachment restore failed - records were restored, vault imports can be retried.", "error");
+        });
+    }
   };
 
   const potvrditVymazani = () => {
@@ -300,12 +344,11 @@ export default function Settings() {
               ))}
             </div>
 
-            {/* Vault prilohy (doklady, uctenky) nejsou soucasti zalohy - ziji
-                v IndexedDB vaultu a jejich binarni obsah by zalohu neumerne
-                zvetsoval. Uzivatel musi vedet, ze pri restore na cistem
-                zarizeni prilohy chybi (review data medium). */}
+            {/* Vault prilohy jsou soucasti zalohy - serializovane
+                base64 v JSON. Obnova je additive (nemaze novejsi doklady),
+                orphans uklizi cleanupOrphanAttachments (review data medium). */}
             <p className="app-kpi-hint" role="note">
-              Backups include records and settings only - vault attachments (receipts, documents) are not exported.
+              Backups include records, settings and vault attachments (receipts, documents) serialized as base64 - expect larger files with many scans.
             </p>
 
             {/* Orphan attachments: smazana zakazka/platba/klient nechava

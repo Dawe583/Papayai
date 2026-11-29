@@ -301,10 +301,14 @@ export function toDbRow(collection, record, options = {}) {
       zdroj: textOrNull(r.zdroj),
       vazba: textOrNull(r.vazba),
       kdo: strOrEmpty(r.kdo),
-      /* kdy je business datum aktivity - nesmi se vymyslet na "dnes".
-       Fallback zmeneno zachovava legacy importy, chybejici = null
-       (sloupec je nullable date, issue #54). */
-      kdy: isoOrNull(r.kdy || r.cas || r.zmeneno),
+      /* Business cas aktivity patri do sloupce `cas` - ten v tabulce zapisy
+       existuje (nullable timestamptz). Sloupec `kdy` v produkcni databazi
+       VUBEC NENI (overeno information_schema 30.11.) - zapis kdy PostgREST
+       pri upsertu potichu zahazoval, takze se business cas poznamek na
+       server nikdy nedostal a po pullu ho maskovalo zmeneno (edit time
+       masquerading jako note time, review sync low). Fallback zmeneno jen
+       pro legacy importy, ktere cas opravdu nemaji. */
+      cas: isoOrNull(r.kdy || r.cas || r.zmeneno),
       data: baseData,
     };
   }
@@ -1097,6 +1101,44 @@ export async function pullAllCollections(supabaseClient) {
     collections,
     errors,
   };
+}
+
+/* Nacte jen id serverovych radku pro vsechny sync kolekce. Lehci nez plny
+   pull - pouziva se v restore zalohy, aby se vygenerovaly tombstony i za
+   radky, ktere lokalne nikdy nebyly (vznikly na jinem zarizeni po poslednim
+   syncu). Bez nich by restore techto radku nechal zit a po pushi by se
+   objevily zpet vsechny (review store medium reziduum). */
+export async function fetchServerIds(supabaseClient) {
+  if (!supabaseClient || typeof supabaseClient.from !== "function") {
+    return { ok: false, ids: {}, error: "Supabase is not configured." };
+  }
+  const ids = {};
+  const errors = [];
+  const PAGE = 1000;
+  for (const col of SYNC_ORDER) {
+    const table = SYNC_TABLES[col];
+    const set = new Set();
+    let fetchError = null;
+    try {
+      for (let from = 0; ; from += PAGE) {
+        const { data, error } = await supabaseClient.from(table).select("id").range(from, from + PAGE - 1);
+        if (error) {
+          fetchError = error;
+          break;
+        }
+        const batch = Array.isArray(data) ? data : [];
+        for (const row of batch) {
+          if (row && row.id != null) set.add(String(row.id));
+        }
+        if (batch.length < PAGE) break;
+      }
+    } catch (err) {
+      fetchError = err;
+    }
+    if (fetchError) errors.push(table + ": " + (fetchError.message || "load failed"));
+    ids[col] = set;
+  }
+  return { ok: errors.length === 0, ids, errors };
 }
 
 /* Read-only fallback/merge pro li_leads kdyz je uzivatel prihlaseny. */

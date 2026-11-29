@@ -19,6 +19,43 @@ function kladneCislo(hodnota) {
   return Number.isFinite(hodnota) && hodnota > 0 ? hodnota : null;
 }
 
+/* Dnesni datum YYYY-MM-DD v lokalnim casu. Kopie zapisu z records.localDate,
+   portfolio je ale listovy modul a na records nezavisi. */
+function dnes() {
+  const d = new Date();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return d.getFullYear() + "-" + month + "-" + day;
+}
+
+/* Nejstarsi smysluplna nakupni cena - genesis blok bitcoinu. Drzba mince
+   pred timto datem neexistuje, takovy zaznam je chyba vstupu. */
+const MIN_HOLDING_DATE = "2009-01-03";
+
+/* Skutecne kalendarni datum RRRR-MM-DD. Stejna kontrola jako jeDatum
+   v records.js, ktera se pouziva ve vsech formularovych validacich. */
+function jeKalendariDatum(value) {
+  if (typeof value !== "string") return false;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!m) return false;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return (
+    d.getUTCFullYear() === Number(m[1]) &&
+    d.getUTCMonth() === Number(m[2]) - 1 &&
+    d.getUTCDate() === Number(m[3])
+  );
+}
+
+/* Platne datum nakupu drzby: kalendarni datum mezi bitcoin genesi a dneskem
+   vcetne. Budoucnost ani obdobi pred vznikem krypta je nesmyslny vstup.
+   Review low: datum dosud nebylo validovane a vadne hodnoty vlezly do
+   store - razeni vypoctu i export CSV pak nesly necitatelne hodnoty. */
+export function isValidHoldingDate(date) {
+  if (!jeKalendariDatum(date)) return false;
+  /* Porovnani retezcu je spravne pro YYYY-MM-DD a neni zavisle na zone. */
+  return date >= MIN_HOLDING_DATE && date <= dnes();
+}
+
 /* Cteni drzeb z localStorage. Chybi-li zaznam nebo je poskozeny, vratime
    prazdne pole. Try/catch kryje private mode, kde je localStorage
    nedostupny. Zadna predvyplnena data. */
@@ -53,6 +90,9 @@ export function addHolding(list, holding) {
   const mnozstvi = kladneCislo(amount);
   const nakup = kladneCislo(priceBuy);
   if (mnozstvi === null || nakup === null) return seznam(list);
+  /* Review low: vadne datum nikdy nedojde do store, stejne jako vadne
+     mnozstvi ci cena. Pozice bez data nema pro PnL zaznam vyznam. */
+  if (!isValidHoldingDate(date)) return seznam(list);
   const drzba = {
     id: "holding-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
     coinId,
@@ -124,3 +164,4 @@ export function portfolioStats(holdings, markets) {
 
   return { totalValue, totalCost, totalPnl, pnlPct, rows: rady };
 }
+

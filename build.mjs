@@ -68,10 +68,17 @@ if (WATCH) {
 }
 
 /* Chybejici VITE_ promenne se jinak potichu zapekou jako prazdne stringy
-   do produkcniho bundle a Supabase sync pak zdrcne funguje. Jen varovani,
-   ne fail - lokalni offline build bez backendu je legitimni rezim. */
+   do produkcniho bundle a Supabase sync pak zdrcne funguje (review infra
+   low). Lokalne jen varovani - offline build bez backendu je legitimni
+   rezim. Na Vercelu (VERCEL=1) je to ale vzdy chyba konfigurace projektu:
+   failneme build misto nasazeni rozbité produkce. */
 for (const envName of ["VITE_SUPABASE_URL", "VITE_SUPABASE_ANON_KEY"]) {
   if (!process.env[envName]) {
+    if (process.env.VERCEL) {
+      throw new Error(
+        "build failed: " + envName + " is missing in the Vercel project environment - refusing to deploy a build without cloud sync"
+      );
+    }
     console.warn("build warning: chybi", envName, "- do bundle se zapece prazdny retezec, cloud sync bude vypnuty");
   }
 }

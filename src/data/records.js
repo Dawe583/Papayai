@@ -183,7 +183,7 @@ export function mergeCollection(local, server, options = {}) {
    se po pushu znovu objevil na serveru i na ostatnich zarizenich. Fronta se
    buduje od nuly, stare pending mutace se zahazuji (review store medium).
    Cista funkce: vraci pole {collection, id, op, record} veci k enqueue. */
-export function buildRestoreOutboxPlan(previous, restored, collections) {
+export function buildRestoreOutboxPlan(previous, restored, collections, serverIds) {
   const plan = [];
   const keys = Array.isArray(collections) ? collections : [];
   for (const collection of keys) {
@@ -210,6 +210,23 @@ export function buildRestoreOutboxPlan(previous, restored, collections) {
         op: "remove",
         record: { id: row.id, smazano: true },
       });
+    }
+    /* Server-only radky (review store medium reziduum): radek vznikly na
+       jinem zarizeni po poslednim syncu v previous neni, takze by tombstone
+       nedostal a po pushu by zil dal. Volitelny ctyrty parametr serverIds
+       (Set id per kolekce z fetchServerIds) je pokryje. Best-effort: bez
+       serverIds se chovani nemeni. */
+    const serverSet = serverIds && serverIds[collection];
+    if (serverSet && typeof serverSet.has === "function") {
+      for (const id of serverSet) {
+        if (backupIds.has(String(id))) continue;
+        plan.push({
+          collection,
+          id: String(id),
+          op: "remove",
+          record: { id: String(id), smazano: true },
+        });
+      }
     }
   }
   return plan;
@@ -1405,11 +1422,29 @@ export function validateWorkspaceBackup(rawJson) {
     portfolioHoldings = parsed.portfolioHoldings.map((h) => ({ ...h }));
   }
 
+  /* Vault prilohy (review misc medium): volitelne pole, starsi zalohy ho
+     nemaji - chybejici znamena null (nic se neobnovi), pritomne musi byt
+     pole validnich serializovanych zaznamu. dataBase64 bez obsahove kontroly
+     - dekodovani probehne az pri importu, vadne polozky se preskoci. */
+  let vaultAttachments = null;
+  if (maObalku && parsed.vaultAttachments !== undefined && parsed.vaultAttachments !== null) {
+    if (!Array.isArray(parsed.vaultAttachments)) {
+      return { ok: false, error: "Vault attachments in backup must be an array." };
+    }
+    for (const entry of parsed.vaultAttachments) {
+      if (!jeProstyObjekt(entry) || typeof entry.id !== "string" || typeof entry.dataBase64 !== "string") {
+        return { ok: false, error: "Vault attachments in backup contain an invalid record." };
+      }
+    }
+    vaultAttachments = parsed.vaultAttachments.map((entry) => ({ ...entry }));
+  }
+
   return {
     ok: true,
     storeData,
     marketData,
     portfolioHoldings,
+    vaultAttachments,
   };
 }
 

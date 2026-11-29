@@ -14,17 +14,39 @@ const MAP = [
 /* Zakladni URL pro dalsi CoinGecko endpointy, take bez klice. */
 const BASE = "https://api.coingecko.com/api/v3";
 
+/* Cele cislo oriznute do rozsahu; neciselny vstup dostane vychozi hodnotu.
+   Slouzi pro clamping parametru dotazu, ktere se jinak interpolovaly do
+   URL nekontrolovane (review low). */
+function clampInt(value, min, max, fallback) {
+  if (!Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, Math.trunc(value)));
+}
+
+/* Konecne cislo, jinak null. Neciselne hodnoty z API se nepropaguji do UI
+   jako pravdive ceny (review low per-coin resilience). */
+function finiteOrNull(value) {
+  return Number.isFinite(value) ? value : null;
+}
+
 export async function fetchCrypto() {
   const res = await fetch(API, { headers: { accept: "application/json" } });
   if (!res.ok) throw new Error("Rates unavailable");
   const raw = await res.json();
+  /* Review low: error-shaped ci uplne vadne telo se drive tise zmenilo
+     v same null ceny - uzivatel videl prazdne hodnoty bez chyby. Malformed
+     odpoved je chyba endpointu a hlasi se, at ji muze UI zobrazit.
+     CoinGecko vraci pro rate-limit telo {status:{error_code,...}}. */
+  if (!raw || typeof raw !== "object" || Array.isArray(raw) || raw.status) {
+    throw new Error("Rates unavailable");
+  }
   return MAP.map((coin) => {
-    const r = raw[coin.id] || {};
+    /* Vadny zaznam jednoho coinu se preskoci (null), ostatni mince zustanou. */
+    const r = raw[coin.id] && typeof raw[coin.id] === "object" ? raw[coin.id] : {};
     return {
       ...coin,
-      czk: r.czk ?? null,
-      usd: r.usd ?? null,
-      change: r.usd_24h_change ?? null,
+      czk: finiteOrNull(r.czk),
+      usd: finiteOrNull(r.usd),
+      change: finiteOrNull(r.usd_24h_change),
     };
   });
 }
@@ -84,17 +106,22 @@ function cachedFetch(key, producer) {
 
 /* Seznam trhu, volitelna mena, pocet a stranka, chybejici pole jako null. */
 export async function fetchMarkets({ vsCurrency = "usd", perPage = 50, page = 1 } = {}) {
+  /* Review low: hodnoty se interpolovaly primo do URL. CoinGecko povoluje
+     per_page 1-250, page je kladne cele cislo; neciselny vstup dostane
+     vychozi hodnotu, aby nedoslo k poskozene adrese. */
+  const size = clampInt(perPage, 1, 250, 50);
+  const stranka = clampInt(page, 1, Number.MAX_SAFE_INTEGER, 1);
   const path =
     "/coins/markets?vs_currency=" +
     encodeURIComponent(vsCurrency) +
     "&order=market_cap_desc&per_page=" +
-    perPage +
+    size +
     "&page=" +
-    page +
+    stranka +
     "&sparkline=true&price_change_percentage=24h,7d";
   let raw;
   try {
-    raw = await cachedFetch("markets:" + vsCurrency + ":" + perPage + ":" + page, () =>
+    raw = await cachedFetch("markets:" + vsCurrency + ":" + size + ":" + stranka, () =>
       getJson(path, "Markets unavailable")
     );
   } catch {
@@ -193,11 +220,14 @@ export async function fetchGlobal() {
 
 /* Historie ceny, kapitalizace a objemu za vybrany pocet dnu. */
 export async function fetchChart(id, days = 7) {
+  /* Review low: days se interpolovalo bez kontroly. Free tier CoinGecko
+     market_chart vraci pro vetsi rozsahy chybu, proto clamp 1-365. */
+  const dny = clampInt(days, 1, 365, 7);
   const path =
     "/coins/" +
     encodeURIComponent(id) +
     "/market_chart?vs_currency=usd&days=" +
-    days;
+    dny;
   const raw = await getJson(path, "Chart unavailable");
   const d = raw || {};
   return {

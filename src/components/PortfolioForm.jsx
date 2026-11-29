@@ -3,6 +3,7 @@
    Vstup se ověří před zavoláním onAdd, uložení obstarává nadřazená vrstva. */
 import { useEffect, useMemo, useState } from "react";
 import { coinOptions } from "../data/converter";
+import { isValidHoldingDate } from "../data/portfolio";
 
 /* Dnešní datum ve formátu YYYY-MM-DD, vhodné pro input type="date". */
 function today() {
@@ -42,6 +43,17 @@ export default function PortfolioForm({ markets, onAdd }) {
     }
     if (selectedId === "") {
       setError("Select a coin.");
+      return;
+    }
+    /* Review low: datum nakupu se drive nikdy nevalidovalo, prazdne ci
+       vadne hodnoty vlezly do store. Kontrola je sdilena se store vrstvou,
+       hlasky jsou anglicky jako ostatni validace formulare. */
+    if (!isValidHoldingDate(date)) {
+      if (date.trim() !== "" && date > today()) {
+        setError("Buy date cannot be in the future.");
+      } else {
+        setError("Date must be a valid date in the format YYYY-MM-DD.");
+      }
       return;
     }
 

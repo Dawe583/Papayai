@@ -15,6 +15,11 @@ export default function Trends() {
   const [trending, setTrending] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  /* Review low: selhany fetch koncil tise v prazdnych stavech bez moznosti
+     opakovat. Problem se hlasi a retry znovu spusti cely dotaz pres citac
+     pokusu - stejny vzor jako ratesAttempt v Dashboardu. */
+  const [problem, setProblem] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -29,14 +34,14 @@ export default function Trends() {
         if (sentimentResult.status === "fulfilled") setSentiment(sentimentResult.value);
         if (trendingResult.status === "fulfilled") setTrending(trendingResult.value);
         if (categoriesResult.status === "fulfilled") setCategories(categoriesResult.value);
-        setLoading(false);
+        setProblem(vysledky.some((vysledek) => vysledek.status === "rejected"));
       }
     );
 
     return () => {
       alive = false;
     };
-  }, []);
+  }, [attempt]);
 
   /* Vyber otevre detail mince pres hash, zadnou novou trasu nevymyslime. */
   function otevrit(item) {
@@ -44,9 +49,25 @@ export default function Trends() {
     if (id == null) return;
     window.location.hash = "#coin/" + id;
   }
+  function zkusitZnovu() {
+    setProblem(false);
+    setLoading(true);
+    setAttempt((n) => n + 1);
+  }
 
   return (
     <div className="trends-view">
+      {problem ? (
+        <div className="crypto-card" role="alert">
+          <div className="crypto-card__item" style={{ gridColumn: "1 / -1" }}>
+            <span className="crypto-card__change">Some market data failed to load</span>
+            <button type="button" className="app-nav-btn" onClick={zkusitZnovu}>
+              Retry
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       <section className="app-section" aria-labelledby="sentiment-title">
         <div className="app-section-head">
           <h2 id="sentiment-title">Market sentiment</h2>

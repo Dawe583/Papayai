@@ -121,6 +121,69 @@ test("createResource: hidden document skips the tick entirely", async () => {
   await new Promise((r) => setTimeout(r, 0));
   assert.equal(calls, 1);
 });
+test("createResource: visible-again event runs an immediate tick while subscribed", async () => {
+  /* Review low: skryty tab tick preskoci, takze po navratu byvaji data
+     zastarala bez indikace. Zviditelneni tabu ma spustit okamzity refresh,
+     ne cekat az na dalsi interval. */
+  let hiddenNow = true;
+  let visibilityHandler = null;
+  let calls = 0;
+  const res = createResource({
+    fetcher: () => {
+      calls += 1;
+      return Promise.resolve(calls);
+    },
+    intervalMs: 60000,
+    setIntervalFn: () => 1,
+    clearIntervalFn: () => {},
+    isHidden: () => hiddenNow,
+    addVisibilityListener: (fn) => {
+      visibilityHandler = fn;
+      return () => {
+        visibilityHandler = null;
+      };
+    },
+  });
+  const off = res.subscribe(() => {});
+  assert.equal(calls, 0, "hidden tab nic nestahuje");
+  hiddenNow = false;
+  assert.equal(typeof visibilityHandler, "function", "listener je registrovan se subscription");
+  visibilityHandler();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(calls, 1, "zviditelneni okamzite fetchnuje");
+  assert.equal(res.snapshot().data, 1);
+  visibilityHandler();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(calls, 2);
+  off();
+  assert.equal(visibilityHandler, null, "posledni unsubscribe odhlasi listener");
+});
+
+test("createResource: visible-again event is a no-op while still hidden", async () => {
+  /* visibilitychange se muze vyvolat i pri prechodu mezi stavy pozadi;
+     ve skrytem tabu se tick spoustet nesmi. */
+  let hiddenNow = true;
+  let visibilityHandler = null;
+  let calls = 0;
+  const res = createResource({
+    fetcher: () => {
+      calls += 1;
+      return Promise.resolve(1);
+    },
+    intervalMs: 60000,
+    setIntervalFn: () => 1,
+    clearIntervalFn: () => {},
+    isHidden: () => hiddenNow,
+    addVisibilityListener: (fn) => {
+      visibilityHandler = fn;
+      return () => {};
+    },
+  });
+  res.subscribe(() => {});
+  visibilityHandler();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(calls, 0);
+});
 
 test("createResource: fetch failure lands in error, data stays untouched", async () => {
   const res = createResource({

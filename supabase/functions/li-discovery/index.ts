@@ -129,7 +129,13 @@ Deno.serve(async (request: Request) => {
     const accounts = bound.filter(a => a && a.active && !a.smazano && a.owner_user_id && (scheduler || a.owner_user_id === uid));
     if (!accounts.length) return json({ error: 'Discovery account owner required' }, 403);
     const missing = required.filter(key => !runtimeEnv[key]?.trim());
-    if (missing.length) return json({ error: 'Backend configuration incomplete', missing }, 503);
+    // Klient dostane jen generickou hlasku; seznam chybejicich klicu by
+    // prozradil interni konfiguraci backendu (review low). Detail zustava
+    // v serverovem logu pro operatora.
+    if (missing.length) {
+      console.error('li-discovery missing configuration keys: ' + missing.join(', '));
+      return json({ error: 'Backend configuration incomplete' }, 503);
+    }
     if (body.action === 'health') return json({ ready: true, execution: 'papayai_backend' });
     if (body.action && body.action !== 'run') return json({ error: 'Unknown action' }, 400);
     if (!scheduler && await client(bearer!).rpc('li_request_hunt', {}) !== true) return json({ error: 'Discovery was not requested. Check Hunting, Stop all and sender ownership. A request may already be pending; wait at least 60 seconds before retrying.' }, 409);

@@ -68,6 +68,66 @@ test("fetchCrypto: failed request reports Rates unavailable", async () => {
   sit({});
   await assert.rejects(fetchCrypto(), { message: "Rates unavailable" });
 });
+test("fetchCrypto: malformed whole body rejects instead of nulling every rate", async () => {
+  /* Review low: error-shaped odpoved se drive tise zmenila v same null
+     ceny - uzivatel videl prazdne hodnoty bez jakekoli chyby. Error-shaped
+     telo je chyba endpointu a ma se hlasit. */
+  for (const body of [
+    { status: { error_code: 429, error_message: "rate limited" } },
+    ["not", "an", "object"],
+    "string body",
+  ]) {
+    sit({ coingecko: body });
+    await assert.rejects(fetchCrypto(), { message: "Rates unavailable" });
+  }
+});
+
+test("fetchCrypto: malformed per-coin fields become null, valid coins survive", async () => {
+  /* Review low per-coin resilience: jeden vadny zaznam nesmi znehodnotit
+     ostatni mince ani propustit neciselne hodnoty do UI. */
+  sit({
+    coingecko: {
+      bitcoin: { czk: "garbage", usd: NaN, usd_24h_change: null },
+      ethereum: { czk: 50000, usd: 2000, usd_24h_change: 1.5 },
+      solana: null,
+    },
+  });
+  const out = await fetchCrypto();
+  assert.deepEqual(out[0], { id: "bitcoin", symbol: "BTC", name: "Bitcoin", czk: null, usd: null, change: null });
+  assert.deepEqual(out[1], { id: "ethereum", symbol: "ETH", name: "Ethereum", czk: 50000, usd: 2000, change: 1.5 });
+  assert.deepEqual(out[2], { id: "solana", symbol: "SOL", name: "Solana", czk: null, usd: null, change: null });
+});
+
+test("fetchMarkets: perPage and page are clamped into the API bounds", async () => {
+  /* Review low: perPage/page se interpolovaly primo do URL. CoinGecko
+     akceptuje per_page 1-250, page je kladne cele cislo. */
+  sit({ coingecko: [] });
+  await fetchMarkets({ perPage: 99999, page: 0 });
+  assert.match(adresy[0], /per_page=250/);
+  assert.match(adresy[0], /[?&]page=1/);
+  sit({ coingecko: [] });
+  await fetchMarkets({ perPage: 0, page: -5 });
+  assert.match(adresy[0], /per_page=1/);
+  assert.match(adresy[0], /[?&]page=1/);
+  sit({ coingecko: [] });
+  await fetchMarkets({ perPage: "junk", page: NaN });
+  assert.match(adresy[0], /per_page=50/);
+  assert.match(adresy[0], /[?&]page=1/);
+});
+
+test("fetchChart: days is clamped to a positive integer within API bounds", async () => {
+  /* Review low: days se interpolovalo do URL bez kontroly. CoinGecko
+     market_chart akceptuje max 365 dni na free tieru. */
+  sit({ coingecko: {} });
+  await fetchChart("a", 99999);
+  assert.match(adresy[0], /days=365/);
+  sit({ coingecko: {} });
+  await fetchChart("a", 0);
+  assert.match(adresy[0], /days=1/);
+  sit({ coingecko: {} });
+  await fetchChart("a", "junk");
+  assert.match(adresy[0], /days=7/);
+});
 
 /* --- fetchMarkets --- */
 

@@ -189,14 +189,41 @@ export function StoreProvider({ children }) {
     /* Cross-tab obrana (review sync high, 2026-11): pri merge=true se tesne
        pred zapisem znovu precte storage a polozky druheho tabu se do vysledku
        slouci by-key - bez toho by soubezny read-modify-write dvou tabu ztratil
-       jeden zapis. Race window se zmensi na synchronni JS blok, ktery je
-       nepreemptivni, takze mutex (BroadcastChannel) neni potreba. Enqueue
-       writey merguji; restore/clear a reconcile po flushi zapisuji absolutni
-       stav s merge=false, protoze merge by zresurrectoval acknute polozky
-       trvale. Vraci skutecne zapsanou frontu, aby setPendingCount pocital
-       ze spravne delky. */
-    const finalBox = merge ? mergeOutboxEntries(readOutbox(storage), box) : box;
-    const ok = writeOutbox(finalBox, storage);
+       jeden zapis. Enqueue writey merguji; restore/clear a reconcile po flushi
+       zapisuji absolutni stav s merge=false, protoze merge by zresurrectoval
+       acknute polozky trvale. Vraci skutecne zapsanou frontu, aby
+       setPendingCount pocital ze spravne delky.
+       Verify-repair (review sync medium reziduum): same-origin taby mohou
+       bezet v ruznych procesech, takze read-modify-write nad storage service
+       neni atomicky ani v jednom JS tasku - teoreticke mikrosekundove okno
+       zustava. Po zapisu proto znovu precteme storage a kdyz nas zapis
+       nekdo prepsal (klice nasi fronty chybi), merge+write zopakujeme.
+       Max 3 pokusy, vsechno synchronni: okno ztraty se zmensi na soubezne
+       zapisy ve stejne mikrosekunde, coz je pod praktickou meritelnosti.
+       Formalni mutex nad localStorage neexistuje (Web Locks jsou async a
+       outbox API je sync) - tohle je korektnostni oprava, ne prevence. */
+    if (!merge) {
+      const okDirect = writeOutbox(box, storage);
+      if (!okDirect && !outboxWarned.current) {
+        outboxWarned.current = true;
+        notify("Changes can't be saved permanently in this browser session - they may be lost when the tab closes.", "error");
+      }
+      return box;
+    }
+    let finalBox = mergeOutboxEntries(readOutbox(storage), box);
+    let ok = writeOutbox(finalBox, storage);
+    for (let attempt = 0; ok && attempt < 3; attempt += 1) {
+      const after = readOutbox(storage);
+      const afterKeys = new Set(
+        after.map((x) => x && (x.key || x.collection + ":" + x.id)).filter(Boolean)
+      );
+      const missing = finalBox.some(
+        (x) => x && !afterKeys.has(x.key || x.collection + ":" + x.id)
+      );
+      if (!missing) break;
+      finalBox = mergeOutboxEntries(after, finalBox);
+      ok = writeOutbox(finalBox, storage);
+    }
     if (!ok && !outboxWarned.current) {
       outboxWarned.current = true;
       notify("Changes can't be saved permanently in this browser session - they may be lost when the tab closes.", "error");
@@ -454,6 +481,30 @@ export function StoreProvider({ children }) {
             pushed > 0 ? "Synced " + pushed + " queued change(s)" : "Synced with Supabase",
             "success"
           );
+        }
+        /* Automaticke uklizeni orphan priloh (review misc low): smazana
+           entita nechava prilohy v IndexedDB vaultu, protoze entities na
+           vault nevidi. Bez automatickeho sweepu by bloby zraly kvotu
+           navzdy - rucni cleanup v Settings existuje, ale nikdo ho nespusti.
+           Bezpecne misto: po uspesnem syncu je lokalni store cerstvy sluc
+           lokalniho i serveru, takze "entita neexistuje" je pravda, ne
+           nacteni do poloviny. Jednou za session (fire-and-forget, chyby
+           sync neshodi). */
+        if (!vaultSweepDone) {
+          vaultSweepDone = true;
+          Promise.resolve()
+            .then(() =>
+              cleanupOrphanAttachments(dataRef.current, { accountScope: userId })
+            )
+            .then((sweep) => {
+              if (sweep && sweep.removed > 0) {
+                notify("Vault cleanup removed " + sweep.removed + " orphaned attachment(s).", "info");
+              }
+            })
+            .catch(() => {
+              /* sweep je best-effort uklid - nesmi shodit sync */
+              vaultSweepDone = false;
+            });
         }
         return { ok: true, flushedCount: flushRes.flushedCount };
       } catch (err) {
@@ -933,7 +984,7 @@ export function StoreProvider({ children }) {
     return true;
   };
 
-  const replaceAllData = (nextData) => {
+  const replaceAllData = (nextData, options = {}) => {
     resetEpoch.current += 1;
     const src = nextData && typeof nextData === "object" ? nextData : {};
     const next = { ...EMPTY };
@@ -960,7 +1011,7 @@ export function StoreProvider({ children }) {
        uplny snapshot: radky, ktere lokalne existovaly, ale v zaloze chybi,
        se maji smazat - jinak by se po pushu objevily zpet na serveru i na
        ostatnich zarizenich. Generujeme pro ne tombstones. */
-    const plan = buildRestoreOutboxPlan(previous, next, Object.keys(SYNC_TABLES));
+    const plan = buildRestoreOutboxPlan(previous, next, Object.keys(SYNC_TABLES), options.serverIds);
     let box = [];
     for (const entry of plan) {
       box = enqueueOutbox(box, entry, now);

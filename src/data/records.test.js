@@ -1212,6 +1212,48 @@ test("buildRestoreOutboxPlan: radky zalohy jdou jako update, chybejici jako tomb
   assert.equal(plan2[0].op, "remove");
 });
 
+test("buildRestoreOutboxPlan: serverIds generuji tombstony za server-only radky", () => {
+  const restored = {
+    clients: [{ id: "c-keep", jmeno: "Stary", zmeneno: "2026-11-28T00:00:00.000Z" }],
+  };
+  const serverIds = {
+    clients: new Set(["c-keep", "c-cloud-only"]),
+  };
+  const plan = buildRestoreOutboxPlan({ clients: [] }, restored, ["clients"], serverIds);
+  const ops = plan.map((p) => p.op + ":" + p.id).sort();
+  assert.deepEqual(ops, ["remove:c-cloud-only", "update:c-keep"]);
+  /* Bez serverIds se chovani nemeni - zadny tombstone za cloud-only. */
+  const planBez = buildRestoreOutboxPlan({ clients: [] }, restored, ["clients"]);
+  assert.deepEqual(planBez.map((p) => p.op + ":" + p.id), ["update:c-keep"]);
+  /* Server radek, ktery v zaloze je, tombstone nedostane. */
+  const planZachovany = buildRestoreOutboxPlan({ clients: [] }, restored, ["clients"], {
+    clients: new Set(["c-keep"]),
+  });
+  assert.deepEqual(planZachovany.map((p) => p.op + ":" + p.id), ["update:c-keep"]);
+});
+
+test("validateWorkspaceBackup: vaultAttachments validace - pole, id, dataBase64", () => {
+  const validni = JSON.stringify({
+    storeData: { clients: [] },
+    vaultAttachments: [{ id: "att-1", entityType: "job", entityId: "j-1", dataBase64: "QUJD" }],
+  });
+  const overeno = validateWorkspaceBackup(validni);
+  assert.equal(overeno.ok, true);
+  assert.equal(overeno.vaultAttachments.length, 1);
+  /* Zaloha bez vaultAttachments (stary format) projde s null. */
+  const stara = validateWorkspaceBackup(JSON.stringify({ storeData: { clients: [] } }));
+  assert.equal(stara.ok, true);
+  assert.equal(stara.vaultAttachments, null);
+  /* Vadne tvary se zamitnou. */
+  for (const vadny of [
+    { storeData: { clients: [] }, vaultAttachments: "neni-pole" },
+    { storeData: { clients: [] }, vaultAttachments: [{ entityType: "job" }] },
+    { storeData: { clients: [] }, vaultAttachments: [{ id: "x" }] },
+  ]) {
+    assert.equal(validateWorkspaceBackup(JSON.stringify(vadny)).ok, false);
+  }
+});
+
 test("mergeCollection: duplicitni id se dedupluji, vyhrava novejsi zmeneno", () => {
   const local = [
     { id: "x", nazev: "stara", zmeneno: "2026-01-01T00:00:00.000Z" },

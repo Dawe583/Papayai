@@ -11,11 +11,22 @@
    dependency injection - produkce pouziva window/document, testy vlastni.
    Inflight slib zabrani prekryvajicim se tickum, kdyz je fetcher pomalejsi
    nez interval (stejna chyba, jaka byla u mrtveho usePolling). */
-export function createResource({ fetcher, intervalMs = 60000, setIntervalFn, clearIntervalFn, isHidden } = {}) {
+export function createResource({ fetcher, intervalMs = 60000, setIntervalFn, clearIntervalFn, isHidden, addVisibilityListener } = {}) {
   if (typeof fetcher !== "function") throw new TypeError("createResource needs a fetcher");
   const iv = setIntervalFn || ((fn, ms) => window.setInterval(fn, ms));
   const cv = clearIntervalFn || ((id) => window.clearInterval(id));
   const hidden = isHidden || (() => typeof document !== "undefined" && document.hidden);
+  /* Registrace posluchace visibilitychange. V produkci document, v testech
+     injektovany - vraci funkci pro odhlaseni. */
+  const listenVisibility =
+    addVisibilityListener ||
+    ((fn) => {
+      if (typeof document === "undefined" || typeof document.addEventListener !== "function") {
+        return () => {};
+      }
+      document.addEventListener("visibilitychange", fn);
+      return () => document.removeEventListener("visibilitychange", fn);
+    });
 
   /* Immutable snapshot objekt - meni identitu jen pri zmene dat, coz je
      kontrakt useSyncExternalStore.getSnapshot. */
@@ -23,6 +34,7 @@ export function createResource({ fetcher, intervalMs = 60000, setIntervalFn, cle
   const listeners = new Set();
   let timer = null;
   let inflight = null;
+  let unlistenVisibility = null;
 
   function patch(part) {
     state = { ...state, ...part };
@@ -51,12 +63,22 @@ export function createResource({ fetcher, intervalMs = 60000, setIntervalFn, cle
   function start() {
     tick();
     if (intervalMs > 0 && timer === null) timer = iv(tick, intervalMs);
+    /* Review low: ve skrytem tabu se ticky preskakuji, takze po navratu
+       byvala data zastarala az do dalsiho intervalu. Zviditelneni tabu
+       proto spusti okamzity refresh - tick sam ve skrytem stavu nic
+       nedela, takze handler staci zavolat vzdy. Listener zije jen do
+       posledniho odhlaseni, aby nesbiral data bez odberatele. */
+    if (unlistenVisibility === null) unlistenVisibility = listenVisibility(() => tick());
   }
 
   function stop() {
     if (timer !== null) {
       cv(timer);
       timer = null;
+    }
+    if (unlistenVisibility !== null) {
+      unlistenVisibility();
+      unlistenVisibility = null;
     }
   }
 

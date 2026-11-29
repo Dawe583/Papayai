@@ -42,6 +42,38 @@ const EXT_TO_MIME = {
    prilohy, jejichz entita uz v datech neexistuje (nebo je soft-smazana). */
 const DEFAULT_MEMORY_VAULT = new Map();
 
+/* Cap pametoveho fallbacku (review misc low): bez nej by az 8 MB File objekty
+   zustaly pripnute po celou session a dlouhe prace bez IndexedDB (private
+   mode) by zratovaly pamet. Limit drzi pocet polozek i celkovou velikost;
+   nejstarsi zaznamy se evictuji. Data-loss tradeoff je vedome prijaty -
+   memory fallback je sam o sobe ephemeral (prezije jen do zavreni tabu),
+   takze evicce meni jen cas ztraty, ne jeji existenci. Persistentni cesta
+   (IndexedDB) cap nema. */
+const MEMORY_VAULT_MAX_ENTRIES = 20;
+const MEMORY_VAULT_MAX_BYTES = 32 * 1024 * 1024;
+
+function memoryVaultPut(store, id, item) {
+  if (!store || typeof store.set !== "function") return;
+  store.set(id, item);
+  /* Map iteruje v poradi vlozeni - prvni zaznam je nejstarsi. */
+  while (store.size > MEMORY_VAULT_MAX_ENTRIES) {
+    const oldest = store.keys().next();
+    if (oldest.done) break;
+    store.delete(oldest.value);
+  }
+  let total = 0;
+  for (const row of store.values()) {
+    total += (row && row.size) || 0;
+  }
+  while (total > MEMORY_VAULT_MAX_BYTES && store.size > 1) {
+    const oldest = store.keys().next();
+    if (oldest.done) break;
+    const row = store.get(oldest.value);
+    total -= (row && row.size) || 0;
+    store.delete(oldest.value);
+  }
+}
+
 function cleanStr(value) {
   return value === null || value === undefined ? "" : String(value).trim();
 }

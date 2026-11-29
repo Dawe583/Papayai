@@ -168,10 +168,13 @@ function AttachmentTrayForAccount({ entityType, entityId, onNotify, userId }) {
     anchor.download = source.name || "attachment";
     document.body.appendChild(anchor);
     anchor.click();
-    window.requestAnimationFrame(() => {
+    /* Zruseni blob URL az po pevnem timeoutu: requestAnimationFrame bezel
+       jeste pred tim, nez Firefox vubec zacal stahovat, a revoke pak
+       stazeni zabil (review low). Stejny mechanizmus jako export.js. */
+    window.setTimeout(() => {
       anchor.remove();
       URL.revokeObjectURL(url);
-    });
+    }, 1000);
   };
 
   const handleDelete = async (item) => {

@@ -4,7 +4,7 @@
    Spusteni: node --test src/data/portfolio.test.js */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addHolding, readHoldings, removeHolding, portfolioStats, writeHoldings } from "./portfolio.js";
+import { addHolding, readHoldings, removeHolding, portfolioStats, writeHoldings, isValidHoldingDate } from "./portfolio.js";
 import { accountStorageKey } from "./storageScope.js";
 
 function memoryStorage(initial = {}) {
@@ -35,26 +35,26 @@ test("portfolio holdings are isolated by account and ignore the legacy key", () 
 
 test("addHolding: valid position is appended and the input list is untouched", () => {
   const list = [{ id: "x" }];
-  const out = addHolding(list, { coinId: "a", symbol: "A", amount: 2, priceBuy: 10, date: "d" });
+  const out = addHolding(list, { coinId: "a", symbol: "A", amount: 2, priceBuy: 10, date: "2024-05-01" });
   assert.equal(list.length, 1);
   assert.equal(out.length, 2);
   assert.equal(out[0], list[0]);
   const { id, ...rest } = out[1];
-  assert.deepEqual(rest, { coinId: "a", symbol: "A", amount: 2, priceBuy: 10, date: "d" });
+  assert.deepEqual(rest, { coinId: "a", symbol: "A", amount: 2, priceBuy: 10, date: "2024-05-01" });
   assert.equal(typeof id, "string");
   assert.ok(id.length > 0);
 });
 
 test("addHolding: two additions get different ids", () => {
-  const first = addHolding([], { coinId: "a", amount: 1, priceBuy: 1 });
-  const second = addHolding(first, { coinId: "a", amount: 1, priceBuy: 1 });
+  const first = addHolding([], { coinId: "a", amount: 1, priceBuy: 1, date: "2024-05-01" });
+  const second = addHolding(first, { coinId: "a", amount: 1, priceBuy: 1, date: "2024-05-01" });
   assert.notEqual(second[0].id, second[1].id);
 });
 
 test("addHolding: amount must be a finite number above zero", () => {
   const list = [{ id: "x" }];
   for (const amount of [0, -1, NaN, Infinity, "2", null, undefined]) {
-    const out = addHolding(list, { coinId: "a", amount, priceBuy: 10 });
+    const out = addHolding(list, { coinId: "a", amount, priceBuy: 10, date: "2024-05-01" });
     assert.deepEqual(out, list);
   }
 });
@@ -62,14 +62,14 @@ test("addHolding: amount must be a finite number above zero", () => {
 test("addHolding: buy price must be a finite number above zero", () => {
   const list = [{ id: "x" }];
   for (const priceBuy of [0, -1, NaN, Infinity, "10", null, undefined]) {
-    const out = addHolding(list, { coinId: "a", amount: 2, priceBuy });
+    const out = addHolding(list, { coinId: "a", amount: 2, priceBuy, date: "2024-05-01" });
     assert.deepEqual(out, list);
   }
 });
 
 test("addHolding: missing list starts a new one", () => {
-  assert.equal(addHolding(null, { coinId: "a", amount: 1, priceBuy: 1 }).length, 1);
-  assert.equal(addHolding(undefined, { coinId: "a", amount: 1, priceBuy: 1 }).length, 1);
+  assert.equal(addHolding(null, { coinId: "a", amount: 1, priceBuy: 1, date: "2024-05-01" }).length, 1);
+  assert.equal(addHolding(undefined, { coinId: "a", amount: 1, priceBuy: 1, date: "2024-05-01" }).length, 1);
 });
 
 test("addHolding: missing or null position leaves the list as it was", () => {
@@ -78,6 +78,40 @@ test("addHolding: missing or null position leaves the list as it was", () => {
   assert.deepEqual(addHolding(list, {}), list);
   assert.deepEqual(addHolding(list, null), list);
   assert.deepEqual(addHolding(null, null), []);
+});
+test("addHolding: invalid or future date is rejected before it reaches the store", () => {
+  /* Review low: prazdne ci vadne datum vlezlo do store, protoze se nikdy
+     nevalidovalo. Formular validuje take, ale store je posledni brana. */
+  const list = [{ id: "x" }];
+  for (const date of ["", "d", "2024-13-45", "not-a-date", null, {}, ["2024-01-01"]]) {
+    const out = addHolding(list, { coinId: "a", amount: 1, priceBuy: 1, date });
+    assert.deepEqual(out, list, "rejected date: " + JSON.stringify(date));
+  }
+  const future = addHolding(list, { coinId: "a", amount: 1, priceBuy: 1, date: "2999-01-01" });
+  assert.deepEqual(future, list, "future date is rejected");
+  const ancient = addHolding(list, { coinId: "a", amount: 1, priceBuy: 1, date: "1900-01-01" });
+  assert.deepEqual(ancient, list, "pre-genesis date is rejected");
+});
+
+/* --- isValidHoldingDate --- */
+
+test("isValidHoldingDate: accepts past and present calendar dates after genesis", () => {
+  assert.equal(isValidHoldingDate("2024-05-01"), true);
+  assert.equal(isValidHoldingDate("2009-01-03"), true, "bitcoin genesis date is valid");
+  const dnes = new Date();
+  const dnesni =
+    dnes.getFullYear() +
+    "-" +
+    String(dnes.getMonth() + 1).padStart(2, "0") +
+    "-" +
+    String(dnes.getDate()).padStart(2, "0");
+  assert.equal(isValidHoldingDate(dnesni), true, "today is valid");
+});
+
+test("isValidHoldingDate: rejects malformed, impossible, future and pre-genesis dates", () => {
+  for (const date of ["", "d", "2024-13-45", "2024-02-30", "2999-01-01", "1900-01-01", null, undefined, 42]) {
+    assert.equal(isValidHoldingDate(date), false, "rejected: " + JSON.stringify(date));
+  }
 });
 
 /* --- removeHolding --- */

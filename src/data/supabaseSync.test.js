@@ -223,11 +223,14 @@ test("promises (sliby): boolean i datum YYYY-MM-DD round-trip", () => {
   assert.equal(fromDbRow("promises", dbOpen).splneno, null);
 });
 
-test("notes (zapisy): cas <-> kdy round-trip a kompatibilita se streakem", () => {
+test("notes (zapisy): business cas se zapisuje do sloupce cas (kdy v zapisy neexistuje)", () => {
   const todayIso = new Date().toISOString();
   const db = toDbRow("notes", { id: "n-1", text: "Daily log", cas: todayIso });
-  assert.equal(db.kdy, todayIso);
-  assert.equal("cas" in db, false);
+  assert.equal(db.cas, todayIso);
+  /* Sloupec kdy v produkcni tabulce zapisy neni - PostgREST by ho pri
+     upsertu potichu zahodil a business cas poznamky by se ztratil
+     (review sync low root cause, overeno information_schema 30.11.). */
+  assert.equal("kdy" in db, false);
 
   const ui = fromDbRow("notes", db);
   assert.equal(ui.cas, todayIso);

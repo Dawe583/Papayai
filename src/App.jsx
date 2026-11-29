@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ThemeProvider, CssBaseline } from "@mui/material";
 import {
+  APPEARANCE_KEY,
   THEME_EVENT,
   applyAppearanceToDom,
   createAppTheme,
@@ -610,9 +611,16 @@ export default function App() {
       setAppearance(nextAppearance);
       setMode(resolvedMode);
     };
+    /* Storage event se vyskytuje pri KAZDEM zapisu do localStorage z jineho
+       tabu. Bez filtru klice by jakakoliv neprislusna polozka rebuildla cely
+       MUI theme (review low). key === null znamena vycistene uloziste,
+       i tehdy se vzhled znovu nacte. */
+    const onStorage = (event) => {
+      if (!event || event.key === null || event.key === APPEARANCE_KEY) apply();
+    };
 
     apply();
-    window.addEventListener("storage", apply);
+    window.addEventListener("storage", onStorage);
     window.addEventListener(THEME_EVENT, apply);
 
     const media =
@@ -625,7 +633,7 @@ export default function App() {
     }
 
     return () => {
-      window.removeEventListener("storage", apply);
+      window.removeEventListener("storage", onStorage);
       window.removeEventListener(THEME_EVENT, apply);
       if (media) {
         if (media.removeEventListener) media.removeEventListener("change", apply);

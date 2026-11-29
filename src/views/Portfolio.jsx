@@ -79,7 +79,7 @@ export default function Portfolio() {
 function PortfolioForUser({ userId }) {
   const { notify } = useStore();
   const [holdings, setHoldings] = useState(() => readHoldings(userId));
-  const { markets } = useMarkets();
+  const { markets, error: marketsError, refresh: refreshMarkets } = useMarkets();
 
   /* Souhrn i alokace vychazeji ze stejnych dat, zadny prepocet ve view. */
   const stats = useMemo(() => portfolioStats(holdings, markets), [holdings, markets]);
@@ -118,6 +118,18 @@ function PortfolioForUser({ userId }) {
           <div>
             <h2 id="portfolio-summary-title">Portfolio summary</h2>
             <p className="app-kpi-hint">Values follow live market prices.</p>
+            {/* Review low: pri vypadku market fetchu se soucty pocitaly
+                ze zbylych (stale) cen bez jakekoli indikace. Error hooku
+                se zobrazi u souctu spolu s retry, ktery vola rucni refresh
+                sdileneho polleru. */}
+            {marketsError ? (
+              <p className="app-kpi-hint" role="alert" style={{ color: "var(--warning)" }}>
+                Live prices unavailable - totals may be missing or outdated.{" "}
+                <button type="button" className="app-nav-btn" onClick={refreshMarkets}>
+                  Retry
+                </button>
+              </p>
+            ) : null}
           </div>
           <div className="record-head__tools">
             <Button

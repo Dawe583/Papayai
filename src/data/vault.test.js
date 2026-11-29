@@ -10,8 +10,10 @@ import {
   VAULT_STORE,
   cleanupOrphanAttachments,
   deleteAttachment,
+  exportVaultAttachments,
   formatFileSize,
   getAttachment,
+  importVaultAttachments,
   isPreviewableMime,
   listAllAttachments,
   listAttachments,
@@ -660,4 +662,60 @@ test("cleanupOrphanAttachments: neznamy entityType se netyka - zustava zachovan"
   const data = { jobs: [], payments: [], clients: [] };
   const res = await cleanupOrphanAttachments(data, { idbFactory: fakeIdb });
   assert.equal(res.removed, 0, "invoice entityType neni v cleanup mape - konzervativne zustava");
+});
+
+/* --- backup export/import priloh (review misc medium) --- */
+
+test("export/import vault priloh round-trip: blob prezije jako base64", async () => {
+  const fakeIdb = createFakeVaultIDB();
+  const obsah = "%PDF-1.4 uctenka zkusebni";
+  const blob = new Blob([obsah], { type: "application/pdf" });
+  const saved = await saveAttachment(
+    { entityType: "job", entityId: "j-9", file: blob, name: "uctenka.pdf" },
+    { idbFactory: fakeIdb, now: new Date("2026-11-29T10:00:00.000Z") }
+  );
+  assert.equal(saved.ok, true);
+
+  const exported = await exportVaultAttachments({ idbFactory: fakeIdb });
+  assert.equal(exported.errors.length, 0);
+  assert.equal(exported.attachments.length, 1);
+  const zaznam = exported.attachments[0];
+  assert.equal(zaznam.name, "uctenka.pdf");
+  assert.equal(zaznam.entityType, "job");
+  assert.equal(zaznam.entityId, "j-9");
+  assert.equal(typeof zaznam.dataBase64, "string");
+  assert.equal(zaznam.blob, undefined, "serializovany zaznam nesmi nest zivy blob");
+
+  /* Import do cerstve databaze simuluje obnovu na novem zarizeni. */
+  const cilovaIdb = createFakeVaultIDB();
+  const vysledek = await importVaultAttachments(exported.attachments, { idbFactory: cilovaIdb });
+  assert.equal(vysledek.imported, 1);
+  assert.equal(vysledek.errors.length, 0);
+
+  const zpetne = await getAttachment(zaznam.id, { idbFactory: cilovaIdb });
+  assert.ok(zpetne, "priloha po importu existuje");
+  assert.equal(zpetne.name, "uctenka.pdf");
+  assert.equal(zpetne.createdAt, zaznam.createdAt, "createdAt se zachova");
+  const text = await zpetne.blob.text();
+  assert.equal(text, obsah, "obsah blobu je identicky");
+});
+
+test("importVaultAttachments: vadne polozky se preskoci, validni projdou", async () => {
+  const fakeIdb = createFakeVaultIDB();
+  const vysledek = await importVaultAttachments(
+    [
+      { id: "att-ok", entityType: "job", entityId: "j-1", name: "a.pdf", mime: "application/pdf", size: 4, createdAt: "2026-11-29T10:00:00.000Z", dataBase64: "QUJD" },
+      { id: "att-bezdat", entityType: "job", entityId: "j-1", name: "b.pdf" },
+      null,
+      "string-neni-zaznam",
+    ],
+    { idbFactory: fakeIdb }
+  );
+  assert.equal(vysledek.imported, 1);
+  assert.equal(vysledek.skipped, 3);
+});
+
+test("importVaultAttachments: neexistujici vstup nepada", async () => {
+  const vysledek = await importVaultAttachments(null, { idbFactory: createFakeVaultIDB() });
+  assert.equal(vysledek.imported, 0);
 });

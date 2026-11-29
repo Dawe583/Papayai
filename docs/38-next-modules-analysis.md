@@ -101,3 +101,58 @@ znamena, ze invite flow funguje jen pro ucty zatim bez jakehokoliv clenstvi -
 auto-provisioned ucet pozvanku neprijme. Konzistentni se zamrazenym C3
 (tymova spoluprace se nepouziva); pokud se rozhodnuti zmeni, invite flow je
 prvni vec k oprave.
+
+## Aktualizace 2026-11-30 - kompletni uzavreni celeho review backlogu
+
+**Medium rezidua (4x PARTIAL z 29.11.) - vsechny vyreseny:**
+1. Vault prilohy v backupu: export/import base64 serializace (vault.js),
+   additive restore bez mazani novejsich dokladu, validace ve
+   validateWorkspaceBackup, UI copy aktualizovano. Round-trip testy.
+2. Restore server-only radku: fetchServerIds (strankovany select id per
+   kolekce) se vola pred replaceAllData, buildRestoreOutboxPlan generuje
+   tombstony za radky existujici jen na serveru. Offline restore best-effort
+   bez nich (warning).
+3. Outbox cross-tab: verify-repair v persistOutbox - po zapisu se storage
+   znovu precte a chybejici klice se re-merguji (max 3 pokusy). Formalni
+   mutex nad sync localStorage neexistuje; okno ztraty pod praktickou
+   meritelnost.
+
+**Root cause nalez navic:** zapisy.kdy v produkcni databazi VUBEC neexistuje
+(overeno information_schema) - PostgREST ho pri upsertu potichu zahazoval,
+business cas poznamek se na server nikdy nedostal. Fix: zapis do sloupce cas.
+
+**Low backlog (cca 55 polozek) verifikovan 4 agenty + opraveny zbyvajici LIVE:**
+- notes.kdy -> cas (root cause vyse)
+- zakazky.faze CHECK 0-7: migrace 20261129150000, aplikovana do produkce,
+  live probe overena (faze 99 odmitnuta, 3 prosla). klienti.stav zustava
+  volny text - neni pevny domenovy enum.
+- li-discovery 503 uz neenumeruje interni secret keys (deployment edge
+  funkce je samostatny krok mimo repo pipeline)
+- AttachmentTray revokeObjectURL race: setTimeout 1000 vzor export.js
+- App.jsx storage listener filtruje event.key - cizi zapisy uz nerebuilduji
+  cely theme
+- marketCache: visibilitychange okamzity refresh po navratu do tabu
+- fetchCrypto resilience: malformed telo = error do UI, vadna mince = jen
+  jeji null, ostatni zustanou
+- crypto.js clamp perPage/page/days
+- Trends error+retry, Portfolio error surface
+- PortfolioForm/holding date validace ve store i formulari (2009-01-03 az
+  dnes, zadna budoucnost)
+- vault memory fallback cap: 20 polozek / 32 MB, evicce nejstarsich
+- automaticke orphan cleanup priloh po prvnim uspesnem syncu za session
+- build.mjs: VERCEL prostredi bez VITE supabase klicu failuje build misto
+  nasazeni rozbité produkce
+
+**Prijata dokumentovana rezidua (design decisions, ne bugy):**
+- networth FX skip (umyslne konzervativni - nezname ceny se nepropaguji)
+- prenes_vlastnictvi demote all owners (singularni vlastnictvi by design,
+  C3 zamrznute), zakazky_leady mimo sync kontrakt (LI hunting zamrznute C2)
+- storageScope guest single bucket (single-user offline mode, jina identita
+  pro guesta neexistuje)
+- signup trigger exception swallow (zamer - registrace nesmi padnout,
+  prvni pouziti je idempotentni)
+- sub-denni FX vyjimka, klienti.stav volny text
+- smaz_ucet hard-delete: opousteny ucet z principu nema co syncovat
+
+Testy: 818/818 zelenych. Deploy hook automatika (launchd) chytne reset
+Vercel limitu a nasadi frontu commitu sama.
