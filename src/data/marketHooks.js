@@ -3,11 +3,15 @@
    posledni unmount polling zastavi. */
 import { useCallback, useSyncExternalStore } from "react";
 import { createKeyedCache, createResource } from "./marketCache.js";
-import { fetchChart, fetchGlobal, fetchMarkets } from "./crypto.js";
+import { fetchChart, fetchCrypto, fetchGlobal, fetchMarkets } from "./crypto.js";
 
 /* Zdroje existuji na urovni modulu - jedna instance pro celou stranku. */
 const marketsResource = createResource({ fetcher: () => fetchMarkets(), intervalMs: 60000 });
 const globalResource = createResource({ fetcher: () => fetchGlobal(), intervalMs: 120000 });
+/* Zakladni kurzy BTC/ETH/SOL pro Dashboard. Drive Dashboard volal fetchCrypto
+   primo s vlastnim intervalem - paralelne k tomuto polleru, takze se
+   simple/price posilal dvojnasob (produkcni QA 2026-11-30). */
+const ratesResource = createResource({ fetcher: () => fetchCrypto(), intervalMs: 60000 });
 
 const chartCache = createKeyedCache((key) => {
   const [coinId, days] = key.split(":");
@@ -41,6 +45,12 @@ export function useMarkets(intervalMs = 60000, enabled = true) {
     error: state.error,
     refresh: () => marketsResource.refresh(),
   };
+}
+
+/* Zakladni kurzy BTC/ETH/SOL sdilene pres jeden poller. */
+export function useCryptoRates() {
+  const state = useResource(ratesResource, true);
+  return { rates: state.data, loading: state.loading, error: state.error, refresh: () => ratesResource.refresh() };
 }
 
 /* Globalni statistiky trhu, pomalejsi sdileny interval. */

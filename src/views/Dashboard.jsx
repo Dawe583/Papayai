@@ -19,9 +19,9 @@ import {
 import { useStore } from "../data/store";
 import { buildDashboardActions } from "../data/dashboardActions";
 import { buildFollowUpQueue } from "../data/growth";
-import { fetchCrypto, money } from "../data/crypto";
+import { money } from "../data/crypto";
 import { fetchFiatRates } from "../data/fiat";
-import { useMarkets } from "../data/marketHooks";
+import { useCryptoRates, useMarkets } from "../data/marketHooks";
 import { readHoldings } from "../data/portfolio";
 import { accountStorageKey } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
@@ -207,10 +207,10 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
   const customizeRef = useRef(null);
 
   const [holdings, setHoldings] = useState(() => readHoldings(userId));
-  const [rates, setRates] = useState(null);
-  const [ratesProblem, setRatesProblem] = useState(false);
-  const [ratesLoading, setRatesLoading] = useState(true);
-  const [ratesAttempt, setRatesAttempt] = useState(0);
+  /* Kurzy BTC/ETH/SOL sdilene pres jediny poller (marketHooks.useCryptoRates).
+     Drive vlastni interval duplikoval simple/price paralelne k useMarkets. */
+  const { rates, loading: ratesLoading, error: ratesError, refresh: refreshRates } = useCryptoRates();
+  const ratesProblem = Boolean(ratesError);
   const [fiatUsdToCzk, setFiatUsdToCzk] = useState(null);
 
   const hasHoldings = holdings.length > 0;
@@ -268,38 +268,6 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
     };
   }, [customizeOpen]);
 
-  /* Nacteni zakladnich krypto kurzu (BTC, ETH, SOL) v CZK i USD. */
-  useEffect(() => {
-    let alive = true;
-
-    async function nacti() {
-      if (typeof document !== "undefined" && document.hidden) return;
-      setRatesLoading(true);
-      try {
-        const nextRates = await fetchCrypto();
-        if (!alive) return;
-        setRates(nextRates);
-        setRatesProblem(false);
-      } catch {
-        if (alive) setRatesProblem(true);
-      } finally {
-        if (alive) setRatesLoading(false);
-      }
-    }
-
-    function priZviditelneni() {
-      if (!document.hidden) nacti();
-    }
-
-    nacti();
-    const timer = window.setInterval(nacti, 60000);
-    document.addEventListener("visibilitychange", priZviditelneni);
-    return () => {
-      alive = false;
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", priZviditelneni);
-    };
-  }, [ratesAttempt]);
 
   /* Nacteni FX kurzu USD->CZK pouze pokud uzivatel drzi krypto portfolio. */
   useEffect(() => {
@@ -818,7 +786,7 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
                 coins={rates}
                 loading={ratesLoading}
                 error={ratesProblem}
-                onRetry={() => setRatesAttempt((n) => n + 1)}
+                onRetry={refreshRates}
               />
             </section>
           ) : null}
