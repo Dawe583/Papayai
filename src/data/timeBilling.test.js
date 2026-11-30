@@ -12,6 +12,7 @@ import {
   withHourlyRate,
   updateSession,
   removeSession,
+  timesheetRows,
 } from "./timeBilling.js";
 
 const JOB = {
@@ -175,4 +176,39 @@ test("removeSession maze jen nevyfakturovane sessions", () => {
   /* zafakturovana nejde smazat */
   assert.equal(removeSession(JOB, "s3"), null);
   assert.equal(removeSession(JOB, "nope"), null);
+});
+
+/* Timesheet CSV export: chronologicke radky vsech sessions zakazky
+   s hodinami a fakturacnim stavem - dukaz prace pro klienta. */
+test("timesheetRows: chronologicke radky s hodinami a stavem", () => {
+  const job = {
+    id: "j1",
+    nazev: "Web",
+    data: {
+      sessions: [
+        { id: "s2", minutes: 90, note: "design", startedAt: "2026-11-20T10:00:00.000Z", billedInvoiceId: "inv-9" },
+        { id: "s1", minutes: 30, note: "setup", startedAt: "2026-11-18T09:00:00.000Z" },
+        { id: "s3", minutes: 0, note: "prazdna" },
+        { id: "s4", minutes: 45, note: null, startedAt: null },
+      ],
+    },
+  };
+  const rows = timesheetRows(job, { invoiceNumber: (id) => (id === "inv-9" ? "2026/009" : "") });
+  // nulove minuty vypadnou, null startedAt jede na konec
+  assert.equal(rows.length, 3);
+  assert.equal(rows[0].date, "2026-11-18");
+  assert.equal(rows[0].hours, 0.5);
+  assert.equal(rows[0].billed, "no");
+  assert.equal(rows[0].invoice, "");
+  assert.equal(rows[1].date, "2026-11-20");
+  assert.equal(rows[1].hours, 1.5);
+  assert.equal(rows[1].billed, "yes");
+  assert.equal(rows[1].invoice, "2026/009");
+  assert.equal(rows[2].date, "");
+  assert.equal(rows[2].minutes, 45);
+});
+
+test("timesheetRows: prazdna zakazka vraci prazdne radky", () => {
+  assert.deepEqual(timesheetRows(null), []);
+  assert.deepEqual(timesheetRows({ id: "j2", data: {} }), []);
 });

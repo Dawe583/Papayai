@@ -27,7 +27,8 @@ import {
   validateDeadline,
 } from "../data/records";
 import { checklistStats, jobFinancials } from "../data/finance";
-import { removeSession, updateSession } from "../data/timeBilling";
+import { removeSession, updateSession, timesheetRows, TIMESHEET_COLUMNS } from "../data/timeBilling";
+import { toCSV, downloadText } from "../data/export";
 import { jobMarginDetail } from "../data/costMargins";
 import { getSupabase } from "../data/client";
 import { money } from "../data/format";
@@ -180,6 +181,24 @@ export default function JobInspector({
   const [deadlineErrors, setDeadlineErrors] = useState({});
   const [editingSessionId, setEditingSessionId] = useState(null);
   const [sessionDraft, setSessionDraft] = useState({ minutes: "", note: "" });
+
+  /* Timesheet CSV: dukaz odpracovanych hodin pro klienta. Stahne primo
+     z inspectoru - freelancer posle prilohe k fakture nebo samostatne. */
+  const exportTimesheet = () => {
+    if (!job) return;
+    const invoiceNumber = (id) => {
+      const inv = (invoices || []).find((x) => x && x.id === id);
+      return inv ? String(inv.cislo || inv.number || "") : "";
+    };
+    const rows = timesheetRows(job, { invoiceNumber });
+    if (rows.length === 0) {
+      if (onNotify) onNotify("No time sessions to export.", "error");
+      return;
+    }
+    const name = String(job.nazev || job.title || "job").replace(/[^0-9A-Za-z]+/g, "-").replace(/^-+|-+$/g, "") || "job";
+    downloadText(toCSV(rows, TIMESHEET_COLUMNS), "timesheet-" + name + ".csv", "text/csv;charset=utf-8");
+    if (onNotify) onNotify("Timesheet exported.", "success");
+  };
 
   const isOpen = Boolean(job);
 
@@ -742,6 +761,16 @@ export default function JobInspector({
                 <span className="inspector-section__count">
                   {Math.round((unbilledMinutes / 60) * 10) / 10}h unbilled
                 </span>
+                {sessions.length > 0 ? (
+                  <button
+                    type="button"
+                    className="inspector-btn"
+                    onClick={exportTimesheet}
+                    aria-label="Export timesheet as CSV"
+                  >
+                    Export CSV
+                  </button>
+                ) : null}
               </div>
             </div>
 

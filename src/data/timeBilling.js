@@ -180,3 +180,43 @@ export function removeSession(job, sessionId) {
   if (!target || target.billedInvoiceId) return null;
   return { ...job.data, sessions: sessions.filter((s) => s && s.id !== sessionId) };
 }
+
+/* Timesheet CSV export zakazky: radky pro klienta jako dukaz odpracovanych
+   hodin. Serazeno podle startedAt vzestupne (chronologie prace); sessions
+   bez startedAt jedou na konec. Sloupce jsou anglicke - klient casto
+   necz ech. Cista funkce: zadne IO, jen tvar radku pro toCSV. */
+export const TIMESHEET_COLUMNS = [
+  { key: "date", label: "date" },
+  { key: "minutes", label: "minutes" },
+  { key: "hours", label: "hours" },
+  { key: "note", label: "note" },
+  { key: "billed", label: "billed" },
+  { key: "invoice", label: "invoice" },
+];
+
+export function timesheetRows(job, { invoiceNumber } = {}) {
+  const items = sessionsOf(job)
+    .filter((s) => s && Number.isFinite(Number(s.minutes)) && Number(s.minutes) > 0)
+    .slice()
+    .sort((a, b) => {
+      const da = a.startedAt ? String(a.startedAt) : "";
+      const db = b.startedAt ? String(b.startedAt) : "";
+      if (da === "" && db === "") return 0;
+      if (da === "") return 1;
+      if (db === "") return -1;
+      return da < db ? -1 : da > db ? 1 : 0;
+    });
+  return items.map((s) => {
+    const minutes = Number(s.minutes);
+    const hours = Math.round((minutes / 60) * 100) / 100;
+    const billed = Boolean(s.billedInvoiceId);
+    return {
+      date: s.startedAt ? String(s.startedAt).slice(0, 10) : "",
+      minutes,
+      hours,
+      note: s.note || "",
+      billed: billed ? "yes" : "no",
+      invoice: billed && invoiceNumber ? invoiceNumber(s.billedInvoiceId) || "" : "",
+    };
+  });
+}
