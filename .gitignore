@@ -95,3 +95,6 @@ WATCHDOG.yml
 # Vystup dev watch buildu (`npm run dev` pise do dist-dev/),
 # je to build artefakt stejne jako dist.
 dist-dev/
+
+# Understand-tool trash cache - commitnuty omylem, neni zdroj.
+.ua/.trash-*/

@@ -1,9 +1,0 @@
-{
-  "projectRoot": "/Users/dawe/Developer/Claude-Projects/Papayai",
-  "batchFiles": [
-    {"path": "README.md", "language": "markdown", "sizeLines": 44, "fileCategory": "docs"},
-    {"path": "package.json", "language": "json", "sizeLines": 24, "fileCategory": "config"},
-    {"path": "vercel.json", "language": "json", "sizeLines": 12, "fileCategory": "config"}
-  ],
-  "batchImportData": {"README.md": [], "package.json": [], "vercel.json": []}
-}
