@@ -203,3 +203,16 @@ growth pipeline, kalendare, theming). Vetve smazany.
 - referral-commission souhrn (provize z doporuceni)
 - vizualni brany kontrastu/nadynkanosti pro React DOM (design-v2 je mel
   pro staticke preview, v mainu zadny ekvivalent)
+
+## Aktualizace 2026-11-30 (vecer 2) - stav repo po vlnach
+
+- **docs/37 backlog uzavren**: vsech ~40 nalezu (critical/high/medium) overeno
+  8 verify agenty jako DEAD s regresnimi testy; zadne zive bugy. Zbyva jen
+  db-migracni trojice (membership race, faktury.verze CAS, workspace sharing),
+  ktera vyzaduje nasazeni migraci - blokovano `supabase login` (CLI 403).
+- **PWA opravy po VerifyPwa**: CACHE_LIMIT 64->128 + shell se netrimuje
+  (jinak offline boot rozbitty), lazyWithReload pro deploy-race, buildHash
+  pokryva sw template, cache-first immutable chunks.
+- **Proposal PDF**: buildProposalPdf + sdileny pdfEngine; ProposalDialog
+  ma Download PDF.
+- **dist/ untracknut**: CI i Vercel buildi fresh, trackovany artifact byl stale.
