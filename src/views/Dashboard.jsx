@@ -207,13 +207,16 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
   const customizeRef = useRef(null);
 
   const [holdings, setHoldings] = useState(() => readHoldings(userId));
-  /* Kurzy BTC/ETH/SOL sdilene pres jediny poller (marketHooks.useCryptoRates).
-     Drive vlastni interval duplikoval simple/price paralelne k useMarkets. */
-  const { rates, loading: ratesLoading, error: ratesError, refresh: refreshRates } = useCryptoRates();
-  const ratesProblem = Boolean(ratesError);
   const [fiatUsdToCzk, setFiatUsdToCzk] = useState(null);
 
   const hasHoldings = holdings.length > 0;
+  /* Kurzy BTC/ETH/SOL sdilene pres jediny poller (marketHooks.useCryptoRates).
+     Drive vlastni interval duplikoval simple/price paralelne k useMarkets.
+     Poller bezi jen kdyz ma smysl: crypto widget je viditelny, nebo uzivatel
+     drzi portfolio a kurzy slouzi jako FX fallback (VerifySplit 2026-11-30). */
+  const { rates, loading: ratesLoading, error: ratesError, refresh: refreshRates } =
+    useCryptoRates(hasHoldings && layout.crypto);
+  const ratesProblem = Boolean(ratesError);
   const { markets, loading: marketsLoading } = useMarkets(60000, hasHoldings);
 
   const navigate = useCallback(

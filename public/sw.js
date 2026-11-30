@@ -82,6 +82,25 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  /* Immutable assety (chunks/[name]-[hash].js, app.[hash].js/css) jdou
+     cache-first: obsah je verzovany v nazvu, takze zasah cache je vzdy
+     korektni odpoved. Network-first by zdvojoval latenci a hlavne lamal
+     stary tab po deployi - server stare chunky uz nema, zatimco cache ano
+     (VerifySplit 2026-11-30). */
+  const immutable = /\/chunks\/[^/]+-[A-Za-z0-9_-]{8}\.(js|css)$/.test(url.pathname) ||
+    /^\/app\.[a-f0-9]+\.(js|css)$/.test(url.pathname);
+  if (immutable) {
+    event.respondWith(
+      caches.match(request).then((hit) => hit || fetch(request).then((response) => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)));
+        }
+        return response;
+      }))
+    );
+    return;
+  }
   event.respondWith(
     fetch(request)
       .then((response) => {

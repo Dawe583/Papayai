@@ -49,9 +49,9 @@ export function useMarkets(intervalMs = 60000, enabled = true) {
 }
 
 /* Zakladni kurzy BTC/ETH/SOL sdilene pres jeden poller. */
-export function useCryptoRates() {
-  const state = useResource(ratesResource, true);
-  return { rates: state.data, loading: state.loading, error: state.error, refresh: () => ratesResource.refresh() };
+export function useCryptoRates(enabled = true) {
+  const state = useResource(ratesResource, enabled);
+  return { rates: state.data, loading: enabled ? state.loading : false, error: state.error, refresh: () => ratesResource.refresh() };
 }
 
 /* Globalni statistiky trhu, pomalejsi sdileny interval. */
