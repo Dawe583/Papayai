@@ -178,7 +178,22 @@ const html = `<!doctype html>
 <link rel="stylesheet" href="${cssName}">
 </head>
 <body>
-<div id="root"></div>
+<div id="root"><div id="boot-splash" aria-hidden="true">
+<style>
+/* Boot splash: zobrazi se jen do prvniho React renderu, pak ho shell
+   prepise. Driv tu byla cista bila obrazovka 200-500 ms pri studenem startu
+   (polish 2026-11-30). Barvy fixni - theme tokeny jeste nejsou aplikovane,
+   tmava varianta se vybere podle systemu. */
+#boot-splash{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:16px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;background:#f6f7f9;color:#5b6472}
+#boot-splash .boot-logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#0a84ff,#30b0c7);animation:bootPulse 1.6s ease-in-out infinite}
+#boot-splash .boot-name{font-size:15px;font-weight:600;letter-spacing:0.02em}
+@keyframes bootPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.72;transform:scale(.94)}}
+@media (prefers-color-scheme:dark){#boot-splash{background:#16181d;color:#9aa3b2}}
+@media (prefers-reduced-motion:reduce){#boot-splash .boot-logo{animation:none}}
+</style>
+<div class="boot-logo"></div>
+<div class="boot-name">Papayai</div>
+</div></div>
 <script type="module" src="${jsName}"></script>
 </body>
 </html>`;

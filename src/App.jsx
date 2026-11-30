@@ -1,6 +1,6 @@
 /* D95 - App shell: routovani bez Capture, Apple MenuSheet, Sidebar a prepinani vzhledu.
    UI anglicky, komentare cesky bez diakritiky, pouze ASCII. */
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 /* MUI se nacita lazy pres MuiThemeBridge - drzeni entry chunku maleho. */
 import {
   APPEARANCE_KEY,
@@ -93,8 +93,40 @@ const Portal = lazyWithReload(() => import("./views/Portal"));
 const InvoiceShare = lazyWithReload(() => import("./views/InvoiceShare"));
 
 /* Fallback behem nacitani route chunku - neutralni, bez layout shiftu. */
+/* Per-route error boundary (polish 2026-11-30): selhani lazy chunku driv
+   probublalo do root boundary a zabilo cely shell vcetne Sidebar. Takhle
+   zustane navigace ziva a uzivatel muze zkusit jinou trasu nebo retry.
+   lazyWithReload rejection cachuje - retry proto reloadne stranku, coz je
+   jediny zpusob jak znovu vyhodnotit chunk. */
+class RouteBoundary extends React.Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (this.state.failed) {
+      return (
+        <div className="route-error" role="alert">
+          <p>This section failed to load{typeof navigator !== "undefined" && !navigator.onLine ? " - you appear to be offline" : ""}.</p>
+          <button type="button" className="app-btn app-btn--primary" onClick={() => window.location.reload()}>
+            Reload
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function RouteFallback() {
-  return <div className="route-fallback" aria-busy="true" />;
+  return (
+    <div className="route-fallback" aria-busy="true" aria-label="Loading">
+      <div className="route-fallback__bar" />
+      <div className="route-fallback__card" />
+      <div className="route-fallback__row" />
+      <div className="route-fallback__row" />
+    </div>
+  );
 }
 
 /* Mapa tras: titulek, podtitulek, skupina, ikona a komponenta obrazovky. */
@@ -597,14 +629,18 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
         />
         <main className="app-content" data-view={route}>
           <Suspense fallback={<RouteFallback />}>
-            <CurrentView
-              intent={navIntent}
-              onConsumeIntent={clearIntent}
-              onNavigate={go}
-              onOpenSpotlight={openCmdk}
-              privacy={privacy}
-              onTogglePrivacy={togglePrivacy}
-            />
+            {/* key={route}: po selhani chunku se boundary resetuje zmenou
+                trasy - uzivatel se muze vratit a chunk se zkusi znovu. */}
+            <RouteBoundary key={route}>
+              <CurrentView
+                intent={navIntent}
+                onConsumeIntent={clearIntent}
+                onNavigate={go}
+                onOpenSpotlight={openCmdk}
+                privacy={privacy}
+                onTogglePrivacy={togglePrivacy}
+              />
+            </RouteBoundary>
           </Suspense>
         </main>
       </div>
