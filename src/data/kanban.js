@@ -247,7 +247,7 @@ export function groupJobsIntoKanban(jobs = []) {
 
 /* --- Pomocne funkce pro Tasks (Deadlines) --- */
 
-export function deadlineDate(task) {
+function deadlineDate(task) {
   const raw = task && (task.deadline || task.termin);
   const sliced = raw ? String(raw).slice(0, 10) : "";
   return parseUtcDate(sliced) ? sliced : "";

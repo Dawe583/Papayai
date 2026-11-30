@@ -5,7 +5,7 @@
 import { newId } from "./records.js";
 
 export const VAULT_DB_NAME = "papayai-blobs-v1";
-export const VAULT_DB_VERSION = 1;
+const VAULT_DB_VERSION = 1;
 export const VAULT_STORE = "attachments";
 export const VAULT_INDEX_ENTITY = "entityKey";
 export const MAX_ATTACHMENT_BYTES = 8 * 1024 * 1024;

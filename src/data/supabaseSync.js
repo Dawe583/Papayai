@@ -4,7 +4,7 @@
 
 import { mapLiLeadToLead } from "./growth.js";
 
-export const OUTBOX_KEY = "papayai-outbox-v1";
+const OUTBOX_KEY = "papayai-outbox-v1";
 
 export const SYNC_TABLES = {
   clients: "klienti",

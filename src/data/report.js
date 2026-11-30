@@ -137,7 +137,7 @@ function endOfMonthYmd(ym) {
   return ym + "-" + String(lastDay).padStart(2, "0");
 }
 
-export function formatMonthLabel(ym) {
+function formatMonthLabel(ym) {
   const clean = normalizeMonth(ym);
   const year = clean.slice(0, 4);
   const idx = Number(clean.slice(5, 7)) - 1;

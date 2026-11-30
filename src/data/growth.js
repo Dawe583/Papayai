@@ -8,7 +8,7 @@ export const PROPOSAL_STATUSES = ["draft", "sent", "approved", "rejected"];
 export const CONTRACT_CYCLES = ["one-off", "monthly", "yearly"];
 export const CONTRACT_STATUSES = ["active", "pending", "ended"];
 export const LEAD_STATUSES = ["new", "contacted", "replied", "meeting", "won", "lost"];
-export const LEAD_FUNNEL_STAGES = [
+const LEAD_FUNNEL_STAGES = [
   { key: "new", label: "New" },
   { key: "contacted", label: "Contacted" },
   { key: "replied", label: "Replied" },

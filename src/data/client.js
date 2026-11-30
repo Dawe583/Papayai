@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 
 export const DEFAULT_SUPABASE_URL = "https://joibquoxyefqvhfiywem.supabase.co";
 export const DEFAULT_SUPABASE_KEY = "sb_publishable_2SiG6ENpSljxxxaOmVj1Iw_y17deAtr";
-export const SUPABASE_CONFIG_KEY = "papayai-supabase-config";
+const SUPABASE_CONFIG_KEY = "papayai-supabase-config";
 
 function bezpecnyStorage() {
   try {
@@ -100,7 +100,7 @@ function createActiveClient(cfg) {
 }
 
 let activeConfig = getSupabaseConfig();
-export let supabase = createActiveClient(activeConfig);
+let supabase = createActiveClient(activeConfig);
 export let configured = Boolean(supabase);
 
 export function getSupabase() {
@@ -147,17 +147,7 @@ export function clearSupabaseConfig() {
 
 /* D95 - chyba vraci null, ne []. Prazdna tabulka a neuspesne nacteni se
    musi lisit, jinak by slouceni ve store prepsalo mistni data. */
-export async function load(table) {
-  const client = getSupabase();
-  /* Chybejici klient = stav "nelze nacist", ne prazdna data. Navrat []
-       by ve store merge prepsal mistni data prazdnotou (review data medium). */
-  if (!client) return null;
-  const { data, error } = await client.from(table).select("*");
-  if (error) return null;
-  return data || [];
-}
-
-export async function getSession() {
+async function getSession() {
   const client = getSupabase();
   if (!client) return null;
   const { data, error } = await client.auth.getSession();

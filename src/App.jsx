@@ -1,16 +1,16 @@
 /* D95 - App shell: routovani bez Capture, Apple MenuSheet, Sidebar a prepinani vzhledu.
    UI anglicky, komentare cesky bez diakritiky, pouze ASCII. */
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ThemeProvider, CssBaseline } from "@mui/material";
+/* MUI se nacita lazy pres MuiThemeBridge - drzeni entry chunku maleho. */
 import {
   APPEARANCE_KEY,
   THEME_EVENT,
   applyAppearanceToDom,
-  createAppTheme,
   readAppearance,
   resolveMode,
   writeAppearance,
-} from "./theme";
+} from "./themeData";
+const MuiThemeBridge = lazy(() => import("./components/MuiThemeBridge"));
 import { StoreProvider, useStore } from "./data/store";
 import { MarketProvider, useMarket } from "./data/marketStore";
 import { buildAttentionFeed } from "./data/scenarios";
@@ -675,24 +675,22 @@ export default function App() {
     writeAppearance({ palette });
   }, []);
 
-  const muiTheme = useMemo(
-    () => createAppTheme(mode, appearance),
-    [mode, appearance]
-  );
+
 
   return (
-    <ThemeProvider theme={muiTheme}>
-      <CssBaseline />
-      <StoreProvider>
-        <MarketProvider>
-          <Shell
-            mode={mode}
-            appearance={appearance}
-            onSetThemeChoice={handleSetThemeChoice}
-            onSetPalette={handleSetPalette}
-          />
-        </MarketProvider>
-      </StoreProvider>
-    </ThemeProvider>
+    <Suspense fallback={null}>
+      <MuiThemeBridge mode={mode} appearance={appearance}>
+        <StoreProvider>
+          <MarketProvider>
+            <Shell
+              mode={mode}
+              appearance={appearance}
+              onSetThemeChoice={handleSetThemeChoice}
+              onSetPalette={handleSetPalette}
+            />
+          </MarketProvider>
+        </StoreProvider>
+      </MuiThemeBridge>
+    </Suspense>
   );
 }

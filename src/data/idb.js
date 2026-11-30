@@ -10,7 +10,7 @@ export const IDB_VERSION = 1;
 export const IDB_STORE = "kv";
 export const WORKSPACE_KEY = "workspace";
 
-export const WORKSPACE_COLLECTIONS = [
+const WORKSPACE_COLLECTIONS = [
   "jobs",
   "invoices",
   "clients",

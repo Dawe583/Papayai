@@ -3,12 +3,11 @@
    posledni unmount polling zastavi. */
 import { useCallback, useSyncExternalStore } from "react";
 import { createKeyedCache, createResource } from "./marketCache.js";
-import { fetchChart, fetchCrypto, fetchGlobal, fetchMarkets } from "./crypto.js";
+import { fetchChart, fetchGlobal, fetchMarkets } from "./crypto.js";
 
 /* Zdroje existuji na urovni modulu - jedna instance pro celou stranku. */
 const marketsResource = createResource({ fetcher: () => fetchMarkets(), intervalMs: 60000 });
 const globalResource = createResource({ fetcher: () => fetchGlobal(), intervalMs: 120000 });
-const ratesResource = createResource({ fetcher: () => fetchCrypto(), intervalMs: 60000 });
 
 const chartCache = createKeyedCache((key) => {
   const [coinId, days] = key.split(":");
@@ -48,12 +47,6 @@ export function useMarkets(intervalMs = 60000, enabled = true) {
 export function useGlobal(intervalMs = 120000) {
   const state = useResource(globalResource, true);
   return { global: state.data, loading: state.loading, error: state.error };
-}
-
-/* Fiat/crypto rates pro converter - stejna sdilena logika. */
-export function useRates(intervalMs = 60000) {
-  const state = useResource(ratesResource, true);
-  return { rates: state.data, loading: state.loading, error: state.error };
 }
 
 /* Historie grafu klicovana coin+days. Data zustavaji po relaci v cache,

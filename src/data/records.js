@@ -1628,7 +1628,7 @@ export function normalizeActivityType(raw) {
   return "Note";
 }
 
-export function activityTypeToDb(raw) {
+function activityTypeToDb(raw) {
   const ui = normalizeActivityType(raw);
   if (ui === "Call") return "hovor";
   if (ui === "Email") return "mail";
@@ -1636,7 +1636,7 @@ export function activityTypeToDb(raw) {
   return "poznamka";
 }
 
-export function activityTimestamp(row) {
+function activityTimestamp(row) {
   if (!row || typeof row !== "object") return -Infinity;
   const fromData = row.data && typeof row.data === "object" ? row.data.datum : null;
   const candidates = [

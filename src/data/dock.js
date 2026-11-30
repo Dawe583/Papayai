@@ -3,7 +3,7 @@
 
 export const DOCK_KEY = "papayai-dock-v1";
 export const DOCK_EVENT = "papayai-dock-change";
-export const DOCK_SLOT_COUNT = 4;
+const DOCK_SLOT_COUNT = 4;
 
 export const DEFAULT_DOCK = Object.freeze([
   "dashboard",

@@ -5,7 +5,7 @@
    Limity prijmu paušálního rezimu: 1. pasmo do 1 mil., 2. do 1,5 mil.,
    3. do 2 mil. Kc (od novek 2023). */
 
-export const FLAT_TAX_YEARS = {
+const FLAT_TAX_YEARS = {
   "2026": {
     bands: [
       { band: 1, monthlyCzk: 9162, limitCzk: 1000000 },
