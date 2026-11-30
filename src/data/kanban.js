@@ -3,6 +3,7 @@
 
 import { clientFinancials } from "./finance.js";
 import { deadlineFields, localDate } from "./records.js";
+import { parseUtcDate } from "./financeCore.js";
 
 export const JOBS_VIEW_KEY = "papayai-jobs-view-v1";
 export const JOBS_VIEW_OPTIONS = ["List", "Kanban"];
@@ -84,22 +85,6 @@ function text(value) {
   return value === null || value === undefined ? "" : String(value);
 }
 
-function parseUtcDate(ymd) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text(ymd).slice(0, 10));
-  if (!m) return null;
-  const y = Number(m[1]);
-  const mo = Number(m[2]);
-  const d = Number(m[3]);
-  const dt = new Date(Date.UTC(y, mo - 1, d));
-  if (
-    dt.getUTCFullYear() !== y ||
-    dt.getUTCMonth() !== mo - 1 ||
-    dt.getUTCDate() !== d
-  ) {
-    return null;
-  }
-  return dt;
-}
 
 function diffDays(fromStr, toStr) {
   const fromDt = parseUtcDate(fromStr);

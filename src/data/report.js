@@ -7,6 +7,7 @@ import { amountInCzk } from "./invoiceCurrency.js";
 import { money, percent } from "./format.js";
 import { localDate } from "./records.js";
 import { normalizeCompanyProfile } from "./companyProfile.js";
+import { jeKalendarniDatum, cisloFaze } from "./financeCore.js";
 
 const FAZE_HANDOVER = 5;
 const FAZE_PAID = 6;
@@ -67,12 +68,6 @@ function jeVydaj(rad) {
 /* Platby bez platneho kalendarniho data nelze zaradit do mesice. Prazdny
    mesicni klic "" by prosel testem "" <= targetMonth a nedatovane platby by
    tise nafoukly kumulativni danovou rezervu (review low). */
-function jeKalendarniDatum(s) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
-  if (!m) return false;
-  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
-  return d.toISOString().slice(0, 10) === s;
-}
 
 function datumPlatby(rad) {
   const hodnota = pole(rad, "zaplaceno", "datum", "date", "vystaveno", "paidAt");
@@ -108,10 +103,6 @@ export function datumDokonceniZakazky(job) {
   return hodnota ? String(hodnota).slice(0, 10) : "";
 }
 
-function cisloFaze(job) {
-  const f = Number(job && job.faze);
-  return Number.isFinite(f) ? f : 0;
-}
 
 function jeDokoncenaZakazka(job) {
   return cisloFaze(job) >= FAZE_HANDOVER || Boolean(job && (job.hotovo || job.completed || job.done));

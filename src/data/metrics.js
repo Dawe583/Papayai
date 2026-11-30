@@ -4,6 +4,7 @@
    U+2212 se do souboru nedostanou. */
 
 import { amountInCzk } from "./invoiceCurrency.js";
+import { cisloFaze } from "./financeCore.js";
 
 const FAZE_HANDOVER = 5; // predani dila, v UI "In delivery"
 const PLNE_MESICU = 12; // platny cil pro plny runway ring, ne data
@@ -36,11 +37,6 @@ function text(hodnota) {
   return hodnota === null || hodnota === undefined ? "" : String(hodnota);
 }
 
-/* Faze muze chybet nebo byt retezcem, bezpecny prevod jako v Jobs.jsx. */
-function cisloFaze(job) {
-  const f = Number(job && job.faze);
-  return Number.isFinite(f) ? f : 0;
-}
 
 /* Castka se jen cte z dat, nikdy se nevymysli. */
 function castka(rad) {

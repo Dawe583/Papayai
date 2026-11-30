@@ -4,6 +4,7 @@
 import { ArrowRight, BriefcaseBusiness, CalendarClock, CheckSquare } from "lucide-react";
 import { useStore } from "../data/store";
 import { datumDokonceniZakazky } from "../data/report";
+import { cisloFaze } from "../data/financeCore";
 import BigNumber from "../components/BigNumber";
 import Sparkline from "../components/Sparkline";
 import EmptyState from "../components/EmptyState";
@@ -53,11 +54,6 @@ function prvni(rad, ...klice) {
   return "";
 }
 
-// Faze muze chybet nebo byt retezcem, bezpecny prevod.
-function cisloFaze(job) {
-  const f = Number(job && job.faze);
-  return Number.isFinite(f) ? f : 0;
-}
 
 // Poslednich pocet dnu od nejstarsiho po dnes, kazdy jako RRRR-MM-DD.
 function posledniDny(pocet) {

@@ -2,13 +2,7 @@
    Zadna data se nevymysli, zadny vedlejsi ucinek mimo predane rozhrani.
    Komentare cesky bez diakritiky, vystupy anglicky, zadne zakazane pomlcky. */
 
-function safeText(value) {
-  return typeof value === "string" ? value : "";
-}
-
-function wholeInRange(value, min, max) {
-  return Number.isInteger(value) && value >= min && value <= max;
-}
+import { safeText, wholeInRange } from "./financeCore.js";
 
 /* Kombinovana detekce: Push API potrebuje service worker, PushManager
    i Notification. Vstupem je window-like objekt, aby slo testovat. */

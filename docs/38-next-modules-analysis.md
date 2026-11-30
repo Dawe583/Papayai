@@ -156,3 +156,36 @@ business cas poznamek se na server nikdy nedostal. Fix: zapis do sloupce cas.
 
 Testy: 818/818 zelenych. Deploy hook automatika (launchd) chytne reset
 Vercel limitu a nasadi frontu commitu sama.
+
+## Aktualizace 2026-11-30 (odpoledne) - performance vlna a repo hygiena
+
+**Code splitting (perf):** initial JS load 1212k -> 464k (-62%):
+- Route-level lazy: kazdy view je React.lazy chunk, Dashboard zustava v entry
+- Barrel components/index.js znemoznoval tree-shaking (App.jsx importoval 6
+  komponent, barrel tahl vsechny 64 vcetne invoiceFont 83k) - nahrazen primymi importy
+- MuiThemeBridge lazy: MUI+emotion 180k se nacina mimo entry; theme.js bridge
+  (createAppTheme) zije v lazy chunku, App cte appearance logiku z themeData.js
+- build.mjs: esbuild format esm + splitting, chunks content-hashed,
+  SW precache obsahuje vsechny chunks (offline prvni navigace funguje)
+
+**Repo hygiena:** untrack .ua/.trash-1795815279/ (141 souboru, 6.2 MB
+commitnuteho understand-tool cache), 38 mergnutych remote vetvi smazano,
+sirotci ref local-main pryc. DeadCode vlna: orphan barrel views/index.js
+smazan, mrtve exporty load/useRates odstraneny, 13 internich symbolu
+ztratilo export keyword.
+
+**Deploy infrastruktura:** Vercel v6 API token v auth.json nepouzitelny
+(invalidToken) - verifikace pres <meta name="build-commit"> v index.html
+(VERCEL_GIT_COMMIT_SHA) curl sondou, zadne tokeny netreba. launchd skript
+prepisovan.
+
+**Produkcni QA (guest rezim):** ciste. 0 console errors, 0x 4xx/5xx,
+SW aktivni, guest CRUD + faktura QR/PDF + backup vaultAttachments vse OK.
+Minor non-issues: MUI outlined TextField ma label v DOM 2x (design vzor),
+stale market data fallback je zamerna offline-first funkce.
+
+**Zbyvajici rozhodnuti (neuklidneno, vyzaduje user input):**
+- pglite 27 MB devDep vs /tmp workflow podle supabase/tests/README
+- nemergnute vetve design-v2 + vision-ui-rebuild (222 commitu nezhodnocene prace)
+- sjednoceni financnich predikatu castkaCzk/jeVydaj variant (produktni semantika)
+- .git 263 MB historie (ios build artefakty) - jednorazovy filter-repo zvazit

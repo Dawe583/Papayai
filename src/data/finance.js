@@ -6,10 +6,11 @@ import { localDate } from "./records.js";
 import { amountInCzk } from "./invoiceCurrency.js";
 import { linkedToInvoice, invoiceRemainingInOwnCurrency } from "./bankReconciliation.js";
 
+import { jeKalendarniDatum, parseUtcDate, diffCalendarDays } from "./financeCore.js";
+
 const FAZE_PAID = 6;
 import { flatBandMonthlyCzk } from "./flatTax.js";
 
-const MS_PER_DAY = 86400000;
 
 export const TAX_RESERVE_MODES = [
   {
@@ -95,15 +96,6 @@ function jeVydaj(rad) {
   return castka(rad) < 0;
 }
 
-/* Platba bez platneho kalendarniho data nema casove zarazeni: v kumulativnim
-   cash a danove rezerve by balancovala bez moznosti mesicniho/rocniho
-   prirazeni (review low). Volajici ji preskoci skrze prazdny vysledek. */
-function jeKalendarniDatum(s) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
-  if (!m) return false;
-  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
-  return d.toISOString().slice(0, 10) === s;
-}
 
 function datumPlatby(rad) {
   const hodnota = pole(rad, "zaplaceno", "datum", "date", "vystaveno", "paidAt");
@@ -125,29 +117,6 @@ function datumSplatnosti(rad) {
   return String(hodnota).slice(0, 10);
 }
 
-function parseUtcDate(ymd) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text(ymd).slice(0, 10));
-  if (!m) return null;
-  const y = Number(m[1]);
-  const mo = Number(m[2]);
-  const d = Number(m[3]);
-  const dt = new Date(Date.UTC(y, mo - 1, d));
-  if (
-    dt.getUTCFullYear() !== y ||
-    dt.getUTCMonth() !== mo - 1 ||
-    dt.getUTCDate() !== d
-  ) {
-    return null;
-  }
-  return dt;
-}
-
-function diffCalendarDays(fromStr, toStr) {
-  const fromDt = parseUtcDate(fromStr);
-  const toDt = parseUtcDate(toStr);
-  if (!fromDt || !toDt) return null;
-  return Math.round((toDt.getTime() - fromDt.getTime()) / MS_PER_DAY);
-}
 
 function platbyFaktury(invoice, incomePayments) {
   if (!invoice) return [];

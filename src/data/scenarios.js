@@ -3,8 +3,8 @@
 
 import { localDate } from "./records.js";
 import { money } from "./format.js";
+import { parseUtcDate, diffCalendarDays } from "./financeCore.js";
 
-const MS_PER_DAY = 86400000;
 const MONTH_NAMES = [
   "Jan",
   "Feb",
@@ -85,29 +85,6 @@ function datumSplatnosti(rad) {
   return hodnota ? String(hodnota).slice(0, 10) : "";
 }
 
-function parseUtcDate(ymd) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text(ymd).slice(0, 10));
-  if (!m) return null;
-  const y = Number(m[1]);
-  const mo = Number(m[2]);
-  const d = Number(m[3]);
-  const dt = new Date(Date.UTC(y, mo - 1, d));
-  if (
-    dt.getUTCFullYear() !== y ||
-    dt.getUTCMonth() !== mo - 1 ||
-    dt.getUTCDate() !== d
-  ) {
-    return null;
-  }
-  return dt;
-}
-
-function diffCalendarDays(fromStr, toStr) {
-  const fromDt = parseUtcDate(fromStr);
-  const toDt = parseUtcDate(toStr);
-  if (!fromDt || !toDt) return null;
-  return Math.round((toDt.getTime() - fromDt.getTime()) / MS_PER_DAY);
-}
 
 function monthMetaForOffset(todayStr, offsetZeroBased) {
   const dt = parseUtcDate(todayStr) || new Date();

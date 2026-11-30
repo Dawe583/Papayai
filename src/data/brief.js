@@ -2,6 +2,8 @@
    Zadna data se nevymysli, zadny vedlejsi ucinek mimo predane storage.
    Vsechny znaky jsou ASCII, komentare cesky bez diakritiky. */
 
+import { safeText, wholeInRange } from "./financeCore.js";
+
 export const BRIEF_KEY = "papayai-morning-brief-v1";
 
 const DEFAULT_PREFERENCE = Object.freeze({
@@ -10,13 +12,6 @@ const DEFAULT_PREFERENCE = Object.freeze({
   minute: 0,
 });
 
-function safeText(value) {
-  return typeof value === "string" ? value : "";
-}
-
-function wholeInRange(value, min, max) {
-  return Number.isInteger(value) && value >= min && value <= max;
-}
 
 /* Omezime pocet polozek, aby oznameni zustalo citelne i na mobilu. */
 function safeLimit(value) {

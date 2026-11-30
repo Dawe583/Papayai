@@ -2,6 +2,7 @@
    Vsechna data jen ze store.data, zadna vymyslena cisla. UI anglicky, jen ASCII. */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@mui/material";
+import { cisloFaze } from "../data/financeCore";
 import { BriefcaseBusiness, ChevronRight, Plus } from "lucide-react";
 import BigNumber from "../components/BigNumber";
 import Segmented from "../components/Segmented";
@@ -34,11 +35,6 @@ const FAZE_PAID = 6; // doplaceno, v UI "Paid"
 
 const FILTERS = ["All", "Active", "Paid"];
 
-/* Faze muze chybet nebo byt retezcem, proto provedeme bezpecny prevod. */
-function cisloFaze(job) {
-  const f = Number(job && job.faze);
-  return Number.isFinite(f) ? f : 0;
-}
 
 /* Smazane zakazky se v seznamu ani v metrikach nepocitaji. */
 function jeZivy(job) {

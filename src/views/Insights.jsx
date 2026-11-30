@@ -7,6 +7,7 @@ import { BarChart3, Clock, Compass, FileText, Landmark, TrendingUp } from "lucid
 import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
+import { cisloFaze } from "../data/financeCore";
 import { TAX_RESERVE_MODES, invoiceAging, taxReserveSummary } from "../data/finance";
 import { flatTaxSummary } from "../data/flatTax";
 import { amountInCzk } from "../data/invoiceCurrency";
@@ -160,11 +161,6 @@ function denniNoveJobs(jobs) {
   return dny.map((k) => soucty.get(k));
 }
 
-/* Faze muze chybet nebo byt retezcem, bezpecny prevod jako v Jobs.jsx. */
-function cisloFaze(job) {
-  const f = Number(job && job.faze);
-  return Number.isFinite(f) ? f : 0;
-}
 
 /* Rozdeleni do peti fazi aktivni pipeline. Faze 5 a vyssi uz nejsou v behu,
    evidujeme je zvlast, aby se zadna zakazka neztratila. */
