@@ -92,10 +92,15 @@ mkdirSync(dist, { recursive: true });
 
 await build({
   entryPoints: [resolve(root, "src/main.jsx")],
-  outfile: resolve(dist, "app.js"),
+  outdir: dist,
+  entryNames: "app",
+  chunkNames: "chunks/[name]-[hash]",
   bundle: true,
   minify: true,
-  format: "iife",
+  /* ESM + splitting (2026-11-30): route-level lazy chunks z App.jsx.
+     Target es2020 pokryva vsechny prohlizece s module support. */
+  format: "esm",
+  splitting: true,
   platform: "browser",
   target: ["es2020"],
   define: {
@@ -162,7 +167,7 @@ const html = `<!doctype html>
 </head>
 <body>
 <div id="root"></div>
-<script src="${jsName}"></script>
+<script type="module" src="${jsName}"></script>
 </body>
 </html>`;
 writeFileSync(resolve(dist, "index.html"), html);
@@ -187,6 +192,22 @@ if (existsSync(distSwPath)) {
   /* Precache shell musi odkazovat na hashovane nazvy, jinak by instalace
      nove verze tahala neexistujici app.js/app.css a addAll by selhal. */
   swVersioned = swVersioned.replaceAll('"./app.js"', `"./${jsName}"`).replaceAll('"./app.css"', `"./${cssName}"`);
+  /* Route chunks jsou immutable (content-hash v nazvu) - precache vsechny,
+     jinak by offline prvni navigace na lazy route spadla. Cesty relativne
+     k scope, stejny tvar jako zbytek SHELL v public/sw.js. */
+  const chunkFiles = [];
+  const chunksDir = resolve(dist, "chunks");
+  if (existsSync(chunksDir)) {
+    for (const entry of readdirSync(chunksDir).sort()) {
+      if (entry.endsWith(".js")) chunkFiles.push(`"./chunks/${entry}"`);
+    }
+  }
+  const shellLine = `const SHELL = ["./", "./index.html", "./${jsName}", "./${cssName}", "./manifest.json", "./icon.svg", "./icon-192.png"${chunkFiles.length ? ", " + chunkFiles.join(", ") : ""}];`;
+  const shellPattern = /const SHELL = \[[^\]]*\];/;
+  if (!shellPattern.test(swVersioned)) {
+    throw new Error("Chybi deklarace SHELL v sw.js");
+  }
+  swVersioned = swVersioned.replace(shellPattern, shellLine);
   if (bad.test(swVersioned)) throw new Error("Zakazana pomlcka v sw.js");
   writeFileSync(distSwPath, swVersioned);
 }

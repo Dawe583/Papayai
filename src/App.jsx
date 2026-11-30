@@ -1,6 +1,6 @@
 /* D95 - App shell: routovani bez Capture, Apple MenuSheet, Sidebar a prepinani vzhledu.
    UI anglicky, komentare cesky bez diakritiky, pouze ASCII. */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ThemeProvider, CssBaseline } from "@mui/material";
 import {
   APPEARANCE_KEY,
@@ -34,29 +34,44 @@ import {
   Wallet,
 } from "lucide-react";
 
-import { CommandPalette, ShortcutsModal, TabBar, TopBar, Sidebar, Toast } from "./components";
+import CommandPalette from "./components/CommandPalette";
+import ShortcutsModal from "./components/ShortcutsModal";
+import TabBar from "./components/TabBar";
+import TopBar from "./components/TopBar";
+import Sidebar from "./components/Sidebar";
+import Toast from "./components/Toast";
 import { MorningBriefScheduler } from "./components/MorningBriefCard";
 import MenuSheet from "./components/MenuSheet";
+/* Route-level code splitting (2026-11-30): kazdy view je vlastni lazy chunk.
+   Dashboard je landing route a zustava v entry chunku - bez nej by prvni
+   vykresleni cekalo na dva serializovane requesty. Ostatni trasy se nactou
+   az pri navigaci; sdilene moduly (store, records, MUI, komponenty) si
+   esbuild vycleni do shared chunku a browser je stahne jednou. */
 import Dashboard from "./views/Dashboard";
-import Growth from "./views/Growth";
-import Jobs from "./views/Jobs";
-import Tasks from "./views/Tasks";
-import Cash from "./views/Cash";
-import Clients from "./views/Clients";
-import SearchView from "./views/Search";
-import SettingsView from "./views/Settings";
-import ActivityView from "./views/Activity";
-import InsightsView from "./views/Insights";
-import Markets from "./views/Markets";
-import CoinDetail from "./views/CoinDetail";
-import WatchlistView from "./views/WatchlistView";
-import ConverterView from "./views/ConverterView";
-import Portfolio from "./views/Portfolio";
-import Screener from "./views/Screener";
-import Compare from "./views/Compare";
-import Trends from "./views/Trends";
-import Portal from "./views/Portal";
-import InvoiceShare from "./views/InvoiceShare";
+const Growth = lazy(() => import("./views/Growth"));
+const Jobs = lazy(() => import("./views/Jobs"));
+const Tasks = lazy(() => import("./views/Tasks"));
+const Cash = lazy(() => import("./views/Cash"));
+const Clients = lazy(() => import("./views/Clients"));
+const SearchView = lazy(() => import("./views/Search"));
+const SettingsView = lazy(() => import("./views/Settings"));
+const ActivityView = lazy(() => import("./views/Activity"));
+const InsightsView = lazy(() => import("./views/Insights"));
+const Markets = lazy(() => import("./views/Markets"));
+const CoinDetail = lazy(() => import("./views/CoinDetail"));
+const WatchlistView = lazy(() => import("./views/WatchlistView"));
+const ConverterView = lazy(() => import("./views/ConverterView"));
+const Portfolio = lazy(() => import("./views/Portfolio"));
+const Screener = lazy(() => import("./views/Screener"));
+const Compare = lazy(() => import("./views/Compare"));
+const Trends = lazy(() => import("./views/Trends"));
+const Portal = lazy(() => import("./views/Portal"));
+const InvoiceShare = lazy(() => import("./views/InvoiceShare"));
+
+/* Fallback behem nacitani route chunku - neutralni, bez layout shiftu. */
+function RouteFallback() {
+  return <div className="route-fallback" aria-busy="true" />;
+}
 
 /* Mapa tras: titulek, podtitulek, skupina, ikona a komponenta obrazovky. */
 const ROUTES = {
@@ -515,14 +530,22 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
      bez app shellu, navigace i prihlaseni. Token nese opravneni. */
   if (route === "portal") {
     const portalToken = (window.location.hash || "").replace(/^#portal\/?/, "");
-    return <Portal token={portalToken} />;
+    return (
+      <Suspense fallback={<RouteFallback />}>
+        <Portal token={portalToken} />
+      </Suspense>
+    );
   }
 
   /* D111: sdilena faktura je verejna stranka pro klienta - stejny model
      jako portal, bez app shellu. Token nese opravneni. */
   if (route === "invoice") {
     const invoiceToken = (window.location.hash || "").replace(/^#invoice\/?/, "");
-    return <InvoiceShare token={invoiceToken} />;
+    return (
+      <Suspense fallback={<RouteFallback />}>
+        <InvoiceShare token={invoiceToken} />
+      </Suspense>
+    );
   }
 
   return (
@@ -549,14 +572,16 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
           onNavigate={go}
         />
         <main className="app-content" data-view={route}>
-          <CurrentView
-            intent={navIntent}
-            onConsumeIntent={clearIntent}
-            onNavigate={go}
-            onOpenSpotlight={openCmdk}
-            privacy={privacy}
-            onTogglePrivacy={togglePrivacy}
-          />
+          <Suspense fallback={<RouteFallback />}>
+            <CurrentView
+              intent={navIntent}
+              onConsumeIntent={clearIntent}
+              onNavigate={go}
+              onOpenSpotlight={openCmdk}
+              privacy={privacy}
+              onTogglePrivacy={togglePrivacy}
+            />
+          </Suspense>
         </main>
       </div>
       <TabBar

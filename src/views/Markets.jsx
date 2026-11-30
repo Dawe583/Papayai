@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { useGlobal, useMarkets } from "../data/marketHooks";
 import { sortMarkets, topMovers } from "../data/rank";
-import { Segmented } from "../components";
+import Segmented from "../components/Segmented";
 import GlobalStats from "../components/GlobalStats";
 import MarketSearch from "../components/MarketSearch";
 import MarketTable from "../components/MarketTable";
