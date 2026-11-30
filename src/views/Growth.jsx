@@ -25,6 +25,8 @@ import { resolveNextInvoiceNumber } from "../data/invoiceNumbering";
 import { getSupabase } from "../data/client";
 import { dateLabel, money, percent } from "../data/format";
 import { localDate } from "../data/records";
+import { readCompanyProfile } from "../data/companyProfile";
+import { buildProposalPdf } from "../data/pdfProposal";
 import { CONTRACT_CYCLES, CONTRACT_STATUSES, LEAD_STATUSES, PROPOSAL_STATUSES, contractFields, contractMetrics, daysUntilDate, buildFollowUpQueue, findFollowUpByIntent, snoozeFollowUpDate, leadFields, isReadOnlyImportedLead, leadFunnelStats, normalizeContract, normalizeLead, normalizeProposal, proposalFields, proposalMetrics, validateContract, validateLead, validateProposal,  } from "../data/growth";
 import BigNumber from "../components/BigNumber";
 import LiControlPanel from "../components/LiControlPanel";
@@ -261,7 +263,7 @@ function LeadDialog({ lead, onSave, onDelete, onClose }) {
   );
 }
 
-function ProposalDialog({ proposal, clients, onSave, onDelete, onClose }) {
+function ProposalDialog({ proposal, clients, onSave, onDelete, onClose, userId }) {
   const [values, setValues] = useState(() => ({
     nazev: (proposal && proposal.nazev) || "",
     klient: (proposal && proposal.klient) || "",
@@ -277,6 +279,41 @@ function ProposalDialog({ proposal, clients, onSave, onDelete, onClose }) {
 
   const errors = submitted ? validateProposal(values) : {};
   const set = (key) => (e) => setValues((prev) => ({ ...prev, [key]: e.target.value }));
+
+  /* Stazeni cenove nabidky jako PDF z aktualnich hodnot formulare. Klient:
+     pokud values.klient odpovida existujicimu klientovi (id nebo jmeno),
+     pouzije se zaznam, jinak plaintext jmeno. */
+  const handlePdfDownload = () => {
+    try {
+      const profile = readCompanyProfile(undefined, userId);
+      const found = clients.find(
+        (c) => c && (c.id === values.klient || (c.jmeno || c.name) === values.klient)
+      );
+      const bytes = buildProposalPdf(
+        {
+          nazev: values.nazev,
+          klient: values.klient,
+          castka: Number(String(values.castka).replace(",", ".")),
+          stav: values.stav,
+          platnost: values.platnost,
+          poznamka: values.poznamka,
+        },
+        { profile, client: found || null }
+      );
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const safeName = (values.nazev || "nabidka").replace(/[^0-9A-Za-z]+/g, "-").replace(/^-+|-+$/g, "");
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "cenova-nabidka-" + (safeName || "nabidka") + ".pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+    } catch {
+      /* PDF je doplnujici vystup - validacni chyby hlasi formular sam. */
+    }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -1276,6 +1313,7 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
           onSave={saveProposal}
           onDelete={deleteProposal}
           onClose={() => setProposalForm(null)}
+          userId={user && user.id ? user.id : null}
         />
       ) : null}
 
