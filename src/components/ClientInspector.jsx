@@ -213,6 +213,7 @@ export default function ClientInspector({
   contacts = [],
   onAddContact,
   onDeleteContact,
+  onUpdateContact,
 }) {
   const closeBtnRef = useRef(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
