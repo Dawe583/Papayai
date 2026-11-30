@@ -26,6 +26,7 @@ import {
   toggleChecklistItem,
   removeChecklistItem,
   clientFields,
+  contactFields,
   paymentFields,
   invoiceFields,
   invoiceFieldsWithDefaults,
@@ -1474,4 +1475,15 @@ test("duplicate invoice kopie: vynulovane identifikatory a stav", () => {
     zaplaceno: kopie.zaplaceno,
   });
   assert.deepEqual(errs, {});
+});
+
+test("contactFields: poznamka zije v data bucketu a prazdna se maze", () => {
+  const vytvoreno = contactFields({ jmeno: "Petr", klient: "c1", poznamka: "HLavni decision maker" });
+  assert.equal(vytvoreno.data.poznamka, "HLavni decision maker");
+  // edit bez poznamky ji nemaze - undefined znamena nemene se
+  const bezPoznamky = contactFields({ jmeno: "Petr", klient: "c1" }, vytvoreno.data);
+  assert.equal(bezPoznamky.data.poznamka, "HLavni decision maker");
+  // explicitni prazdny retezec poznamku maze
+  const smazano = contactFields({ jmeno: "Petr", klient: "c1", poznamka: "  " }, vytvoreno.data);
+  assert.equal(smazano.data.poznamka, undefined);
 });

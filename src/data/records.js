@@ -508,6 +508,13 @@ export function validateContact(input) {
 export function contactFields(input, existingData) {
   const v = input || {};
   const data = kopieDat(existingData);
+  /* Poznamka ke kontaktovi zije v data bucketu (poznamka) - edit kontaktu
+     ji uklada, detail zobrazuje. Prazdna poznamka se maze, ne uklada. */
+  if (v.poznamka !== undefined) {
+    const note = textNeboNull(v.poznamka);
+    if (note === null) delete data.poznamka;
+    else data.poznamka = note;
+  }
   return {
     klient: textNeboNull(v.klient),
     jmeno: orez(v.jmeno),
