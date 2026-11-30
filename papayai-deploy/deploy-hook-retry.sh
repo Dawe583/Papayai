@@ -17,19 +17,20 @@ DEADLINE_EPOCH=$(cat "$DEADLINE_FILE")
 [ -f "$MARKER" ] && exit 0
 [ "$(date +%s)" -gt "$DEADLINE_EPOCH" ] && echo "$(date -u) deadline passed, giving up" >> "$LOG" && exit 0
 
-TOKEN=$(python3 -c "import json; print(json.load(open('$HOME/Library/Application Support/com.vercel.cli/auth.json'))['token'])" 2>/dev/null)
-[ -z "$TOKEN" ] && echo "$(date -u) no token" >> "$LOG" && exit 1
-
-# Uz nasazeno? produkce READY na aktualnim remote main
+# Verifikace bez Vercel API (token v auth.json v6 API odmita): produkcni
+# index.html nese <meta name="build-commit"> z VERCEL_GIT_COMMIT_SHA.
+# Shoda s remote main = produkce sedi. Zadne tokeny, zadne lokalni buildy.
+prod_commit() {
+  curl -sL --max-time 20 "https://dsakapp.vercel.app/index.html" 2>/dev/null \
+    | grep -oE 'name="build-commit" content="[a-f0-9]+"' | grep -oE '[a-f0-9]{7,}' | head -1
+}
 REMOTE_SHA=$(git -C "$REPO" ls-remote origin main 2>/dev/null | cut -f1)
 [ -z "$REMOTE_SHA" ] && exit 0  # bez site zkusime priste
-
-LATEST=$(curl -s --max-time 20 -H "Authorization: Bearer $TOKEN" \
-  "https://api.vercel.com/v6/deployments?projectId=$PRJ&limit=1&target=production" 2>/dev/null)
-echo "$LATEST" | grep -q "${REMOTE_SHA:0:12}" && {
-  echo "$(date -u) production already on $REMOTE_SHA - done" >> "$LOG"
+PROD_SHA=$(prod_commit)
+if [ -n "$PROD_SHA" ] && [ "${REMOTE_SHA:0:${#PROD_SHA}}" = "$PROD_SHA" ]; then
+  echo "$(date -u) production already on main ($PROD_SHA) - done" >> "$LOG"
   touch "$MARKER"; exit 0
-}
+fi
 
 # Vystrel hook
 RESP=$(curl -s --max-time 30 -X POST "$HOOK_URL" 2>/dev/null)
@@ -39,10 +40,9 @@ echo "$RESP" | grep -q '"job"' || exit 0  # limit porad aktivni, priste znovu
 # Pockej na build a over
 sleep 200
 for i in 1 2 3; do
-  LATEST=$(curl -s --max-time 20 -H "Authorization: Bearer $TOKEN" \
-    "https://api.vercel.com/v6/deployments?projectId=$PRJ&limit=1&target=production" 2>/dev/null)
-  if echo "$LATEST" | grep -q "${REMOTE_SHA:0:12}"; then
-    echo "$(date -u) SUCCESS production on $REMOTE_SHA" >> "$LOG"
+  PROD_SHA=$(prod_commit)
+  if [ -n "$PROD_SHA" ] && [ "${REMOTE_SHA:0:${#PROD_SHA}}" = "$PROD_SHA" ]; then
+    echo "$(date -u) SUCCESS production on main ($PROD_SHA)" >> "$LOG"
     touch "$MARKER"
     osascript -e 'display notification "Papayai produkce nasazena na aktualni main" with title "Deploy hook" sound name "Glass"' 2>/dev/null
     exit 0

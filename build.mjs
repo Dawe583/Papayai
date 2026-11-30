@@ -150,6 +150,17 @@ for (const entry of readdirSync(dist)) {
 const publicDir = resolve(root, "public");
 if (existsSync(publicDir)) cpSync(publicDir, dist, { recursive: true });
 
+/* Build metadata pro provozni sondu (deploy-hook-retry): Vercel poskytuje
+   VERCEL_GIT_COMMIT_SHA, lokalne fallback na git rev-parse. Meta tag v
+   index.html umoznuje overeni produkce proti main bez Vercel API tokenu. */
+import { execSync } from "node:child_process";
+let buildCommit = process.env.VERCEL_GIT_COMMIT_SHA || process.env.SOURCE_COMMIT_SHA || "";
+if (!buildCommit) {
+  try {
+    buildCommit = execSync("git rev-parse HEAD", { cwd: root, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+  } catch { buildCommit = "unknown"; }
+}
+
 const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -157,6 +168,7 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b10">
 <meta name="description" content="Personal work and money dashboard with live market tracking.">
+<meta name="build-commit" content="${buildCommit}">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
