@@ -5,15 +5,17 @@
 import { useState } from "react";
 import { Mail, Phone, Plus, Trash2 } from "lucide-react";
 import { validateContact, contactFields, parseLegacyContact } from "../data/records";
+import ContactDetailModal from "./ContactDetailModal";
 
 function text(value) {
   return value === null || value === undefined ? "" : String(value);
 }
 
-export default function ContactsPanel({ client, contacts = [], onAdd, onDelete }) {
+export default function ContactsPanel({ client, contacts = [], onAdd, onDelete, onUpdate }) {
   const [open, setOpen] = useState(false);
   const [values, setValues] = useState({ jmeno: "", role: "", mail: "", tel: "" });
   const [errors, setErrors] = useState({});
+  const [detailContactId, setDetailContactId] = useState(null);
 
   const list = (contacts || []).filter(
     (c) => c && !c.smazano && client && c.klient === client.id
@@ -95,7 +97,17 @@ export default function ContactsPanel({ client, contacts = [], onAdd, onDelete }
               style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}
             >
               <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-                <strong>{text(c.jmeno) || "Unnamed"}</strong>
+                <button
+                  type="button"
+                  aria-label={"Open contact detail: " + (text(c.jmeno) || "Unnamed")}
+                  onClick={() => setDetailContactId(c.id)}
+                  style={{
+                    background: "none", border: "none", padding: 0, cursor: "pointer",
+                    textAlign: "left", color: "inherit", font: "inherit", fontWeight: 700,
+                  }}
+                >
+                  {text(c.jmeno) || "Unnamed"}
+                </button>
                 {text(c.role) ? <span className="app-kpi-hint">{text(c.role)}</span> : null}
                 {text(c.mail) ? (
                   <a href={"mailto:" + text(c.mail)} className="app-kpi-hint" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
@@ -175,6 +187,17 @@ export default function ContactsPanel({ client, contacts = [], onAdd, onDelete }
             </button>
           </div>
         </form>
+      ) : null}
+
+      {detailContactId ? (
+        <ContactDetailModal
+          contact={list.find((x) => x && x.id === detailContactId) || null}
+          onSave={(id, fields) => {
+            if (typeof onUpdate === "function") onUpdate(id, fields);
+            setDetailContactId(null);
+          }}
+          onClose={() => setDetailContactId(null)}
+        />
       ) : null}
     </section>
   );

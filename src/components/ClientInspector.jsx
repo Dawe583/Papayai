@@ -561,6 +561,7 @@ export default function ClientInspector({
             contacts={contacts}
             onAdd={onAddContact}
             onDelete={onDeleteContact}
+            onUpdate={onUpdateContact}
           />
 
           {/* Souhrn hodnoty klienta */}

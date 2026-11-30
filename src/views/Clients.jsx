@@ -339,6 +339,7 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
           contacts={data && data.contacts ? data.contacts : []}
           onAddContact={(fields) => addRecord("contacts", fields)}
           onDeleteContact={(id) => removeRecord("contacts", id)}
+          onUpdateContact={(id, fields) => updateRecord("contacts", id, fields)}
           onClose={() => setInspectedClientId(null)}
           onEdit={(client) => setForm({ client })}
           onDelete={(id) => {
