@@ -7,14 +7,29 @@ const SHELL = ["./", "./index.html", "./app.js", "./app.css", "./manifest.json",
 
 /* Horni mez poctu polozek runtime cache (review infra): bez ni kazdy same-origin
    GET rostl cache donekonecna a kvota prohlizece je sdilena. keys() vraci polozky
-   v poradi vlozeni, takze se maze od nejstarsich - chuda LRU, ktere pro shell
-   a posledni navstivene stranky staci. */
-const CACHE_LIMIT = 64;
+   v poradi vlozeni, takze se maze od nejstarsich - chuda LRU. Limit musi byt nad
+   velikosti precache shellu: po code splittingu ma shell ~74 polozek (vsechny lazy
+   chunky) a limit 64 by trim mazal vlastni shell - offline boot by se rozbil
+   uz pri prvnim runtime zapisu (VerifyPwa P0, 2026-11-30). 128 = shell + rezerva
+   pro runtime pozadavky. Shell polozky se nikdy netrimuji - bez nich offline
+   boot nefunguje, zatimco runtime zaznam lze vzdy znovu stahnout. */
+const CACHE_LIMIT = 128;
+
+/* Mnozina cest shellu resolvovana vuci scope - trim je chrani bez ohledu na to,
+   jak stare jsou. SHELL je buildem prepisovan na aktualni seznam assetu. */
+function shellPaths() {
+  return new Set(SHELL.map((entry) => new URL(entry, self.registration.scope).pathname));
+}
 
 function trimCache(cache) {
+  const shell = shellPaths();
   return cache.keys().then((keys) => {
     if (keys.length <= CACHE_LIMIT) return undefined;
-    return Promise.all(keys.slice(0, keys.length - CACHE_LIMIT).map((key) => cache.delete(key)));
+    const excess = keys.length - CACHE_LIMIT;
+    const victims = keys
+      .filter((key) => !shell.has(new URL(key.url).pathname))
+      .slice(0, excess);
+    return Promise.all(victims.map((key) => cache.delete(key)));
   });
 }
 

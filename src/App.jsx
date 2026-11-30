@@ -10,7 +10,7 @@ import {
   resolveMode,
   writeAppearance,
 } from "./themeData";
-const MuiThemeBridge = lazy(() => import("./components/MuiThemeBridge"));
+const MuiThemeBridge = lazyWithReload(() => import("./components/MuiThemeBridge"));
 import { StoreProvider, useStore } from "./data/store";
 import { MarketProvider, useMarket } from "./data/marketStore";
 import { buildAttentionFeed } from "./data/scenarios";
@@ -48,25 +48,49 @@ import MenuSheet from "./components/MenuSheet";
    az pri navigaci; sdilene moduly (store, records, MUI, komponenty) si
    esbuild vycleni do shared chunku a browser je stahne jednou. */
 import Dashboard from "./views/Dashboard";
-const Growth = lazy(() => import("./views/Growth"));
-const Jobs = lazy(() => import("./views/Jobs"));
-const Tasks = lazy(() => import("./views/Tasks"));
-const Cash = lazy(() => import("./views/Cash"));
-const Clients = lazy(() => import("./views/Clients"));
-const SearchView = lazy(() => import("./views/Search"));
-const SettingsView = lazy(() => import("./views/Settings"));
-const ActivityView = lazy(() => import("./views/Activity"));
-const InsightsView = lazy(() => import("./views/Insights"));
-const Markets = lazy(() => import("./views/Markets"));
-const CoinDetail = lazy(() => import("./views/CoinDetail"));
-const WatchlistView = lazy(() => import("./views/WatchlistView"));
-const ConverterView = lazy(() => import("./views/ConverterView"));
-const Portfolio = lazy(() => import("./views/Portfolio"));
-const Screener = lazy(() => import("./views/Screener"));
-const Compare = lazy(() => import("./views/Compare"));
-const Trends = lazy(() => import("./views/Trends"));
-const Portal = lazy(() => import("./views/Portal"));
-const InvoiceShare = lazy(() => import("./views/InvoiceShare"));
+
+/* Deploy-race resilience (VerifyPwa P2, 2026-11-30): po nasazeni nove verze
+   server stare chunky nema (Vercel rewrite vraci HTML 200 -> import() spadne
+   SyntaxErrorem) a activate smazal starou cache. React.lazy cachuje rejection,
+   takze jediny spolehlivy lek je reload - entry a nove chunky se pak stahnou
+   v aktualni verzi. Reload se provede automaticky jedenkrat za session
+   (sessionStorage pojistka proti smycce); kdyz nepomuze, zachyti root boundary. */
+function lazyWithReload(factory) {
+  return lazy(() =>
+    factory().catch((err) => {
+      const key = "papayai-chunk-reload";
+      try {
+        if (typeof sessionStorage !== "undefined" && !sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, "1");
+          window.location.reload();
+          return new Promise(() => {});
+        }
+      } catch {
+        /* storage nedostupne - nech propadnout do boundary */
+      }
+      throw err;
+    })
+  );
+}
+const Growth = lazyWithReload(() => import("./views/Growth"));
+const Jobs = lazyWithReload(() => import("./views/Jobs"));
+const Tasks = lazyWithReload(() => import("./views/Tasks"));
+const Cash = lazyWithReload(() => import("./views/Cash"));
+const Clients = lazyWithReload(() => import("./views/Clients"));
+const SearchView = lazyWithReload(() => import("./views/Search"));
+const SettingsView = lazyWithReload(() => import("./views/Settings"));
+const ActivityView = lazyWithReload(() => import("./views/Activity"));
+const InsightsView = lazyWithReload(() => import("./views/Insights"));
+const Markets = lazyWithReload(() => import("./views/Markets"));
+const CoinDetail = lazyWithReload(() => import("./views/CoinDetail"));
+const WatchlistView = lazyWithReload(() => import("./views/WatchlistView"));
+const ConverterView = lazyWithReload(() => import("./views/ConverterView"));
+const Portfolio = lazyWithReload(() => import("./views/Portfolio"));
+const Screener = lazyWithReload(() => import("./views/Screener"));
+const Compare = lazyWithReload(() => import("./views/Compare"));
+const Trends = lazyWithReload(() => import("./views/Trends"));
+const Portal = lazyWithReload(() => import("./views/Portal"));
+const InvoiceShare = lazyWithReload(() => import("./views/InvoiceShare"));
 
 /* Fallback behem nacitani route chunku - neutralni, bez layout shiftu. */
 function RouteFallback() {
