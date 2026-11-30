@@ -186,10 +186,17 @@ writeFileSync(resolve(dist, "index.html"), html);
 
 /* D96 - deterministicky SHA-256 otisk z dist/app.js, dist/app.css a dist/index.html
    pro spolehlivou invalidaci offline cache v dist/sw.js (public/sw.js zustava cisty). */
+/* Do otisku patri i zdrojovy sw.js a manifest: zmena jen SW logiky (trim,
+   strategie) bez zmeny JS/CSS/HTML by jinak zanechala stejny nazev cache
+   a stary SW s rozbitou logikou by prezil nedefinovane (VerifyPwa edge).
+   Cte se z public - dist kopie jeste nemusi existovat a stejne je to zdroj. */
+const swTemplatePath = resolve(root, "public", "sw.js");
+const swTemplate = existsSync(swTemplatePath) ? readFileSync(swTemplatePath, "utf8") : "";
 const buildHash = createHash("sha256")
   .update(js)
   .update(css)
   .update(html)
+  .update(swTemplate)
   .digest("hex")
   .slice(0, 10);
 
