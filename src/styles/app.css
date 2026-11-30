@@ -880,6 +880,9 @@
     align-items: flex-start;
   }
   .app-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* KPI rada na dashboardu ma 5 karet (aging faktur) - auto-fit je rozlozi
+     rovnomerne bez osamocene karty, na uzkem wrapne do dvou rad. */
+  .app-grid--kpi { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
   .app-tabbar { display: none; }
   .app-content { padding: var(--s4) var(--s-32) var(--s6); }
   .app-search-pill__kbd { display: inline-block; }

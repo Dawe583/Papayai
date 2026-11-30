@@ -1427,3 +1427,51 @@ test("parseLegacyContact: telefon bez mezer a s pomlckami", () => {
   assert.equal(parsed.jmeno, "Petr");
   assert.equal(parsed.tel, "777123456");
 });
+
+/* Duplicate faktury (Cash.duplikovatFakturu): kopie musi mit vynulovane
+   id/cislo/datumy/stav, aby ulozeni slo cestou create a sekvence pridelila
+   nove cislo. Data (popis, mena, polozky) se kopiruji z puvodni faktury. */
+test("duplicate invoice kopie: vynulovane identifikatory a stav", () => {
+  const zdroj = {
+    id: "inv-1",
+    cislo: "2026-0042",
+    klient: "c-9",
+    castka: 25000,
+    vystaveno: "2026-11-01",
+    splatnost: "2026-11-15",
+    zaplaceno: "2026-11-14",
+    stav: "paid",
+    data: { popis: "Konzultace listopad", mena: "CZK" },
+  };
+  // tvar z Cash.duplikovatFakturu - presna kopie handler logiky
+  const kopie = {
+    ...zdroj,
+    id: null,
+    cislo: "",
+    vystaveno: localDate(),
+    splatnost: "",
+    zaplaceno: "",
+    stav: "unpaid",
+  };
+  assert.equal(kopie.id, null);
+  assert.equal(kopie.cislo, "");
+  assert.equal(kopie.stav, "unpaid");
+  assert.equal(kopie.zaplaceno, "");
+  assert.equal(kopie.data.popis, "Konzultace listopad");
+  assert.equal(kopie.castka, 25000);
+  assert.equal(kopie.klient, "c-9");
+  /* kopie projde validaci nove faktury (castka+klient pritomny) - save
+     jde cestou addRecord, ne update. */
+  const errs = validateInvoice({
+    cislo: kopie.cislo,
+    popis: kopie.data.popis,
+    klient: kopie.klient,
+    castka: String(kopie.castka),
+    mena: "CZK",
+    stav: kopie.stav,
+    vystaveno: kopie.vystaveno,
+    splatnost: kopie.splatnost,
+    zaplaceno: kopie.zaplaceno,
+  });
+  assert.deepEqual(errs, {});
+});

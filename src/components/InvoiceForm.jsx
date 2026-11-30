@@ -31,6 +31,8 @@ export default function InvoiceForm({
   onSave,
   onDelete,
   onClose,
+  onDuplicate,
+  duplicate = false,
   vatPayer = false,
 }) {
   const [values, setValues] = useState(() => {
@@ -166,7 +168,7 @@ export default function InvoiceForm({
       aria-labelledby="invoice-form-title"
       PaperProps={{ component: "form", onSubmit: odeslat, noValidate: true }}
     >
-      <DialogTitle id="invoice-form-title">{invoice ? "Edit invoice" : "Add invoice"}</DialogTitle>
+      <DialogTitle id="invoice-form-title">{duplicate ? "Duplicate invoice" : invoice ? "Edit invoice" : "Add invoice"}</DialogTitle>
       <DialogContent>
         <div className="record-form">
           <TextField
@@ -336,14 +338,21 @@ export default function InvoiceForm({
           </>
         ) : (
           <>
-            {invoice ? (
-              <Button color="error" onClick={() => setConfirming(true)} sx={{ marginRight: "auto" }}>
-                Delete
-              </Button>
+            {invoice && !duplicate ? (
+              <>
+                <Button color="error" onClick={() => setConfirming(true)} sx={{ marginRight: "auto" }}>
+                  Delete
+                </Button>
+                {onDuplicate ? (
+                  <Button variant="outlined" onClick={onDuplicate}>
+                    Duplicate
+                  </Button>
+                ) : null}
+              </>
             ) : null}
             <Button onClick={onClose}>Cancel</Button>
             <Button type="submit" variant="contained" disabled={fxLoading || (values.mena !== "CZK" && !fxActive)}>
-              Save invoice
+              {duplicate ? "Create invoice" : "Save invoice"}
             </Button>
           </>
         )}

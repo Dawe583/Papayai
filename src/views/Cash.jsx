@@ -1000,6 +1000,25 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     notify("ISDOC exported for " + invoice.cislo + ".", "success");
   };
 
+  /* Duplicate: otevre formular predvyplneny kopii faktury. Cislo se necha
+     prazdne (prideli se ze sekvence pri ulozeni), datumy se resetuji na
+     dnesek, stav na unpaid - uzivatel reviewne a upravi pred ulozenim.
+     Mensi riziko nez blind duplicate: splatnost i castka jdou review. */
+  const duplikovatFakturu = () => {
+    const zdroj = invoiceForm && invoiceForm.invoice;
+    if (!zdroj) return;
+    const kopie = {
+      ...zdroj,
+      id: null,
+      cislo: "",
+      vystaveno: localDate(),
+      splatnost: "",
+      zaplaceno: "",
+      stav: "unpaid",
+    };
+    setInvoiceForm({ invoice: kopie, duplicate: true });
+  };
+
   /* D110 A4: nove fakture bez cisla se prideli cislo ze serverove sekvence
      (RPC dalsi_cislo_faktury). Offline / host bez prihlaseni -> lokalni
      scan max+1 jako provizorium. Edit existujici faktury cislo nemeni.
@@ -1008,7 +1027,10 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     const formContext = invoiceForm;
     setInvoiceForm(null);
     let finalFields = fields;
-    if (!formContext || !formContext.invoice) {
+    /* Duplicate kontext: formular byl predvyplneny kopii, ale jde o novou
+       fakturu - cislo se prideli ze sekvence, vazba na puvodni zanika. */
+    const isCreate = !formContext || !formContext.invoice || formContext.duplicate;
+    if (isCreate) {
       if (!fields.cislo || String(fields.cislo).trim() === "") {
         const sb = userId ? getSupabase() : null;
         const fetchServer = sb
@@ -1023,7 +1045,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       }
     }
     let cilId = formContext && formContext.invoice && formContext.invoice.id;
-    if (formContext && formContext.invoice) {
+    if (!isCreate) {
       updateRecord("invoices", formContext.invoice.id, finalFields);
     } else {
       const created = addRecord("invoices", finalFields);
@@ -1810,13 +1832,22 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
 
       {invoiceForm ? (
         <InvoiceForm
+          key={
+            /* Remount pri prechodu edit->duplicate: useState initializery
+               se musi preinicializovat z kopie (cislo prazdne, dnesni datum),
+               jinak by duplicita zdědila cislo puvodni faktury. */
+            (invoiceForm.invoice && invoiceForm.invoice.id ? String(invoiceForm.invoice.id) : "new") +
+            (invoiceForm.duplicate ? ":duplicate" : "")
+          }
           invoice={invoiceForm.invoice}
           clients={clients}
           jobs={jobs}
-          hasLinkedPayment={maPropojenouPlatbu(invoiceForm.invoice)}
+          hasLinkedPayment={!invoiceForm.duplicate && maPropojenouPlatbu(invoiceForm.invoice)}
           onSave={ulozitFakturu}
           onDelete={smazatFakturu}
           onClose={() => setInvoiceForm(null)}
+          onDuplicate={duplikovatFakturu}
+          duplicate={Boolean(invoiceForm.duplicate)}
           vatPayer={Boolean((readCompanyProfile(undefined, userId) || {}).vatPayer)}
         />
       ) : null}

@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   BriefcaseBusiness,
   CalendarClock,
+  Hourglass,
   Check,
   LayoutGrid,
   Plus,
@@ -20,6 +21,7 @@ import { useStore } from "../data/store";
 import { buildDashboardActions } from "../data/dashboardActions";
 import { buildFollowUpQueue } from "../data/growth";
 import { money } from "../data/crypto";
+import { invoiceAging } from "../data/finance";
 import { fetchFiatRates } from "../data/fiat";
 import { useCryptoRates, useMarkets } from "../data/marketHooks";
 import { readHoldings } from "../data/portfolio";
@@ -307,6 +309,14 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
   const jobs = aktivni(data && data.jobs);
   const invoices = aktivni(data && data.invoices);
   const payments = aktivni(data && data.payments);
+
+  /* Aging nezaplacenych faktur pro KPI kartu: overdue castka a pocet primo
+     na dashboardu - freelancer vidi pohledavky po splatnosti bez kliku
+     do Insights. Bezna splatnost (current) se nezobrazuje - neni akcni. */
+  const fakturyAging = useMemo(
+    () => invoiceAging(invoices, undefined, payments),
+    [invoices, payments]
+  );
   const clients = aktivni(data && data.clients);
   const promises = aktivni(data && data.promises);
   const deadlines = aktivni(data && data.deadlines);
@@ -615,7 +625,7 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
       {/* Klicove pracovni KPI s proklikem na jednotlive obrazovky */}
       {layout.kpi ? (
         <section className="bento-section" aria-label="Key figures">
-          <div className="app-grid">
+          <div className="app-grid app-grid--kpi">
             <button
               type="button"
               className="bento-kpi-btn"
@@ -671,6 +681,33 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
                 value={pozdniTerminy}
                 hint="Past due date"
                 tone="amber"
+              />
+            </button>
+            <button
+              type="button"
+              className="bento-kpi-btn"
+              onClick={() => navigate("cash")}
+              aria-label={
+                "Open Cash, overdue invoices: " +
+                money(fakturyAging.overdueAmount) +
+                ", count: " +
+                fakturyAging.overdueCount
+              }
+            >
+              <BigNumber
+                icon={Hourglass}
+                label="Overdue invoices"
+                value={fakturyAging.overdueCount > 0 ? money(fakturyAging.overdueAmount) : money(0)}
+                hint={
+                  fakturyAging.overdueCount > 0
+                    ? fakturyAging.overdueCount +
+                      (fakturyAging.overdueCount === 1 ? " invoice past due" : " invoices past due")
+                    : fakturyAging.unpaidCount > 0
+                      ? money(fakturyAging.totalUnpaid) + " open, none overdue"
+                      : "No open invoices"
+                }
+                tone="amber"
+                valueClassName="money-value"
               />
             </button>
           </div>
