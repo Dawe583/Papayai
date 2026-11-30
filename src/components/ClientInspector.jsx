@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import ContactsPanel from "./ContactsPanel";
+import QrPaymentModal from "./QrPaymentModal";
 import { clientFinancials } from "../data/finance";
 import { dateLabel, money } from "../data/format";
 import {
@@ -32,6 +33,7 @@ import {
 } from "../data/records";
 import AttachmentTray from "./AttachmentTray";
 import { lockScroll } from "../data/scrollLock";
+import { useStore } from "../data/store";
 
 const PHASE_LABELS = [
   "Inquiry",
@@ -218,6 +220,11 @@ export default function ClientInspector({
   const [activityType, setActivityType] = useState("Call");
   const [activityDraft, setActivityDraft] = useState("");
   const [activityError, setActivityError] = useState("");
+  const [qrPaymentOpen, setQrPaymentOpen] = useState(false);
+  /* userId z store pro account-scoped company profil (IBAN v QR platbe) -
+     stejny zdroj jako InvoiceQrModal, zadne duplikovane cteni. */
+  const { user } = useStore();
+  const userId = user && user.id ? user.id : null;
 
   const isOpen = Boolean(client);
 
@@ -227,6 +234,7 @@ export default function ClientInspector({
     setActivityType("Call");
     setActivityDraft("");
     setActivityError("");
+    setQrPaymentOpen(false);
   }, [client && client.id]);
 
   useEffect(() => {
@@ -364,6 +372,14 @@ export default function ClientInspector({
               </h2>
             </div>
             <div className="inspector-header__actions">
+              <button
+                type="button"
+                className="inspector-btn"
+                onClick={() => setQrPaymentOpen(true)}
+                aria-label="Create QR payment request for this client"
+              >
+                <span>QR payment</span>
+              </button>
               <button
                 type="button"
                 className="inspector-btn"
@@ -868,6 +884,15 @@ export default function ClientInspector({
           <AttachmentTray entityType="client" entityId={client.id} onNotify={onNotify} />
         </div>
       </div>
+
+      {qrPaymentOpen ? (
+        <QrPaymentModal
+          client={client}
+          userId={userId}
+          onClose={() => setQrPaymentOpen(false)}
+          onNotify={onNotify}
+        />
+      ) : null}
     </>
   );
 }
