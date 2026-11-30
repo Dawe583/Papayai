@@ -16,9 +16,12 @@ node supabase/tests/li-worker-contract.cjs
 PowerShell is the same three commands with `Join-Path $env:TEMP` and `$env:NODE_PATH`.
 
 `prime/brany.js` finds that prefix on its own, so the registered gates need
-no environment set by hand. PGlite stays out of the repository's
-`package.json`; these three gates and the separate `faktury-workspace.cjs` test
-need it. Run the workspace isolation check with the same `NODE_PATH`:
+no environment set by hand. Since commit `872f9040` (28. 11. 2026) PGlite is
+also a devDependency in the repository's `package.json` - the deliberate
+change makes the RLS gate tests run everywhere `npm install` ran instead of
+silently skipping. The `/tmp` prefix flow above stays as a documented
+fallback for machines without install. These three gates and the separate
+`faktury-workspace.cjs` test need it either way. Run the workspace isolation check with the same `NODE_PATH`:
 
 ```sh
 node supabase/tests/faktury-workspace.cjs
@@ -127,3 +130,5 @@ The app remains a shared administration surface for allowlisted users. Binding
 isolates execution, not visibility of shared lead data. Account reassignment
 requires an explicit administrative database change; deleting and recreating a
 busy account is not a supported reassignment flow.
+
+

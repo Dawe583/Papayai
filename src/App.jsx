@@ -675,6 +675,58 @@ export default function App() {
     writeAppearance({ palette });
   }, []);
 
+  /* Idle prefetch route chunku (2026-11-30): po vykresleni shellu se v
+     requestIdleCallback zacne tahat zbytek tras na pozadi. Prepinani tras
+     pak je okamzite - lazy chunk uz je v cache i vykonan. Save-Data
+     a pripojeni 2g prefetch vypinaji; SW precache uz vsechno ma, takze
+     jde ciste o predcasne vyhodnoceni modulu pro browser-only uzivatele. */
+  useEffect(() => {
+    const conn = typeof navigator !== "undefined" ? navigator.connection : null;
+    if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ""))) return undefined;
+    const prefetchers = [
+      () => import("./views/Cash"),
+      () => import("./views/Jobs"),
+      () => import("./views/Tasks"),
+      () => import("./views/Growth"),
+      () => import("./views/Clients"),
+      () => import("./views/Portfolio"),
+      () => import("./views/Markets"),
+      () => import("./views/Settings"),
+      () => import("./views/Activity"),
+      () => import("./views/Insights"),
+      () => import("./views/Search"),
+      () => import("./views/CoinDetail"),
+      () => import("./views/WatchlistView"),
+      () => import("./views/ConverterView"),
+      () => import("./views/Screener"),
+      () => import("./views/Compare"),
+      () => import("./views/Trends"),
+      () => import("./views/Portal"),
+      () => import("./views/InvoiceShare"),
+    ];
+    let cancelled = false;
+    const ids = [];
+    const step = (index) => {
+      if (cancelled || index >= prefetchers.length) return;
+      const schedule = typeof window.requestIdleCallback === "function"
+        ? window.requestIdleCallback
+        : (fn) => window.setTimeout(fn, 400);
+      const cancel = typeof window.cancelIdleCallback === "function"
+        ? window.cancelIdleCallback
+        : window.clearTimeout;
+      const id = schedule(() => {
+        if (cancelled) return;
+        prefetchers[index]().catch(() => {}).finally(() => step(index + 1));
+      }, { timeout: 2000 });
+      ids.push([cancel, id]);
+    };
+    step(0);
+    return () => {
+      cancelled = true;
+      for (const [cancel, id] of ids) cancel(id);
+    };
+  }, []);
+
 
 
   return (
