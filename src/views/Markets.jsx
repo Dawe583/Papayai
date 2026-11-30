@@ -24,7 +24,7 @@ function pole(markets) {
 }
 
 export default function Markets() {
-  const { markets, loading } = useMarkets();
+  const { markets, loading, error, updatedAt } = useMarkets();
   const { global, loading: globalLoading } = useGlobal();
 
   const [sortKey, setSortKey] = useState("market_cap");
@@ -78,6 +78,15 @@ export default function Markets() {
       <section className="app-section" style={{ marginTop: 0 }} aria-label="Market overview">
         <GlobalStats global={global} loading={globalLoading} />
       </section>
+
+      {/* Stale-indikace (produkcni QA 2026-11-30): pri vypadku CoinGecko
+          fallback mlcky ukazoval cache bez poznamky. Ted uzivatel vidi,
+          jak stara data jsou. */}
+      {error && markets ? (
+        <p className="app-kpi-hint" role="status">
+          Live data unavailable — showing cached values{updatedAt ? ` from ${new Date(updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}.
+        </p>
+      ) : null}
 
       <section className="app-section" aria-label="Search markets">
         <div className="app-card">

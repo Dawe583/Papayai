@@ -189,3 +189,17 @@ stale market data fallback je zamerna offline-first funkce.
 - nemergnute vetve design-v2 + vision-ui-rebuild (222 commitu nezhodnocene prace)
 - sjednoceni financnich predikatu castkaCzk/jeVydaj variant (produktni semantika)
 - .git 263 MB historie (ios build artefakty) - jednorazovy filter-repo zvazit
+
+## Aktualizace 2026-11-30 (vecer) - osud starych vetvi vyresen
+
+BranchAudit zhodnotil nemergnute vetve design-v2 (126 commitu) a
+vision-ui-rebuild (96 commitu): obe DEAD. Main je uplny prepis architektury
+a vsechny funkcni linie pokryva nativne a dal (PDF faktury, kontakty,
+growth pipeline, kalendare, theming). Vetve smazany.
+
+**Prenositelne napady pro budouci backlog (ne implementace):**
+- proposal template flow (nabidky jako dokumenty sablon) - v mainu zadny
+  proposal modul neexistuje, jen zminky
+- referral-commission souhrn (provize z doporuceni)
+- vizualni brany kontrastu/nadynkanosti pro React DOM (design-v2 je mel
+  pro staticke preview, v mainu zadny ekvivalent)

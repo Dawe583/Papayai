@@ -30,7 +30,7 @@ export function createResource({ fetcher, intervalMs = 60000, setIntervalFn, cle
 
   /* Immutable snapshot objekt - meni identitu jen pri zmene dat, coz je
      kontrakt useSyncExternalStore.getSnapshot. */
-  let state = { data: null, error: null, loading: false };
+  let state = { data: null, error: null, loading: false, updatedAt: null };
   const listeners = new Set();
   let timer = null;
   let inflight = null;
@@ -50,7 +50,7 @@ export function createResource({ fetcher, intervalMs = 60000, setIntervalFn, cle
     inflight = (async () => {
       try {
         const value = await fetcher();
-        patch({ data: value, error: null, loading: false });
+        patch({ data: value, error: null, loading: false, updatedAt: Date.now() });
       } catch (err) {
         patch({ error: err instanceof Error ? err : new Error(String(err)), loading: false });
       } finally {

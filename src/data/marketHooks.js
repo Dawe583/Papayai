@@ -43,6 +43,7 @@ export function useMarkets(intervalMs = 60000, enabled = true) {
     markets: state.data,
     loading: enabled ? state.loading : false,
     error: state.error,
+    updatedAt: state.updatedAt,
     refresh: () => marketsResource.refresh(),
   };
 }
