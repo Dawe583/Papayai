@@ -216,3 +216,19 @@ growth pipeline, kalendare, theming). Vetve smazany.
 - **Proposal PDF**: buildProposalPdf + sdileny pdfEngine; ProposalDialog
   ma Download PDF.
 - **dist/ untracknut**: CI i Vercel buildi fresh, trackovany artifact byl stale.
+
+## Deploy infrastruktura - root cause a stav (2026-11-30 vecer)
+
+**Root cause deploy selhavani**: v GitHub repu neni zadny webhook - Vercel-GitHub
+integrace je odpojena. Pushy proto nikdy netriggerovaly deploy a deploy-hook
+joby (jedina cesta) visi na free tieru v PENDING bez materializace.
+
+**Nutna user akce**: Vercel dashboard -> dsakapp -> Settings -> Git ->
+reconnect nebo reinstall Vercel GitHub App pro repozitar Dawe583/Papayai.
+Pak pushy zase triggeruji deploy automaticky.
+
+**Mezitim pojistka**: papayai-deploy/deploy-hook-retry.sh (launchd/30 min)
+dela primy CLI deploy pres VERCEL_TOKEN z .env - bez webhooku funguje.
+
+**Supabase edge deploy**: access token v .env nema prava pro org
+"David's Projects" - potreba novy token na spravnem uctu nebo dashboard deploy.
