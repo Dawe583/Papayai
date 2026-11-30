@@ -50,8 +50,14 @@ export function createResource({ fetcher, intervalMs = 60000, setIntervalFn, cle
     inflight = (async () => {
       try {
         const value = await fetcher();
+        if (failures !== 0) {
+          failures = 0;
+          restartTimer();
+        }
         patch({ data: value, error: null, loading: false, updatedAt: Date.now() });
       } catch (err) {
+        failures += 1;
+        restartTimer();
         patch({ error: err instanceof Error ? err : new Error(String(err)), loading: false });
       } finally {
         inflight = null;
@@ -60,9 +66,28 @@ export function createResource({ fetcher, intervalMs = 60000, setIntervalFn, cle
     return inflight;
   }
 
+  /* Adaptive backoff (polish 2026-11-30): pri opakovanem selhani (typicky
+     CoinGecko rate limit 429 na free tieru) se interval postupne prodluzuje
+     az na 8x zakladu. Bez backoffu poller mlatil do zdi kazdou minutu a
+     drzel limit aktivni. Po prvnim uspechu se interval vrati na zaklad. */
+  let failures = 0;
+
+  function effectiveInterval() {
+    if (failures === 0) return intervalMs;
+    return Math.min(intervalMs * (2 ** failures), intervalMs * 8);
+  }
+
+  function restartTimer() {
+    if (timer !== null) {
+      cv(timer);
+      timer = null;
+    }
+    if (intervalMs > 0) timer = iv(tick, effectiveInterval());
+  }
+
   function start() {
     tick();
-    if (intervalMs > 0 && timer === null) timer = iv(tick, intervalMs);
+    if (intervalMs > 0 && timer === null) timer = iv(tick, effectiveInterval());
     /* Review low: ve skrytem tabu se ticky preskakuji, takze po navratu
        byvala data zastarala az do dalsiho intervalu. Zviditelneni tabu
        proto spusti okamzity refresh - tick sam ve skrytem stavu nic
