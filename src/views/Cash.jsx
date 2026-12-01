@@ -2104,6 +2104,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           invoice={invoiceForm.invoice}
           clients={clients}
           jobs={jobs}
+          invoices={invoices}
           hasLinkedPayment={!invoiceForm.duplicate && maPropojenouPlatbu(invoiceForm.invoice)}
           onSave={ulozitFakturu}
           onDelete={smazatFakturu}

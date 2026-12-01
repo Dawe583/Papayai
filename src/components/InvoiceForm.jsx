@@ -1,6 +1,6 @@
 /* D95 - formular faktury v MUI Dialogu: vytvoreni, uprava, prepnuti uhrazeni
    a smazani s potvrzenim. UI anglicky, komentare cesky bez diakritiky. */
-import { useEffect, useState } from "react";
+import { useMemo, useEffect, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { localDate, validateInvoice, invoiceFields, invoiceFieldsWithDefaults } from "../data/records";
 import { fetchHistoricalCzkRate } from "../data/fiat";
@@ -27,6 +27,7 @@ export default function InvoiceForm({
   invoice,
   clients,
   jobs,
+  invoices = [],
   hasLinkedPayment,
   onSave,
   onDelete,
@@ -75,6 +76,21 @@ export default function InvoiceForm({
     kurzProDatum: fxActive && fxActive.forDate,
     kurzCzk: fxActive && fxActive.rate,
   };
+  /* Duplicitni cislo: cesky ucetni standard vyzaduje unikatni cislo v rade.
+     Varovani neblokuje (legit pripady - import, rucni prepsani), ale freelancer
+     vi ze picha do vosiho hnizda. Pri editaci se vlastni invoice ignoruje. */
+  const duplicitniCislo = useMemo(() => {
+    const cislo = String(values.cislo || "").trim().toUpperCase();
+    if (!cislo) return false;
+    return (invoices || []).some(
+      (inv) =>
+        inv &&
+        !inv.smazano &&
+        String(inv.cislo || inv.number || "").trim().toUpperCase() === cislo &&
+        (!invoice || String(inv.id) !== String(invoice.id))
+    );
+  }, [invoices, values.cislo, invoice]);
+
   const errors = submitted ? validateInvoice(valuesWithFx) : {};
 
   useEffect(() => {
@@ -179,8 +195,13 @@ export default function InvoiceForm({
             autoComplete="off"
             value={values.cislo}
             onChange={set("cislo")}
-            error={Boolean(errors.cislo)}
-            helperText={errors.cislo || "For example 2026-001"}
+            error={Boolean(errors.cislo) || Boolean(duplicitniCislo)}
+            helperText={
+              errors.cislo ||
+              (duplicitniCislo
+                ? "Warning: invoice number " + values.cislo + " already exists. Czech accounting requires unique numbers per series."
+                : "For example 2026-001")
+            }
           />
           <TextField
             name="popis"
