@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
 import {
   agingReportRows,
+  clientPaymentTrend,
   clientYearlySummary,
   duplicateInvoiceNumbers,
   applyDepositDeduction,
@@ -608,4 +609,28 @@ test("clientYearlySummary: bez klienta vlastni bucket, serazeno desc", () => {
   );
   assert.equal(rows[0].klient, "");
   assert.equal(rows[0].paidCzk, 5000);
+});
+
+
+test("clientPaymentTrend: zhorsujici se platby - posledni 3 faktury pozdeji", () => {
+  const trend = clientPaymentTrend("c1", [
+    { id: "i1", klient: "c1", splatnost: "2026-09-01", zaplaceno: "2026-09-05", castka: 1000 },
+    { id: "i2", klient: "c1", splatnost: "2026-10-01", zaplaceno: "2026-10-12", castka: 1000 },
+    { id: "i3", klient: "c1", splatnost: "2026-11-01", zaplaceno: "2026-11-20", castka: 1000 },
+  ]);
+  assert.equal(trend.direction, "worsening");
+  assert.equal(trend.lastAvgLate > trend.firstAvgLate, true);
+});
+
+test("clientPaymentTrend: improving a stable bez alaramu", () => {
+  const improving = clientPaymentTrend("c1", [
+    { id: "i1", klient: "c1", splatnost: "2026-09-01", zaplaceno: "2026-09-20", castka: 1000 },
+    { id: "i2", klient: "c1", splatnost: "2026-10-01", zaplaceno: "2026-10-05", castka: 1000 },
+    { id: "i3", klient: "c1", splatnost: "2026-11-01", zaplaceno: "2026-11-02", castka: 1000 },
+  ]);
+  assert.equal(improving.direction, "improving");
+  const few = clientPaymentTrend("c1", [
+    { id: "i1", klient: "c1", splatnost: "2026-11-01", zaplaceno: "2026-11-02", castka: 1000 },
+  ]);
+  assert.equal(few.direction, "insufficient data");
 });

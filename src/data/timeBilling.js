@@ -3,10 +3,57 @@
    uzivatel vidi nevyfakturovane hodiny zakazky a jednim kliknutim vytvori
    fakturu; sessions se oznaci billedInvoiceId (idempotence pres data).
    Hodinova sazba je job.data.hourlyRate (CZK/h) - zakladni datovy kontrakt. */
+import { newId } from "./records.js";
 
 function sessionsOf(job) {
   return job && job.data && Array.isArray(job.data.sessions) ? job.data.sessions : [];
 }
+
+/* Bezici timer zakazky: data.timerStartedAt je ISO text startu. Nulovy/
+   neplatny zaznam = timer nebezi. */
+function timerStartedAtOf(job) {
+  const raw = job && job.data ? job.data.timerStartedAt : null;
+  if (!raw) return null;
+  const ms = new Date(raw).getTime();
+  return Number.isFinite(ms) ? String(raw) : null;
+}
+
+/* Start casoveho mereni na zakazce - patch pro updateRecord v podobe
+   { data }. Kdyz timer uz bezi, vraci null (double-start je no-op). Cista
+   funkce az na defaultni now. */
+export function timerStartPatch(job, now = new Date()) {
+  if (!job) return null;
+  if (timerStartedAtOf(job)) return null;
+  const data = job.data && typeof job.data === "object" ? { ...job.data } : {};
+  data.timerStartedAt = (now instanceof Date ? now : new Date(now)).toISOString();
+  return { data };
+}
+
+/* Stop beziciho timeru: vytvori session (minutes zaokrouhlene na cele
+   minuty, minimum 1) a patch, ktery ji prida do data.sessions a odebere
+   timerStartedAt. Vraci { session, patch } nebo null, kdyz timer nebezi. */
+export function timerStopPayload(job, note, now = new Date()) {
+  if (!job) return null;
+  const startedAt = timerStartedAtOf(job);
+  if (!startedAt) return null;
+  const startMs = new Date(startedAt).getTime();
+  const endMs = (now instanceof Date ? now : new Date(now)).getTime();
+  const minutes = Math.max(1, Math.round((endMs - startMs) / 60000));
+  const noteText = orezText(note);
+  const session = {
+    id: newId(),
+    minutes,
+    note: noteText === "" ? null : noteText,
+    startedAt,
+    savedAt: new Date(endMs).toISOString(),
+  };
+  const data = job.data && typeof job.data === "object" ? { ...job.data } : {};
+  delete data.timerStartedAt;
+  data.sessions = [...sessionsOf(job), session];
+  return { session, patch: { data } };
+}
+
+
 
 /* Hodinova sazba zakazky v CZK/h. data.hourlyRate ma prednost; validni je
    kladne konecne cislo. 0 se chape jako zadna sazba - faktura za 0 Kc

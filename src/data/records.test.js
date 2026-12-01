@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import {
   archiveClientPatch,
   deadlinesToICS,
+  postponeDeadlinePatch,
   jobTemplatePayload,
   recurringDeadlineSpawn,
   isClientArchived,
@@ -1587,4 +1588,26 @@ test("deadlinesToICS: escapuje specialni znaky a hotovo preskakuje", () => {
   ]);
   assert.ok(ics.includes("SUMMARY:Call\\; s klientem\\, dulezite"));
   assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 1);
+});
+
+test("postponeDeadlinePatch: posun o 1 den a 7 dni od budouciho terminu", () => {
+  assert.deepEqual(postponeDeadlinePatch({ deadline: "2027-06-15" }, 1), { deadline: "2027-06-16" });
+  assert.deepEqual(postponeDeadlinePatch({ deadline: "2027-06-15" }, 7), { deadline: "2027-06-22" });
+});
+
+test("postponeDeadlinePatch: overdue termin se posouva od dneska", () => {
+  const today = new Date();
+  const expected = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
+  expected.setUTCDate(expected.getUTCDate() + 1);
+  const iso = expected.toISOString().slice(0, 10);
+  assert.deepEqual(postponeDeadlinePatch({ deadline: "2020-01-01" }, 1), { deadline: iso });
+});
+
+test("postponeDeadlinePatch: null pro bez-terminu a neplatny pocet dni", () => {
+  assert.equal(postponeDeadlinePatch({}, 1), null);
+  assert.equal(postponeDeadlinePatch({ deadline: "" }, 1), null);
+  assert.equal(postponeDeadlinePatch(null, 1), null);
+  assert.equal(postponeDeadlinePatch({ deadline: "2027-06-15" }, 0), null);
+  assert.equal(postponeDeadlinePatch({ deadline: "2027-06-15" }, -3), null);
+  assert.equal(postponeDeadlinePatch({ deadline: "2027-06-15" }, NaN), null);
 });

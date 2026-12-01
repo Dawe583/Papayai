@@ -886,3 +886,31 @@ export function clientYearlySummary(payments = [], year) {
     .sort((a, b) => b.paidCzk - a.paidCzk);
 }
 
+/* Payment trend: plati klient stale pomaleji? Rozdeli zaplacene faktury na
+   starsi a novejsi polovinu a porovna prumerne dny po splatnosti. Worsening
+   = signal pro zkraceni splatnosti nebo vyssi zalohu na dalsi zakazku.
+   Pod 2 zaplacenymi fakturami insufficient data - trend nelze rict. */
+export function clientPaymentTrend(clientId, invoices = []) {
+  const paid = aktivni(invoices)
+    .filter((inv) => inv && inv.klient === clientId && jeZaplacenaFaktura(inv))
+    .map((inv) => {
+      const due = datumSplatnosti(inv);
+      const paidAt = String(pole(inv, "zaplaceno", "datum", "date", "paidAt") || "").slice(0, 10);
+      const daysLate = due && paidAt ? diffCalendarDays(due, paidAt) : null;
+      return { vystaveno: text(pole(inv, "vystaveno", "issued", "issueDate")), daysLate };
+    })
+    .filter((row) => row.daysLate !== null)
+    .sort((a, b) => String(a.vystaveno).localeCompare(String(b.vystaveno)));
+  if (paid.length < 2) return { direction: "insufficient data", firstAvgLate: null, lastAvgLate: null, sampleSize: paid.length };
+  const half = Math.max(1, Math.floor(paid.length / 2));
+  const first = paid.slice(0, half);
+  const last = paid.slice(-half);
+  const avg = (rows) => Math.round((rows.reduce((s, r) => s + r.daysLate, 0) / rows.length) * 10) / 10;
+  const firstAvgLate = avg(first);
+  const lastAvgLate = avg(last);
+  let direction = "stable";
+  if (lastAvgLate - firstAvgLate >= 3) direction = "worsening";
+  else if (firstAvgLate - lastAvgLate >= 3) direction = "improving";
+  return { direction, firstAvgLate, lastAvgLate, sampleSize: paid.length };
+}
+

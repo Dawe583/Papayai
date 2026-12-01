@@ -1,0 +1,99 @@
+/* D110: testy pro vatSummary - kvartalni DPH souhrn pro platce DPH. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { vatQuarterlySummary, vatQuarterBounds } from "./vatSummary.js";
+
+test("zakladni vypocet 21%: castka 12100 -> zaklad 10000, dph 2100", () => {
+  const payments = [
+    { id: "1", druh: "income", castka: 12100, zaplaceno: "2026-02-10", data: { typ: "income" } },
+  ];
+  const out = vatQuarterlySummary(payments, 2026, 1);
+  assert.equal(out.zaklad, 10000);
+  assert.equal(out.dph, 2100);
+  assert.equal(out.paymentCount, 1);
+  assert.equal(out.byRate.length, 1);
+  assert.equal(out.byRate[0].sazba, 21);
+  assert.equal(out.byRate[0].zaklad, 10000);
+  assert.equal(out.byRate[0].dph, 2100);
+});
+
+test("byRate rozpad pro vice sazeb serazeny desc", () => {
+  const payments = [
+    { id: "1", druh: "income", castka: 12100, zaplaceno: "2026-01-15", sazba: 21 },
+    { id: "2", druh: "income", castka: 11200, zaplaceno: "2026-01-16", sazba: 12 },
+    { id: "3", druh: "income", castka: 5000, zaplaceno: "2026-01-17", sazba: 0 },
+  ];
+  const out = vatQuarterlySummary(payments, 2026, 1);
+  assert.equal(out.byRate.length, 3);
+  assert.equal(out.byRate[0].sazba, 21);
+  assert.equal(out.byRate[1].sazba, 12);
+  assert.equal(out.byRate[2].sazba, 0);
+  /* 12%: zaklad = 11200/1.12 = 10000, dph 1200 */
+  assert.equal(out.byRate[1].zaklad, 10000);
+  assert.equal(out.byRate[1].dph, 1200);
+  /* sazba 0 = bez DPH: zaklad = cela castka, dph 0 */
+  assert.equal(out.byRate[2].zaklad, 5000);
+  assert.equal(out.byRate[2].dph, 0);
+  assert.equal(out.paymentCount, 3);
+  assert.equal(out.zaklad, 10000 + 10000 + 5000);
+  assert.equal(out.dph, 2100 + 1200);
+});
+
+test("kvartal boundaries Q1 = 01-01 az 03-31", () => {
+  assert.deepEqual(vatQuarterBounds(2026, 1), { from: "2026-01-01", to: "2026-03-31" });
+  assert.deepEqual(vatQuarterBounds(2026, 2), { from: "2026-04-01", to: "2026-06-30" });
+  assert.deepEqual(vatQuarterBounds(2026, 3), { from: "2026-07-01", to: "2026-09-30" });
+  assert.deepEqual(vatQuarterBounds(2026, 4), { from: "2026-10-01", to: "2026-12-31" });
+  /* prestupny rok - unor 29 dni, Q1 konci stale 03-31 */
+  assert.deepEqual(vatQuarterBounds(2024, 1), { from: "2024-01-01", to: "2024-03-31" });
+});
+
+test("platby mimo kvartal se ignoruji", () => {
+  const payments = [
+    { id: "1", druh: "income", castka: 12100, zaplaceno: "2026-03-31", sazba: 21 },
+    { id: "2", druh: "income", castka: 12100, zaplaceno: "2026-04-01", sazba: 21 },
+    { id: "3", druh: "income", castka: 12100, zaplaceno: "2025-12-31", sazba: 21 },
+  ];
+  const out = vatQuarterlySummary(payments, 2026, 1);
+  assert.equal(out.paymentCount, 1);
+  assert.equal(out.dph, 2100);
+});
+
+test("expense platby se ignoruji", () => {
+  const payments = [
+    { id: "1", druh: "expense", castka: -12100, zaplaceno: "2026-02-10", sazba: 21, data: { typ: "expense" } },
+    { id: "2", druh: "income", castka: 12100, zaplaceno: "2026-02-10", sazba: 21 },
+  ];
+  const out = vatQuarterlySummary(payments, 2026, 1);
+  assert.equal(out.paymentCount, 1);
+  assert.equal(out.zaklad, 10000);
+});
+
+test("null kurz FX platby se preskoci", () => {
+  const payments = [
+    { id: "1", druh: "income", castka: 100, zaplaceno: "2026-02-10", sazba: 21, data: { typ: "income", mena: "EUR" } },
+    { id: "2", druh: "income", castka: 100, zaplaceno: "2026-02-10", sazba: 21, data: { typ: "income", mena: "EUR", kurzCzk: 25 } },
+  ];
+  const out = vatQuarterlySummary(payments, 2026, 1);
+  /* jen druha platba: 100 EUR * 25 = 2500 CZK vcetne DPH */
+  assert.equal(out.paymentCount, 1);
+  const expectedZaklad = Math.round((2500 / 1.21) * 100) / 100;
+  assert.equal(out.zaklad, expectedZaklad);
+  assert.equal(out.dph, Math.round((2500 - expectedZaklad) * 100) / 100);
+});
+
+test("sazba z data.dphSazba ma prednost, chybejici sazba = default 21", () => {
+  const payments = [
+    { id: "1", druh: "income", castka: 11200, zaplaceno: "2026-02-10", sazba: 21, data: { typ: "income", dphSazba: 12 } },
+  ];
+  const out = vatQuarterlySummary(payments, 2026, 1);
+  assert.equal(out.byRate[0].sazba, 12);
+});
+
+test("prazdny vstup vraci nulovy souhrn", () => {
+  const out = vatQuarterlySummary([], 2026, 1);
+  assert.equal(out.zaklad, 0);
+  assert.equal(out.dph, 0);
+  assert.equal(out.paymentCount, 0);
+  assert.deepEqual(out.byRate, []);
+});

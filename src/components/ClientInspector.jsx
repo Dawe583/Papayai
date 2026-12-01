@@ -22,7 +22,9 @@ import {
 } from "lucide-react";
 import ContactsPanel from "./ContactsPanel";
 import QrPaymentModal from "./QrPaymentModal";
-import { clientFinancials, clientPaymentVelocity, clientStatementRows } from "../data/finance";
+import { clientFinancials, clientPaymentVelocity, clientStatementRows,
+  clientPaymentTrend,
+} from "../data/finance";
 import { toCSV, downloadText } from "../data/export";
 import { dateLabel, money } from "../data/format";
 import {
@@ -359,6 +361,10 @@ export default function ClientInspector({
   /* Payment velocity: za jak dlouho klient v prumeru zaplati. Metrika pro
      rozhodnuti o payment terms a zalohach - zobrazi se jen s daty. */
   const velocity = clientPaymentVelocity(client && client.id, invoices);
+
+  /* Payment trend: plati stale pomaleji? Worsening = zkratit splatnost nebo
+     vyzadat zalohu. Zobrazi se vedle velocity jako inline badge. */
+  const trend = clientPaymentTrend(client && client.id, invoices);
   const city = text(client.mesto || client.city).trim();
   const contact = text(client.kontakt || client.contact).trim();
   const note = text(client.poznamka).trim();
@@ -682,6 +688,17 @@ export default function ClientInspector({
                 </div>
               ) : null}
             </div>
+              {trend.direction !== "insufficient data" ? (
+                <div className="inspector-stat">
+                  <span className="inspector-stat__label">Payment trend</span>
+                  <span className={"inspector-stat__value" + (trend.direction === "worsening" ? " inspector-stat__value--warning" : "")}>
+                    {trend.direction === "worsening" ? "Worsening" : trend.direction === "improving" ? "Improving" : "Stable"}
+                  </span>
+                  <span className="inspector-stat__hint">
+                    avg {trend.firstAvgLate}d late → {trend.lastAvgLate}d late
+                  </span>
+                </div>
+              ) : null}
           </section>
 
           {/* Zakazky klienta + tlacitko + New Job for Client */}

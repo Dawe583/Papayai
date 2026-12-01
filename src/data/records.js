@@ -1889,3 +1889,22 @@ export function deadlinesToICS(deadlines = []) {
   return lines.join("\r\n");
 }
 
+
+/* Rychle posunuti terminu (+1 den / +1 tyden) bez otevreni formulare.
+   Freelancer casto odklada - jeden klik misto editace. Posun je od
+   aktualniho terminu; kdyz je termin v minulosti (overdue), posun je od
+   dneska, aby novy termin vysel do budoucnosti. Bez validniho terminu nebo
+   nekladneho poctu dni vraci null. */
+export function postponeDeadlinePatch(deadline, days) {
+  if (!deadline || typeof deadline !== "object") return null;
+  if (!Number.isFinite(days) || days <= 0) return null;
+  const due = String(deadline.deadline || "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) return null;
+  const base = new Date(due + "T00:00:00Z");
+  if (Number.isNaN(base.getTime())) return null;
+  const now = new Date();
+  const todayUtc = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  if (base < todayUtc) base.setTime(todayUtc.getTime());
+  base.setUTCDate(base.getUTCDate() + days);
+  return { deadline: base.toISOString().slice(0, 10) };
+}

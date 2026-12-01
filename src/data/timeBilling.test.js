@@ -3,6 +3,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  timerStartPatch,
+  timerStopPayload,
   hourlyRateForJob,
   unbilledSessions,
   unbilledTimeSummary,
@@ -211,4 +213,48 @@ test("timesheetRows: chronologicke radky s hodinami a stavem", () => {
 test("timesheetRows: prazdna zakazka vraci prazdne radky", () => {
   assert.deepEqual(timesheetRows(null), []);
   assert.deepEqual(timesheetRows({ id: "j2", data: {} }), []);
+});
+
+/* Timer start/stop - zapis do data.timerStartedAt a sessions. */
+test("timerStartPatch: zapise timerStartedAt do data", () => {
+  const patch = timerStartPatch({ id: "jt", data: { hourlyRate: 800 } }, new Date("2026-12-02T10:00:00Z"));
+  assert.equal(patch.data.timerStartedAt, "2026-12-02T10:00:00.000Z");
+  assert.equal(patch.data.hourlyRate, 800);
+});
+
+test("timerStartPatch: double-start vraci null", () => {
+  const running = { id: "jt", data: { timerStartedAt: "2026-12-02T09:00:00Z" } };
+  assert.equal(timerStartPatch(running), null);
+  assert.equal(timerStartPatch(null), null);
+});
+
+test("timerStopPayload: session s minutami, patch odebere timerStartedAt", () => {
+  const running = {
+    id: "jt",
+    data: {
+      timerStartedAt: "2026-12-02T09:00:00Z",
+      sessions: [{ id: "s0", minutes: 30 }],
+    },
+  };
+  const out = timerStopPayload(running, "Deep work", new Date("2026-12-02T10:30:00Z"));
+  assert.equal(out.session.minutes, 90);
+  assert.equal(out.session.note, "Deep work");
+  assert.equal(out.session.startedAt, "2026-12-02T09:00:00Z");
+  assert.ok(out.session.id);
+  assert.equal(out.patch.data.timerStartedAt, undefined);
+  assert.equal(out.patch.data.sessions.length, 2);
+  assert.deepEqual(out.patch.data.sessions[0], { id: "s0", minutes: 30 });
+  assert.deepEqual(out.patch.data.sessions[1], out.session);
+});
+
+test("timerStopPayload: zaokrouhleni na cele minuty, minimum 1", () => {
+  const running = { id: "jt", data: { timerStartedAt: "2026-12-02T09:00:00Z" } };
+  const out = timerStopPayload(running, "", new Date("2026-12-02T09:00:20Z"));
+  assert.equal(out.session.minutes, 1);
+  assert.equal(out.session.note, null);
+});
+
+test("timerStopPayload: bez beziciho timeru vraci null", () => {
+  assert.equal(timerStopPayload({ id: "jt", data: {} }, "x"), null);
+  assert.equal(timerStopPayload(null, "x"), null);
 });
