@@ -167,7 +167,13 @@ test("payments: round-trip popis/kategorie/typ/datum a kompatibilita s metrics.j
   assert.equal(uiOut.kategorie, "infra");
   assert.equal(uiOut.datum, "2026-11-18");
 
-  const nowMonth = new Date().toISOString().slice(0, 7);
+  /* Mesic musi byt LOKALNI - strainScore pocita mesicDnes() z lokalniho
+     kalendare. UTC mesic (toISOString) se lisi posledni hodiny v mesici
+     pro casova pasma pred UTC (CET zije dopredu): test pak zkonstruoval
+     platby do jineho mesice, nez v jakem strainScore filtruje - flaky
+     fail 30.11. po 23:00 UTC, zeleny znovu po pulnoci UTC. */
+  const dnesObj = new Date();
+  const nowMonth = String(dnesObj.getFullYear()) + "-" + String(dnesObj.getMonth() + 1).padStart(2, "0");
   const inUi = fromDbRow(
     "payments",
     toDbRow("payments", {
