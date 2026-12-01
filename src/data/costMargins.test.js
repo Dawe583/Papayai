@@ -2,7 +2,7 @@
    Spusteni: node --test src/data/costMargins.test.js */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { jobMargins, jobMarginDetail, costBreakdown } from "./costMargins.js";
+import { clientMargins, jobMargins, jobMarginDetail, costBreakdown } from "./costMargins.js";
 
 const PAYMENTS = [
   { id: "p1", zakazka: "j1", castka: 40000, druh: "income", data: {} },
@@ -41,4 +41,31 @@ test("costBreakdown: rozpad podle kategorii, serazeno", () => {
   assert.equal(rows[0].total, 8500, "8000 + 500 (bez smazaneho)");
   assert.equal(rows[1].category, "Hardware");
   assert.equal(rows[1].total, 2000);
+});
+
+test("clientMargins: agregace marginu per klient pres zakazky, serazeno", () => {
+  const jobs = [
+    { id: "j1", klient: "c1" },
+    { id: "j2", klient: "c1" },
+    { id: "j3", klient: "c2" },
+  ];
+  const clients = [
+    { id: "c1", jmeno: "Firma A" },
+    { id: "c2", jmeno: "Firma B" },
+  ];
+  const payments = [
+    { id: "p1", zakazka: "j1", castka: 40000, druh: "income", data: {} },
+    { id: "p2", zakazka: "j1", castka: -10000, druh: "expense", data: {} },
+    { id: "p3", zakazka: "j2", castka: 20000, druh: "income", data: {} },
+    { id: "p4", zakazka: "j3", castka: 5000, druh: "income", data: {} },
+    { id: "p5", zakazka: "j3", castka: -9000, druh: "expense", data: {} },
+  ];
+  const rows = clientMargins(clients, jobs, payments);
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].clientId, "c1");
+  assert.equal(rows[0].margin, 50000);
+  assert.equal(rows[0].income, 60000);
+  assert.equal(rows[0].costs, 10000);
+  assert.equal(rows[1].margin, -4000);
+  assert.equal(rows[1].marginPct, -80);
 });

@@ -87,3 +87,44 @@ export function costBreakdown(payments) {
     .map(([category, total]) => ({ category, total: Math.round(total * 100) / 100 }))
     .sort((a, b) => b.total - a.total);
 }
+
+/* Agregace marginu per klient pres jeho zakazky: kdo je skutecne ziskovy.
+   Zakazky bez klienta se nezapocitavaji - platby bez zakazky (obecne naklady)
+   taky ne, protoze nejdou priradit. Serazeno od nejvyssiho marginu. */
+export function clientMargins(clients, jobs, payments) {
+  const clientList = Array.isArray(clients) ? clients : [];
+  const jobList = Array.isArray(jobs) ? jobs : [];
+  const jobClient = new Map();
+  for (const j of jobList) {
+    if (!j || !j.id) continue;
+    if (j.klient) jobClient.set(String(j.id), String(j.klient));
+  }
+  const buckets = new Map();
+  for (const p of Array.isArray(payments) ? payments : []) {
+    if (!p || p.smazano) continue;
+    const clientId = jobClient.get(String(p.zakazka));
+    if (!clientId) continue;
+    const bucket = buckets.get(clientId) || { income: 0, costs: 0 };
+    if (isExpense(p)) bucket.costs += czkOf(p);
+    else bucket.income += czkOf(p);
+    buckets.set(clientId, bucket);
+  }
+  const rows = [];
+  for (const c of clientList) {
+    if (!c || c.smazano || !c.id) continue;
+    const bucket = buckets.get(String(c.id));
+    if (!bucket) continue;
+    const margin = bucket.income - bucket.costs;
+    rows.push({
+      clientId: c.id,
+      name: String(c.jmeno || c.name || "Unnamed client"),
+      income: Math.round(bucket.income * 100) / 100,
+      costs: Math.round(bucket.costs * 100) / 100,
+      margin: Math.round(margin * 100) / 100,
+      marginPct: bucket.income > 0 ? Math.round((margin / bucket.income) * 1000) / 10 : null,
+    });
+  }
+  rows.sort((a, b) => b.margin - a.margin);
+  return rows;
+}
+
