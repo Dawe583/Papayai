@@ -7,6 +7,7 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   ChevronRight,
+  Search,
   Download,
   FileText,
   Landmark,
@@ -622,6 +623,9 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   } = useStore();
   const [paymentFilter, setPaymentFilter] = useState("All");
   const [invoiceFilter, setInvoiceFilter] = useState("All");
+  /* Textove hledani ve fakturach: cislo, popis, klient. Pri desitkach faktur
+     za rok nejrychlejsi cesta k jedne konkretni. */
+  const [invoiceSearch, setInvoiceSearch] = useState("");
   const [fioBusy, setFioBusy] = useState(false);
   const [paymentForm, setPaymentForm] = useState(null);
   const [invoiceForm, setInvoiceForm] = useState(null);
@@ -721,16 +725,24 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
 
   const serazeneFaktury = useMemo(() => [...invoices].sort(sestupneFaktury), [invoices]);
   const viditelneFaktury = useMemo(() => {
-    if (invoiceFilter === "Unpaid") return serazeneFaktury.filter((f) => !jeZaplacenaFaktura(f));
-    if (invoiceFilter === "Paid") return serazeneFaktury.filter(jeZaplacenaFaktura);
-    if (invoiceFilter === "Overdue")
-      return serazeneFaktury.filter((f) => {
+    let zaklad = serazeneFaktury;
+    if (invoiceFilter === "Unpaid") zaklad = zaklad.filter((f) => !jeZaplacenaFaktura(f));
+    else if (invoiceFilter === "Paid") zaklad = zaklad.filter(jeZaplacenaFaktura);
+    else if (invoiceFilter === "Overdue")
+      zaklad = zaklad.filter((f) => {
         if (jeZaplacenaFaktura(f)) return false;
         const due = splatnost(f);
         return Boolean(due) && due < dnes;
       });
-    return serazeneFaktury;
-  }, [serazeneFaktury, invoiceFilter, dnes]);
+    const hledat = invoiceSearch.trim().toLowerCase();
+    if (!hledat) return zaklad;
+    return zaklad.filter((f) => {
+      const cisloT = String(f.cislo || "").toLowerCase();
+      const popisT = String((f.data && f.data.popis) || f.popis || "").toLowerCase();
+      const klientT = jmenoKlienta(f.klient).toLowerCase();
+      return cisloT.includes(hledat) || popisT.includes(hledat) || klientT.includes(hledat);
+    });
+  }, [serazeneFaktury, invoiceFilter, invoiceSearch, dnes, clients]);
 
   const serazenePredplatne = useMemo(
     () =>
@@ -1639,6 +1651,25 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
             <FileText size={20} aria-hidden="true" /> Invoices
           </h2>
           <div className="record-head__tools">
+            <label className="app-nav-btn app-search-field">
+              <Search size={16} aria-hidden="true" />
+              <input
+                type="text"
+                value={invoiceSearch}
+                onChange={(e) => setInvoiceSearch(e.target.value)}
+                aria-label="Search invoices"
+                placeholder="Search invoices"
+                style={{
+                  flex: "1 1 auto",
+                  minWidth: 0,
+                  border: 0,
+                  background: "transparent",
+                  color: "inherit",
+                  font: "inherit",
+                  outline: "none",
+                }}
+              />
+            </label>
             <Segmented
               label="Filter invoices"
               options={INVOICE_FILTERS}
