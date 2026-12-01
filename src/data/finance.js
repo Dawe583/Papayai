@@ -836,3 +836,21 @@ export function agingReportRows(invoices = [], todayStr = localDate(), payments 
   return rows;
 }
 
+/* Duplicitni cisla faktur: ceske ucetnictvi vyzaduje unikatni cislo v rade
+   a roce - kontrola FU nebo uctarna duplicitu odmitne. ZAL a DOB rady jsou
+   separatni sekvence, takze se navzajem nelipsi. Vraci skupiny duplicit
+   serazene podle cisla; smazane faktury se ignoruji (neblokuji reus cisla). */
+export function duplicateInvoiceNumbers(invoices = []) {
+  const groups = new Map();
+  for (const inv of aktivni(invoices)) {
+    const cislo = text(pole(inv, "cislo", "number", "invoiceNumber"));
+    if (!cislo) continue;
+    const key = cislo.trim().toUpperCase();
+    if (!groups.has(key)) groups.set(key, { cislo, ids: [] });
+    groups.get(key).ids.push(inv.id);
+  }
+  return [...groups.values()]
+    .filter((g) => g.ids.length > 1)
+    .sort((a, b) => a.cislo.localeCompare(b.cislo));
+}
+

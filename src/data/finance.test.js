@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
 import {
   agingReportRows,
+  duplicateInvoiceNumbers,
   applyDepositDeduction,
   recurringExpenseForecast,
   buildCreditNote,
@@ -553,4 +554,26 @@ test("agingReportRows: 60+ bucket a serazeni od nejstarsich", () => {
   assert.equal(rows[0].cislo, "A");
   assert.equal(rows[0].bucket, "60+");
   assert.equal(rows[0].daysOverdue, 91);
+});
+
+
+test("duplicateInvoiceNumbers: detekce stejneho cisla ve stejnem roce", () => {
+  const dupy = duplicateInvoiceNumbers([
+    { id: "i1", cislo: "2026/001" },
+    { id: "i2", cislo: "2026/001" },
+    { id: "i3", cislo: "2026/002" },
+    { id: "i4", cislo: "2026/001", smazano: true },
+  ]);
+  assert.equal(dupy.length, 1);
+  assert.equal(dupy[0].cislo, "2026/001");
+  assert.deepEqual(dupy[0].ids.sort(), ["i1", "i2"]);
+});
+
+test("duplicateInvoiceNumbers: zalohova a bezna rada se nelipsi", () => {
+  const dupy = duplicateInvoiceNumbers([
+    { id: "i1", cislo: "2026/001" },
+    { id: "i2", cislo: "ZAL 2026/001" },
+  ]);
+  assert.equal(dupy.length, 0);
+  assert.deepEqual(duplicateInvoiceNumbers([]), []);
 });
