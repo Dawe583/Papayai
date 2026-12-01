@@ -626,6 +626,15 @@ export function paymentFields(input, existingData) {
     else delete data.faktura;
   }
 
+  /* Kategorie nakladu/prijmu (infra, software, kancelar) zije v data
+     bucketu - import z banky ji uz nese, formular ji nove umoznuje zadat.
+     Prazdna hodnota pole maze, undefined nemeni. */
+  if ("kategorie" in v) {
+    const kat = textNeboNull(v.kategorie);
+    if (kat === null) delete data.kategorie;
+    else data.kategorie = kat;
+  }
+
   const rateRaw = orez(v.sazba);
   const rate = rateRaw === "" ? null : Number(rateRaw);
   let zaklad = null;

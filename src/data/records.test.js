@@ -1487,3 +1487,12 @@ test("contactFields: poznamka zije v data bucketu a prazdna se maze", () => {
   const smazano = contactFields({ jmeno: "Petr", klient: "c1", poznamka: "  " }, vytvoreno.data);
   assert.equal(smazano.data.poznamka, undefined);
 });
+
+test("paymentFields: kategorie zije v data bucketu, prazdna maze, undefined nemeni", () => {
+  const vytvoreno = paymentFields({ popis: "VPS", druh: "expense", castka: "500", zaplaceno: "2026-12-01", kategorie: "infra" });
+  assert.equal(vytvoreno.data.kategorie, "infra");
+  const bezZmeny = paymentFields({ popis: "VPS", druh: "expense", castka: "500", zaplaceno: "2026-12-01" }, vytvoreno.data);
+  assert.equal(bezZmeny.data.kategorie, "infra");
+  const smazano = paymentFields({ popis: "VPS", druh: "expense", castka: "500", zaplaceno: "2026-12-01", kategorie: " " }, vytvoreno.data);
+  assert.equal(smazano.data.kategorie, undefined);
+});
