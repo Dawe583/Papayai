@@ -59,7 +59,9 @@ import { buildShareSnapshot, buildShareLink, pickActiveShare } from "../data/inv
 import { activityFields } from "../data/records";
 
 const PAYMENT_FILTERS = ["All", "Income", "Expenses"];
-const INVOICE_FILTERS = ["All", "Unpaid", "Paid"];
+/* Overdue filter: po splatnosti a nezaplacene - nejkritictejsi pohled pro
+   freelancer cashflow, bez scrollovani celeho seznamu. */
+const INVOICE_FILTERS = ["All", "Unpaid", "Overdue", "Paid"];
 const MAX_CASH_CSV_FILE_SIZE = 8 * 1024 * 1024;
 
 const CSV_COLUMNS = [
@@ -721,8 +723,14 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   const viditelneFaktury = useMemo(() => {
     if (invoiceFilter === "Unpaid") return serazeneFaktury.filter((f) => !jeZaplacenaFaktura(f));
     if (invoiceFilter === "Paid") return serazeneFaktury.filter(jeZaplacenaFaktura);
+    if (invoiceFilter === "Overdue")
+      return serazeneFaktury.filter((f) => {
+        if (jeZaplacenaFaktura(f)) return false;
+        const due = splatnost(f);
+        return Boolean(due) && due < dnes;
+      });
     return serazeneFaktury;
-  }, [serazeneFaktury, invoiceFilter]);
+  }, [serazeneFaktury, invoiceFilter, dnes]);
 
   const serazenePredplatne = useMemo(
     () =>
@@ -1624,7 +1632,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         )}
       </section>
 
-      {/* Sekce faktur s filtrem All / Unpaid / Paid a 1-tap uhrazenim. */}
+      {/* Sekce faktur s filtrem All / Unpaid / Overdue / Paid a 1-tap uhrazenim. */}
       <section className="app-section" aria-labelledby="invoices-heading">
         <div className="app-section-head record-head">
           <h2 id="invoices-heading">
