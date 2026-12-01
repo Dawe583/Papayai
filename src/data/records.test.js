@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   archiveClientPatch,
+  deadlinesToICS,
   jobTemplatePayload,
   recurringDeadlineSpawn,
   isClientArchived,
@@ -1561,4 +1562,29 @@ test("jobTemplatePayload: bez sablony null, fixed bez sazby", () => {
   const payload = jobTemplatePayload({ nazev: "Logo", cenatyp: "fixed", cena: 15000 }, "Klient");
   assert.equal(payload.cena, 15000);
   assert.equal(payload.sazba, undefined);
+});
+
+
+test("deadlinesToICS: validni iCalendar pro Google/Apple Calendar", () => {
+  const ics = deadlinesToICS([
+    { id: "d1", text: "Mesicni uzavierka", deadline: "2026-12-31", priorita: 2 },
+    { id: "d2", text: "Status call", deadline: "2026-12-05", zakazka: "j1" },
+  ]);
+  assert.ok(ics.includes("BEGIN:VCALENDAR"));
+  assert.ok(ics.includes("END:VCALENDAR"));
+  assert.ok(ics.includes("BEGIN:VEVENT"));
+  assert.ok(ics.includes("DTSTART;VALUE=DATE:20261231"));
+  assert.ok(ics.includes("SUMMARY:Mesicni uzavierka"));
+  assert.ok(ics.includes("UID:d1@papayai"));
+  assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 2);
+});
+
+test("deadlinesToICS: escapuje specialni znaky a hotovo preskakuje", () => {
+  const ics = deadlinesToICS([
+    { id: "d1", text: "Call; s klientem, dulezite", deadline: "2026-12-31", hotovo: false },
+    { id: "d2", text: "Hotovy ukol", deadline: "2026-12-30", hotovo: true },
+    { id: "d3", text: "Bez terminu" },
+  ]);
+  assert.ok(ics.includes("SUMMARY:Call\\; s klientem\\, dulezite"));
+  assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 1);
 });

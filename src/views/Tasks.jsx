@@ -31,7 +31,9 @@ import {
   sortAndFilterNotes,
   toggleNotePinPatch,
   recurringDeadlineSpawn,
+  deadlinesToICS,
 } from "../data/records";
+import { downloadText } from "../data/export";
 import {
   TASK_FILTERS,
   countDeadlineFilters,
@@ -474,6 +476,18 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
               >
                 Add deadline
               </Button>
+            <button
+              type="button"
+              className="record-action"
+              onClick={() => {
+                const ics = deadlinesToICS(deadlines);
+                downloadText(ics, "papayai-deadlines.ics", "text/calendar;charset=utf-8");
+                notify("Calendar file exported - import it into Google or Apple Calendar.", "success");
+              }}
+              aria-label="Export deadlines to calendar (ICS)"
+            >
+              Export to calendar
+            </button>
             </div>
           </div>
 

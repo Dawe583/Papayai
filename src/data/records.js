@@ -1838,3 +1838,45 @@ export function jobTemplatePayload(template, klientNazev) {
   return payload;
 }
 
+/* ICS export deadlines (RFC 5545): import do Google/Apple/Outlook kalendare.
+   Freelancer planuje kapacitu v kalendari, ne v task listu - deadlines musi
+   byt videt vedle callu. All-day events, hotovo se preskakuje (nesmi zdilt
+   hotove veci), bez terminu nema smysl exportovat. CRLF radky jsou povinne. */
+export function deadlinesToICS(deadlines = []) {
+  const escape = (value) =>
+    String(value == null ? "" : value)
+      .replace(/\\/g, "\\\\")
+      .replace(/;/g, "\\;")
+      .replace(/,/g, "\\,")
+      .replace(/\n/g, "\\n");
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Papayai//Deadlines//CS",
+    "CALSCALE:GREGORIAN",
+  ];
+  for (const d of deadlines || []) {
+    if (!d || d.hotovo || d.smazano) continue;
+    const due = String(d.deadline || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) continue;
+    const dtstart = due.replace(/-/g, "");
+    /* DTEND je exkluzivni - all-day event na jeden den konci nasledujici den. */
+    const end = new Date(due + "T00:00:00Z");
+    end.setUTCDate(end.getUTCDate() + 1);
+    const dtend = end.toISOString().slice(0, 10).replace(/-/g, "");
+    const uid = String(d.id || dtstart) + "@papayai";
+    lines.push(
+      "BEGIN:VEVENT",
+      "UID:" + uid,
+      "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z",
+      "DTSTART;VALUE=DATE:" + dtstart,
+      "DTEND;VALUE=DATE:" + dtend,
+      "SUMMARY:" + escape(d.text || "Deadline"),
+      ...(d.poznamka ? ["DESCRIPTION:" + escape(d.poznamka)] : []),
+      "END:VEVENT"
+    );
+  }
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n");
+}
+
