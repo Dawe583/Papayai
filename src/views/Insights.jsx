@@ -8,7 +8,7 @@ import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { cisloFaze } from "../data/financeCore";
-import { TAX_RESERVE_MODES, expenseBreakdown, invoiceAging, taxReserveSummary } from "../data/finance";
+import { TAX_RESERVE_MODES, clientsVelocityRanking, expenseBreakdown, invoiceAging, taxReserveSummary } from "../data/finance";
 import { flatTaxSummary } from "../data/flatTax";
 import { amountInCzk } from "../data/invoiceCurrency";
 import { money } from "../data/format";
@@ -201,6 +201,7 @@ function InsightsForUser({ userId }) {
   const platby = aktivni(data && data.payments);
   const jobs = aktivni(data && data.jobs);
   const faktury = aktivni(data && data.invoices);
+  const klienti = aktivni(data && data.clients);
 
   const zustatky = denniZustatek(platby);
   const noveJobs = denniNoveJobs(jobs);
@@ -225,6 +226,11 @@ function InsightsForUser({ userId }) {
   /* Rozpad nakladu podle kategorii za aktualni rok: freelancer vidi na prvni
      pohled, jestli zere infra nebo software, a muze kategorizaci dodelat. */
   const rozpadNakladu = useMemo(() => expenseBreakdown(platby), [platby]);
+  /* Leaderboard platebni discipliny: kdo plati nejpomaleji. */
+  const velocityRanking = useMemo(
+    () => clientsVelocityRanking(klienti, faktury),
+    [klienti, faktury]
+  );
 
   const pasmaFaktur = useMemo(() => {
     const base = starnutiFaktur.totalUnpaid;
@@ -349,6 +355,42 @@ function InsightsForUser({ userId }) {
             <span className="app-kpi-hint">
               Total expenses {money(rozpadNakladu.total)} in {rozpadNakladu.year}
               {rozpadNakladu.rows.length > 8 ? " - top 8 of " + rozpadNakladu.rows.length + " categories" : ""}
+            </span>
+          </div>
+        </section>
+      ) : null}
+
+      {velocityRanking.length > 0 ? (
+        <section className="app-section" aria-labelledby="insights-velocity-title">
+          <div className="app-section-head">
+            <h2 id="insights-velocity-title">
+              <Clock size={20} aria-hidden="true" /> Payment Discipline
+            </h2>
+          </div>
+          <div className="app-card">
+            {velocityRanking.slice(0, 5).map((row) => (
+              <div className="expense-row" key={row.clientId}>
+                <span className="expense-row__name">{row.name}</span>
+                <span className="expense-row__bar" aria-hidden="true">
+                  <span
+                    className="expense-row__fill expense-row__fill--velocity"
+                    style={{
+                      width:
+                        Math.max(
+                          2,
+                          Math.round((row.avgDaysToPay / Math.max(1, velocityRanking[0].avgDaysToPay)) * 100)
+                        ) + "%",
+                    }}
+                  />
+                </span>
+                <span className="expense-row__amount">{row.avgDaysToPay}d</span>
+                <span className="expense-row__share app-kpi-hint">
+                  {row.lateShare > 0 ? row.lateShare + "% late" : "on time"}
+                </span>
+              </div>
+            ))}
+            <span className="app-kpi-hint">
+              Slowest payers first - consider shorter payment terms or deposits for the top rows.
             </span>
           </div>
         </section>

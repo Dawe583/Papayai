@@ -984,3 +984,8 @@
     display: none;
   }
 }
+
+/* Payment discipline leaderboard: modry accent bar oproti expense danger. */
+.expense-row__fill--velocity {
+  background: var(--accent, #0a84ff);
+}
