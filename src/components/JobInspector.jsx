@@ -153,6 +153,7 @@ function computeJobFinancials(job, invoices, payments) {
 export default function JobInspector({
   job,
   clients = [],
+  onInvoiceDeposit,
   deadlines = [],
   invoices = [],
   payments = [],
@@ -451,6 +452,15 @@ export default function JobInspector({
               >
                 <ExternalLink size={14} aria-hidden="true" />
                 <span>Portal link</span>
+              </button>
+              <button
+                type="button"
+                className="inspector-btn"
+                onClick={() => { if (typeof onInvoiceDeposit === "function") onInvoiceDeposit(job); }}
+                disabled={!(Number(job.zaloha) > 0)}
+                title={Number(job.zaloha) > 0 ? "Issue deposit invoice (ZAL series) for this job" : "Set a deposit amount on the job first"}
+              >
+                Deposit invoice
               </button>
               <button
                 type="button"

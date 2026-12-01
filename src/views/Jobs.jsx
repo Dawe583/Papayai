@@ -27,6 +27,10 @@ import {
   writeJobsView,
 } from "../data/kanban";
 
+function text(value) {
+  return value === null || value === undefined ? "" : String(value);
+}
+
 /* Poradi fazi je kopii glosare z preview/data.js. Popisky jsou cast UI,
    cisla fazi zustavaji skutecnymi daty z databaze. */
 const FAZE_LABELS = JOB_PHASES;
@@ -201,6 +205,56 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
     } finally {
       timeBillInFlight.current.delete(summary.jobId);
     }
+  };
+
+  /* Zalohova faktura ze zakazky: ceská praxe - vetsi zakazky se fakturuji
+     zalohou pred zahajenim. ZAL ciselna rada, castka z job.zaloha, splatnost
+     14 dni. Po uhradi ji freelancer oznaci paid stejne jako kazdou fakturu. */
+  const invoiceDeposit = async (job) => {
+    if (!job || !job.id) return;
+    const zaloha = Number(job.zaloha);
+    if (!Number.isFinite(zaloha) || zaloha <= 0) {
+      notify("This job has no deposit amount set.", "error");
+      return;
+    }
+    const userId = user && user.id ? user.id : null;
+    const sb = userId ? getSupabase() : null;
+    const fetchServer = sb
+      ? async () => {
+          const { data: rpcData, error } = await sb.rpc("dalsi_cislo_faktury_zalohy");
+          if (error) return null;
+          return typeof rpcData === "string" ? rpcData : null;
+        }
+      : undefined;
+    const invoicesNow = data && data.invoices ? data.invoices : [];
+    const cislo = await resolveNextInvoiceNumber(invoicesNow, { deposit: true, fetchServer });
+    const dnes = localDate();
+    const splatnostDate = new Date();
+    splatnostDate.setDate(splatnostDate.getDate() + 14);
+    const splatnost = splatnostDate.toISOString().slice(0, 10);
+    const nazev = text(job.nazev || job.title || job.name) || "Job";
+    const payload = {
+      klient: job.klient || "",
+      zakazka: job.id,
+      cislo,
+      castka: zaloha,
+      vystaveno: dnes,
+      splatnost,
+      stav: "unpaid",
+      data: {
+        popis: "Deposit for " + nazev,
+        deposit: true,
+      },
+    };
+    if (Boolean((readCompanyProfile(undefined, userId) || {}).vatPayer)) {
+      payload.data.dphSazba = 21;
+    }
+    const created = addRecord("invoices", payload);
+    if (!created || !created.id) {
+      notify("Deposit invoice could not be created.", "error");
+      return;
+    }
+    notify("Deposit invoice " + cislo + " created.", "success");
   };
 
   const ulozit = (fields) => {
@@ -412,6 +466,7 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
             setInspectedJobId(null);
           }}
           onUpdateJob={(id, patch) => updateRecord("jobs", id, patch)}
+          onInvoiceDeposit={invoiceDeposit}
           onOpenClient={(clientId) => {
             setInspectedJobId(null);
             if (typeof onNavigate === "function") {
