@@ -1,9 +1,9 @@
 /* D95 - formular zakazky v MUI Dialogu: novy zaznam, uprava a smazani
    s potvrzenim. Dialog resi focus trap, Escape a aria.
    UI anglicky, komentare cesky. Zadna vymyslena data, jen predane props. */
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
-import { validateJob, jobFields } from "../data/records";
+import { validateJob, jobFields, jobTemplatePayload } from "../data/records";
 
 /* Poradi poli ve formulari, podle nej se hleda prvni chybne pole. */
 const FIELDS = ["nazev", "klient", "faze", "cenatyp", "cena", "hourlyRate", "odhad", "termin"];
@@ -14,6 +14,54 @@ function text(value) {
 
 /* job = null znamena novou zakazku. clients jsou vsichni klienti vcetne
    smazanych, phases jsou popisky fazi v poradi jejich cisel. */
+/* Vestavene sablony zakazek: typicke freelance sluzby se stejnym checklistem.
+   Vychozi sada - uzivatel si pozdeji muze pridat vlastni (zatim read-only). */
+const JOB_TEMPLATES = [
+  {
+    id: "web-redesign",
+    nazev: "Web redesign",
+    cenatyp: "fixed",
+    checklist: [
+      { text: "Kickoff call - cile a rozsah", done: false },
+      { text: "Audit stavajiciho webu", done: false },
+      { text: "Wireframes a moodboard", done: false },
+      { text: "Design system a UI kit", done: false },
+      { text: "Implementace", done: false },
+      { text: "Testovani a launch", done: false },
+    ],
+  },
+  {
+    id: "logo-brand",
+    nazev: "Logo a brand",
+    cenatyp: "fixed",
+    checklist: [
+      { text: "Brief a reference", done: false },
+      { text: "3 navrhy konceptu", done: false },
+      { text: "Finalni logo a varianty", done: false },
+      { text: "Brand manual", done: false },
+    ],
+  },
+  {
+    id: "retainer-monthly",
+    nazev: "Mesicni retainer",
+    cenatyp: "hourly",
+    checklist: [
+      { text: "Smlouva a rozsah", done: false },
+      { text: "Nastavit recurring fakturaci", done: false },
+    ],
+  },
+  {
+    id: "consulting-session",
+    nazev: "Konzultace",
+    cenatyp: "hourly",
+    checklist: [
+      { text: "Priprava materialu", done: false },
+      { text: "Session", done: false },
+      { text: "Zapis a follow-up", done: false },
+    ],
+  },
+];
+
 export default function JobForm({
   job,
   initialClientId,
@@ -37,6 +85,9 @@ export default function JobForm({
     };
   });
   const [submitted, setSubmitted] = useState(false);
+  /* Checklist ze sablony: pri ulozeni se preda spolu s values, jobFields
+     ho normalizuje. Editace sablony zatim neni - checklist se zobrazi v inspectoru. */
+  const [templateChecklist, setTemplateChecklist] = useState([]);
   const [confirming, setConfirming] = useState(false);
 
   /* Chyby se ukazuji az po prvnim pokusu o ulozeni, potom se hlidaji prubezne. */
@@ -68,7 +119,12 @@ export default function JobForm({
       return;
     }
     /* Predani existingJob zachova dalsiKrok i checklist pri uprave zakladnich poli. */
-    onSave(jobFields(values, job));
+    /* Sablony: checklist se preda jen pri vytvareni nove zakazky. Pri editaci
+       se zachova existujici checklist (undefined ve values). */
+    const payload = templateChecklist.length && !job
+      ? { ...values, checklist: templateChecklist }
+      : values;
+    onSave(jobFields(payload, job));
   };
 
   return (
@@ -83,7 +139,35 @@ export default function JobForm({
       <DialogTitle id="job-form-title">{job ? "Edit job" : "Add job"}</DialogTitle>
       <DialogContent>
         <div className="record-form">
-          <TextField
+                    {!job ? (
+            <TextField
+              select
+              name="template"
+              label="Template"
+              value=""
+              onChange={(event) => {
+                const tpl = JOB_TEMPLATES.find((t) => t.id === event.target.value);
+                if (!tpl) return;
+                /* Sablona aplikuje checklist/cenatyp a nazev - uzivatel jen
+                   doplni klienta a cenu. Nazev se sklada z klienta az pri save,
+                   tady se predvyplni nazev sablony pro editaci. */
+                setValues((prev) => ({
+                  ...prev,
+                  nazev: prev.nazev || tpl.nazev,
+                  cenatyp: tpl.cenatyp || prev.cenatyp,
+                }));
+                setTemplateChecklist(tpl.checklist || []);
+              }}
+              slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
+              helperText="Optional - fills checklist and pricing type for common job types."
+            >
+              <option value="">No template</option>
+              {JOB_TEMPLATES.map((t) => (
+                <option key={t.id} value={t.id}>{t.nazev}</option>
+              ))}
+            </TextField>
+          ) : null}
+<TextField
             name="nazev"
             label="Name"
             required
