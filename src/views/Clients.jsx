@@ -84,6 +84,7 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
     [data.clients]
   );
   const [filter, setFilter] = useState("");
+  const [zobrazitArchivovane, setZobrazitArchivovane] = useState(false);
   const [healthFilter, setHealthFilter] = useState("all");
   /* D95 - null = formular zavreny, { client: null } = novy klient, { client } = uprava. */
   const [form, setForm] = useState(null);
@@ -118,6 +119,15 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
     if (form.client) updateRecord("clients", form.client.id, fields);
     else addRecord("clients", fields);
     setForm(null);
+  };
+
+  /* Archivace klienta: bez smazani - historie faktur zustava vazana. */
+  const archivovatKlienta = (client, archive) => {
+    if (!client || !client.id) return;
+    updateRecord("clients", client.id, {
+      data: { ...(client.data || {}), archived: archive ? true : undefined },
+    });
+    notify(archive ? "Client archived." : "Client unarchived.", "success");
   };
 
   const smazat = () => {
@@ -156,10 +166,13 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
     [enrichedClients]
   );
 
-  const viditelni = useMemo(
-    () => filterClients(enrichedClients, healthFilter, filter),
-    [enrichedClients, healthFilter, filter]
-  );
+  /* Archived klienti se ve vychozim rezimu skryvaji - historie zustava,
+     ale beznem vyberu nevadi. Toggle v filter rade je zobrazi. */
+  const viditelni = useMemo(() => {
+    const zaklad = filterClients(enrichedClients, healthFilter, filter);
+    if (zobrazitArchivovane) return zaklad;
+    return zaklad.filter(({ client: c }) => !(c && c.data && c.data.archived));
+  }, [enrichedClients, healthFilter, filter, zobrazitArchivovane]);
 
   return (
     <>
@@ -339,6 +352,7 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
           contacts={data && data.contacts ? data.contacts : []}
           onAddContact={(fields) => addRecord("contacts", fields)}
           onDeleteContact={(id) => removeRecord("contacts", id)}
+          onArchiveClient={archivovatKlienta}
           onUpdateContact={(id, fields) => updateRecord("contacts", id, fields)}
           onClose={() => setInspectedClientId(null)}
           onEdit={(client) => setForm({ client })}

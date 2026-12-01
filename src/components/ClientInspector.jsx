@@ -134,6 +134,9 @@ function computeClientFinancials(client, jobs, invoices, payments) {
 
   /* Payment velocity: za jak dlouho klient v prumeru zaplati. Metrika pro
      rozhodnuti o payment terms a zalohach - zobrazi se jen s daty. */
+  /* Archived priznak klienta - skryva se z bezneho vyberu, historie zustava. */
+  const isArchived = Boolean(client && client.data && client.data.archived);
+
   const velocity = clientPaymentVelocity(client && client.id, invoices);
 
   let invoicedTotal = 0;
@@ -219,6 +222,7 @@ export default function ClientInspector({
   onAddContact,
   onDeleteContact,
   onUpdateContact,
+  onArchiveClient,
 }) {
   const closeBtnRef = useRef(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -424,6 +428,16 @@ export default function ClientInspector({
                 <Pencil size={14} aria-hidden="true" />
                 <span>Edit</span>
               </button>
+            <button
+              type="button"
+              className="inspector-btn"
+              onClick={() => {
+                if (typeof onArchiveClient === "function") onArchiveClient(client, !isArchived);
+              }}
+              aria-label={(isArchived ? "Unarchive" : "Archive") + " client " + (name || "")}
+            >
+              {isArchived ? "Unarchive" : "Archive"}
+            </button>
               <button
                 ref={closeBtnRef}
                 type="button"
