@@ -30,6 +30,7 @@ import {
   noteToDeadlinePayload,
   sortAndFilterNotes,
   toggleNotePinPatch,
+  recurringDeadlineSpawn,
 } from "../data/records";
 import {
   TASK_FILTERS,
@@ -303,6 +304,15 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
       }, 280);
     }
     updateRecord("deadlines", ukol.id, { hotovo: nextDone });
+    /* Opakovany deadline: pri dokonceni se zrodi dalsi instance - mesicni
+       uzavierka nebo tydenni report se nikdy nezapomene naplanovat. */
+    if (nextDone) {
+      const spawn = recurringDeadlineSpawn(ukol);
+      if (spawn) {
+        addRecord("deadlines", spawn);
+        notify("Recurring deadline scheduled for " + spawn.deadline + ".", "success");
+      }
+    }
   };
 
   const rychlePridatTermin = (event) => {

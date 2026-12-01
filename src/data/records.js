@@ -849,6 +849,13 @@ export function deadlineFields(input, existingData) {
   const data = kopieDat(existingData);
   if (poznamka === null) delete data.poznamka;
   else data.poznamka = poznamka;
+  /* Repeat cyklus pro opakovane deadlines - pouze weekly/monthly, jinak
+     se maze. undefined nemeni, prazdny maze - stejny kontrakt jako kategorie. */
+  if ("repeat" in v) {
+    const repeatRaw = orez(v.repeat);
+    if (repeatRaw === "weekly" || repeatRaw === "monthly") data.repeat = repeatRaw;
+    else delete data.repeat;
+  }
   return {
     text: title,
     priorita: prioritaRaw === "" ? null : Number(prioritaRaw),

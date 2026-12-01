@@ -21,6 +21,7 @@ export default function TaskForm({ task, initialDate = "", jobs, clients, onSave
       zakazka: text(task && task.zakazka),
       klient: text(task && task.klient),
       poznamka: text(task && task.data && task.data.poznamka),
+      repeat: text(task && task.data && task.data.repeat),
       hotovo: Boolean(task && task.hotovo),
     };
   });
@@ -112,6 +113,19 @@ export default function TaskForm({ task, initialDate = "", jobs, clients, onSave
             <option value="1">1 - Today / High</option>
             <option value="2">2 - This week</option>
             <option value="3">3 - Later</option>
+          </TextField>
+          <TextField
+            select
+            name="repeat"
+            label="Repeat"
+            value={values.repeat}
+            onChange={set("repeat")}
+            helperText={values.repeat ? "Completing this deadline schedules the next one automatically." : ""}
+            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
+          >
+            <option value="">No repeat</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
           </TextField>
           <TextField
             select
