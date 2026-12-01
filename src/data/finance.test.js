@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
 import {
   agingReportRows,
+  dormantClients,
   clientPaymentTrend,
   clientYearlySummary,
   duplicateInvoiceNumbers,
@@ -633,4 +634,95 @@ test("clientPaymentTrend: improving a stable bez alaramu", () => {
     { id: "i1", klient: "c1", splatnost: "2026-11-01", zaplaceno: "2026-11-02", castka: 1000 },
   ]);
   assert.equal(few.direction, "insufficient data");
+});
+
+/* invoicesDueSoon: alert nadchazejicich splatnosti pro dashboard. */
+import { invoicesDueSoon } from "./finance.js";
+
+test("invoicesDueSoon: vraci jen nezaplacene faktury splatne v horizontu", () => {
+  const clients = [
+    { id: "c1", jmeno: "Klient A" },
+    { id: "c2", name: "Client B" },
+  ];
+  const invoices = [
+    { id: "i1", klient: "c1", castka: 10000, splatnost: "2026-12-05" },
+    { id: "i2", klient: "c2", castka: 5000, splatnost: "2026-12-02" },
+    { id: "i3", klient: "c1", castka: 7000, splatnost: "2026-12-20" },
+    { id: "i4", klient: "c1", castka: 3000, splatnost: "2026-12-04", stav: "paid", zaplaceno: "2026-12-01" },
+    { id: "i5", klient: "c1", castka: 2000, splatnost: "2026-11-25" },
+    { id: "i6", klient: "c1", castka: 9000, splatnost: "2026-12-06", smazano: true },
+  ];
+  const rows = invoicesDueSoon(invoices, clients, { today: "2026-12-02", horizonDays: 7 });
+  assert.equal(rows.length, 2);
+  /* serazeno podle daysUntilDue asc */
+  assert.equal(rows[0].invoice.id, "i2");
+  assert.equal(rows[0].daysUntilDue, 0);
+  assert.equal(rows[0].clientName, "Client B");
+  assert.equal(rows[0].amount, 5000);
+  assert.equal(rows[0].amountCzk, 5000);
+  assert.equal(rows[0].dueDate, "2026-12-02");
+  assert.equal(rows[0].client && rows[0].client.id, "c2");
+  assert.equal(rows[1].invoice.id, "i1");
+  assert.equal(rows[1].daysUntilDue, 3);
+  assert.equal(rows[1].clientName, "Klient A");
+});
+
+test("invoicesDueSoon: hranice horizontu vcetne a vychozi 7 dni", () => {
+  const invoices = [
+    { id: "h1", klient: "c1", castka: 100, splatnost: "2026-12-09" },
+    { id: "h2", klient: "c1", castka: 100, splatnost: "2026-12-10" },
+  ];
+  const rows = invoicesDueSoon(invoices, [], { today: "2026-12-02" });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].invoice.id, "h1");
+  assert.equal(rows[0].daysUntilDue, 7);
+  /* neznamy klient -> fallback na id z faktury */
+  assert.equal(rows[0].client, null);
+  assert.equal(rows[0].clientName, "c1");
+});
+
+test("invoicesDueSoon: FX faktura bez kurzu ma amountCzk null", () => {
+  const invoices = [
+    { id: "fx1", klient: "c1", castka: 100, mena: "EUR", splatnost: "2026-12-03" },
+    { id: "fx2", klient: "c1", castka: 200, mena: "EUR", kurzCzk: 25, splatnost: "2026-12-04" },
+  ];
+  const rows = invoicesDueSoon(invoices, [], { today: "2026-12-02", horizonDays: 5 });
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].amountCzk, null);
+  assert.equal(rows[1].amountCzk, 5000);
+});
+
+test("invoicesDueSoon: prazdne vstupy a faktury bez splatnosti", () => {
+  assert.deepEqual(invoicesDueSoon([], [], { today: "2026-12-02" }), []);
+  assert.deepEqual(invoicesDueSoon(null, null, { today: "2026-12-02" }), []);
+  const rows = invoicesDueSoon([{ id: "x", klient: "c1", castka: 100 }], [], { today: "2026-12-02" });
+  assert.deepEqual(rows, []);
+});
+
+
+test("dormantClients: klient bez platby 90+ dni je dormant", () => {
+  const payments = [
+    { id: "p1", klient: "c1", castka: 10000, zaplaceno: "2026-08-01", druh: "income", data: {} },
+    { id: "p2", klient: "c2", castka: 5000, zaplaceno: "2026-11-28", druh: "income", data: {} },
+  ];
+  const result = dormantClients(payments, { today: "2026-12-01" });
+  assert.deepEqual(result.map((r) => r.clientId), ["c1"]);
+  assert.equal(result[0].daysSinceLastPayment > 90, true);
+});
+
+test("dormantClients: cerstvy klient neni dormant; prah konfigurovatelny", () => {
+  const payments = [
+    { id: "p1", klient: "c1", castka: 10000, zaplaceno: "2026-11-20", druh: "income", data: {} },
+  ];
+  assert.equal(dormantClients(payments, { today: "2026-12-01" }).length, 0);
+  assert.equal(dormantClients(payments, { today: "2026-12-01", dormantDays: 5 }).length, 1);
+});
+
+test("dormantClients: expense a smazane se ignoruji; bez klienta preskocit", () => {
+  const payments = [
+    { id: "p1", klient: "c1", castka: -500, zaplaceno: "2026-12-01", druh: "expense", data: {} },
+    { id: "p2", klient: "c1", castka: 1000, zaplaceno: "2026-12-01", druh: "income", smazano: true, data: {} },
+    { id: "p3", klient: null, castka: 1000, zaplaceno: "2026-12-01", druh: "income", data: {} },
+  ];
+  assert.equal(dormantClients(payments, { today: "2026-12-01" }).length, 0);
 });

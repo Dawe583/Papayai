@@ -8,6 +8,7 @@ import {
   claimBriefDelivery,
   nextBriefAt,
   readBriefPreference,
+  weeklyDigest,
   getBriefDeliveryDate,
   evaluateBriefTimer,
   updateBriefTime,
@@ -318,4 +319,57 @@ test("claimBriefDelivery se zotavi z poskozeneho uloziste", async () => {
     await claimBriefDelivery(storage, null, { timeZone: "Europe/Prague", date: "2026-06-04" }),
     false,
   );
+});
+
+/* Tydenni digest - posledni 7 dni vcetne today, ciste z predanych dat. */
+test("weeklyDigest z nulovych dat vrati prazdne pocitadla a spravne rozpeti", () => {
+  const digest = weeklyDigest({}, { today: "2026-12-02" });
+  assert.equal(digest.incomeLast7, 0);
+  assert.equal(digest.paymentCount, 0);
+  assert.equal(digest.completedDeadlines, 0);
+  assert.equal(digest.overdueDeadlines, 0);
+  assert.equal(digest.weekEnd, "2026-12-02");
+  assert.equal(digest.weekStart, "2026-11-26");
+});
+
+test("weeklyDigest pocita zaplacene prijmy v okne a preskoci neplatne radky", () => {
+  const data = {
+    payments: [
+      { id: "p1", druh: "income", castka: 1000, mena: "CZK", zaplaceno: "2026-12-01" },
+      { id: "p2", druh: "income", castka: 100, mena: "EUR", kurzCzk: 25, zaplaceno: "2026-11-26" },
+      { id: "p3", druh: "income", castka: 500, mena: "CZK", zaplaceno: "2026-12-02" },
+      { id: "p4", druh: "income", castka: 999, mena: "CZK", zaplaceno: "2026-11-25" },
+      { id: "p5", druh: "expense", castka: 777, mena: "CZK", zaplaceno: "2026-12-01" },
+      { id: "p6", druh: "income", castka: 888, mena: "CZK", zaplaceno: "2026-12-01", smazano: true },
+      { id: "p7", druh: "income", castka: 100, mena: "USD", zaplaceno: "2026-12-01" },
+    ],
+  };
+  const digest = weeklyDigest(data, { today: "2026-12-02" });
+  /* p1 1000 + p2 100*25 + p3 500 = 4000; p7 bez kurzu se preskoci. */
+  assert.equal(digest.incomeLast7, 4000);
+  /* paymentCount pocita vsechny nesmazane platby s datumem v okne. */
+  assert.equal(digest.paymentCount, 5);
+});
+
+test("weeklyDigest pocita hotove a zpozdene terminy", () => {
+  const data = {
+    deadlines: [
+      { id: "d1", hotovo: true, zmeneno: "2026-12-01T10:00:00.000Z", deadline: "2026-12-05" },
+      { id: "d2", hotovo: true, data: { completedAt: "2026-11-27" }, deadline: "2026-11-30" },
+      { id: "d3", hotovo: true, zmeneno: "2026-11-20T10:00:00.000Z", deadline: "2026-11-25" },
+      { id: "d4", hotovo: false, deadline: "2026-11-30" },
+      { id: "d5", hotovo: false, deadline: "2026-12-10" },
+      { id: "d6", hotovo: false, deadline: null },
+      { id: "d7", hotovo: true, zmeneno: "2026-12-01T10:00:00.000Z", deadline: "2026-12-01", smazano: true },
+    ],
+  };
+  const digest = weeklyDigest(data, { today: "2026-12-02" });
+  assert.equal(digest.completedDeadlines, 2);
+  assert.equal(digest.overdueDeadlines, 1);
+});
+
+test("weeklyDigest prijima Date objekt a rozpeti konci dnem today", () => {
+  const digest = weeklyDigest({ payments: [], deadlines: [] }, { today: new Date(2026, 11, 2) });
+  assert.equal(digest.weekEnd, "2026-12-02");
+  assert.equal(digest.weekStart, "2026-11-26");
 });

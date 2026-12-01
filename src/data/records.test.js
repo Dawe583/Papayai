@@ -7,6 +7,7 @@ import {
   archiveClientPatch,
   deadlinesToICS,
   postponeDeadlinePatch,
+  bulkDeadlinePatch,
   jobTemplatePayload,
   recurringDeadlineSpawn,
   isClientArchived,
@@ -1610,4 +1611,30 @@ test("postponeDeadlinePatch: null pro bez-terminu a neplatny pocet dni", () => {
   assert.equal(postponeDeadlinePatch({ deadline: "2027-06-15" }, 0), null);
   assert.equal(postponeDeadlinePatch({ deadline: "2027-06-15" }, -3), null);
   assert.equal(postponeDeadlinePatch({ deadline: "2027-06-15" }, NaN), null);
+});
+
+test("bulkDeadlinePatch: hotovo toggle nastavi hotovo a zachova ostatni pole", () => {
+  const zaznam = { id: "d1", text: "Ship it", zakazka: "j1", klient: "k1", poznamka: "PDF", deadline: "2027-01-10", hotovo: false };
+  const patch = bulkDeadlinePatch(zaznam, { hotovo: true });
+  assert.equal(patch.hotovo, true);
+  assert.equal(patch.text, "Ship it");
+  assert.equal(patch.zakazka, "j1");
+  assert.equal(patch.klient, "k1");
+  assert.equal(patch.poznamka, "PDF");
+  assert.equal(patch.deadline, "2027-01-10");
+});
+
+test("bulkDeadlinePatch: deadline shift prepise termin", () => {
+  const patch = bulkDeadlinePatch({ deadline: "2027-01-10", text: "A" }, { deadline: "2027-01-17" });
+  assert.equal(patch.deadline, "2027-01-17");
+  assert.equal(patch.text, "A");
+});
+
+test("bulkDeadlinePatch: merge zachova pole a null/undefined hodnoty ignoruje", () => {
+  const zaznam = { deadline: "2027-01-10", priorita: "1", hotovo: false, text: "Keep me" };
+  const patch = bulkDeadlinePatch(zaznam, { hotovo: true, deadline: null, priorita: undefined });
+  assert.equal(patch.hotovo, true);
+  assert.equal(patch.deadline, "2027-01-10");
+  assert.equal(patch.priorita, "1");
+  assert.equal(patch.text, "Keep me");
 });

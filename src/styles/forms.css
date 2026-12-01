@@ -869,3 +869,29 @@
   flex-shrink: 0;
   align-self: center;
 }
+
+/* Hromadne akce nad vybranymi terminy - bar nad seznamem a checkbox v radku. */
+.bulk-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) var(--s3);
+  margin-bottom: var(--s2);
+  border: 1px solid var(--border, var(--separator));
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+.bulk-bar__count {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-right: var(--s2);
+}
+.bulk-select {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  align-self: center;
+  accent-color: var(--accent-cyan);
+  cursor: pointer;
+}

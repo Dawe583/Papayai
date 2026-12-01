@@ -21,7 +21,7 @@ import { useStore } from "../data/store";
 import { buildDashboardActions } from "../data/dashboardActions";
 import { buildFollowUpQueue } from "../data/growth";
 import { money } from "../data/crypto";
-import { invoiceAging } from "../data/finance";
+import { invoiceAging, invoicesDueSoon } from "../data/finance";
 import { unbilledJobsQueue } from "../data/timeBilling";
 import { fetchFiatRates } from "../data/fiat";
 import { useCryptoRates, useMarkets } from "../data/marketHooks";
@@ -339,6 +339,12 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
     };
   }, [data]);
   const clients = aktivni(data && data.clients);
+  /* Due soon: nezaplacene faktury se splatnosti v pristim tydnu. Alert
+     nad KPI radek - freelancer vidi na prvni pohled, co brzy prijde. */
+  const dueSoon = useMemo(
+    () => invoicesDueSoon(invoices, clients, { horizonDays: 7 }),
+    [invoices, clients]
+  );
   const promises = aktivni(data && data.promises);
   const deadlines = aktivni(data && data.deadlines);
 
@@ -754,6 +760,61 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
                 tone={unbilledSouhrn.jobCount > 0 ? "violet" : undefined}
               />
             </button>
+          </div>
+        </section>
+      ) : null}
+
+      {/* Due soon: faktury splatne v pristim tydnu, klik -> Cash */}
+      {dueSoon.length > 0 ? (
+        <section className="bento-card bento-duesoon" aria-labelledby="due-soon-title">
+          <div className="bento-card__head">
+            <div>
+              <span className="bento-eyebrow">Invoices</span>
+              <h2 id="due-soon-title" className="bento-title">
+                Due this week
+              </h2>
+            </div>
+            <button
+              type="button"
+              className="bento-link-pill"
+              onClick={() => navigate("cash")}
+            >
+              <span>Cash</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </button>
+          </div>
+          <div className="bento-list">
+            {dueSoon.map((item) => (
+              <button
+                key={String(item.invoice.id ?? item.clientName + item.dueDate)}
+                type="button"
+                className="bento-list-row"
+                onClick={() => navigate("cash")}
+              >
+                <span className="bento-list-row__main">
+                  <span className="bento-list-row__title">{item.clientName || "Unknown client"}</span>
+                  <span className="bento-list-row__sub">
+                    {item.amountCzk !== null
+                      ? money(item.amountCzk)
+                      : money(item.amount) + " (no FX rate)"}
+                    {" - due "}
+                    {item.dueDate}
+                  </span>
+                </span>
+                <span
+                  className={
+                    "bento-due-pill bento-due-pill--" +
+                    (item.daysUntilDue <= 1 ? "today" : "upcoming")
+                  }
+                >
+                  {item.daysUntilDue === 0
+                    ? "Today"
+                    : item.daysUntilDue === 1
+                      ? "Tomorrow"
+                      : "In " + item.daysUntilDue + " days"}
+                </span>
+              </button>
+            ))}
           </div>
         </section>
       ) : null}

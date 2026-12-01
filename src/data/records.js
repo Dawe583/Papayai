@@ -1908,3 +1908,19 @@ export function postponeDeadlinePatch(deadline, days) {
   base.setUTCDate(base.getUTCDate() + days);
   return { deadline: base.toISOString().slice(0, 10) };
 }
+
+/* Hromadne upravy terminu (bulk actions v Tasks). Vraci patch object pro
+   updateRecord - merge existujicich dat s patch hodnotami. Null/undefined
+   hodnoty v patch se ignoruji, ostatni pole zaznamu se zachovaji. */
+export function bulkDeadlinePatch(deadline, patch) {
+  if (!deadline || typeof deadline !== "object") return null;
+  if (!patch || typeof patch !== "object") return null;
+  const merged = { ...deadline };
+  for (const key of ["hotovo", "deadline", "priorita"]) {
+    if (patch[key] !== null && patch[key] !== undefined) merged[key] = patch[key];
+  }
+  delete merged.id;
+  delete merged.vytvoreno;
+  delete merged.upraveno;
+  return merged;
+}

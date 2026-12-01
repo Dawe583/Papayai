@@ -33,6 +33,7 @@ import {
   recurringDeadlineSpawn,
   deadlinesToICS,
   postponeDeadlinePatch,
+  bulkDeadlinePatch,
 } from "../data/records";
 import { downloadText } from "../data/export";
 import {
@@ -200,6 +201,8 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
   const [quickDate, setQuickDate] = useState("");
   const [quickError, setQuickError] = useState("");
   const [poppedId, setPoppedId] = useState(null);
+  const [selection, setSelection] = useState([]);
+
 
   useEffect(() => {
     if (!intent) return;
@@ -327,6 +330,40 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
     updateRecord("deadlines", ukol.id, patch);
     notify("Deadline moved to " + patch.deadline, "success");
   };
+  /* Hromadne akce nad vybranymi terminy: oznaceni hotovo, posun o tyden,
+     zruseni vyberu. Po akci se vyber vycisti a uzivatel dostane toast. */
+  const prepnoutVyber = (ukol) => {
+    if (!ukol || !ukol.id) return;
+    setSelection((curr) =>
+      curr.includes(ukol.id) ? curr.filter((id) => id !== ukol.id) : [...curr, ukol.id]
+    );
+  };
+
+  const hromadneHotovo = async () => {
+    const vybrane = deadlines.filter((u) => u && u.id && selection.includes(u.id));
+    if (vybrane.length === 0) return;
+    await Promise.all(
+      vybrane.map((u) => updateRecord("deadlines", u.id, bulkDeadlinePatch(u, { hotovo: true })))
+    );
+    setSelection([]);
+    notify(vybrane.length + " deadline(s) marked done.", "success");
+  };
+
+  const hromadnyTyden = async () => {
+    const vybrane = deadlines.filter((u) => u && u.id && selection.includes(u.id));
+    if (vybrane.length === 0) return;
+    await Promise.all(
+      vybrane.map((u) => {
+        const patch = postponeDeadlinePatch(u, 7);
+        return patch ? updateRecord("deadlines", u.id, patch) : null;
+      })
+    );
+    setSelection([]);
+    notify(vybrane.length + " deadline(s) postponed by 1 week.", "success");
+  };
+
+  const zrusitVyber = () => setSelection([]);
+
 
   const rychlePridatTermin = (event) => {
     event.preventDefault();
@@ -560,6 +597,21 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
             })}
           </div>
 
+          {selection.length > 0 ? (
+            <div className="bulk-bar" role="group" aria-label="Bulk actions for selected deadlines">
+              <span className="bulk-bar__count">{selection.length} selected</span>
+              <button type="button" className="record-action" onClick={hromadneHotovo}>
+                Mark done
+              </button>
+              <button type="button" className="record-action" onClick={hromadnyTyden}>
+                +1 week
+              </button>
+              <button type="button" className="record-action" onClick={zrusitVyber}>
+                Clear
+              </button>
+            </div>
+          ) : null}
+
           {deadlines.length === 0 ? (
             <EmptyState
               title="No deadlines yet."
@@ -583,6 +635,13 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
                 const isPopped = poppedId && u.id === poppedId;
                 return (
                   <div className="app-list-item record-item" key={u.id || i}>
+                    <input
+                      type="checkbox"
+                      className="bulk-select"
+                      checked={selection.includes(u.id)}
+                      aria-label={"Select deadline: " + nazevTerminu(u)}
+                      onChange={() => prepnoutVyber(u)}
+                    />
                     <button
                       type="button"
                       className={"record-check" + (isPopped ? " is-checked" : "")}

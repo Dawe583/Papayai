@@ -258,3 +258,67 @@ export function evaluateBriefTimer(
     ),
   };
 }
+
+/* Tydenni digest pro Dashboard: poslednich 7 dni vcetne today. Ciste pocita
+   z predanych workspace dat, nic nevymysli, nic neuklada. ISO datumy se
+   porovnavaji textove, protoze format RRRR-MM-DD je lexikograficky serazeny. */
+
+function datumIso(hodnota) {
+  const text = String(hodnota ?? "").slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : "";
+}
+
+function posunDnu(isoDate, dnu) {
+  const d = new Date(isoDate + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + dnu);
+  return d.toISOString().slice(0, 10);
+}
+
+/* Dokonceni terminu se zaznamenava vice zpusoby podle stari dat:
+   data.dokonceno/data.completedAt/data.hotovoAt (explicitni), jinak zmeneno
+   jako cas posledni zmeny radku, kterym se hotovo typicky nastavuje. */
+function datumDokonceni(deadline) {
+  const data = deadline.data && typeof deadline.data === "object" ? deadline.data : {};
+  return datumIso(data.dokonceno ?? data.completedAt ?? data.hotovoAt ?? deadline.zmeneno ?? deadline.updatedAt);
+}
+
+export function weeklyDigest(data, options = {}) {
+  const zdroj = data && typeof data === "object" ? data : {};
+  const dnes = options.today instanceof Date ? localDate(options.today) : datumIso(options.today);
+  if (!dnes) {
+    return { incomeLast7: 0, paymentCount: 0, completedDeadlines: 0, overdueDeadlines: 0, weekStart: "", weekEnd: "" };
+  }
+  const weekStart = posunDnu(dnes, -6);
+  const weekEnd = dnes;
+  const vOkne = (datum) => datum !== "" && datum >= weekStart && datum <= weekEnd;
+
+  const payments = Array.isArray(zdroj.payments) ? zdroj.payments : [];
+  let incomeLast7 = 0;
+  let paymentCount = 0;
+  for (const payment of payments) {
+    if (!payment || payment.smazano) continue;
+    const datum = datumIso(payment.zaplaceno ?? payment.datum ?? payment.date);
+    if (!vOkne(datum)) continue;
+    paymentCount += 1;
+    if (String(payment.druh || "") !== "income") continue;
+    /* Platba bez zamknuteho kurzu se preskoci, nez se nahradi nulou. */
+    const castka = amountInCzk(payment);
+    if (castka !== null) incomeLast7 += castka;
+  }
+  incomeLast7 = Math.round((incomeLast7 + Number.EPSILON) * 100) / 100;
+
+  const deadlines = Array.isArray(zdroj.deadlines) ? zdroj.deadlines : [];
+  let completedDeadlines = 0;
+  let overdueDeadlines = 0;
+  for (const deadline of deadlines) {
+    if (!deadline || deadline.smazano) continue;
+    if (deadline.hotovo) {
+      if (vOkne(datumDokonceni(deadline))) completedDeadlines += 1;
+    } else {
+      const splatnost = datumIso(deadline.deadline ?? deadline.termin);
+      if (splatnost !== "" && splatnost < dnes) overdueDeadlines += 1;
+    }
+  }
+
+  return { incomeLast7, paymentCount, completedDeadlines, overdueDeadlines, weekStart, weekEnd };
+}

@@ -914,3 +914,82 @@ export function clientPaymentTrend(clientId, invoices = []) {
   return { direction, firstAvgLate, lastAvgLate, sampleSize: paid.length };
 }
 
+
+/* invoicesDueSoon: nezaplacene faktury se splatnosti v okne [today, today +
+   horizonDays]. Dashboard alert - co bude brzo splatne, klient, castka.
+   FX bez dolozeneho kurzu: amountCzk null, faktura zustava v reportu.
+   Serazeno od nejblizsi splatnosti. */
+export function invoicesDueSoon(invoices = [], clients = [], options = {}) {
+  const horizonDays = Number.isFinite(Number(options.horizonDays))
+    ? Number(options.horizonDays)
+    : 7;
+  const today = options.today
+    ? String(options.today).slice(0, 10)
+    : localDate();
+  const clientById = new Map();
+  for (const client of aktivni(clients)) {
+    if (client && client.id !== undefined && client.id !== null) {
+      clientById.set(String(client.id), client);
+    }
+  }
+  const rows = [];
+  for (const invoice of aktivni(invoices)) {
+    if (jeZaplacenaFaktura(invoice)) continue;
+    const due = datumSplatnosti(invoice);
+    if (!due || !jeKalendarniDatum(due)) continue;
+    const daysUntilDue = diffCalendarDays(today, due);
+    if (daysUntilDue === null || daysUntilDue < 0 || daysUntilDue > horizonDays) continue;
+    const clientId = invoice.klient ?? invoice.client ?? null;
+    const client = clientId !== null && clientId !== undefined
+      ? clientById.get(String(clientId)) || null
+      : null;
+    const clientName = client
+      ? String(client.jmeno || client.name || client.id)
+      : clientId !== null && clientId !== undefined
+        ? String(clientId)
+        : "";
+    rows.push({
+      invoice,
+      client,
+      clientName,
+      amount: castka(invoice),
+      amountCzk: amountInCzk(invoice),
+      dueDate: due,
+      daysUntilDue,
+    });
+  }
+  rows.sort((a, b) => a.daysUntilDue - b.daysUntilDue);
+  return rows;
+}
+
+/* Dormant klienti: zaplacene income platby agregovane per klient. Klient je
+ dormant, kdyz od posledni prijme platby ubehlo vic nez dormantDays dni.
+ Freelancer tak vidi, ktere klienty ztraci - win-back prilezitost. Expense,
+ smazane a bezklientske platby se ignoruji. */
+export function dormantClients(payments = [], options = {}) {
+  const dormantDays = Number.isFinite(options.dormantDays) ? options.dormantDays : 90;
+  const today = parseUtcDate(options.today ? String(options.today).slice(0, 10) : localDate());
+  if (!today) return [];
+  const lastByClient = new Map();
+  for (const p of payments) {
+    if (!p || p.smazano || !p.klient) continue;
+    if (jeVydaj(p)) continue;
+    const paid = parseUtcDate(String(p.zaplaceno || "").slice(0, 10));
+    if (!paid) continue;
+    const key = String(p.klient);
+    const prev = lastByClient.get(key);
+    if (!prev || paid > prev) lastByClient.set(key, paid);
+  }
+  const result = [];
+  for (const [clientId, lastDate] of lastByClient) {
+    const daysSince = diffCalendarDays(lastDate.toISOString().slice(0, 10), today.toISOString().slice(0, 10));
+    if (daysSince >= dormantDays) {
+      result.push({
+        clientId,
+        lastPaymentAt: lastDate.toISOString().slice(0, 10),
+        daysSinceLastPayment: daysSince,
+      });
+    }
+  }
+  return result.sort((a, b) => b.daysSinceLastPayment - a.daysSinceLastPayment);
+}
