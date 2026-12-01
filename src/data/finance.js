@@ -565,3 +565,45 @@ export function clientStatementRows(clientId, invoices = [], { jobName = () => "
   return rows;
 }
 
+/* Payment velocity klienta: za jak dlouho v prumeru zaplati fakturu. Klicova
+   metrika pro freelancera - klient platci za 30+ dnu po splatnosti si zaslouzi
+   kratky payment term nebo zalohu. Pocita se jen z uhrazenych faktur, ktere
+   maji vystaveno i zaplaceno; faktury bez dat nevadi, jen se nezapočtou.
+   Vraci null kdyz neni zadna uhrazena faktura s obema daty. */
+export function clientPaymentVelocity(clientId, invoices = []) {
+  if (!clientId) return null;
+  let totalDays = 0;
+  let lateDays = 0;
+  let paidCount = 0;
+  let lateCount = 0;
+  for (const inv of Array.isArray(invoices) ? invoices : []) {
+    if (!inv || inv.smazano) continue;
+    if (inv.klient !== clientId) continue;
+    const paid = inv.stav === "paid" || Boolean(inv.zaplaceno);
+    if (!paid) continue;
+    const issued = String(inv.vystaveno || "").slice(0, 10);
+    const paidDate = String(inv.zaplaceno || "").slice(0, 10);
+    if (!jeKalendarniDatum(issued) || !jeKalendarniDatum(paidDate)) continue;
+    const days = diffCalendarDays(issued, paidDate);
+    if (days === null || days < 0) continue;
+    totalDays += days;
+    paidCount += 1;
+    const due = String(inv.splatnost || (inv.data && inv.data.splatnost) || "").slice(0, 10);
+    if (jeKalendarniDatum(due) && paidDate > due) {
+      const late = diffCalendarDays(due, paidDate);
+      if (late !== null && late > 0) {
+        lateDays += late;
+        lateCount += 1;
+      }
+    }
+  }
+  if (paidCount === 0) return null;
+  return {
+    avgDaysToPay: Math.round((totalDays / paidCount) * 10) / 10,
+    paidCount,
+    lateCount,
+    avgDaysLate: lateCount > 0 ? Math.round((lateDays / lateCount) * 10) / 10 : 0,
+    lateShare: Math.round((lateCount / paidCount) * 100),
+  };
+}
+

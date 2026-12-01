@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
 import {
+  clientPaymentVelocity,
   clientStatementRows,
   expenseBreakdown,
   TAX_RESERVE_MODES,
@@ -400,4 +401,21 @@ test("clientStatementRows: jen faktury klienta, serazene desc, overdue status", 
   assert.equal(rows[1].status, "overdue");
   assert.equal(rows[1].castka_czk, 1000);
   assert.equal(clientStatementRows("cx", faktury).length, 0);
+});
+
+test("clientPaymentVelocity: prumerne dny do uhrady a po splatnosti", () => {
+  const faktury = [
+    { id: "i1", klient: "c1", vystaveno: "2026-01-01", splatnost: "2026-01-15", zaplaceno: "2026-01-10", stav: "paid", data: {} },
+    { id: "i2", klient: "c1", vystaveno: "2026-02-01", splatnost: "2026-02-15", zaplaceno: "2026-03-01", stav: "paid", data: {} },
+    { id: "i3", klient: "c1", vystaveno: "2026-03-01", splatnost: "2026-03-15", stav: "unpaid", data: {} },
+    { id: "i4", klient: "c2", vystaveno: "2026-01-01", zaplaceno: "2026-01-05", stav: "paid", data: {} },
+  ];
+  const v = clientPaymentVelocity("c1", faktury);
+  assert.equal(v.paidCount, 2);
+  assert.equal(v.avgDaysToPay, 18.5);
+  assert.equal(v.lateCount, 1);
+  assert.equal(v.avgDaysLate, 14);
+  assert.equal(v.lateShare, 50);
+  assert.equal(clientPaymentVelocity("cx", faktury), null);
+  assert.equal(clientPaymentVelocity(null, faktury), null);
 });
