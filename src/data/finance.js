@@ -724,3 +724,75 @@ export function applyDepositDeduction(invoiceDraft, job, invoices = []) {
   };
 }
 
+/* Forecast opakovanych nakladu: kolik peněz odejde na predplatne v danych
+   mesicich dopredu. Freelancer vidi, kolik burnu mu uteci, nez stihne dalsi
+   prijem - klicove pro cashflow planovani. Monthly burn pro yearly predplatne
+   pocita pomernou cast (castka/12), upcoming je rad schedule jednotlivych
+   splatek. Smazane predplatne se ignoruji. */
+export function recurringExpenseForecast(subscriptions = [], { months = 12, today } = {}) {
+  const startDay = typeof today === "string" && /^\d{4}-\d{2}-\d{2}/.test(today)
+    ? today.slice(0, 10)
+    : localDate();
+  const horizon = Math.max(1, Math.min(24, Number(months) || 12));
+  const list = (Array.isArray(subscriptions) ? subscriptions : []).filter((s) => s && !s.smazano);
+
+  let monthlyBurn = 0;
+  const upcoming = [];
+  for (const sub of list) {
+    const cyklus = (sub.data && sub.data.cyklus) || sub.cyklus || "monthly";
+    const amount = Math.abs(Number(sub.castka) || 0);
+    if (!(amount > 0)) continue;
+    monthlyBurn += cyklus === "yearly" ? amount / 12 : amount;
+
+    /* Schedule jednotlivych splatek v horizontu: iterujeme dalsi datum
+       dokud neprekroci konec horizontu. */
+    let nextDate = text(sub.dalsi);
+    if (!/^\d{4}-\d{2}-\d{2}/.test(nextDate)) continue;
+    nextDate = nextDate.slice(0, 10);
+    const endDate = new Date(startDay + "T00:00:00Z");
+    endDate.setUTCMonth(endDate.getUTCMonth() + horizon);
+    const endIso = endDate.toISOString().slice(0, 10);
+    let guard = 0;
+    while (nextDate <= endIso && guard < 40) {
+      guard += 1;
+      if (nextDate >= startDay) {
+        upcoming.push({
+          subscriptionId: sub.id,
+          nazev: text(sub.nazev) || "Subscription",
+          amount,
+          date: nextDate,
+        });
+      }
+      const step = new Date(nextDate + "T00:00:00Z");
+      if (cyklus === "yearly") step.setUTCFullYear(step.getUTCFullYear() + 1);
+      else step.setUTCMonth(step.getUTCMonth() + 1);
+      const stepped = step.toISOString().slice(0, 10);
+      if (stepped === nextDate) break;
+      nextDate = stepped;
+    }
+  }
+  upcoming.sort((a, b) => a.date.localeCompare(b.date));
+
+  const plus30 = new Date(startDay + "T00:00:00Z");
+  plus30.setUTCDate(plus30.getUTCDate() + 30);
+  const end30 = plus30.toISOString().slice(0, 10);
+  const next30DaysTotal = upcoming
+    .filter((u) => u.date <= end30)
+    .reduce((sum, u) => sum + u.amount, 0);
+
+  const yearEnd = new Date(startDay + "T00:00:00Z");
+  yearEnd.setUTCMonth(yearEnd.getUTCMonth() + 12);
+  const endYear = yearEnd.toISOString().slice(0, 10);
+  const yearTotal = upcoming
+    .filter((u) => u.date <= endYear)
+    .reduce((sum, u) => sum + u.amount, 0);
+
+  return {
+    monthlyBurn: Math.round(monthlyBurn),
+    upcoming,
+    next30DaysTotal: Math.round(next30DaysTotal),
+    yearTotal: Math.round(yearTotal),
+    horizonMonths: horizon,
+  };
+}
+

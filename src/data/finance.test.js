@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
 import {
   applyDepositDeduction,
+  recurringExpenseForecast,
   buildCreditNote,
   clientPaymentVelocity,
   jobDepositCoverage,
@@ -506,4 +507,22 @@ test("applyDepositDeduction: bez zalohy nebo bez zaplaceni netika castku", () =>
   assert.equal(stejne.castka, 60000);
   const bezJobu = applyDepositDeduction({ zakazka: "", castka: 60000, data: {} }, null, []);
   assert.equal(bezJobu.castka, 60000);
+});
+
+test("recurringExpenseForecast: mesicni burn na 12 mesicu dopredu vcetne yearly", () => {
+  const subs = [
+    { id: "s1", nazev: "VPS", castka: 500, dalsi: "2026-12-15", data: { cyklus: "monthly", mena: "CZK" } },
+    { id: "s2", nazev: "Domena", castka: 600, dalsi: "2027-03-10", data: { cyklus: "yearly", mena: "CZK" } },
+    { id: "s3", nazev: "Stare", castka: 999, dalsi: "2025-01-01", smazano: true, data: { cyklus: "monthly" } },
+  ];
+  const fc = recurringExpenseForecast(subs, { months: 12, today: "2026-12-01" });
+  assert.equal(fc.monthlyBurn, 500 + 50);
+  assert.equal(fc.upcoming.length > 0, true);
+  const dec = fc.upcoming.find((u) => u.subscriptionId === "s1");
+  assert.equal(dec.amount, 500);
+  assert.equal(dec.date, "2026-12-15");
+  const yearlyHit = fc.upcoming.find((u) => u.subscriptionId === "s2");
+  assert.equal(yearlyHit.date, "2027-03-10");
+  assert.equal(fc.next30DaysTotal, 500);
+  assert.equal(fc.yearTotal > 6000, true);
 });
