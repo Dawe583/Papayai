@@ -8,7 +8,7 @@ import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { cisloFaze } from "../data/financeCore";
-import { TAX_RESERVE_MODES, agingReportRows, clientsVelocityRanking, expenseBreakdown, invoiceAging, taxReserveSummary } from "../data/finance";
+import { TAX_RESERVE_MODES, agingReportRows, clientsVelocityRanking, clientYearlySummary, expenseBreakdown, invoiceAging, taxReserveSummary } from "../data/finance";
 import { toCSV, downloadText } from "../data/export";
 import { clientMargins } from "../data/costMargins";
 import { flatTaxSummary } from "../data/flatTax";
@@ -236,6 +236,12 @@ function InsightsForUser({ userId }) {
     return flatTaxSummary(platby, { modeId: taxMode, year: rok, elapsedMonths: mesic });
   }, [platby, taxMode]);
   const starnutiFaktur = useMemo(() => invoiceAging(faktury, undefined, platby), [faktury, platby]);
+  /* Rocni prijmy per klient: koncentracni riziko - freelancer nesmi zaviset
+     na jednom klientovi pres 50 %. Zaklad pro danove priznani. */
+  const rocniKlienti = useMemo(
+    () => clientYearlySummary(platby, new Date().getFullYear()).slice(0, 5),
+    [platby]
+  );
   /* Rozpad nakladu podle kategorii za aktualni rok: freelancer vidi na prvni
      pohled, jestli zere infra nebo software, a muze kategorizaci dodelat. */
   const rozpadNakladu = useMemo(() => expenseBreakdown(platby), [platby]);
@@ -675,6 +681,45 @@ function InsightsForUser({ userId }) {
                 />
               )}
             </Card>
+          </section>
+
+          <section className="app-section" aria-labelledby="insights-yearly-title">
+            <div className="app-section-head">
+              <h2 id="insights-yearly-title">
+                <BarChart3 size={20} aria-hidden="true" /> Yearly Revenue by Client
+              </h2>
+              <span className="app-kpi-hint">
+                Concentration risk: watch any client over 50%
+              </span>
+            </div>
+            {rocniKlienti.length === 0 ? (
+              <EmptyState title="No income recorded this year." detail="Yearly summary appears after the first payment." />
+            ) : (
+              <div className="app-list">
+                {rocniKlienti.map((row) => {
+                  const nazevKlienta = row.klient
+                    ? (() => {
+                        const c = (klienti || []).find((k) => k && String(k.id) === String(row.klient));
+                        return c ? c.jmeno || c.name || "Unnamed client" : row.klient;
+                      })()
+                    : "(no client linked)";
+                  return (
+                    <div className="app-list-item record-item" key={row.klient || "none"}>
+                      <div className="record-row record-row--embedded">
+                        <span className="app-list-main record-row__grid record-row__grid--invoice">
+                          <span className="record-row__name">{nazevKlienta}</span>
+                          <span className="app-kpi-hint">{row.paymentCount} payment{row.paymentCount === 1 ? "" : "s"}</span>
+                          <span className="app-list-value record-row__price record-row--end">{money(row.paidCzk)}</span>
+                        </span>
+                        <div className={"expense-row__fill" + (row.share > 50 ? " expense-row__fill--velocity" : "")}
+                          style={{ width: Math.max(2, Math.min(100, row.share)) + "%" }} aria-hidden="true" />
+                        <span className="app-kpi-hint expense-row__share">{row.share}%</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </section>
 
           {maData ? (
