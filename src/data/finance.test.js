@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
 import {
   clientPaymentVelocity,
+  jobDepositCoverage,
   clientsVelocityRanking,
   clientStatementRows,
   expenseBreakdown,
@@ -436,4 +437,18 @@ test("clientsVelocityRanking: serazeno od nejpomalejsich, bez dat se preskoci", 
   assert.equal(ranking[0].name, "Pomalej");
   assert.equal(ranking[0].avgDaysToPay, 50);
   assert.equal(ranking[1].avgDaysToPay, 7);
+});
+
+test("jobDepositCoverage: zafakturovana a zaplacena zaloha zakazky", () => {
+  const job = { id: "j1", zaloha: 10000 };
+  const faktury = [
+    { id: "i1", zakazka: "j1", cislo: "ZAL 2026/001", castka: 6000, stav: "paid", zaplaceno: "2026-01-10", data: {} },
+    { id: "i2", zakazka: "j1", cislo: "ZAL 2026/002", castka: 2000, stav: "unpaid", data: { deposit: true } },
+    { id: "i3", zakazka: "j1", cislo: "2026/005", castka: 30000, stav: "unpaid", data: {} },
+  ];
+  const cov = jobDepositCoverage(job, faktury);
+  assert.equal(cov.invoiced, 8000);
+  assert.equal(cov.paid, 6000);
+  assert.equal(cov.remaining, 2000);
+  assert.deepEqual(jobDepositCoverage({ id: "j2" }, faktury), { zaloha: 0, invoiced: 0, paid: 0, remaining: 0 });
 });

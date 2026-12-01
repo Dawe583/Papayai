@@ -627,3 +627,34 @@ export function clientsVelocityRanking(clients = [], invoices = []) {
   return rows;
 }
 
+/* Deposit coverage zakazky: kolik z sjednane zalohy uz je zafakturovano
+   (a kolik z toho zaplaceno). Freelancer u finalni faktury musi vedet, o
+   kolik ji snizit - jinak klient zaplati zalohu dvakrat. Deposits pozname
+   podle ZAL ciselne rady nebo data.deposit priznaku. */
+export function jobDepositCoverage(job, invoices = []) {
+  const zaloha = Number(job && job.zaloha);
+  const jobId = job && job.id;
+  if (!jobId || !Number.isFinite(zaloha) || zaloha <= 0) {
+    return { zaloha: 0, invoiced: 0, paid: 0, remaining: 0 };
+  }
+  let invoiced = 0;
+  let paid = 0;
+  for (const inv of Array.isArray(invoices) ? invoices : []) {
+    if (!inv || inv.smazano) continue;
+    if (inv.zakazka !== jobId) continue;
+    const isDeposit =
+      Boolean(inv.data && inv.data.deposit) ||
+      String(inv.cislo || "").startsWith("ZAL ");
+    if (!isDeposit) continue;
+    const amt = Math.abs(Number(inv.castka) || 0);
+    invoiced += amt;
+    if (inv.stav === "paid" || Boolean(inv.zaplaceno)) paid += amt;
+  }
+  return {
+    zaloha,
+    invoiced: Math.round(invoiced),
+    paid: Math.round(paid),
+    remaining: Math.round(Math.max(0, zaloha - invoiced)),
+  };
+}
+
