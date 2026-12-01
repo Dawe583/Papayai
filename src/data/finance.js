@@ -658,3 +658,31 @@ export function jobDepositCoverage(job, invoices = []) {
   };
 }
 
+/* Dobropis (credit note): zaporna kopie faktury pro vraceni penez nebo
+   snizeni rozsahu. Cesky pravni standard - dobropis ma vlastni ciselnou radu
+   (DOB), zapornou castku a vazbu na puvodni fakturu. Bez nej freelancer
+   musi mazat/editovat original, cimz se rozbije audit trail. */
+export function buildCreditNote(original, { cislo, today, reason } = {}) {
+  if (!original || !original.id) return null;
+  if (!cislo || !today) return null;
+  const castka = Number(original.castka);
+  if (!Number.isFinite(castka) || castka === 0) return null;
+  return {
+    klient: original.klient || "",
+    zakazka: original.zakazka || "",
+    cislo,
+    castka: -Math.abs(castka),
+    vystaveno: today,
+    splatnost: null,
+    stav: "unpaid",
+    zaplaceno: null,
+    data: {
+      ...(original.data || {}),
+      creditNoteFor: original.id,
+      creditReason: typeof reason === "string" && reason.trim() ? reason.trim() : null,
+      deposit: undefined,
+      popis: "Credit note for " + (original.cislo || "invoice") + ((original.data && original.data.popis) ? " - " + original.data.popis : ""),
+    },
+  };
+}
+

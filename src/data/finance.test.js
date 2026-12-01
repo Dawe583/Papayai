@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
 import {
+  buildCreditNote,
   clientPaymentVelocity,
   jobDepositCoverage,
   clientsVelocityRanking,
@@ -451,4 +452,30 @@ test("jobDepositCoverage: zafakturovana a zaplacena zaloha zakazky", () => {
   assert.equal(cov.paid, 6000);
   assert.equal(cov.remaining, 2000);
   assert.deepEqual(jobDepositCoverage({ id: "j2" }, faktury), { zaloha: 0, invoiced: 0, paid: 0, remaining: 0 });
+});
+
+test("buildCreditNote: zaporna kopie faktury s DOB cislem a vazbou", () => {
+  const original = {
+    id: "i1",
+    klient: "c1",
+    zakazka: "j1",
+    cislo: "2026/005",
+    castka: 30000,
+    vystaveno: "2026-11-01",
+    stav: "paid",
+    zaplaceno: "2026-11-10",
+    data: { popis: "Web redesign", mena: "CZK" },
+  };
+  const cn = buildCreditNote(original, { cislo: "DOB 2026/001", today: "2026-12-01", reason: "Scope reduction" });
+  assert.equal(cn.castka, -30000);
+  assert.equal(cn.cislo, "DOB 2026/001");
+  assert.equal(cn.klient, "c1");
+  assert.equal(cn.zakazka, "j1");
+  assert.equal(cn.vystaveno, "2026-12-01");
+  assert.equal(cn.stav, "unpaid");
+  assert.equal(cn.data.creditNoteFor, "i1");
+  assert.equal(cn.data.creditReason, "Scope reduction");
+  assert.equal(cn.data.deposit, undefined);
+  assert.equal(buildCreditNote(null, {}), null);
+  assert.equal(buildCreditNote(original, {}), null);
 });
