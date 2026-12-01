@@ -48,7 +48,7 @@ import SubscriptionForm from "../components/SubscriptionForm";
 import ExecutiveReportModal from "../components/ExecutiveReportModal";
 import CashForecastPanel from "../components/CashForecastPanel";
 import { resolveNextInvoiceNumber, parseInvoiceNumberSeries } from "../data/invoiceNumbering";
-import { buildCreditNote, applyDepositDeduction } from "../data/finance";
+import { buildCreditNote, applyDepositDeduction, recurringExpenseForecast } from "../data/finance";
 import { recurringInvoiceQueue, buildRecurringInvoice } from "../data/recurringInvoices";
 import { getSupabase } from "../data/client";
 import { fioImportNow } from "../data/fio";
@@ -759,6 +759,9 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   );
 
   const burnSummary = useMemo(() => monthlySubscriptionBurn(subscriptions), [subscriptions]);
+  /* Forecast splatek predplatneho: kolik burnu uteci v nasledujicich 30 dnech
+     a jak vypada schedule - freelancer planuje cashflow dopredu. */
+  const subsForecast = useMemo(() => recurringExpenseForecast(subscriptions), [subscriptions]);
 
   const ulozitPredplatne = (fields) => {
     if (subscriptionForm.subscription) {
@@ -2003,6 +2006,11 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                     .join(" + ")
                 : money(0)}
             </span>
+            {subsForecast.upcoming.length > 0 ? (
+              <span className="record-badge" title={subsForecast.upcoming.slice(0, 5).map((u) => u.date + " " + u.nazev + " " + money(u.amount)).join("\n")}>
+                Next 30 days: {money(subsForecast.next30DaysTotal)}
+              </span>
+            ) : null}
             <Button
               variant="outlined"
               startIcon={<Plus size={16} aria-hidden="true" />}
