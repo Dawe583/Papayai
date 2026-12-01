@@ -624,6 +624,15 @@ export function paymentFields(input, existingData) {
     const fakturaId = orez(v.faktura);
     if (fakturaId) data.faktura = fakturaId;
     else delete data.faktura;
+
+  /* Variabilni symbol platby: cesky bankovni standard pro parovani uhrad.
+     Vstup "vs" ve formulari; undefined nemeni, prazdny maze - stejny kontrakt
+     jako faktura vazba. */
+  if ("vs" in v) {
+    const vsRaw = orez(v.vs);
+    if (vsRaw) data.vs = vsRaw;
+    else delete data.vs;
+  }
   }
 
   /* Kategorie nakladu/prijmu (infra, software, kancelar) zije v data

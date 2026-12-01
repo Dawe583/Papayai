@@ -1,9 +1,10 @@
 /* D95 - formular platby v MUI Dialogu: nova platba, uprava a smazani
    s potvrzenim. Tvar vystupu odpovida tabulce platby v Supabase.
    UI anglicky, komentare cesky bez diakritiky, zadna vymyslena data. */
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { localDate, validatePayment, paymentFields } from "../data/records";
+import { suggestInvoiceMatch } from "../data/bankReconciliation";
 import AttachmentTray from "./AttachmentTray";
 
 const FIELDS = ["popis", "druh", "castka", "sazba", "zaplaceno", "zakazka", "cislo"];
@@ -57,6 +58,7 @@ export default function PaymentForm({ payment, jobs, invoices, onSave, onDelete,
     zakazka: text(payment && payment.zakazka),
     cislo: text(payment && payment.cislo),
     faktura: text(payment && payment.data && payment.data.faktura),
+    vs: text(payment && payment.data && payment.data.vs),
     kategorie: text(payment && payment.data && payment.data.kategorie),
   }));
   const [submitted, setSubmitted] = useState(false);
@@ -92,6 +94,21 @@ export default function PaymentForm({ payment, jobs, invoices, onSave, onDelete,
   if (puvodniFaktura && !nabidkaFaktur.some((f) => f.id === puvodniFaktura)) {
     nabidkaFaktur.push({ id: puvodniFaktura, label: puvodniFaktura });
   }
+
+  /* Auto-match suggest: pri importu/ručním zadani platby se castka a VS
+     porovnaji s nezaplacenymi fakturami. amount+vs je silna shoda - freelancer
+     klikne a vazba je hotova misto scrollu selectem. Zobrazi se jen kdyz
+     zatim zadna faktura neni vybrana. */
+  const navrzenaFaktura = useMemo(() => {
+    if (values.faktura) return null;
+    const castkaNum = Number(String(values.castka).replace(",", "."));
+    if (!Number.isFinite(castkaNum) || !castkaNum) return null;
+    const hit = suggestInvoiceMatch({ castka: castkaNum, data: { vs: values.vs || "" } }, invoices || []);
+    if (!hit) return null;
+    const inv = (invoices || []).find((f) => f && String(f.id) === String(hit.invoiceId));
+    if (!inv) return null;
+    return { ...hit, cislo: inv.cislo || inv.number || hit.invoiceId };
+  }, [values.faktura, values.castka, values.vs, invoices]);
 
   const odeslat = (event) => {
     event.preventDefault();
@@ -224,7 +241,26 @@ export default function PaymentForm({ payment, jobs, invoices, onSave, onDelete,
               </option>
             ))}
           </TextField>
+                    {navrzenaFaktura ? (
+            <button
+              type="button"
+              className="record-action"
+              style={{ alignSelf: "flex-start" }}
+              onClick={() => set("faktura")({ target: { value: String(navrzenaFaktura.invoiceId) } })}
+            >
+              Link to invoice {navrzenaFaktura.cislo}
+              {navrzenaFaktura.reason === "amount+vs" ? " (amount + variable symbol match)" : " (amount match)"}
+            </button>
+          ) : null}
           <TextField
+            name="vs"
+            label="Variable symbol"
+            autoComplete="off"
+            value={values.vs}
+            onChange={set("vs")}
+            helperText="Optional - matches payments to invoices in Czech banking."
+          />
+<TextField
             select
             name="faktura"
             label="Linked invoice"
