@@ -22,6 +22,7 @@ import { buildDashboardActions } from "../data/dashboardActions";
 import { buildFollowUpQueue } from "../data/growth";
 import { money } from "../data/crypto";
 import { invoiceAging } from "../data/finance";
+import { unbilledJobsQueue } from "../data/timeBilling";
 import { fetchFiatRates } from "../data/fiat";
 import { useCryptoRates, useMarkets } from "../data/marketHooks";
 import { readHoldings } from "../data/portfolio";
@@ -317,6 +318,26 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
     () => invoiceAging(invoices, undefined, payments),
     [invoices, payments]
   );
+  /* Unbilled time KPI: leakovany revenue - tracked cas cekajici na fakturaci.
+     Freelancer zapomina fakturovat sessions; soucet hodin a castky na prvni
+     pohled. Bez rate se ukazou jen hodiny. */
+  const unbilledSouhrn = useMemo(() => {
+    const queue = unbilledJobsQueue(data && data.jobs);
+    let minutes = 0;
+    let amount = 0;
+    let bezRate = false;
+    for (const item of queue) {
+      minutes += item.minutes || 0;
+      if (item.amount === null) bezRate = true;
+      else amount += item.amount;
+    }
+    return {
+      jobCount: queue.length,
+      hours: Math.round((minutes / 60) * 10) / 10,
+      amount,
+      bezRate,
+    };
+  }, [data]);
   const clients = aktivni(data && data.clients);
   const promises = aktivni(data && data.promises);
   const deadlines = aktivni(data && data.deadlines);
@@ -708,6 +729,29 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
                 }
                 tone="amber"
                 valueClassName="money-value"
+              />
+            </button>
+            <button
+              type="button"
+              className="bento-kpi-btn"
+              onClick={() => navigate("jobs")}
+              aria-label={
+                "Open Jobs, unbilled time: " +
+                unbilledSouhrn.hours +
+                " hours, value: " +
+                money(unbilledSouhrn.amount)
+              }
+            >
+              <BigNumber
+                icon={Hourglass}
+                label="Unbilled time"
+                value={unbilledSouhrn.jobCount > 0 ? money(unbilledSouhrn.amount) : money(0)}
+                hint={
+                  unbilledSouhrn.jobCount > 0
+                    ? unbilledSouhrn.hours + "h across " + unbilledSouhrn.jobCount + " job" + (unbilledSouhrn.jobCount === 1 ? "" : "s") + (unbilledSouhrn.bezRate ? " - some jobs without rate" : "")
+                    : "No tracked time waiting"
+                }
+                tone={unbilledSouhrn.jobCount > 0 ? "violet" : undefined}
               />
             </button>
           </div>
