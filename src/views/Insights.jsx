@@ -9,6 +9,7 @@ import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { cisloFaze } from "../data/financeCore";
 import { TAX_RESERVE_MODES, clientsVelocityRanking, expenseBreakdown, invoiceAging, taxReserveSummary } from "../data/finance";
+import { clientMargins } from "../data/costMargins";
 import { flatTaxSummary } from "../data/flatTax";
 import { amountInCzk } from "../data/invoiceCurrency";
 import { money } from "../data/format";
@@ -231,6 +232,11 @@ function InsightsForUser({ userId }) {
     () => clientsVelocityRanking(klienti, faktury),
     [klienti, faktury]
   );
+  /* Ziskovost klientu: margin pres zakazky - kdo realne vydelava a kdo zere. */
+  const marzeKlientu = useMemo(
+    () => clientMargins(klienti, jobs, platby),
+    [klienti, jobs, platby]
+  );
 
   const pasmaFaktur = useMemo(() => {
     const base = starnutiFaktur.totalUnpaid;
@@ -391,6 +397,39 @@ function InsightsForUser({ userId }) {
             ))}
             <span className="app-kpi-hint">
               Slowest payers first - consider shorter payment terms or deposits for the top rows.
+            </span>
+          </div>
+        </section>
+      ) : null}
+
+      {marzeKlientu.length > 0 ? (
+        <section className="app-section" aria-labelledby="insights-margins-title">
+          <div className="app-section-head">
+            <h2 id="insights-margins-title">
+              <TrendingUp size={20} aria-hidden="true" /> Client Profitability
+            </h2>
+          </div>
+          <div className="app-card">
+            {marzeKlientu.slice(0, 5).map((row) => (
+              <div className="expense-row" key={row.clientId}>
+                <span className="expense-row__name">{row.name}</span>
+                <span className="expense-row__bar" aria-hidden="true">
+                  <span
+                    className="expense-row__fill"
+                    style={{
+                      width: Math.max(2, Math.round((Math.abs(row.margin) / Math.max(1, Math.abs(marzeKlientu[0].margin))) * 100)) + "%",
+                      background: row.margin < 0 ? "var(--danger, #f45a3a)" : "var(--accent-lime, #9be15d)",
+                    }}
+                  />
+                </span>
+                <span className="expense-row__amount">{money(row.margin)}</span>
+                <span className="expense-row__share app-kpi-hint">
+                  {row.marginPct !== null ? row.marginPct + "%" : "n/a"}
+                </span>
+              </div>
+            ))}
+            <span className="app-kpi-hint">
+              Margin per client across their jobs - negative rows cost more than they pay.
             </span>
           </div>
         </section>
