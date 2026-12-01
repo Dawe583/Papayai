@@ -48,7 +48,8 @@ import SubscriptionForm from "../components/SubscriptionForm";
 import ExecutiveReportModal from "../components/ExecutiveReportModal";
 import CashForecastPanel from "../components/CashForecastPanel";
 import { resolveNextInvoiceNumber, parseInvoiceNumberSeries } from "../data/invoiceNumbering";
-import { buildCreditNote, applyDepositDeduction, recurringExpenseForecast } from "../data/finance";
+import {
+  invoiceAging, buildCreditNote, applyDepositDeduction, recurringExpenseForecast } from "../data/finance";
 import { recurringInvoiceQueue, buildRecurringInvoice } from "../data/recurringInvoices";
 import { getSupabase } from "../data/client";
 import { fioImportNow } from "../data/fio";
@@ -56,7 +57,7 @@ import { buildIsdocInvoice } from "../data/isdoc";
 import { readCompanyProfile } from "../data/companyProfile";
 import { accountantInvoiceRows, accountantPaymentRows, ACCOUNTANT_INVOICE_COLUMNS, ACCOUNTANT_PAYMENT_COLUMNS } from "../data/accountantExport";
 import { isdocBatchRows, buildZip } from "../data/isdocBatch";
-import { isReminderCandidate, reminderMailto, buildReminderActivity, extractEmail, sendInvoiceMailto, buildSendInvoiceActivity, resolveClientEmail } from "../data/reminders";
+import { isReminderCandidate, reminderMailto, buildReminderActivity, buildDigestEmail, extractEmail, groupOverdueByClient, sendInvoiceMailto, buildSendInvoiceActivity, resolveClientEmail } from "../data/reminders";
 import { buildShareSnapshot, buildShareLink, pickActiveShare } from "../data/invoiceShares";
 import { activityFields } from "../data/records";
 
@@ -658,6 +659,11 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
 
   const payments = useMemo(() => seznam(data && data.payments).filter(jeZivy), [data]);
   const invoices = useMemo(() => seznam(data && data.invoices).filter(jeZivy), [data]);
+  /* Aging nezaplacenych faktur pro overdue akce - Remind all button a KPI. */
+  const fakturyAging = useMemo(
+    () => invoiceAging(invoices, undefined, payments),
+    [invoices, payments]
+  );
   const subscriptions = useMemo(() => seznam(data && data.subscriptions).filter(jeZivy), [data]);
   const jobs = useMemo(() => seznam(data && data.jobs), [data]);
   const clients = useMemo(() => seznam(data && data.clients), [data]);
@@ -1041,6 +1047,54 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     );
     if (fields) addRecord("activities", fields);
     window.open(href, "_self");
+  };
+
+  /* Digest upominky per klient: jeden email se vsemi overdue fakturami misto
+     N mailto oken. Klient dostane prehled s celkovou castkou - profesnejsi
+     a vyssi sance na zaplaceni. Otevira mailto postupne za sebou. */
+  const upozornitVsechnyOverdue = async () => {
+    const groups = groupOverdueByClient(invoices, dnes).filter((g) => g.klient);
+    if (!groups.length) {
+      notify("No overdue invoices with linked clients.", "error");
+      return;
+    }
+    const profile = readCompanyProfile(undefined, userId);
+    const issuerName = profile && (profile.ownerName || profile.companyName);
+    let sent = 0;
+    let skipped = 0;
+    for (const group of groups) {
+      const client = clients.find((c) => c && c.id === group.klient);
+      const email = client ? resolveClientEmail(client, contacts) : null;
+      if (!email) {
+        skipped += group.invoices.length;
+        continue;
+      }
+      const mail = buildDigestEmail(
+        { ...group, clientName: client.jmeno || client.name, issuerName },
+        dnes
+      );
+      if (!mail) continue;
+      const href =
+        "mailto:" + encodeURIComponent(email) +
+        "?subject=" + encodeURIComponent(mail.subject) +
+        "&body=" + encodeURIComponent(mail.body);
+      for (const inv of group.invoices) {
+        const fields = activityFields(
+          buildReminderActivity(inv, { clientId: client.id, today: new Date() }),
+          new Date()
+        );
+        if (fields) addRecord("activities", fields);
+      }
+      sent += group.invoices.length;
+      window.open(href, "_blank");
+      /* mailto okna se otviraji postupne - browser blokuje burst, proto mala pauza */
+      await new Promise((r) => setTimeout(r, 400));
+    }
+    notify(
+      "Reminders prepared for " + sent + " invoice" + (sent === 1 ? "" : "s") +
+        (skipped ? " (" + skipped + " skipped - no email)" : "") + ".",
+      sent ? "success" : "error"
+    );
   };
 
   /* D110 A3b: odeslani faktury klientovi - mailto sablona (subject/body s
@@ -1798,6 +1852,16 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
               value={invoiceFilter}
               onChange={setInvoiceFilter}
             />
+            {fakturyAging.overdueCount > 0 ? (
+              <button
+                type="button"
+                className="record-action"
+                onClick={upozornitVsechnyOverdue}
+                aria-label="Send reminder digests for all overdue invoices"
+              >
+                Remind all overdue ({fakturyAging.overdueCount})
+              </button>
+            ) : null}
           </div>
         </div>
 
