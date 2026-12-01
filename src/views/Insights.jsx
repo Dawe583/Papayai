@@ -13,6 +13,7 @@ import { toCSV, downloadText } from "../data/export";
 import { clientMargins } from "../data/costMargins";
 import { flatTaxSummary } from "../data/flatTax";
 import { amountInCzk } from "../data/invoiceCurrency";
+import { vatQuarterlySummary } from "../data/vatSummary";
 import { money } from "../data/format";
 import { localDate } from "../data/records";
 import Card from "../components/Card";
@@ -255,6 +256,15 @@ function InsightsForUser({ userId }) {
     () => clientMargins(klienti, jobs, platby),
     [klienti, jobs, platby]
   );
+
+  /* D110: kvartalni DPH souhrn pro platce DPH - zaklad a vystupni DPH
+     z income plateb aktualniho kvartalu. */
+  const vatSouhrn = useMemo(() => {
+    const dnes = localDate();
+    const rok = Number(dnes.slice(0, 4));
+    const kvartal = Math.floor((Number(dnes.slice(5, 7)) - 1) / 3) + 1;
+    return { ...vatQuarterlySummary(platby, rok, kvartal), rok, kvartal };
+  }, [platby]);
 
   const pasmaFaktur = useMemo(() => {
     const base = starnutiFaktur.totalUnpaid;
@@ -718,6 +728,45 @@ function InsightsForUser({ userId }) {
                     </div>
                   );
                 })}
+              </div>
+            )}
+          </section>
+
+          <section className="app-section" aria-labelledby="insights-vat-title">
+            <div className="app-section-head">
+              <h2 id="insights-vat-title">
+                <Landmark size={20} aria-hidden="true" /> VAT overview
+              </h2>
+              <span className="app-kpi-hint">
+                Q{vatSouhrn.kvartal} {vatSouhrn.rok} · VAT payer estimate - verify with your accountant before filing
+              </span>
+            </div>
+            {vatSouhrn.paymentCount === 0 ? (
+              <EmptyState title="No income this quarter." detail="VAT summary appears after the first payment in this quarter." />
+            ) : (
+              <div className="app-list">
+                <div className="app-list-item record-item">
+                  <div className="record-row record-row--embedded">
+                    <span className="app-list-main record-row__grid record-row__grid--invoice">
+                      <span className="record-row__name">Total Q{vatSouhrn.kvartal}</span>
+                      <span className="app-kpi-hint">
+                        {vatSouhrn.paymentCount} payment{vatSouhrn.paymentCount === 1 ? "" : "s"} · base {money(vatSouhrn.zaklad)}
+                      </span>
+                      <span className="app-list-value record-row__price record-row--end">{money(vatSouhrn.dph)}</span>
+                    </span>
+                  </div>
+                </div>
+                {vatSouhrn.byRate.map((row) => (
+                  <div className="app-list-item record-item" key={row.sazba}>
+                    <div className="record-row record-row--embedded">
+                      <span className="app-list-main record-row__grid record-row__grid--invoice">
+                        <span className="record-row__name">{row.sazba}% rate</span>
+                        <span className="app-kpi-hint">base {money(row.zaklad)}</span>
+                        <span className="app-list-value record-row__price record-row--end">{money(row.dph)}</span>
+                      </span>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </section>

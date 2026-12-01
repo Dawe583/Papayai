@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { localDate, validatePayment, paymentFields } from "../data/records";
 import { suggestInvoiceMatch } from "../data/bankReconciliation";
+import { suggestCategory } from "../data/costMargins";
 import AttachmentTray from "./AttachmentTray";
 
 const FIELDS = ["popis", "druh", "castka", "sazba", "zaplaceno", "zakazka", "cislo"];
@@ -110,6 +111,16 @@ export default function PaymentForm({ payment, jobs, invoices, onSave, onDelete,
     return { ...hit, cislo: inv.cislo || inv.number || hit.invoiceId };
   }, [values.faktura, values.castka, values.vs, invoices]);
 
+  /* Category suggest: popis vydeje se porovna s historii - Adobe/Figma/Uber
+     se kategorizuji samy po prvnim rucnim oznaceni. Zobrazi se jen kdyz
+     kategorie jeste neni vyplnena a druh je expense. */
+  const navrzenaKategorie = useMemo(() => {
+    if (values.kategorie || !values.popis) return null;
+    const druh = String(values.druh || "").toLowerCase();
+    if (druh && druh !== "expense" && druh !== "vydaj" && druh !== "out") return null;
+    return suggestCategory(values.popis, payments || []);
+  }, [values.kategorie, values.popis, values.druh, payments]);
+
   const odeslat = (event) => {
     event.preventDefault();
     const found = validatePayment(values);
@@ -149,7 +160,17 @@ export default function PaymentForm({ payment, jobs, invoices, onSave, onDelete,
             error={Boolean(errors.popis)}
             helperText={errors.popis}
           />
-          <TextField
+                    {navrzenaKategorie ? (
+            <button
+              type="button"
+              className="record-action"
+              style={{ alignSelf: "flex-start" }}
+              onClick={() => set("kategorie")({ target: { value: navrzenaKategorie } })}
+            >
+              Use category: {navrzenaKategorie}
+            </button>
+          ) : null}
+<TextField
             name="kategorie"
             label="Category"
             autoComplete="off"

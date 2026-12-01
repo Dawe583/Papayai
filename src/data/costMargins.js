@@ -128,3 +128,32 @@ export function clientMargins(clients, jobs, payments) {
   return rows;
 }
 
+/* Category suggestion: podle historie popisu vydeju navrhne kategorii pro
+   novy zaznam. Token-overlap scoring - "Adobe Creative Cloud" a "Adobe CC
+   renewal" sdileji token adobe. Minimalne 1 silny token (>2 znaky) shody,
+   jinak null - lepsi zadna suggest nez spatna. Kategorie z data bucketu
+   nebo top-level pole, case insensitive. */
+export function suggestCategory(popis, payments = []) {
+  const words = String(popis || "")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 2);
+  if (!words.length) return null;
+  const scores = new Map();
+  for (const p of payments || []) {
+    if (!p || p.smazano) continue;
+    const cat = (p.data && p.data.kategorie) || p.kategorie;
+    if (!cat) continue;
+    const histWords = String(p.popis || "")
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length > 2);
+    const overlap = words.filter((w) => histWords.includes(w)).length;
+    if (!overlap) continue;
+    const key = String(cat);
+    scores.set(key, (scores.get(key) || 0) + overlap);
+  }
+  if (!scores.size) return null;
+  return [...scores.entries()].sort((a, b) => b[1] - a[1])[0][0];
+}
+

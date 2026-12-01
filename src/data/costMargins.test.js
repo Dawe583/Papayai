@@ -2,7 +2,8 @@
    Spusteni: node --test src/data/costMargins.test.js */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clientMargins, jobMargins, jobMarginDetail, costBreakdown } from "./costMargins.js";
+import {
+  suggestCategory, clientMargins, jobMargins, jobMarginDetail, costBreakdown } from "./costMargins.js";
 
 const PAYMENTS = [
   { id: "p1", zakazka: "j1", castka: 40000, druh: "income", data: {} },
@@ -68,4 +69,27 @@ test("clientMargins: agregace marginu per klient pres zakazky, serazeno", () => 
   assert.equal(rows[0].costs, 10000);
   assert.equal(rows[1].margin, -4000);
   assert.equal(rows[1].marginPct, -80);
+});
+
+
+test("suggestCategory: historie popisu navrhne kategorii pro novy vydej", () => {
+  const history = [
+    { popis: "Adobe Creative Cloud", kategorie: "software", data: {} },
+    { popis: "Figma Professional", kategorie: "software", data: {} },
+    { popis: "Konzultace pravnik", kategorie: null, data: { kategorie: "legal" } },
+  ];
+  assert.equal(suggestCategory("Adobe CC renewal", history), "software");
+  assert.equal(suggestCategory("figma monthly", history), "software");
+  assert.equal(suggestCategory("Uplne neco jineho xyz", history), null);
+  assert.equal(suggestCategory("", history), null);
+  assert.equal(suggestCategory("Adobe", []), null);
+});
+
+test("suggestCategory: case insensitive, token overlap scoring", () => {
+  const history = [
+    { popis: "Coworking center Prague monthly", data: { kategorie: "office" } },
+    { popis: "Uber client meeting", data: { kategorie: "travel" } },
+  ];
+  assert.equal(suggestCategory("COWORKING Prague", history), "office");
+  assert.equal(suggestCategory("uber ride", history), "travel");
 });

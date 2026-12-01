@@ -2,6 +2,8 @@
    8-fazovy stepper, dalsiKrok, zivy checklist, financni souhrn a navazane
    terminy, faktury i platby. Pouze design tokeny bez zelene, jen ASCII. */
 import { useEffect, useMemo, useRef, useState } from "react";
+/* D110 - timer start/stop primo v inspectoru: data.timerStartedAt drzi
+   bezici mereni, stop zapise session do data.sessions. */
 import {
   CalendarClock,
   Check,
@@ -14,6 +16,7 @@ import {
   Trash2,
   User,
   Wallet,
+  Timer,
   X,
 } from "lucide-react";
 import {
@@ -27,7 +30,14 @@ import {
   validateDeadline,
 } from "../data/records";
 import { checklistStats, jobDepositCoverage, jobFinancials } from "../data/finance";
-import { removeSession, updateSession, timesheetRows, TIMESHEET_COLUMNS } from "../data/timeBilling";
+import {
+  removeSession,
+  timerStartPatch,
+  timerStopPayload,
+  updateSession,
+  timesheetRows,
+  TIMESHEET_COLUMNS,
+} from "../data/timeBilling";
 import { toCSV, downloadText } from "../data/export";
 import { jobMarginDetail } from "../data/costMargins";
 import { getSupabase } from "../data/client";
@@ -182,6 +192,44 @@ export default function JobInspector({
   const [deadlineErrors, setDeadlineErrors] = useState({});
   const [editingSessionId, setEditingSessionId] = useState(null);
   const [sessionDraft, setSessionDraft] = useState({ minutes: "", note: "" });
+  const [timerNote, setTimerNote] = useState("");
+  const [timerNowMs, setTimerNowMs] = useState(() => Date.now());
+
+  /* Bezici timer: data.timerStartedAt je ISO text startu. Obnova jednou
+     za 30 s - minutove rozliseni staci, presnost nehraje roli. */
+  const timerStartedAt = job && job.data ? job.data.timerStartedAt || null : null;
+  const timerRunning = Boolean(timerStartedAt) && Number.isFinite(new Date(timerStartedAt).getTime());
+
+  useEffect(() => {
+    if (!timerRunning) return undefined;
+    const id = window.setInterval(() => setTimerNowMs(Date.now()), 30000);
+    return () => window.clearInterval(id);
+  }, [timerRunning]);
+
+  const elapsedMinutes = timerRunning
+    ? Math.max(0, Math.floor((timerNowMs - new Date(timerStartedAt).getTime()) / 60000))
+    : 0;
+  const elapsedLabel =
+    String(Math.floor(elapsedMinutes / 60)).padStart(2, "0") +
+    ":" +
+    String(elapsedMinutes % 60).padStart(2, "0");
+
+  const handleTimerStart = () => {
+    const patch = timerStartPatch(job);
+    if (!patch) return;
+    onUpdateJob(job.id, patch);
+    if (onNotify) onNotify("Timer started", "success");
+  };
+
+  const handleTimerStop = () => {
+    const out = timerStopPayload(job, timerNote);
+    if (!out) return;
+    onUpdateJob(job.id, out.patch);
+    setTimerNote("");
+    const h = Math.floor(out.session.minutes / 60);
+    const m = out.session.minutes % 60;
+    if (onNotify) onNotify("Session recorded: " + h + "h " + m + "m", "success");
+  };
 
   /* Timesheet CSV: dukaz odpracovanych hodin pro klienta. Stahne primo
      z inspectoru - freelancer posle prilohe k fakture nebo samostatne. */
@@ -788,6 +836,46 @@ export default function JobInspector({
                   </button>
                 ) : null}
               </div>
+            </div>
+
+            {/* D110: start/stop timer zakazky - bezici cas v data.timerStartedAt.
+                Stop zapise session s minutami a poznamkou do data.sessions. */}
+            <div className="inspector-inline-row inspector-timer-row">
+              {timerRunning ? (
+                <>
+                  <span className="inspector-pill" title="Timer running">
+                    <Timer size={13} aria-hidden="true" />
+                    <span className="inspector-pill__text">{elapsedLabel} elapsed</span>
+                  </span>
+                  <input
+                    type="text"
+                    className="inspector-input"
+                    aria-label="Session note for running timer"
+                    placeholder="What are you working on?"
+                    value={timerNote}
+                    onChange={(event) => setTimerNote(event.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="inspector-btn"
+                    onClick={handleTimerStop}
+                    aria-label="Stop timer and record session"
+                  >
+                    <Square size={13} aria-hidden="true" />
+                    <span>Stop</span>
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="inspector-btn inspector-btn--primary"
+                  onClick={handleTimerStart}
+                  aria-label="Start timer for this job"
+                >
+                  <Timer size={13} aria-hidden="true" />
+                  <span>Start timer</span>
+                </button>
+              )}
             </div>
 
             {sessions.length === 0 ? (
