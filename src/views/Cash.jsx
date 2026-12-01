@@ -47,7 +47,7 @@ import InvoiceQrModal from "../components/InvoiceQrModal";
 import SubscriptionForm from "../components/SubscriptionForm";
 import ExecutiveReportModal from "../components/ExecutiveReportModal";
 import CashForecastPanel from "../components/CashForecastPanel";
-import { resolveNextInvoiceNumber } from "../data/invoiceNumbering";
+import { resolveNextInvoiceNumber, parseInvoiceNumberSeries } from "../data/invoiceNumbering";
 import { recurringInvoiceQueue, buildRecurringInvoice } from "../data/recurringInvoices";
 import { getSupabase } from "../data/client";
 import { fioImportNow } from "../data/fio";
@@ -852,6 +852,18 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     [contracts, dnesniDatum]
   );
   const recurringInFlight = useRef(new Set());
+  /* Serverove cislovani faktur - injektovane pro resolvery. Offline nebo
+     guest rezim vraci undefined a resolver spadne na lokalni scan. */
+  const fetchServerCislo = userId
+    ? async () => {
+        const sb = getSupabase();
+        if (!sb) return null;
+        const { data: rpcData, error } = await sb.rpc("dalsi_cislo_faktury");
+        if (error) return null;
+        return typeof rpcData === "string" ? rpcData : null;
+      }
+    : undefined;
+
   const vytvorRecurringFakturu = async (item) => {
     if (!item || !item.contractId) return;
     const key = item.contractId + ":" + item.period;
@@ -900,6 +912,67 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     } finally {
       recurringInFlight.current.delete(key);
     }
+  };
+
+  /* Issue all: mesicni batch pro vsechny splatne retainer faktury najednou.
+     Cislovani inkrementujeme rucne v ramci smycky - store snapshot se mezi
+     iteracemi neobnovi a jednotlivy resolver by vsem pridelil stejne cislo.
+     Serverovou radu (prihlaseny uzivatel) resolvujeme jednou a inkrementujeme
+     lokalne; pri offline/guest rezimu stejne cisla sedi k lokalni rade. */
+  const vytvoritVsechnyRecurring = async () => {
+    if (recurringQueue.length === 0) return;
+    let vytvoreno = 0;
+    let posledniCislo = null;
+    for (const item of recurringQueue) {
+      const key = item.contractId + ":" + item.period;
+      if (recurringInFlight.current.has(key)) continue;
+      recurringInFlight.current.add(key);
+      try {
+        let cislo = null;
+        if (posledniCislo) {
+          const parsed = parseInvoiceNumberSeries(posledniCislo);
+          if (parsed) {
+            cislo = (parsed.deposit ? "ZAL " : "") + parsed.year + "/" + String(parsed.seq + 1).padStart(3, "0");
+          }
+        }
+        if (!cislo) {
+          cislo = await resolveNextInvoiceNumber(invoices, { fetchServer: fetchServerCislo });
+        }
+        const payload = buildRecurringInvoice(item, { cislo, today: dnesniDatum });
+        if (!payload) continue;
+        if (Boolean((readCompanyProfile(undefined, userId) || {}).vatPayer)) {
+          payload.data = { ...(payload.data || {}), dphSazba: 21 };
+        }
+        if (payload.klient) {
+          const byId = clients.find((c) => c && c.id === payload.klient);
+          if (!byId) {
+            const needle = String(payload.klient).trim().toLowerCase();
+            const byName = clients.find(
+              (c) => String(c.jmeno || c.name || "").trim().toLowerCase() === needle
+            );
+            if (byName) payload.klient = byName.id;
+          }
+        }
+        const created = addRecord("invoices", payload);
+        if (!created || !created.id) continue;
+        const contract = contracts.find((c) => c && c.id === item.contractId);
+        if (contract) {
+          updateRecord("contracts", item.contractId, {
+            data: { ...(contract.data || {}), posledniFakturace: item.period },
+          });
+        }
+        posledniCislo = cislo;
+        vytvoreno += 1;
+      } finally {
+        recurringInFlight.current.delete(key);
+      }
+    }
+    notify(
+      vytvoreno > 0
+        ? vytvoreno + " retainer invoice" + (vytvoreno === 1 ? "" : "s") + " issued."
+        : "Nothing issued - recurring invoices may already exist.",
+      vytvoreno > 0 ? "success" : "error"
+    );
   };
 
   /* D111: verejny share link na fakturu. Nejprve zkusi existujici aktivni
@@ -1681,10 +1754,17 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
 
         {recurringQueue.length > 0 && (
           <div className="recurring-queue" data-testid="recurring-queue">
-            <p className="app-kpi-hint recurring-queue__hint">
-              {recurringQueue.length} retainer invoice{recurringQueue.length === 1 ? "" : "s"} due
-              {" - "}confirm to issue:
-            </p>
+            <div className="recurring-queue__head">
+              <p className="app-kpi-hint recurring-queue__hint">
+                {recurringQueue.length} retainer invoice{recurringQueue.length === 1 ? "" : "s"} due
+                {" - "}confirm to issue:
+              </p>
+              {recurringQueue.length > 1 ? (
+                <Button size="small" variant="contained" onClick={vytvoritVsechnyRecurring}>
+                  Issue all ({recurringQueue.length})
+                </Button>
+              ) : null}
+            </div>
             <div className="app-list">
               {recurringQueue.map((item) => (
                 <div className="app-list-item record-item" key={item.contractId + ":" + item.period}>
