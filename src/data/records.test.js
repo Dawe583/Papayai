@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   archiveClientPatch,
+  recurringDeadlineSpawn,
   isClientArchived,
   buildRestoreOutboxPlan,
   buildRestoreData,
@@ -1510,4 +1511,27 @@ test("isClientArchived: pozna archived klienta z data bucketu", () => {
   assert.equal(isClientArchived({ data: { archived: true } }), true);
   assert.equal(isClientArchived({ data: {} }), false);
   assert.equal(isClientArchived(null), false);
+});
+
+test("recurringDeadlineSpawn: po dokonceni se zrodi dalsi instance", () => {
+  const zdroj = {
+    text: "Mesicni uzavierka",
+    deadline: "2026-12-31",
+    priorita: 2,
+    zakazka: "j1",
+    data: { repeat: "monthly" },
+  };
+  const dalsi = recurringDeadlineSpawn(zdroj);
+  assert.equal(dalsi.text, "Mesicni uzavierka");
+  assert.equal(dalsi.deadline, "2027-01-31");
+  assert.equal(dalsi.hotovo, false);
+  assert.equal(dalsi.zakazka, "j1");
+  assert.equal(dalsi.data.repeat, "monthly");
+  assert.equal(recurringDeadlineSpawn({ text: "x", deadline: "2026-12-31", data: {} }), null);
+  assert.equal(recurringDeadlineSpawn(null), null);
+});
+
+test("recurringDeadlineSpawn: weekly posouva o 7 dni", () => {
+  const dalsi = recurringDeadlineSpawn({ text: "Status call", deadline: "2026-12-01", data: { repeat: "weekly" } });
+  assert.equal(dalsi.deadline, "2026-12-08");
 });

@@ -1779,3 +1779,28 @@ export function isClientArchived(client) {
   return Boolean(client.data && client.data.archived);
 }
 
+/* Opakovane deadlines: po dokonceni se zrodi dalsi instance. Typicke pro
+   mesicni uzavierky, tydenni reporty a kvartalni danove kontroly. Payload je
+   pripraveny pro deadlineFields/addRecord - hotovo false, deadline posunuty
+   podle cyklu. Bez repeat priznaku vraci null. */
+export function recurringDeadlineSpawn(deadline) {
+  if (!deadline || typeof deadline !== "object") return null;
+  const repeat = deadline.data && deadline.data.repeat;
+  if (repeat !== "weekly" && repeat !== "monthly") return null;
+  const due = String(deadline.deadline || "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) return null;
+  const step = new Date(due + "T00:00:00Z");
+  if (Number.isNaN(step.getTime())) return null;
+  if (repeat === "weekly") step.setUTCDate(step.getUTCDate() + 7);
+  else step.setUTCMonth(step.getUTCMonth() + 1);
+  return {
+    text: deadline.text || "",
+    priorita: deadline.priorita != null ? deadline.priorita : null,
+    deadline: step.toISOString().slice(0, 10),
+    hotovo: false,
+    zakazka: deadline.zakazka || null,
+    klient: deadline.klient || null,
+    data: { ...(deadline.data || {}) },
+  };
+}
+
