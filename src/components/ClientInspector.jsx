@@ -22,7 +22,8 @@ import {
 } from "lucide-react";
 import ContactsPanel from "./ContactsPanel";
 import QrPaymentModal from "./QrPaymentModal";
-import { clientFinancials } from "../data/finance";
+import { clientFinancials, clientStatementRows } from "../data/finance";
+import { toCSV, downloadText } from "../data/export";
 import { dateLabel, money } from "../data/format";
 import {
   ACTIVITY_TYPES,
@@ -261,6 +262,36 @@ export default function ClientInspector({
   }, [isOpen, onClose]);
 
   const today = localDate();
+  const exportStatement = () => {
+    if (!client || !client.id) return;
+    const rows = clientStatementRows(client.id, invoices, {
+      jobName: (jobId) => {
+        const job = (jobs || []).find((j) => j && j.id === jobId);
+        return job ? job.nazev || job.title || job.name || "" : "";
+      },
+    });
+    if (rows.length === 0) {
+      if (typeof onNotify === "function") onNotify("No invoices for this client yet.", "error");
+      return;
+    }
+    const columns = [
+      { key: "cislo", label: "number" },
+      { key: "vystaveno", label: "issued" },
+      { key: "splatnost", label: "due" },
+      { key: "zakazka", label: "job" },
+      { key: "castka_czk", label: "amount_czk" },
+      { key: "mena", label: "currency" },
+      { key: "status", label: "status" },
+      { key: "zaplaceno", label: "paid" },
+    ];
+    const safeName = String(client.jmeno || client.name || "client").replace(/[^\w-]+/g, "-").slice(0, 40);
+    downloadText(
+      toCSV(rows, columns),
+      "papayai-statement-" + safeName + ".csv",
+      "text/csv;charset=utf-8"
+    );
+    if (typeof onNotify === "function") onNotify("Statement downloaded.", "success");
+  };
 
   const clientJobs = useMemo(() => {
     if (!client) return [];
@@ -573,6 +604,15 @@ export default function ClientInspector({
                   Client value
                 </h3>
               </div>
+              <button
+                type="button"
+                className="record-action"
+                onClick={exportStatement}
+                aria-label="Export client statement as CSV"
+              >
+                Export statement
+              </button>
+              
             </div>
 
             <div
