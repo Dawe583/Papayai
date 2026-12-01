@@ -23,8 +23,7 @@ import {
 import ContactsPanel from "./ContactsPanel";
 import QrPaymentModal from "./QrPaymentModal";
 import { clientFinancials, clientPaymentVelocity, clientStatementRows,
-  clientPaymentTrend,
-} from "../data/finance";
+  clientPaymentTrend, dormantClients } from "../data/finance";
 import { toCSV, downloadText } from "../data/export";
 import { dateLabel, money } from "../data/format";
 import {
@@ -365,6 +364,15 @@ export default function ClientInspector({
   /* Payment trend: plati stale pomaleji? Worsening = zkratit splatnost nebo
      vyzadat zalohu. Zobrazi se vedle velocity jako inline badge. */
   const trend = clientPaymentTrend(client && client.id, invoices);
+  /* Dormant: klient bez zaplacene prijmove platby 90+ dni. Win-back signal -
+   pro freelancera je levnejsi ozivit stavajiciho klienta nez ziskat noveho.
+   data.payments jsou vsechny platby workspace, klientovo id se filtruje uvnitr. */
+  const dormant = useMemo(() => {
+    if (!client || !client.id) return null;
+    const list = dormantClients(payments || [], {});
+    return list.find((entry) => String(entry.clientId) === String(client.id)) || null;
+  }, [client && client.id, payments]);
+
   const city = text(client.mesto || client.city).trim();
   const contact = text(client.kontakt || client.contact).trim();
   const note = text(client.poznamka).trim();
@@ -696,6 +704,15 @@ export default function ClientInspector({
                   </span>
                   <span className="inspector-stat__hint">
                     avg {trend.firstAvgLate}d late → {trend.lastAvgLate}d late
+                  </span>
+                </div>
+              ) : null}
+              {dormant ? (
+                <div className="inspector-stat">
+                  <span className="inspector-stat__label">Client status</span>
+                  <span className="inspector-stat__value inspector-stat__value--warning">Dormant</span>
+                  <span className="inspector-stat__hint">
+                    no payment in {dormant.daysSinceLastPayment}d — win back?
                   </span>
                 </div>
               ) : null}

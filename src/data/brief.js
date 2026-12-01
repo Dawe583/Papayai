@@ -3,6 +3,8 @@
    Vsechny znaky jsou ASCII, komentare cesky bez diakritiky. */
 
 import { safeText, wholeInRange } from "./financeCore.js";
+import { amountInCzk } from "./invoiceCurrency.js";
+import { localDate } from "./records.js";
 
 export const BRIEF_KEY = "papayai-morning-brief-v1";
 

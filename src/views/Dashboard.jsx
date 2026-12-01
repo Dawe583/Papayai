@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { buildDashboardActions } from "../data/dashboardActions";
+import { weeklyDigest } from "../data/brief.js";
 import { buildFollowUpQueue } from "../data/growth";
 import { money } from "../data/crypto";
 import { invoiceAging, invoicesDueSoon } from "../data/finance";
@@ -394,6 +395,9 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
     () => buildDashboardActions(urgentniTerminy, growthFollowUps),
     [urgentniTerminy, growthFollowUps]
   );
+
+  /* Tydenni digest poslednich 7 dni: platby a terminy z workspace dat. */
+  const weekDigest = useMemo(() => weeklyDigest(data, { today }), [data, today]);
 
   const metriky = useMemo(() => deriveMetrics(data), [data]);
   const aktivita = useMemo(() => nedavnaAktivita(jobs, deadlines), [jobs, deadlines]);
@@ -820,6 +824,50 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
       ) : null}
 
       {/* Stredni Bento rada: 6-mesicni Cash Flow SVG graf + Action Queue */}
+      {/* Tydenni digest: souhrn poslednich 7 dni, vzdy viditelny i prazdny */}
+      <section className="bento-section" aria-label="This week digest">
+        <div className="bento-card__head">
+          <div>
+            <span className="bento-eyebrow">This week</span>
+            <h2 className="bento-title">Last 7 days</h2>
+          </div>
+          <span className="bento-due-pill bento-due-pill--upcoming">
+            {weekDigest.weekStart} - {weekDigest.weekEnd}
+          </span>
+        </div>
+        <div className="app-grid app-grid--kpi">
+          <BigNumber
+            icon={Wallet}
+            label="Income this week"
+            value={money(weekDigest.incomeLast7)}
+            hint="Paid income, last 7 days"
+            tone="cyan"
+            valueClassName="money-value"
+          />
+          <BigNumber
+            icon={Hourglass}
+            label="Payments"
+            value={weekDigest.paymentCount}
+            hint="Recorded payments"
+            tone="blue"
+          />
+          <BigNumber
+            icon={Check}
+            label="Completed deadlines"
+            value={weekDigest.completedDeadlines}
+            hint="Done in last 7 days"
+            tone="violet"
+          />
+          <BigNumber
+            icon={CalendarClock}
+            label="Overdue deadlines"
+            value={weekDigest.overdueDeadlines}
+            hint="Still open past due date"
+            tone="amber"
+          />
+        </div>
+      </section>
+
       {layout.cashflow || layout.deadlines ? (
         <div
           className={
