@@ -4,6 +4,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  archiveClientPatch,
+  isClientArchived,
   buildRestoreOutboxPlan,
   buildRestoreData,
   newId,
@@ -1495,4 +1497,17 @@ test("paymentFields: kategorie zije v data bucketu, prazdna maze, undefined neme
   assert.equal(bezZmeny.data.kategorie, "infra");
   const smazano = paymentFields({ popis: "VPS", druh: "expense", castka: "500", zaplaceno: "2026-12-01", kategorie: " " }, vytvoreno.data);
   assert.equal(smazano.data.kategorie, undefined);
+});
+
+test("archiveClientPatch: archived priznak bez smazani dat", () => {
+  const archived = archiveClientPatch(true);
+  assert.equal(archived.data.archived, true);
+  const unarchived = archiveClientPatch(false);
+  assert.equal(unarchived.data.archived, undefined);
+});
+
+test("isClientArchived: pozna archived klienta z data bucketu", () => {
+  assert.equal(isClientArchived({ data: { archived: true } }), true);
+  assert.equal(isClientArchived({ data: {} }), false);
+  assert.equal(isClientArchived(null), false);
 });

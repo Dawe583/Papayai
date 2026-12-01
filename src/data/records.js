@@ -1764,3 +1764,18 @@ export function noteToDeadlinePayload(note) {
     data,
   };
 }
+
+/* Archivace klienta: archived priznak bez smazani - historie faktur, plateb
+   a zakazek zustava vazana, ale klient zmizi z bezneho vyberu. Freelancer
+   typicky skonci spolupraci, ale data potrebuje pro dane a historii. */
+export function archiveClientPatch(archive) {
+  if (archive) return { data: { archived: true } };
+  return { data: { archived: undefined } };
+}
+
+/* Pozna archivovaneho klienta z data bucketu. Null-safe. */
+export function isClientArchived(client) {
+  if (!client || typeof client !== "object") return false;
+  return Boolean(client.data && client.data.archived);
+}
+
