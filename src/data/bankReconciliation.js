@@ -217,3 +217,29 @@ export function matchImportedPayments(rows, invoices, existingPayments) {
     };
   });
 }
+
+/* Navrh vazby platba-faktura pro bankovni import: castka a variabilni symbol.
+   VS je v ceskem bankovnictvi primarni klic - cislo faktury bez lomitek
+   ("2026/001" -> "2026001"). amount+vs je silna shoda, samotna castka slaba
+   (muze byt nahoda). Zaplacene faktury se ignoruji - dvojita uhrada je jiny
+   problem. Vraci null kdyz nic nesedi - import zustane manualni. */
+export function suggestInvoiceMatch(payment, invoices = []) {
+  if (!payment || payment.smazano) return null;
+  const castkaNum = Math.abs(Number(payment.castka) || 0);
+  if (!castkaNum) return null;
+  const vs = String((payment.data && (payment.data.vs || payment.data.variabilniSymbol)) || "").replace(/\D/g, "");
+  let amountHit = null;
+  for (const inv of invoices || []) {
+    if (!inv || inv.smazano || inv.zaplaceno) continue;
+    const invAmount = Math.abs(Number(inv.castka) || 0);
+    if (!invAmount || Math.abs(invAmount - castkaNum) > 0.01) continue;
+    /* VS shoda: cislo faktury bez lomitek/pomlcek oproti bankovnimu VS. */
+    const cisloVs = String(inv.cislo || "").replace(/\D/g, "");
+    if (vs && cisloVs && (vs === cisloVs || vs.endsWith(cisloVs) || cisloVs.endsWith(vs))) {
+      return { invoiceId: inv.id, reason: "amount+vs" };
+    }
+    if (!amountHit) amountHit = { invoiceId: inv.id, reason: "amount" };
+  }
+  return amountHit;
+}
+

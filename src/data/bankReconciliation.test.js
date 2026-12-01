@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  suggestInvoiceMatch,
   deduplicateImportedPayments,
   matchImportedPayments,
 } from "./bankReconciliation.js";
@@ -238,4 +239,26 @@ test("paymentInInvoiceCurrency: CZK invoice accepts only CZK payments", async ()
   const inv = invoice("i", "X", 100, "CZK");
   assert.equal(paymentInInvoiceCurrency(payment("p", 40, ""), inv), 40);
   assert.equal(paymentInInvoiceCurrency(payment("p", 40, "", "EUR"), inv), null);
+});
+
+
+test("suggestInvoiceMatch: castka + variabilni symbol navrhnou fakturu", () => {
+  const invoices = [
+    { id: "i1", cislo: "2026/001", castka: 12500, zaplaceno: null },
+    { id: "i2", cislo: "2026/002", castka: 8000, zaplaceno: null },
+  ];
+  const hit = suggestInvoiceMatch({ castka: 12500, data: { vs: "2026001" } }, invoices);
+  assert.equal(hit && hit.invoiceId, "i1");
+  assert.equal(hit && hit.reason, "amount+vs");
+});
+
+test("suggestInvoiceMatch: jen castka je slaba shoda, zaplacena se ignoruje", () => {
+  const invoices = [
+    { id: "i1", cislo: "2026/001", castka: 12500, zaplaceno: "2026-11-01" },
+    { id: "i2", cislo: "2026/002", castka: 12500, zaplaceno: null },
+  ];
+  const hit = suggestInvoiceMatch({ castka: 12500, data: {} }, invoices);
+  assert.equal(hit && hit.invoiceId, "i2");
+  assert.equal(hit && hit.reason, "amount");
+  assert.equal(suggestInvoiceMatch({ castka: 999 }, invoices), null);
 });
