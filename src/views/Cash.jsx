@@ -623,6 +623,10 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   const [fioBusy, setFioBusy] = useState(false);
   const [paymentForm, setPaymentForm] = useState(null);
   const [invoiceForm, setInvoiceForm] = useState(null);
+  /* Batch vyber faktur pro hromadne oznaceni zaplaceni: klient zaplati vic
+     faktur jednou platbou (retainer + navic) a oznaceni jednu po jedne je
+     zdrzovani. Vyber prezije rerender, resetuje se po batch akci. */
+  const [vybraneFaktury, setVybraneFaktury] = useState(() => new Set());
   const [subscriptionForm, setSubscriptionForm] = useState(null);
   const [qrInvoice, setQrInvoice] = useState(null);
   const [csvOpen, setCsvOpen] = useState(false);
@@ -1088,6 +1092,49 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         zakazka: invoice.zakazka || "",
       });
     }
+  };
+
+  /* Hromadne oznaceni zaplacenych: projde vybrane faktury a pouzije
+     stejny jednotlivy flow (paidInFlight guard + platba z faktury).
+     Faktury bez id nebo uz zaplacene se preskakuji - checkboxy je ani
+     nenabizi, ale obstara data z importu klidne projdou. */
+  const oznacitVybraneZaplaceno = () => {
+    const dnesni = localDate();
+    let oznaceno = 0;
+    for (const f of invoices) {
+      if (!f || !f.id || !vybraneFaktury.has(String(f.id))) continue;
+      if (jeZaplacenaFaktura(f)) continue;
+      if (paidInFlight.current.has(String(f.id))) continue;
+      paidInFlight.current.add(String(f.id));
+      updateRecord("invoices", f.id, { stav: "paid", zaplaceno: dnesni });
+      if (!maPropojenouPlatbu(f) && castka(f) > 0) {
+        zaznamenatPlatbuZFaktury(f.id, {
+          cislo: f.cislo || "",
+          popis: (f.data && f.data.popis) || f.popis || "",
+          castka: castka(f),
+          zaplaceno: dnesni,
+          zakazka: f.zakazka || "",
+        });
+      }
+      oznaceno += 1;
+    }
+    setVybraneFaktury(new Set());
+    notify(
+      oznaceno > 0
+        ? oznaceno + (oznaceno === 1 ? " invoice" : " invoices") + " marked paid."
+        : "Nothing to mark - selection was empty or already paid.",
+      oznaceno > 0 ? "success" : "error"
+    );
+  };
+
+  const preplnoutVyberFaktury = (id) => {
+    setVybraneFaktury((prev) => {
+      const next = new Set(prev);
+      const klic = String(id);
+      if (next.has(klic)) next.delete(klic);
+      else next.add(klic);
+      return next;
+    });
   };
 
   /* D110 B3: export pro ucetni - faktury a platby aktualniho roku do dvou
@@ -1649,8 +1696,18 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
               const poSplatnosti = !zaplaceno && Boolean(due) && due < dnes;
               const currency = (f.data && f.data.mena) || "CZK";
               const cena = money(Math.abs(castka(f)), currency);
+              const vybrana = f.id ? vybraneFaktury.has(String(f.id)) : false;
               return (
                 <div className="app-list-item record-item" key={(f && (f.id || f.cislo)) || i}>
+                  {!zaplaceno && f.id ? (
+                    <input
+                      type="checkbox"
+                      className="record-row__select"
+                      checked={vybrana}
+                      onChange={() => preplnoutVyberFaktury(f.id)}
+                      aria-label={"Select invoice for batch action: " + nazev}
+                    />
+                  ) : null}
                   <button
                     type="button"
                     className="record-row record-row--embedded"
@@ -1733,6 +1790,28 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           </div>
         )}
       </section>
+
+      {vybraneFaktury.size > 0 ? (
+        <div className="batch-bar" role="toolbar" aria-label="Batch invoice actions">
+          <span className="batch-bar__count">
+            {vybraneFaktury.size} selected
+          </span>
+          <button
+            type="button"
+            className="record-action record-action--primary"
+            onClick={oznacitVybraneZaplaceno}
+          >
+            Mark paid
+          </button>
+          <button
+            type="button"
+            className="record-action"
+            onClick={() => setVybraneFaktury(new Set())}
+          >
+            Clear
+          </button>
+        </div>
+      ) : null}
 
       {/* Sekce pravidelnych nakladu (predplatne) se souctem mesicniho burnu. */}
       <section className="app-section" aria-labelledby="subscriptions-heading">

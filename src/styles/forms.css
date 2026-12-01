@@ -837,3 +837,35 @@
   min-width: 0;
   text-overflow: ellipsis;
 }
+
+/* Batch bar pro hromadne akce nad fakturami (polish 2026-12-01): plave
+   nad obsahem dole uprostred, viditelny jen pri neprazdnem vyberu. */
+.batch-bar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  margin: 12px auto 0;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--surface-2, #1c1c22);
+  border: 1px solid var(--border, #333);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.batch-bar__count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary, #9a9aa3);
+}
+.record-row__select {
+  width: 18px;
+  height: 18px;
+  margin: 0 4px 0 0;
+  accent-color: var(--accent, #4f8cff);
+  cursor: pointer;
+  flex-shrink: 0;
+  align-self: center;
+}
