@@ -2,10 +2,11 @@
    Vsechna cisla vychazeji jen ze store.data.payments a store.data.invoices,
    zadna vymyslena data. UI anglicky, komentare cesky bez diakritiky. */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Menu, MenuItem, ListItemIcon, ListItemText } from "@mui/material";
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  ChevronDown,
   ChevronRight,
   Search,
   Download,
@@ -51,6 +52,7 @@ import { resolveNextInvoiceNumber, parseInvoiceNumberSeries } from "../data/invo
 import {
   invoiceAging, buildCreditNote, applyDepositDeduction, recurringExpenseForecast } from "../data/finance";
 import { recurringInvoiceQueue, buildRecurringInvoice } from "../data/recurringInvoices";
+import { jobAutoAdvancePatch } from "../data/kanban";
 import { getSupabase } from "../data/client";
 import { fioImportNow } from "../data/fio";
 import { buildIsdocInvoice } from "../data/isdoc";
@@ -640,6 +642,9 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   const [csvOpen, setCsvOpen] = useState(false);
   const [csvImportUndoBatches, setCsvImportUndoBatches] = useState([]);
   const [reportOpen, setReportOpen] = useState(false);
+  /* Kotvy dropdown menu v action baru: import a export skupiny. */
+  const [importMenuAnchor, setImportMenuAnchor] = useState(null);
+  const [exportMenuAnchor, setExportMenuAnchor] = useState(null);
 
   useEffect(() => {
     if (!intent || !scopeLoaded) return;
@@ -1271,6 +1276,34 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   useEffect(() => {
     paidInFlight.current.clear();
   }, [payments, invoices]);
+  /* Auto-advance zakazky do faze Paid po uhrazeni faktur: kdyz jsou vsechny
+     faktury zakazky zaplacene, zakazka v kanbanu prejde do Paid, jinak by
+     visela v In delivery a data by si protirecila. Store snapshot invoices
+     je z predchoziho renderu, proto patches {id: {stav, zaplaceno}} aplikujeme
+     na snapshot pred vyhodnocenim. */
+  const posunoutZakazkyDoPaid = (patches) => {
+    if (!patches || Object.keys(patches).length === 0) return 0;
+    const patched = invoices.map((inv) => {
+      const patch = inv && patches[String(inv.id)];
+      return patch ? { ...inv, ...patch } : inv;
+    });
+    let posunuto = 0;
+    for (const job of jobs) {
+      if (!job || !job.id) continue;
+      const patch = jobAutoAdvancePatch(job, patched);
+      if (patch) {
+        updateRecord("jobs", job.id, patch);
+        posunuto += 1;
+      }
+    }
+    if (posunuto > 0) {
+      notify(
+        posunuto === 1 ? "Job moved to Paid." : posunuto + " jobs moved to Paid.",
+        "success"
+      );
+    }
+    return posunuto;
+  };
   const oznacitZaplaceno = (invoice) => {
     if (!invoice || paidInFlight.current.has(String(invoice.id))) return;
     paidInFlight.current.add(String(invoice.id));
@@ -1288,6 +1321,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         zakazka: invoice.zakazka || "",
       });
     }
+    posunoutZakazkyDoPaid({ [String(invoice.id)]: { stav: "paid", zaplaceno: dnesni } });
   };
 
   /* Hromadne oznaceni zaplacenych: projde vybrane faktury a pouzije
@@ -1297,6 +1331,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   const oznacitVybraneZaplaceno = () => {
     const dnesni = localDate();
     let oznaceno = 0;
+    const patches = {};
     for (const f of invoices) {
       if (!f || !f.id || !vybraneFaktury.has(String(f.id))) continue;
       if (jeZaplacenaFaktura(f)) continue;
@@ -1313,8 +1348,10 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         });
       }
       oznaceno += 1;
+      patches[String(f.id)] = { stav: "paid", zaplaceno: dnesni };
     }
     setVybraneFaktury(new Set());
+    posunoutZakazkyDoPaid(patches);
     notify(
       oznaceno > 0
         ? oznaceno + (oznaceno === 1 ? " invoice" : " invoices") + " marked paid."
@@ -1649,7 +1686,8 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         />
       </div>
 
-      {/* Rychle akce pro zapis platby, vystaveni faktury a CSV vymenu. */}
+      {/* Rychle akce ve skupinach: primarni zaznamy vlevo, import a export
+          sbalene do dropdownu - devet tlacitek v jedne rade nikoho nenavede. */}
       <section className="app-section" aria-label="Cash actions">
         <div className="form-actions-bar">
           <Button
@@ -1676,58 +1714,107 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           <Button
             variant="outlined"
             startIcon={<Upload size={18} aria-hidden="true" />}
-            disabled={!scopeLoaded}
-            onClick={() => setCsvOpen(true)}
+            endIcon={<ChevronDown size={16} aria-hidden="true" />}
+            aria-haspopup="true"
+            aria-expanded={importMenuAnchor ? "true" : undefined}
+            onClick={(event) => setImportMenuAnchor(event.currentTarget)}
           >
-            Import CSV
+            Import &amp; sync
           </Button>
           <Button
             variant="outlined"
             startIcon={<Download size={18} aria-hidden="true" />}
-            disabled={payments.length === 0}
-            onClick={exportovatCsv}
+            endIcon={<ChevronDown size={16} aria-hidden="true" />}
+            aria-haspopup="true"
+            aria-expanded={exportMenuAnchor ? "true" : undefined}
+            onClick={(event) => setExportMenuAnchor(event.currentTarget)}
           >
-            Export CSV
-          </Button>
-          <Button
-            variant="outlined"
-            startIcon={<Landmark size={18} aria-hidden="true" />}
-            disabled={!userId || !online || fioBusy}
-            title={
-              !userId
-                ? "Sign in to sync with Fio bank"
-                : !online
-                  ? "Fio sync needs a connection"
-                  : "Import payments from Fio bank"
-            }
-            onClick={syncovatFio}
-          >
-            {fioBusy ? "Starting Fio sync..." : "Sync Fio bank"}
-          </Button>
-          <Button
-            variant="outlined"
-            startIcon={<Download size={18} aria-hidden="true" />}
-            disabled={invoices.length === 0 && payments.length === 0}
-            onClick={exportovatProUcetni}
-          >
-            For accountant
-          </Button>
-          <Button
-            variant="outlined"
-            startIcon={<Download size={18} aria-hidden="true" />}
-            disabled={invoices.length === 0}
-            onClick={exportovatIsdocZip}
-          >
-            ISDOC ZIP
-          </Button>
-          <Button
-            variant="outlined"
-            startIcon={<FileText size={18} aria-hidden="true" />}
-            onClick={() => setReportOpen(true)}
-          >
-            Monthly Report
+            Export &amp; report
           </Button>
         </div>
+        <Menu
+          anchorEl={importMenuAnchor}
+          open={Boolean(importMenuAnchor)}
+          onClose={() => setImportMenuAnchor(null)}
+        >
+          <MenuItem
+            disabled={!scopeLoaded}
+            onClick={() => {
+              setImportMenuAnchor(null);
+              setCsvOpen(true);
+            }}
+          >
+            <ListItemIcon>
+              <Upload size={18} aria-hidden="true" />
+            </ListItemIcon>
+            <ListItemText>Import CSV</ListItemText>
+          </MenuItem>
+          <MenuItem
+            disabled={!userId || !online || fioBusy}
+            onClick={() => {
+              setImportMenuAnchor(null);
+              syncovatFio();
+            }}
+          >
+            <ListItemIcon>
+              <Landmark size={18} aria-hidden="true" />
+            </ListItemIcon>
+            <ListItemText>{fioBusy ? "Starting Fio sync..." : "Sync Fio bank"}</ListItemText>
+          </MenuItem>
+        </Menu>
+        <Menu
+          anchorEl={exportMenuAnchor}
+          open={Boolean(exportMenuAnchor)}
+          onClose={() => setExportMenuAnchor(null)}
+        >
+          <MenuItem
+            disabled={payments.length === 0}
+            onClick={() => {
+              setExportMenuAnchor(null);
+              exportovatCsv();
+            }}
+          >
+            <ListItemIcon>
+              <Download size={18} aria-hidden="true" />
+            </ListItemIcon>
+            <ListItemText>Export CSV</ListItemText>
+          </MenuItem>
+          <MenuItem
+            disabled={invoices.length === 0 && payments.length === 0}
+            onClick={() => {
+              setExportMenuAnchor(null);
+              exportovatProUcetni();
+            }}
+          >
+            <ListItemIcon>
+              <Download size={18} aria-hidden="true" />
+            </ListItemIcon>
+            <ListItemText>For accountant</ListItemText>
+          </MenuItem>
+          <MenuItem
+            disabled={invoices.length === 0}
+            onClick={() => {
+              setExportMenuAnchor(null);
+              exportovatIsdocZip();
+            }}
+          >
+            <ListItemIcon>
+              <Download size={18} aria-hidden="true" />
+            </ListItemIcon>
+            <ListItemText>ISDOC ZIP</ListItemText>
+          </MenuItem>
+          <MenuItem
+            onClick={() => {
+              setExportMenuAnchor(null);
+              setReportOpen(true);
+            }}
+          >
+            <ListItemIcon>
+              <FileText size={18} aria-hidden="true" />
+            </ListItemIcon>
+            <ListItemText>Monthly Report</ListItemText>
+          </MenuItem>
+        </Menu>
       </section>
 
       {payments.length > 0 ? (

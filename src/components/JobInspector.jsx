@@ -29,7 +29,7 @@ import {
   toggleChecklistItem,
   validateDeadline,
 } from "../data/records";
-import { checklistStats, jobDepositCoverage, jobFinancials } from "../data/finance";
+import { checklistStats, finalInvoiceStatus, jobDepositCoverage, jobFinancials } from "../data/finance";
 import {
   removeSession,
   timerStartPatch,
@@ -164,6 +164,7 @@ export default function JobInspector({
   job,
   clients = [],
   onInvoiceDeposit,
+  onInvoiceFinal,
   deadlines = [],
   invoices = [],
   payments = [],
@@ -330,6 +331,14 @@ export default function JobInspector({
     () => (job ? jobDepositCoverage(job, invoices) : { zaloha: 0, invoiced: 0, paid: 0, remaining: 0 }),
     [job, invoices]
   );
+
+  /* Finalni faktura fixed-price zakazky: tlacitko se ukaze jen kdyz zakazka
+     ma cenu a zaplacene faktury ji zatim nepokryvaji. */
+  const finalInvoiceState = useMemo(
+    () => (job ? finalInvoiceStatus(job, invoices) : { price: 0, remaining: 0, canIssue: false, paidDeposits: 0 }),
+    [job, invoices]
+  );
+
 
   /* D110 B7: marze zakazky - prijmy minus naklady, vuci hodinam (A2). */
   const margin = useMemo(
@@ -516,6 +525,22 @@ export default function JobInspector({
               >
                 Deposit invoice
               </button>
+              {finalInvoiceState.canIssue && typeof onInvoiceFinal === "function" ? (
+                <button
+                  type="button"
+                  className="inspector-btn"
+                  onClick={() => onInvoiceFinal(job)}
+                  title={
+                    "Issue final invoice for the remaining " +
+                    money(finalInvoiceState.remaining) +
+                    (finalInvoiceState.paidDeposits > 0
+                      ? " (paid deposit deducted)"
+                      : "")
+                  }
+                >
+                  Issue final invoice
+                </button>
+              ) : null}
               <button
                 type="button"
                 className="inspector-btn"

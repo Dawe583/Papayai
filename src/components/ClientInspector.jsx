@@ -33,6 +33,8 @@ import {
   localDate,
   normalizeActivityType,
 } from "../data/records";
+import { buildWinbackEmail } from "../data/reminders";
+import { readCompanyProfile } from "../data/companyProfile";
 import AttachmentTray from "./AttachmentTray";
 import { lockScroll } from "../data/scrollLock";
 import { useStore } from "../data/store";
@@ -372,6 +374,29 @@ export default function ClientInspector({
     const list = dormantClients(payments || [], {});
     return list.find((entry) => String(entry.clientId) === String(client.id)) || null;
   }, [client && client.id, payments]);
+
+  /* Win-back: otevre mailto sablonu v mail klientu (uzivatel posila sam,
+     zadna automatika) a zapise aktivitu typu Email do CRM timeline.
+     Loop dormant signal -> akce uzavreny, stejny pattern jako upominky v Cash. */
+  const handleWinbackEmail = () => {
+    if (!client || !dormant) return;
+    const profile = readCompanyProfile(undefined, userId) || {};
+    const senderName = profile.ownerName || profile.companyName || "";
+    const mail = buildWinbackEmail(client, dormant, { senderName });
+    if (!mail || !mail.mailto) {
+      if (typeof onNotify === "function") onNotify("Client has no email in contact details.", "error");
+      return;
+    }
+    const fields = activityFields({
+      klient: client.id,
+      typ: "Email",
+      text: "Win-back email sent (dormant " + dormant.daysSinceLastPayment + " days).",
+    });
+    if (fields && typeof onLogActivity === "function") {
+      onLogActivity(fields);
+    }
+    window.open(mail.mailto, "_self");
+  };
 
   const city = text(client.mesto || client.city).trim();
   const contact = text(client.kontakt || client.contact).trim();
@@ -714,6 +739,17 @@ export default function ClientInspector({
                   <span className="inspector-stat__hint">
                     no payment in {dormant.daysSinceLastPayment}d — win back?
                   </span>
+                  <button
+                    type="button"
+                    className="inspector-btn"
+                    onClick={handleWinbackEmail}
+                    disabled={!email}
+                    title={email ? "Open a friendly win-back email draft" : "Client has no email"}
+                    aria-label="Send win-back email to dormant client"
+                  >
+                    <Mail size={13} aria-hidden="true" />
+                    <span>Send win-back email</span>
+                  </button>
                 </div>
               ) : null}
           </section>

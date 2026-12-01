@@ -236,3 +236,38 @@ export function buildDigestEmail(group, today) {
   return { subject, body: lines.join("\n") };
 }
 
+
+/* Win-back e-mail pro dormant klienty (90+ dni bez income platby). Osobni,
+   netlakovy ton - cilem je ozivit vztah, ne prodat. Vraci null kdyz klient
+   nema email nebo chybi dormant data. Mesice se pocitaji floor(dny/30),
+   min. 1 - blizi se tomu, jak lidi vnimaji "kolik mesicu jsme se neozvali". */
+export function buildWinbackEmail(client, dormant, options = {}) {
+  if (!client || !dormant) return null;
+  const email = extractEmail(client.kontakt) || text(client.email) || null;
+  if (!email) return null;
+  const days = Number(dormant.daysSinceLastPayment);
+  if (!Number.isFinite(days) || days <= 0) return null;
+  const name = text(client.jmeno || client.name) || "there";
+  const sender = text(options.senderName) || "";
+  const months = Math.max(1, Math.floor(days / 30));
+  const monthLabel = months === 1 ? "1 month" : months + " months";
+  const subject = "Long time no hear - anything I can help with?";
+  const lines = [
+    "Hello " + name + ",",
+    "",
+    "it's been a while - our last work together wrapped up about " + monthLabel + " ago, and I realized I haven't heard from you since.",
+    "",
+    "I hope everything is going well on your end. If there's anything new on your roadmap - a project, an update, or just a question - I currently have availability and would be glad to help again.",
+    "",
+    "No pressure at all; just wanted to say hi and keep the door open.",
+    "",
+    "Best regards,",
+    sender || "your partner",
+  ];
+  const body = lines.join("\n");
+  const mailto =
+    "mailto:" + encodeURIComponent(email) +
+    "?subject=" + encodeURIComponent(subject) +
+    "&body=" + encodeURIComponent(body);
+  return { subject, body, mailto };
+}

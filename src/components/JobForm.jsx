@@ -4,6 +4,8 @@
 import { useMemo, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { validateJob, jobFields, jobTemplatePayload } from "../data/records";
+import { useStore } from "../data/store";
+import ClientForm from "./ClientForm";
 
 /* Poradi poli ve formulari, podle nej se hleda prvni chybne pole. */
 const FIELDS = ["nazev", "klient", "faze", "cenatyp", "cena", "hourlyRate", "odhad", "termin"];
@@ -89,6 +91,11 @@ export default function JobForm({
      ho normalizuje. Editace sablony zatim neni - checklist se zobrazi v inspectoru. */
   const [templateChecklist, setTemplateChecklist] = useState([]);
   const [confirming, setConfirming] = useState(false);
+  /* Inline tvorba klienta: volba "__new__" otevre nested ClientForm. Sentinel
+     nekoliduje s real ids, ty vznikaji v createRecord jako generovane klice. */
+  const [newClientOpen, setNewClientOpen] = useState(false);
+  const { addRecord } = useStore();
+
 
   /* Chyby se ukazuji az po prvnim pokusu o ulozeni, potom se hlidaji prubezne. */
   const errors = submitted ? validateJob(values) : {};
@@ -106,6 +113,7 @@ export default function JobForm({
   if (puvodni && !moznosti.some((m) => m.id === puvodni)) {
     moznosti.push({ id: puvodni, label: puvodni });
   }
+
 
   const odeslat = (event) => {
     event.preventDefault();
@@ -128,6 +136,7 @@ export default function JobForm({
   };
 
   return (
+    <>
     <Dialog
       open
       onClose={onClose}
@@ -183,7 +192,13 @@ export default function JobForm({
             name="klient"
             label="Client"
             value={values.klient}
-            onChange={set("klient")}
+            onChange={(event) => {
+              if (event.target.value === "__new__") {
+                setNewClientOpen(true);
+                return;
+              }
+              set("klient")(event);
+            }}
             slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
           >
             <option value="">No client</option>
@@ -192,6 +207,7 @@ export default function JobForm({
                 {m.label}
               </option>
             ))}
+            <option value="__new__">+ New client...</option>
           </TextField>
           <TextField
             select
@@ -295,5 +311,22 @@ export default function JobForm({
         )}
       </DialogActions>
     </Dialog>
+      {newClientOpen ? (
+        <ClientForm
+          client={null}
+          onSave={(fields) => {
+            /* Novy klient se ulozi pres store a rovnou se vybere v selectu,
+               uzivatel nemusi flow zakazky opustit. */
+            const created = addRecord("clients", fields);
+            if (created && created.id != null) {
+              setValues((prev) => ({ ...prev, klient: String(created.id) }));
+            }
+            setNewClientOpen(false);
+          }}
+          onDelete={() => setNewClientOpen(false)}
+          onClose={() => setNewClientOpen(false)}
+        />
+      ) : null}
+    </>
   );
 }

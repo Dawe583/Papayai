@@ -14,6 +14,7 @@ import {
   filterClients,
   filterDeadlines,
   groupJobsIntoKanban,
+  jobAutoAdvancePatch,
   jobDeadlineState,
   nextColumnForPhase,
   nextStageTargetPhase,
@@ -240,4 +241,43 @@ test("Clients CRM enrichment, filter counts, LTV health, and search", () => {
   );
   assert.equal(enriched[0].financials.unpaidTotal, 25000);
   assert.equal(enriched[1].financials.paidTotal, 30000);
+});
+
+test("jobAutoAdvancePatch advances job to Paid only when all linked invoices are paid", () => {
+  const job = { id: "j1", faze: 5 };
+
+  /* Vsechny faktury zakazky zaplacene - posune do faze 6 (Paid). */
+  const allPaid = [
+    { id: "i1", zakazka: "j1", stav: "paid" },
+    { id: "i2", data: { zakazka: "j1" }, zaplaceno: "2026-11-30" },
+  ];
+  assert.deepEqual(jobAutoAdvancePatch(job, allPaid), { faze: 6 });
+
+  /* Jedna nezaplacena faktura blokuje posun. */
+  const oneUnpaid = [...allPaid, { id: "i3", zakazka: "j1", stav: "unpaid" }];
+  assert.equal(jobAutoAdvancePatch(job, oneUnpaid), null);
+  const noStatus = [...allPaid, { id: "i4", zakazka: "j1" }];
+  assert.equal(jobAutoAdvancePatch(job, noStatus), null);
+
+  /* Zakazka uz v Paid (6) nebo Care (7) se neposouva. */
+  assert.equal(jobAutoAdvancePatch({ id: "j1", faze: 6 }, allPaid), null);
+  assert.equal(jobAutoAdvancePatch({ id: "j1", faze: 7 }, allPaid), null);
+
+  /* Zadna faktura napojena na zakazku - nic. */
+  assert.equal(
+    jobAutoAdvancePatch(job, [{ id: "i9", zakazka: "j2", stav: "paid" }]),
+    null
+  );
+  assert.equal(jobAutoAdvancePatch(job, []), null);
+
+  /* Chybejici job nebo id - nic. */
+  assert.equal(jobAutoAdvancePatch(null, allPaid), null);
+  assert.equal(jobAutoAdvancePatch({ faze: 3 }, allPaid), null);
+
+  /* Faktury jinych zakazek neovlivni vysledek. */
+  const mixed = [
+    ...allPaid,
+    { id: "i5", zakazka: "j2", stav: "unpaid" },
+  ];
+  assert.deepEqual(jobAutoAdvancePatch(job, mixed), { faze: 6 });
 });

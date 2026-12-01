@@ -6,10 +6,12 @@ import { flatBandMonthlyCzk } from "./flatTax.js";
 import {
   agingReportRows,
   dormantClients,
+  financialIntegrityReport,
   clientPaymentTrend,
   clientYearlySummary,
   duplicateInvoiceNumbers,
   applyDepositDeduction,
+  finalInvoiceStatus,
   recurringExpenseForecast,
   buildCreditNote,
   clientPaymentVelocity,
@@ -514,6 +516,49 @@ test("applyDepositDeduction: bez zalohy nebo bez zaplaceni netika castku", () =>
   assert.equal(bezJobu.castka, 60000);
 });
 
+test("finalInvoiceStatus: zakazka bez ceny nebo nezaplacena nema canIssue", () => {
+  assert.equal(finalInvoiceStatus(null, []).canIssue, false);
+  assert.equal(finalInvoiceStatus({ id: "j1" }, []).canIssue, false);
+  assert.equal(finalInvoiceStatus({ id: "j1", cena: 0 }, []).canIssue, false);
+});
+
+test("finalInvoiceStatus: fixed-price zakazka se zaplacenou zalohou", () => {
+  const job = { id: "j1", cena: 60000 };
+  const faktury = [
+    { id: "z1", zakazka: "j1", cislo: "ZAL 2026/001", castka: 10000, stav: "paid", zaplaceno: "2026-01-10", data: {} },
+    { id: "z2", zakazka: "j1", cislo: "ZAL 2026/002", castka: 5000, stav: "unpaid", data: { deposit: true } },
+  ];
+  const stav = finalInvoiceStatus(job, faktury);
+  assert.equal(stav.price, 60000);
+  assert.equal(stav.paidDeposits, 10000);
+  assert.equal(stav.paidOther, 0);
+  assert.equal(stav.remaining, 50000);
+  assert.equal(stav.canIssue, true);
+});
+
+test("finalInvoiceStatus: plne zaplacena zakazka uz canIssue nema", () => {
+  const job = { id: "j1", cena: 60000 };
+  const faktury = [
+    { id: "z1", zakazka: "j1", cislo: "ZAL 2026/001", castka: 10000, stav: "paid", data: {} },
+    { id: "f1", zakazka: "j1", cislo: "FAK 2026/001", castka: 50000, stav: "paid", zaplaceno: "2026-02-01", data: {} },
+  ];
+  const stav = finalInvoiceStatus(job, faktury);
+  assert.equal(stav.remaining, 0);
+  assert.equal(stav.canIssue, false);
+});
+
+test("finalInvoiceStatus: cizi zakazky a smazane faktury ignoruje", () => {
+  const job = { id: "j1", cena: 60000 };
+  const faktury = [
+    { id: "x1", zakazka: "jine", cislo: "FAK 2026/009", castka: 60000, stav: "paid", zaplaceno: "x", data: {} },
+    { id: "x2", zakazka: "j1", cislo: "FAK 2026/010", castka: 60000, stav: "paid", zaplaceno: "x", smazano: true, data: {} },
+  ];
+  const stav = finalInvoiceStatus(job, faktury);
+  assert.equal(stav.paidTotal, 0);
+  assert.equal(stav.remaining, 60000);
+  assert.equal(stav.canIssue, true);
+});
+
 test("recurringExpenseForecast: mesicni burn na 12 mesicu dopredu vcetne yearly", () => {
   const subs = [
     { id: "s1", nazev: "VPS", castka: 500, dalsi: "2026-12-15", data: { cyklus: "monthly", mena: "CZK" } },
@@ -725,4 +770,41 @@ test("dormantClients: expense a smazane se ignoruji; bez klienta preskocit", () 
     { id: "p3", klient: null, castka: 1000, zaplaceno: "2026-12-01", druh: "income", data: {} },
   ];
   assert.equal(dormantClients(payments, { today: "2026-12-01" }).length, 0);
+});
+
+
+test("financialIntegrityReport: orphan platba na neexistujici fakturu", () => {
+  const invoices = [{ id: "i1", cislo: "2026/001", data: {} }];
+  const payments = [
+    { id: "p1", castka: 5000, druh: "income", data: { faktura: "i1" } },
+    { id: "p2", castka: 3000, druh: "income", data: { faktura: "i999" } },
+  ];
+  const report = financialIntegrityReport(invoices, payments);
+  assert.equal(report.orphanPayments.length, 1);
+  assert.equal(report.orphanPayments[0].paymentId, "p2");
+  assert.equal(report.issueCount >= 1, true);
+});
+
+test("financialIntegrityReport: duplicitni cisla a prepaid detekce", () => {
+  const invoices = [
+    { id: "i1", cislo: "2026/001", castka: 10000, mena: "CZK", data: {} },
+    { id: "i2", cislo: "2026/001", castka: 5000, mena: "CZK", data: {} },
+  ];
+  const payments = [
+    { id: "p1", castka: 12000, druh: "income", data: { faktura: "i1" } },
+  ];
+  const report = financialIntegrityReport(invoices, payments);
+  assert.equal(report.duplicateNumbers.length, 1);
+  assert.equal(report.overpaid.length, 1);
+  assert.equal(report.overpaid[0].excess > 0, true);
+});
+
+test("financialIntegrityReport: zdrava data = zadne problemy; smazane ignorovany", () => {
+  const invoices = [{ id: "i1", cislo: "2026/001", castka: 10000, mena: "CZK", data: {} }];
+  const payments = [
+    { id: "p1", castka: 10000, druh: "income", data: { faktura: "i1" } },
+    { id: "p2", castka: 3000, druh: "income", smazano: true, data: { faktura: "i999" } },
+  ];
+  const report = financialIntegrityReport(invoices, payments);
+  assert.equal(report.issueCount, 0);
 });

@@ -3,12 +3,12 @@
    komentare cesky bez diakritiky, v souboru jsou jen ASCII znaky. */
 import { useMemo, useState } from "react";
 import { Button } from "@mui/material";
-import { BarChart3, Clock, Compass, FileText, Landmark, TrendingUp } from "lucide-react";
+import { AlertTriangle, BarChart3, Clock, Compass, FileText, Landmark, TrendingUp } from "lucide-react";
 import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { cisloFaze } from "../data/financeCore";
-import { TAX_RESERVE_MODES, agingReportRows, clientsVelocityRanking, clientYearlySummary, expenseBreakdown, invoiceAging, taxReserveSummary } from "../data/finance";
+import { TAX_RESERVE_MODES, agingReportRows, financialIntegrityReport, clientsVelocityRanking, clientYearlySummary, expenseBreakdown, invoiceAging, taxReserveSummary } from "../data/finance";
 import { toCSV, downloadText } from "../data/export";
 import { clientMargins } from "../data/costMargins";
 import { flatTaxSummary } from "../data/flatTax";
@@ -237,6 +237,13 @@ function InsightsForUser({ userId }) {
     return flatTaxSummary(platby, { modeId: taxMode, year: rok, elapsedMonths: mesic });
   }, [platby, taxMode]);
   const starnutiFaktur = useMemo(() => invoiceAging(faktury, undefined, platby), [faktury, platby]);
+  /* D113 I1: integrity report - orphan platby, duplicitni cisla, preplatky.
+   Czech danova evidence vyzaduje konzistentni data; ticho clampovane preplatky
+   a orphan vazby kazi agregace. Jen report, zadne auto-opravy. */
+  const integrita = useMemo(
+    () => financialIntegrityReport(faktury, platby),
+    [faktury, platby]
+  );
   /* Rocni prijmy per klient: koncentracni riziko - freelancer nesmi zaviset
      na jednom klientovi pres 50 %. Zaklad pro danove priznani. */
   const rocniKlienti = useMemo(
@@ -605,6 +612,53 @@ function InsightsForUser({ userId }) {
               </div>
             </Card>
           </section>
+
+          {integrita.issueCount > 0 ? (
+            <section className="app-section" aria-labelledby="insights-integrity-title">
+              <div className="app-section-head">
+                <h2 id="insights-integrity-title">
+                  <AlertTriangle size={20} aria-hidden="true" /> Data integrity
+                </h2>
+                <span className="app-kpi-hint">{integrita.issueCount} issues need attention</span>
+              </div>
+              <Card>
+                <div className="app-list">
+                  {integrita.orphanPayments.length > 0 ? (
+                    <div className="app-list-item">
+                      <div className="app-list-main">
+                        <span className="app-label">Orphan payments</span>
+                        <span className="app-kpi-hint">
+                          {integrita.orphanPayments.length} payment
+                          {integrita.orphanPayments.length === 1 ? "" : "s"} linked to missing invoices
+                        </span>
+                      </div>
+                    </div>
+                  ) : null}
+                  {integrita.duplicateNumbers.length > 0 ? (
+                    <div className="app-list-item">
+                      <div className="app-list-main">
+                        <span className="app-label">Duplicate invoice numbers</span>
+                        <span className="app-kpi-hint">
+                          {integrita.duplicateNumbers.length} number
+                          {integrita.duplicateNumbers.length === 1 ? "" : "s"} used more than once - Czech records require unique series
+                        </span>
+                      </div>
+                    </div>
+                  ) : null}
+                  {integrita.overpaid.length > 0 ? (
+                    <div className="app-list-item">
+                      <div className="app-list-main">
+                        <span className="app-label">Overpaid invoices</span>
+                        <span className="app-kpi-hint">
+                          {integrita.overpaid.map((o) => (o.cislo || o.invoiceId) + " +" + money(o.excess, "CZK")).join(", ")}
+                        </span>
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              </Card>
+            </section>
+          ) : null}
 
           <section className="app-section" aria-labelledby="insights-aging-title">
             <div className="app-section-head">

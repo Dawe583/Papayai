@@ -160,3 +160,53 @@ test("buildDigestEmail: subject a body se seznamem faktur", () => {
   assert.ok(mail.body.includes("2026/002"));
   assert.ok(mail.body.includes("15 000") || mail.body.includes("15000"));
 });
+
+import { buildWinbackEmail } from "./reminders.js";
+
+test("buildWinbackEmail: obsahuje jmeno klienta a dobu od posledni platby", () => {
+  const mail = buildWinbackEmail(
+    { jmeno: "Firma ABC", kontakt: "Jan Novak, jan@firma.cz" },
+    { daysSinceLastPayment: 120, lastPaymentAt: "2026-08-01" },
+    { senderName: "David" }
+  );
+  assert.ok(mail);
+  assert.ok(mail.body.includes("Firma ABC"));
+  assert.ok(mail.body.includes("4 months"));
+  assert.ok(mail.body.includes("David"));
+  assert.match(mail.subject, /Long time no hear/);
+});
+
+test("buildWinbackEmail: null kdyz klient nema email", () => {
+  const mail = buildWinbackEmail(
+    { jmeno: "Bez Mailu", kontakt: "tel 123456" },
+    { daysSinceLastPayment: 100, lastPaymentAt: "2026-08-01" },
+    { senderName: "David" }
+  );
+  assert.equal(mail, null);
+});
+
+test("buildWinbackEmail: mailto ma encodeURIComponent subject a body", () => {
+  const mail = buildWinbackEmail(
+    { jmeno: "Klient", kontakt: "klient@example.com" },
+    { daysSinceLastPayment: 95, lastPaymentAt: "2026-08-01" },
+    { senderName: "David" }
+  );
+  assert.ok(mail.mailto.startsWith("mailto:klient%40example.com"));
+  assert.ok(mail.mailto.includes("subject=" + encodeURIComponent(mail.subject)));
+  assert.ok(mail.mailto.includes("body=" + encodeURIComponent(mail.body)));
+  assert.ok(!mail.mailto.includes("\n"));
+});
+
+test("buildWinbackEmail: zminek o mesicich odpovida daysSinceLastPayment", () => {
+  const mail = buildWinbackEmail(
+    { jmeno: "Klient", kontakt: "k@example.com" },
+    { daysSinceLastPayment: 200, lastPaymentAt: "2026-05-01" },
+    { senderName: "David" }
+  );
+  assert.ok(mail.body.includes("6 months"));
+});
+
+test("buildWinbackEmail: klient bez dormant dat - null", () => {
+  const mail = buildWinbackEmail({ jmeno: "K", kontakt: "k@example.com" }, null, { senderName: "D" });
+  assert.equal(mail, null);
+});

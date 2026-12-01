@@ -658,6 +658,45 @@ export function jobDepositCoverage(job, invoices = []) {
   };
 }
 
+/* Stav finalni faktury fixed-price zakazky: je-li cena a kolik z ni uz
+   zaplaceno (zalohy + finalni faktury). canIssue rika, ze tlacitko "Issue
+   final invoice" ma smysl - zakazka ma cenu a neni pokryta zaplacenymi
+   fakturami. remaining je castka pro novou finalni fakturu. */
+export function finalInvoiceStatus(job, invoices = []) {
+  const jobId = job && job.id;
+  const rawPrice = job && job.cena !== null && job.cena !== undefined && job.cena !== ""
+    ? Number(job.cena)
+    : NaN;
+  const price = Number.isFinite(rawPrice) && rawPrice > 0 ? rawPrice : 0;
+  let paidDeposits = 0;
+  let paidOther = 0;
+  if (jobId) {
+    for (const inv of Array.isArray(invoices) ? invoices : []) {
+      if (!inv || inv.smazano) continue;
+      if (inv.zakazka !== jobId) continue;
+      const isPaid = inv.stav === "paid" || Boolean(inv.zaplaceno);
+      if (!isPaid) continue;
+      const amt = Math.abs(Number(inv.castka) || 0);
+      const isDeposit =
+        Boolean(inv.data && inv.data.deposit) ||
+        String(inv.cislo || "").startsWith("ZAL ");
+      if (isDeposit) paidDeposits += amt;
+      else paidOther += amt;
+    }
+  }
+  const paidTotal = paidDeposits + paidOther;
+  const remaining = Math.max(0, Math.round((price - paidTotal) * 100) / 100);
+  return {
+    price,
+    paidDeposits,
+    paidOther,
+    paidTotal,
+    remaining,
+    canIssue: Boolean(jobId) && price > 0 && remaining > 0,
+  };
+}
+
+
 /* Dobropis (credit note): zaporna kopie faktury pro vraceni penez nebo
    snizeni rozsahu. Cesky pravni standard - dobropis ma vlastni ciselnou radu
    (DOB), zapornou castku a vazbu na puvodni fakturu. Bez nej freelancer
@@ -992,4 +1031,42 @@ export function dormantClients(payments = [], options = {}) {
     }
   }
   return result.sort((a, b) => b.daysSinceLastPayment - a.daysSinceLastPayment);
+}
+
+/* Financial integrity report: cross-entity kontroly nad uloženými daty.
+   Czech ucetni realita - orphan platby, duplicitni cisla a preplatky kazi
+   danovou evidenci a agregace se pak tise lisi od banky. Ciste cteni,
+   nic neopravuje - jen reportuje. */
+export function financialIntegrityReport(invoices = [], payments = []) {
+  const liveInvoices = new Map();
+  for (const inv of invoices || []) {
+    if (inv && !inv.smazano && inv.id != null) liveInvoices.set(String(inv.id), inv);
+  }
+  const orphanPayments = [];
+  const paidByInvoice = new Map();
+  for (const p of payments || []) {
+    if (!p || p.smazano || jeVydaj(p)) continue;
+    const ref = p.data && p.data.faktura != null && p.data.faktura !== "" ? String(p.data.faktura) : null;
+    if (!ref) continue;
+    if (!liveInvoices.has(ref)) {
+      orphanPayments.push({ paymentId: p.id != null ? String(p.id) : null, invoiceRef: ref, castka: castka(p) });
+      continue;
+    }
+    paidByInvoice.set(ref, (paidByInvoice.get(ref) || 0) + castka(p));
+  }
+  const duplicateNumbers = duplicateInvoiceNumbers(invoices);
+  const overpaid = [];
+  for (const [invoiceId, paid] of paidByInvoice) {
+    const inv = liveInvoices.get(invoiceId);
+    const total = castka(inv);
+    if (total > 0 && paid > total + 0.01) {
+      overpaid.push({ invoiceId, cislo: inv.cislo || null, total, paid, excess: Math.round((paid - total) * 100) / 100 });
+    }
+  }
+  return {
+    orphanPayments,
+    duplicateNumbers,
+    overpaid,
+    issueCount: orphanPayments.length + duplicateNumbers.length + overpaid.length,
+  };
 }

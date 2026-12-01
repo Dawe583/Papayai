@@ -197,6 +197,41 @@ export function jobDeadlineState(job, todayStr = localDate()) {
     label: rawDate,
   };
 }
+/* Auto-advance zakazky do faze Paid po uhrazeni faktury. Vrati patch
+   { faze: FAZE_PAID } kdyz vsechny faktury napojene na zakazku jsou
+   zaplacene a zakazka jeste neni v Paid/Care fazi. Jinak null.
+   Faktura je napojena pres invoice.zakazka nebo invoice.data.zakazka,
+   coz je id zakazky (jobs). Zaplacenost: stav paid/zaplaceno nebo
+   vyplnene datum zaplaceno/paidAt - stejna logika jako ve finance.js. */
+function invoiceLinkedJobId(invoice) {
+  if (!invoice || typeof invoice !== "object") return "";
+  const direct = text(invoice.zakazka);
+  if (direct) return direct;
+  const nested = invoice.data && typeof invoice.data === "object" ? invoice.data.zakazka : "";
+  return text(nested);
+}
+
+function invoiceIsPaid(invoice) {
+  if (!invoice || typeof invoice !== "object") return false;
+  const status = text(invoice.stav || invoice.status || "").toLowerCase();
+  if (status === "paid" || status === "zaplaceno") return true;
+  if (status === "unpaid" || status === "nezaplaceno") return false;
+  return Boolean(invoice.zaplaceno || invoice.paidAt);
+}
+
+export function jobAutoAdvancePatch(job, invoices = []) {
+  if (!job || typeof job !== "object") return null;
+  if (!job.id) return null;
+  const phase = normalizeJobPhase(job);
+  if (phase >= FAZE_PAID) return null;
+  const linked = (Array.isArray(invoices) ? invoices : []).filter(
+    (inv) => invoiceLinkedJobId(inv) === String(job.id)
+  );
+  if (linked.length === 0) return null;
+  if (!linked.every(invoiceIsPaid)) return null;
+  return { faze: FAZE_PAID };
+}
+
 
 /* Rozdeli zive zakazky do 5 Kanban sloupcu se soucty cen a pocty. */
 export function groupJobsIntoKanban(jobs = []) {

@@ -17,7 +17,7 @@ import JobInspector from "../components/JobInspector";
 import FocusTimerBar from "../components/FocusTimerBar";
 import JobsKanban from "../components/JobsKanban";
 import { useStore } from "../data/store";
-import { checklistStats } from "../data/finance";
+import { checklistStats, finalInvoiceStatus } from "../data/finance";
 import { money } from "../data/format";
 import { jobEffectiveHourlyRate, jobFocusMinutes, localDate } from "../data/records";
 import {
@@ -257,6 +257,61 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
     notify("Deposit invoice " + cislo + " created.", "success");
   };
 
+  /* Finalni faktura fixed-price zakazky: castka je zbytek ceny po zaplacenych
+     zalohach a dila. Deposits se neodcitaji znovu pres applyDepositDeduction,
+     protoze remaining uz je po jejich odecteni - cislo z finalInvoiceStatus
+     je jediny zdroj pravdy, aby se neodecetlo dvakrat. */
+  const invoiceFinal = async (job) => {
+    if (!job || !job.id) return;
+    const invoicesNow = data && data.invoices ? data.invoices : [];
+    const stav = finalInvoiceStatus(job, invoicesNow);
+    if (!stav.canIssue) {
+      notify("This job is either fully paid or has no fixed price.", "error");
+      return;
+    }
+    const userId = user && user.id ? user.id : null;
+    const sb = userId ? getSupabase() : null;
+    const fetchServer = sb
+      ? async () => {
+          const { data: rpcData, error } = await sb.rpc("dalsi_cislo_faktury");
+          if (error) return null;
+          return typeof rpcData === "string" ? rpcData : null;
+        }
+      : undefined;
+    const cislo = await resolveNextInvoiceNumber(invoicesNow, { fetchServer });
+    const dnes = localDate();
+    const splatnostDate = new Date();
+    splatnostDate.setDate(splatnostDate.getDate() + 14);
+    const splatnost = splatnostDate.toISOString().slice(0, 10);
+    const nazev = text(job.nazev || job.title || job.name) || "Job";
+    const payload = {
+      klient: job.klient || "",
+      zakazka: job.id,
+      cislo,
+      castka: Math.max(0, stav.remaining),
+      vystaveno: dnes,
+      splatnost,
+      stav: "unpaid",
+      data: {
+        popis: nazev + " - final invoice",
+        finalInvoice: true,
+      },
+    };
+    if (stav.paidDeposits > 0) {
+      payload.data.depositDeducted = stav.paidDeposits;
+    }
+    if (Boolean((readCompanyProfile(undefined, userId) || {}).vatPayer)) {
+      payload.data.dphSazba = 21;
+    }
+    const created = addRecord("invoices", payload);
+    if (!created || !created.id) {
+      notify("Final invoice could not be created.", "error");
+      return;
+    }
+    notify("Final invoice " + cislo + " created.", "success");
+  };
+
+
   const ulozit = (fields) => {
     if (form.job) updateRecord("jobs", form.job.id, fields);
     else addRecord("jobs", fields);
@@ -467,6 +522,7 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
           }}
           onUpdateJob={(id, patch) => updateRecord("jobs", id, patch)}
           onInvoiceDeposit={invoiceDeposit}
+          onInvoiceFinal={invoiceFinal}
           onOpenClient={(clientId) => {
             setInspectedJobId(null);
             if (typeof onNavigate === "function") {
