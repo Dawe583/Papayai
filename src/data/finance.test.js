@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
 import {
+  expenseBreakdown,
   TAX_RESERVE_MODES,
   uhrazenoFaktury,
   checklistStats,
@@ -365,4 +366,22 @@ test("uhrazenoFaktury: expense platba navazana na fakturu ji zmensuje (refund), 
   const refund = { id: "p-2", cislo: "INV-1", castka: 200, druh: "expense", data: { mena: "CZK", typ: "expense" }, smazano: false };
   const payments = [platba, refund];
   assert.equal(uhrazenoFaktury(inv, payments), 400, "600 prijem - 200 refund = 400");
+});
+
+test("expenseBreakdown: rozpad nakladu podle kategorii, bez kategorie do uncategorized", () => {
+  const platby = [
+    { typ: "out", castka: -500, zaplaceno: "2026-03-01", data: { kategorie: "infra" } },
+    { typ: "out", castka: -1500, zaplaceno: "2026-03-05", data: { kategorie: "software" } },
+    { typ: "out", castka: -200, zaplaceno: "2026-04-02", data: {} },
+    { typ: "in", castka: 5000, zaplaceno: "2026-03-10", data: {} },
+    { typ: "out", castka: -999, zaplaceno: "2025-12-30", data: { kategorie: "infra" } },
+  ];
+  const vysledek = expenseBreakdown(platby, "2026");
+  assert.equal(vysledek.total, 2200);
+  assert.equal(vysledek.rows.length, 3);
+  assert.equal(vysledek.rows[0].kategorie, "software");
+  assert.equal(vysledek.rows[0].amount, 1500);
+  assert.equal(vysledek.rows[0].share, 68.2);
+  assert.equal(vysledek.rows.find((r) => r.kategorie === "uncategorized").amount, 200);
+  assert.equal(expenseBreakdown(platby, "2025").total, 999);
 });

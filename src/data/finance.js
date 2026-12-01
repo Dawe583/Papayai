@@ -505,3 +505,34 @@ export function taxReserveSummary(payments = [], options = {}, todayArg = undefi
     spendableCash,
   };
 }
+
+/* Rozpad nakladu podle kategorii za dany rok (default aktualni): kam penez
+   odesly. Platby bez kategorie padaji do "uncategorized" - stary import
+   i rucni zadani bez kategorie tak zustanou v souctu a nevypadnou z analyzy. */
+export function expenseBreakdown(payments = [], yearArg) {
+  const year = yearArg || localDate().slice(0, 4);
+  const sums = new Map();
+  let total = 0;
+  for (const p of Array.isArray(payments) ? payments : []) {
+    if (!p || p.smazano) continue;
+    if (!jeVydaj(p)) continue;
+    const datum = String(p.zaplaceno || p.datum || "");
+    if (datum.slice(0, 4) !== year) continue;
+    const converted = castkaCzk(p);
+    if (converted === null) continue;
+    const abs = Math.abs(converted);
+    if (abs < 0.009) continue;
+    const kat = text((p.data && p.data.kategorie) || p.kategorie) || "uncategorized";
+    sums.set(kat, (sums.get(kat) || 0) + abs);
+    total += abs;
+  }
+  const rows = [...sums.entries()]
+    .map(([kategorie, amount]) => ({
+      kategorie,
+      amount: Math.round(amount),
+      share: total > 0 ? Math.round((amount / total) * 1000) / 10 : 0,
+    }))
+    .sort((a, b) => b.amount - a.amount);
+  return { year, rows, total: Math.round(total) };
+}
+
