@@ -129,3 +129,34 @@ test("buildReminderEmail: share link se vlozi do tela upominky", () => {
   const bez = buildReminderEmail(OVERDUE, { clientName: "Klient A", issuerName: "David", today: "2026-11-28" });
   assert.doesNotMatch(bez.body, /View or download/);
 });
+
+import { buildDigestEmail, groupOverdueByClient } from "./reminders.js";
+
+test("groupOverdueByClient: overdue faktury seskupene per klient", () => {
+  const groups = groupOverdueByClient([
+    { id: "i1", klient: "c1", cislo: "2026/001", castka: 10000, splatnost: "2026-11-01" },
+    { id: "i2", klient: "c1", cislo: "2026/002", castka: 5000, splatnost: "2026-11-10" },
+    { id: "i3", klient: "c2", cislo: "2026/003", castka: 8000, splatnost: "2026-11-05" },
+    { id: "i4", klient: "c3", cislo: "2026/004", castka: 3000, splatnost: "2027-01-05" },
+  ], "2026-12-01");
+  assert.equal(groups.length, 2);
+  const c1 = groups.find((g) => g.klient === "c1");
+  assert.equal(c1.invoices.length, 2);
+  assert.equal(c1.totalCzk, 15000);
+});
+
+test("buildDigestEmail: subject a body se seznamem faktur", () => {
+  const mail = buildDigestEmail({
+    clientName: "Firma ABC",
+    issuerName: "Jan Freelancer",
+    invoices: [
+      { cislo: "2026/001", castka: 10000, splatnost: "2026-11-01" },
+      { cislo: "2026/002", castka: 5000, splatnost: "2026-11-10" },
+    ],
+    totalCzk: 15000,
+  }, "2026-12-01");
+  assert.ok(mail.subject.includes("2"));
+  assert.ok(mail.body.includes("2026/001"));
+  assert.ok(mail.body.includes("2026/002"));
+  assert.ok(mail.body.includes("15 000") || mail.body.includes("15000"));
+});

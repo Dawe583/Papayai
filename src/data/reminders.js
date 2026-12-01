@@ -181,3 +181,58 @@ export function buildSendInvoiceActivity(invoice, { clientId, today } = {}) {
     data: { invoiceSent: invoice.id },
   };
 }
+
+/* Digest upominka: jeden e-mail per klient se vsemi overdue fakturami.
+   Lepsi nez 3x mailto okno - klient dostane prehled, freelancer posila jednou.
+   Skupiny serazene podle celkove castky desc; faktury v digestu od nejstarsich. */
+export function groupOverdueByClient(invoices = [], today) {
+  const groups = new Map();
+  for (const inv of invoices || []) {
+    if (!isReminderCandidate(inv, today)) continue;
+    const klient = text(inv.klient) || "";
+    if (!groups.has(klient)) groups.set(klient, { klient, invoices: [], totalCzk: 0 });
+    const g = groups.get(klient);
+    g.invoices.push(inv);
+    g.totalCzk += Math.abs(Number(inv.castka) || 0);
+  }
+  for (const g of groups.values()) {
+    g.invoices.sort((a, b) => text(a.splatnost).localeCompare(text(b.splatnost)));
+    g.totalCzk = Math.round(g.totalCzk * 100) / 100;
+  }
+  return [...groups.values()].sort((a, b) => b.totalCzk - a.totalCzk);
+}
+
+/* Obsah digest e-mailu: plaintext, seznam faktur s cislem, splatnosti a castkou. */
+export function buildDigestEmail(group, today) {
+  if (!group || !group.invoices || !group.invoices.length) return null;
+  const count = group.invoices.length;
+  const subject = "Reminder: " + count + " unpaid invoice" + (count > 1 ? "s" : "") + " overdue";
+  const lines = [
+    "Hello " + (text(group.clientName) || "there") + ",",
+    "",
+    "this is a friendly reminder that the following " + count +
+      " invoice" + (count > 1 ? "s are" : " is") + " still unpaid:",
+    "",
+  ];
+  for (const inv of group.invoices) {
+    const cislo = text(inv.cislo) || "(no number)";
+    const amount = fmtCzk(inv.castka);
+    const due = text(inv.splatnost).slice(0, 10);
+    const overdue = daysOverdue(inv, today);
+    lines.push(
+      "- " + cislo +
+        (amount ? " - " + amount : "") +
+        (due ? ", due " + due : "") +
+        (overdue > 0 ? " (" + overdue + " days overdue)" : "")
+    );
+  }
+  lines.push("");
+  if (group.totalCzk) lines.push("Total outstanding: " + fmtCzk(group.totalCzk) + ".");
+  lines.push("");
+  lines.push("If you have already sent the payment, please disregard this message.");
+  lines.push("");
+  lines.push("Thank you,");
+  lines.push(text(group.issuerName) || "your partner");
+  return { subject, body: lines.join("\n") };
+}
+
