@@ -57,6 +57,7 @@ export default function PaymentForm({ payment, jobs, invoices, onSave, onDelete,
     zakazka: text(payment && payment.zakazka),
     cislo: text(payment && payment.cislo),
     faktura: text(payment && payment.data && payment.data.faktura),
+    kategorie: text(payment && payment.data && payment.data.kategorie),
   }));
   const [submitted, setSubmitted] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -131,6 +132,25 @@ export default function PaymentForm({ payment, jobs, invoices, onSave, onDelete,
             error={Boolean(errors.popis)}
             helperText={errors.popis}
           />
+          <TextField
+            name="kategorie"
+            label="Category"
+            autoComplete="off"
+            placeholder="e.g. infra, software, office"
+            value={values.kategorie}
+            onChange={set("kategorie")}
+            slotProps={{ htmlInput: { "aria-label": "Payment category", list: "payment-category-suggestions" } }}
+          />
+          <datalist id="payment-category-suggestions">
+            <option value="infra" />
+            <option value="software" />
+            <option value="office" />
+            <option value="travel" />
+            <option value="marketing" />
+            <option value="contractor" />
+            <option value="tax" />
+            <option value="other" />
+          </datalist>
           <TextField
             select
             name="druh"
