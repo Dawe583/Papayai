@@ -32,6 +32,7 @@ import {
   toggleNotePinPatch,
   recurringDeadlineSpawn,
   deadlinesToICS,
+  postponeDeadlinePatch,
 } from "../data/records";
 import { downloadText } from "../data/export";
 import {
@@ -315,6 +316,16 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
         notify("Recurring deadline scheduled for " + spawn.deadline + ".", "success");
       }
     }
+  };
+
+  /* Rychly odklad terminu: +1 den nebo +1 tyden jednim klikem bez formulare.
+     Patch pocita data vrstva - overdue se posouva od dneska. */
+  const posunoutTermin = (ukol, days) => {
+    if (!ukol || !ukol.id) return;
+    const patch = postponeDeadlinePatch(ukol, days);
+    if (!patch) return;
+    updateRecord("deadlines", ukol.id, patch);
+    notify("Deadline moved to " + patch.deadline, "success");
   };
 
   const rychlePridatTermin = (event) => {
@@ -616,6 +627,26 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
                       </span>
                       <ChevronRight size={16} aria-hidden="true" />
                     </button>
+                    {!hotovo && due ? (
+                      <>
+                        <button
+                          type="button"
+                          className="record-action"
+                          aria-label={"Postpone deadline by 1 day: " + nazev}
+                          onClick={() => posunoutTermin(u, 1)}
+                        >
+                          +1d
+                        </button>
+                        <button
+                          type="button"
+                          className="record-action"
+                          aria-label={"Postpone deadline by 1 week: " + nazev}
+                          onClick={() => posunoutTermin(u, 7)}
+                        >
+                          +1w
+                        </button>
+                      </>
+                    ) : null}
                   </div>
                 );
               })}
