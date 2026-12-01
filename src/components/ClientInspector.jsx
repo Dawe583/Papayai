@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import ContactsPanel from "./ContactsPanel";
 import QrPaymentModal from "./QrPaymentModal";
-import { clientFinancials, clientStatementRows } from "../data/finance";
+import { clientFinancials, clientPaymentVelocity, clientStatementRows } from "../data/finance";
 import { toCSV, downloadText } from "../data/export";
 import { dateLabel, money } from "../data/format";
 import {
@@ -131,6 +131,10 @@ function computeClientFinancials(client, jobs, invoices, payments) {
       !inv.smazano &&
       (inv.klient === clientId || (inv.zakazka && jobIds.has(inv.zakazka)))
   );
+
+  /* Payment velocity: za jak dlouho klient v prumeru zaplati. Metrika pro
+     rozhodnuti o payment terms a zalohach - zobrazi se jen s daty. */
+  const velocity = clientPaymentVelocity(client && client.id, invoices);
 
   let invoicedTotal = 0;
   let paidTotal = 0;
@@ -645,6 +649,24 @@ export default function ClientInspector({
                 <span className="inspector-stat__value">{fin.activeJobCount}</span>
                 <span className="inspector-stat__hint">{fin.jobCount} total</span>
               </div>
+              {velocity ? (
+                <div className="inspector-stat">
+                  <span className="inspector-stat__label">Avg days to pay</span>
+                  <span
+                    className={
+                      "inspector-stat__value" +
+                      (velocity.avgDaysLate > 7 ? " inspector-stat__value--warning" : "")
+                    }
+                  >
+                    {velocity.avgDaysToPay}
+                  </span>
+                  <span className="inspector-stat__hint">
+                    {velocity.lateCount > 0
+                      ? velocity.lateCount + " of " + velocity.paidCount + " late (avg +" + velocity.avgDaysLate + "d)"
+                      : velocity.paidCount + " paid on time"}
+                  </span>
+                </div>
+              ) : null}
             </div>
           </section>
 
