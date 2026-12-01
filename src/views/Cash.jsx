@@ -48,6 +48,7 @@ import SubscriptionForm from "../components/SubscriptionForm";
 import ExecutiveReportModal from "../components/ExecutiveReportModal";
 import CashForecastPanel from "../components/CashForecastPanel";
 import { resolveNextInvoiceNumber, parseInvoiceNumberSeries } from "../data/invoiceNumbering";
+import { buildCreditNote } from "../data/finance";
 import { recurringInvoiceQueue, buildRecurringInvoice } from "../data/recurringInvoices";
 import { getSupabase } from "../data/client";
 import { fioImportNow } from "../data/fio";
@@ -1075,6 +1076,41 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
 
   /* D110 B4: ISDOC export jedne faktury. Nevalidni vstupy (bez cisla/data/
      firemniho profilu) hlasi chybu misto ticheho vadneho XML. */
+  /* Dobropis: zaporna kopie faktury s DOB cislem. Klient vrati penize nebo
+     se scope snizi - audit trail zustava, original se nemaze. */
+  const vytvoritDobropis = async (invoice) => {
+    if (!invoice || !invoice.id) return;
+    const nazev = popisFaktury(invoice);
+    const ok = typeof window !== "undefined" && typeof window.confirm === "function"
+      ? window.confirm("Create a credit note for " + nazev + "? A negative copy will be issued with a DOB number.")
+      : true;
+    if (!ok) return;
+    const sb = userId ? getSupabase() : null;
+    const fetchServer = sb
+      ? async () => {
+          const { data: rpcData, error } = await sb.rpc("dalsi_cislo_faktury_dobropisu");
+          if (error) return null;
+          return typeof rpcData === "string" ? rpcData : null;
+        }
+      : undefined;
+    const cislo = await resolveNextInvoiceNumber(invoices, { credit: true, fetchServer });
+    const payload = buildCreditNote(invoice, {
+      cislo,
+      today: localDate(),
+      reason: "Credit note issued from Cash view",
+    });
+    if (!payload) {
+      notify("Credit note could not be created for this invoice.", "error");
+      return;
+    }
+    const created = addRecord("invoices", payload);
+    if (!created || !created.id) {
+      notify("Credit note could not be created.", "error");
+      return;
+    }
+    notify("Credit note " + cislo + " created.", "success");
+  };
+
   const exportovatIsdoc = (invoice) => {
     if (!invoice) return;
     const profile = readCompanyProfile(undefined, userId);
@@ -1875,6 +1911,16 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                   >
                     ISDOC
                   </button>
+                  {castka(f) > 0 ? (
+                    <button
+                      type="button"
+                      className="record-action"
+                      onClick={() => vytvoritDobropis(f)}
+                      aria-label={"Create credit note for " + nazev}
+                    >
+                      Credit note
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     className="record-action"
