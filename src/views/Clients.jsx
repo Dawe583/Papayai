@@ -244,6 +244,14 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
             >
               Add client
             </Button>
+            <button
+              type="button"
+              className="record-action"
+              onClick={() => setZobrazitArchivovane((prev) => !prev)}
+              aria-pressed={zobrazitArchivovane}
+            >
+              {zobrazitArchivovane ? "Hide archived" : "Show archived"}
+            </button>
           </div>
         </div>
 

@@ -132,13 +132,6 @@ function computeClientFinancials(client, jobs, invoices, payments) {
       (inv.klient === clientId || (inv.zakazka && jobIds.has(inv.zakazka)))
   );
 
-  /* Payment velocity: za jak dlouho klient v prumeru zaplati. Metrika pro
-     rozhodnuti o payment terms a zalohach - zobrazi se jen s daty. */
-  /* Archived priznak klienta - skryva se z bezneho vyberu, historie zustava. */
-  const isArchived = Boolean(client && client.data && client.data.archived);
-
-  const velocity = clientPaymentVelocity(client && client.id, invoices);
-
   let invoicedTotal = 0;
   let paidTotal = 0;
   let unpaidTotal = 0;
@@ -359,6 +352,13 @@ export default function ClientInspector({
   };
 
   const name = text(client.jmeno || client.name).trim() || "Unnamed client";
+
+  /* Archived priznak klienta - skryva se z bezneho vyberu, historie zustava. */
+  const isArchived = Boolean(client && client.data && client.data.archived);
+
+  /* Payment velocity: za jak dlouho klient v prumeru zaplati. Metrika pro
+     rozhodnuti o payment terms a zalohach - zobrazi se jen s daty. */
+  const velocity = clientPaymentVelocity(client && client.id, invoices);
   const city = text(client.mesto || client.city).trim();
   const contact = text(client.kontakt || client.contact).trim();
   const note = text(client.poznamka).trim();
