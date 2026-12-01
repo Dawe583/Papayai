@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
 import {
   clientPaymentVelocity,
+  clientsVelocityRanking,
   clientStatementRows,
   expenseBreakdown,
   TAX_RESERVE_MODES,
@@ -418,4 +419,21 @@ test("clientPaymentVelocity: prumerne dny do uhrady a po splatnosti", () => {
   assert.equal(v.lateShare, 50);
   assert.equal(clientPaymentVelocity("cx", faktury), null);
   assert.equal(clientPaymentVelocity(null, faktury), null);
+});
+
+test("clientsVelocityRanking: serazeno od nejpomalejsich, bez dat se preskoci", () => {
+  const klienti = [
+    { id: "c1", jmeno: "Rychlik" },
+    { id: "c2", jmeno: "Pomalej" },
+    { id: "c3", jmeno: "Bez faktur" },
+  ];
+  const faktury = [
+    { id: "i1", klient: "c1", vystaveno: "2026-01-01", zaplaceno: "2026-01-08", stav: "paid", data: {} },
+    { id: "i2", klient: "c2", vystaveno: "2026-01-01", splatnost: "2026-01-15", zaplaceno: "2026-02-20", stav: "paid", data: {} },
+  ];
+  const ranking = clientsVelocityRanking(klienti, faktury);
+  assert.equal(ranking.length, 2);
+  assert.equal(ranking[0].name, "Pomalej");
+  assert.equal(ranking[0].avgDaysToPay, 50);
+  assert.equal(ranking[1].avgDaysToPay, 7);
 });

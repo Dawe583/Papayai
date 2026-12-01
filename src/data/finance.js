@@ -607,3 +607,23 @@ export function clientPaymentVelocity(clientId, invoices = []) {
   };
 }
 
+/* Leaderboard platebni velocity napric klienty: kdo plati nejpomaleji.
+   Serazeno od nejhorsiho prumeru - freelancer vidi na jednom miste, komu
+   zkratit payment term nebo vyzadovat zalohu. Klienti bez uhrazenych faktur
+   se nezobrazi (velocity null). */
+export function clientsVelocityRanking(clients = [], invoices = []) {
+  const rows = [];
+  for (const c of Array.isArray(clients) ? clients : []) {
+    if (!c || c.smazano || !c.id) continue;
+    const v = clientPaymentVelocity(c.id, invoices);
+    if (!v) continue;
+    rows.push({
+      clientId: c.id,
+      name: text(c.jmeno || c.name) || "Unnamed client",
+      ...v,
+    });
+  }
+  rows.sort((a, b) => b.avgDaysToPay - a.avgDaysToPay);
+  return rows;
+}
+
