@@ -5,7 +5,9 @@
    serverova rada dorovna sama (cislo neni unique sloupec, kolize je jen
    kosmeticka a uzivatel ji muze rucne prepsat). */
 
-const SERIES_RE = /^(ZAL )?(\d{4})\/(\d{3,})$/;
+/* DOB rada pro dobropisy: vlastni sekvence podle ceske praxe, oddelena od
+   beznych faktur i zaloh. parseInvoiceNumberSeries vraci credit priznak. */
+const SERIES_RE = /^(ZAL |DOB )?(\d{4})\/(\d{3,})$/;
 
 /* Rozparsovani kanonickeho cisla. Vraci {deposit, year, seq} nebo null pro
    cokoliv mimo kanonickou radu (ruzne rucni formaty se do rady nepocitaji). */
@@ -15,6 +17,7 @@ export function parseInvoiceNumberSeries(cislo) {
   if (!m) return null;
   return {
     deposit: m[1] === "ZAL ",
+    credit: m[1] === "DOB ",
     year: Number(m[2]),
     seq: Number(m[3]),
   };
@@ -27,25 +30,26 @@ function padSeq(seq) {
 
 /* Dalsi lokalne odhadnute cislo v rade daneho roku. Scanuje jen ne-smazane
    faktury; deposit rada je oddelena od bezne. */
-export function nextLocalInvoiceNumber(invoices, { deposit = false, year } = {}) {
+export function nextLocalInvoiceNumber(invoices, { deposit = false, credit = false, year } = {}) {
   const list = Array.isArray(invoices) ? invoices : [];
   const targetYear = Number.isFinite(year) ? year : new Date().getFullYear();
   let max = 0;
   for (const row of list) {
     if (!row || row.smazano) continue;
     const parsed = parseInvoiceNumberSeries(row.cislo);
-    if (!parsed || parsed.deposit !== deposit || parsed.year !== targetYear) continue;
+    if (!parsed || parsed.deposit !== deposit || Boolean(parsed.credit) !== Boolean(credit) || parsed.year !== targetYear) continue;
     if (parsed.seq > max) max = parsed.seq;
   }
   const next = padSeq(max + 1);
-  return deposit ? "ZAL " + targetYear + "/" + next : targetYear + "/" + next;
+  const prefix = credit ? "DOB " : deposit ? "ZAL " : "";
+  return prefix + targetYear + "/" + next;
 }
 
 /* Vygenerovani cisla pro novou fakturu. fetchServer je injektovana async funkce
    vracejici serverove cislo (RPC dalsi_cislo_faktury/zalohy) nebo null/throw
    pri offline/neautentizovanem stavu. Server ma prednost; fallback je lokalni
    scan - jedina autorita pri offline praci. */
-export async function resolveNextInvoiceNumber(invoices, { deposit = false, year, fetchServer } = {}) {
+export async function resolveNextInvoiceNumber(invoices, { deposit = false, credit = false, year, fetchServer } = {}) {
   if (typeof fetchServer === "function") {
     try {
       const serverNumber = await fetchServer();
@@ -58,5 +62,5 @@ export async function resolveNextInvoiceNumber(invoices, { deposit = false, year
       /* Offline nebo bez prav - fallback pokrýva. */
     }
   }
-  return nextLocalInvoiceNumber(invoices, { deposit, year });
+  return nextLocalInvoiceNumber(invoices, { deposit, credit, year });
 }

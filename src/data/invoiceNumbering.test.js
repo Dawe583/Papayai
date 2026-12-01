@@ -5,8 +5,8 @@ import assert from "node:assert/strict";
 import { parseInvoiceNumberSeries, nextLocalInvoiceNumber, resolveNextInvoiceNumber } from "./invoiceNumbering.js";
 
 test("parseInvoiceNumberSeries rozparsuje kanonickou radu", () => {
-  assert.deepEqual(parseInvoiceNumberSeries("2026/004"), { deposit: false, year: 2026, seq: 4 });
-  assert.deepEqual(parseInvoiceNumberSeries("ZAL 2026/012"), { deposit: true, year: 2026, seq: 12 });
+  assert.deepEqual(parseInvoiceNumberSeries("2026/004"), { deposit: false, credit: false, year: 2026, seq: 4 });
+  assert.deepEqual(parseInvoiceNumberSeries("ZAL 2026/012"), { deposit: true, credit: false, year: 2026, seq: 12 });
   assert.equal(parseInvoiceNumberSeries("FA-2026-001"), null);
   assert.equal(parseInvoiceNumberSeries(""), null);
   assert.equal(parseInvoiceNumberSeries(null), null);
@@ -14,7 +14,7 @@ test("parseInvoiceNumberSeries rozparsuje kanonickou radu", () => {
 });
 
 test("parseInvoiceNumberSeries: viceciferne poradi a padding", () => {
-  assert.deepEqual(parseInvoiceNumberSeries("2026/1234"), { deposit: false, year: 2026, seq: 1234 });
+  assert.deepEqual(parseInvoiceNumberSeries("2026/1234"), { deposit: false, credit: false, year: 2026, seq: 1234 });
 });
 
 test("nextLocalInvoiceNumber bere max+1 v aktualni rade", () => {
@@ -64,4 +64,19 @@ test("resolveNextInvoiceNumber: offline fallback na lokalni scan", async () => {
 test("resolveNextInvoiceNumber: bez fetchServer ciste lokalni", async () => {
   const out = await resolveNextInvoiceNumber([{ cislo: "ZAL 2026/003" }], { deposit: true, year: 2026 });
   assert.equal(out, "ZAL 2026/004");
+});
+
+test("parseInvoiceNumberSeries rozparsuje DOB dobropisovou radu", () => {
+  assert.deepEqual(parseInvoiceNumberSeries("DOB 2026/003"), { deposit: false, credit: true, year: 2026, seq: 3 });
+  const zal = parseInvoiceNumberSeries("ZAL 2026/001");
+  assert.equal(zal.credit, false);
+});
+
+test("nextLocalInvoiceNumber credit rada je oddelena od bezne i zalohove", () => {
+  const invoices = [
+    { id: "1", cislo: "2026/009" },
+    { id: "2", cislo: "ZAL 2026/004" },
+    { id: "3", cislo: "DOB 2026/002" },
+  ];
+  assert.equal(nextLocalInvoiceNumber(invoices, { credit: true, year: 2026 }), "DOB 2026/003");
 });
