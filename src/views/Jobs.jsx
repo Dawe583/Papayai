@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@mui/material";
 import { cisloFaze } from "../data/financeCore";
-import { BriefcaseBusiness, ChevronRight, Plus } from "lucide-react";
+import { BriefcaseBusiness, ChevronRight, Plus, Search
+} from "lucide-react";
 import BigNumber from "../components/BigNumber";
 import Segmented from "../components/Segmented";
 import EmptyState from "../components/EmptyState";
@@ -103,6 +104,9 @@ function JobRow({ job, klient, workedMinutes, hourlyRate, onInspect }) {
 export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
   const { data, user, addRecord, updateRecord, removeRecord, logFocusSession, notify } = useStore();
   const [filter, setFilter] = useState("All");
+  /* Textove hledani v zakazkach: nazev a klient - dlouhy backlog jinak znamena
+     vizualni scanning celeho kanbanu. */
+  const [jobSearch, setJobSearch] = useState("");
   const [viewMode, setViewMode] = useState(() => readJobsView());
   /* D95 - null = formular zavreny, { job: null } = nova zakazka, { job } = uprava. */
   const [form, setForm] = useState(null);
@@ -229,10 +233,18 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
   );
 
   const viditelne = useMemo(() => {
-    if (filter === "Active") return jobs.filter(jeAktivni);
-    if (filter === "Paid") return jobs.filter((job) => cisloFaze(job) === FAZE_PAID);
-    return jobs;
-  }, [jobs, filter]);
+    let zaklad = jobs;
+    if (filter === "Active") zaklad = zaklad.filter(jeAktivni);
+    else if (filter === "Paid") zaklad = zaklad.filter((job) => cisloFaze(job) === FAZE_PAID);
+    const hledat = jobSearch.trim().toLowerCase();
+    if (!hledat) return zaklad;
+    return zaklad.filter((job) => {
+      const nazevT = String((job && (job.nazev || job.title || job.name)) || "").toLowerCase();
+      const klientZaznam = (Array.isArray(data.clients) ? data.clients : []).find((c) => c && c.id === job.klient);
+      const klientT = String((klientZaznam && (klientZaznam.jmeno || klientZaznam.name)) || "").toLowerCase();
+      return nazevT.includes(hledat) || klientT.includes(hledat);
+    });
+  }, [jobs, filter, jobSearch, data.clients]);
 
   return (
     <div>
@@ -310,6 +322,25 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
             <BriefcaseBusiness size={20} aria-hidden="true" /> Jobs
           </h2>
           <div className="record-head__tools">
+            <label className="app-nav-btn app-search-field">
+              <Search size={16} aria-hidden="true" />
+              <input
+                type="text"
+                value={jobSearch}
+                onChange={(e) => setJobSearch(e.target.value)}
+                aria-label="Search jobs"
+                placeholder="Search jobs"
+                style={{
+                  flex: "1 1 auto",
+                  minWidth: 0,
+                  border: 0,
+                  background: "transparent",
+                  color: "inherit",
+                  font: "inherit",
+                  outline: "none",
+                }}
+              />
+            </label>
             <Segmented
               label="Jobs view"
               options={JOBS_VIEW_OPTIONS}
