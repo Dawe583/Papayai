@@ -8,7 +8,7 @@ import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { cisloFaze } from "../data/financeCore";
-import { TAX_RESERVE_MODES, invoiceAging, taxReserveSummary } from "../data/finance";
+import { TAX_RESERVE_MODES, expenseBreakdown, invoiceAging, taxReserveSummary } from "../data/finance";
 import { flatTaxSummary } from "../data/flatTax";
 import { amountInCzk } from "../data/invoiceCurrency";
 import { money } from "../data/format";
@@ -222,6 +222,9 @@ function InsightsForUser({ userId }) {
     return flatTaxSummary(platby, { modeId: taxMode, year: rok, elapsedMonths: mesic });
   }, [platby, taxMode]);
   const starnutiFaktur = useMemo(() => invoiceAging(faktury, undefined, platby), [faktury, platby]);
+  /* Rozpad nakladu podle kategorii za aktualni rok: freelancer vidi na prvni
+     pohled, jestli zere infra nebo software, a muze kategorizaci dodelat. */
+  const rozpadNakladu = useMemo(() => expenseBreakdown(platby), [platby]);
 
   const pasmaFaktur = useMemo(() => {
     const base = starnutiFaktur.totalUnpaid;
@@ -321,6 +324,35 @@ function InsightsForUser({ userId }) {
           </div>
         </section>
       )}
+
+      {rozpadNakladu.rows.length > 0 ? (
+        <section className="app-section" aria-labelledby="insights-expenses-title">
+          <div className="app-section-head">
+            <h2 id="insights-expenses-title">
+              <BarChart3 size={20} aria-hidden="true" /> Expense Breakdown {rozpadNakladu.year}
+            </h2>
+          </div>
+          <div className="app-card">
+            {rozpadNakladu.rows.slice(0, 8).map((row) => (
+              <div className="expense-row" key={row.kategorie}>
+                <span className="expense-row__name">{row.kategorie}</span>
+                <span className="expense-row__bar" aria-hidden="true">
+                  <span
+                    className="expense-row__fill"
+                    style={{ width: Math.max(2, Math.round((row.amount / rozpadNakladu.rows[0].amount) * 100)) + "%" }}
+                  />
+                </span>
+                <span className="expense-row__amount">{money(row.amount)}</span>
+                <span className="expense-row__share app-kpi-hint">{row.share}%</span>
+              </div>
+            ))}
+            <span className="app-kpi-hint">
+              Total expenses {money(rozpadNakladu.total)} in {rozpadNakladu.year}
+              {rozpadNakladu.rows.length > 8 ? " - top 8 of " + rozpadNakladu.rows.length + " categories" : ""}
+            </span>
+          </div>
+        </section>
+      ) : null}
 
       <section className="app-section" aria-labelledby="insights-runway-title">
             <div className="app-section-head">

@@ -939,3 +939,48 @@
   cursor: pointer;
   font-weight: 600;
 }
+
+/* Expense breakdown v Insights (polish 2026-12-01): radek kategorie
+   s proporcionalnim barem, castkou a podilem. */
+.expense-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 130px) 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+.expense-row__name {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.expense-row__bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--track, rgba(255, 255, 255, 0.08));
+  overflow: hidden;
+}
+.expense-row__fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--danger, #f45a3a);
+  opacity: 0.75;
+}
+.expense-row__amount {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.expense-row__share {
+  min-width: 42px;
+  text-align: right;
+}
+@media (max-width: 600px) {
+  .expense-row {
+    grid-template-columns: minmax(70px, 90px) 1fr auto;
+  }
+  .expense-row__share {
+    display: none;
+  }
+}
