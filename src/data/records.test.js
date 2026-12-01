@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   archiveClientPatch,
+  jobTemplatePayload,
   recurringDeadlineSpawn,
   isClientArchived,
   buildRestoreOutboxPlan,
@@ -1534,4 +1535,30 @@ test("recurringDeadlineSpawn: po dokonceni se zrodi dalsi instance", () => {
 test("recurringDeadlineSpawn: weekly posouva o 7 dni", () => {
   const dalsi = recurringDeadlineSpawn({ text: "Status call", deadline: "2026-12-01", data: { repeat: "weekly" } });
   assert.equal(dalsi.deadline, "2026-12-08");
+});
+
+
+test("jobTemplatePayload: sablona aplikuje checklist, cenatyp a sazbu", () => {
+  const payload = jobTemplatePayload({
+    nazev: "Web redesign",
+    cenatyp: "hourly",
+    sazba: 1200,
+    checklist: [
+      { text: "Kickoff call", done: false },
+      { text: "Wireframes", done: false },
+      { text: "Implementace", done: false },
+    ],
+  }, "Retainer klient");
+  assert.equal(payload.nazev, "Retainer klient - Web redesign");
+  assert.equal(payload.cenatyp, "hourly");
+  assert.equal(payload.sazba, 1200);
+  assert.equal(payload.checklist.length, 3);
+  assert.equal(payload.checklist[0].text, "Kickoff call");
+});
+
+test("jobTemplatePayload: bez sablony null, fixed bez sazby", () => {
+  assert.equal(jobTemplatePayload(null, "x"), null);
+  const payload = jobTemplatePayload({ nazev: "Logo", cenatyp: "fixed", cena: 15000 }, "Klient");
+  assert.equal(payload.cena, 15000);
+  assert.equal(payload.sazba, undefined);
 });

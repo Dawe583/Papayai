@@ -1811,3 +1811,30 @@ export function recurringDeadlineSpawn(deadline) {
   };
 }
 
+/* Job template payload: opakovane typy zakazek (web redesign, logo, retainer)
+   maji stejny checklist, cenatyp a sazbu. Freelancer vybere sablonu misto
+   prepisovani 5 policek. Payload je pripraveny pro jobFields - nazev je
+   "klient - sablona" pro rychlou identifikaci. */
+export function jobTemplatePayload(template, klientNazev) {
+  if (!template || typeof template !== "object") return null;
+  const nazev = orez(template.nazev);
+  if (!nazev) return null;
+  const payload = {
+    nazev: klientNazev ? orez(klientNazev) + " - " + nazev : nazev,
+  };
+  const cenatyp = orez(template.cenatyp);
+  if (cenatyp === "fixed" || cenatyp === "hourly") payload.cenatyp = cenatyp;
+  if (template.sazba != null && Number.isFinite(Number(template.sazba))) {
+    payload.sazba = Number(template.sazba);
+  }
+  if (template.cena != null && Number.isFinite(Number(template.cena))) {
+    payload.cena = Number(template.cena);
+  }
+  if (Array.isArray(template.checklist) && template.checklist.length) {
+    payload.checklist = template.checklist
+      .filter((item) => item && orez(item.text))
+      .map((item) => ({ text: orez(item.text), done: false }));
+  }
+  return payload;
+}
+
