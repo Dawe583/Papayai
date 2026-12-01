@@ -48,7 +48,7 @@ import SubscriptionForm from "../components/SubscriptionForm";
 import ExecutiveReportModal from "../components/ExecutiveReportModal";
 import CashForecastPanel from "../components/CashForecastPanel";
 import { resolveNextInvoiceNumber, parseInvoiceNumberSeries } from "../data/invoiceNumbering";
-import { buildCreditNote } from "../data/finance";
+import { buildCreditNote, applyDepositDeduction } from "../data/finance";
 import { recurringInvoiceQueue, buildRecurringInvoice } from "../data/recurringInvoices";
 import { getSupabase } from "../data/client";
 import { fioImportNow } from "../data/fio";
@@ -1181,7 +1181,17 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     if (!isCreate) {
       updateRecord("invoices", formContext.invoice.id, finalFields);
     } else {
-      const created = addRecord("invoices", finalFields);
+      /* Dedukce zaplacene zalohy: nova finalni faktura pro zakazku se zaplacenou
+         zalohou se automaticky snizi - klient by jinak zaplatil zalohu dvakrat.
+         ZAL sama (deposit priznak) se dedukci neprovadi. */
+      let finalPayload = finalFields;
+      if (finalFields.zakazka && !(finalFields.data && finalFields.data.deposit)) {
+        const job = (data && data.jobs ? data.jobs : []).find((j) => j && j.id === finalFields.zakazka);
+        if (job) {
+          finalPayload = applyDepositDeduction(finalFields, job, invoices);
+        }
+      }
+      const created = addRecord("invoices", finalPayload);
       cilId = created && created.id;
     }
     if (vytvoritPlatbu) {

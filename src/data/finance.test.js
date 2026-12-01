@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
 import {
+  applyDepositDeduction,
   buildCreditNote,
   clientPaymentVelocity,
   jobDepositCoverage,
@@ -478,4 +479,31 @@ test("buildCreditNote: zaporna kopie faktury s DOB cislem a vazbou", () => {
   assert.equal(cn.data.deposit, undefined);
   assert.equal(buildCreditNote(null, {}), null);
   assert.equal(buildCreditNote(original, {}), null);
+});
+
+test("applyDepositDeduction: snizi castku finalni faktury o zaplacenou zalohu", () => {
+  const job = { id: "j1", zaloha: 10000 };
+  const faktury = [
+    { id: "z1", zakazka: "j1", cislo: "ZAL 2026/001", castka: 10000, stav: "paid", zaplaceno: "2026-01-10", data: {} },
+  ];
+  const vysledek = applyDepositDeduction(
+    { zakazka: "j1", castka: 60000, data: { popis: "Final invoice" } },
+    job,
+    faktury
+  );
+  assert.equal(vysledek.castka, 50000);
+  assert.equal(vysledek.data.depositDeducted, 10000);
+  assert.equal(vysledek.data.depositInvoiceId, "z1");
+  assert.ok(String(vysledek.data.popis).includes("deposit"));
+});
+
+test("applyDepositDeduction: bez zalohy nebo bez zaplaceni netika castku", () => {
+  const job = { id: "j1", zaloha: 10000 };
+  const nezaplacene = [
+    { id: "z1", zakazka: "j1", cislo: "ZAL 2026/001", castka: 10000, stav: "unpaid", data: {} },
+  ];
+  const stejne = applyDepositDeduction({ zakazka: "j1", castka: 60000, data: {} }, job, nezaplacene);
+  assert.equal(stejne.castka, 60000);
+  const bezJobu = applyDepositDeduction({ zakazka: "", castka: 60000, data: {} }, null, []);
+  assert.equal(bezJobu.castka, 60000);
 });

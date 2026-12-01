@@ -686,3 +686,41 @@ export function buildCreditNote(original, { cislo, today, reason } = {}) {
   };
 }
 
+/* Dedukce zaplacene zalohy z finalni faktury: castka se snizi o zaplacenou
+   cast zalohy a data nanesou odkaz na zalohovou fakturu. Bez teto funkce
+   klient zaplati zalohu dvakrat - jednou predem a podruhe v plne finalni
+   castce. Dedukuje se jen ZAPLACENA zaloha; nezaplacena se klientovi
+   nebude odecitat, protoze jeste neexistuje jako penize. */
+export function applyDepositDeduction(invoiceDraft, job, invoices = []) {
+  if (!invoiceDraft || !job || !job.id) return invoiceDraft;
+  if (invoiceDraft.zakazka !== job.id) return invoiceDraft;
+  let deduction = 0;
+  let depositInvoiceId = null;
+  for (const inv of Array.isArray(invoices) ? invoices : []) {
+    if (!inv || inv.smazano) continue;
+    if (inv.zakazka !== job.id) continue;
+    const isDeposit =
+      Boolean(inv.data && inv.data.deposit) || String(inv.cislo || "").startsWith("ZAL ");
+    if (!isDeposit) continue;
+    const paid = inv.stav === "paid" || Boolean(inv.zaplaceno);
+    if (!paid) continue;
+    deduction += Math.abs(Number(inv.castka) || 0);
+    depositInvoiceId = inv.id;
+  }
+  if (deduction <= 0) return invoiceDraft;
+  const castka = Number(invoiceDraft.castka);
+  if (!Number.isFinite(castka)) return invoiceDraft;
+  const newCastka = Math.max(0, Math.round((castka - deduction) * 100) / 100);
+  const popisBase = (invoiceDraft.data && invoiceDraft.data.popis) || "";
+  return {
+    ...invoiceDraft,
+    castka: newCastka,
+    data: {
+      ...(invoiceDraft.data || {}),
+      depositDeducted: deduction,
+      depositInvoiceId,
+      popis: popisBase + (popisBase ? " " : "") + "(deposit of " + deduction + " CZK deducted)",
+    },
+  };
+}
+
