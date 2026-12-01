@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
 import {
   agingReportRows,
+  clientYearlySummary,
   duplicateInvoiceNumbers,
   applyDepositDeduction,
   recurringExpenseForecast,
@@ -576,4 +577,35 @@ test("duplicateInvoiceNumbers: zalohova a bezna rada se nelipsi", () => {
   ]);
   assert.equal(dupy.length, 0);
   assert.deepEqual(duplicateInvoiceNumbers([]), []);
+});
+
+
+test("clientYearlySummary: rocni prijmy per klient pro danove priznani", () => {
+  const rows = clientYearlySummary(
+    [
+      { id: "p1", klient: "c1", castka: 50000, zaplaceno: "2026-03-10", druh: "income" },
+      { id: "p2", klient: "c1", castka: 30000, zaplaceno: "2026-09-15", druh: "income" },
+      { id: "p3", klient: "c2", castka: 40000, zaplaceno: "2026-06-01", druh: "income" },
+      { id: "p4", klient: "c1", castka: 5000, zaplaceno: "2025-12-01", druh: "income" },
+      { id: "p5", klient: "c1", castka: -8000, zaplaceno: "2026-04-01", druh: "expense" },
+    ],
+    2026
+  );
+  assert.equal(rows.length, 2);
+  const c1 = rows.find((r) => r.klient === "c1");
+  assert.equal(c1.paidCzk, 80000);
+  assert.equal(c1.paymentCount, 2);
+  assert.equal(c1.share, 66.67);
+});
+
+test("clientYearlySummary: bez klienta vlastni bucket, serazeno desc", () => {
+  const rows = clientYearlySummary(
+    [
+      { id: "p1", klient: "c1", castka: 1000, zaplaceno: "2026-01-10", druh: "income" },
+      { id: "p2", klient: null, castka: 5000, zaplaceno: "2026-02-10", druh: "income" },
+    ],
+    2026
+  );
+  assert.equal(rows[0].klient, "");
+  assert.equal(rows[0].paidCzk, 5000);
 });

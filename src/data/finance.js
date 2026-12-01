@@ -854,3 +854,35 @@ export function duplicateInvoiceNumbers(invoices = []) {
     .sort((a, b) => a.cislo.localeCompare(b.cislo));
 }
 
+/* Client yearly summary: rocni prijmy per klient. Zaklad pro danove priznani
+   (prijemce prijmu) a pro koncentracni riziko - freelancer zjisti jestli
+   nezavisi na jednom klientovi pres 50 %. share je podil na celkovych prijmech
+   v roce, serazeno desc podle castky. Platby bez klienta padaji do prazdneho
+   bucketu - neztraceji se, uctarne se hlasi zvlast. */
+export function clientYearlySummary(payments = [], year) {
+  const targetYear = String(year || new Date().getFullYear());
+  const buckets = new Map();
+  let totalAll = 0;
+  for (const p of aktivni(payments)) {
+    if (jeVydaj(p)) continue;
+    const datum = datumPlatby(p);
+    if (!datum || String(datum).slice(0, 4) !== targetYear) continue;
+    const amount = amountInCzk(p);
+    if (amount === null) continue;
+    const klient = text(p.klient || "");
+    if (!buckets.has(klient)) buckets.set(klient, { klient, paidCzk: 0, paymentCount: 0 });
+    const b = buckets.get(klient);
+    b.paidCzk += Math.abs(amount);
+    b.paymentCount += 1;
+    totalAll += Math.abs(amount);
+  }
+  return [...buckets.values()]
+    .map((b) => ({
+      klient: b.klient,
+      paidCzk: Math.round(b.paidCzk * 100) / 100,
+      paymentCount: b.paymentCount,
+      share: totalAll > 0 ? Math.round((b.paidCzk / totalAll) * 10000) / 100 : 0,
+    }))
+    .sort((a, b) => b.paidCzk - a.paidCzk);
+}
+
