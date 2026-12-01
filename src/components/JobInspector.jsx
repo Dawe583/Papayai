@@ -26,7 +26,7 @@ import {
   toggleChecklistItem,
   validateDeadline,
 } from "../data/records";
-import { checklistStats, jobFinancials } from "../data/finance";
+import { checklistStats, jobDepositCoverage, jobFinancials } from "../data/finance";
 import { removeSession, updateSession, timesheetRows, TIMESHEET_COLUMNS } from "../data/timeBilling";
 import { toCSV, downloadText } from "../data/export";
 import { jobMarginDetail } from "../data/costMargins";
@@ -275,6 +275,12 @@ export default function JobInspector({
   const fin = useMemo(
     () => (job ? computeJobFinancials(job, invoices, payments) : null),
     [job, invoices, payments]
+  );
+  /* Deposit coverage: kolik zalohy uz je zafakturovano/zaplaceno - freelancer
+     u finalni faktury vi, o kolik ji snizit. */
+  const depositCov = useMemo(
+    () => (job ? jobDepositCoverage(job, invoices) : { zaloha: 0, invoiced: 0, paid: 0, remaining: 0 }),
+    [job, invoices]
   );
 
   /* D110 B7: marze zakazky - prijmy minus naklady, vuci hodinam (A2). */
@@ -902,6 +908,21 @@ export default function JobInspector({
                     {fin.price !== null ? money(fin.price) : "Not recorded"}
                   </span>
                 </div>
+                {depositCov.zaloha > 0 ? (
+                  <div className="inspector-stat">
+                    <span className="inspector-stat__label">Deposit</span>
+                    <span className="inspector-stat__value">
+                      {money(depositCov.invoiced)} / {money(depositCov.zaloha)}
+                    </span>
+                    <span className="inspector-stat__hint">
+                      {depositCov.paid > 0
+                        ? money(depositCov.paid) + " paid" + (depositCov.remaining > 0 ? " - " + money(depositCov.remaining) + " not invoiced yet" : "")
+                        : depositCov.remaining > 0
+                          ? money(depositCov.remaining) + " not invoiced yet"
+                          : "fully invoiced"}
+                    </span>
+                  </div>
+                ) : null}
                 <div className="inspector-stat">
                   <span className="inspector-stat__label">Invoiced</span>
                   <span className="inspector-stat__value">{money(fin.invoiced)}</span>
