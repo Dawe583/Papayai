@@ -8,7 +8,8 @@ import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { cisloFaze } from "../data/financeCore";
-import { TAX_RESERVE_MODES, clientsVelocityRanking, expenseBreakdown, invoiceAging, taxReserveSummary } from "../data/finance";
+import { TAX_RESERVE_MODES, agingReportRows, clientsVelocityRanking, expenseBreakdown, invoiceAging, taxReserveSummary } from "../data/finance";
+import { toCSV, downloadText } from "../data/export";
 import { clientMargins } from "../data/costMargins";
 import { flatTaxSummary } from "../data/flatTax";
 import { amountInCzk } from "../data/invoiceCurrency";
@@ -179,6 +180,17 @@ function fazoveRozdeleni(jobs) {
   }
   return { rady, celkem, pozde };
 }
+
+const AGING_EXPORT_COLUMNS = [
+  ["cislo", "Invoice number"],
+  ["klient", "Client"],
+  ["vystaveno", "Issued"],
+  ["splatnost", "Due date"],
+  ["castkaCzk", "Amount CZK"],
+  ["mena", "Currency"],
+  ["daysOverdue", "Days overdue"],
+  ["bucket", "Bucket"],
+];
 
 export default function Insights() {
   const { user } = useStore();
@@ -583,6 +595,23 @@ function InsightsForUser({ userId }) {
               <h2 id="insights-aging-title">
                 <Clock size={20} aria-hidden="true" /> Invoice Aging
               </h2>
+              <button
+                type="button"
+                className="record-action"
+                onClick={() => {
+                  const rows = agingReportRows(faktury, undefined, platby);
+                  if (!rows.length) return;
+                  /* CSV pro uctarnu nebo collections: per-invoice detail s bucket
+                     a dny po splatnosti. Serazeno od nejstarsich pohledavek. */
+                  downloadText(
+                    toCSV(rows, AGING_EXPORT_COLUMNS),
+                    "papayai-aging-" + new Date().toISOString().slice(0, 10) + ".csv",
+                    "text/csv;charset=utf-8"
+                  );
+                }}
+              >
+                Export aging CSV
+              </button>
               <span className="app-kpi-hint">
                 {starnutiFaktur.unpaidCount > 0
                   ? money(starnutiFaktur.totalUnpaid) +
