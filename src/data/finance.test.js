@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
 import {
+  clientStatementRows,
   expenseBreakdown,
   TAX_RESERVE_MODES,
   uhrazenoFaktury,
@@ -384,4 +385,19 @@ test("expenseBreakdown: rozpad nakladu podle kategorii, bez kategorie do uncateg
   assert.equal(vysledek.rows[0].share, 68.2);
   assert.equal(vysledek.rows.find((r) => r.kategorie === "uncategorized").amount, 200);
   assert.equal(expenseBreakdown(platby, "2025").total, 999);
+});
+
+test("clientStatementRows: jen faktury klienta, serazene desc, overdue status", () => {
+  const faktury = [
+    { id: "i1", klient: "c1", cislo: "2026/001", vystaveno: "2026-11-01", splatnost: "2026-11-20", castka: 1000, data: {} },
+    { id: "i2", klient: "c1", cislo: "2026/002", vystaveno: "2026-11-15", splatnost: "2026-12-30", castka: 2000, stav: "paid", zaplaceno: "2026-11-28", data: {} },
+    { id: "i3", klient: "c2", cislo: "2026/003", vystaveno: "2026-11-10", castka: 999, data: {} },
+  ];
+  const rows = clientStatementRows("c1", faktury);
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].cislo, "2026/002");
+  assert.equal(rows[0].status, "paid");
+  assert.equal(rows[1].status, "overdue");
+  assert.equal(rows[1].castka_czk, 1000);
+  assert.equal(clientStatementRows("cx", faktury).length, 0);
 });

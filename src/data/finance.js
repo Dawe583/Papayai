@@ -536,3 +536,32 @@ export function expenseBreakdown(payments = [], yearArg) {
   return { year, rows, total: Math.round(total) };
 }
 
+/* Client statement rows: prehled faktur klienta pro CSV export, ktery si
+   muze klient sam zkontrolovat - cislo, data, castka v CZK, stav uhrady.
+   FX faktury bez kurzu se propocitaji podle zamceneho kurzu stejne jako
+   v accountant exportu. Serazeno od nejnovejsi. */
+export function clientStatementRows(clientId, invoices = [], { jobName = () => "" } = {}) {
+  if (!clientId) return [];
+  const rows = [];
+  for (const inv of Array.isArray(invoices) ? invoices : []) {
+    if (!inv || inv.smazano) continue;
+    if (inv.klient !== clientId) continue;
+    const converted = amountInCzk(inv);
+    const castka = Math.round((converted === null ? Number(inv.castka) || 0 : converted) * 100) / 100;
+    const paid = inv.stav === "paid" || Boolean(inv.zaplaceno);
+    const due = text(inv.splatnost || (inv.data && inv.data.splatnost));
+    rows.push({
+      cislo: text(inv.cislo),
+      vystaveno: text(inv.vystaveno).slice(0, 10),
+      splatnost: due.slice(0, 10),
+      zakazka: jobName(inv.zakazka) || "",
+      castka_czk: castka,
+      mena: text((inv.data && inv.data.mena) || "CZK") || "CZK",
+      status: paid ? "paid" : due && due.slice(0, 10) < localDate() ? "overdue" : "open",
+      zaplaceno: text(inv.zaplaceno).slice(0, 10),
+    });
+  }
+  rows.sort((a, b) => (b.vystaveno || "").localeCompare(a.vystaveno || ""));
+  return rows;
+}
+
