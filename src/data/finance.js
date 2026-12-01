@@ -796,3 +796,43 @@ export function recurringExpenseForecast(subscriptions = [], { months = 12, toda
   };
 }
 
+/* Aging report rows: per-invoice detail pro CSV export uctarne nebo collections.
+   Kazdy nezaplaceny invoice dostane bucket (current/1-30/31-60/60+), daysOverdue
+   a castku v CZK. Serazeno od nejstarsich pohledavek - ty se resi prvni. */
+export function agingReportRows(invoices = [], todayStr = localDate(), payments = []) {
+  const today = parseUtcDate(todayStr) ? String(todayStr).slice(0, 10) : localDate();
+  const rows = [];
+  for (const inv of aktivni(invoices)) {
+    if (jeZaplacenaFaktura(inv)) continue;
+    const grossRaw = amountInCzk(inv);
+    if (grossRaw === null) continue;
+    const remaining = invoiceRemainingInOwnCurrency(inv, aktivni(payments));
+    const castkaCzk = remaining != null && remaining < Math.abs(castka(inv))
+      ? Math.round((remaining / Math.abs(castka(inv))) * Math.abs(grossRaw) * 100) / 100
+      : Math.abs(grossRaw);
+    const due = datumSplatnosti(inv);
+    let daysOverdue = 0;
+    let bucket = "current";
+    if (due) {
+      daysOverdue = Math.max(0, diffCalendarDays(due, today) || 0);
+      if (daysOverdue > 60) bucket = "60+";
+      else if (daysOverdue > 30) bucket = "31-60";
+      else if (daysOverdue > 0) bucket = "1-30";
+    } else {
+      bucket = "no due date";
+    }
+    rows.push({
+      cislo: text(pole(inv, "cislo", "number", "invoiceNumber")) || inv.id || "",
+      klient: inv.klient || "",
+      vystaveno: text(pole(inv, "vystaveno", "issued", "issueDate")),
+      splatnost: due || "",
+      castkaCzk: Math.round(castkaCzk * 100) / 100,
+      mena: text(pole(inv, "mena", "currency")) || "CZK",
+      daysOverdue,
+      bucket,
+    });
+  }
+  rows.sort((a, b) => b.daysOverdue - a.daysOverdue);
+  return rows;
+}
+

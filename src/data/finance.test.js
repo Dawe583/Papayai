@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
 import {
+  agingReportRows,
   applyDepositDeduction,
   recurringExpenseForecast,
   buildCreditNote,
@@ -525,4 +526,31 @@ test("recurringExpenseForecast: mesicni burn na 12 mesicu dopredu vcetne yearly"
   assert.equal(yearlyHit.date, "2027-03-10");
   assert.equal(fc.next30DaysTotal, 500);
   assert.equal(fc.yearTotal > 6000, true);
+});
+
+
+test("agingReportRows: per-invoice rows pro CSV export uctarne", () => {
+  const rows = agingReportRows([
+    { id: "i1", cislo: "2026/001", klient: "c1", castka: 30000, vystaveno: "2026-11-01", splatnost: "2026-11-15", zaplaceno: null },
+    { id: "i2", cislo: "2026/002", klient: "c2", castka: 15000, vystaveno: "2026-11-20", splatnost: "2026-12-05", zaplaceno: null },
+    { id: "i3", cislo: "2026/003", klient: "c1", castka: 9000, vystaveno: "2026-10-01", splatnost: "2026-10-15", zaplaceno: "2026-10-14" },
+  ], "2026-12-01");
+  assert.equal(rows.length, 2);
+  const i1 = rows.find((r) => r.cislo === "2026/001");
+  assert.equal(i1.daysOverdue, 16);
+  assert.equal(i1.bucket, "1-30");
+  assert.equal(i1.castkaCzk, 30000);
+  const i2 = rows.find((r) => r.cislo === "2026/002");
+  assert.equal(i2.bucket, "current");
+  assert.equal(i2.daysOverdue, 0);
+});
+
+test("agingReportRows: 60+ bucket a serazeni od nejstarsich", () => {
+  const rows = agingReportRows([
+    { id: "i1", cislo: "A", klient: "c1", castka: 1000, splatnost: "2026-09-01" },
+    { id: "i2", cislo: "B", klient: "c1", castka: 2000, splatnost: "2026-11-20" },
+  ], "2026-12-01");
+  assert.equal(rows[0].cislo, "A");
+  assert.equal(rows[0].bucket, "60+");
+  assert.equal(rows[0].daysOverdue, 91);
 });
