@@ -18,6 +18,7 @@ import { buildKhXml } from "../data/khXml";
 import { taxBundleContents } from "../data/taxBundle";
 import { readCompanyProfile } from "../data/companyProfile";
 import { czechTaxDeadlines } from "../data/taxCalendar";
+import { fxGainLossRows } from "../data/fxGainLoss";
 import { money } from "../data/format";
 import { localDate } from "../data/records";
 import { downloadText } from "../data/export";
@@ -169,6 +170,12 @@ function TaxHubForUser({ userId }) {
   /* Vlna 21: projekce, kdy rolling obrat prekroci 2M limit. */
   const vatProjection = useMemo(
     () => vatThresholdProjection(faktury, platby, { today: localDate() }),
+    [faktury, platby]
+  );
+  /* Vlna 31 R5#11: kurzove rozdily plne vyrovnanych cizimenovych faktur
+     v aktualnim roce - vstupuje do danoveho zakladu. */
+  const fxRozdily = useMemo(
+    () => fxGainLossRows(faktury, platby, { year: localDate().slice(0, 4) }),
     [faktury, platby]
   );
   /* Vlna 29 R5#3b: nadchazejici povinne terminy ceskeho daneveho kalendare.
@@ -740,6 +747,58 @@ function TaxHubForUser({ userId }) {
       </div>
     )}
   </section>
+  {fxRozdily.rows.length > 0 ? (
+    <section className="app-section" aria-labelledby="taxhub-fx-title" data-testid="fx-gain-loss">
+      <div className="app-section-head">
+        <h2 id="taxhub-fx-title">
+          <Landmark size={20} aria-hidden="true" /> FX gain/loss
+        </h2>
+        <span className="app-kpi-hint">
+          {"Realized on settled foreign-currency invoices - net " +
+            (fxRozdily.totals.netCzk >= 0 ? "+" : "-") +
+            money(Math.abs(fxRozdily.totals.netCzk))}
+        </span>
+      </div>
+      <Card subtitle="Difference between locked invoice rate and actual bank settlement rate - enters the income tax base. Verify with your accountant.">
+        <div className="form-stats" aria-label="FX gain loss totals">
+          <div className="form-stat">
+            <span className="form-stat__label">FX gains</span>
+            <span className="form-stat__value" style={{ color: "var(--accent-cyan)" }}>
+              {money(fxRozdily.totals.gainCzk)}
+            </span>
+          </div>
+          <div className="form-stat">
+            <span className="form-stat__label">FX losses</span>
+            <span className="form-stat__value" style={{ color: fxRozdily.totals.lossCzk > 0 ? "var(--danger)" : undefined }}>
+              {money(fxRozdily.totals.lossCzk)}
+            </span>
+          </div>
+          <div className="form-stat">
+            <span className="form-stat__label">Net effect</span>
+            <span className="form-stat__value">
+              {(fxRozdily.totals.netCzk >= 0 ? "+" : "-") + money(Math.abs(fxRozdily.totals.netCzk))}
+            </span>
+          </div>
+        </div>
+        <div className="app-list" aria-label="FX differences per invoice">
+          {fxRozdily.rows.map((row) => (
+            <div className="app-list-item" key={row.invoiceId || row.cislo}>
+              <span className="app-list-name">{row.cislo || row.invoiceId}</span>
+              <span className="app-list-meta">
+                {row.currency + " | settled " + row.paidAt + " | locked " + money(row.lockedCzk) + " vs paid " + money(row.paidCzk)}
+              </span>
+              <span
+                className="app-list-value"
+                style={{ color: row.rozdil > 0 ? "var(--accent-cyan)" : row.rozdil < 0 ? "var(--danger)" : undefined }}
+              >
+                {(row.rozdil >= 0 ? "+" : "-") + money(Math.abs(row.rozdil))}
+              </span>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </section>
+  ) : null}
     </div>
   );
 }
