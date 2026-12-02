@@ -958,6 +958,10 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       };
       if (invoice && shouldMarkInvoicePaid(invoice, payments, paymentRow)) {
         updateRecord("invoices", invId, { stav: "paid", zaplaceno: localDate() }, { silent: true });
+        /* Vlna 43c: doplatek pres payment form musi posunout zakazku do Paid
+           stejne jako rucni oznaceni - jinak zustane viset v delivery, kdyz
+           klient zaplati bankou a uzivatel paruje platby rucne. */
+        posunoutZakazkyDoPaid({ [String(invId)]: { stav: "paid", zaplaceno: localDate() } });
       }
     }
   };
@@ -1946,6 +1950,16 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       }
       if (undoIds.length > 0) {
         setCsvImportUndoBatches((current) => [{ ids: undoIds, autoPaidInvoices: autoPaid }, ...current]);
+        /* Vlna 43c: auto-match z bankovniho importu je primarni realny kanal
+           dokonceni faktur - bez posunu by kanban systematicky visel v In
+           delivery, kdyz klienti plati bankou. */
+        if (autoPaid.length > 0) {
+          const patches = {};
+          for (const entry of autoPaid) {
+            patches[String(entry.id)] = { stav: "paid" };
+          }
+          posunoutZakazkyDoPaid(patches);
+        }
       }
       const autoMatchedCount = unique.rows.filter((row) => row.data && row.data.matchConfidence).length;
       notify(`Imported ${unique.rows.length} payment${unique.rows.length === 1 ? "" : "s"}; skipped ${unique.duplicateCount} duplicate${unique.duplicateCount === 1 ? "" : "s"}${autoMatchedCount > 0 ? `; ${autoMatchedCount} payment${autoMatchedCount === 1 ? "" : "s"} auto-matched to invoices` : ""}`, "success");
