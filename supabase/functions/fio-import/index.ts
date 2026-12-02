@@ -2,6 +2,7 @@
    (periods endpoint - zadny cursor side effect), zapisuje platby do Postgresu
    s dedup klicem (idempotentni id fio:<transactionId>). Token zije ve vaultu,
 -- nikdy se nedeployuje do browseru. */
+import { extractTransactions, movementsToPaymentRows } from './fio-core.mjs';
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-fio-secret',
@@ -36,40 +37,7 @@ async function vaultConfig(url: string, key: { klic: string; jwt: boolean }) {
   return (await res.json()) as Record<string, string>;
 }
 
-/* Fio API pohyb -> radek platby. castka nezaporna (check constraint), znamenko
-   nese druh/data.typ. vs jde do data.vs pro parovani na faktury (bank
-   reconciliation se deje client-side jako u CSV importu). */
-function movementToPayment(m: any) {
-  const amount = Math.abs(Number(m.column1 && m.column1.value));
-  if (!Number.isFinite(amount) || amount === 0) return null;
-  const dateRaw = m.column0 && m.column0.value;
-  const date = typeof dateRaw === 'string' ? dateRaw.slice(0, 10) : null;
-  if (!date) return null;
-  const txId = m.column22 && m.column22.value != null ? String(m.column22.value) : null;
-  if (!txId) return null;
-  const out = Number(m.column1 && m.column1.value) < 0;
-  const vs = m.column5 && m.column5.value != null ? String(m.column5.value) : '';
-  const counterparty = m.column10 && m.column10.value != null ? String(m.column10.value) : '';
-  const message = m.column16 && m.column16.value != null ? String(m.column16.value) : '';
-  const note = [counterparty, message].filter(Boolean).join(' - ') || 'Fio payment';
-  return {
-    id: 'fio:' + txId,
-    zakazka: null,
-    cislo: null,
-    castka: amount,
-    druh: out ? 'vydaj' : 'prijem',
-    zaplaceno: date,
-    data: {
-      popis: note.slice(0, 500),
-      typ: out ? 'out' : 'in',
-      importKey: 'fio:' + txId,
-      importSource: 'fio-api',
-      importReference: vs || undefined,
-      vs: vs || undefined,
-      counterparty: counterparty || undefined,
-    },
-  };
-}
+/* Mapovaci logika zije v fio-core.mjs (pure, testovana node:test kontraktem). */
 
 async function handler(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -109,16 +77,7 @@ async function handler(req: Request): Promise<Response> {
   } catch {
     return json({ error: 'fio api unreachable' }, 502);
   }
-  const txs = (fioRes && fioRes.accountStatement && fioRes.accountStatement.transactionList.transaction) || [];
-  const rows = [];
-  const seen = new Set();
-  for (const m of Array.isArray(txs) ? txs : []) {
-    const row = movementToPayment(m);
-    if (row && !seen.has(row.id)) {
-      seen.add(row.id);
-      rows.push(row);
-    }
-  }
+  const rows = movementsToPaymentRows(extractTransactions(fioRes));
 
   /* Idempotentni insert: id je deterministicky z transactionId, prefer ignore
      na duplicitu. RLS povoluje jen je_nas() vlastnika - service key RLS bypassuje,
