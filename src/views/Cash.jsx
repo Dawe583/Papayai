@@ -684,6 +684,9 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   /* Textove hledani ve fakturach: cislo, popis, klient. Pri desitkach faktur
      za rok nejrychlejsi cesta k jedne konkretni. */
   const [invoiceSearch, setInvoiceSearch] = useState("");
+  /* Render cap: inline row ma ~145 JSX uzlu, pri stovkach faktur (2-3 roky dat)
+     kazdy keypress ve filtru trval 84ms. Ukazeme prvnich N, zbytek na vyzadani. */
+  const [invoiceShowAll, setInvoiceShowAll] = useState(false);
   const [fioBusy, setFioBusy] = useState(false);
   const [paymentForm, setPaymentForm] = useState(null);
   const [mileageForm, setMileageForm] = useState(null);
@@ -818,6 +821,10 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     if (paymentFilter === "Expenses") return serazenePlatby.filter(jeVydaj);
     return serazenePlatby;
   }, [serazenePlatby, paymentFilter]);
+  const PLATBY_RENDER_LIMIT = 100;
+  const [paymentShowAll, setPaymentShowAll] = useState(false);
+  const zobrazenaPlatby = paymentShowAll ? viditelnePlatby : viditelnePlatby.slice(0, PLATBY_RENDER_LIMIT);
+  const skrytychPlateb = viditelnePlatby.length - zobrazenaPlatby.length;
 
   /* Expense deduplikace: stejny vydaj zadany dvakrat (rucne + CSV import)
      je problem v danove evidenci. Banner jen pro high/medium, low je sum. */
@@ -847,6 +854,9 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       return cisloT.includes(hledat) || popisT.includes(hledat) || klientT.includes(hledat);
     });
   }, [serazeneFaktury, invoiceFilter, invoiceSearch, dnes, clients]);
+  const FAKTURY_RENDER_LIMIT = 100;
+  const zobrazenaFaktury = invoiceShowAll ? viditelneFaktury : viditelneFaktury.slice(0, FAKTURY_RENDER_LIMIT);
+  const skrytychFaktur = viditelneFaktury.length - zobrazenaFaktury.length;
 
   const serazenePredplatne = useMemo(
     () =>
@@ -2318,7 +2328,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           <EmptyState title="No matching payments." />
         ) : (
           <div className="app-list" ref={platbyListRef}>
-            {viditelnePlatby.map((p, i) => {
+            {zobrazenaPlatby.map((p, i) => {
               const popis = popisPlatby(p);
               const den = datum(p) || "No date";
               const zakazkaNazev = jmenoZakazky(p.zakazka);
@@ -2352,6 +2362,15 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
             })}
           </div>
         )}
+        {skrytychPlateb > 0 ? (
+          <button
+            type="button"
+            className="app-list__show-all"
+            onClick={() => setPaymentShowAll(true)}
+          >
+            Show all {viditelnePlatby.length} payments ({skrytychPlateb} hidden)
+          </button>
+        ) : null}
       </section>
 
       {/* Sekce faktur s filtrem All / Unpaid / Overdue / Paid a 1-tap uhrazenim. */}
@@ -2493,7 +2512,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           <EmptyState title="No matching invoices." />
         ) : (
           <div className="app-list">
-            {viditelneFaktury.map((f, i) => {
+            {zobrazenaFaktury.map((f, i) => {
               const nazev = popisFaktury(f);
               const klient = jmenoKlienta(f.klient);
               const due = splatnost(f);
@@ -2660,6 +2679,15 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
             })}
           </div>
         )}
+        {skrytychFaktur > 0 ? (
+          <button
+            type="button"
+            className="app-list__show-all"
+            onClick={() => setInvoiceShowAll(true)}
+          >
+            Show all {viditelneFaktury.length} invoices ({skrytychFaktur} hidden)
+          </button>
+        ) : null}
       </section>
 
       {vybraneFaktury.size > 0 ? (
