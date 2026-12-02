@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "@mui/material";
 import { AlertTriangle, BarChart3, Clock, Compass, FileText, Landmark, TrendingUp } from "lucide-react";
 import { useStore } from "../data/store";
+import { vendorSpendAnalysis } from "../data/vendorIntel.js";
+import { mrrAnalysis } from "../data/mrr.js";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { cisloFaze } from "../data/financeCore";
@@ -403,6 +405,17 @@ function InsightsForUser({ userId }) {
     () => clientConcentrationRisk(faktury, klienti),
     [faktury, klienti]
   );
+
+  /* Vlna 23 - vendor spend a MRR: stability recurring prijmu a rocni
+     naklady per vendor pro renegociaci/audit subscriptions. */
+  const vendorSpend = useMemo(
+    () => (data ? vendorSpendAnalysis(data.payments || [], {}) : null),
+    [data]
+  );
+  const mrr = useMemo(
+    () => (data ? mrrAnalysis(data.invoices || [], data.contracts || [], data.payments || [], {}) : null),
+    [data]
+  );
   /* Ziskovost klientu: margin pres zakazky - kdo realne vydelava a kdo zere. */
   const marzeKlientu = useMemo(
     () => clientMargins(klienti, jobs, platby),
@@ -690,6 +703,81 @@ function InsightsForUser({ userId }) {
             <span className="app-kpi-hint">
               Slowest payers first - consider shorter payment terms or deposits for the top rows. Trend shows payment behavior change over time.
             </span>
+          </div>
+        </section>
+      ) : null}
+
+      {mrr && mrr.totalMrr > 0 ? (
+        <section className="app-section" aria-labelledby="insights-mrr-title">
+          <div className="app-section-head">
+            <h2 id="insights-mrr-title">
+              <TrendingUp size={20} aria-hidden="true" /> Recurring revenue (MRR)
+            </h2>
+          </div>
+          <div className="app-list">
+            <div className="app-list-item">
+              <div className="app-list-main">
+                <span className="app-label">Monthly recurring revenue</span>
+                <span className="app-kpi-hint">
+                  {money(mrr.totalMrr)} total
+                  {mrr.contractCount > 0 ? " - " + money(mrr.contractMrr) + " from " + mrr.contractCount + " contract" + (mrr.contractCount === 1 ? "" : "s") : ""}
+                  {mrr.organicClientCount > 0 ? " - " + money(mrr.organicMrr) + " from " + mrr.organicClientCount + " repeat client" + (mrr.organicClientCount === 1 ? "" : "s") : ""}
+                </span>
+              </div>
+            </div>
+            <div className="app-list-item">
+              <div className="app-list-main">
+                <span className="app-label">Income stability</span>
+                <span
+                  className="app-kpi-hint"
+                  style={mrr.stabilityScore < 0.3 ? { color: "var(--warning)", fontWeight: 600 } : undefined}
+                >
+                  {Math.round(mrr.stabilityScore * 100)}% of income is recurring
+                  {mrr.stabilityScore < 0.3 ? " - low stability, one lost month hurts; consider retainer offers" : ""}
+                </span>
+              </div>
+            </div>
+            {mrr.topContracts.length > 0 ? (
+              <div className="app-list-item">
+                <div className="app-list-main">
+                  <span className="app-label">Top contracts</span>
+                  <span className="app-kpi-hint">
+                    {mrr.topContracts.map((c) => c.clientName + " " + money(c.monthlyValue) + "/mo").join("; ")}
+                  </span>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {vendorSpend && vendorSpend.vendorCount > 0 ? (
+        <section className="app-section" aria-labelledby="insights-vendor-title">
+          <div className="app-section-head">
+            <h2 id="insights-vendor-title">
+              <BarChart3 size={20} aria-hidden="true" /> Vendor spend (12 months)
+            </h2>
+            <span className="app-kpi-hint">
+              {money(vendorSpend.totalSpend)} across {vendorSpend.vendorCount} vendors
+              {vendorSpend.topVendorShare >= 50 ? " - top vendor " + vendorSpend.topVendorShare + "% (concentration)" : ""}
+            </span>
+          </div>
+          <div className="app-list">
+            {vendorSpend.vendors.slice(0, 8).map((v) => (
+              <div className="app-list-item" key={"vendor:" + v.vendor}>
+                <div className="app-list-main">
+                  <span className="app-label">
+                    {v.vendor}
+                    {v.isSubscriptionVendor ? " · subscription" : ""}
+                  </span>
+                  <span className="app-kpi-hint">
+                    {money(v.totalCzk)} total, {money(Math.round(v.monthlyAvg))}/mo avg, {v.paymentCount}x payments
+                    {v.growthPct !== null ? " - " + (v.growthPct >= 0 ? "+" : "") + v.growthPct + "% YoY" : ""}
+                  </span>
+                </div>
+                <div className="app-list-value">{money(v.totalCzk)}</div>
+              </div>
+            ))}
           </div>
         </section>
       ) : null}

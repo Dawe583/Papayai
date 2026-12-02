@@ -43,6 +43,7 @@ import {
   quickDeadlinePayload,
 } from "../data/kanban";
 import { deadlineRiskReport } from "../data/deadlineRisk";
+import { czechTaxDeadlines, taxCalendarSync } from "../data/taxCalendar.js";
 import BigNumber from "../components/BigNumber";
 import Card from "../components/Card";
 import Segmented from "../components/Segmented";
@@ -235,6 +236,32 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
   const dnes = localDate();
 
   const deadlines = useMemo(() => seznam(data && data.deadlines).filter(jeZivy), [data]);
+
+  /* Vlna 23 - cesky danovy kalendar: povinne terminy OSSZ/VZP/FU se rucne
+     zadavaji opakovane kazdy rok. Sync detekuje missing a doplni najednou;
+     polozky nesou taxKey pro idempotenci (opakovane kliknuti nic neprida). */
+  const taxSync = useMemo(
+    () => taxCalendarSync(deadlines, new Date().getFullYear() + 1),
+    [deadlines]
+  );
+  const pridatDanoveTerminy = () => {
+    if (taxSync.missing.length === 0) return;
+    const confirmed = window.confirm(
+      "Add " + taxSync.missing.length + " Czech tax deadlines for " + (new Date().getFullYear() + 1) +
+      " (OSSZ/VZP monthly advances, income tax advances, tax return)?"
+    );
+    if (!confirmed) return;
+    for (const item of taxSync.missing) {
+      /* deadlineFields normalizuje shape (hotovo, zakazka, klient klíče) a
+         existingData druhy parametr merge do data - taxKey prežije. */
+      const fields = deadlineFields(
+        { text: item.label, deadline: item.datum },
+        { taxKey: item.key, authority: item.authority, source: "tax-calendar" }
+      );
+      addRecord("deadlines", fields);
+    }
+    notify(taxSync.missing.length + " tax deadlines added", "success");
+  };
   const promises = useMemo(() => seznam(data && data.promises).filter(jeZivy), [data]);
   const notes = useMemo(() => seznam(data && data.notes).filter(jeZivy), [data]);
   const invoices = useMemo(() => seznam(data && data.invoices).filter(jeZivy), [data]);
@@ -540,6 +567,16 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
               >
                 Add deadline
               </Button>
+            <button
+              type="button"
+              className="record-action"
+              onClick={pridatDanoveTerminy}
+              disabled={taxSync.upToDate}
+              title={taxSync.upToDate ? "All tax deadlines already added" : taxSync.missing.length + " Czech tax deadlines missing (OSSZ/VZP advances, tax return)"}
+              aria-label="Add Czech tax deadlines"
+            >
+              {taxSync.upToDate ? "Tax deadlines added" : "Add tax deadlines (" + taxSync.missing.length + ")"}
+            </button>
             <button
               type="button"
               className="record-action"

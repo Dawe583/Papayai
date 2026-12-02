@@ -30,6 +30,7 @@ import {
   validateDeadline,
 } from "../data/records";
 import { checklistStats, finalInvoiceStatus, jobDepositCoverage, jobFinancials } from "../data/finance";
+import { completionForecast } from "../data/completionForecast.js";
 import {
   removeSession,
   timerStartPatch,
@@ -310,6 +311,19 @@ export default function JobInspector({
         return 0;
       });
   }, [deadlines, job]);
+
+  /* Vlna 23 - completion forecast: tempo z poslednich 14 dni sessions
+     proti nejblizsimu nehotovemu deadline. Predikce protahne activeRatio -
+     obcasna prace znamena pozdejsi dokonceni nez pracovni-dny matematika. */
+  const forecast = useMemo(() => {
+    if (!job) return null;
+    const openDl = (deadlines || [])
+      .filter((d) => d && !d.smazano && !d.hotovo && d.zakazka === job.id)
+      .sort((a, b) => String(a.deadline || a.termin || "").localeCompare(String(b.deadline || b.termin || "")));
+    const nearest = openDl[0];
+    const deadline = nearest ? String(nearest.deadline || nearest.termin || "").slice(0, 10) : null;
+    return completionForecast(job, { deadline });
+  }, [job, deadlines]);
 
   const jobInvoices = useMemo(() => {
     if (!job) return [];
@@ -1106,6 +1120,36 @@ export default function JobInspector({
                   />
                 </div>
               </div>
+
+              {forecast && forecast.status !== "no-estimate" ? (
+                <div className="inspector-progress__meta" style={{ marginTop: 8 }}>
+                  <span>Completion forecast</span>
+                  <span
+                    className="inspector-progress__pct"
+                    style={
+                      forecast.status === "late" || forecast.status === "stalled"
+                        ? { color: "var(--warning)", fontWeight: 600 }
+                        : undefined
+                    }
+                    title={
+                      forecast.status === "stalled"
+                        ? "No tracked activity in the last 14 days"
+                        : "Velocity " + forecast.velocityHoursPerDay + "h per active day, " + forecast.activeDays + " active days in 14, confidence " + forecast.confidence
+                    }
+                  >
+                    {forecast.status === "stalled"
+                      ? "Stalled - no activity in 14 days"
+                      : forecast.predictedDate
+                        ? "Done ~" + forecast.predictedDate +
+                          (forecast.status === "late"
+                            ? " - after deadline"
+                            : forecast.status === "tight"
+                              ? " - tight vs deadline"
+                              : "")
+                        : "Not enough data"}
+                  </span>
+                </div>
+              ) : null}
             </div>
           </section>
 
