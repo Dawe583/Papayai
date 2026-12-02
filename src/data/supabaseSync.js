@@ -328,7 +328,7 @@ export function toDbRow(collection, record, options = {}) {
     return {
       ...baseMeta,
       nazev: str(r.nazev || r.name),
-      castka: Math.abs(numOrZero(r.castka ?? r.amount)),
+      castka: numOrZero(r.castka ?? r.amount),
       dalsi: dateOrNull(r.dalsi),
       poznamka: textOrNull(r.poznamka),
       data: baseData,
@@ -390,7 +390,7 @@ export function toDbRow(collection, record, options = {}) {
     const stav = ["draft", "sent", "approved", "rejected"].includes(stavRaw) ? stavRaw : "draft";
     const nazev = str(r.nazev ?? baseData.nazev);
     const klient = textOrNull(r.klient ?? baseData.klient);
-    const castka = Math.abs(numOrZero(r.castka ?? baseData.castka));
+    const castka = numOrZero(r.castka ?? baseData.castka);
     const platnost = dateOrNull(r.platnost ?? baseData.platnost);
     const poznamka = textOrNull(r.poznamka ?? baseData.poznamka);
     baseData.nazev = nazev;
@@ -415,7 +415,7 @@ export function toDbRow(collection, record, options = {}) {
     const stavRaw = str(r.stav || baseData.stav || "active").toLowerCase();
     const stav = ["active", "pending", "ended"].includes(stavRaw) ? stavRaw : "active";
     const klient = textOrNull(r.klient ?? baseData.klient ?? r.dodavatel);
-    const castka = Math.abs(numOrZero(r.castka ?? r.cena ?? baseData.castka));
+    const castka = numOrZero(r.castka ?? r.cena ?? baseData.castka);
     baseData.cyklus = cyklus;
     baseData.stav = stav;
     if (klient !== null) baseData.klient = klient;
