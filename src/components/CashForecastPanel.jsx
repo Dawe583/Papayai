@@ -58,7 +58,7 @@ function estimateSummary(estimate) {
   return `${date} | ${label} | ${direction}${cashAmount(amount, currency)}`;
 }
 
-export default function CashForecastPanel({ userId, scopeLoaded, payments, invoices, subscriptions, onOpenInvoice, onOpenSubscription }) {
+export default function CashForecastPanel({ userId, scopeLoaded, payments, invoices, subscriptions, contracts, onOpenInvoice, onOpenSubscription }) {
   const [inputs, setInputs] = useState(null);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [expandedWeek, setExpandedWeek] = useState(null);
