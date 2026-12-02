@@ -331,6 +331,9 @@ export function invoiceAging(invoices = [], todayStr = localDate(), payments = [
 
   for (const inv of aktivni(invoices)) {
     if (jeZaplacenaFaktura(inv)) continue;
+    /* Dobropisy se z aging vynechavaji - neslysi se jako zaporna pohledavka,
+       jejich efekt se promitta do effective castky puvodni faktury. */
+    if ((inv.data && inv.data.creditNoteFor) || inv.creditNoteFor) continue;
 
     /* castkaCzk mapuje null na 0; neocenitelna faktura by bez rozliseni
        z aging vypadla uplne. Odecita se proto primo amountInCzk. */
@@ -348,7 +351,13 @@ export function invoiceAging(invoices = [], todayStr = localDate(), payments = [
       }
       continue;
     }
-    const gross = Math.abs(grossRaw);
+    const grossOwn = Math.abs(grossRaw);
+    /* Skutecna splatna castka: puvodni castka minus suma partial creditu
+       navazanych na fakturu. Bez toho aging hlasi castku, kterou klient
+       legitimne nezaplati (reklamace/sleva je uz vyresena dobropisem). */
+    const rate = grossOwn > 0.009 ? Math.abs(castka(inv)) / grossOwn : 1;
+    const effectiveOwn = invoiceEffectiveAmount(inv, invoices);
+    const gross = Math.min(grossOwn, Math.round(effectiveOwn / Math.max(rate, 1e-9) * 100) / 100);
     const amt = Math.max(0, gross - Math.min(gross, uhrazenoFaktury(inv, aktivni(payments))));
     if (amt <= 0.009) continue;
     result.unpaidCount += 1;
@@ -1539,7 +1548,7 @@ export function duplicateClientCandidates(clients = []) {
 export function partialCreditNote(invoice, amount, { cislo, today, reason } = {}) {
   if (!invoice || !invoice.id || invoice.smazano) return null;
   if (!cislo || !today) return null;
-  const castkaFaktury = Math.abs(Number((invoice.data && invoice.data.castka) || invoice.castka) || 0);
+  const castkaFaktury = Math.abs(Number((invoice.data && (invoice.data.castka ?? invoice.data.amount)) || castka(invoice)) || 0);
   const amt = Number(amount);
   if (!Number.isFinite(amt) || amt <= 0) return null;
   if (!(castkaFaktury > 0)) return null;
@@ -1576,14 +1585,14 @@ export function partialCreditNote(invoice, amount, { cislo, today, reason } = {}
    chyba - odecita se jeji absolutni hodnota. Nikdy nejde pod nulu. */
 export function invoiceEffectiveAmount(invoice, creditNotes = []) {
   if (!invoice || !invoice.id || invoice.smazano) return 0;
-  const gross = Math.abs(Number((invoice.data && invoice.data.castka) || invoice.castka) || 0);
+  const gross = Math.abs(Number((invoice.data && (invoice.data.castka ?? invoice.data.amount)) || castka(invoice)) || 0);
   if (!(gross > 0)) return 0;
   let credited = 0;
   for (const cn of Array.isArray(creditNotes) ? creditNotes : []) {
     if (!cn || cn.smazano) continue;
     const link = (cn.data && cn.data.creditNoteFor) || cn.creditNoteFor;
     if (link !== invoice.id) continue;
-    credited += Math.abs(Number((cn.data && cn.data.castka) || cn.castka) || 0);
+    credited += Math.abs(castka(cn));
   }
   return Math.max(0, Math.round((gross - credited) * 100) / 100);
 }

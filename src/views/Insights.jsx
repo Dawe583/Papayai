@@ -8,7 +8,7 @@ import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { cisloFaze } from "../data/financeCore";
-import { TAX_RESERVE_MODES, agingReportRows, clientAgingAcceleration, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, expenseRatioComparison, invoiceAging, taxReserveSummary, duplicateClientCandidates } from "../data/finance";
+import { TAX_RESERVE_MODES, agingReportRows, clientAgingAcceleration, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, expenseRatioComparison, invoiceAging, seasonalIncomeAnalysis, taxReserveSummary, duplicateClientCandidates } from "../data/finance";
 import { toCSV, downloadText } from "../data/export";
 import { numberingGaps } from "../data/invoiceNumbering";
 import { clientMargins, deductibleExpenseSummary } from "../data/costMargins";
@@ -217,6 +217,27 @@ function InsightsForUser({ userId }) {
   const { data, notify } = useStore();
   const [taxMode, setTaxMode] = useState(() => nactenyDanovyRezim(userId));
   const [reportOpen, setReportOpen] = useState(false);
+  /* Vlna 19: index priloh z vaultu pro audit pokryti doklady. Vault je async
+     (IndexedDB), proto se nacte jednou v effectu a preda jako
+     Map entityKey -> count. Klic je "payment:<id>". */
+  const [prilohyIndex, setPrilohyIndex] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    listAllAttachments({ userId })
+      .then((rows) => {
+        if (!alive) return;
+        const counts = new Map();
+        for (const row of Array.isArray(rows) ? rows : []) {
+          if (!row || !row.entityKey) continue;
+          counts.set(row.entityKey, (counts.get(row.entityKey) || 0) + 1);
+        }
+        setPrilohyIndex(counts);
+      })
+      .catch(() => {
+        if (alive) setPrilohyIndex(new Map());
+      });
+    return () => { alive = false; };
+  }, [userId]);
 
   /* Tri ringy berou hotove metriky z datoveho modulu, zadny prepocet ve view. */
   const metriky = deriveMetrics(data);
@@ -256,6 +277,14 @@ function InsightsForUser({ userId }) {
     () => financialIntegrityReport(faktury, platby),
     [faktury, platby]
   );
+  /* Vlna 19: audit pokryti doklady - danova kontrola vyzaduje doklad ke
+     kazdemu vydaji. Zobrazuje se jen kdyz nejaky doklad chybi. Index null
+     znamena, ze se vault jeste nacita - nepocitat, at z nekrytych vydaju
+     nevznikne panika jeste pred nactenim. */
+  const pokrytiDokladu = useMemo(() => {
+    if (!prilohyIndex) return null;
+    return receiptCoverageAudit(platby, prilohyIndex, { year: localDate().slice(0, 4) });
+  }, [platby, prilohyIndex]);
   /* Vlna 16: mezery v ciselne rade faktur - financni urad se pta na chybejici
      cisla, smazana faktura je legitimni duvod. Aktualni rok hlavni rady. */
   const mezeryCisel = useMemo(
@@ -281,6 +310,14 @@ function InsightsForUser({ userId }) {
   const porovnaniVydaju = useMemo(
     () => expenseRatioComparison(platby, { year: localDate().slice(0, 4), ratio: 0.6 }),
     [platby]
+  );
+
+  /* Vlna 19: sezonni index prijmu - kdy je peak (typicky Q4 pred Vanoci) a
+     kdy slabina (leto). Pomaha planovat setreni a marketing. Zobrazuje se
+     jen pri 12+ mesicich dat, jinak sezonni vzor nema smysl. */
+  const sezonnost = useMemo(
+    () => seasonalIncomeAnalysis(platby, faktury),
+    [platby, faktury]
   );
 
   /* Vlna 16: danove uznatelna cast skutecnych vydaju za aktualni rok.
@@ -603,6 +640,53 @@ function InsightsForUser({ userId }) {
         </section>
       ) : null}
 
+      {sezonnost.monthsOfData >= 12 && sezonnost.peakMonth !== null ? (
+        <section className="app-section" aria-labelledby="insights-seasonality-title">
+          <div className="app-section-head">
+            <h2 id="insights-seasonality-title">
+              <BarChart3 size={20} aria-hidden="true" /> Income Seasonality
+            </h2>
+          </div>
+          <div className="app-card">
+            {(() => {
+              const peakIdx = sezonnost.seasonalIndex[sezonnost.peakMonth] || 1;
+              const lowIdx = sezonnost.seasonalIndex[sezonnost.lowMonth] || 1;
+              const monthNames = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+              const fmtDev = (idx) => {
+                const dev = Math.round((idx - 1) * 100);
+                return (dev >= 0 ? "+" + dev : String(dev)) + "%";
+              };
+              const maxIdx = Math.max(...Object.values(sezonnost.seasonalIndex), 1);
+              const barWidth = Math.max(4, Math.round((peakIdx / maxIdx) * 100));
+              return (
+                <>
+                  <div className="expense-row">
+                    <span className="expense-row__name">
+                      Income seasonality: strongest {monthNames[sezonnost.peakMonth]} ({fmtDev(peakIdx)}), weakest {monthNames[sezonnost.lowMonth]} ({fmtDev(lowIdx)})
+                    </span>
+                    <span className="expense-row__bar" aria-hidden="true">
+                      <span
+                        className="expense-row__fill expense-row__fill--velocity"
+                        style={{ width: barWidth + "%" }}
+                      />
+                    </span>
+                    <span className="expense-row__amount">{money(sezonnost.monthlyAverages[sezonnost.peakMonth] || 0)}</span>
+                    <span className="expense-row__share app-kpi-hint">peak avg</span>
+                  </div>
+                  <span className="app-kpi-hint" style={{ display: "block", marginBottom: 8 }}>
+                    {sezonnost.insight}
+                  </span>
+                  <span className="app-kpi-hint">
+                    Based on {sezonnost.monthsOfData} months of income history, confidence {sezonnost.confidence}
+                    {sezonnost.confidence !== "high" ? " - seasonal pattern gets more reliable with more years of data" : ""}.
+                  </span>
+                </>
+              );
+            })()}
+          </div>
+        </section>
+      ) : null}
+
       {marzeKlientu.length > 0 ? (
         <section className="app-section" aria-labelledby="insights-margins-title">
           <div className="app-section-head">
@@ -902,7 +986,7 @@ function InsightsForUser({ userId }) {
             </Card>
           </section>
 
-          {integrita.issueCount > 0 || mezeryCisel.gaps.length > 0 || duplikatiKlientu.length > 0 ? (
+          {integrita.issueCount > 0 || mezeryCisel.gaps.length > 0 || duplikatiKlientu.length > 0 || (pokrytiDokladu && pokrytiDokladu.missingCount > 0) ? (
             <section className="app-section" aria-labelledby="insights-integrity-title">
               <div className="app-section-head">
                 <h2 id="insights-integrity-title">
@@ -984,6 +1068,30 @@ function InsightsForUser({ userId }) {
                         <span className="app-label">Overpaid invoices</span>
                         <span className="app-kpi-hint">
                           {integrita.overpaid.map((o) => (o.cislo || o.invoiceId) + " +" + money(o.excess, "CZK")).join(", ")}
+                        </span>
+                      </div>
+                    </div>
+                  ) : null}
+                  {pokrytiDokladu && pokrytiDokladu.missingCount > 0 ? (
+                    <div
+                      className="app-list-item"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => { window.location.hash = "#cash"; }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          window.location.hash = "#cash";
+                        }
+                      }}
+                    >
+                      <div className="app-list-main">
+                        <span className="app-label">
+                          Receipt coverage: {pokrytiDokladu.coveragePct}% ({pokrytiDokladu.missingCount} missing
+                          {pokrytiDokladu.criticalCount > 0 ? ", " + pokrytiDokladu.criticalCount + " critical over CZK 5,000" : ""})
+                        </span>
+                        <span className="app-kpi-hint">
+                          Czech tax audit requires a receipt for every expense - attach missing receipts in Cash
                         </span>
                       </div>
                     </div>

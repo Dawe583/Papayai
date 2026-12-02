@@ -1279,3 +1279,12 @@ test("seasonalIncomeAnalysis: prazdne a null-ish vstupy nepadaji", () => {
   assert.equal(mixed.monthlyAverages[12], 30000);
   assert.equal(mixed.monthsOfData, 1);
 });
+
+test("invoiceAging: partial credit snizuje splatnou castku a sam se nepocita", () => {
+  const inv = { id: "inv1", cislo: "2026/010", castka: 100000, stav: "unpaid", vystaveno: "2026-11-01", splatnost: "2026-12-20" };
+  const cn = partialCreditNote(inv, 20000, { cislo: "DOB 2026/002", today: "2026-11-15" });
+  cn.id = "cn1";
+  const aging = invoiceAging([inv, cn], "2026-12-02", []);
+  assert.equal(aging.totalUnpaid, 80000);
+  assert.equal(aging.unpaidCount, 1);
+});

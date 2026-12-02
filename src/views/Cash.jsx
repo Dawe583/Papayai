@@ -43,6 +43,8 @@ import Sparkline from "../components/Sparkline";
 import Segmented from "../components/Segmented";
 import EmptyState from "../components/EmptyState";
 import PaymentForm from "../components/PaymentForm";
+import MileageForm from "../components/MileageForm";
+import { mileageLogSummary } from "../data/mileage";
 import InvoiceForm from "../components/InvoiceForm";
 import InvoiceQrModal from "../components/InvoiceQrModal";
 import SubscriptionForm from "../components/SubscriptionForm";
@@ -683,6 +685,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   const [invoiceSearch, setInvoiceSearch] = useState("");
   const [fioBusy, setFioBusy] = useState(false);
   const [paymentForm, setPaymentForm] = useState(null);
+  const [mileageForm, setMileageForm] = useState(null);
   const [invoiceForm, setInvoiceForm] = useState(null);
   /* Batch vyber faktur pro hromadne oznaceni zaplaceni: klient zaplati vic
      faktur jednou platbou (retainer + navic) a oznaceni jednu po jedne je
@@ -840,6 +843,25 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   /* Forecast splatek predplatneho: kolik burnu uteci v nasledujicich 30 dnech
      a jak vypada schedule - freelancer planuje cashflow dopredu. */
   const subsForecast = useMemo(() => recurringExpenseForecast(subscriptions), [subscriptions]);
+  /* Kniha jizd: platby s data.mileage bucketem se agreguji per mesic
+     pro danovou evidenci - OSVČ priklada knihu jizd k zaverece. */
+  const mileageSummary = useMemo(() => {
+    const entries = payments
+      .map((p) => {
+        const m = p && p.data && p.data.mileage;
+        if (!m) return null;
+        return {
+          date: (p.zaplaceno || "").slice(0, 10),
+          km: m.km,
+          from: m.from,
+          to: m.to,
+          purpose: m.purpose,
+          vehicleType: m.vehicleType,
+        };
+      })
+      .filter(Boolean);
+    return mileageLogSummary(entries);
+  }, [payments]);
   /* W17: detekce recurring vydaju z plateb, filtr dismissnutych navrhu.
      Klic identity navrhu: popis + zaokrouhlena castka. */
   const recurringKlic = (d) => d.description + "|" + Math.round(d.amount);
@@ -921,6 +943,17 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   const smazatPlatbu = () => {
     removeRecord("payments", paymentForm.payment.id);
     setPaymentForm(null);
+  };
+
+  /* Mileage log: jizda se uklada jako expense payment s castkou
+     kalkulovanou z km * sazba. Detaily knihy jizd (from/to/purpose/km/rate)
+     jdou do data.mileage - paymentFields je nezna, takze se doplni rucne.
+     Danova evidence pak cte summary pres mileageLogSummary. */
+  const ulozitMileage = (draft) => {
+    const fields = paymentFields(draft);
+    fields.data.mileage = draft.mileage;
+    addRecord("payments", fields);
+    setMileageForm(null);
   };
 
   const zaznamenatPlatbuZFaktury = (invoiceId, fields) => {
@@ -1964,6 +1997,13 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           </Button>
           <Button
             variant="outlined"
+            startIcon={<Plus size={18} aria-hidden="true" />}
+            onClick={() => setMileageForm({})}
+          >
+            Log mileage
+          </Button>
+          <Button
+            variant="outlined"
             startIcon={<Upload size={18} aria-hidden="true" />}
             endIcon={<ChevronDown size={16} aria-hidden="true" />}
             aria-haspopup="true"
@@ -2112,6 +2152,18 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
             />
           </div>
         </div>
+
+        {mileageSummary.count > 0 ? (
+          <p className="app-kpi-hint" style={{ margin: "4px 0 8px" }}>
+            Mileage log: {mileageSummary.totalKm} km = {money(mileageSummary.totalAmountCzk)} total
+            {mileageSummary.byMonth.length > 0
+              ? " · " +
+                mileageSummary.byMonth
+                  .map((m) => m.month + ": " + m.km + " km (" + money(m.amountCzk) + ")")
+                  .join(", ")
+              : ""}
+          </p>
+        ) : null}
 
         {payments.length === 0 ? (
           <EmptyState
@@ -2543,6 +2595,10 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           onClose={() => setPaymentForm(null)}
           vatPayer={Boolean((readCompanyProfile(undefined, userId) || {}).vatPayer)}
         />
+      ) : null}
+
+      {mileageForm ? (
+        <MileageForm onSave={ulozitMileage} onClose={() => setMileageForm(null)} />
       ) : null}
 
       {invoiceForm ? (
