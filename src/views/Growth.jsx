@@ -29,7 +29,7 @@ import { dateLabel, money, percent } from "../data/format";
 import { localDate } from "../data/records";
 import { readCompanyProfile } from "../data/companyProfile";
 import { buildProposalPdf } from "../data/pdfProposal";
-import { CONTRACT_CYCLES, CONTRACT_STATUSES, LEAD_STATUSES, PROPOSAL_STATUSES, contractFields, contractMetrics, daysUntilDate, buildFollowUpQueue, findFollowUpByIntent, snoozeFollowUpDate, leadFields, isReadOnlyImportedLead, leadFunnelStats, normalizeContract, normalizeLead, normalizeProposal, proposalFields, proposalMetrics, validateContract, validateLead, validateProposal,  } from "../data/growth";
+import { CONTRACT_CYCLES, CONTRACT_STATUSES, LEAD_STATUSES, PROPOSAL_STATUSES, contractFields, contractMetrics, daysUntilDate, buildFollowUpQueue, findFollowUpByIntent, snoozeFollowUpDate, leadFields, isReadOnlyImportedLead, leadFunnelStats, normalizeContract, normalizeLead, normalizeProposal, proposalFields, proposalFunnelMetrics, proposalMetrics, validateContract, validateLead, validateProposal,  } from "../data/growth";
 import BigNumber from "../components/BigNumber";
 import LiControlPanel from "../components/LiControlPanel";
 import EmptyState from "../components/EmptyState";
@@ -693,6 +693,10 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
   const contractStats = useMemo(() => contractMetrics(contracts, today), [contracts, today]);
   const funnelStats = useMemo(() => leadFunnelStats(leads), [leads]);
   const followUps = useMemo(() => buildFollowUpQueue(leads, proposals, today), [leads, proposals, today]);
+  const propFunnel = useMemo(
+    () => proposalFunnelMetrics(proposals, data && data.jobs),
+    [proposals, data]
+  );
 
   const filteredLeads = useMemo(() => {
     if (leadFilter === "all") return leads;
@@ -788,9 +792,14 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
   const handleAdvanceProposal = (prop) => {
     const nextStage = NEXT_PROPOSAL_STAGE[prop.stav];
     if (!nextStage) return;
+    /* Timestampy pro funnel: sentAt pri odeslani, decidedAt pri rozhodnuti
+       zakaznikem - jinak nejde spocitat avg time-to-decision. */
+    const stamp = {};
+    if (nextStage === "sent" && !(prop.data && prop.data.sentAt)) stamp.sentAt = today;
+    if (nextStage === "approved" || nextStage === "rejected") stamp.decidedAt = today;
     updateRecord("proposals", prop.id, {
       stav: nextStage,
-      data: { ...(prop.data || {}), stav: nextStage },
+      data: { ...(prop.data || {}), stav: nextStage, ...stamp },
     });
   };
 
@@ -1097,6 +1106,94 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
       {/* PROPOSALS TAB */}
       {tab === "proposals" ? (
         <section className="growth-shell" aria-label="Proposals">
+          {/* W18: konverzni funnel nabidek - win rate, avg time-to-decision, cenova pasma */}
+          <section className="growth-funnel-card" aria-label="Proposal conversion funnel">
+            <div className="growth-toolbar">
+              <h2 className="section-title">Conversion funnel</h2>
+              {propFunnel.winRate !== null ? (
+                <span className="growth-chip">
+                  Win rate: {percent(propFunnel.winRate)} ({propFunnel.won} of {propFunnel.won + propFunnel.lost})
+                  {propFunnel.avgDaysToDecision !== null
+                    ? " - avg " + propFunnel.avgDaysToDecision + " days to decision"
+                    : ""}
+                </span>
+              ) : null}
+            </div>
+            {propFunnel.sent === 0 ? (
+              <EmptyState
+                title="No proposals sent yet."
+                detail="Send your first proposal to start tracking conversion rate and time-to-decision."
+                icon={FileText}
+              />
+            ) : (
+              <div>
+                <div className="growth-funnel-bar">
+                  {[
+                    { key: "won", count: propFunnel.won, color: "var(--accent)" },
+                    { key: "pending", count: propFunnel.pending, color: "var(--warning)" },
+                    { key: "lost", count: propFunnel.lost, color: "var(--danger)" },
+                  ]
+                    .filter((seg) => seg.count > 0)
+                    .map((seg) => (
+                      <div
+                        key={seg.key}
+                        className="growth-funnel-bar__seg"
+                        title={labelCase(seg.key) + ": " + seg.count}
+                        style={{ width: (seg.count / propFunnel.sent) * 100 + "%", background: seg.color }}
+                      />
+                    ))}
+                </div>
+                <div className="growth-funnel-steps">
+                  {[
+                    { key: "sent", label: "Sent", count: propFunnel.sent },
+                    { key: "won", label: "Won", count: propFunnel.won },
+                    { key: "pending", label: "Pending", count: propFunnel.pending },
+                    { key: "lost", label: "Lost", count: propFunnel.lost },
+                  ].map((step) => (
+                    <div key={step.key} className="growth-funnel-step" aria-label={step.label}>
+                      <span className="growth-funnel-step__top">
+                        <span
+                          className="growth-funnel-step__dot"
+                          style={{
+                            background:
+                              step.key === "won"
+                                ? "var(--accent)"
+                                : step.key === "pending"
+                                  ? "var(--warning)"
+                                  : step.key === "lost"
+                                    ? "var(--danger)"
+                                    : "var(--accent-2)",
+                          }}
+                        />
+                        {step.label}
+                      </span>
+                      <span className="growth-funnel-step__count">{step.count}</span>
+                      <span className="growth-funnel-step__val money-value">
+                        {step.key === "pending" ? money(propFunnel.totalPipelineValue) : money(0)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <div className="app-kpi-hint" style={{ marginTop: "0.75rem" }}>
+                  {["small", "medium", "large"]
+                    .filter((band) => propFunnel.byValueBand[band].sent > 0)
+                    .map((band) =>
+                      labelCase(band) +
+                      " deals: " +
+                      (propFunnel.byValueBand[band].winRate !== null
+                        ? percent(propFunnel.byValueBand[band].winRate) + " win rate"
+                        : "no decisions yet") +
+                      " (" +
+                      propFunnel.byValueBand[band].won +
+                      "/" +
+                      propFunnel.byValueBand[band].sent +
+                      ")"
+                    )
+                    .join(" | ") || "No decided proposals yet."}
+                </div>
+              </div>
+            )}
+          </section>
           <div className="filter-pills" role="group" aria-label="Filter proposals by status">
             {["all", ...PROPOSAL_STATUSES].map((st) => {
               const count =

@@ -28,6 +28,7 @@ import {
   snoozeFollowUpDate,
   buildLeadConversion,
   buildProposalConversion,
+  proposalFunnelMetrics,
 } from "./growth.js";
 
 test("validateProposal & proposalFields: validace a normalizace nabidky", () => {
@@ -405,4 +406,88 @@ test("findFollowUpByIntent selects the matching lead or proposal and ignores sta
     }),
     null
   );
+});
+
+/* --- proposalFunnelMetrics: konverzni funnel nabidek (W18) --- */
+
+function funnelProposal(id, stav, castka, extra) {
+  return { id, stav, castka, ...(extra || {}) };
+}
+
+test("proposalFunnelMetrics: 10 sent, 3 won = 30% win rate", () => {
+  const proposals = [];
+  for (let i = 1; i <= 3; i++) {
+    proposals.push(funnelProposal("w" + i, "approved", 50000));
+  }
+  for (let i = 1; i <= 7; i++) {
+    proposals.push(funnelProposal("l" + i, "rejected", 30000));
+  }
+  const out = proposalFunnelMetrics(proposals, []);
+  assert.equal(out.sent, 10);
+  assert.equal(out.won, 3);
+  assert.equal(out.lost, 7);
+  assert.equal(out.pending, 0);
+  assert.equal(out.winRate, 30);
+});
+
+test("proposalFunnelMetrics: pending (sent) nepocitano do win rate, draft se neposila", () => {
+  const proposals = [
+    funnelProposal("d1", "draft", 20000),
+    funnelProposal("s1", "sent", 40000),
+    funnelProposal("s2", "sent", 60000),
+    funnelProposal("w1", "approved", 50000),
+    funnelProposal("l1", "rejected", 50000),
+  ];
+  const out = proposalFunnelMetrics(proposals, []);
+  // sent funnel = approved + rejected + sent (bez draftu)
+  assert.equal(out.sent, 4);
+  assert.equal(out.pending, 2);
+  assert.equal(out.winRate, 50);
+  assert.equal(out.totalPipelineValue, 100000);
+});
+
+test("proposalFunnelMetrics: win rate by value band a avgDaysToDecision", () => {
+  const proposals = [
+    // mala zakazka vyhrana po 10 dnech
+    funnelProposal("w-small", "approved", 10000, {
+      data: { sentAt: "2026-01-01", decidedAt: "2026-01-11" },
+    }),
+    funnelProposal("l-small", "rejected", 5000, {
+      data: { sentAt: "2026-01-01", decidedAt: "2026-01-21" },
+    }),
+    // stredni vyhrana
+    funnelProposal("w-mid", "approved", 50000, {
+      data: { sentAt: "2026-02-01", decidedAt: "2026-02-11" },
+    }),
+    funnelProposal("w-mid2", "approved", 60000),
+    // velka prohrana
+    funnelProposal("l-big", "rejected", 150000, {
+      data: { sentAt: "2026-01-05", decidedAt: "2026-01-25" },
+    }),
+  ];
+  const out = proposalFunnelMetrics(proposals, []);
+  assert.equal(out.byValueBand.small.sent, 2);
+  assert.equal(out.byValueBand.small.winRate, 50);
+  assert.equal(out.byValueBand.medium.winRate, 100);
+  assert.equal(out.byValueBand.large.winRate, 0);
+  // rozhodnuta s daty: 10, 20, 10, 20 dni -> avg 15
+  assert.equal(out.avgDaysToDecision, 15);
+});
+
+test("proposalFunnelMetrics: empty state vraci nuly a null metriky", () => {
+  const out = proposalFunnelMetrics([], []);
+  assert.equal(out.sent, 0);
+  assert.equal(out.won, 0);
+  assert.equal(out.lost, 0);
+  assert.equal(out.pending, 0);
+  assert.equal(out.winRate, null);
+  assert.equal(out.avgDaysToDecision, null);
+  assert.equal(out.totalPipelineValue, 0);
+  assert.equal(out.byValueBand.small.sent, 0);
+  // nesmrla data (smazano) se ignoruji
+  const deleted = proposalFunnelMetrics(
+    [funnelProposal("x", "approved", 50000, { smazano: true })],
+    []
+  );
+  assert.equal(deleted.sent, 0);
 });

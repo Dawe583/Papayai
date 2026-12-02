@@ -1402,3 +1402,86 @@ export function clientAgingAcceleration(invoices = [], clients = [], options = {
   }
   return rows.sort((a, b) => b.riskScore - a.riskScore);
 }
+
+/* Vlna 18 - client lifetime value prediction. CLV historicky (soucet zaplaceneho)
+   je minulost; prediction odhaduje budouci hodnotu: prumerny mesicni revenue
+   krat ocekavany zbyvajici lifespan. Pomaha prioritizovat - klient s 20k/mesic
+   a 24m lifespan je worth 480k, ne jen jeho aktualni faktura.
+   Konzervativni pravidla:
+   - active (platba do 3 mesicu): predicted = avgMonthly * (lifespan + 12)
+   - dormant (3-6 mesicu) a churned (6+ mesicu): jen historicka hodnota,
+     zadny optimisticky bonus navic
+   lifespan v mesicich = prvni az posledni zaplacena faktura (dny / 30.44).
+   Novy klient s jedinou fakturou ma lifespan 0; avgMonthly se pak deli
+   minimalni hodnotou 1, aby slo o mesicni run-rate, ne nulu. */
+export function clientLifetimeValue(invoices = [], clients = [], options = {}) {
+  const today = String(options.today || localDate()).slice(0, 10);
+  const clientById = new Map();
+  for (const client of aktivni(clients)) {
+    if (client && client.id !== undefined && client.id !== null) {
+      clientById.set(String(client.id), client);
+    }
+  }
+  const perClient = new Map();
+  for (const inv of aktivni(invoices)) {
+    if (!inv) continue;
+    /* schema envelope: legacy data maji top-level pole, novejsi zaznamy data.* -
+       zaplaceni proto urcujeme s fallbackem na obe urovne */
+    const data = inv.data && typeof inv.data === "object" ? inv.data : {};
+    const envStatus = String(data.stav || inv.stav || data.status || inv.status || "").toLowerCase();
+    const envPaid = Boolean(data.zaplaceno || inv.zaplaceno || inv.paidAt || data.paidAt);
+    const isPaid = envStatus === "paid" || envStatus === "zaplaceno" || (envPaid && envStatus !== "unpaid" && envStatus !== "nezaplaceno");
+    if (!isPaid) continue;
+    const clientId = data.klient ?? inv.klient ?? data.client ?? inv.client ?? null;
+    if (clientId === null || clientId === undefined) continue;
+    /* amountInCzk cte castku top-level; envelope zaznamy proto predvyplnime */
+    const shim = inv.castka === undefined && inv.amount === undefined && data.castka !== undefined
+      ? { ...inv, castka: data.castka }
+      : inv;
+    const amount = amountInCzk(shim);
+    if (amount === null || amount <= 0) continue;
+    const rawDate = data.zaplaceno || inv.zaplaceno || inv.paidAt || data.vystaveno || inv.vystaveno || data.datum || inv.datum || inv.date || "";
+    const dateStr = String(rawDate).slice(0, 10);
+    if (!jeKalendarniDatum(dateStr)) continue;
+    const key = String(clientId);
+    if (!perClient.has(key)) perClient.set(key, []);
+    perClient.get(key).push({ date: dateStr, amount });
+  }
+  const rows = [];
+  for (const [clientKey, list] of perClient.entries()) {
+    list.sort((a, b) => a.date.localeCompare(b.date));
+    const first = list[0].date;
+    const last = list[list.length - 1].date;
+    const historicalRevenue = Math.round(list.reduce((s, r) => s + r.amount, 0) * 100) / 100;
+    const lifespanDays = diffCalendarDays(first, last);
+    const lifespanMonths = Math.round((lifespanDays / 30.44) * 10) / 10;
+    const avgMonthlyRevenue = Math.round((historicalRevenue / Math.max(lifespanMonths, 1)) * 100) / 100;
+    const daysSinceLast = diffCalendarDays(last, today);
+    let status = "dormant";
+    if (daysSinceLast !== null && daysSinceLast <= 92) status = "active";
+    else if (daysSinceLast !== null && daysSinceLast >= 183) status = "churned";
+    let predictedClv;
+    if (status === "active") {
+      predictedClv = Math.round(avgMonthlyRevenue * (lifespanMonths + 12) * 100) / 100;
+    } else {
+      /* churned i dormant klient dostane jen historickou hodnotu - predikce
+         nikdy nesnizi cislo pod to, co klient uz realne zaplatil */
+      predictedClv = historicalRevenue;
+    }
+    const client = clientById.get(clientKey) || null;
+    const clientName = client
+      ? String(client.jmeno || client.name || (client.data && client.data.jmeno) || client.id)
+      : clientKey;
+    rows.push({
+      clientId: clientKey,
+      clientName,
+      historicalRevenue,
+      lifespanMonths,
+      avgMonthlyRevenue,
+      predictedClv,
+      status,
+      invoiceCount: list.length,
+    });
+  }
+  return rows.sort((a, b) => b.predictedClv - a.predictedClv);
+}

@@ -11,6 +11,7 @@ import EmptyState from "../components/EmptyState";
 import ClientForm from "../components/ClientForm";
 import ClientInspector from "../components/ClientInspector";
 import { money, percent } from "../data/format";
+import { clientLifetimeValue } from "../data/finance";
 import {
   CLIENT_FILTERS,
   countClientFilters,
@@ -161,6 +162,17 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
     [clients, jobs, invoices, payments]
   );
 
+  /* Vlna 18 - CLV prediction per klient: historicky revenue + konzervativni
+     odhad zbyvajici hodnoty. Aktivni klient s vysokym predicted CLV dostane
+     v seznamu zvyrazneny chip pro snadne prioritizovani. */
+  const clvByClientId = useMemo(() => {
+    const map = new Map();
+    for (const row of clientLifetimeValue(invoices, clients)) {
+      map.set(String(row.clientId), row);
+    }
+    return map;
+  }, [invoices, clients]);
+
   const filterCounts = useMemo(
     () => countClientFilters(enrichedClients),
     [enrichedClients]
@@ -295,6 +307,9 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
               const kontakt = kontaktKlienta(c);
               const mesto = mestoKlienta(c);
               const hasValue = fin.paidTotal > 0 || fin.unpaidTotal > 0 || fin.jobCount > 0;
+              const clv = clvByClientId.get(String(c.id)) || null;
+              /* aktivni klient s vysokou predikci = vizualne zvyrazneny chip */
+              const clvHigh = clv && clv.status === "active" && clv.predictedClv >= 100000;
               return (
                 <button
                   type="button"
@@ -331,6 +346,17 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
                       {fin.activeJobCount > 0 ? (
                         <span className="ltv-chip ltv-chip--active">
                           {fin.activeJobCount} active {fin.activeJobCount === 1 ? "job" : "jobs"}
+                        </span>
+                      ) : null}
+                      {clv && clv.predictedClv > 0 ? (
+                        <span
+                          className={"ltv-chip " + (clvHigh ? "ltv-chip--clv" : "ltv-chip--clv-dormant")}
+                          title={
+                            "Predicted lifetime value: avg " + money(clv.avgMonthlyRevenue) +
+                            "/month over " + clv.lifespanMonths + " months, status " + clv.status
+                          }
+                        >
+                          Est. lifetime value {money(clv.predictedClv)}
                         </span>
                       ) : null}
                       {!hasValue ? (

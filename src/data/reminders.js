@@ -2,6 +2,8 @@
    (pripomenout klienta). Generuje mailto sablonu a payload aktivity do
    CRM timeline. Cista domena - zadny zapis ani IO. */
 
+import { latePaymentInterest } from "./lateFees.js";
+
 function text(value) {
   return value === null || value === undefined ? "" : String(value).trim();
 }
@@ -318,6 +320,14 @@ export function buildEscalatedReminderEmail(invoice, { clientName, issuerName, t
   const amount = fmtCzk(invoice.castka);
   const due = text(invoice.splatnost).slice(0, 10);
   const linkLines = text(shareLink) ? ["", "View or download the invoice online: " + text(shareLink)] : [];
+  /* Urok z prodleni (cz OZ: repo CNB + 8 pb pro B2B) - orientacni castka
+     motivuje klienta k platbe. Zahrnuje se jen kdyz je interest > 0. */
+  const interestInfo = latePaymentInterest(invoice, { today });
+  const interestLines = interestInfo && interestInfo.interestCzk > 0
+    ? ["", "Please note that late payment interest is accruing on the outstanding amount" +
+       " - approximately " + fmtCzk(interestInfo.interestCzk) + " so far" +
+       " (" + interestInfo.annualRatePct + "% p.a., " + interestInfo.daysLate + " days late)."]
+    : [];
   let subject;
   let lines;
   if (lvl === 2) {
@@ -333,6 +343,7 @@ export function buildEscalatedReminderEmail(invoice, { clientName, issuerName, t
       "",
       "Please arrange the payment within 7 days of this message.",
       "If there is an issue on your end - a missing invoice copy, a bank detail, anything - let me know and I will sort it out right away.",
+      ...interestLines,
       ...linkLines,
       "",
       "Thank you,",
@@ -352,6 +363,7 @@ export function buildEscalatedReminderEmail(invoice, { clientName, issuerName, t
       "Unless the payment is received within 7 days of this message, I will have no choice but to pursue further action to recover the amount due, which may include late payment interest and additional costs.",
       "",
       "I would much rather settle this amicably - if payment is already on its way, please let me know.",
+      ...interestLines,
       ...linkLines,
       "",
       "Regards,",

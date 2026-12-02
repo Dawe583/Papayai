@@ -589,6 +589,19 @@
   color: var(--text-tertiary);
 }
 
+/* CLV prediction chip - zlata pro aktivni klienty s vysokou zivotni hodnotou,
+   aby v seznamu okamzite vyskocili prioritizovani klienti. */
+.ltv-chip--clv {
+  border-color: var(--accent-cyan, var(--accent));
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.ltv-chip--clv-dormant {
+  color: var(--text-secondary, var(--text));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .kanban-card,
   .kanban-card__body,

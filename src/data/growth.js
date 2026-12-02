@@ -456,6 +456,84 @@ export function proposalMetrics(proposals) {
   };
 }
 
+/* Konverzni funnel nabidek: kolik odeslanych nabidek skonci vyhrane/prohrane,
+   jak dlouho trva rozhodnuti a jak si vedou jednotlive cenove pasmo (male/stredni/velke).
+   Ceska praxe: freelancer posila faktury v CZK, male zakazky do cca 25k, stredni do 80k. */
+export function proposalFunnelMetrics(proposals, jobs, options) {
+  const rows = (Array.isArray(proposals) ? proposals : [])
+    .map(normalizeProposal)
+    .filter((p) => p && !p.smazano);
+
+  const opts = options && typeof options === "object" ? options : {};
+  const smallMax = Number.isFinite(Number(opts.smallMax)) && Number(opts.smallMax) > 0 ? Number(opts.smallMax) : 25000;
+  const mediumMax = Number.isFinite(Number(opts.mediumMax)) && Number(opts.mediumMax) > smallMax ? Number(opts.mediumMax) : 80000;
+
+  const emptyBand = () => ({ sent: 0, won: 0, lost: 0, pending: 0, winRate: null });
+  const byValueBand = { small: emptyBand(), medium: emptyBand(), large: emptyBand() };
+
+  let sent = 0;
+  let won = 0;
+  let lost = 0;
+  let pending = 0;
+  let totalPipelineValue = 0;
+  let decisionDaysSum = 0;
+  let decisionDaysCount = 0;
+
+  const bandOf = (castka) => (castka < smallMax ? "small" : castka < mediumMax ? "medium" : "large");
+
+  for (const p of rows) {
+    // draft nikdy neodesel - do funnelu nepatri
+    if (p.stav === "draft") continue;
+    sent += 1;
+    const band = byValueBand[bandOf(p.castka)];
+    band.sent += 1;
+
+    if (p.stav === "approved") {
+      won += 1;
+      band.won += 1;
+    } else if (p.stav === "rejected") {
+      lost += 1;
+      band.lost += 1;
+    } else {
+      pending += 1;
+      band.pending += 1;
+      totalPipelineValue += p.castka;
+    }
+
+    // doba rozhodnuti: odeslani (sentAt) vs rozhodnuti (decidedAt), fallback zmeneno
+    const d = p.data || {};
+    const sentAt = dateOrNull(d.sentAt);
+    const decidedAt = dateOrNull(d.decidedAt) || dateOrNull(p.zmeneno);
+    if ((p.stav === "approved" || p.stav === "rejected") && sentAt && decidedAt) {
+      const a = parseUtcDay(sentAt);
+      const b = parseUtcDay(decidedAt);
+      if (a !== null && b !== null && b >= a) {
+        decisionDaysSum += Math.round((b - a) / MS_PER_DAY);
+        decisionDaysCount += 1;
+      }
+    }
+  }
+
+  const decided = won + lost;
+  const winRate = decided > 0 ? Math.round((won / decided) * 100) : null;
+  for (const key of Object.keys(byValueBand)) {
+    const band = byValueBand[key];
+    const bandDecided = band.won + band.lost;
+    band.winRate = bandDecided > 0 ? Math.round((band.won / bandDecided) * 100) : null;
+  }
+
+  return {
+    sent,
+    won,
+    lost,
+    pending,
+    winRate,
+    avgDaysToDecision: decisionDaysCount > 0 ? Math.round(decisionDaysSum / decisionDaysCount) : null,
+    byValueBand,
+    totalPipelineValue,
+  };
+}
+
 export function contractMetrics(contracts, today = localDate()) {
   const rows = (Array.isArray(contracts) ? contracts : [])
     .map(normalizeContract)

@@ -27,6 +27,8 @@ import {
   writeJobsView,
   wipLimitStatus,
 } from "../data/kanban";
+import { weeklyCapacityAnalysis } from "../data/capacity.js";
+
 import { KANBAN_WIP_LIMITS } from "../components/JobsKanban";
 
 function text(value) {
@@ -104,6 +106,31 @@ function JobRow({ job, klient, workedMinutes, hourlyRate, onInspect }) {
       </span>
       <ChevronRight size={16} aria-hidden="true" />
     </button>
+  );
+}
+
+/* Vlna 18 - pasovy indikator weekly capacity nad seznamem zakazek.
+   Over status zbarveny warning barvou, at je prekmit videt na prvni pohled. */
+function CapacityStrip({ jobs }) {
+  const analysis = useMemo(() => weeklyCapacityAnalysis(jobs), [jobs]);
+  if (analysis.avgWeeklyHours <= 0) return null;
+  const over = analysis.status === "over";
+  const statusText =
+    analysis.status === "over"
+      ? "over capacity"
+      : analysis.status === "balanced"
+        ? "currently balanced"
+        : "under capacity";
+  return (
+    <p
+      className="app-kpi-hint"
+      data-testid="capacity-strip"
+      style={{ margin: "4px 0 10px", color: over ? "var(--warning)" : undefined }}
+    >
+      Weekly capacity: {analysis.avgWeeklyHours}h avg (max {analysis.maxWeeklyHours}h) -{" "}
+      {statusText}
+      {analysis.utilizationPct !== null ? " (" + analysis.utilizationPct + "% committed)" : ""}
+    </p>
   );
 }
 
@@ -385,6 +412,8 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
       </div>
 
       <FocusTimerBar jobs={jobs} onLogSession={logFocusSession} />
+
+      <CapacityStrip jobs={jobs} />
 
       {unbilledQueue.length > 0 && (
         <section className="app-section unbilled-panel" aria-labelledby="unbilled-heading" data-testid="unbilled-panel">

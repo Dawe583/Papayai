@@ -924,6 +924,7 @@ export function StoreProvider({ children }) {
         stav: "approved",
         convertedJobId: jobRecord.id,
         convertedInvoiceId: invoiceRecord ? invoiceRecord.id : null,
+        decidedAt: localDate(now),
       },
     };
     const patchedProposals = patchRecord(dataRef.current.proposals || [], proposalId, proposalPatchInput, now);

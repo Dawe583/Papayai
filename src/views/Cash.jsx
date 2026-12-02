@@ -62,6 +62,7 @@ import { accountantInvoiceRows, accountantPaymentRows, ACCOUNTANT_INVOICE_COLUMN
 import { isdocBatchRows, buildZip } from "../data/isdocBatch";
 import { validateInvoiceForIsdoc, validateInvoicesForIsdoc } from "../data/isdocValidation";
 import { isReminderCandidate, reminderMailto, buildReminderActivity, buildDigestEmail, extractEmail, groupOverdueByClient, sendInvoiceMailto, buildSendInvoiceActivity, resolveClientEmail, reminderEscalationLevel, escalatedReminderMailto } from "../data/reminders";
+import { latePaymentInterest } from "../data/lateFees";
 import { buildShareSnapshot, buildShareLink, pickActiveShare } from "../data/invoiceShares";
 import { activityFields } from "../data/records";
 
@@ -2224,6 +2225,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
               const currency = (f.data && f.data.mena) || "CZK";
               const cena = money(Math.abs(castka(f)), currency);
               const vybrana = f.id ? vybraneFaktury.has(String(f.id)) : false;
+              const interest = poSplatnosti ? latePaymentInterest(f, { today: dnes }) : null;
               return (
                 <div className="app-list-item record-item" key={(f && (f.id || f.cislo)) || i}>
                   {!zaplaceno && f.id ? (
@@ -2252,6 +2254,9 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                         ) : poSplatnosti ? (
                           <span className="record-badge record-badge--overdue">
                             Overdue {due}
+                            {interest && interest.interestCzk > 0 ? (
+                              <span className="app-kpi-hint">{" - +"}{money(interest.interestCzk, "CZK")} late interest accrued</span>
+                            ) : null}
                           </span>
                         ) : due ? (
                           "Due " + due
