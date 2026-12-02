@@ -1,0 +1,21 @@
+# Stale branch archive - 2026-12-02
+# SHAs pred smazanim remote vetvi; obnova: git push origin <sha>:refs/heads/<name>
+
+origin/Plan-Ready 3eb04c29e8508dc7ec814dbef39126b2d4661c8f
+origin/automatizace-final ced9c250a414fa0b483f57ff2681156a35934e22
+origin/chore/quant-database-hardening 1e5f24c4913fe7425f9cc11abad182c240505141
+origin/claude/app-status-check-iqbd13 3a979eede117028aa2f7d1e2b2207a6f6b0e84fa
+origin/claude/app-status-design-workflow-b6htfo acdcfad3798feea9daf1bd29ebe01c2eeefbbdc2
+origin/codex/papayai-reliability 91c85ac75d719a973e81f6ab029990619ab89156
+origin/feat/pc-menu-redesign 89c991cf76596edcdaccf9d1febdafed834bef25
+origin/feature/D85-architecture 17123c8628239754a0daf1ce6a3cb85199fb2b99
+origin/feature/issue-7-pglite 372ecfd50de26ace05aa4a3f2e64a3c0457edf13
+origin/feature/ui-visual-8-final 98bad77162e2c36045ea52bd034cd73e8fc29cd2
+origin/fix/typo-line-height 141b299a872e763436d5c1f1d1efccfb91c8df2c
+origin/gate/layer-d61 6c18c6b46bc9b6267fba2b9886b6a3cf2ff0676f
+origin/gh-pages 3c527f7666c1b3b3b67f19c22956504b5d006e86
+origin/hermes/apple-redesign 70b363545733ba6c06111a163796820e1697ffda
+origin/hermes/upgrade-session abb2819536693423ff42c5014dbcc58f08cab929
+origin/main a94c98684b57875a03c480a6a24c4c085f7c16ca
+origin/opencode/ultra-upgrade-session f9d99298ec850118f9599f090d21b7ad78934a30
+origin/version2 fa5e31646834faa4565d19b54b0035bf887a4e34
