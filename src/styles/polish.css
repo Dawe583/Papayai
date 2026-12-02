@@ -856,3 +856,30 @@
   font-style: italic;
   font-weight: 400;
 }
+
+/* Audit fix: x-axis day tick labels pod sparkline - prvni/prostredni/posledni
+   den, aby bumpy na lince slo priradit ke dnum. */
+.activity-spark-ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Audit fix: chips pro zaznamy z activities kolekce (invoice/payment/activity/note). */
+.activity-source-chip--invoice {
+  color: var(--accent-cyan, var(--cyan));
+  border-color: color-mix(in srgb, var(--accent-cyan, var(--cyan)) 45%, transparent);
+}
+.activity-source-chip--payment {
+  color: var(--success, var(--accent));
+  border-color: color-mix(in srgb, var(--success, var(--accent)) 45%, transparent);
+}
+.activity-source-chip--note {
+  color: var(--violet, var(--accent-2));
+  border-color: color-mix(in srgb, var(--violet, var(--accent-2)) 45%, transparent);
+}

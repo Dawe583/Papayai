@@ -53,6 +53,12 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+/* D104 - rezerva pro update flow v aplikaci: registrace muze pozadat
+   cekajiciho worker, aby prebral kontrolu hned. */
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
 /* D108b - push doruceni ze serveru, kdyz aplikace nebezi. Payload je json
    s title/body; poskozena data se tise ignoruji, zadne vymyslene texty. */
 self.addEventListener("push", (event) => {
@@ -133,8 +139,7 @@ self.addEventListener("fetch", (event) => {
       })
       .catch(() => caches.match(request).then((hit) => {
         if (hit) return hit;
-        if (request.mode === "navigate") return caches.match(new URL("index.html", self.registration.scope).pathname);
-        return Response.error();
+        if (request.mode === "navigate") return caches.match(new URL("index.html", self.registration.scope).href);
       }))
   );
 });

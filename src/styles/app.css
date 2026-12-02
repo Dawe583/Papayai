@@ -613,7 +613,7 @@
 /* Popisky, velka cisla a sparkline */
 .app-big-number {
   display: block;
-  font-size: clamp(var(--font-title), calc(5vw + 0.5rem), 3.25rem);
+  font-size: clamp(var(--font-title), calc(2vw + 0.5rem), 2.25rem);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.03em;

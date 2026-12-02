@@ -42,7 +42,7 @@ export default function FearGreedGauge({ sentiment, loading }) {
   const hasData = value !== null;
 
   const offset = CIRCUMFERENCE * (1 - (hasData ? value / MAX : 0));
-  const fillColor = hasData ? sentimentColor(value) : "var(--accent)";
+  const fillColor = hasData ? sentimentColor(value) : "var(--text-tertiary)";
   const display = hasData ? String(value) : "No data";
   const label = hasData ? sentimentLabel(value) : "";
 
@@ -64,13 +64,15 @@ export default function FearGreedGauge({ sentiment, loading }) {
   }
   const ariaLabel = parts.filter(Boolean).join(", ");
 
-  /* Segmenty pasem pres cely obvod: kazde pasmo presne svuj dil. */
+  /* Segmenty pasem pres cely obvod: kazde pasmo presne svuj dil.
+     Bez dat se pasma vykresli neutralne sede, aby gauge nevypadal jako
+     realna mereni (barevne zony bez cisla imitovaly ziva data). */
   const segmenty = [];
   let zacatek = 0;
   for (const zone of ZONES) {
     const dil = (zone.to - zacatek) / MAX;
     segmenty.push({
-      color: zone.color,
+      color: hasData ? zone.color : "var(--text-tertiary)",
       delka: Math.max(CIRCUMFERENCE * dil - 2, 0),
       posun: -CIRCUMFERENCE * (zacatek / MAX),
     });

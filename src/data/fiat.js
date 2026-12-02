@@ -1,6 +1,9 @@
-/* D89 - kurzy fiat men z verejneho Frankfurter API, bez klice. */
+/* D89 - kurzy fiat men z verejneho Frankfurter API, bez klice.
+   Prima adresa api.frankfurter.dev/v1: stara api.frankfurter.app presmerovava
+   301 a preflight pres redirect bez CORS hlavicek browser zablokuje
+   (produkcni converter CORS), takze kurzy nikdy nedorazily. */
 const API =
-  "https://api.frankfurter.app/latest?from=USD&to=CZK,EUR,GBP";
+  "https://api.frankfurter.dev/v1/latest?from=USD&to=CZK,EUR,GBP";
 const HISTORICAL_API = "https://api.frankfurter.dev/v2";
 
 function validDay(value) {

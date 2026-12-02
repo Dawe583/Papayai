@@ -33,6 +33,12 @@ export default function BigNumber({
   const valClass = ["stat-card__value app-big-number", valueClassName]
     .filter(Boolean)
     .join(" ");
+  /* Dlouhe castky s nedelitelnou mezerou ('CZK 118,000') se v uzke KPI karte
+     lamou uprostred cisla. Font proto plynule zmensujeme s delkou textu -
+     do 7 znaku plna velikost, pak ubytek umerny previsu. */
+  const shrink = display.length > 7 ? Math.max(0.55, 7 / display.length) : 1;
+  const valStyle = shrink < 1 ? { fontSize: shrink + "em" } : undefined;
+
 
   return (
     <div className={cardClass}>
@@ -44,7 +50,7 @@ export default function BigNumber({
         ) : null}
         {label}
       </div>
-      <div className={valClass}>{display}</div>
+      <div className={valClass} style={valStyle}>{display}</div>
       {hint ? <div className="stat-card__hint">{hint}</div> : null}
     </div>
   );

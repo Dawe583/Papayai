@@ -207,3 +207,15 @@ test("pokryti celeho tydne vcetne hranicnich dnu", () => {
   assert.equal(digest.income.current, 200);
   assert.equal(digest.income.previous, 200);
 });
+
+test("weeklyDigest: topClient se rozlisi pres zakazka->job.klient kdyz primy klient chybi", () => {
+  const weekAgo = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
+  const data = {
+    clients: [{ id: "c1", jmeno: "Firma ABC" }],
+    jobs: [{ id: "j1", klient: "c1" }],
+    payments: [{ id: "p1", castka: 22000, datum: weekAgo, zakazka: "j1" }],
+    deadlines: [], activities: [], invoices: [],
+  };
+  const out = weeklyDigest(data);
+  assert.equal(out.topClient && out.topClient.name, "Firma ABC");
+});

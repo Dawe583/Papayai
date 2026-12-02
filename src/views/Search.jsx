@@ -5,6 +5,8 @@ import { Search as SearchIcon, X } from "lucide-react";
 import EmptyState from "../components/EmptyState";
 import { useStore } from "../data/store";
 import { useDebounced } from "../data/hooks";
+import { useMarkets } from "../data/marketHooks";
+import { formatPrice } from "../data/format";
 
 const LIMIT = 30;
 
@@ -27,6 +29,7 @@ function textOf(row, fields) {
 
 export default function Search() {
   const { data } = useStore();
+  const { markets } = useMarkets();
   const [query, setQuery] = useState("");
   /* Vysledky se spousti az po 200 ms od posledniho stisku, pole reaguje hned. */
   const debounced = useDebounced(query, 200);
@@ -52,11 +55,39 @@ export default function Search() {
         total += items.length;
       }
     }
+    /* Mince z trzniho polleru jako deep-link karty na coin detail. Bez minci
+       by hledani 'bitcoin' vracelo nulu prestoze sekce Markets je plna. */
+    const seznamTrhu = Array.isArray(markets) ? markets : [];
+    const coinItems = seznamTrhu
+      .filter((coin) => {
+        if (!coin) return false;
+        return [coin.id, coin.symbol, coin.name].some(
+          (hodnota) => hodnota != null && String(hodnota).toLowerCase().includes(needle)
+        );
+      })
+      .slice(0, 8)
+      .map((coin) => ({
+        key: "coin-" + String(coin.id),
+        id: coin.id,
+        symbol: coin.symbol,
+        name: coin.name,
+        price: coin.current_price,
+      }));
+    if (coinItems.length) {
+      found.push({ key: "coins", label: "Coins", items: coinItems });
+    }
     return found;
-  }, [data, needle]);
+  }, [data, needle, markets]);
 
   const count = groups.reduce((sum, group) => sum + group.items.length, 0);
   const clear = () => setQuery("");
+
+  /* Mince se ridi hashem #coin/<id>, stejne jako watchlist a markets. */
+  const openCoin = (id) => {
+    if (id !== undefined && id !== null) {
+      window.location.hash = "#coin/" + id;
+    }
+  };
 
   return (
     <div className="app-section">
@@ -103,11 +134,25 @@ export default function Search() {
               <h2>{group.label}</h2>
             </div>
             <div className="app-list">
-              {group.items.map((item) => (
-                <div className="app-list-item" key={item.key}>
-                  <div className="app-list-main">{item.text}</div>
-                </div>
-              ))}
+              {group.key === "coins"
+                ? group.items.map((item) => (
+                    <div className="app-list-item" key={item.key}>
+                      <button
+                        type="button"
+                        className="app-nav-btn search-coin-link"
+                        onClick={() => openCoin(item.id)}
+                      >
+                        <span className="crypto-card__symbol">{item.symbol}</span>
+                        <span className="crypto-card__name">{item.name}</span>
+                        <strong className="crypto-card__price">{formatPrice(item.price)}</strong>
+                      </button>
+                    </div>
+                  ))
+                : group.items.map((item) => (
+                    <div className="app-list-item" key={item.key}>
+                      <div className="app-list-main">{item.text}</div>
+                    </div>
+                  ))}
             </div>
           </section>
         ))

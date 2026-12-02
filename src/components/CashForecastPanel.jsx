@@ -558,7 +558,7 @@ export default function CashForecastPanel({ userId, scopeLoaded, payments, invoi
                 </div>
                 {activePreset && scenarioResult ? (
                   <p
-                    className={scenarioResult.endBalance !== null && scenarioResult.endBalance < 0
+                    className={(scenarioResult.endBalance !== null && scenarioResult.endBalance < 0) || (scenarioResult.deltaVsBaseline !== null && scenarioResult.deltaVsBaseline < 0)
                       ? "cash-forecast__scenario-result cash-forecast__diff--negative"
                       : "cash-forecast__scenario-result cash-forecast__diff--positive"}
                   >

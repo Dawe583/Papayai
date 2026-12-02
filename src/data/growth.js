@@ -387,7 +387,9 @@ export function normalizeLead(row) {
   const d = copyObj(row.data);
   const stavRaw = trimStr(row.stav ?? d.stav ?? "new").toLowerCase();
   const stav = LEAD_STATUSES.includes(stavRaw) ? stavRaw : "new";
-  const rawVal = row.hodnota ?? d.hodnota ?? 0;
+  /* Seedy starsich verzi ukladaly hodnotu leadu do castka/value - tolerantni
+     fallback, jinak funnel ukazuje CZK 0 prestoze leadi castku maji. */
+  const rawVal = row.hodnota ?? d.hodnota ?? row.castka ?? d.castka ?? row.value ?? d.value ?? 0;
   const parsedVal = Number(rawVal);
   const hodnota = Number.isFinite(parsedVal) && parsedVal >= 0 ? parsedVal : 0;
 
@@ -481,18 +483,27 @@ export function proposalFunnelMetrics(proposals, jobs, options) {
 
   const bandOf = (castka) => (castka < smallMax ? "small" : castka < mediumMax ? "medium" : "large");
 
+  /* Hodnoty v jednotlivych bucketech - UI je ukazuje pod kazdym krokem
+     funnelu, drive se rendrovalo money(0) pro vsechno krome pending. */
+  let sentValue = 0;
+  let wonValue = 0;
+  let lostValue = 0;
+
   for (const p of rows) {
     // draft nikdy neodesel - do funnelu nepatri
     if (p.stav === "draft") continue;
     sent += 1;
+    sentValue += p.castka;
     const band = byValueBand[bandOf(p.castka)];
     band.sent += 1;
 
     if (p.stav === "approved") {
       won += 1;
+      wonValue += p.castka;
       band.won += 1;
     } else if (p.stav === "rejected") {
       lost += 1;
+      lostValue += p.castka;
       band.lost += 1;
     } else {
       pending += 1;
@@ -527,6 +538,9 @@ export function proposalFunnelMetrics(proposals, jobs, options) {
     won,
     lost,
     pending,
+    sentValue,
+    wonValue,
+    lostValue,
     winRate,
     avgDaysToDecision: decisionDaysCount > 0 ? Math.round(decisionDaysSum / decisionDaysCount) : null,
     byValueBand,

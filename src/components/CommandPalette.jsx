@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BriefcaseBusiness,
   CalendarClock,
+  Coins,
   FileText,
   Moon,
   Plus,
@@ -13,7 +14,8 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { money } from "../data/format";
+import { formatPrice, money } from "../data/format";
+import { useMarkets } from "../data/marketHooks";
 import { lockScroll } from "../data/scrollLock";
 
 const PHASE_LABELS = [
@@ -56,6 +58,10 @@ export default function CommandPalette({
   onNavigate,
   onToggleTheme,
 }) {
+  /* Trhy sdili poller s Markets view - bez nich by hledani bitcoin vracelo
+     nulu prestoze sekce Markets data ma. Polling bezi jen pri otevrene
+     palete, zavrena paleta odebirani ukonci. */
+  const { markets } = useMarkets(60000, open);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef(null);
@@ -307,8 +313,38 @@ export default function CommandPalette({
       out.push({ key: "invoices", label: "Invoices", items: invoiceItems });
     }
 
+    /* 7. Mince z trznich dat jako deep-link karty na coin detail. */
+    const coinItems = (Array.isArray(markets) ? markets : [])
+      .filter((coin) => {
+        if (!coin) return false;
+        return matches(
+          [coin.id, coin.symbol, coin.name].map((hodnota) => text(hodnota)).join(" ")
+        );
+      })
+      .slice(0, needle ? 6 : 0)
+      .map((coin) => {
+        const name = text(coin.name).trim() || text(coin.id) || "Coin";
+        const ticker = text(coin.symbol).toUpperCase();
+        return {
+          id: "coin-" + coin.id,
+          title: name,
+          subtitle: ticker || "Crypto asset",
+          meta: formatPrice(coin.current_price),
+          tone: "amber",
+          icon: Coins,
+          /* Detail mince se ridi hashem #coin/<id>, stejne jako z watchlistu. */
+          run: () => {
+            window.location.hash = "#coin/" + coin.id;
+          },
+        };
+      });
+
+    if (coinItems.length > 0) {
+      out.push({ key: "coins", label: "Coins", items: coinItems });
+    }
+
     return out;
-  }, [open, query, screens, data, mode, clientsById, jobsById, onNavigate, onToggleTheme]);
+  }, [open, query, screens, data, markets, mode, clientsById, jobsById, onNavigate, onToggleTheme]);
 
   const flatItems = useMemo(() => {
     const list = [];

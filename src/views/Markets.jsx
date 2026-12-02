@@ -84,7 +84,7 @@ export default function Markets() {
           jak stara data jsou. */}
       {error && markets ? (
         <p className="app-kpi-hint" role="status">
-          Live data unavailable — showing cached values{updatedAt ? ` from ${new Date(updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}.
+          Live data unavailable - showing cached values{updatedAt ? ` from ${new Date(updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}.
         </p>
       ) : null}
 

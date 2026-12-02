@@ -137,7 +137,7 @@ export function monthEndChecklist(data, options = {}) {
       "expense-coverage",
       "Record month expenses",
       monthExpenses.length
-        ? `${monthExpenses.length} expense ${monthExpenses.length === 1 ? "payment" : "payments"} this month (uncategorized - orientacni)`
+        ? `${monthExpenses.length} expense ${monthExpenses.length === 1 ? "payment" : "payments"} this month (uncategorized - estimate only)`
         : "No expenses recorded this month",
       monthExpenses.length ? "done" : "na",
       monthExpenses.length,

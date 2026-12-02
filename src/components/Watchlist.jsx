@@ -43,10 +43,10 @@ export default function Watchlist({ markets, onSelect }) {
   return (
     <div className="crypto-card" aria-label="Watchlist">
       {watched.map((m) => (
-        <div className="crypto-card__item" key={m.id}>
+        <div className="crypto-card__item watchlist-row" key={m.id}>
           <button
             type="button"
-            className="app-nav-btn"
+            className="app-nav-btn watchlist-row__main"
             onClick={() => (onSelect ? onSelect(m) : undefined)}
           >
             <span className="crypto-card__symbol">{m.symbol}</span>
@@ -56,7 +56,7 @@ export default function Watchlist({ markets, onSelect }) {
           </button>
           <button
             type="button"
-            className="app-nav-btn"
+            className="app-nav-btn watchlist-row__remove"
             onClick={() => toggleWatch(m.id)}
             aria-label={"Remove " + (m.symbol || "coin") + " from watchlist"}
           >

@@ -1,7 +1,7 @@
 /* D88 - převodník mincí nad předanými trhy. Nic se nevymýšlí, vše se počítá
    z coinOptions(markets). UI anglicky, komentáře česky. Žádné zakázané pomlcky ani CJK. */
 import { useEffect, useState } from "react";
-import { coinOptions, convert, parseAmount, rate } from "../data/converter";
+import { coinOptions, convert, fiatUsdPrice, parseAmount, rate } from "../data/converter";
 import { formatPrice } from "../data/format";
 import { ArrowRight } from "lucide-react";
 
@@ -45,9 +45,15 @@ function CoinSelect({ label, value, options, onChange }) {
   );
 }
 
-export default function Converter({ markets }) {
+export default function Converter({ markets, usdToCzk }) {
   const coins = coinOptions(markets);
-  const options = [USD_OPTION, ...coins];
+  /* CZK jako fiat cil: usdToCzk je pocet CZK za 1 USD z frankfurter mechanismu,
+     fiatUsdPrice prevede na USD za 1 CZK. Bez kurzu se CZK v nabidce neobjevi. */
+  const czkPrice = fiatUsdPrice(usdToCzk);
+  const fiatOptions = czkPrice == null
+    ? [USD_OPTION]
+    : [USD_OPTION, { id: "czk", symbol: "CZK", name: "Czech Koruna", price: czkPrice }];
+  const options = [...fiatOptions, ...coins];
   const btc = coins.find((coin) => coin.symbol === "BTC");
   const initialFrom = btc ? btc.id : coins.length > 0 ? coins[0].id : USD_OPTION.id;
 

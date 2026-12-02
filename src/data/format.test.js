@@ -202,7 +202,7 @@ test("formatPrice: decimals adapt to the size of the price", () => {
   assert.equal(formatPrice(5), "$5.00");
   assert.equal(formatPrice(99.99), "$99.99");
   assert.equal(formatPrice(150), "$150");
-  assert.equal(formatPrice(1234.56), "$1235");
+  assert.equal(formatPrice(1234.56), "$1,235");
 });
 
 test("formatPrice: the 1 and 100 boundaries belong to the shorter form", () => {

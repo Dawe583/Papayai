@@ -69,7 +69,7 @@ function posledniDny(pocet) {
 }
 
 // Denni pocty z kazdeho realneho data; dny bez zaznamu zustavaji nula.
-function denniAktivita(jobs, deadlines, promises, dny) {
+function denniAktivita(jobs, deadlines, promises, dny, activities) {
   const index = {};
   dny.forEach((klic, i) => {
     index[klic] = i;
@@ -82,11 +82,14 @@ function denniAktivita(jobs, deadlines, promises, dny) {
   for (const j of jobs) pricist(j && j.termin);
   for (const u of deadlines) pricist(u && u.deadline);
   for (const p of promises) pricist(p && (p.termin || p.datum || p.deadline));
+  // Audit fix: activities kolekce (invoice created, payment received) se do
+  // trendu zapocitava podle sveho data - drive byla ignorovana.
+  for (const a of seznam(activities)) pricist(a && (a.datum || a.kdy || a.zmeneno));
   return hodnoty;
 }
 
 // Vsechny datovane zaznamy serazene sestupne.
-function casovaOsa(jobs, deadlines, promises) {
+function casovaOsa(jobs, deadlines, promises, activities) {
   const polozky = [];
   /* Fallback key bez id: datum samo kolizuje pro dva zaznamy ve stejny den,
      proto se prida pozice v seznamu - vzdy unikatni React key (review views). */
@@ -126,6 +129,28 @@ function casovaOsa(jobs, deadlines, promises) {
       cas,
     });
   });
+  /* Audit fix: activities kolekce (invoice_created, payment_received, ...) se
+     zapoji do unified timeline. Label z textu/popisu, zdroj z typu zaznamu. */
+  seznam(activities).forEach((a, i) => {
+    const raw = a && (a.datum || a.kdy || a.zmeneno);
+    const datum = den(raw);
+    const cas = Date.parse(String(raw || ""));
+    if (!datum || !Number.isFinite(cas)) return;
+    const typ = String((a && (a.typ || a.druh)) || "activity").toLowerCase();
+    const source =
+      typ.indexOf("invoice") >= 0 ? "Invoice"
+      : typ.indexOf("payment") >= 0 ? "Payment"
+      : typ.indexOf("job") >= 0 ? "Job"
+      : typ.indexOf("note") >= 0 ? "Note"
+      : "Activity";
+    polozky.push({
+      id: "act-" + (a && a.id ? String(a.id) : datum + "-" + i),
+      datum,
+      label: String(prvni(a, "text", "popis", "nazev") || "Activity"),
+      source,
+      cas,
+    });
+  });
   polozky.sort((a, b) => b.cas - a.cas);
   return polozky.slice(0, 20);
 }
@@ -136,7 +161,7 @@ export default function Activity() {
   const jobs = aktivni(data && data.jobs);
   const deadlines = aktivni(data && data.deadlines);
   const promises = aktivni(data && data.promises);
-
+  const activities = aktivni(data && data.activities);
   const tydnyZacatek = zacatekOkna(7);
   const dnesniKlic = dnes();
   // Hotova prace: faze >= 5 a datum dokonceni spada do poslednich sedmi dni.
@@ -151,10 +176,10 @@ export default function Activity() {
   const splneneSliby = promises.filter((p) => Boolean(p && p.splneno)).length;
 
   const dny = posledniDny(14);
-  const trend = denniAktivita(jobs, deadlines, promises, dny);
-  const osa = casovaOsa(jobs, deadlines, promises);
+  const trend = denniAktivita(jobs, deadlines, promises, dny, activities);
+  const osa = casovaOsa(jobs, deadlines, promises, activities);
 
-  const celkemZaznamu = jobs.length + deadlines.length + promises.length;
+  const celkemZaznamu = jobs.length + deadlines.length + promises.length + activities.length;
   const prazdno = celkemZaznamu === 0;
 
   if (prazdno) {
@@ -230,6 +255,13 @@ export default function Activity() {
         <div className="activity-spark-caption">
           <span>{dny[0] + " - " + dny[dny.length - 1]}</span>
           <span>{trend.reduce((a, b) => a + b, 0) + " dated items"}</span>
+        </div>
+        {/* Audit fix: x-axis day labels - prvni/prostredni/posledni den, aby
+            slo precist ke kterym dnum bumpy na lince patri. */}
+        <div className="activity-spark-ticks" aria-hidden="true">
+          <span>{dny[0].slice(5)}</span>
+          <span>{dny[Math.floor(dny.length / 2)].slice(5)}</span>
+          <span>{dny[dny.length - 1].slice(5)}</span>
         </div>
       </section>
 

@@ -312,7 +312,7 @@ function InsightsForUser({ userId }) {
   /* Rocni prijmy per klient: koncentracni riziko - freelancer nesmi zaviset
      na jednom klientovi pres 50 %. Zaklad pro danove priznani. */
   const rocniKlienti = useMemo(
-    () => clientYearlySummary(platby, new Date().getFullYear()).slice(0, 5),
+    () => clientYearlySummary(platby, new Date().getFullYear(), jobs).slice(0, 5),
     [platby]
   );
   /* Rozpad nakladu podle kategorii za aktualni rok: freelancer vidi na prvni
@@ -414,7 +414,12 @@ function InsightsForUser({ userId }) {
     [data]
   );
   const mrr = useMemo(
-    () => (data ? mrrAnalysis(data.invoices || [], data.contracts || [], data.payments || [], {}) : null),
+    () => (data ? mrrAnalysis(data.invoices || [], data.contracts || [], data.payments || [], {
+      clientName: (id) => {
+        const hit = seznam(data.clients).find((c) => c && String(c.id) === String(id));
+        return hit ? String(hit.jmeno || (hit.data && hit.data.jmeno) || "").trim() || null : null;
+      },
+    }) : null),
     [data]
   );
   /* Ziskovost klientu: margin pres zakazky - kdo realne vydelava a kdo zere. */

@@ -122,7 +122,12 @@ export function formatPrice(value) {
   if (!Number.isFinite(n)) return NOT_RECORDED;
   const abs = Math.abs(n);
   const digits = abs < 1 ? 4 : abs < 100 ? 2 : 0;
-  return `$${n.toFixed(digits)}`;
+  /* Tisicove oddelovace jako money() - "$13,914" misto "$13914" (audit vlna 24).
+     male castky (<1) drzi 4 desetinne pro presnost altcoinu. */
+  return "$" + n.toLocaleString("en-US", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
 }
 
 /* Trzni kapitalizace jako zkracena castka, napr. 1.2T nebo 890M. */

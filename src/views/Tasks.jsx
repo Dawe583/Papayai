@@ -411,10 +411,18 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
 
   const rychlePridatTermin = (event) => {
     event.preventDefault();
-    const payload = quickDeadlinePayload(quickTitle, quickDate);
+    /* Audit fix: Enter v textovem inputu muze obejit commit native date inputu
+       (WebKit commituje az na blur), state tak muze byt stale. Cteme primo
+       z DOM jako fallback, jinak vznikl deadline bez data ("No date"). */
+    const formEl = event.currentTarget;
+    const domDate = formEl && formEl.querySelector ? formEl.querySelector(".quick-add-bar__date") : null;
+    const domTitle = formEl && formEl.querySelector ? formEl.querySelector(".quick-add-bar__input") : null;
+    const effDate = (domDate && domDate.value) || quickDate;
+    const effTitle = (domTitle && domTitle.value) || quickTitle;
+    const payload = quickDeadlinePayload(effTitle, effDate);
     if (!payload) {
       setQuickError(
-        quickTitle.trim() === ""
+        effTitle.trim() === ""
           ? "Type a deadline title first."
           : "Choose a valid due date."
       );

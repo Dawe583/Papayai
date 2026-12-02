@@ -263,7 +263,10 @@
   text-align: center;
 }
 
-/* Odstiny bunky podle zmeny hodnoty, citelny kontrast v obou rezimech. */
+/* Odstiny bunky podle zmeny hodnoty, citelny kontrast v obou rezimech.
+   Sjednoceno na red/green semantiku tabulky trhu: rust je vzdy --success,
+   pokles vzdy --danger. Slabse pohyby tlumi opacity, silne jsou sytou barvou,
+   takze nedochazi ke kolizi pale blue vs salmon-pink jako driv. */
 .heat-strong-up {
   background: var(--success);
   color: var(--on-positive, #090b10);
@@ -271,7 +274,7 @@
 }
 
 .heat-up {
-  background: var(--accent-blue);
+  background: color-mix(in srgb, var(--success) 55%, var(--surface-3));
   color: var(--on-positive, #090b10);
 }
 
@@ -281,7 +284,7 @@
 }
 
 .heat-down {
-  background: var(--danger);
+  background: color-mix(in srgb, var(--danger) 60%, var(--surface-3));
   color: var(--on-danger, #ffffff);
 }
 
@@ -292,6 +295,17 @@
   box-shadow: inset 0 0 0 2px var(--red);
 }
 
+/* Fallback pro prohlizece bez color-mix: slabsi rust/pokles prevezme
+   plny token, kontrast textu zustava diky on-positive/on-danger. */
+@supports not (background: color-mix(in srgb, red 50%, white)) {
+  .heat-up {
+    background: var(--success);
+  }
+  .heat-down {
+    background: var(--danger);
+  }
+}
+
 .heatmap-symbol {
   max-width: 100%;
   overflow: hidden;
@@ -300,6 +314,58 @@
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Nativni krizek inputu type="search" se schova, jinak by sedel vedle
+   vlastniho clear tlacitka jako dvojity ovladac nad sebou. */
+.market-search__input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+/* Radek ve watchlistu: hlavni tlacitko a inline krizek vedle sebe.
+   Bez pevneho layoutu se remove rozpadlo pod polozku jako full-width bar. */
+.crypto-card__item.watchlist-row {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: var(--s1, 8px);
+  min-width: 0;
+}
+
+.watchlist-row__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s2, 16px);
+}
+
+.watchlist-row__remove {
+  flex: 0 0 auto;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch, 44px);
+  min-width: var(--touch, 44px);
+  min-height: var(--touch, 44px);
+}
+
+/* sentiment.css dava kazdemu .crypto-card .app-nav-btn width 100%, cimz se
+   krizek roztahoval pod polozku do full-width baru. Zde ho vracime na ctverec. */
+.crypto-card .app-nav-btn.watchlist-row__remove {
+  width: var(--touch, 44px);
+}
+
+/* Deep-link radek mince ve Search view, sdili vizual s market vysledky. */
+.search-coin-link {
+  display: flex;
+  align-items: center;
+  gap: var(--s2, 16px);
+  width: 100%;
+  text-align: left;
 }
 
 .heatmap-change {

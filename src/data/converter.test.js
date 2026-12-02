@@ -3,7 +3,7 @@
    Spusteni: node --test src/data/converter.test.js */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { convert, rate, parseAmount, coinOptions } from "./converter.js";
+import { convert, rate, parseAmount, coinOptions, fiatUsdPrice } from "./converter.js";
 
 /* --- convert --- */
 
@@ -123,4 +123,22 @@ test("coinOptions: missing list is an empty list", () => {
   assert.deepEqual(coinOptions(undefined), []);
   assert.deepEqual(coinOptions({}), []);
   assert.deepEqual(coinOptions([]), []);
+});
+
+/* --- fiatUsdPrice --- */
+
+test("fiatUsdPrice: inverts a positive USD-to-fiat rate", () => {
+  assert.equal(fiatUsdPrice(25), 0.04);
+  assert.equal(fiatUsdPrice(1), 1);
+  assert.ok(Math.abs(fiatUsdPrice(23.456) - 1 / 23.456) < 1e-12);
+});
+
+test("fiatUsdPrice: zero, negative or invalid rate returns null", () => {
+  assert.equal(fiatUsdPrice(0), null);
+  assert.equal(fiatUsdPrice(-25), null);
+  assert.equal(fiatUsdPrice(null), null);
+  assert.equal(fiatUsdPrice(undefined), null);
+  assert.equal(fiatUsdPrice("25"), null);
+  assert.equal(fiatUsdPrice(NaN), null);
+  assert.equal(fiatUsdPrice(Infinity), null);
 });

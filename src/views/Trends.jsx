@@ -35,6 +35,9 @@ export default function Trends() {
         if (trendingResult.status === "fulfilled") setTrending(trendingResult.value);
         if (categoriesResult.status === "fulfilled") setCategories(categoriesResult.value);
         setProblem(vysledky.some((vysledek) => vysledek.status === "rejected"));
+        /* Loading musi skoncit bez ohledu na vysledek - jinak sentiment gauge a
+           trending list zustanou navzdy ve stavu Loading i pri uspesnych datech. */
+        setLoading(false);
       }
     );
 

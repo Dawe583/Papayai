@@ -40,7 +40,11 @@ export function mrrAnalysis(invoices, contracts, payments, options = {}) {
     contractMrr += monthly;
     contractCount += 1;
     if (norm.klient) contractClients.add(String(norm.klient));
-    topContracts.push({ clientId: norm.klient, clientName: norm.nazev || norm.klient || "Contract", monthlyValue: Math.round(monthly) });
+    const clientNameLookup = typeof options.clientName === "function" ? options.clientName : null;
+    const resolvedName = clientNameLookup && norm.klient ? clientNameLookup(norm.klient) : null;
+    /* Nazev smlouvy ma prednost; pak resolvovane jmeno klienta z kolekce; az nakonec
+       surove id - jinak UI ukazuje "c4"/"c2" misto jmen (audit vlna 24). */
+    topContracts.push({ clientId: norm.klient, clientName: norm.nazev || resolvedName || norm.klient || "Contract", monthlyValue: Math.round(monthly) });
   }
   contractMrr = Math.round(contractMrr);
   topContracts.sort((a, b) => b.monthlyValue - a.monthlyValue);

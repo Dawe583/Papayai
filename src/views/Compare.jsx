@@ -107,7 +107,7 @@ export default function Compare() {
           </div>
 
           <div className="compare-indicators">
-            <IndicatorPanel prices={pricesA} />
+            <IndicatorPanel prices={pricesA} symbol={symbol(seznam, coinA)} />
           </div>
         </>
       )}

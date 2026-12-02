@@ -1753,3 +1753,18 @@ test("clientOnboardingAudit: neaktivni klient bez historie se nehlasi", () => {
  const out = clientOnboardingAudit(clients, { invoices: [] });
  assert.equal(out.length, 0);
 });
+
+test("clientYearlySummary: rozlisuje klienta pres zakazka->job.klient", () => {
+  const jobs = [{ id: "j1", klient: "Firma ABC" }];
+  const payments = [{ id: "p1", castka: 5000, datum: "2026-03-01", zakazka: "j1" }];
+  const out = clientYearlySummary(payments, 2026, jobs);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].klient, "Firma ABC");
+});
+
+test("clientYearlySummary: primy klient ma prednost pred zakazka resoluci", () => {
+  const jobs = [{ id: "j1", klient: "Pres Zakazku" }];
+  const payments = [{ id: "p1", castka: 5000, datum: "2026-03-01", zakazka: "j1", klient: "Primo" }];
+  const out = clientYearlySummary(payments, 2026, jobs);
+  assert.equal(out[0].klient, "Primo");
+});

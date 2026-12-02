@@ -491,3 +491,29 @@ test("proposalFunnelMetrics: empty state vraci nuly a null metriky", () => {
   );
   assert.equal(deleted.sent, 0);
 });
+
+test("proposalFunnelMetrics: hodnoty bucketu nepropadavaji - sent/won/lost/pending amounts", () => {
+  /* Audit fix: UI ukazovalo CZK 0 ve vsech krocich funnelu krome pending,
+     protoze se castky nepocitaly. Schema stavu je draft/sent/approved/rejected,
+     sent bez rozhodnuti se vyskytuje jako pending bucket s realnou hodnotou. */
+  const proposals = [
+    funnelProposal("s1", "sent", 40000),
+    funnelProposal("s2", "sent", 60000),
+    funnelProposal("w1", "approved", 120000),
+    funnelProposal("l1", "rejected", 25000),
+  ];
+  const out = proposalFunnelMetrics(proposals, []);
+  assert.equal(out.sentValue, 245000);
+  assert.equal(out.wonValue, 120000);
+  assert.equal(out.lostValue, 25000);
+  assert.equal(out.totalPipelineValue, 100000);
+});
+
+test("normalizeLead: hodnota pada do castka/value klice starsich seedu", () => {
+  /* Audit fix: seedy pouzivaly castka misto hodnota - funnel leadu pak
+     ukazoval CZK 0 i pri castkach 20-80k. */
+  const lead = normalizeLead({ id: "lx", jmeno: "A", stav: "contacted", castka: 50000 });
+  assert.equal(lead.hodnota, 50000);
+  const lead2 = normalizeLead({ id: "ly", jmeno: "B", value: 30000 });
+  assert.equal(lead2.hodnota, 30000);
+});

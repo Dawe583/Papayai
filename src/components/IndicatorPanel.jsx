@@ -32,16 +32,24 @@ function rsiText(value) {
   return value.toFixed(1);
 }
 
-export default function IndicatorPanel({ prices }) {
+export default function IndicatorPanel({ prices, symbol }) {
   const smaValue = latest(prices, sma, PERIOD);
   const emaValue = latest(prices, ema, PERIOD);
   const rsiValue = latest(prices, rsi, PERIOD);
 
+  /* Symbol mince v hlavicce panelu - bez nej hodnoty SMA/EMA/RSI nedavaly
+     najevo, ke kteremu ze dvou srovnavanych coinu patri. */
+  const ticker = typeof symbol === "string" && symbol ? symbol.toUpperCase() : "";
+  const title = ticker ? "Indicators " + ticker : "Technical indicators";
+
   return (
-    <div className="indicator-panel" style={PANEL_STYLE} role="group" aria-label="Technical indicators">
-      <StatTile label="SMA 14" value={formatPrice(smaValue)} />
-      <StatTile label="EMA 14" value={formatPrice(emaValue)} />
-      <StatTile label="RSI 14" value={rsiText(rsiValue)} hint={rsiBand(rsiValue)} />
+    <div className="indicator-panel-wrap">
+      <h3 className="indicator-panel__title app-label">{title}</h3>
+      <div className="indicator-panel" style={PANEL_STYLE} role="group" aria-label={title}>
+        <StatTile label="SMA 14" value={formatPrice(smaValue)} />
+        <StatTile label="EMA 14" value={formatPrice(emaValue)} />
+        <StatTile label="RSI 14" value={rsiText(rsiValue)} hint={rsiBand(rsiValue)} />
+      </div>
     </div>
   );
 }

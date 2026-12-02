@@ -910,8 +910,15 @@ export function duplicateInvoiceNumbers(invoices = []) {
    nezavisi na jednom klientovi pres 50 %. share je podil na celkovych prijmech
    v roce, serazeno desc podle castky. Platby bez klienta padaji do prazdneho
    bucketu - neztraceji se, uctarne se hlasi zvlast. */
-export function clientYearlySummary(payments = [], year) {
+export function clientYearlySummary(payments = [], year, jobs = []) {
   const targetYear = String(year || new Date().getFullYear());
+  /* Platba vetsinou nema klienta primo - vazba jde pres zakazka (job id).
+     Bez rozliseni pres jobs spadly takove platby do bucketu "" a UI ukazovalo
+     "(no client) 100%" (audit vlna 24). Stejna konvence jako clientFinancials. */
+  const jobClientById = new Map();
+  for (const j of aktivni(jobs)) {
+    if (j && j.id != null && j.klient) jobClientById.set(String(j.id), text(j.klient));
+  }
   const buckets = new Map();
   let totalAll = 0;
   for (const p of aktivni(payments)) {
@@ -920,7 +927,8 @@ export function clientYearlySummary(payments = [], year) {
     if (!datum || String(datum).slice(0, 4) !== targetYear) continue;
     const amount = amountInCzk(p);
     if (amount === null) continue;
-    const klient = text(p.klient || "");
+    let klient = text(p.klient || "");
+    if (!klient && p.zakazka != null) klient = jobClientById.get(String(p.zakazka)) || "";
     if (!buckets.has(klient)) buckets.set(klient, { klient, paidCzk: 0, paymentCount: 0 });
     const b = buckets.get(klient);
     b.paidCzk += Math.abs(amount);

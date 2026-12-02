@@ -75,7 +75,24 @@ if ("serviceWorker" in navigator) {
     /* import.meta.env existuje jen ve Vite buildu, v esbuild iife je import.meta
        prazdny objekt - prime cteni .env hazi TypeError. Relativni "sw.js" se
        resolvne vuci document base URL, coz zvladne i subpath deploy. */
-    navigator.serviceWorker.register("sw.js").catch((err) => {
+    navigator.serviceWorker.register("sw.js").then((registration) => {
+      /* Update flow: browser sice kontroluje sw.js pri kazdem loadu, ale otevrena
+         session by jinak jela na starem cache donekonecna. Kontrola pri zpetnem
+         focusu okna + kazdou hodinu; novy SW se aktivuje sam diky skipWaiting
+         a clients.claim, proto staci po aktivaci reloadnout pro cerstvou verzi. */
+      const check = () => registration.update().catch(() => {});
+      window.addEventListener("focus", check);
+      setInterval(check, 60 * 60 * 1000);
+      /* Reload jen kdyz uz stranka predtim bezelapod starou verzi - pri prvni
+         instalaci SW (novy uzivatel) by controllerchange zpusobil zdvojeny load. */
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (reloaded || !hadController) return;
+        reloaded = true;
+        window.location.reload();
+      });
+    }).catch((err) => {
       console.warn("Service worker registration failed; offline mode unavailable.", err);
     });
   });

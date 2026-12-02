@@ -1145,10 +1145,10 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
                 </div>
                 <div className="growth-funnel-steps">
                   {[
-                    { key: "sent", label: "Sent", count: propFunnel.sent },
-                    { key: "won", label: "Won", count: propFunnel.won },
-                    { key: "pending", label: "Pending", count: propFunnel.pending },
-                    { key: "lost", label: "Lost", count: propFunnel.lost },
+                    { key: "sent", label: "Sent", count: propFunnel.sent, value: propFunnel.sentValue },
+                    { key: "won", label: "Won", count: propFunnel.won, value: propFunnel.wonValue },
+                    { key: "pending", label: "Pending", count: propFunnel.pending, value: propFunnel.totalPipelineValue },
+                    { key: "lost", label: "Lost", count: propFunnel.lost, value: propFunnel.lostValue },
                   ].map((step) => (
                     <div key={step.key} className="growth-funnel-step" aria-label={step.label}>
                       <span className="growth-funnel-step__top">
@@ -1169,7 +1169,7 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
                       </span>
                       <span className="growth-funnel-step__count">{step.count}</span>
                       <span className="growth-funnel-step__val money-value">
-                        {step.key === "pending" ? money(propFunnel.totalPipelineValue) : money(0)}
+                        {money(step.value || 0)}
                       </span>
                     </div>
                   ))}

@@ -55,3 +55,13 @@ export function coinOptions(markets) {
   }
   return options;
 }
+
+/* Kurz fiat meny vuci USD z mechanismu fetchFiatRates (frankfurter).
+   UsdPerUnit rika, kolik USD stoji jedna jednotka fiat meny: frankfurter
+   vraci CZK za 1 USD, takze usdPerUnit je 1 / rate. Nula, zaporna hodnota
+   nebo neciselny vstup vrati null a mena se v nabidce neobjevi. */
+export function fiatUsdPrice(rateUsdToFiat) {
+  if (!isNumber(rateUsdToFiat) || rateUsdToFiat <= 0) return null;
+  const result = 1 / rateUsdToFiat;
+  return Number.isFinite(result) ? result : null;
+}

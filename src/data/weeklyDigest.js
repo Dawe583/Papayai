@@ -154,7 +154,16 @@ export function weeklyDigest(data, options = {}) {
     if (vOkne(datum, weekStart, weekEnd)) {
       incomeCurrent += czk;
       if (!biggestPayment || czk > biggestPayment.amount) {
-        biggestPayment = { amount: czk, clientId: String(field(payment, "klient", "clientId") || "") };
+        /* Vazba pres zakazka->job.klient kdyz primy klient chybi - jinak "Unknown client"
+         i kdyz platba je jednoznacne navazana (audit vlna 24). */
+        const directClient = String(field(payment, "klient", "clientId") || "");
+        const viaJob = !directClient && payment.zakazka != null
+          ? (() => {
+              const job = jobs.find((j) => j && String(j.id || "") === String(payment.zakazka));
+              return job ? String(field(job, "klient", "clientId") || "") : "";
+            })()
+          : "";
+        biggestPayment = { amount: czk, clientId: directClient || viaJob };
       }
     } else if (vOkne(datum, prevStart, prevEnd)) {
       incomePrevious += czk;

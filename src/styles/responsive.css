@@ -234,3 +234,11 @@ html {
     text-overflow: ellipsis;
   }
 }
+
+/* Audit fix: na 1365px ctvrta karta (Clients stats) pretekala horizontalne -
+   flex-row bez wrapu a bez min-width podlahy. Wrap + rozumna minima, posledni
+   karta se zlomi na novy radek misto useknuti. */
+@media (min-width: 600px) {
+  .app-hero { flex-wrap: wrap; }
+  .app-hero > * { flex: 1 1 200px; min-width: 160px; }
+}

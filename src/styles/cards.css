@@ -878,6 +878,21 @@
   flex: 1 1 0;
   min-width: 0;
 }
+/* Popisky pod cislem kruhu: dlouhe hinty (Heavy outflow, Runway healthy)
+   presahovaly pres oblouk kruhu. Vnitrni okraj drzi text v bezpecne
+   oblasti uvnitr drahy a dovoli zalomeni na dva radky. */
+.gauge-center {
+  padding-inline: calc(var(--gauge-size) * var(--gauge-scale) * 0.1);
+  box-sizing: border-box;
+}
+.gauge-center > div {
+  max-width: 100%;
+}
+/* Grid polozky nesmi povysit sirku pres svuj sloupec - velka KPI cisla
+   jinak roztahnou radek mimo viewport. */
+.bento-kpi-btn {
+  min-width: 0;
+}
 
 /* Clickable KPI Wrapper */
 .bento-kpi-btn {
@@ -899,6 +914,20 @@
 
 .bento-kpi-btn:active .stat-card {
   transform: translateY(0);
+}
+
+.stat-card {
+  min-width: 0;
+}
+/* Dlouhe penezni hodnoty s nedelitelnou mezerou ('CZK 118,000') se nesmi
+   prelezt pres kartu - povolime zlom kdekoliv a stahneme velikost podle
+   sirky karty misto viewportu (5vw roztahlo KPI radek mimo obrazovku). */
+.stat-card__value {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.stat-card .app-big-number {
+  font-size: clamp(1.5rem, calc(1.1vw + 1rem), 2rem);
 }
 
 /* Interactive 6-Month Cash Flow SVG Chart */

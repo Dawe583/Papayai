@@ -113,6 +113,30 @@
   min-height: var(--touch);
   padding: 0 var(--s1);
 }
+.record-row__select-placeholder {
+  flex: 0 0 auto;
+  width: 22px;
+  align-self: center;
+}
+
+/* Faktury maji az 7 radkovych akci - v jednom radku by stlacily datove
+   sloupce na nepouzitelnou sirku. Akce proto zaberou vlastni radek pod
+   editacnim radkem a flex-wrap je posklada vedle sebe. */
+.record-item--invoice {
+  flex-wrap: wrap;
+  padding-bottom: var(--s1);
+}
+.record-item__actions {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+  padding-left: calc(22px + var(--s1));
+}
+.record-item__actions .record-action {
+  min-height: 32px;
+}
 .record-row--embedded {
   flex: 1 1 auto;
   min-width: 0;
@@ -580,6 +604,12 @@ select { color-scheme: dark; }
   margin: 0;
   padding: 0;
   border: 0;
+  /* Legend je v gridu polozka stejne jako labely - bez grid-column zabere
+     prvni sloupec a vznikne sachovnice misto dvojic label+input. */
+  align-items: end;
+}
+.cash-forecast__balances legend {
+  grid-column: 1 / -1;
 }
 .cash-forecast__estimate-form,
 .cash-forecast__lane {
@@ -771,7 +801,7 @@ select { color-scheme: dark; }
 .cash-forecast__comparison { margin-top: var(--s3); }
 .cash-forecast__comparison h3 { margin-bottom: var(--s1); }
 .cash-forecast__diff--positive { color: var(--success); }
-.cash-forecast__diff--negative { color: var(--error, var(--warning)); }
+.cash-forecast__diff--negative { color: var(--danger, var(--warning)); }
 
 /* D110 - recurring fakturacni fronta v Cash. */
 .recurring-queue {

@@ -2468,7 +2468,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
               const vybrana = f.id ? vybraneFaktury.has(String(f.id)) : false;
               const interest = poSplatnosti ? latePaymentInterest(f, { today: dnes }) : null;
               return (
-                <div className="app-list-item record-item" key={(f && (f.id || f.cislo)) || i}>
+                <div className="app-list-item record-item record-item--invoice" key={(f && (f.id || f.cislo)) || i}>
                   {!zaplaceno && f.id ? (
                     <input
                       type="checkbox"
@@ -2477,7 +2477,11 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                       onChange={() => preplnoutVyberFaktury(f.id)}
                       aria-label={"Select invoice for batch action: " + nazev}
                     />
-                  ) : null}
+                  ) : (
+                    /* Zaplacene faktury nemaji batch vyber - placeholder drzi
+                       zarovnani radku jako u nezaplacenych. */
+                    <span className="record-row__select-placeholder" aria-hidden="true" />
+                  )}
                   <button
                     type="button"
                     className="record-row record-row--embedded"
@@ -2511,6 +2515,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                     </span>
                     <ChevronRight size={16} aria-hidden="true" />
                   </button>
+                  <div className="record-item__actions">
                   <button
                     type="button"
                     className="record-action"
@@ -2577,6 +2582,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                       Mark paid
                     </button>
                   ) : null}
+                  </div>
                 </div>
               );
             })}

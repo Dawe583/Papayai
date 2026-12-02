@@ -638,3 +638,37 @@
   background: var(--danger-soft, rgba(255, 69, 58, 0.15));
   color: var(--danger, #ff453a);
 }
+
+/* Audit fix: bulk-select checkbox a complete-toggle vypadaly jako duplicita.
+   Bulk-select dostava odlisny vizual: circular outline, sedivy - znaci vyber
+   radky, ne dokonceni. Complete-toggle zustava ctvercovy s accent barvou. */
+.bulk-select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--text-tertiary, var(--text-secondary));
+  border-radius: 50%;
+  background: transparent;
+  display: inline-block;
+  position: relative;
+  cursor: pointer;
+  flex: 0 0 auto;
+  align-self: center;
+  margin: 0;
+}
+.bulk-select:checked {
+  border-color: var(--accent);
+  background: transparent;
+}
+.bulk-select:checked::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.bulk-select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}

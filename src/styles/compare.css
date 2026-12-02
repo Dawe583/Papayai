@@ -102,6 +102,17 @@
   color: var(--text-secondary);
 }
 
+/* Hlavicka panelu indikatoru s tickerm mince - odstinuje se od hodnot
+   a rika, ke kteremu coinu SMA/EMA/RSI patri. */
+.indicator-panel__title {
+  margin: 0 0 var(--s1) 0;
+  color: var(--text-secondary);
+  font-size: var(--compare-font-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
 /* Obal grafu je pozicni, aby na nej slo polozit regresni primku. */
 .compare-chart-wrap {
   position: relative;

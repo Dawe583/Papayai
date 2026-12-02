@@ -467,8 +467,13 @@ export default function JobInspector({
     setAddingDeadline(false);
   };
 
+  /* Remaining musi pocitat z max(cena, vyfakturovano) - stejny base jako progress
+     v jobFinancials. Jinak pri price==paid a nezaplacene zalohove/finalni fakture
+     navic vyslo "Remaining CZK 0, progress 100%" pri 78k nezaplacenych fakturach
+     (audit vlna 24, chrome-job-inspector). */
+  const finBase = fin.price !== null ? Math.max(fin.price, fin.invoiced) : fin.invoiced;
   const remaining =
-    fin.price !== null ? Math.max(0, fin.price - fin.paid) : Math.max(0, fin.unpaid);
+    finBase > 0 ? Math.max(0, finBase - fin.paid) : Math.max(0, fin.unpaid);
   const progressWidth = fin.progressPct !== null ? Math.min(100, Math.max(0, fin.progressPct)) : 0;
 
   return (

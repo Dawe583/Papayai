@@ -166,7 +166,10 @@ function mesicniSoucet(rady, pole) {
     const datum = den(r && r[pole]);
     if (datum.slice(0, 7) !== mesic) return s;
     const castka = Number(r.castka != null ? r.castka : r.amount);
-    return Number.isFinite(castka) ? s + castka : s;
+    /* 'Paid this month' je prijem - vydaje (zaporne castky) do nej nepatri,
+       jinak karta ukazuje zaporne cislo nebo osamocenou pomlcku. */
+    if (!Number.isFinite(castka) || castka <= 0) return s;
+    return s + castka;
   }, 0);
 }
 

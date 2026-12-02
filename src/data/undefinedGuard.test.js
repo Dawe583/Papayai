@@ -38,3 +38,11 @@ test("store.js importuje cleanupOrphanAttachments z vault", () => {
             /import\s*{[^}]*\bcleanupOrphanAttachments\b[^}]*}\s*from\s*["']\.\/vault\.js["']/s.test(src),
     "cleanupOrphanAttachments je z vault.js - bez importu vault sweep vyhodi unhandled rejection");
 });
+
+test("Trends.jsx vzdy ukonci loading po allSettled (regression vlna 24)", () => {
+  const src = readFileSync(new URL("../views/Trends.jsx", import.meta.url), "utf8");
+  const thenBlock = src.match(/allSettled\(\[[^\]]+\]\)\.then\(\s*\(vysledky\)\s*=>\s*\{([\s\S]*?)\}\s*\)/);
+  assert.ok(thenBlock, "then blok nalezen");
+  assert.ok(/setLoading\(false\)/.test(thenBlock[1]),
+    "setLoading(false) musi byt uvnitr then - jinak sekcni skeletony nikdy nezmizi");
+});
