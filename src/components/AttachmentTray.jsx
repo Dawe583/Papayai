@@ -18,10 +18,10 @@ import {
   getAttachment,
   isImageMime,
   isPdfMime,
-  isPreviewableMime,
   listAttachments,
   saveAttachment,
 } from "../data/vault";
+import { attachmentPreviewKind, isPreviewableAttachment } from "../data/attachments.js";
 import { useStore } from "../data/store";
 
 function shortTypeLabel(mime, name) {
@@ -64,6 +64,7 @@ function AttachmentTrayForAccount({ entityType, entityId, onNotify, userId }) {
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
   const [preview, setPreview] = useState(null);
+  const [textState, setTextState] = useState(null);
 
   const reload = useCallback(async () => {
     if (!entityType || !entityId) {
@@ -112,6 +113,35 @@ function AttachmentTrayForAccount({ entityType, entityId, onNotify, userId }) {
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [preview]);
 
+  /* Nacteni textoveho obsahu pro .txt/.md nahledy. Limit ~100 KB
+     (orientacni), delsi soubory zobrazime zkracene s poznamkou "truncated". */
+  const TEXT_PREVIEW_LIMIT = 100 * 1024;
+  useEffect(() => {
+    if (!preview || attachmentPreviewKind(preview.item) !== "text") {
+      setTextState(null);
+      return undefined;
+    }
+    let cancelled = false;
+    setTextState({ loading: true, text: "", truncated: false });
+    fetch(preview.url)
+      .then((res) => res.text())
+      .then((full) => {
+        if (cancelled) return;
+        const truncated = full.length > TEXT_PREVIEW_LIMIT;
+        setTextState({
+          loading: false,
+          text: truncated ? full.slice(0, TEXT_PREVIEW_LIMIT) : full,
+          truncated,
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setTextState({ loading: false, text: "", truncated: false, error: true });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [preview]);
+
   const handleFiles = async (fileList) => {
     const files = Array.from(fileList || []);
     if (files.length === 0) return;
@@ -140,7 +170,7 @@ function AttachmentTrayForAccount({ entityType, entityId, onNotify, userId }) {
   };
 
   const openPreview = async (item) => {
-    if (!item || !isPreviewableMime(item.mime)) return;
+    if (!item || !isPreviewableAttachment(item)) return;
     let source = item;
     if (!source.blob) {
       source = (await getAttachment(item.id, { userId })) || item;
@@ -271,7 +301,7 @@ function AttachmentTrayForAccount({ entityType, entityId, onNotify, userId }) {
         <div className="inspector-list">
           {items.map((item) => {
             const typeBadge = shortTypeLabel(item.mime, item.name);
-            const canPreview = isPreviewableMime(item.mime);
+            const canPreview = isPreviewableAttachment(item);
             const Icon = isImageMime(item.mime)
               ? ImageIcon
               : isPdfMime(item.mime)
@@ -365,19 +395,78 @@ function AttachmentTrayForAccount({ entityType, entityId, onNotify, userId }) {
               </div>
             </div>
             <div className="vault-modal__body">
-              {isImageMime(preview.item.mime) ? (
-                <img
-                  src={preview.url}
-                  alt={preview.item.name}
-                  className="vault-modal__image"
-                />
-              ) : (
-                <iframe
-                  src={preview.url}
-                  title={preview.item.name}
-                  className="vault-modal__pdf"
-                />
-              )}
+              {(() => {
+                const kind = attachmentPreviewKind(preview.item);
+                if (kind === "image") {
+                  return (
+                    <img
+                      src={preview.url}
+                      alt={preview.item.name}
+                      className="vault-modal__image"
+                    />
+                  );
+                }
+                if (kind === "pdf") {
+                  /* Prohlizece bez PDF vieweru (starsi mobilni) iframe
+                     nezobrazi - pod nim proto vzdy nabizime download link. */
+                  return (
+                    <div className="vault-modal__pdf-wrap">
+                      <iframe
+                        src={preview.url}
+                        title={preview.item.name}
+                        className="vault-modal__pdf"
+                      />
+                      <p className="vault-modal__hint">
+                        PDF not showing?{" "}
+                        <a href={preview.url} download={preview.item.name || "document.pdf"}>
+                          Download the file
+                        </a>{" "}
+                        instead.
+                      </p>
+                    </div>
+                  );
+                }
+                if (kind === "text") {
+                  if (!textState || textState.loading) {
+                    return <p className="vault-modal__hint">Loading text preview...</p>;
+                  }
+                  if (textState.error) {
+                    return (
+                      <p className="vault-modal__hint">
+                        Could not read the text.{" "}
+                        <a href={preview.url} download={preview.item.name || "notes.txt"}>
+                          Download the file
+                        </a>{" "}
+                        instead.
+                      </p>
+                    );
+                  }
+                  return (
+                    <div className="vault-modal__text-wrap">
+                      <pre className="vault-modal__text">{textState.text}</pre>
+                      {textState.truncated ? (
+                        <p className="vault-modal__hint">
+                          Preview truncated at 100 KB -{" "}
+                          <a href={preview.url} download={preview.item.name || "notes.txt"}>
+                            download
+                          </a>{" "}
+                          for the full file.
+                        </p>
+                      ) : null}
+                    </div>
+                  );
+                }
+                /* Ostatni typy: zadny inline nahled, jen download. */
+                return (
+                  <p className="vault-modal__hint">
+                    No inline preview for this file type.{" "}
+                    <a href={preview.url} download={preview.item.name || "attachment"}>
+                      Download the file
+                    </a>
+                    .
+                  </p>
+                );
+              })()}
             </div>
           </div>
         </>

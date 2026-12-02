@@ -51,7 +51,7 @@ import CashForecastPanel from "../components/CashForecastPanel";
 import { resolveNextInvoiceNumber, parseInvoiceNumberSeries } from "../data/invoiceNumbering";
 import {
   invoiceAging, buildCreditNote, applyDepositDeduction, recurringExpenseForecast } from "../data/finance";
-import { recurringInvoiceQueue, buildRecurringInvoice } from "../data/recurringInvoices";
+import { recurringInvoiceQueue, buildRecurringInvoice, processRecurringQueue } from "../data/recurringInvoices";
 import { jobAutoAdvancePatch } from "../data/kanban";
 import { getSupabase } from "../data/client";
 import { fioImportNow } from "../data/fio";
@@ -929,35 +929,43 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     }
   };
 
-  /* Issue all: mesicni batch pro vsechny splatne retainer faktury najednou.
-     Cislovani inkrementujeme rucne v ramci smycky - store snapshot se mezi
-     iteracemi neobnovi a jednotlivy resolver by vsem pridelil stejne cislo.
-     Serverovou radu (prihlaseny uzivatel) resolvujeme jednou a inkrementujeme
-     lokalne; pri offline/guest rezimu stejne cisla sedi k lokalni rade. */
+  /* Issue all: mesicni batch pro vsechny splatne retainer faktury najednou,
+     vzdy s explicitnim potvrzenim - generovani neni tichy side effect.
+     Cislovani: serverovou radu (prihlaseny uzivatel) resolvujeme jednou
+     a processRecurringQueue ji inkrementuje lokalne v ramci davky; offline/
+     guest rezim fallbackne na scan existujicich faktur. Klient bez zaznamu
+     je jen warning - fakturu vystavime i tak, doplnit udaje jde zpetne. */
   const vytvoritVsechnyRecurring = async () => {
     if (recurringQueue.length === 0) return;
+    if (!window.confirm("Issue " + recurringQueue.length + " recurring invoice" + (recurringQueue.length === 1 ? "" : "s") + " from retainer contracts now?")) return;
+    const unresolvable = recurringQueue.filter((item) => {
+      if (!item.klient) return true;
+      if (clients.find((c) => c && c.id === item.klient)) return false;
+      const needle = String(item.klient).trim().toLowerCase();
+      return !clients.find((c) => String(c.jmeno || c.name || "").trim().toLowerCase() === needle);
+    });
+    if (unresolvable.length > 0) {
+      notify(unresolvable.length + " invoice(s) have no matching client record - check client details afterwards.", "error");
+    }
+    const startCislo = await resolveNextInvoiceNumber(invoices, { fetchServer: fetchServerCislo });
+    const prepared = processRecurringQueue(recurringQueue, contracts, {
+      today: dnesniDatum,
+      startCislo,
+      invoices,
+    });
     let vytvoreno = 0;
-    let posledniCislo = null;
-    for (const item of recurringQueue) {
-      const key = item.contractId + ":" + item.period;
+    for (const row of prepared) {
+      const key = row.contractId + ":" + row.payload.data.recurringPeriod;
       if (recurringInFlight.current.has(key)) continue;
       recurringInFlight.current.add(key);
       try {
-        let cislo = null;
-        if (posledniCislo) {
-          const parsed = parseInvoiceNumberSeries(posledniCislo);
-          if (parsed) {
-            cislo = (parsed.deposit ? "ZAL " : "") + parsed.year + "/" + String(parsed.seq + 1).padStart(3, "0");
-          }
-        }
-        if (!cislo) {
-          cislo = await resolveNextInvoiceNumber(invoices, { fetchServer: fetchServerCislo });
-        }
-        const payload = buildRecurringInvoice(item, { cislo, today: dnesniDatum });
-        if (!payload) continue;
+        const payload = row.payload;
+        /* Platce DPH: retainer faktura dostava vychozi sazbu 21 % stejne jako
+           casova - zpetne editovatelne ve formulari. */
         if (Boolean((readCompanyProfile(undefined, userId) || {}).vatPayer)) {
           payload.data = { ...(payload.data || {}), dphSazba: 21 };
         }
+        /* Klient smlouvy muze byt jmeno nebo id - stejne resolvi jako konverze. */
         if (payload.klient) {
           const byId = clients.find((c) => c && c.id === payload.klient);
           if (!byId) {
@@ -970,13 +978,12 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         }
         const created = addRecord("invoices", payload);
         if (!created || !created.id) continue;
-        const contract = contracts.find((c) => c && c.id === item.contractId);
+        const contract = contracts.find((c) => c && c.id === row.contractId);
         if (contract) {
-          updateRecord("contracts", item.contractId, {
-            data: { ...(contract.data || {}), posledniFakturace: item.period },
+          updateRecord("contracts", row.contractId, {
+            data: { ...(contract.data || {}), posledniFakturace: row.payload.data.recurringPeriod },
           });
         }
-        posledniCislo = cislo;
         vytvoreno += 1;
       } finally {
         recurringInFlight.current.delete(key);

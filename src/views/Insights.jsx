@@ -15,6 +15,7 @@ import { flatTaxSummary } from "../data/flatTax";
 import { insuranceAdvanceEstimate } from "../data/socialHealth";
 import { amountInCzk } from "../data/invoiceCurrency";
 import { vatQuarterlySummary, vatRegistrationWatch } from "../data/vatSummary";
+import { khExportRows, khExportCsv } from "../data/khExport";
 import { money } from "../data/format";
 import { localDate } from "../data/records";
 import Card from "../components/Card";
@@ -291,6 +292,14 @@ function InsightsForUser({ userId }) {
     const kvartal = Math.floor((Number(dnes.slice(5, 7)) - 1) / 3) + 1;
     return { ...vatQuarterlySummary(platby, rok, kvartal), rok, kvartal };
   }, [platby]);
+  /* D-w12: podklad pro kontrolni hlaseni DPH - B2 radky vydanych faktur
+     zaplacenych v aktualnim kvartalu. NENI hotove XML KH. */
+  const khExport = useMemo(() => {
+    const dnes = localDate();
+    const rok = Number(dnes.slice(0, 4));
+    const kvartal = Math.floor((Number(dnes.slice(5, 7)) - 1) / 3) + 1;
+    return khExportRows(faktury, klienti, { quarter: kvartal, year: rok, today: dnes });
+  }, [faktury, klienti]);
 
   /* D-w10: rolling 12m obrat k 2M limitu povinne registrace DPH. */
   const vatWatch = useMemo(
@@ -303,7 +312,7 @@ function InsightsForUser({ userId }) {
     const rows = [
       { key: "current", label: "Current", band: starnutiFaktur.current, color: "var(--accent)" },
       { key: "d1_30", label: "1-30d overdue", band: starnutiFaktur.d1_30, color: "var(--warning)" },
-      { key: "d31_60", label: "31-60d overdue", band: starnutiFaktur.d31_60, color: "var(--warning)" },
+      { key: "d31_60", label: "31-60d overdue", band: starnutiFaktur.d31_60, color: "#f97316" },
       { key: "d60plus", label: "60d+ overdue", band: starnutiFaktur.d60plus, color: "var(--danger)" },
     ];
     return rows.map((row) => ({
@@ -798,6 +807,54 @@ function InsightsForUser({ userId }) {
             <Card>
               {starnutiFaktur.unpaidCount > 0 ? (
                 <div className="form-stack">
+                  {/* Souhrnny stacked bar: rozlozeni nezaplacenych pohledavek
+                      podle stari. Cim starsi bucket, tim horizontne rizikovejsi
+                      cashflow - cervena 60d+ je prakticky collections problem. */}
+                  <div className="aging-summary">
+                    <span className="aging-summary-text">
+                      {starnutiFaktur.unpaidCount}{" "}
+                      {starnutiFaktur.unpaidCount === 1 ? "invoice" : "invoices"} -{" "}
+                      {money(starnutiFaktur.totalUnpaid)} outstanding
+                    </span>
+                    <div
+                      className="aging-stacked-bar"
+                      role="img"
+                      aria-label={
+                        "Aging distribution: " +
+                        pasmaFaktur
+                          .map(
+                            (item) =>
+                              item.label + " " + money(item.band.amount) + " (" + item.pct + "%)"
+                          )
+                          .join(", ")
+                      }
+                    >
+                      {pasmaFaktur.map((item) =>
+                        item.band.amount > 0 ? (
+                          <div
+                            key={item.key}
+                            className="aging-stacked-segment"
+                            style={{ width: item.pct + "%", background: item.color }}
+                            title={
+                              item.label + ": " + money(item.band.amount) + " (" + item.pct + "%)"
+                            }
+                          />
+                        ) : null
+                      )}
+                    </div>
+                    <div className="aging-legend">
+                      {pasmaFaktur.map((item) => (
+                        <span className="aging-legend-item" key={item.key}>
+                          <span
+                            className="aging-legend-dot"
+                            style={{ background: item.color }}
+                            aria-hidden="true"
+                          />
+                          {item.label} - {money(item.band.amount)} ({item.pct}%)
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                   <div className="app-list">
                     {pasmaFaktur.map((item) => (
                       <div className="app-list-item" key={item.key}>
@@ -895,6 +952,26 @@ function InsightsForUser({ userId }) {
               <h2 id="insights-vat-title">
                 <Landmark size={20} aria-hidden="true" /> VAT overview
               </h2>
+              <button
+                type="button"
+                className="record-action"
+                disabled={khExport.rows.length === 0}
+                title="Podklad pro kontrolni hlaseni - ne hotove XML"
+                onClick={() => {
+                  /* CSV podklad pro kontrolni hlaseni DPH: sekce B2 vydanych
+                     dokladu zaplacenych v tomto kvartalu. Ucetni dozpracuje -
+                     NENI hotove XML kontrolniho hlaseni. */
+                  const csv = khExportCsv(khExport);
+                  if (!csv) return;
+                  downloadText(
+                    csv,
+                    "papayai-kh-" + khExport.year + "-q" + khExport.quarter + ".csv",
+                    "text/csv;charset=utf-8"
+                  );
+                }}
+              >
+                Export KH CSV
+              </button>
               <span className="app-kpi-hint">
                 Q{vatSouhrn.kvartal} {vatSouhrn.rok} · VAT payer estimate - verify with your accountant before filing
               </span>

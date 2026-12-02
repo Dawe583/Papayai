@@ -5,6 +5,7 @@
 
 import { normalizeContract } from "./growth.js";
 import { localDate } from "./records.js";
+import { nextLocalInvoiceNumber, parseInvoiceNumberSeries } from "./invoiceNumbering.js";
 
 const MS_PER_DAY = 86400000;
 
@@ -140,4 +141,43 @@ export function buildRecurringInvoice(item, { cislo = null, today = localDate() 
       recurringPeriod: item.period,
     },
   };
+}
+/* Inkrementace kanonickeho cisla faktury v rade (2026/004 -> 2026/005).
+   Vraci null pro cokoliv mimo kanonickou radu - batch pak zustane na
+   zadanem/prvnim cisle a kolidujici cisla si uzivatel presepise rucne. */
+function incrementInvoiceNumber(cislo) {
+  const parsed = parseInvoiceNumberSeries(cislo);
+  if (!parsed || parsed.deposit || parsed.credit) return null;
+  return parsed.year + "/" + String(parsed.seq + 1).padStart(3, "0");
+}
+
+/* D110 batch: priprava payloadu pro celou frontu recurring faktur najednou.
+   Cista funkce bez side-effectu - cislovani zacina bud od startCislo
+   (pred-resolvovane serverove cislo ma prednost) nebo lokalnim scanem
+   existujicich faktur, a v ramci davky se inkrementuje, protoze store
+   snapshot se mezi vlozenimi neobnovi. Kazda faktura nese vazbu na smlouvu
+   v data.contractId (a legacy recurringFromContract pro zpetnou kompatibilitu). */
+export function processRecurringQueue(queue, contracts, { today = localDate(), startCislo = null, invoices = [] } = {}) {
+  const items = Array.isArray(queue) ? queue : [];
+  if (items.length === 0) return [];
+  const year = (parseYmd(today) || new Date()).getUTCFullYear();
+  let cislo = startCislo || nextLocalInvoiceNumber(invoices, { year });
+  const out = [];
+  for (const item of items) {
+    if (!item || !item.contractId) continue;
+    /* Castka a klient primarne ze smlouvy - item ve fronte je snapshot,
+       smlouva muze byt novejsi autorita. */
+    const contract = (Array.isArray(contracts) ? contracts : []).find((c) => c && c.id === item.contractId);
+    const norm = contract ? normalizeContract(contract) : null;
+    const enriched = norm
+      ? { ...item, castka: norm.castka > 0 ? norm.castka : item.castka, klient: norm.klient || item.klient, nazev: norm.nazev || item.nazev }
+      : item;
+    const payload = buildRecurringInvoice(enriched, { cislo, today });
+    if (!payload) continue;
+    payload.data = { ...(payload.data || {}), contractId: item.contractId };
+    out.push({ contractId: item.contractId, payload, label: payload.popis });
+    const next = incrementInvoiceNumber(cislo);
+    if (next) cislo = next;
+  }
+  return out;
 }

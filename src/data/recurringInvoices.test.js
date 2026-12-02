@@ -2,7 +2,7 @@
    Spusteni: node --test src/data/recurringInvoices.test.js */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { contractDuePeriods, recurringInvoiceQueue, buildRecurringInvoice } from "./recurringInvoices.js";
+import { contractDuePeriods, recurringInvoiceQueue, buildRecurringInvoice, processRecurringQueue } from "./recurringInvoices.js";
 
 const CONTRACT = {
   id: "c1",
@@ -94,4 +94,31 @@ test("buildRecurringInvoice: payload obsahuje vazbu a periodu", () => {
 test("buildRecurringInvoice: null pro neplatnou polozku", () => {
   assert.equal(buildRecurringInvoice(null), null);
   assert.equal(buildRecurringInvoice({}), null);
+});
+test("processRecurringQueue: due item generuje payload se spravnou castkou a splatnosti", () => {
+  const queue = recurringInvoiceQueue([CONTRACT], "2026-02-15");
+  const out = processRecurringQueue(queue, [CONTRACT], { today: "2026-02-15", startCislo: "2026/001" });
+  assert.equal(out.length, 2);
+  assert.equal(out[0].payload.castka, 12000);
+  assert.equal(out[0].payload.cislo, "2026/001");
+  assert.equal(out[0].payload.splatnost, "2026-03-01", "splatnost +14 dnu od vystaveni");
+  assert.equal(out[0].payload.stav, "unpaid");
+  assert.match(out[0].label, /SEO retainer/);
+  /* Cislovani se v ramci davky inkrementuje - kazda faktura unikatni cislo. */
+  assert.equal(out[1].payload.cislo, "2026/002");
+});
+
+test("processRecurringQueue: vazba na smlouvu pres data.contractId i contractId v polozce", () => {
+  const queue = recurringInvoiceQueue([CONTRACT], "2026-01-15");
+  const out = processRecurringQueue(queue, [CONTRACT], { today: "2026-01-15", startCislo: "2026/001" });
+  assert.equal(out.length, 1);
+  assert.equal(out[0].contractId, "c1");
+  assert.equal(out[0].payload.data.contractId, "c1");
+  assert.equal(out[0].payload.data.recurringFromContract, "c1");
+  assert.equal(out[0].payload.klient, "kl-1");
+});
+
+test("processRecurringQueue: prazdna fronta vraci prazdny vystup", () => {
+  assert.deepEqual(processRecurringQueue([], [CONTRACT], { today: "2026-01-15" }), []);
+  assert.deepEqual(processRecurringQueue(null, null, { today: "2026-01-15" }), []);
 });
