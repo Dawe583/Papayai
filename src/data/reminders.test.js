@@ -264,3 +264,56 @@ test("buildEscalatedReminderEmail: level 3 final notice s final v subjectu", () 
   assert.match(mail.body, /final reminder/i);
   assert.match(mail.body, /further action/);
 });
+
+/* D-eskalace automatizace: pendingEscalations detekuje faktury ktere
+   prekrocily threshold (14/30 dni overdue) a potrebuji novy reminder.
+   Freelancer prokrastinuje vymahani - automation navrhne batch draft
+   pri nacteni Cash view. Level se odvozuje z dni overdue: 14+ -> 2 firm,
+   30+ -> 3 final, i bez predchozich upominek (klient plati pozde
+   systematicky, nema smysl cekat na manualni prvni nudge). */
+import { pendingEscalations } from "./reminders.js";
+
+test("pendingEscalations: 20 dni overdue bez remindru je v seznamu na level 2", () => {
+  const inv = { ...OVERDUE, splatnost: "2026-11-08" };
+  const out = pendingEscalations([inv], [], { today: "2026-11-28", clients: [{ id: "k1", jmeno: "Klient A" }] });
+  assert.equal(out.length, 1);
+  assert.equal(out[0].invoice.id, "inv-1");
+  assert.equal(out[0].daysOverdue, 20);
+  assert.equal(out[0].level, 2);
+  assert.equal(out[0].recommendedAction, "firm");
+  assert.equal(out[0].clientId, "k1");
+  assert.equal(out[0].clientName, "Klient A");
+});
+
+test("pendingEscalations: cerstvy reminder vylouci fakturu", () => {
+  const inv = { ...OVERDUE, splatnost: "2026-11-08" };
+  const fresh = { typ: "Email", datum: "2026-11-27", data: { reminderForInvoice: "inv-1" } };
+  const out = pendingEscalations([inv], [fresh], { today: "2026-11-28" });
+  assert.equal(out.length, 0);
+});
+
+test("pendingEscalations: 30+ dni overdue je level 3 final, stary reminder nevylucuje", () => {
+  const inv = { ...OVERDUE, splatnost: "2026-10-25" };
+  const old = { typ: "Email", datum: "2026-11-10", data: { reminderForInvoice: "inv-1" } };
+  const out = pendingEscalations([inv], [old], { today: "2026-11-28" });
+  assert.equal(out.length, 1);
+  assert.equal(out[0].level, 3);
+  assert.equal(out[0].recommendedAction, "final");
+  assert.equal(out[0].daysOverdue, 34);
+});
+
+test("pendingEscalations: empty state a razeni podle daysOverdue desc", () => {
+  assert.deepEqual(pendingEscalations([], [], { today: "2026-11-28" }), []);
+  /* neoverdue a zaplacene nejsou v seznamu */
+  const paid = { ...OVERDUE, splatnost: "2026-11-01", stav: "paid" };
+  const notDue = { ...OVERDUE, splatnost: "2026-12-10" };
+  const young = { ...OVERDUE, id: "inv-young", splatnost: "2026-11-20" };
+  assert.deepEqual(pendingEscalations([paid, notDue, young], [], { today: "2026-11-28" }), []);
+  /* razeni: vic overdue driv */
+  const a = { ...OVERDUE, id: "inv-a", splatnost: "2026-11-10" };
+  const b = { ...OVERDUE, id: "inv-b", splatnost: "2026-10-20" };
+  const out = pendingEscalations([a, b], [], { today: "2026-11-28" });
+  assert.equal(out.length, 2);
+  assert.equal(out[0].invoice.id, "inv-b");
+  assert.equal(out[1].invoice.id, "inv-a");
+});

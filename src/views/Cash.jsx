@@ -63,7 +63,7 @@ import { readCompanyProfile } from "../data/companyProfile";
 import { accountantInvoiceRows, accountantPaymentRows, ACCOUNTANT_INVOICE_COLUMNS, ACCOUNTANT_PAYMENT_COLUMNS } from "../data/accountantExport";
 import { isdocBatchRows, buildZip } from "../data/isdocBatch";
 import { validateInvoiceForIsdoc, validateInvoicesForIsdoc } from "../data/isdocValidation";
-import { isReminderCandidate, reminderMailto, buildReminderActivity, buildDigestEmail, extractEmail, groupOverdueByClient, sendInvoiceMailto, buildSendInvoiceActivity, resolveClientEmail, reminderEscalationLevel, escalatedReminderMailto } from "../data/reminders";
+import { isReminderCandidate, reminderMailto, buildReminderActivity, buildDigestEmail, extractEmail, groupOverdueByClient, sendInvoiceMailto, buildSendInvoiceActivity, resolveClientEmail, reminderEscalationLevel, escalatedReminderMailto, pendingEscalations } from "../data/reminders";
 import { latePaymentInterest } from "../data/lateFees";
 import { buildShareSnapshot, buildShareLink, pickActiveShare } from "../data/invoiceShares";
 import { activityFields } from "../data/records";
@@ -691,6 +691,9 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
      faktur jednou platbou (retainer + navic) a oznaceni jednu po jedne je
      zdrzovani. Vyber prezije rerender, resetuje se po batch akci. */
   const [vybraneFaktury, setVybraneFaktury] = useState(() => new Set());
+  /* Dismiss eskalacniho banneru jen pro tuto session - automation je navrh,
+     ne povinnost; pri dalsim nacteni Cash view se objevi znovu. */
+  const [escalationDismissed, setEscalationDismissed] = useState(false);
   const [subscriptionForm, setSubscriptionForm] = useState(null);
   /* W17: dismissnute detekce recurring vydaju - uzivatel nechce navrh,
      pamatujeme trvale v localStorage, klic popis+castka. */
@@ -732,6 +735,12 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   const fakturyAging = useMemo(
     () => invoiceAging(invoices, undefined, payments),
     [invoices, payments]
+  );
+  /* Automation eskalace: faktury 14+/30+ dni overdue ktere potrebuji novy
+     reminder - freelancer prokrastinuje vymahani, banner nabidne batch. */
+  const pendingEscalationList = useMemo(
+    () => pendingEscalations(invoices, seznam(data && data.activities).filter(jeZivy), { today: localDate(), clients: seznam(data && data.clients) }),
+    [invoices, data]
   );
   const subscriptions = useMemo(() => seznam(data && data.subscriptions).filter(jeZivy), [data]);
   const jobs = useMemo(() => seznam(data && data.jobs), [data]);
@@ -1302,6 +1311,52 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     }
     notify(
       "Reminders prepared for " + sent + " invoice" + (sent === 1 ? "" : "s") +
+        (skipped ? " (" + skipped + " skipped - no email)" : "") + ".",
+      sent ? "success" : "error"
+    );
+  };
+
+  /* Batch draft eskalovanych upominek z automation banneru: postupne otevre
+     mailto okna (se zpozdenim, browser blokuje burst) a zaloguje reminder
+     aktivity do CRM timeline - tim se eskalacni cooldown automaticky
+     resetuje a banner po odeslani zhasne. */
+  const pripravitEskalace = async () => {
+    if (!pendingEscalationList.length) return;
+    const profile = readCompanyProfile(undefined, userId);
+    const issuerName = profile && (profile.ownerName || profile.companyName);
+    let sent = 0;
+    let skipped = 0;
+    for (const item of pendingEscalationList) {
+      const client = item.clientId ? clients.find((c) => c && c.id === item.clientId) : null;
+      const email = client ? resolveClientEmail(client, contacts) : null;
+      if (!email) {
+        skipped += 1;
+        continue;
+      }
+      const href = escalatedReminderMailto(item.invoice, {
+        clientEmail: email,
+        clientName: client ? client.jmeno || client.name : "",
+        issuerName,
+        today: dnes,
+        level: item.level,
+      });
+      if (!href) {
+        skipped += 1;
+        continue;
+      }
+      const fields = activityFields(
+        buildReminderActivity(item.invoice, { clientId: client && client.id, today: new Date() }),
+        new Date()
+      );
+      if (fields) addRecord("activities", fields);
+      sent += 1;
+      window.open(href, "_blank");
+      /* mailto okna se otviraji postupne - browser blokuje burst, proto mala pauza */
+      await new Promise((r) => setTimeout(r, 400));
+    }
+    setEscalationDismissed(true);
+    notify(
+      "Escalation reminders prepared for " + sent + " invoice" + (sent === 1 ? "" : "s") +
         (skipped ? " (" + skipped + " skipped - no email)" : "") + ".",
       sent ? "success" : "error"
     );
@@ -2300,6 +2355,45 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
             </div>
           </div>
         )}
+
+        {!escalationDismissed && pendingEscalationList.length > 0 ? (
+          <div className="recurring-queue" data-testid="escalation-queue">
+            <div className="recurring-queue__head">
+              <p className="app-kpi-hint recurring-queue__hint">
+                {pendingEscalationList.length} invoice{pendingEscalationList.length === 1 ? "" : "s"} need
+                {" "}escalation follow-up{" - "}prepare reminders?
+              </p>
+              <div className="record-head__tools">
+                <Button size="small" variant="contained" onClick={pripravitEskalace}>
+                  Prepare reminders ({pendingEscalationList.length})
+                </Button>
+                <Button size="small" variant="text" onClick={() => setEscalationDismissed(true)}>
+                  Dismiss
+                </Button>
+              </div>
+            </div>
+            <div className="app-list">
+              {pendingEscalationList.map((item) => (
+                <div className="app-list-item record-item" key={"esc:" + item.invoice.id}>
+                  <div className="record-row record-row--embedded recurring-queue__row">
+                    <span className="app-list-main record-row__grid record-row__grid--invoice">
+                      <span className="record-row__name">{popisFaktury(item.invoice)}</span>
+                      <span className="app-kpi-hint record-row__client">{item.clientName || jmenoKlienta(item.clientId)}</span>
+                      <span className="app-kpi-hint record-row__due">
+                        <span className="record-badge record-badge--overdue">
+                          {item.daysOverdue} days overdue{" - "}{item.recommendedAction}
+                        </span>
+                      </span>
+                      <span className="app-list-value record-row__price record-row__end">
+                        {money(item.invoice.castka, "CZK")}
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
 
         {invoices.length === 0 ? (
           <EmptyState

@@ -3,7 +3,7 @@
    Komentare cesky bez diakritiky, pouze ASCII znaky. */
 
 import { localDate } from "./records.js";
-import { amountInCzk } from "./invoiceCurrency.js";
+import { amountInCzk, normalizeInvoiceCurrency } from "./invoiceCurrency.js";
 import { linkedToInvoice, invoiceRemainingInOwnCurrency } from "./bankReconciliation.js";
 
 import { jeKalendarniDatum, parseUtcDate, diffCalendarDays } from "./financeCore.js";
@@ -1769,3 +1769,104 @@ export function depositReconciliationReport(jobs = [], invoices = [], options = 
   return { rows, totalUnreconciled: rows.reduce((sum, r) => sum + r.unreconciled, 0) };
 }
 
+
+/* Vlna 20 - kurzove exposure: freelancer fakturujici v EUR/USD nese kurzove
+   riziko, protoze prijem je v cizi mene ale naklady (najem, jidlo, dane)
+   v CZK. Tato analyza ukazuje podil prijmu v cizich menach a citlivost
+   rocni trzby na 5% pohyb kurzu.
+   Fallback na zaplacene faktury jen kdyz zadne income payments neexistuji,
+   aby se prijmy nepocitaly dvakrat. Konverze pres amountInCzk, zaznamy
+   bez kurzu se tise preskoci (nejde je spolehlive ocenit). */
+export function currencyExposureAnalysis(invoices = [], payments = [], options = {}) {
+  const empty = {
+    byCurrency: {},
+    nonCzkShare: 0,
+    sensitivity5pct: 0,
+    dominantForeign: null,
+    riskLevel: "low",
+    totalCzk: 0,
+    months: 12,
+  };
+  const opts = options && typeof options === "object" ? options : {};
+  const todayStr = typeof opts.today === "string" && jeKalendarniDatum(opts.today) ? opts.today : localDate();
+
+  /* okno poslednich 12 mesicu vcetne dnesniho dne */
+  const todayDate = parseUtcDate(todayStr);
+  if (!todayDate) return empty;
+  const cutoffDate = new Date(todayDate.getTime());
+  cutoffDate.setUTCMonth(cutoffDate.getUTCMonth() - 12);
+  const cutoffStr = cutoffDate.toISOString().slice(0, 10);
+
+  const rows = [];
+  const pushRow = (record) => {
+    const env = record.data && typeof record.data === "object" ? record.data : {};
+    const effective =
+      record.castka === undefined && record.amount === undefined && env.castka !== undefined
+        ? { ...record, castka: env.castka }
+        : record;
+    const amountCzk = amountInCzk(effective);
+    if (amountCzk === null || amountCzk <= 0) return;
+    const currency = normalizeInvoiceCurrency(env.mena ?? record.mena);
+    const rawDate = env.zaplaceno || record.zaplaceno || env.datum || record.datum || record.date || env.paidAt || record.paidAt || "";
+    const dateStr = String(rawDate).slice(0, 10);
+    if (!jeKalendarniDatum(dateStr)) return;
+    if (dateStr < cutoffStr || dateStr > todayStr) return;
+    rows.push({ currency, amountCzk });
+  };
+
+  for (const p of aktivni(payments)) {
+    if (jeVydaj(p)) continue;
+    pushRow(p);
+  }
+  if (rows.length === 0) {
+    for (const inv of aktivni(invoices)) {
+      const env = inv.data && typeof inv.data === "object" ? inv.data : {};
+      if (!env.zaplaceno && !inv.zaplaceno && !inv.paidAt && !(env.paidAt)) continue;
+      pushRow(inv);
+    }
+  }
+  if (rows.length === 0) return empty;
+
+  /* agregace per mena v CZK ekvivalentu; podil cizi meny v CZK hodnote je
+     spravna mira exposure - korunova hodnota je to, co freelancera zajima */
+  const totals = {};
+  let totalCzk = 0;
+  for (const r of rows) {
+    totals[r.currency] = (totals[r.currency] || 0) + r.amountCzk;
+    totalCzk += r.amountCzk;
+  }
+  if (totalCzk <= 0) return empty;
+
+  const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+  const byCurrency = {};
+  let foreignCzk = 0;
+  let dominantForeign = null;
+  let dominantForeignAmount = 0;
+  for (const [currency, amount] of Object.entries(totals).sort()) {
+    const share = round2((amount / totalCzk) * 100);
+    byCurrency[currency] = { amount: round2(amount), share };
+    if (currency !== "CZK") {
+      foreignCzk += amount;
+      if (amount > dominantForeignAmount) {
+        dominantForeignAmount = amount;
+        dominantForeign = currency;
+      }
+    }
+  }
+
+  const nonCzkShare = round2((foreignCzk / totalCzk) * 100);
+  /* citlivost: oslabeni vsech cizich men o 5% vuci CZK snizi korunovou
+     hodnotu cizomenove casti presne o 5% (linearita kurzu) */
+  const sensitivity5pct = round2(foreignCzk * 0.05);
+  const riskLevel = nonCzkShare < 20 ? "low" : nonCzkShare <= 50 ? "medium" : "high";
+
+  return {
+    byCurrency,
+    nonCzkShare,
+    sensitivity5pct,
+    dominantForeign,
+    riskLevel,
+    totalCzk: round2(totalCzk),
+    months: 12,
+  };
+}

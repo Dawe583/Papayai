@@ -5,6 +5,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   archiveClientPatch,
+  clientNoteFields,
+  clientTimelineWithNotes,
   deadlinesToICS,
   postponeDeadlinePatch,
   bulkDeadlinePatch,
@@ -1732,4 +1734,49 @@ test("buildRestoreOutboxPlan: plan neobsahuje dve polozky pro stejne collection+
   assert.deepEqual(keys, [...new Set(keys)], "zadne duplicitni collection+id v planu");
   assert.equal(plan.length, 1);
   assert.equal(plan[0].op, "remove", "smazany radek zalohy jde jako jediny remove");
+});
+
+test("clientNoteFields: validace vyzaduje text i klienta, vraci shape pro activities", () => {
+  /* Rucni CRM poznamka ("klient slibil zaplatit do pateku") se uklada do
+     kolekce activities s data.source=manual, aby sla odlisit od automatickych
+     udalosti (faktura vytvorena, reminder odeslan). Bez textu nebo bez
+     klienta nema smysl - vraci null misto zapisu prazdne sumiciho radku. */
+  assert.equal(clientNoteFields({}), null);
+  assert.equal(clientNoteFields({ clientId: "c-1" }), null);
+  assert.equal(clientNoteFields({ text: "  ", clientId: "c-1" }), null);
+  assert.equal(clientNoteFields({ text: "slibil zaplatit" }), null);
+
+  const fields = clientNoteFields({ text: "Slibil zaplatit do pateku", clientId: "c-1" });
+  assert.ok(fields, "validni vstup vraci fields objekt");
+  assert.equal(fields.text, "Slibil zaplatit do pateku");
+  assert.equal(fields.klient, "c-1");
+  assert.equal(fields.typ, "Note");
+  assert.equal(fields.data.source, "manual", "manual poznamka se pozna podle data.source");
+  assert.ok(fields.datum, "datum je vyplnene pro chronologicke razeni");
+});
+
+test("clientTimelineWithNotes: sjednocena casova osa serazena desc, manual i automaticke", () => {
+  /* Timeline micha manual notes a automaticke aktivity jednoho klienta
+     chronologicky desc - nejnovejsi nahore. Ciziho klienta a smazane radky
+     filtruje ven. */
+  const activities = [
+    { id: "a1", klient: "c-1", text: "Reminder sent", datum: "2026-11-20", kdy: "2026-11-20", data: { typ: "Email", datum: "2026-11-20" } },
+    { id: "a2", klient: "c-1", text: "Slibil zaplatit", datum: "2026-11-25", kdy: "2026-11-25", data: { typ: "Note", datum: "2026-11-25", source: "manual" } },
+    { id: "a3", klient: "c-2", text: "Cizi klient", datum: "2026-11-26", kdy: "2026-11-26", data: { typ: "Note", datum: "2026-11-26" } },
+    { id: "a4", klient: "c-1", text: "Smazano", smazano: true, datum: "2026-11-28", kdy: "2026-11-28", data: { typ: "Note", datum: "2026-11-28" } },
+    { id: "a5", klient: "c-1", text: "Invoice created", datum: "2026-11-30", kdy: "2026-11-30", data: { typ: "Email", datum: "2026-11-30" } },
+  ];
+  const timeline = clientTimelineWithNotes(activities, "c-1");
+  assert.deepEqual(timeline.map((r) => r.id), ["a5", "a2", "a1"], "desc razeni, bez cizich a smazanych");
+  const manual = timeline.find((r) => r.id === "a2");
+  const auto = timeline.find((r) => r.id === "a5");
+  assert.equal(manual.isManualNote, true, "manual note poznacena neblokove");
+  assert.equal(auto.isManualNote, false, "automaticka udalost neni manual note");
+});
+
+test("clientTimelineWithNotes: prazdne vstupy vraci prazdne pole", () => {
+  assert.deepEqual(clientTimelineWithNotes([], "c-1"), []);
+  assert.deepEqual(clientTimelineWithNotes(null, "c-1"), []);
+  assert.deepEqual(clientTimelineWithNotes(undefined, ""), []);
+  assert.deepEqual(clientTimelineWithNotes([{ id: "a", klient: "c-1" }], null), []);
 });

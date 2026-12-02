@@ -1738,6 +1738,39 @@ export function clientActivityTimeline(activities, clientId) {
     });
 }
 
+/* --- W20: Rucni CRM poznamky (client communication log) ---
+   Automaticke aktivity pise system (faktura vytvorena, reminder odeslan),
+   manual note pise freelancer sam: "klient slibil zaplatit do pateku",
+   "jednani o rozsireni zakazky", "novy kontakt Martin misto Jana". Odliseni
+   pres data.source = "manual" - timeline ikona a badge se ridi podle nej. */
+
+/* Validace + shape rucni poznamky pro addRecord("activities", ...).
+   Text i clientId jsou povinne, jinak null - prazdna poznamka by jen sumela
+   v timeline. Deleguje na activityFields, pridava manual znacku do data. */
+export function clientNoteFields(input, existingData) {
+  const v = input || {};
+  const text = orez(v.text);
+  const clientId = orez(v.clientId != null ? v.clientId : v.klient);
+  if (text === "" || clientId === "") return null;
+  const fields = activityFields({ klient: clientId, typ: "Note", text }, v.now);
+  if (!fields) return null;
+  const data = kopieDat(existingData);
+  for (const key of Object.keys(fields.data || {})) data[key] = fields.data[key];
+  data.source = "manual";
+  return { ...fields, data };
+}
+
+/* Sjednocena casova osa klienta: manual notes i automaticke aktivity
+   chronologicky desc (nejnovejsi nahore). Kazdy radek dostane neblokove
+   priznak isManualNote podle data.source / legacy data bez manual znacky
+   zustavaji automaticka. */
+export function clientTimelineWithNotes(activities, clientId) {
+  return clientActivityTimeline(activities, clientId).map((row) => {
+    const source = row && row.data && row.data.source;
+    return { ...row, isManualNote: source === "manual" };
+  });
+}
+
 /* --- D106: Smart Notes (pinning, vyhledavani, 1-klik prevod na termin) --- */
 
 export function isNotePinned(note) {

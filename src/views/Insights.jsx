@@ -8,10 +8,11 @@ import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { cisloFaze } from "../data/financeCore";
-import { TAX_RESERVE_MODES, agingReportRows, clientAgingAcceleration, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, expenseRatioComparison, invoiceAging, seasonalIncomeAnalysis, taxReserveSummary, duplicateClientCandidates } from "../data/finance";
+import { TAX_RESERVE_MODES, agingReportRows, clientAgingAcceleration, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, expenseRatioComparison, invoiceAging, seasonalIncomeAnalysis, currencyExposureAnalysis, taxReserveSummary, duplicateClientCandidates } from "../data/finance";
 import { toCSV, downloadText } from "../data/export";
 import { numberingGaps } from "../data/invoiceNumbering";
 import { clientMargins, deductibleExpenseSummary } from "../data/costMargins";
+import { DEFAULT_BUDGETS, budgetStatus } from "../data/budgets";
 import { flatTaxSummary } from "../data/flatTax";
 import { insuranceAdvanceEstimate } from "../data/socialHealth";
 import { amountInCzk } from "../data/invoiceCurrency";
@@ -320,6 +321,13 @@ function InsightsForUser({ userId }) {
     [platby, faktury]
   );
 
+  /* Vlna 20: kurzove exposure - podil prijmu v cizich menach za poslednich
+     12 mesicu a dopad 5% pohybu kurzu na rocni prijem v CZK. */
+  const kurzoveExposure = useMemo(
+    () => currencyExposureAnalysis(faktury, platby),
+    [faktury, platby]
+  );
+
   /* Vlna 16: danove uznatelna cast skutecnych vydaju za aktualni rok.
      Reprezentace orientacne 50 %, osobni 0 % - zobrazuje se jen v rezimu
      skutecnych vydaju, ve flat 60 % je to irelevatni. */
@@ -327,6 +335,16 @@ function InsightsForUser({ userId }) {
     const rok = localDate().slice(0, 4);
     const rocni = platby.filter((p) => datum(p).slice(0, 4) === rok);
     return deductibleExpenseSummary(rocni);
+  }, [platby]);
+
+  /* Vlna 20: rozpoctove obalky - mesicni limit per kategorie nakladu.
+     Prekroceni obalky = warning driv, nez je pozde; OSVC nema finance
+     department a hlida si cashflow sam. Limity jsou zatim defaultni
+     (WIP) - settings pridej pozdeji. */
+  const rozpocty = useMemo(() => {
+    const mesic = localDate().slice(0, 7);
+    const mesicni = platby.filter((p) => datum(p).slice(0, 7) === mesic);
+    return budgetStatus(mesicni, { budgets: DEFAULT_BUDGETS, today: new Date() });
   }, [platby]);
   /* Vlna 11: orientacni zalohy OSSZ/VZP z rocneho zisku (prijmy minus vydaje
      aktualniho roku, konverze pres amountInCzk v podepsanaCastka). */
@@ -515,6 +533,31 @@ function InsightsForUser({ userId }) {
               Total expenses {money(rozpadNakladu.total)} in {rozpadNakladu.year}
               {rozpadNakladu.rows.length > 8 ? " - top 8 of " + rozpadNakladu.rows.length + " categories" : ""}
             </span>
+            {rozpocty.totalSpent > 0 ? (
+              <span className="app-kpi-hint">
+                Budget this month:{" "}
+                {Object.entries(rozpocty.byCategory)
+                  .filter(([, v]) => v.spent > 0)
+                  .map(([cat, v]) => (
+                    <span
+                      key={cat}
+                      style={{
+                        marginRight: "0.75em",
+                        color:
+                          v.status === "over"
+                            ? "var(--danger)"
+                            : v.status === "warning"
+                              ? "var(--warning)"
+                              : undefined,
+                        fontWeight: v.status === "over" ? 600 : undefined,
+                      }}
+                    >
+                      {cat} {v.utilization}%{v.status === "over" ? " (over)" : ""}
+                    </span>
+                  ))}
+                {" - default limits, custom budgets in settings later"}
+              </span>
+            ) : null}
           </div>
         </section>
       ) : null}
@@ -683,6 +726,61 @@ function InsightsForUser({ userId }) {
                 </>
               );
             })()}
+          </div>
+        </section>
+      ) : null}
+
+      {kurzoveExposure.nonCzkShare > 0 ? (
+        <section className="app-section" aria-labelledby="insights-fx-title">
+          <div className="app-section-head">
+            <h2 id="insights-fx-title">
+              <Landmark size={20} aria-hidden="true" /> Currency Exposure
+            </h2>
+          </div>
+          <div className="app-card">
+            <div className="expense-row">
+              <span className="expense-row__name">
+                Currency exposure: {kurzoveExposure.nonCzkShare}% {kurzoveExposure.dominantForeign || "foreign"} income - 5% FX move = +/-{money(kurzoveExposure.sensitivity5pct)} annually
+              </span>
+              <span className="expense-row__bar" aria-hidden="true">
+                <span
+                  className="expense-row__fill expense-row__fill--velocity"
+                  style={{
+                    width: Math.max(2, Math.round(kurzoveExposure.nonCzkShare)) + "%",
+                    background: kurzoveExposure.riskLevel === "high" ? "var(--warning)" : undefined,
+                  }}
+                />
+              </span>
+              <span className="expense-row__amount">{kurzoveExposure.nonCzkShare}%</span>
+              <span className="expense-row__share app-kpi-hint">non-CZK / 12mo</span>
+            </div>
+            <span className="app-kpi-hint" style={{ display: "block", marginBottom: 8 }}>
+              Risk level:{" "}
+              <strong
+                style={{
+                  color:
+                    kurzoveExposure.riskLevel === "high"
+                      ? "var(--warning)"
+                      : kurzoveExposure.riskLevel === "medium"
+                        ? "#f97316"
+                        : "var(--accent)",
+                }}
+              >
+                {kurzoveExposure.riskLevel}
+              </strong>
+              {" - "}
+              {Object.entries(kurzoveExposure.byCurrency)
+                .sort((a, b) => b[1].amount - a[1].amount)
+                .map(([code, c]) => code + " " + c.share + "%")
+                .join(", ")}
+              {" of "}
+              {money(kurzoveExposure.totalCzk)} income in the last 12 months.
+            </span>
+            {kurzoveExposure.riskLevel === "high" ? (
+              <span className="app-kpi-hint" role="alert" style={{ color: "var(--warning)" }}>
+                High FX exposure: most income is in foreign currency while Czech living costs are in CZK - consider locking rates or invoicing part of work in CZK.
+              </span>
+            ) : null}
           </div>
         </section>
       ) : null}

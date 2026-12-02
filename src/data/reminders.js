@@ -391,3 +391,55 @@ export function escalatedReminderMailto(invoice, { clientEmail, clientName, issu
   if (!mail) return null;
   return mailtoHref(email, mail);
 }
+
+/* Automatizace eskalace: detekce faktur ktere prekrocily threshold
+   (14/30 dni overdue) a potrebuji novy reminder. Na rozdil od manualniho
+   reminderEscalationLevel tu level rika pocet dni overdue - klienti plati
+   pozde systematicky a freelancer prokrastinuje, takze automation nenabizi
+   gentle prvni nudge, ale rovnou uroven podle skutecneho prodleni:
+   14+ dni -> 2 firm, 30+ dni -> 3 final. Faktura potrebuje NOVY reminder,
+   kdyz zadny nema, nebo posledni je starsi nez cooldown (default 7 dni) -
+   jinak by se freelancerovi mailto okna otvirala znovu pri kazdem nacteni
+   Cash view. Serazeno daysOverdue desc - nejvic hori prvni. */
+export function pendingEscalations(invoices, activities, options = {}) {
+  const today = options.today;
+  if (!today) return [];
+  const cooldownDays = Number.isFinite(options.reminderCooldownDays) ? options.reminderCooldownDays : 7;
+  const acts = Array.isArray(activities) ? activities : [];
+  const list = Array.isArray(invoices) ? invoices : [];
+  const clients = Array.isArray(options.clients) ? options.clients : [];
+  const todayMs = Date.parse(String(today).slice(0, 10) + "T00:00:00Z");
+  if (!Number.isFinite(todayMs)) return [];
+  const out = [];
+  for (const inv of list) {
+    if (!isReminderCandidate(inv, today)) continue;
+    const overdue = daysOverdue(inv, today);
+    if (overdue < 14) continue;
+    /* Datum posledniho reminderu pro fakturu - aktivita muze mit datum
+       jako ISO datetime, bereme jen datumovou cast. */
+    let lastMs = null;
+    for (const act of acts) {
+      if (!act) continue;
+      const data = act.data;
+      if (!data || data.reminderForInvoice !== inv.id) continue;
+      const raw = text(act.datum) || text(act.date) || text(act.createdAt);
+      if (!raw) continue;
+      const ms = Date.parse(raw.slice(0, 10) + "T00:00:00Z");
+      if (Number.isFinite(ms) && (lastMs === null || ms > lastMs)) lastMs = ms;
+    }
+    if (lastMs !== null && (todayMs - lastMs) / 86400000 < cooldownDays) continue;
+    const level = overdue >= 30 ? 3 : 2;
+    const clientId = inv.klient || null;
+    const client = clientId ? clients.find((c) => c && c.id === clientId) : null;
+    out.push({
+      invoice: inv,
+      level,
+      daysOverdue: overdue,
+      recommendedAction: level === 3 ? "final" : "firm",
+      clientId,
+      clientName: client ? text(client.jmeno || client.name) : "",
+    });
+  }
+  out.sort((a, b) => b.daysOverdue - a.daysOverdue);
+  return out;
+}

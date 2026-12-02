@@ -1323,3 +1323,72 @@ test("depositReconciliationReport: plne vyuctovana zakazka je ok", () => {
   if (row) assert.equal(row.fullyReconciled, true);
   else assert.ok(true);
 });
+
+test("currencyExposureAnalysis: 100% CZK prijmy maji nulove exposure a risk low", () => {
+  const payments = [
+    { druh: "income", castka: 50000, zaplaceno: "2026-06-15" },
+    { druh: "income", castka: 60000, zaplaceno: "2026-09-15" },
+  ];
+  const out = m.currencyExposureAnalysis([], payments, { today: "2026-12-02" });
+  assert.equal(out.nonCzkShare, 0);
+  assert.equal(out.sensitivity5pct, 0);
+  assert.equal(out.riskLevel, "low");
+  assert.equal(out.dominantForeign, null);
+  assert.equal(out.byCurrency.CZK.amount, 110000);
+  assert.equal(out.byCurrency.CZK.share, 100);
+});
+
+test("currencyExposureAnalysis: 60% EUR prijem je high risk a EUR dominantni", () => {
+  /* 6000 EUR pri kurzu 25 = 150 000 CZK, 100 000 CZK -> 60% exposure */
+  const payments = [
+    { druh: "income", castka: 6000, mena: "EUR", kurzCzk: 25, zaplaceno: "2026-08-10" },
+    { druh: "income", castka: 100000, zaplaceno: "2026-09-10" },
+  ];
+  const out = m.currencyExposureAnalysis([], payments, { today: "2026-12-02" });
+  assert.equal(out.nonCzkShare, 60);
+  assert.equal(out.riskLevel, "high");
+  assert.equal(out.dominantForeign, "EUR");
+  assert.equal(out.byCurrency.EUR.amount, 150000);
+  assert.equal(out.byCurrency.CZK.share, 40);
+});
+
+test("currencyExposureAnalysis: citlivost 5% pohybu kurzu odpovida 5% cizomenove casti", () => {
+  /* 4000 EUR pri kurzu 25 = 100 000 CZK z celkovych 200 000 -> sensitivity 5000 */
+  const payments = [
+    { druh: "income", castka: 4000, mena: "EUR", kurzCzk: 25, zaplaceno: "2026-07-01" },
+    { druh: "income", castka: 100000, zaplaceno: "2026-07-15" },
+  ];
+  const out = m.currencyExposureAnalysis([], payments, { today: "2026-12-02" });
+  assert.equal(out.sensitivity5pct, 5000);
+  assert.equal(out.nonCzkShare, 50);
+  /* medium hranice: 50% je jeste medium, pres 50 uz high */
+  assert.equal(out.riskLevel, "medium");
+});
+
+test("currencyExposureAnalysis: prazdny stav a zaznamy mimo okno nepadaji", () => {
+  assert.deepEqual(m.currencyExposureAnalysis([], []), {
+    byCurrency: {},
+    nonCzkShare: 0,
+    sensitivity5pct: 0,
+    dominantForeign: null,
+    riskLevel: "low",
+    totalCzk: 0,
+    months: 12,
+  });
+  assert.equal(m.currencyExposureAnalysis(null, null).riskLevel, "low");
+  /* prijem starsi nez 12 mesicu se do exposure nepocita */
+  const old = m.currencyExposureAnalysis(
+    [],
+    [{ druh: "income", castka: 5000, mena: "EUR", kurzCzk: 25, zaplaceno: "2025-11-01" }],
+    { today: "2026-12-02" }
+  );
+  assert.equal(old.nonCzkShare, 0);
+  /* envelope data: mena a kurz v data.* se ctou spravne */
+  const env = m.currencyExposureAnalysis(
+    [],
+    [{ druh: "income", zaplaceno: "2026-10-01", data: { castka: 2000, mena: "EUR", kurzCzk: 25, zaplaceno: "2026-10-01" } }],
+    { today: "2026-12-02" }
+  );
+  assert.equal(env.nonCzkShare, 100);
+  assert.equal(env.riskLevel, "high");
+});

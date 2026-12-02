@@ -1429,6 +1429,13 @@
   color: var(--warning);
 }
 
+/* Manual CRM poznamka (client communication log) - odlisna barva ikony od
+   automatickych udalosti, aby freelancer na prvni pohled poznal vlastni zapis. */
+.crm-timeline-icon[data-kind="ManualNote"] {
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 14%, var(--surface-3));
+}
+
 .note-pin-badge {
   display: inline-flex;
   align-items: center;

@@ -14,6 +14,7 @@ import {
   MapPin,
   Pencil,
   Phone,
+  NotebookPen,
   Plus,
   StickyNote,
   Trash2,
@@ -30,7 +31,8 @@ import { dateLabel, money } from "../data/format";
 import {
   ACTIVITY_TYPES,
   activityFields,
-  clientActivityTimeline,
+  clientNoteFields,
+  clientTimelineWithNotes,
   localDate,
   normalizeActivityType,
 } from "../data/records";
@@ -193,6 +195,32 @@ function formatActivityWhen(item) {
   return day || time || "Saved";
 }
 
+/* Relativni cas zaznamu v timeline ("2 days ago"). Freelancer skenuje
+   historii rychle - relativni cas cte lip nez ISO datum. Absolutni datum
+   zustava pro starsi zaznamy (presnost u veci pred mesici). */
+function relativeActivityTime(item) {
+  const rawDatum = (item && item.data && item.data.datum) || (item && item.datum) || "";
+  const day = daySlice((item && (item.kdy || rawDatum || item.zmeneno)) || "");
+  if (!day) return formatActivityWhen(item);
+  const parsed = new Date(day + "T00:00:00");
+  if (Number.isNaN(parsed.getTime())) return formatActivityWhen(item);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((today.getTime() - parsed.getTime()) / 86400000);
+  if (days <= 0) return "Today";
+  if (days === 1) return "Yesterday";
+  if (days < 7) return days + " days ago";
+  if (days < 30) {
+    const weeks = Math.floor(days / 7);
+    return weeks === 1 ? "1 week ago" : weeks + " weeks ago";
+  }
+  if (days < 365) {
+    const months = Math.floor(days / 30);
+    return months === 1 ? "1 month ago" : months + " months ago";
+  }
+  return formatActivityWhen(item);
+}
+
 function ActivityKindIcon({ kind }) {
   if (kind === "Call") return <Phone size={14} aria-hidden="true" />;
   if (kind === "Email") return <Mail size={14} aria-hidden="true" />;
@@ -227,6 +255,8 @@ export default function ClientInspector({
   const [activityType, setActivityType] = useState("Call");
   const [activityDraft, setActivityDraft] = useState("");
   const [activityError, setActivityError] = useState("");
+  const [noteDraft, setNoteDraft] = useState("");
+  const [noteError, setNoteError] = useState("");
   const [qrPaymentOpen, setQrPaymentOpen] = useState(false);
   /* userId z store pro account-scoped company profil (IBAN v QR platbe) -
      stejny zdroj jako InvoiceQrModal, zadne duplikovane cteni. */
@@ -363,7 +393,7 @@ export default function ClientInspector({
   );
 
   const clientTimeline = useMemo(
-    () => (client ? clientActivityTimeline(activities, client.id) : []),
+    () => (client ? clientTimelineWithNotes(activities, client.id) : []),
     [activities, client]
   );
 
@@ -385,6 +415,23 @@ export default function ClientInspector({
       onLogActivity(fields);
     }
     setActivityDraft("");
+  };
+
+  /* Rucni CRM poznamka - rychly zapis typu "klient slibil zaplatit do pateku"
+     bez vybirani typu interakce. Uklada se do activities s data.source=manual,
+     timeline ji pak ukaze odlisnou ikonou od automatickych udalosti. */
+  const handleAddNote = (event) => {
+    event.preventDefault();
+    const fields = clientNoteFields({ text: noteDraft, clientId: client.id });
+    if (!fields) {
+      setNoteError("Write the note text first.");
+      return;
+    }
+    setNoteError("");
+    if (typeof onLogActivity === "function") {
+      onLogActivity(fields);
+    }
+    setNoteDraft("");
   };
 
   const name = text(client.jmeno || client.name).trim() || "Unnamed client";
@@ -1026,6 +1073,33 @@ export default function ClientInspector({
               ) : null}
             </form>
 
+            {/* Quick note: rucni CRM poznamka jednim polem, bez vybirani typu.
+                Uklada se s data.source=manual - v timeline ma vlastni ikonu,
+                aby sla odlisit od automatickych udalosti (faktura, reminder). */}
+            <form className="inspector-quick-form" onSubmit={handleAddNote} noValidate>
+              <div className="inspector-inline-row">
+                <input
+                  type="text"
+                  className="inspector-input"
+                  aria-label="Client note"
+                  placeholder="Quick note - client promised to pay by Friday..."
+                  value={noteDraft}
+                  onChange={(e) => {
+                    setNoteDraft(e.target.value);
+                    if (noteError) setNoteError("");
+                  }}
+                />
+                <button type="submit" className="inspector-btn">
+                  Add note
+                </button>
+              </div>
+              {noteError ? (
+                <span className="form-error" role="alert">
+                  {noteError}
+                </span>
+              ) : null}
+            </form>
+
             {clientTimeline.length === 0 ? (
               <div className="inspector-empty">
                 No interactions logged yet. Record a call, email, meeting, or note above.
@@ -1036,15 +1110,25 @@ export default function ClientInspector({
                   const kind = normalizeActivityType(
                     (item.data && item.data.typ) || item.typ || item.druh
                   );
-                  const when = formatActivityWhen(item);
+                  const manual = item.isManualNote === true ||
+                    (item.data && item.data.source === "manual");
+                  const when = relativeActivityTime(item);
+                  const kindLabel = manual ? "Note" : kind;
                   return (
                     <div className="inspector-list-row inspector-list-row--padded" key={item.id}>
-                      <span className="crm-timeline-icon" data-kind={kind}>
-                        <ActivityKindIcon kind={kind} />
+                      <span
+                        className="crm-timeline-icon"
+                        data-kind={manual ? "ManualNote" : kind}
+                      >
+                        {manual ? (
+                          <NotebookPen size={14} aria-hidden="true" />
+                        ) : (
+                          <ActivityKindIcon kind={kind} />
+                        )}
                       </span>
                       <div className="inspector-row-main">
                         <span className="inspector-row-title">
-                          {text(item.text).trim() || kind}
+                          {text(item.text).trim() || kindLabel}
                         </span>
                         <span className="inspector-row-sub">
                           <Clock
@@ -1052,7 +1136,8 @@ export default function ClientInspector({
                             aria-hidden="true"
                             style={{ verticalAlign: "-1px", marginRight: 4 }}
                           />
-                          {kind} - {when}
+                          {kindLabel} - {when}
+                          {manual ? " - manual" : ""}
                         </span>
                       </div>
                       {typeof onDeleteActivity === "function" ? (
