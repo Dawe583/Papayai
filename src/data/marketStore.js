@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { checkAlerts, validateAlert } from "../data/alerts";
 import { useStore } from "./store";
-import { readMarketState, writeMarketState } from "./marketStorage";
+import { readMarketState, updateMarketState } from "./marketStorage";
 
 const MarketContext = createContext(null);
 
@@ -23,17 +23,17 @@ function MarketStateProvider({ children, userId }) {
   /* Přidání nebo odebrání mince z watchlistu podle jejího id. */
   const toggleWatch = useCallback((id) => {
     if (id === undefined || id === null) return;
-    setState((prev) => {
+    const tx = (prev) => {
       const exists = prev.watchlist.includes(id);
-      const next = {
+      return {
         ...prev,
         watchlist: exists
           ? prev.watchlist.filter((item) => item !== id)
           : [...prev.watchlist, id],
       };
-      writeMarketState(next, userId);
-      return next;
-    });
+    };
+    setState((prev) => tx(prev));
+    updateMarketState(tx, userId);
   }, [userId]);
 
   /* Nový alert. Směr above nebo below, cílová cena, čas vzniku
@@ -55,38 +55,34 @@ function MarketStateProvider({ children, userId }) {
       created: new Date().toISOString(),
       triggered: false,
     };
-    setState((prev) => {
-      const next = { ...prev, alerts: [alert, ...prev.alerts] };
-      writeMarketState(next, userId);
-      return next;
-    });
+    const tx = (prev) => ({ ...prev, alerts: [alert, ...prev.alerts] });
+    setState((prev) => tx(prev));
+    updateMarketState(tx, userId);
     return alert;
   }, [userId]);
 
   /* Odebrání alertu podle id. */
   const removeAlert = useCallback((id) => {
-    setState((prev) => {
-      const next = { ...prev, alerts: prev.alerts.filter((item) => item.id !== id) };
-      writeMarketState(next, userId);
-      return next;
-    });
+    const tx = (prev) => ({ ...prev, alerts: prev.alerts.filter((item) => item.id !== id) });
+    setState((prev) => tx(prev));
+    updateMarketState(tx, userId);
   }, [userId]);
 
   /* Vyčištění všech už spuštěných alertů. Odstraňujeme jen záznamy
      s příznakem triggered přesně true, ostatní zůstávají nedotčeny. */
   const clearTriggered = useCallback(() => {
-    setState((prev) => {
-      const next = { ...prev, alerts: prev.alerts.filter((item) => item.triggered !== true) };
-      writeMarketState(next, userId);
-      return next;
-    });
+    const tx = (prev) => ({ ...prev, alerts: prev.alerts.filter((item) => item.triggered !== true) });
+    setState((prev) => tx(prev));
+    updateMarketState(tx, userId);
   }, [userId]);
 
   /* Synchronizace příznaku triggered podle aktuálních cen. Čistá logika
      checkAlerts vrací nové kopie, které sloučíme zpět do uložených alertů
      podle id. Nezměněný stav nezapisujeme, aby nedošlo ke zbytečnému renderu. */
   const syncAlerts = useCallback((prices) => {
-    setState((prev) => {
+    /* Transakce sdili setState i storage write - bez ni by plny snapshot
+       pameti prepal cross-tab zmeny (vlna 37 audit). */
+    const tx = (prev) => {
       const { triggered, active } = checkAlerts(prev.alerts, prices);
       const podleId = new Map();
       for (const alert of [...triggered, ...active]) {
@@ -98,9 +94,10 @@ function MarketStateProvider({ children, userId }) {
       const changed = nextAlerts.some((alert, i) => alert !== prev.alerts[i]);
       if (!changed) return prev;
       const next = { ...prev, alerts: nextAlerts };
-      writeMarketState(next, userId);
       return next;
-    });
+    };
+    setState((prev) => tx(prev));
+    updateMarketState(tx, userId);
   }, [userId]);
 
   const value = useMemo(

@@ -242,3 +242,25 @@ test("portfolioStats: input lists are not changed", () => {
   portfolioStats(holdings, markets);
   assert.equal(JSON.stringify([holdings, markets]), snapshot);
 });
+
+
+test("writeHoldings mergne se vzdalene pridanym holdingem (cross-tab)", () => {
+  const storage = memoryStorage();
+  const a = { id: "h1", coinId: "btc", amount: 1, priceBuy: 50000, date: "2026-01-01" };
+  writeHoldings([a], null, storage);
+  const b = { id: "h2", coinId: "eth", amount: 2, priceBuy: 3000, date: "2026-01-02" };
+  /* Tab B drzi stale memory (jen b) a zapise - merge musi zachovat h1. */
+  writeHoldings([b], null, storage);
+  const stored = readHoldings(null, storage);
+  assert.equal(stored.length, 2);
+  assert.ok(stored.some((h) => h.id === "h1"));
+  assert.ok(stored.some((h) => h.id === "h2"));
+});
+
+test("writeHoldings nevytvori duplicity pri opakovanem zapisu tehoz id", () => {
+  const storage = memoryStorage();
+  const a = { id: "h1", coinId: "btc", amount: 1, priceBuy: 50000, date: "2026-01-01" };
+  writeHoldings([a], null, storage);
+  writeHoldings([a], null, storage);
+  assert.equal(readHoldings(null, storage).length, 1);
+});

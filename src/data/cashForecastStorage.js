@@ -42,10 +42,41 @@ export function readCashForecastState(userId, explicitStorage) {
   }
 }
 
+/* Vlna 37 audit - cross-tab data loss: forecast write byl plny snapshot
+   pameti tabu. Fix: openingBalances se merguji per-key a estimates per-id
+   proti aktualne ulozenemu stavu. Radek odhadnuty v druhem tabu prezije;
+   konflikt tehoz klice/id vyhrava lokalni (cerstvejsi) verze - write je
+   reakce na uzivateluv akt v tomto tabu. */
+function mergeForecastStates(local, stored) {
+  const next = normalizeState(local);
+  const base = stored && typeof stored === "object" ? stored : {};
+  const storedBalances = base.openingBalances && typeof base.openingBalances === "object" &&
+    !Array.isArray(base.openingBalances) ? base.openingBalances : {};
+  next.openingBalances = { ...storedBalances, ...next.openingBalances };
+  const storedEstimates = Array.isArray(base.estimates) ? base.estimates : [];
+  const seen = new Set();
+  for (const estimate of next.estimates) {
+    if (estimate && estimate.id != null) seen.add(String(estimate.id));
+  }
+  const mergedEstimates = [...next.estimates];
+  for (const estimate of storedEstimates) {
+    if (!estimate || estimate.id == null || seen.has(String(estimate.id))) continue;
+    mergedEstimates.push(estimate);
+  }
+  next.estimates = mergedEstimates;
+  return next;
+}
 export function writeCashForecastState(state, userId, explicitStorage) {
   try {
     const storage = scopedStorage(resolveStorage(explicitStorage), userId);
-    storage.setItem(CASH_FORECAST_STORAGE_KEY, JSON.stringify(normalizeState(state)));
+    let stored = null;
+    try {
+      const raw = storage.getItem(CASH_FORECAST_STORAGE_KEY);
+      if (raw) stored = JSON.parse(raw);
+    } catch {
+      stored = null;
+    }
+    storage.setItem(CASH_FORECAST_STORAGE_KEY, JSON.stringify(mergeForecastStates(state, stored)));
     return true;
   } catch {
     return false;
