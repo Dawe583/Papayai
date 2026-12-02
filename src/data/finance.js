@@ -1726,3 +1726,46 @@ export function seasonalIncomeAnalysis(payments = [], invoices = [], options = {
 
   return { monthlyAverages, seasonalIndex, peakMonth, lowMonth, insight, confidence, monthsOfData };
 }
+
+/* Deposit reconciliation: cesky freelance standard je zaloha pred zacatkem prace
+   (typicky 30-50%) a finalni faktura po dodani. Riziko: zaloha zaplacena, prace
+   hotova, ale finalni faktura nevystavena - freelancer pracuje za zalohu zadarmo
+   zbyvajici cast. Report mapuje per zakazka stav vyuctovani. */
+export function depositReconciliationReport(jobs = [], invoices = [], options = {}) {
+  const rows = [];
+  for (const job of Array.isArray(jobs) ? jobs : []) {
+    if (!job || !job.id || job.smazano) continue;
+    const linked = (Array.isArray(invoices) ? invoices : []).filter(
+      (inv) => inv && !inv.smazano && ((inv.data && inv.data.zakazka) || inv.zakazka) === job.id
+    );
+    const deposits = linked.filter((inv) => Boolean((inv.data && inv.data.deposit) || inv.deposit) || String((inv.data && inv.data.cislo) || inv.cislo || "").startsWith("ZAL"));
+    if (deposits.length === 0) continue;
+
+    const finals = linked.filter((inv) => !deposits.includes(inv));
+    const depositsPaid = deposits.reduce((sum, inv) => sum + (inv.zaplaceno || (inv.data && inv.data.zaplaceno) ? Math.abs(Number((inv.data && inv.data.castka) || inv.castka) || 0) : 0), 0);
+    const depositsUnpaid = deposits.reduce((sum, inv) => sum + (!(inv.zaplaceno || (inv.data && inv.data.zaplaceno)) ? Math.abs(Number((inv.data && inv.data.castka) || inv.castka) || 0) : 0), 0);
+    const finalsPaid = finals.reduce((sum, inv) => sum + (inv.zaplaceno || (inv.data && inv.data.zaplaceno) ? Math.abs(Number((inv.data && inv.data.castka) || inv.castka) || 0) : 0), 0);
+
+    const jobPrice = Number(job.cena !== null && job.cena !== undefined && job.cena !== "" ? job.cena : job.data && job.data.cena) || 0;
+    const totalExpected = jobPrice > 0 ? jobPrice : depositsPaid + depositsUnpaid + finalsPaid;
+    const unreconciled = Math.max(0, totalExpected - depositsPaid - finalsPaid);
+    const fullyReconciled = unreconciled <= 0 && depositsUnpaid <= 0;
+
+    rows.push({
+      jobId: job.id,
+      nazev: String(job.nazev || job.name || "Unnamed job"),
+      depositsPaid,
+      depositsUnpaid,
+      finalsPaid,
+      finalCount: finals.length,
+      unreconciled,
+      fullyReconciled,
+      /* risk: deposit zaplacena ale finalni faktura ani neexistuje - prace mozna
+         hotova a freelancer jeste nefakturoval zbytek */
+      needsFinalInvoice: depositsPaid > 0 && finals.length === 0,
+    });
+  }
+  rows.sort((a, b) => b.unreconciled - a.unreconciled);
+  return { rows, totalUnreconciled: rows.reduce((sum, r) => sum + r.unreconciled, 0) };
+}
+

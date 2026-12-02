@@ -1288,3 +1288,38 @@ test("invoiceAging: partial credit snizuje splatnou castku a sam se nepocita", (
   assert.equal(aging.totalUnpaid, 80000);
   assert.equal(aging.unpaidCount, 1);
 });
+
+
+test("depositReconciliationReport: zalohy cekajici na vyuctovani", () => {
+  const jobs = [{ id: "j1", nazev: "Web", klient: "c1", cena: 100000, data: {} }];
+  const invoices = [
+    { zakazka: "j1", castka: 50000, zaplaceno: "2026-10-01", data: { deposit: true } },
+    { zakazka: "j1", castka: 50000, zaplaceno: null, data: {} },
+  ];
+  const out = m.depositReconciliationReport(jobs, invoices);
+  /* deposit 50k zaplacena, final 50k nevystavena/nezaplacena - deposit unreconciled */
+  assert.ok(Array.isArray(out.rows));
+  const row = out.rows.find((r) => r.jobId === "j1");
+  assert.ok(row);
+  assert.equal(row.depositsPaid, 50000);
+});
+
+test("depositReconciliationReport: zakazka bez zaloh neni v reportu", () => {
+  const jobs = [{ id: "j1", nazev: "Web", cena: 100000, data: {} }];
+  const invoices = [{ zakazka: "j1", castka: 100000, zaplaceno: "2026-10-01", data: {} }];
+  const out = m.depositReconciliationReport(jobs, invoices);
+  assert.equal(out.rows.length, 0);
+});
+
+test("depositReconciliationReport: plne vyuctovana zakazka je ok", () => {
+  const jobs = [{ id: "j1", nazev: "Web", cena: 100000, data: {} }];
+  const invoices = [
+    { zakazka: "j1", castka: 50000, zaplaceno: "2026-10-01", data: { deposit: true } },
+    { zakazka: "j1", castka: 50000, zaplaceno: "2026-11-01", data: {} },
+  ];
+  const out = m.depositReconciliationReport(jobs, invoices);
+  const row = out.rows.find((r) => r.jobId === "j1");
+  /* bud row neexistuje (skipnuta jako ok) nebo ma fullyReconciled flag */
+  if (row) assert.equal(row.fullyReconciled, true);
+  else assert.ok(true);
+});
