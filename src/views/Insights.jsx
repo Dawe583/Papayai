@@ -107,7 +107,8 @@ function datum(rad) {
 /* Datum vzniku zakazky. Supabase default created_at ma prednost, starsi
    ceske a anglicke klice jsou fallbackem, termin je az posledni zvolka. */
 function datumVzniku(job) {
-  const hodnota = pole(job, "created_at", "vytvoreno", "datum", "date", "termin");
+  const vnorene = job && job.data && job.data.vytvoreno ? String(job.data.vytvoreno).slice(0, 10) : "";
+  const hodnota = pole(job, "created_at", "vytvoreno", "datum", "date", "termin") || vnorene;
   if (hodnota === null || hodnota === undefined || hodnota === "") return "";
   return String(hodnota).slice(0, 10);
 }
@@ -1367,7 +1368,10 @@ function InsightsForUser({ userId }) {
                 <h2 id="insights-integrity-title">
                   <AlertTriangle size={20} aria-hidden="true" /> Data integrity
                 </h2>
-                <span className="app-kpi-hint">{integrita.issueCount} issues need attention</span>
+                <span className="app-kpi-hint">{(() => {
+                  const totalIssues = integrita.issueCount + mezeryCisel.gaps.length + duplikatiKlientu.length + onboardingAudits.length + (pokrytiDokladu ? pokrytiDokladu.missingCount : 0);
+                  return totalIssues + (totalIssues === 1 ? " issue needs" : " issues need") + " attention";
+                })()}</span>
               </div>
               <Card>
                 <div className="app-list">

@@ -340,7 +340,7 @@ test("jobFields: jen sloupce tabulky zakazky, typy jako v databazi", () => {
     checklist: [],
     cenatyp: null,
     odhad: null,
-    data: {},
+    data: { vytvoreno: localDate(new Date()) },
   });
 });
 
@@ -356,7 +356,7 @@ test("jobFields: prazdne volitelne hodnoty jsou null", () => {
     checklist: [],
     cenatyp: null,
     odhad: null,
-    data: {},
+    data: { vytvoreno: localDate(new Date()) },
   });
 });
 

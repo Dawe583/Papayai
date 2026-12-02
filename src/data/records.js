@@ -448,6 +448,14 @@ export function jobFields(input, existingJob) {
   const data = existingJob && existingJob.data && typeof existingJob.data === "object"
     ? { ...existingJob.data }
     : {};
+  /* Vytvoreno zakazky zapisujeme pri prvnim vytvoreni do data JSONB -
+     prezije sync (sloupce zakazky created_at nemaji) a Insights metrika
+     "created in last 30 days" tak nemusi fallbackovat na termin. Editace
+     hodnotu zachova, protoze data se merge-preservuji. */
+  if (data.vytvoreno == null || data.vytvoreno === "") {
+    const zdedene = existingJob && (existingJob.vytvoreno || existingJob.created_at);
+    data.vytvoreno = zdedene ? String(zdedene).slice(0, 10) : localDate(new Date());
+  }
   const hourlyRaw = orez(v.hourlyRate);
   if (hourlyRaw !== "" && Number.isFinite(Number(hourlyRaw)) && Number(hourlyRaw) > 0) {
     data.hourlyRate = Math.round(Number(hourlyRaw));

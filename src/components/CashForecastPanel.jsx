@@ -190,6 +190,18 @@ export default function CashForecastPanel({ userId, scopeLoaded, payments, invoi
 
   const activePreset = presets.find((preset) => preset.key === activeScenarioKey) || null;
 
+  /* Lookup id -> lidsky ref pro hlasky v warningu (cislo faktury, nazev sub). */
+  const warningRefs = useMemo(() => {
+    const map = new Map();
+    for (const inv of Array.isArray(invoices) ? invoices : []) {
+      if (inv && inv.id != null) map.set(String(inv.id), "Invoice " + String(inv.cislo || inv.id));
+    }
+    for (const sub of Array.isArray(subscriptions) ? subscriptions : []) {
+      if (sub && sub.id != null) map.set(String(sub.id), String(sub.nazev || sub.name || "Subscription"));
+    }
+    return map;
+  }, [invoices, subscriptions]);
+
   const scenarioResult = useMemo(() => {
     if (!forecast || !inputs || !inputs.asOfDate || !activePreset) return null;
     try {

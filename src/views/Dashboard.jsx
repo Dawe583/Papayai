@@ -198,6 +198,10 @@ function nedavnaAktivita(jobs, deadlines) {
     });
   }
   for (const u of deadlines) {
+    /* Hotove terminy do cerstve aktivity nepatri - pusobi jako nevyresene
+       ukoly. Uzivatel je vidi jako splnene v Tasks, ne v prehledu toho, co
+       se deje dal. */
+    if (!u || u.hotovo) continue;
     const datum = den(u.deadline || u.termin);
     if (!datum) continue;
     const cas = Date.parse(datum);

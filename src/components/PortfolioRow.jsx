@@ -36,12 +36,24 @@ export default function PortfolioRow({ row, onRemove }) {
   const data = row || {};
 
   return (
-    <div className="crypto-card__item">
-      <span className="crypto-card__symbol">{data.symbol}</span>
-      <span className="crypto-card__price">{amountLabel(data.amount)}</span>
-      <span className="crypto-card__price">{formatPrice(data.priceBuy)}</span>
-      <strong className="crypto-card__price">{formatPrice(data.value)}</strong>
-      <PnL value={data.pnlPct} />
+    <div className="crypto-card__item portfolio-holding-row">
+      <span className="crypto-card__symbol portfolio-holding-row__symbol">{data.symbol}</span>
+      <span className="portfolio-holding-row__cell">
+        <span className="portfolio-holding-row__label">Amount</span>
+        <span className="crypto-card__price">{amountLabel(data.amount)}</span>
+      </span>
+      <span className="portfolio-holding-row__cell">
+        <span className="portfolio-holding-row__label">Buy price</span>
+        <span className="crypto-card__price">{formatPrice(data.priceBuy)}</span>
+      </span>
+      <span className="portfolio-holding-row__cell">
+        <span className="portfolio-holding-row__label">Value</span>
+        <strong className="crypto-card__price">{formatPrice(data.value)}</strong>
+      </span>
+      <span className="portfolio-holding-row__cell">
+        <span className="portfolio-holding-row__label">P&amp;L</span>
+        <PnL value={data.pnlPct} />
+      </span>
       <button
         type="button"
         className="alert-row__remove"

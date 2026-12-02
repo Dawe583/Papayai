@@ -72,7 +72,9 @@ export default function Gauge({ value, max = 100, label, color, hint, size }) {
         {/* Bez dat hint "No data" zamlcujeme - hodnota samotna uz "No data"
             ukazuje a trojice gauge by jinak opakovala totéz 6x (design review). */}
         {hint && hasData ? (
-          <div style={{ fontSize: 10, color: "var(--text-secondary)" }}>{hint}</div>
+          /* Hint se lame na dva radky uvnitr kruhu - delsi popisky jako
+             "Heavy outflow" se jinak orezavaly o okraj gauge. */
+          <div style={{ fontSize: 10, lineHeight: 1.2, color: "var(--text-secondary)", maxWidth: "78%", overflowWrap: "break-word" }}>{hint}</div>
         ) : null}
       </div>
     </div>

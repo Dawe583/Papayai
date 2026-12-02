@@ -2,17 +2,48 @@
    Komentare cesky, UI anglicky. Zadne zakazane pomlcky ani CJK znaky.
    Dotykove cilove prvky maji minimalne 44 px pres token --touch. */
 
-/* Jeden radek drzby: uzke sloupce se na sirsim displeji roztahuji na mrizku. */
-.crypto-card__item {
+/* Jeden radek drzby: symbol + ctyri hodnotove bunky v jednom radku.
+   Dvou-sloupcova mrizka hodnoty centrovane skladala pod sebe bez kontextu,
+   takze neslo rozlisit nakupni cenu od aktualni hodnoty. Popisky nad cisly
+   davaji kazde hodnote jeji vyznam. */
+.crypto-card__item.portfolio-holding-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(3.5rem, auto) repeat(4, minmax(0, 1fr)) auto;
   align-items: center;
-  gap: var(--s1);
+  gap: var(--s2);
   min-height: var(--touch);
   padding: var(--s1) var(--s2);
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   background: var(--surface-2);
+}
+
+.portfolio-holding-row__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.portfolio-holding-row__label {
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.portfolio-holding-row__symbol {
+  font-size: 0.875rem;
+}
+
+@media (max-width: 640px) {
+  .crypto-card__item.portfolio-holding-row {
+    grid-template-columns: minmax(3rem, auto) repeat(2, minmax(0, 1fr)) auto;
+  }
+  .portfolio-holding-row__cell:nth-of-type(3),
+  .portfolio-holding-row__cell:nth-of-type(4) {
+    display: none;
+  }
 }
 
 .crypto-card__symbol {
@@ -134,12 +165,9 @@
   height: auto;
 }
 
-/* Sirsi displej: radek drzby jako tabulka, formular jako dva sloupce. */
+/* Sirsi displej: formular jako dva sloupce. Holding rows si grid ridi
+   sami pres .portfolio-holding-row (vetsi specificita, mobilni breakpoint). */
 @media (min-width: 600px) {
-  .crypto-card__item {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
   .portfolio-form {
     grid-template-columns: max-content minmax(0, 1fr);
   }
