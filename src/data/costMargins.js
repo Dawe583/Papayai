@@ -21,34 +21,6 @@ function czkOf(row) {
   return Math.abs(num(row && row.castka));
 }
 
-/* Agregace plateb podle zakazky. Vraci mapu jobId -> { income, costs, margin, marginPct }.
-   castka je vzdy v CZK (FX pres zamcenou castkaCzk). Bez zakazky platby nejsou. */
-export function jobMargins(payments) {
-  const list = Array.isArray(payments) ? payments : [];
-  const out = new Map();
-  for (const p of list) {
-    if (!p || p.smazano || !p.zakazka) continue;
-    const id = String(p.zakazka);
-    if (!out.has(id)) out.set(id, { income: 0, costs: 0 });
-    const acc = out.get(id);
-    const amount = czkOf(p);
-    if (isExpense(p)) acc.costs += amount;
-    else acc.income += amount;
-  }
-  const result = [];
-  for (const [jobId, acc] of out.entries()) {
-    const margin = acc.income - acc.costs;
-    result.push({
-      jobId,
-      income: Math.round(acc.income * 100) / 100,
-      costs: Math.round(acc.costs * 100) / 100,
-      margin: Math.round(margin * 100) / 100,
-      marginPct: acc.income > 0 ? Math.round((margin / acc.income) * 1000) / 10 : null,
-    });
-  }
-  return result;
-}
-
 /* Marze jedne zakazky vcetne hodinove prace. Vraci null, kdyz zakazka nema
    ani platbu ani session. hours z job.data.hours (D110 A2). */
 export function jobMarginDetail(job, payments) {
@@ -72,20 +44,6 @@ export function jobMarginDetail(job, payments) {
     marginPct: income > 0 ? Math.round((margin / income) * 1000) / 10 : null,
     marginPerHour: hours > 0 ? Math.round((margin / hours) * 100) / 100 : null,
   };
-}
-
-/* Rozpad nakladu podle kategorii (data.kategorie). Pracuje jen s vydaji. */
-export function costBreakdown(payments) {
-  const list = Array.isArray(payments) ? payments : [];
-  const buckets = new Map();
-  for (const p of list) {
-    if (!p || p.smazano || !isExpense(p)) continue;
-    const cat = String((p.data && p.data.kategorie) || p.kategorie || "Uncategorized");
-    buckets.set(cat, (buckets.get(cat) || 0) + czkOf(p));
-  }
-  return [...buckets.entries()]
-    .map(([category, total]) => ({ category, total: Math.round(total * 100) / 100 }))
-    .sort((a, b) => b.total - a.total);
 }
 
 /* Agregace marginu per klient pres jeho zakazky: kdo je skutecne ziskovy.

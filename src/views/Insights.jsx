@@ -1519,6 +1519,16 @@ function InsightsForUser({ userId }) {
                       </div>
                     </div>
                   ) : null}
+                  {integrita.paidBeforeIssued && integrita.paidBeforeIssued.length > 0 ? (
+                    <div className="app-list-item">
+                      <div className="app-list-main">
+                        <span className="app-label">Paid before issued</span>
+                        <span className="app-kpi-hint">
+                          {integrita.paidBeforeIssued.map((o) => (o.cislo || o.invoiceId) + " paid " + o.zaplaceno + " before issued " + o.vystaveno).join(", ")}
+                        </span>
+                      </div>
+                    </div>
+                  ) : null}
                   {pokrytiDokladu && pokrytiDokladu.missingCount > 0 ? (
                     <div
                       className="app-list-item"

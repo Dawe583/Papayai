@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  suggestCategory, clientMargins, jobMargins, jobMarginDetail, costBreakdown } from "./costMargins.js";
+  suggestCategory, clientMargins, jobMarginDetail } from "./costMargins.js";
 
 const PAYMENTS = [
   { id: "p1", zakazka: "j1", castka: 40000, druh: "income", data: {} },
@@ -14,19 +14,6 @@ const PAYMENTS = [
   { id: "p6", zakazka: "j1", castka: -1000, druh: "expense", smazano: true, data: {} },
 ];
 
-test("jobMargins: prijmy minus naklady per zakazka", () => {
-  const rows = jobMargins(PAYMENTS);
-  const j1 = rows.find((r) => r.jobId === "j1");
-  const j2 = rows.find((r) => r.jobId === "j2");
-  assert.equal(j1.income, 40000);
-  assert.equal(j1.costs, 10000);
-  assert.equal(j1.margin, 30000);
-  assert.equal(j1.marginPct, 75);
-  assert.equal(j2.costs, 0);
-  assert.equal(j2.marginPct, 100);
-  assert.equal(rows.some((r) => r.jobId === "null"), false, "bez zakazky nejsou");
-  assert.equal(j1.income, 40000, "smazana platba se ignoruje");
-});
 
 test("jobMarginDetail: marginPerHour z job.data.hours", () => {
   const job = { id: "j1", nazev: "Web", data: { hours: 40 } };
@@ -36,13 +23,6 @@ test("jobMarginDetail: marginPerHour z job.data.hours", () => {
   assert.equal(jobMarginDetail({ id: "empty" }, PAYMENTS), null);
 });
 
-test("costBreakdown: rozpad podle kategorii, serazeno", () => {
-  const rows = costBreakdown(PAYMENTS);
-  assert.equal(rows[0].category, "Software");
-  assert.equal(rows[0].total, 8500, "8000 + 500 (bez smazaneho)");
-  assert.equal(rows[1].category, "Hardware");
-  assert.equal(rows[1].total, 2000);
-});
 
 test("clientMargins: agregace marginu per klient pres zakazky, serazeno", () => {
   const jobs = [

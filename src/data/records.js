@@ -1831,20 +1831,6 @@ export function noteToDeadlinePayload(note) {
   };
 }
 
-/* Archivace klienta: archived priznak bez smazani - historie faktur, plateb
-   a zakazek zustava vazana, ale klient zmizi z bezneho vyberu. Freelancer
-   typicky skonci spolupraci, ale data potrebuje pro dane a historii. */
-export function archiveClientPatch(archive) {
-  if (archive) return { data: { archived: true } };
-  return { data: { archived: undefined } };
-}
-
-/* Pozna archivovaneho klienta z data bucketu. Null-safe. */
-export function isClientArchived(client) {
-  if (!client || typeof client !== "object") return false;
-  return Boolean(client.data && client.data.archived);
-}
-
 /* Opakovane deadlines: po dokonceni se zrodi dalsi instance. Typicke pro
    mesicni uzavierky, tydenni reporty a kvartalni danove kontroly. Payload je
    pripraveny pro deadlineFields/addRecord - hotovo false, deadline posunuty

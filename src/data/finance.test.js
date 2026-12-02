@@ -1768,3 +1768,29 @@ test("clientYearlySummary: primy klient ma prednost pred zakazka resoluci", () =
   const out = clientYearlySummary(payments, 2026, jobs);
   assert.equal(out[0].klient, "Primo");
 });
+
+test("financialIntegrityReport: zaplaceno pred vystavenim je chronologicka chyba", () => {
+  const out = financialIntegrityReport(
+    [{ id: "i1", cislo: "2026-001", castka: 1000, vystaveno: "2026-03-10", zaplaceno: "2026-03-01", data: {} }],
+    []
+  );
+  assert.equal(out.paidBeforeIssued.length, 1);
+  assert.equal(out.paidBeforeIssued[0].zaplaceno, "2026-03-01");
+  assert.equal(out.issueCount, 1);
+});
+
+test("financialIntegrityReport: zaplaceno po vystaveni je v poradku", () => {
+  const out = financialIntegrityReport(
+    [{ id: "i1", cislo: "2026-001", castka: 1000, vystaveno: "2026-03-01", zaplaceno: "2026-03-10", data: {} }],
+    []
+  );
+  assert.equal(out.paidBeforeIssued.length, 0);
+});
+
+test("financialIntegrityReport: faktura bez zaplaceno nebo bez vystaveno se nehlasi", () => {
+  const out = financialIntegrityReport(
+    [{ id: "i1", cislo: "2026-001", castka: 1000, vystaveno: "2026-03-10", zaplaceno: null, data: {} }],
+    []
+  );
+  assert.equal(out.paidBeforeIssued.length, 0);
+});

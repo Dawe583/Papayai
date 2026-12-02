@@ -4,16 +4,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  archiveClientPatch,
-  clientNoteFields,
+    clientNoteFields,
   clientTimelineWithNotes,
   deadlinesToICS,
   postponeDeadlinePatch,
   bulkDeadlinePatch,
   jobTemplatePayload,
   recurringDeadlineSpawn,
-  isClientArchived,
-  buildRestoreOutboxPlan,
+    buildRestoreOutboxPlan,
   buildRestoreData,
   newId,
   localDate,
@@ -1506,18 +1504,7 @@ test("paymentFields: kategorie zije v data bucketu, prazdna maze, undefined neme
   assert.equal(smazano.data.kategorie, undefined);
 });
 
-test("archiveClientPatch: archived priznak bez smazani dat", () => {
-  const archived = archiveClientPatch(true);
-  assert.equal(archived.data.archived, true);
-  const unarchived = archiveClientPatch(false);
-  assert.equal(unarchived.data.archived, undefined);
-});
 
-test("isClientArchived: pozna archived klienta z data bucketu", () => {
-  assert.equal(isClientArchived({ data: { archived: true } }), true);
-  assert.equal(isClientArchived({ data: {} }), false);
-  assert.equal(isClientArchived(null), false);
-});
 
 test("recurringDeadlineSpawn: po dokonceni se zrodi dalsi instance", () => {
   const zdroj = {

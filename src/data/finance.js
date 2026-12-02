@@ -1083,11 +1083,22 @@ export function financialIntegrityReport(invoices = [], payments = []) {
       overpaid.push({ invoiceId, cislo: inv.cislo || null, total, paid, excess: Math.round((paid - total) * 100) / 100 });
     }
   }
+  /* R5 invariant #4: zaplaceno pred vystavenim je chronologicky nesmysl -
+     nejcasteji preklep v datu, ktery zatlaci aging i cashflow agregace. */
+  const paidBeforeIssued = [];
+  for (const inv of liveInvoices.values()) {
+    const issued = String(inv.vystaveno || (inv.data && inv.data.vystaveno) || "").slice(0, 10);
+    const paid = String(inv.zaplaceno || "").slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(issued) && /^\d{4}-\d{2}-\d{2}$/.test(paid) && paid < issued) {
+      paidBeforeIssued.push({ invoiceId: String(inv.id), cislo: inv.cislo || null, vystaveno: issued, zaplaceno: paid });
+    }
+  }
   return {
     orphanPayments,
     duplicateNumbers,
     overpaid,
-    issueCount: orphanPayments.length + duplicateNumbers.length + overpaid.length,
+    paidBeforeIssued,
+    issueCount: orphanPayments.length + duplicateNumbers.length + overpaid.length + paidBeforeIssued.length,
   };
 }
 
