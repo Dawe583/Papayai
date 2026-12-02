@@ -147,6 +147,11 @@ function TaxHubForUser({ userId }) {
     }
     return insuranceAdvanceEstimate(profit, { year: Number(rok) });
   }, [platby]);
+  /* Vlna 33: neplatce DPH nema zadnou povinnost - souhrn/KH exporty se pro nej
+     nezobrazuji (fantomove DPH z defaultni sazby 21 %). Rolling watch zustava,
+     protoze limit 2M se tyka i neplatcu. Profil se cte inline pri renderu,
+     zmena v Settings se projevi bez reloadu. */
+  const vatPayer = Boolean((readCompanyProfile(undefined, userId) || {}).vatPayer);
   /* D110: kvartalni DPH souhrn pro platce DPH. */
   const vatSouhrn = useMemo(() => {
     const dnes = localDate();
@@ -553,6 +558,8 @@ function TaxHubForUser({ userId }) {
       <h2 id="taxhub-vat-title">
         <Landmark size={20} aria-hidden="true" /> VAT overview
       </h2>
+      {vatPayer ? (
+        <>
       <button
         type="button"
         className="record-action"
@@ -639,6 +646,12 @@ function TaxHubForUser({ userId }) {
       <span className="app-kpi-hint">
         Q{vatSouhrn.kvartal} {vatSouhrn.rok} · VAT payer estimate - verify with your accountant before filing
       </span>
+        </>
+      ) : (
+        <span className="app-kpi-hint">
+          Not registered for VAT - quarterly summary and exports appear after enabling VAT payer in Settings.
+        </span>
+      )}
     </div>
     <div className="app-list-item record-item" style={{ marginBottom: "var(--space-3, 12px)" }}>
       <div className="record-row record-row--embedded" style={{ flexDirection: "column", alignItems: "stretch", gap: 6 }}>
@@ -718,7 +731,7 @@ function TaxHubForUser({ userId }) {
         )}
       </div>
     </div>
-    {vatSouhrn.paymentCount === 0 ? (
+    {!vatPayer ? null : vatSouhrn.paymentCount === 0 ? (
       <EmptyState title="No income this quarter." detail="VAT summary appears after the first payment in this quarter." />
     ) : (
       <div className="app-list">
