@@ -517,3 +517,28 @@ test("normalizeLead: hodnota pada do castka/value klice starsich seedu", () => {
   const lead2 = normalizeLead({ id: "ly", jmeno: "B", value: 30000 });
   assert.equal(lead2.hodnota, 30000);
 });
+
+
+test("buildProposalConversion: deposit faktura nese deposit priznak pro reconciliation", () => {
+  const proposal = {
+    id: "p1",
+    nazev: "Web",
+    klient: "c1",
+    castka: 80000,
+    stav: "approved",
+    data: {},
+  };
+  const conv = buildProposalConversion(proposal, { depositInvoiceNumber: "ZAL 2026/001" });
+  assert.ok(conv.invoice, "deposit invoice se vytvori");
+  assert.equal(conv.invoice.data.deposit, true);
+  assert.equal(conv.invoice.castka, 40000);
+});
+
+test("buildProposalConversion: 100% deposit nese full invoice bez cisla procent v popisu", () => {
+  const conv = buildProposalConversion(
+    { id: "p2", nazev: "Web", klient: "c1", castka: 10000, data: {} },
+    { depositPercent: 100, depositInvoiceNumber: "ZAL 2026/002" }
+  );
+  assert.equal(conv.invoice.castka, 10000);
+  assert.equal(conv.invoice.data.deposit, true);
+});

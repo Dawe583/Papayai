@@ -785,6 +785,10 @@ export function buildProposalConversion(proposal, options = {}, now = new Date()
       data: {
         popis,
         depositPercent,
+        /* Bez deposit priznaku ji deposit reconciliation ani dedukce finalni
+           faktury neuvidi - zaloha z konverze by zustala neviditelna (vlna 40
+           audit bug: recon report ukazal deposit job jako bez zaloh). */
+        deposit: true,
         ...(norm.id ? { sourceProposalId: norm.id } : {}),
       },
     };

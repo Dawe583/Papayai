@@ -1004,18 +1004,13 @@ export function StoreProvider({ children }) {
     };
     const patchedProposals = patchRecord(dataRef.current.proposals || [], proposalId, proposalPatchInput, now);
     const updatedProposal = patchedProposals.find((p) => p && p.id === proposalId) || null;
-    if (epoch === scopeEpoch.current && scopeUserId.current === userId) {
-      const base = dataRef.current;
-      dataRef.current = {
-        ...base,
-        jobs: [jobRecord, ...(base.jobs || [])],
-        invoices: invoiceRecord ? [invoiceRecord, ...(base.invoices || [])] : base.invoices || [],
-        proposals: patchRecord(base.proposals || [], proposalId, proposalPatchInput, now),
-      };
-    }
     /* I/O nesmi bezet uvnitr React state updateru - updater muze bezet vicekrat
        (StrictMode/konkurentni render) a duplikoval by zapisy. Persistence se
-       pocita synchronne z dataRef (stejny pattern jako removePaymentRecords). */
+       pocita synchronne z dataRef (stejny pattern jako removePaymentRecords).
+       Pozor: zadna predcasna dataRef mutace pred sestavenim nextState -
+       driv tu bylo pridani jobRecord do dataRef a pak nextState z NOVEHO
+       dataRef, coz job/invoice do pole vlozilo dvakrat (vlna 40 audit bug:
+       jeden klik na Convert to Job vytvoril duplicitni job a fakturu). */
     const baseState = dataRef.current;
     const nextState = {
       ...baseState,
