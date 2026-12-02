@@ -1485,3 +1485,235 @@ export function clientLifetimeValue(invoices = [], clients = [], options = {}) {
   }
   return rows.sort((a, b) => b.predictedClv - a.predictedClv);
 }
+
+/* Detekce duplicitnich klientu - freelancer casto zada "Firma ABC" a pozdeji
+   "Firma ABC s.r.o." jako dva klienty, cimz se rozpadne reporting a CRM historie.
+   Signaly: normalizovany nazev (bez legal suffixu) nebo sdileny email. */
+function normalizeClientName(name) {
+  return String(name || "")
+    .toLowerCase()
+    .replace(/[.,]/g, "")
+    /* Ceske pravni formy a bezne zkratky - nejsou soucast identity firmy */
+    .replace(/\b(sro|s r o|as|a s|ks|k s|vos|v o s|spol|cz|ltd|gmbh|inc)\b/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function duplicateClientCandidates(clients = []) {
+  const rows = Array.isArray(clients) ? clients : [];
+  const active = rows.filter((c) => c && c.id && !c.smazano);
+  const pairs = [];
+  /* O(n^2) je vporadku - freelancer ma desitky klientu, ne miliony */
+  for (let i = 0; i < active.length; i += 1) {
+    for (let j = i + 1; j < active.length; j += 1) {
+      const a = active[i];
+      const b = active[j];
+      /* Email match je silnejsi signal - dve ruzne firmy nesdili firemni email */
+      const emailA = String((a.data && a.data.email) || a.email || "").toLowerCase().trim();
+      const emailB = String((b.data && b.data.email) || b.email || "").toLowerCase().trim();
+      if (emailA && emailB && emailA === emailB) {
+        pairs.push({ ids: [a.id, b.id], names: [a.jmeno || a.name || "", b.jmeno || b.name || ""], similarity: 1, reason: "email" });
+        continue;
+      }
+      /* Nazev: normalizovana shoda nebo jeden obsahuje druhy */
+      const nameA = normalizeClientName(a.jmeno || a.name);
+      const nameB = normalizeClientName(b.jmeno || b.name);
+      if (!nameA || !nameB) continue;
+      const exact = nameA === nameB;
+      const contains = nameA.length >= 4 && nameB.length >= 4 && (nameA.includes(nameB) || nameB.includes(nameA));
+      if (exact || contains) {
+        const similarity = exact ? 0.95 : Math.min(nameA.length, nameB.length) / Math.max(nameA.length, nameB.length);
+        pairs.push({ ids: [a.id, b.id], names: [a.jmeno || a.name || "", b.jmeno || b.name || ""], similarity: Math.round(similarity * 100) / 100, reason: "name" });
+      }
+    }
+  }
+  return pairs;
+}
+
+
+/* Partial credit note: dobropis jen casti faktury - realita je sleva
+   po dokonceni (reklamace jedne polozky) nebo kompenzace za zpozdeni.
+   Plny dobropis ma vlastni workflow (buildCreditNote), proto se plna
+   castka tady zamita. Bez partial creditu aging a revenue report ukazuji
+   puvodni castku, kterou klient nikdy nezaplati. */
+export function partialCreditNote(invoice, amount, { cislo, today, reason } = {}) {
+  if (!invoice || !invoice.id || invoice.smazano) return null;
+  if (!cislo || !today) return null;
+  const castkaFaktury = Math.abs(Number((invoice.data && invoice.data.castka) || invoice.castka) || 0);
+  const amt = Number(amount);
+  if (!Number.isFinite(amt) || amt <= 0) return null;
+  if (!(castkaFaktury > 0)) return null;
+  /* Plna castka patri do full-credit workflow (buildCreditNote) - dve
+     rady by si rozbily audit trail a statistiky. */
+  if (amt >= castkaFaktury) return null;
+  const rounded = Math.round(amt * 100) / 100;
+  return {
+    klient: invoice.klient || (invoice.data && invoice.data.klient) || "",
+    zakazka: invoice.zakazka || (invoice.data && invoice.data.zakazka) || "",
+    cislo,
+    castka: -rounded,
+    vystaveno: today,
+    splatnost: null,
+    stav: "unpaid",
+    zaplaceno: null,
+    data: {
+      ...(invoice.data && typeof invoice.data === "object"
+        ? Object.fromEntries(Object.entries(invoice.data).filter(([k]) => ["mena", "kurz", "dic", "ic", "duzp", "misto"].includes(k)))
+        : {}),
+      creditNoteFor: invoice.id,
+      creditReason: typeof reason === "string" && reason.trim() ? reason.trim() : null,
+      partialCredit: true,
+      partialCreditPercent: Math.round((rounded / castkaFaktury) * 1000) / 10,
+      popis: "Partial credit note for " + (invoice.cislo || "invoice"),
+    },
+  };
+}
+
+/* Skutecna splatna castka faktury = puvodni castka minus suma partial
+   creditu navazanych na ni. Pouziva ji aging a revenue report, aby
+   nehlasily castku, kterou klient legitimne nezaplati. Full credit
+   (vsechno dobrepsano) fakturu vynuluje; zaporna castka creditu neni
+   chyba - odecita se jeji absolutni hodnota. Nikdy nejde pod nulu. */
+export function invoiceEffectiveAmount(invoice, creditNotes = []) {
+  if (!invoice || !invoice.id || invoice.smazano) return 0;
+  const gross = Math.abs(Number((invoice.data && invoice.data.castka) || invoice.castka) || 0);
+  if (!(gross > 0)) return 0;
+  let credited = 0;
+  for (const cn of Array.isArray(creditNotes) ? creditNotes : []) {
+    if (!cn || cn.smazano) continue;
+    const link = (cn.data && cn.data.creditNoteFor) || cn.creditNoteFor;
+    if (link !== invoice.id) continue;
+    credited += Math.abs(Number((cn.data && cn.data.castka) || cn.castka) || 0);
+  }
+  return Math.max(0, Math.round((gross - credited) * 100) / 100);
+}
+
+/* Vlna 19: sezonni analyza prijmu. Freelancersky prijem je sezonne nevyvazeny
+   - Q4 peak pred Vanoci, leto slabina. Seasonal index per kalendarni mesic
+   (1.0 = prumer, 1.3 = 30% nad prumerem) pomuze planovat, kdy setrit a kdy
+   investovat do marketingu. Konzervativne: pod 12 mesicu dat jen low
+   confidence, protoze jeden rok nereprezentuje stabilni vzor. */
+const SEASON_MONTH_NAMES = [
+  "", "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+export function seasonalIncomeAnalysis(payments = [], invoices = [], options = {}) {
+  const empty = {
+    monthlyAverages: {},
+    seasonalIndex: {},
+    peakMonth: null,
+    lowMonth: null,
+    insight: "Not enough income history for seasonal analysis.",
+    confidence: "low",
+    monthsOfData: 0,
+  };
+  /* primarni zdroj jsou income payments; kdyz zadne nejsou, fallback na
+     zaplacene faktury - jinak by se pocitalo dvakrat stejne prijmy */
+  const rows = [];
+  for (const p of aktivni(payments)) {
+    if (jeVydaj(p)) continue;
+    const env = p.data && typeof p.data === "object" ? p.data : {};
+    const amount = amountInCzk(
+      p.castka === undefined && p.amount === undefined && env.castka !== undefined
+        ? { ...p, castka: env.castka }
+        : p
+    );
+    if (amount === null || amount <= 0) continue;
+    const rawDate = env.zaplaceno || p.zaplaceno || env.datum || p.datum || p.date || env.paidAt || p.paidAt || "";
+    const dateStr = String(rawDate).slice(0, 10);
+    if (!jeKalendarniDatum(dateStr)) continue;
+    rows.push({ month: dateStr.slice(0, 7), amount });
+  }
+  if (rows.length === 0) {
+    for (const inv of aktivni(invoices)) {
+      const env = inv.data && typeof inv.data === "object" ? inv.data : {};
+      const paidDate = String(env.zaplaceno || inv.zaplaceno || inv.paidAt || env.paidAt || "").slice(0, 10);
+      if (!jeKalendarniDatum(paidDate)) continue;
+      const amount = amountInCzk(
+        inv.castka === undefined && inv.amount === undefined && env.castka !== undefined
+          ? { ...inv, castka: env.castka }
+          : inv
+      );
+      if (amount === null || amount <= 0) continue;
+      rows.push({ month: paidDate.slice(0, 7), amount });
+    }
+  }
+  if (rows.length === 0) return empty;
+
+  /* prijem per kalendarni mesic YYYY-MM; mesice bez prijmu uvnitr pozorovaneho
+     rozpeti se pocitaji jako nula - tichy mesic je realita cash flow */
+  const totals = new Map();
+  for (const r of rows) {
+    totals.set(r.month, (totals.get(r.month) || 0) + r.amount);
+  }
+  const keys = [...totals.keys()].sort();
+  const first = keys[0];
+  const last = keys[keys.length - 1];
+  const observed = [];
+  let y = Number(first.slice(0, 4));
+  let mo = Number(first.slice(5, 7));
+  const endY = Number(last.slice(0, 4));
+  const endMo = Number(last.slice(5, 7));
+  while (y < endY || (y === endY && mo <= endMo)) {
+    const key = y + "-" + String(mo).padStart(2, "0");
+    observed.push(key);
+    if (!totals.has(key)) totals.set(key, 0);
+    mo += 1;
+    if (mo > 12) { mo = 1; y += 1; }
+  }
+  const monthsOfData = observed.length;
+
+  /* prumer per kalendarni mesic (1-12) pres roky, ve kterych mesic nastal */
+  const sumByMonth = {};
+  const countByMonth = {};
+  for (const key of observed) {
+    const mm = Number(key.slice(5, 7));
+    sumByMonth[mm] = (sumByMonth[mm] || 0) + totals.get(key);
+    countByMonth[mm] = (countByMonth[mm] || 0) + 1;
+  }
+  const monthlyAverages = {};
+  for (let mm = 1; mm <= 12; mm++) {
+    if (countByMonth[mm]) {
+      monthlyAverages[mm] = Math.round((sumByMonth[mm] / countByMonth[mm]) * 100) / 100;
+    }
+  }
+  const totalIncome = observed.reduce((s, key) => s + totals.get(key), 0);
+  const overallAvg = totalIncome / monthsOfData;
+  const seasonalIndex = {};
+  for (const mm of Object.keys(monthlyAverages)) {
+    seasonalIndex[mm] = overallAvg > 0 ? Math.round((monthlyAverages[mm] / overallAvg) * 100) / 100 : 0;
+  }
+
+  const indexed = Object.keys(seasonalIndex).map(Number);
+  let peakMonth = null;
+  let lowMonth = null;
+  if (indexed.length > 0 && overallAvg > 0) {
+    peakMonth = indexed.reduce((best, mm) => (seasonalIndex[mm] > seasonalIndex[best] ? mm : best), indexed[0]);
+    lowMonth = indexed.reduce((best, mm) => (seasonalIndex[mm] < seasonalIndex[best] ? mm : best), indexed[0]);
+  }
+
+  /* confidence: 18+ mesicu = high (alespon druhe opakovani vetsiny mesicu),
+     12-17 = medium, pod rokem dat sezonni vzor rict nejde - jen low */
+  const confidence = monthsOfData >= 18 ? "high" : monthsOfData >= 12 ? "medium" : "low";
+
+  let insight;
+  if (peakMonth === null || lowMonth === null || monthsOfData < 1) {
+    insight = "Not enough income history for seasonal analysis.";
+  } else {
+    const peakDev = Math.round((seasonalIndex[peakMonth] - 1) * 100);
+    const lowDev = Math.round((seasonalIndex[lowMonth] - 1) * 100);
+    const fmt = (v) => (v >= 0 ? "+" + v : String(v)) + "%";
+    const peakName = SEASON_MONTH_NAMES[peakMonth];
+    const lowName = SEASON_MONTH_NAMES[lowMonth];
+    insight =
+      peakDev >= 0
+        ? peakName + " typically brings " + peakDev + "% above average income; weakest is " + lowName + " (" + fmt(lowDev) + ")."
+        : "Strongest month is " + peakName + " (" + fmt(peakDev) + "), weakest is " + lowName + " (" + fmt(lowDev) + ").";
+    if (confidence === "low") {
+      insight += " Low confidence - less than 12 months of data.";
+    }
+  }
+
+  return { monthlyAverages, seasonalIndex, peakMonth, lowMonth, insight, confidence, monthsOfData };
+}

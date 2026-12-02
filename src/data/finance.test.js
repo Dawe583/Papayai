@@ -1,6 +1,7 @@
 /* D96/D97 - jednotkove testy pro financni agregace, starnuti faktur a danovou rezervu.
    Cisty node:test + node:assert/strict, zadne externi zavislosti, pouze ASCII. */
 import * as m from "./finance.js";
+import { partialCreditNote, invoiceEffectiveAmount } from "./finance.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
@@ -1136,4 +1137,145 @@ test("clientLifetimeValue: prazdne data vrati prazdne pole, dormant status v mez
   );
   assert.equal(wrapped.length, 1);
   assert.equal(wrapped[0].historicalRevenue, 9000);
+});
+
+
+test("duplicateClientCandidates: podobni klienti jako merge kandidati", () => {
+  const clients = [
+    { id: "c1", jmeno: "Firma ABC s.r.o.", data: {} },
+    { id: "c2", jmeno: "Firma ABC", data: {} },
+    { id: "c3", jmeno: "Uplne Jina Firma", data: {} },
+  ];
+  const out = m.duplicateClientCandidates(clients);
+  assert.equal(out.length, 1);
+  assert.ok(out[0].ids.includes("c1") && out[0].ids.includes("c2"));
+  assert.equal(typeof out[0].similarity, "number");
+});
+
+test("duplicateClientCandidates: email match je silnejsi signal nez nazev", () => {
+  const clients = [
+    { id: "c1", jmeno: "Alfa", data: { email: "info@firma.cz" } },
+    { id: "c2", jmeno: "Beta sro", data: { email: "info@firma.cz" } },
+  ];
+  const out = m.duplicateClientCandidates(clients);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].reason, "email");
+});
+
+test("duplicateClientCandidates: zadne duplicity prazdny vysledek", () => {
+  const clients = [
+    { id: "c1", jmeno: "Alfa", data: {} },
+    { id: "c2", jmeno: "Beta", data: {} },
+  ];
+  assert.equal(m.duplicateClientCandidates(clients).length, 0);
+});
+
+/* Vlna 19 - partial credit notes: klient zaplati 80%, zbytek je sleva
+   nebo reklamace jedne polozky. Bez dobropisu pod originalni fakturou
+   je aging a revenue zkresleny. */
+
+test("partialCreditNote: payload ma zapornou castku a vazbu na fakturu", () => {
+  const inv = { id: "inv1", cislo: "2026/004", castka: 100000, klient: "c1", zakazka: "j1" };
+  const out = partialCreditNote(inv, 20000, { cislo: "DOB 2026/001", today: "2026-12-02", reason: "sleva 20%" });
+  assert.ok(out);
+  assert.equal(out.castka, -20000);
+  assert.equal(out.cislo, "DOB 2026/001");
+  assert.equal(out.klient, "c1");
+  assert.equal(out.data.creditNoteFor, "inv1");
+  assert.equal(out.data.partialCredit, true);
+  assert.equal(out.data.creditReason, "sleva 20%");
+  assert.equal(out.data.partialCreditPercent, 20);
+});
+
+test("partialCreditNote: castka pres fakturu se zamitne", () => {
+  const inv = { id: "inv1", castka: 100000 };
+  assert.equal(partialCreditNote(inv, 100001, { cislo: "DOB 2026/001", today: "2026-12-02" }), null);
+  assert.equal(partialCreditNote(inv, -5, { cislo: "DOB 2026/001", today: "2026-12-02" }), null);
+  assert.equal(partialCreditNote(inv, 0, { cislo: "DOB 2026/001", today: "2026-12-02" }), null);
+});
+
+test("invoiceEffectiveAmount: odecita partial credits navazane na fakturu", () => {
+  const inv = { id: "inv1", castka: 100000 };
+  const credits = [
+    { id: "cn1", castka: -20000, data: { creditNoteFor: "inv1", partialCredit: true } },
+    { id: "cn2", castka: -10000, data: { creditNoteFor: "inv1", partialCredit: true } },
+    { id: "cnx", castka: -99999, data: { creditNoteFor: "other", partialCredit: true } },
+  ];
+  assert.equal(invoiceEffectiveAmount(inv, credits), 70000);
+  assert.equal(invoiceEffectiveAmount(inv, []), 100000);
+});
+
+test("partialCreditNote: plna castka zamitnuta - patri do full credit workflow", () => {
+  const inv = { id: "inv1", castka: 100000 };
+  assert.equal(partialCreditNote(inv, 100000, { cislo: "DOB 2026/001", today: "2026-12-02" }), null);
+  assert.equal(partialCreditNote({ id: "x", castka: 100, smazano: true }, 50, { cislo: "DOB 2026/001", today: "2026-12-02" }), null);
+  assert.equal(partialCreditNote(null, 50, {}), null);
+});
+
+/* Vlna 19: sezonni analyza prijmu - freelancerske prijmy jsou typicky Q4 peak
+   a letni slabina, seasonal index pomaha planovat cash forecast. */
+test("seasonalIncomeAnalysis: konzistentni Q4 peak detekovan", () => {
+  const payments = [];
+  for (let rok = 2024; rok <= 2025; rok++) {
+    for (let mesic = 1; mesic <= 12; mesic++) {
+      const mm = String(mesic).padStart(2, "0");
+      const castka = mesic === 12 ? 100000 : mesic === 8 ? 40000 : 60000;
+      payments.push({ druh: "income", castka, zaplaceno: rok + "-" + mm + "-15" });
+    }
+  }
+  const out = m.seasonalIncomeAnalysis(payments, [], { today: "2026-01-15" });
+  assert.equal(out.peakMonth, 12);
+  assert.equal(out.lowMonth, 8);
+  assert.ok(out.seasonalIndex[12] > 1.2);
+  assert.ok(out.seasonalIndex[8] < 0.8);
+  assert.equal(out.confidence, "high");
+  assert.equal(out.monthsOfData, 24);
+  assert.ok(out.insight.length > 0);
+  assert.ok(out.insight.includes("December"));
+});
+
+test("seasonalIncomeAnalysis: rovnomerne prijmy maji index kolem 1.0", () => {
+  const payments = [];
+  for (let mesic = 1; mesic <= 12; mesic++) {
+    const mm = String(mesic).padStart(2, "0");
+    payments.push({ druh: "income", castka: 50000, zaplaceno: "2025-" + mm + "-15" });
+  }
+  const out = m.seasonalIncomeAnalysis(payments, [], { today: "2026-01-15" });
+  for (let mesic = 1; mesic <= 12; mesic++) {
+    assert.ok(Math.abs(out.seasonalIndex[mesic] - 1) < 0.01, "mesic " + mesic + ": " + out.seasonalIndex[mesic]);
+  }
+  assert.ok(out.peakMonth >= 1 && out.peakMonth <= 12);
+  assert.equal(out.confidence, "medium");
+});
+
+test("seasonalIncomeAnalysis: malo dat = low confidence", () => {
+  const payments = [
+    { druh: "income", castka: 50000, zaplaceno: "2025-11-15" },
+    { druh: "income", castka: 60000, zaplaceno: "2025-12-15" },
+  ];
+  const out = m.seasonalIncomeAnalysis(payments, [], { today: "2026-01-15" });
+  assert.equal(out.confidence, "low");
+  assert.equal(out.monthsOfData, 2);
+  assert.ok(out.insight.length > 0);
+});
+
+test("seasonalIncomeAnalysis: prazdne a null-ish vstupy nepadaji", () => {
+  const empty = m.seasonalIncomeAnalysis([], []);
+  assert.equal(empty.monthsOfData, 0);
+  assert.equal(empty.confidence, "low");
+  assert.equal(empty.peakMonth, null);
+  assert.equal(empty.lowMonth, null);
+  assert.deepEqual(m.seasonalIncomeAnalysis(null, null), empty);
+  assert.deepEqual(m.seasonalIncomeAnalysis(undefined, undefined).monthlyAverages, {});
+  /* vydaje se nezahrnuji; envelope data.castka a data.zaplaceno ano */
+  const mixed = m.seasonalIncomeAnalysis(
+    [
+      { druh: "expense", castka: 99999, zaplaceno: "2025-12-01" },
+      { data: { castka: 30000, zaplaceno: "2025-12-10" } },
+    ],
+    [],
+    { today: "2026-01-15" }
+  );
+  assert.equal(mixed.monthlyAverages[12], 30000);
+  assert.equal(mixed.monthsOfData, 1);
 });

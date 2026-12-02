@@ -50,7 +50,7 @@ import ExecutiveReportModal from "../components/ExecutiveReportModal";
 import CashForecastPanel from "../components/CashForecastPanel";
 import { resolveNextInvoiceNumber, parseInvoiceNumberSeries } from "../data/invoiceNumbering";
 import {
-  invoiceAging, buildCreditNote, applyDepositDeduction, recurringExpenseForecast, cashFlowStressTest } from "../data/finance";
+  invoiceAging, buildCreditNote, partialCreditNote, invoiceEffectiveAmount, applyDepositDeduction, recurringExpenseForecast, cashFlowStressTest } from "../data/finance";
 import { recurringInvoiceQueue, buildRecurringInvoice, processRecurringQueue, autoIssueDueInvoices } from "../data/recurringInvoices";
 import { detectRecurringExpenses } from "../data/recurringDetection";
 import { jobAutoAdvancePatch } from "../data/kanban";
@@ -1344,6 +1344,49 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     }
     notify("Credit note " + cislo + " created.", "success");
   };
+  /* Partial credit note: dobropis jen casti faktury - realita je sleva
+     po dokonceni nebo reklamace jedne polozky. Bez nej aging a revenue
+     ukazuji castku, kterou klient legitimne nezaplati. Plna castka patri
+     do full-credit workflow (vytvoritDobropis). */
+  const vytvoritPartialCredit = async (invoice) => {
+    if (!invoice || !invoice.id) return;
+    const nazev = popisFaktury(invoice);
+    const max = Math.abs(castka(invoice));
+    const input = typeof window !== "undefined" && typeof window.prompt === "function"
+      ? window.prompt("Credit amount for " + nazev + " (less than " + max + "):", "")
+      : null;
+    if (input === null || input === false) return;
+    const amount = Number(String(input).replace(/\s/g, "").replace(",", "."));
+    if (!Number.isFinite(amount) || amount <= 0 || amount >= max) {
+      notify("Amount must be greater than 0 and less than the invoice total. Use credit note for a full credit.", "error");
+      return;
+    }
+    const sb = userId ? getSupabase() : null;
+    const fetchServer = sb
+      ? async () => {
+          const { data: rpcData, error } = await sb.rpc("dalsi_cislo_faktury_dobropisu");
+          if (error) return null;
+          return typeof rpcData === "string" ? rpcData : null;
+        }
+      : undefined;
+    const cislo = await resolveNextInvoiceNumber(invoices, { credit: true, fetchServer });
+    const payload = partialCreditNote(invoice, amount, {
+      cislo,
+      today: localDate(),
+      reason: "Partial credit issued from Cash view",
+    });
+    if (!payload) {
+      notify("Partial credit could not be created for this invoice.", "error");
+      return;
+    }
+    const created = addRecord("invoices", payload);
+    if (!created || !created.id) {
+      notify("Partial credit could not be created.", "error");
+      return;
+    }
+    notify("Partial credit " + cislo + " created.", "success");
+  };
+
 
   /* Vlna13: pred exportem validace povinnych poli (ICO dodavatele, DUZP,
      datumy). Chyby nevyzaduji stop - uzivatel muze export potvrdit, ale vi,
@@ -2223,7 +2266,13 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
               const zaplaceno = jeZaplacenaFaktura(f);
               const poSplatnosti = !zaplaceno && Boolean(due) && due < dnes;
               const currency = (f.data && f.data.mena) || "CZK";
-              const cena = money(Math.abs(castka(f)), currency);
+              const grossF = Math.abs(castka(f));
+              const jeDobropisF = Boolean((f.data && f.data.creditNoteFor) || f.creditNoteFor);
+              const effectiveF = jeDobropisF ? grossF : invoiceEffectiveAmount(f, invoices);
+              const creditedF = Math.max(0, Math.round((grossF - effectiveF) * 100) / 100);
+              const cena = creditedF > 0
+                ? money(effectiveF, currency) + " (after " + money(creditedF, currency) + " credit)"
+                : money(grossF, currency);
               const vybrana = f.id ? vybraneFaktury.has(String(f.id)) : false;
               const interest = poSplatnosti ? latePaymentInterest(f, { today: dnes }) : null;
               return (
@@ -2296,6 +2345,16 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                       aria-label={"Create credit note for " + nazev}
                     >
                       Credit note
+                    </button>
+                  ) : null}
+                  {castka(f) > 0 && effectiveF > 0 ? (
+                    <button
+                      type="button"
+                      className="record-action"
+                      onClick={() => vytvoritPartialCredit(f)}
+                      aria-label={"Issue partial credit for " + nazev}
+                    >
+                      Partial credit
                     </button>
                   ) : null}
                   <button

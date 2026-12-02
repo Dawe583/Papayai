@@ -1,14 +1,14 @@
 /* D87/D96 - Insights/Trends obrazovka inspirovana Apple a Whoop/Fomo. Vsechna cisla
    vychazeji vyhradne ze store.data, zadna vymyslena hodnota. UI anglicky,
    komentare cesky bez diakritiky, v souboru jsou jen ASCII znaky. */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@mui/material";
 import { AlertTriangle, BarChart3, Clock, Compass, FileText, Landmark, TrendingUp } from "lucide-react";
 import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { cisloFaze } from "../data/financeCore";
-import { TAX_RESERVE_MODES, agingReportRows, clientAgingAcceleration, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, expenseRatioComparison, invoiceAging, taxReserveSummary } from "../data/finance";
+import { TAX_RESERVE_MODES, agingReportRows, clientAgingAcceleration, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, expenseRatioComparison, invoiceAging, taxReserveSummary, duplicateClientCandidates } from "../data/finance";
 import { toCSV, downloadText } from "../data/export";
 import { numberingGaps } from "../data/invoiceNumbering";
 import { clientMargins, deductibleExpenseSummary } from "../data/costMargins";
@@ -21,6 +21,8 @@ import { khExportRows, khExportCsv } from "../data/khExport";
 import { buildKhXml } from "../data/khXml";
 import { taxBundleContents } from "../data/taxBundle";
 import { readCompanyProfile } from "../data/companyProfile";
+import { receiptCoverageAudit } from "../data/receiptCoverage";
+import { listAllAttachments } from "../data/vault";
 import { money } from "../data/format";
 import { localDate } from "../data/records";
 import Card from "../components/Card";
@@ -259,6 +261,10 @@ function InsightsForUser({ userId }) {
   const mezeryCisel = useMemo(
     () => numberingGaps(faktury, { year: new Date().getFullYear() }),
     [faktury]
+  );
+  const duplikatiKlientu = useMemo(
+    () => (data ? duplicateClientCandidates(data.clients || []) : []),
+    [data]
   );
   /* Rocni prijmy per klient: koncentracni riziko - freelancer nesmi zaviset
      na jednom klientovi pres 50 %. Zaklad pro danove priznani. */
@@ -896,7 +902,7 @@ function InsightsForUser({ userId }) {
             </Card>
           </section>
 
-          {integrita.issueCount > 0 || mezeryCisel.gaps.length > 0 ? (
+          {integrita.issueCount > 0 || mezeryCisel.gaps.length > 0 || duplikatiKlientu.length > 0 ? (
             <section className="app-section" aria-labelledby="insights-integrity-title">
               <div className="app-section-head">
                 <h2 id="insights-integrity-title">
@@ -946,6 +952,28 @@ function InsightsForUser({ userId }) {
                         <span className="app-kpi-hint">
                           {mezeryCisel.gaps.map((g) => g.cislo + " " + g.reason).join(", ")}
                           {" - Czech records require continuous series"}
+                        </span>
+                      </div>
+                    </div>
+                  ) : null}
+                  {duplikatiKlientu.length > 0 ? (
+                    <div
+                      className="app-list-item"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => { window.location.hash = "#clients"; }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          window.location.hash = "#clients";
+                        }
+                      }}
+                    >
+                      <div className="app-list-main">
+                        <span className="app-label">Duplicate client candidates</span>
+                        <span className="app-kpi-hint">
+                          {duplikatiKlientu.map((g) => g.names.join(" / ") + " (" + g.reason + ")").join("; ")}
+                          {" - consider merging to keep CRM history clean"}
                         </span>
                       </div>
                     </div>
