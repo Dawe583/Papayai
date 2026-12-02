@@ -14,6 +14,7 @@ import { TAX_RESERVE_MODES, agingReportRows, cashConversionCycle, clientAgingAcc
 import { toCSV, downloadText } from "../data/export";
 import { numberingGaps } from "../data/invoiceNumbering";
 import { deductibleAnnualReport } from "../data/deductibleReport";
+import { clientMargins, deductibleExpenseSummary } from "../data/costMargins";
 import { DEFAULT_BUDGETS, budgetStatus } from "../data/budgets";
 import { flatTaxSummary } from "../data/flatTax";
 import { insuranceAdvanceEstimate } from "../data/socialHealth";
