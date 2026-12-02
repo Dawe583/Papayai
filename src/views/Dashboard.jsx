@@ -20,6 +20,7 @@ import {
 import { useStore } from "../data/store";
 import { buildDashboardActions } from "../data/dashboardActions";
 import { weeklyDigest } from "../data/brief.js";
+import { onboardingProgress } from "../data/onboarding.js";
 import { buildFollowUpQueue } from "../data/growth";
 import { money } from "../data/crypto";
 import { invoiceAging, invoicesDueSoon } from "../data/finance";
@@ -349,6 +350,35 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
   const promises = aktivni(data && data.promises);
   const deadlines = aktivni(data && data.deadlines);
 
+  /* Onboarding checklist: persistovany dismiss podle userId, guest = "::guest". */
+  const onboardingKey = useMemo(
+    () => accountStorageKey(ONBOARDING_DISMISS_KEY, userId),
+    [userId]
+  );
+  const [onboardingDismissed, setOnboardingDismissed] = useState(() =>
+    readOnboardingDismissed(onboardingKey)
+  );
+  useEffect(() => {
+    setOnboardingDismissed(readOnboardingDismissed(onboardingKey));
+  }, [onboardingKey]);
+  const dismissOnboarding = useCallback(() => {
+    try {
+      localStorage.setItem(onboardingKey, "1");
+    } catch {
+      /* private mode - jen pamet */
+    }
+    setOnboardingDismissed(true);
+  }, [onboardingKey]);
+  /* Prubeh onboarding checklistu z workspace dat. */
+  const onboarding = useMemo(
+    () => onboardingProgress(data, { dismissed: onboardingDismissed }),
+    [data, onboardingDismissed]
+  );
+  /* Kde uzivatel vytvori dany zaznam: hint navigace pro next step. */
+  const onboardingTarget = useMemo(() => {
+    if (!onboarding.nextStep) return null;
+    return ONBOARDING_TARGETS[onboarding.nextStep.id] || null;
+  }, [onboarding]);
   const today = dnes();
   const aktivniZakazky = jobs.filter((z) => {
     const faze = Number(z.faze);

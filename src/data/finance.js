@@ -38,8 +38,8 @@ export const TAX_RESERVE_MODES = [
     id: "cz_band_1",
     label: "Flat 1",
     kind: "flat",
-    monthlyCzk: 9984,
-    hint: "Czech OSVC Flat Band 1 (9,984 CZK/mo)",
+    monthlyCzk: 9162,
+    hint: "Czech OSVC Flat Band 1 (9,162 CZK/mo in 2026)",
   },
   {
     id: "cz_band_2",
