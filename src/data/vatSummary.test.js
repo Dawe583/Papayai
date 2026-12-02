@@ -114,7 +114,7 @@ function mesicniPlatby(zacatekIso, mesicu, castka) {
 
 test("ok status pod 80% limitu", () => {
   /* 12 mesicu po 100k = 1.2M = 60% */
-  const payments = mesicniPlatby("2026-01-01", 12, 100000);
+  const payments = mesicniPlatby("2025-12-01", 12, 100000);
   const out = vatRegistrationWatch(payments, { today: "2026-12-02" });
   assert.equal(out.rollingTurnover, 1200000);
   assert.equal(out.status, "ok");
@@ -124,7 +124,7 @@ test("ok status pod 80% limitu", () => {
 
 test("warning status nad 80% limitu", () => {
   /* 12 mesicu po 140k = 1.68M = 84% */
-  const payments = mesicniPlatby("2026-01-01", 12, 140000);
+  const payments = mesicniPlatby("2025-12-01", 12, 140000);
   const out = vatRegistrationWatch(payments, { today: "2026-12-02" });
   assert.equal(out.status, "warning");
   assert.equal(out.percentUsed, 84);
@@ -132,7 +132,7 @@ test("warning status nad 80% limitu", () => {
 
 test("exceeded status nad 100% limitu", () => {
   /* 12 mesicu po 180k = 2.16M */
-  const payments = mesicniPlatby("2026-01-01", 12, 180000);
+  const payments = mesicniPlatby("2025-12-01", 12, 180000);
   const out = vatRegistrationWatch(payments, { today: "2026-12-02" });
   assert.equal(out.status, "exceeded");
   assert.equal(out.monthsToLimit, null);
@@ -140,7 +140,7 @@ test("exceeded status nad 100% limitu", () => {
 
 test("monthsToLimit odhad mesicu do limitu pri aktualnim tempu", () => {
   /* rolling 1.2M, avg 100k/mesic -> (2M-1.2M)/100k = 8 mesicu */
-  const payments = mesicniPlatby("2026-01-01", 12, 100000);
+  const payments = mesicniPlatby("2025-12-01", 12, 100000);
   const out = vatRegistrationWatch(payments, { today: "2026-12-02" });
   assert.equal(out.monthlyAvg, 100000);
   assert.equal(out.monthsToLimit, 8);
@@ -149,7 +149,7 @@ test("monthsToLimit odhad mesicu do limitu pri aktualnim tempu", () => {
 test("rolling window: platba pred 13 mesici se nepocita", () => {
   const payments = [
     { id: "old", druh: "income", castka: 900000, zaplaceno: "2025-11-15", data: { typ: "income" } },
-    ...mesicniPlatby("2026-01-01", 12, 100000),
+    ...mesicniPlatby("2025-12-01", 12, 100000),
   ];
   const out = vatRegistrationWatch(payments, { today: "2026-12-02" });
   /* 2025-11-15 je pred 2025-12-02 minus 12 mesicu -> mimo okno */
