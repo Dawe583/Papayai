@@ -149,3 +149,47 @@ test("compareForecastBaseline handles missing inputs without throwing", () => {
   const noWeeks = compareForecastBaseline({ asOfDate: "2026-11-22", weeks: [] }, []);
   assert.deepEqual(noWeeks.weeks, []);
 });
+
+test("addEstimate appends a valid estimate and rejects invalid input", async () => {
+  const { addEstimate, validateEstimate } = await import("./cashForecastStorage.js");
+  const estimate = { id: "e1", label: "Konzultace", date: "2026-12-10", amount: 5000, direction: "income", currency: "czk" };
+  const next = addEstimate([], estimate);
+  assert.equal(next.length, 1);
+  assert.equal(next[0].currency, "CZK");
+  assert.equal(next[0].amount, 5000);
+  assert.equal(validateEstimate(next[0]), true);
+  assert.equal(addEstimate([], { ...estimate, amount: 0 }), null);
+  assert.equal(addEstimate([], { ...estimate, date: "2026-13-99" }), null);
+  assert.equal(addEstimate([], { ...estimate, direction: "side" }), null);
+  assert.equal(addEstimate([], { ...estimate, currency: "CZ" }), null);
+});
+
+test("updateEstimate replaces fields in place and validates the merge", async () => {
+  const { updateEstimate } = await import("./cashForecastStorage.js");
+  const list = [
+    { id: "e1", label: "A", date: "2026-12-10", amount: 100, direction: "income", currency: "CZK" },
+    { id: "e2", label: "B", date: "2026-12-11", amount: 200, direction: "expense", currency: "EUR" },
+  ];
+  const next = updateEstimate(list, "e1", { amount: "350", direction: "expense" });
+  assert.equal(next.length, 2);
+  assert.equal(next[0].amount, 350);
+  assert.equal(next[0].direction, "expense");
+  assert.equal(next[0].id, "e1");
+  assert.equal(next[1].label, "B");
+  assert.equal(list[0].amount, 100, "original list must not mutate");
+  assert.equal(updateEstimate(list, "e1", { amount: -Infinity }), null);
+  assert.equal(updateEstimate(list, "missing", { amount: 5 }), null);
+});
+
+test("removeEstimate drops only the matching id", async () => {
+  const { removeEstimate } = await import("./cashForecastStorage.js");
+  const list = [
+    { id: "e1", date: "2026-12-10", amount: 100, direction: "income", currency: "CZK" },
+    { id: "e2", date: "2026-12-11", amount: 200, direction: "expense", currency: "EUR" },
+  ];
+  const next = removeEstimate(list, "e1");
+  assert.equal(next.length, 1);
+  assert.equal(next[0].id, "e2");
+  assert.equal(removeEstimate(list, "nope").length, 2);
+  assert.deepEqual(removeEstimate(null, "e1"), []);
+});

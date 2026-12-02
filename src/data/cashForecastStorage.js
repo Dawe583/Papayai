@@ -100,3 +100,52 @@ export function deleteForecastBaseline(userId, explicitStorage) {
     return false;
   }
 }
+
+/* Ciste funkce pro praci s manualnimi odhady (estimates) v ulozenem state. */
+
+export function validateEstimate(estimate) {
+  if (!estimate || typeof estimate !== "object" || Array.isArray(estimate)) return false;
+  if (typeof estimate.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(estimate.date)) return false;
+  const parsed = new Date(`${estimate.date}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== estimate.date) return false;
+  const amount = Number(estimate.amount);
+  if (!Number.isFinite(amount) || amount === 0) return false;
+  if (typeof estimate.currency !== "string" || !/^[A-Za-z]{3}$/.test(estimate.currency)) return false;
+  if (!["income", "expense"].includes(estimate.direction)) return false;
+  return true;
+}
+
+function normalizeEstimate(estimate) {
+  return {
+    ...estimate,
+    amount: Number(estimate.amount),
+    currency: String(estimate.currency).toUpperCase(),
+  };
+}
+
+/* Vrati nove pole nebo null pri nevalidnim odhadu; nic nemutuje. */
+export function addEstimate(estimates, estimate) {
+  if (!validateEstimate(estimate)) return null;
+  const list = Array.isArray(estimates) ? estimates : [];
+  const withId = estimate.id
+    ? estimate
+    : { ...estimate, id: `estimate-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
+  return [...list, normalizeEstimate(withId)];
+}
+
+export function updateEstimate(estimates, id, patch) {
+  const list = Array.isArray(estimates) ? estimates : [];
+  const index = list.findIndex((estimate) => estimate && estimate.id === id);
+  if (index === -1) return null;
+  const merged = normalizeEstimate({ ...list[index], ...patch, id });
+  if (!validateEstimate(merged)) return null;
+  const next = list.slice();
+  next[index] = merged;
+  return next;
+}
+
+export function removeEstimate(estimates, id) {
+  const list = Array.isArray(estimates) ? estimates : [];
+  if (!list.some((estimate) => estimate && estimate.id === id)) return list.slice();
+  return list.filter((estimate) => estimate && estimate.id !== id);
+}

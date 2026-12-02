@@ -5,6 +5,7 @@ import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } 
 import { localDate, validateInvoice, invoiceFields, invoiceFieldsWithDefaults } from "../data/records";
 import { fetchHistoricalCzkRate } from "../data/fiat";
 import { validateIco, validateDic } from "../data/czBusinessIds";
+import { nextLocalInvoiceNumber } from "../data/invoiceNumbering";
 
 const FIELDS = ["cislo", "popis", "klient", "zakazka", "castka", "mena", "stav", "vystaveno", "splatnost", "zaplaceno"];
 
@@ -39,8 +40,15 @@ export default function InvoiceForm({
 }) {
   const [values, setValues] = useState(() => {
     const stav = vychoziStav(invoice);
+    /* Nove fakture predvyplnime dalsi volne cislo v rade - cesky ucetni
+       standard vyzaduje unikatni cislo v rade, rucni vymysleni vede
+       k duplicitam. U editace/duplikace se hodnota zaznamu zachova
+       (duplikaci uzivatel cislo prepise sam). */
+    const cisloInit = invoice && !duplicate
+      ? text(invoice.cislo || invoice.number)
+      : nextLocalInvoiceNumber(invoices, {}) || "";
     return {
-      cislo: text(invoice && (invoice.cislo || invoice.number)),
+      cislo: cisloInit,
       popis: text(
         invoice && ((invoice.data && invoice.data.popis) || invoice.popis || invoice.description || invoice.nazev)
       ),
