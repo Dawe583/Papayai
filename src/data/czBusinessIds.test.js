@@ -54,7 +54,7 @@ test("validateDic: CZ + platne ICO prochazi, CZ + neplatne ICO ne", () => {
 test("validateDic: 9/10mistne FO format s vahovanym souctem, mezery tolerovane", () => {
   /* 9mistne: vahy 2..8 na cifry 1-7, osma se preskoci, devata = soucet mod 11.
      Zde je devata cifra primo soucet, takze platne jen pro soucet 0-9. */
-  const digits9 = [7, 1, 0, 4, 3, 2, 5];
+  const digits9 = [7, 1, 0, 4, 3, 2, 4];
   const weights9 = [2, 3, 4, 5, 6, 7, 8];
   const sum9 = digits9.reduce((acc, d, i) => acc + d * weights9[i], 0);
   assert.ok(sum9 % 11 < 10, "testovaci data musi mit zbytek 0-9");
@@ -68,11 +68,12 @@ test("validateDic: 9/10mistne FO format s vahovanym souctem, mezery tolerovane",
   /* spatna kontrolni cislice */
   const spatne9 = dic9.slice(0, -1) + String((sum9 % 11 + 1) % 10);
   assert.equal(validateDic(spatne9).valid, false);
-  /* 10mistne: vahy 2..8 na 1-7, 9 na osmou, desata = soucet mod 11 */
+  /* 10mistne: vahy 2..8 na 1-7, 9 na osmou, devata se preskoci,
+     desata = soucet mod 11 */
   const digits10 = [1, 2, 0, 3, 4, 5, 6];
   const sum10 = digits10.reduce((acc, d, i) => acc + d * weights9[i], 0) + 7 * 9;
   assert.ok(sum10 % 11 < 10, "testovaci data musi mit zbytek 0-9");
-  const dic10 = "CZ" + digits10.join("") + "7" + String(sum10 % 11);
+  const dic10 = "CZ" + digits10.join("") + "7" + "0" + String(sum10 % 11);
   assert.equal(validateDic(dic10).valid, true);
 });
 

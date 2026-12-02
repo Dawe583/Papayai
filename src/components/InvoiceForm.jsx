@@ -4,6 +4,7 @@ import { useMemo, useEffect, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { localDate, validateInvoice, invoiceFields, invoiceFieldsWithDefaults } from "../data/records";
 import { fetchHistoricalCzkRate } from "../data/fiat";
+import { validateIco, validateDic } from "../data/czBusinessIds";
 
 const FIELDS = ["cislo", "popis", "klient", "zakazka", "castka", "mena", "stav", "vystaveno", "splatnost", "zaplaceno"];
 
@@ -90,6 +91,21 @@ export default function InvoiceForm({
         (!invoice || String(inv.id) !== String(invoice.id))
     );
   }, [invoices, values.cislo, invoice]);
+  /* Varovna (neblokujici) kontrola ICO/DIC zvoleneho klienta: faktura bez
+     spravnych identifikatoru neni platny danovy doklad, ale klient nemusi
+     podnikat vubec - proto jen helper text pod vyberem klienta. */
+  const klientIdsWarning = useMemo(() => {
+    if (!values.klient) return "";
+    const found = (clients || []).find((c) => c && String(c.id) === String(values.klient));
+    if (!found) return "";
+    const ico = text(found.ico || (found.data && (found.data.ico || found.data.ICO))).trim();
+    const dic = text(found.dic || (found.data && (found.data.dic || found.data.DIC))).trim();
+    const parts = [];
+    if (ico !== "" && !validateIco(ico).valid) parts.push("client ICO checksum invalid");
+    if (dic !== "" && !validateDic(dic).valid) parts.push("client DIC format invalid");
+    return parts.join("; ");
+  }, [clients, values.klient]);
+
 
   const errors = submitted ? validateInvoice(valuesWithFx) : {};
 
@@ -216,7 +232,12 @@ export default function InvoiceForm({
             label="Client"
             value={values.klient}
             onChange={set("klient")}
-            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
+            helperText={klientIdsWarning}
+            slotProps={{
+              select: { native: true },
+              inputLabel: { shrink: true },
+              formHelperText: klientIdsWarning ? { sx: { color: "warning.main" } } : undefined,
+            }}
           >
             <option value="">No client</option>
             {nabidkaKlientu.map((k) => (

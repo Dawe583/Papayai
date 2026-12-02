@@ -12,6 +12,7 @@ import { TAX_RESERVE_MODES, agingReportRows, financialIntegrityReport, clientsVe
 import { toCSV, downloadText } from "../data/export";
 import { clientMargins } from "../data/costMargins";
 import { flatTaxSummary } from "../data/flatTax";
+import { insuranceAdvanceEstimate } from "../data/socialHealth";
 import { amountInCzk } from "../data/invoiceCurrency";
 import { vatQuarterlySummary, vatRegistrationWatch } from "../data/vatSummary";
 import { money } from "../data/format";
@@ -260,6 +261,17 @@ function InsightsForUser({ userId }) {
     () => expenseRatioComparison(platby, { year: localDate().slice(0, 4), ratio: 0.6 }),
     [platby]
   );
+  /* Vlna 11: orientacni zalohy OSSZ/VZP z rocneho zisku (prijmy minus vydaje
+     aktualniho roku, konverze pres amountInCzk v podepsanaCastka). */
+  const zalohyPojisteni = useMemo(() => {
+    const rok = localDate().slice(0, 4);
+    let profit = 0;
+    for (const p of platby) {
+      if (datum(p).slice(0, 4) !== rok) continue;
+      profit += podepsanaCastka(p);
+    }
+    return insuranceAdvanceEstimate(profit, { year: Number(rok) });
+  }, [platby]);
   /* Leaderboard platebni discipliny: kdo plati nejpomaleji. */
   const velocityRanking = useMemo(
     () => clientsVelocityRanking(klienti, faktury),
@@ -667,6 +679,43 @@ function InsightsForUser({ userId }) {
               </Card>
             </section>
           )}
+
+          <section className="app-section" aria-labelledby="insights-insurance-title" data-testid="insurance-advances">
+            <div className="app-section-head">
+              <h2 id="insights-insurance-title">
+                <Landmark size={20} aria-hidden="true" /> Insurance advances
+              </h2>
+              <span className="app-kpi-hint">
+                Orientative estimate for main activity 2026 - verify with OSSZ/VZP
+              </span>
+            </div>
+            <Card subtitle={"Profit this year feeds the estimate - " + zalohyPojisteni.disclaimer}>
+              <div className="form-stats" aria-label="Social and health insurance advances">
+                <div className="form-stat">
+                  <span className="form-stat__label">Social (OSSZ) monthly</span>
+                  <span className="form-stat__value">{money(zalohyPojisteni.ossz.monthlyEstimate)}</span>
+                </div>
+                <div className="form-stat">
+                  <span className="form-stat__label">Health (VZP) monthly</span>
+                  <span className="form-stat__value">{money(zalohyPojisteni.vzp.monthlyEstimate)}</span>
+                </div>
+                <div className="form-stat">
+                  <span className="form-stat__label">Combined monthly</span>
+                  <span className="form-stat__value" style={{ color: "var(--warning)" }}>
+                    {money(zalohyPojisteni.combined.monthlyTotal)}
+                  </span>
+                </div>
+              </div>
+              <span className="app-kpi-hint">
+                {"Annual total: " +
+                  money(zalohyPojisteni.combined.annualTotal) +
+                  " | minimum advances apply when profit-based estimate is lower."}
+              </span>
+              <span className="app-kpi-hint">
+                Orientative estimate for main activity 2026 - verify with OSSZ/VZP.
+              </span>
+            </Card>
+          </section>
 
           {integrita.issueCount > 0 ? (
             <section className="app-section" aria-labelledby="insights-integrity-title">

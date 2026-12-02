@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { validateClient, clientFields } from "../data/records";
+import { validateIco, validateDic } from "../data/czBusinessIds";
 
 function text(value) {
   return value === null || value === undefined ? "" : String(value);
@@ -22,6 +23,19 @@ export default function ClientForm({ client, onSave, onDelete, onClose }) {
     poznamka: text(client && client.poznamka),
   }));
   const [submitted, setSubmitted] = useState(false);
+  /* Varovna (neblokujici) validace ICO/DIC po opusteni pole: nektery klient
+     nemusi podnikat nebo mit ICO vubec, takze ulozeni nebranime. */
+  const [idWarnings, setIdWarnings] = useState({ ico: "", dic: "" });
+  const validateId = (key) => () => {
+    const value = values[key].trim();
+    if (value === "") {
+      setIdWarnings((prev) => (prev[key] === "" ? prev : { ...prev, [key]: "" }));
+      return;
+    }
+    const ok = key === "ico" ? validateIco(value).valid : validateDic(value).valid;
+    const message = key === "ico" ? "ICO checksum invalid" : "DIC format invalid";
+    setIdWarnings((prev) => ({ ...prev, [key]: ok ? "" : message }));
+  };
   const [confirming, setConfirming] = useState(false);
 
   /* Chyby se ukazuji az po prvnim pokusu o ulozeni, potom se hlidaji prubezne. */
@@ -93,8 +107,12 @@ export default function ClientForm({ client, onSave, onDelete, onClose }) {
             autoComplete="off"
             value={values.ico}
             onChange={set("ico")}
-            helperText="Required on Czech invoices for company clients"
-            slotProps={{ htmlInput: { inputMode: "numeric" } }}
+            onBlur={validateId("ico")}
+            helperText={idWarnings.ico || "Required on Czech invoices for company clients"}
+            slotProps={{
+              htmlInput: { inputMode: "numeric" },
+              formHelperText: idWarnings.ico ? { sx: { color: "warning.main" } } : undefined,
+            }}
           />
           <TextField
             name="dic"
@@ -102,7 +120,12 @@ export default function ClientForm({ client, onSave, onDelete, onClose }) {
             autoComplete="off"
             value={values.dic}
             onChange={set("dic")}
-            slotProps={{ htmlInput: { autoCapitalize: "characters" } }}
+            onBlur={validateId("dic")}
+            helperText={idWarnings.dic || ""}
+            slotProps={{
+              htmlInput: { autoCapitalize: "characters" },
+              formHelperText: idWarnings.dic ? { sx: { color: "warning.main" } } : undefined,
+            }}
           />
           <TextField
             name="poznamka"

@@ -20,6 +20,7 @@ import {
 import { useStore } from "../data/store";
 import { buildDashboardActions } from "../data/dashboardActions";
 import { weeklyDigest } from "../data/brief.js";
+import { monthEndChecklist } from "../data/monthEnd.js";
 import { onboardingProgress } from "../data/onboarding.js";
 import { buildFollowUpQueue } from "../data/growth";
 import { money } from "../data/crypto";
@@ -90,6 +91,25 @@ function writeBentoLayout(layout) {
     /* private mode - jen pamet */
   }
 }
+/* Onboarding dismiss persist klic (scoped podle userId pres accountStorageKey). */
+const ONBOARDING_DISMISS_KEY = "papayai-onboarding-dismissed";
+
+/* Kam navigovat pro vytvoreni zaznamu kazdeho kroku. */
+const ONBOARDING_TARGETS = {
+  client: { screen: "clients", hint: "Open Clients and add your first client" },
+  job: { screen: "jobs", hint: "Open Jobs and add your first job" },
+  invoice: { screen: "cash", hint: "Open Cash and create your first invoice" },
+  payment: { screen: "cash", hint: "Open Cash and record the payment" },
+};
+
+function readOnboardingDismissed(key) {
+  try {
+    return localStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
+
 
 function seznam(arr) {
   return Array.isArray(arr) ? arr : [];
@@ -428,6 +448,9 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
 
   /* Tydenni digest poslednich 7 dni: platby a terminy z workspace dat. */
   const weekDigest = useMemo(() => weeklyDigest(data, { today }), [data, today]);
+
+  /* Mesicni uzavierka: zpevnene kontrolni kroky na konci mesice. */
+  const monthEnd = useMemo(() => monthEndChecklist(data, { today }), [data, today]);
 
   const metriky = useMemo(() => deriveMetrics(data), [data]);
   const aktivita = useMemo(() => nedavnaAktivita(jobs, deadlines), [jobs, deadlines]);
@@ -853,6 +876,98 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
         </section>
       ) : null}
 
+      {/* Onboarding checklist pro prazdny workspace: klient, zakazka, faktura,
+          platba. Zmizi pri 100% hotovo nebo dismissnuti. */}
+      {onboarding.isVisible ? (
+        <section className="bento-section" aria-label="Getting started checklist">
+          <div className="bento-card__head">
+            <div>
+              <span className="bento-eyebrow">Getting started</span>
+              <h2 className="bento-title">
+                Set up your workspace
+              </h2>
+            </div>
+            <button
+              type="button"
+              className="bento-link-pill"
+              onClick={dismissOnboarding}
+              aria-label="Dismiss getting started checklist"
+              title="Dismiss"
+            >
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div
+            className="onboarding-progress"
+            role="progressbar"
+            aria-valuenow={onboarding.percentDone}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div
+              className="onboarding-progress__bar"
+              style={{ width: onboarding.percentDone + "%" }}
+            />
+          </div>
+          <p className="bento-empty-hint">
+            {onboarding.completedCount} of {onboarding.totalCount} done
+            {" - "}
+            {onboarding.percentDone}% complete
+          </p>
+          <div className="bento-list">
+            {onboarding.steps.map((step) => (
+              <div
+                key={step.id}
+                className={
+                  "bento-list-row" +
+                  (step.done
+                    ? " onboarding-step onboarding-step--done"
+                    : " onboarding-step")
+                }
+              >
+                <span
+                  className={
+                    "onboarding-step__check" +
+                    (step.done ? " onboarding-step__check--done" : "")
+                  }
+                  aria-hidden="true"
+                >
+                  {step.done ? <Check size={14} /> : null}
+                </span>
+                <span className="bento-list-row__main">
+                  <span
+                    className="bento-list-row__title"
+                    style={
+                      step.done
+                        ? { textDecoration: "line-through", opacity: 0.6 }
+                        : undefined
+                    }
+                  >
+                    {step.label}
+                  </span>
+                </span>
+              </div>
+            ))}
+          </div>
+          {onboarding.nextStep && onboardingTarget ? (
+            <div className="onboarding-next">
+              <span className="bento-empty-hint">
+                Next: {onboarding.nextStep.label.toLowerCase()}
+              </span>
+              <button
+                type="button"
+                className="bento-link-pill"
+                onClick={() => navigate(onboardingTarget.screen)}
+                title={onboardingTarget.hint}
+              >
+                <span>{onboardingTarget.hint}</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </button>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
       {/* Stredni Bento rada: 6-mesicni Cash Flow SVG graf + Action Queue */}
       {/* Tydenni digest: souhrn poslednich 7 dni, vzdy viditelny i prazdny */}
       <section className="bento-section" aria-label="This week digest">
@@ -895,6 +1010,47 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
             hint="Still open past due date"
             tone="amber"
           />
+        </div>
+      </section>
+
+      {/* Mesicni uzavierka: checklist vzdy viditelny, i kdyz je vse hotovo */}
+      <section className="bento-section" aria-label="Month-end close">
+        <div className="bento-card__head">
+          <div>
+            <span className="bento-eyebrow">Month-end close</span>
+            <h2 className="bento-title">Monthly checklist</h2>
+          </div>
+          <span className="bento-due-pill bento-due-pill--upcoming">
+            {monthEnd.overallProgress}% done
+          </span>
+        </div>
+        <div className="app-grid app-grid--kpi">
+          {monthEnd.items.map((row) => {
+            const isPending = row.status === "pending";
+            const Icon = row.status === "pending" ? Hourglass : Check;
+            const content = (
+              <BigNumber
+                icon={Icon}
+                label={row.label}
+                value={row.status === "pending" ? row.count : row.status === "done" ? "Done" : "N/A"}
+                hint={row.detail}
+                tone={row.status === "pending" ? "amber" : "cyan"}
+              />
+            );
+            return isPending && row.route ? (
+              <button
+                key={row.id}
+                type="button"
+                className="bento-link-pill"
+                onClick={() => navigate(row.route)}
+                style={{ textAlign: "left" }}
+              >
+                {content}
+              </button>
+            ) : (
+              <div key={row.id}>{content}</div>
+            );
+          })}
         </div>
       </section>
 

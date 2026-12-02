@@ -1493,3 +1493,61 @@
   background: var(--accent);
   border-color: var(--accent);
 }
+
+/* Onboarding checklist karta: progress bar a kroky pro prazdny workspace. */
+.onboarding-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-2, rgba(255, 255, 255, 0.06));
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.onboarding-progress__bar {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 240ms ease;
+}
+
+.onboarding-step {
+  cursor: default;
+}
+
+.onboarding-step__check {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+  flex: 0 0 auto;
+  background: var(--surface-2, rgba(255, 255, 255, 0.04));
+}
+
+.onboarding-step__check--done {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.onboarding-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+/* Maly popisny text v bento kartach (onboarding, hinty). */
+.bento-empty-hint {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 4px 0;
+}

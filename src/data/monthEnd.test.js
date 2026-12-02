@@ -97,5 +97,5 @@ test("income platba bez vazby na fakturu se hlasi v unmatched-payments", () => {
   /* Danova rezerva: 15 % z mesicniho prijmu (8000 + 4000) = 1800. */
   const reserve = item(result, "tax-reserve");
   assert.equal(reserve.status, "pending");
-  assert.match(reserve.detail, /1 800|1800/);
+  assert.match(reserve.detail, /1\s?800/);
 });
