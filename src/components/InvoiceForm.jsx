@@ -7,6 +7,7 @@ import { fetchHistoricalCzkRate } from "../data/fiat";
 import { validateIco, validateDic } from "../data/czBusinessIds";
 import { nextLocalInvoiceNumber } from "../data/invoiceNumbering";
 import { paymentTermsForClient, suggestedDueDate } from "../data/paymentTerms";
+import { suggestedPaymentTerms } from "../data/finance";
 
 const FIELDS = ["cislo", "popis", "klient", "zakazka", "castka", "mena", "stav", "vystaveno", "splatnost", "zaplaceno"];
 
@@ -182,9 +183,18 @@ export default function InvoiceForm({
      ve smlouve, freelancer vidi proc formular navrhuje jine datum. */
   const zvolenyKlient = (clients || []).find((c) => c && String(c.id) === String(values.klient));
   const klientTerms = zvolenyKlient ? paymentTermsForClient(zvolenyKlient) : null;
-  const splatnostHint = klientTerms && klientTerms.source === "client"
+  /* Vlna 22 - behavior-based negotiation hint: klient plati chronicky pozde,
+     splatnost zkratit. Data z actual payment behavior, ne jen nastaveni. */
+  const behavior = zvolenyKlient
+    ? suggestedPaymentTerms(invoices || [], zvolenyKlient.id)
+    : null;
+  let splatnostHint = klientTerms && klientTerms.source === "client"
     ? "Client terms: " + klientTerms.days + " days"
     : "";
+  if (behavior && behavior.recommendation === "shorten") {
+    const note = "Pays on average " + behavior.avgDaysLate + " days late - consider " + behavior.suggestedDays + "-day terms";
+    splatnostHint = splatnostHint ? splatnostHint + " - " + note : note;
+  }
 
   const puvodniKlient = text(invoice && invoice.klient);
   const nabidkaKlientu = (clients || [])

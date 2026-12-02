@@ -1984,3 +1984,48 @@ export function expenseDuplicates(payments, options) {
   const rank = { high: 0, medium: 1, low: 2 };
   return pairs.sort((x, y) => rank[x.confidence] - rank[y.confidence] || x.daysApart - y.daysApart);
 }
+
+/* Suggested payment terms: datove podklady pro vyjednavani splatnosti.
+ Klient ktery konzistentne plati 25+ dni po splatnosti by nemel dostavat
+ 30denni splatnost - fakticky mu freelancer financuje cash flow zdarma.
+ Logika: avgDaysLate > 14 -> shorten (7-14 dni), <= 5 -> standard,
+ muze byt i extend pro VIP (zatim nenavrhujeme - zadna business value
+ v dlouhych splatnostech pro freelancera). */
+export function suggestedPaymentTerms(invoices, clientId) {
+  const list = Array.isArray(invoices) ? invoices : [];
+  const cid = String(clientId || "");
+  if (!cid) return null;
+  const paid = [];
+  for (const inv of list) {
+    if (!inv || inv.smazano) continue;
+    const env = inv.data || inv;
+    const invClient = String(inv.klient || env.klient || "");
+    if (invClient !== cid) continue;
+    const splatnost = Date.parse(env.splatnost || inv.splatnost || "");
+    const zaplaceno = Date.parse(env.zaplaceno || inv.zaplaceno || "");
+    if (!Number.isFinite(splatnost) || !Number.isFinite(zaplaceno)) continue;
+    paid.push({ daysLate: Math.round((zaplaceno - splatnost) / 86400000) });
+  }
+  if (paid.length < 2) return null;
+  const avgDaysLate = Math.round((paid.reduce((s, p) => s + p.daysLate, 0) / paid.length) * 10) / 10;
+  const lateCount = paid.filter((p) => p.daysLate > 0).length;
+  const lateRatio = Math.round((lateCount / paid.length) * 100) / 100;
+  let recommendation = "standard";
+  let suggestedDays = 14;
+  if (avgDaysLate > 14 && lateRatio >= 0.5) {
+    recommendation = "shorten";
+    suggestedDays = avgDaysLate > 30 ? 7 : 14;
+  } else if (avgDaysLate <= 0 && paid.length >= 4) {
+    recommendation = "reliable";
+    suggestedDays = 14;
+  }
+  return {
+    clientId: cid,
+    avgDaysLate,
+    lateRatio,
+    invoiceCount: paid.length,
+    recommendation,
+    suggestedDays,
+  };
+}
+

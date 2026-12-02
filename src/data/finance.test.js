@@ -2,7 +2,7 @@
    Cisty node:test + node:assert/strict, zadne externi zavislosti, pouze ASCII. */
 import * as m from "./finance.js";
 import * as fin from "./finance.js";
-import { partialCreditNote, invoiceEffectiveAmount, clientEngagementDecay, } from "./finance.js";
+import { partialCreditNote, invoiceEffectiveAmount, clientEngagementDecay, suggestedPaymentTerms, } from "./finance.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
@@ -1537,4 +1537,28 @@ test("expenseDuplicates: vydaj poznany jen zaporne castkou bez typu", () => {
   ];
   const out = m.expenseDuplicates(payments);
   assert.equal(out.length, 1);
+});
+
+
+test("suggestedPaymentTerms: chronickeho late payera zkratit splatnost", () => {
+ const invoices = [
+ { id: "i1", klient: "c1", castka: 50000, vystaveno: "2026-01-10", splatnost: "2026-01-24", zaplaceno: "2026-02-15", mena: "CZK" },
+ { id: "i2", klient: "c1", castka: 60000, vystaveno: "2026-03-10", splatnost: "2026-03-24", zaplaceno: "2026-04-20", mena: "CZK" },
+ { id: "i3", klient: "c1", castka: 55000, vystaveno: "2026-06-10", splatnost: "2026-06-24", zaplaceno: "2026-07-30", mena: "CZK" },
+ ];
+ const out = suggestedPaymentTerms(invoices, "c1");
+ assert.ok(out);
+ assert.ok(out.avgDaysLate > 20);
+ assert.equal(out.recommendation, "shorten");
+ assert.ok(out.suggestedDays <= 14);
+});
+
+test("suggestedPaymentTerms: spolehlivy klient standard nebo prodlouzeni", () => {
+ const invoices = [
+ { id: "i1", klient: "c1", castka: 50000, vystaveno: "2026-01-10", splatnost: "2026-01-24", zaplaceno: "2026-01-20", mena: "CZK" },
+ { id: "i2", klient: "c1", castka: 60000, vystaveno: "2026-03-10", splatnost: "2026-03-24", zaplaceno: "2026-03-22", mena: "CZK" },
+ ];
+ const out = suggestedPaymentTerms(invoices, "c1");
+ assert.ok(out);
+ assert.equal(out.recommendation, "standard");
 });
