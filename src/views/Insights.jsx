@@ -8,7 +8,7 @@ import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { cisloFaze } from "../data/financeCore";
-import { TAX_RESERVE_MODES, agingReportRows, cashConversionCycle, clientAgingAcceleration, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, expenseRatioComparison, invoiceAging, seasonalIncomeAnalysis, currencyExposureAnalysis, taxReserveSummary, duplicateClientCandidates } from "../data/finance";
+import { TAX_RESERVE_MODES, agingReportRows, cashConversionCycle, clientAgingAcceleration, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, expenseRatioComparison, invoiceAging, seasonalIncomeAnalysis, currencyExposureAnalysis, taxReserveSummary, duplicateClientCandidates, clientOnboardingAudit } from "../data/finance";
 import { toCSV, downloadText } from "../data/export";
 import { numberingGaps } from "../data/invoiceNumbering";
 import { deductibleAnnualReport } from "../data/deductibleReport";
@@ -297,6 +297,13 @@ function InsightsForUser({ userId }) {
   );
   const duplikatiKlientu = useMemo(
     () => (data ? duplicateClientCandidates(data.clients || []) : []),
+    [data]
+  );
+
+  /* Vlna 23 - onboarding audit: aktivni klienti bez ICO/DIC/emailu.
+     Danovy doklad bez identifikace odberatele = problem pri kontrole. */
+  const onboardingAudits = useMemo(
+    () => (data ? clientOnboardingAudit(data.clients || [], { invoices: data.invoices || [], jobs: data.jobs || [] }) : []),
     [data]
   );
   /* Rocni prijmy per klient: koncentracni riziko - freelancer nesmi zaviset
@@ -1260,7 +1267,7 @@ function InsightsForUser({ userId }) {
             </Card>
           </section>
 
-          {integrita.issueCount > 0 || mezeryCisel.gaps.length > 0 || duplikatiKlientu.length > 0 || (pokrytiDokladu && pokrytiDokladu.missingCount > 0) ? (
+          {integrita.issueCount > 0 || mezeryCisel.gaps.length > 0 || duplikatiKlientu.length > 0 || onboardingAudits.length > 0 || (pokrytiDokladu && pokrytiDokladu.missingCount > 0) ? (
             <section className="app-section" aria-labelledby="insights-integrity-title">
               <div className="app-section-head">
                 <h2 id="insights-integrity-title">
@@ -1332,6 +1339,29 @@ function InsightsForUser({ userId }) {
                         <span className="app-kpi-hint">
                           {duplikatiKlientu.map((g) => g.names.join(" / ") + " (" + g.reason + ")").join("; ")}
                           {" - consider merging to keep CRM history clean"}
+                        </span>
+                      </div>
+                    </div>
+                  ) : null}
+                  {onboardingAudits.length > 0 ? (
+                    <div
+                      className="app-list-item"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => { window.location.hash = "#clients"; }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          window.location.hash = "#clients";
+                        }
+                      }}
+                    >
+                      <div className="app-list-main">
+                        <span className="app-label">Incomplete client records</span>
+                        <span className="app-kpi-hint">
+                          {onboardingAudits.slice(0, 3).map((a) => a.clientName + " missing " + a.missing.join("+")).join("; ")}
+                          {onboardingAudits.length > 3 ? " +" + (onboardingAudits.length - 3) + " more" : ""}
+                          {" - invoices require buyer identification"}
                         </span>
                       </div>
                     </div>

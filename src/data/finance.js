@@ -2163,3 +2163,54 @@ export function cashConversionCycle(invoices = [], options = {}) {
     invoiceCount: rows.length,
   };
 }
+
+/* Client onboarding audit: klient bez ICO/DIC je problem uz pri prvni fakture
+ (cesky danovy doklad vyzaduje identifikaci odberatele), bez emailu nejde
+ poslat upominka, bez adresy je spor slozitejsi. Audit jen pro AKTIVNI klienty
+ (maji fakturu nebo aktivni job) - historicky archiv nas nezajima. */
+export function clientOnboardingAudit(clients, options = {}) {
+  const list = Array.isArray(clients) ? clients : [];
+  const invoices = Array.isArray(options.invoices) ? options.invoices : [];
+  const jobs = Array.isArray(options.jobs) ? options.jobs : [];
+  const activeIds = new Set();
+  for (const inv of invoices) {
+    if (!inv || inv.smazano) continue;
+    const env = inv.data || inv;
+    const cid = inv.klient || env.klient;
+    if (cid) activeIds.add(String(cid));
+  }
+  for (const job of jobs) {
+    if (!job || job.smazano) continue;
+    const env = job.data || job;
+    const cid = job.klient || env.klient;
+    if (cid) activeIds.add(String(cid));
+  }
+  const out = [];
+  for (const c of list) {
+    if (!c || c.smazano) continue;
+    const cid = String(c.id || "");
+    if (!cid || !activeIds.has(cid)) continue;
+    const env = c.data || {};
+    const missing = [];
+    if (!String(env.ico || "").trim()) missing.push("ico");
+    if (!String(env.dic || "").trim()) missing.push("dic");
+    const email = String(env.email || c.email || "").trim();
+    if (!email) missing.push("email");
+    const address = String(env.adresa || env.address || "").trim();
+    if (!address) missing.push("address");
+    if (missing.length === 0) continue;
+    let riskLevel = "low";
+    if (missing.includes("ico") && missing.includes("email")) riskLevel = "high";
+    else if (missing.includes("ico") || missing.includes("email")) riskLevel = "medium";
+    out.push({
+      clientId: cid,
+      clientName: c.jmeno || c.name || "Unnamed client",
+      missing,
+      riskLevel,
+    });
+  }
+  const rank = { high: 0, medium: 1, low: 2 };
+  out.sort((a, b) => rank[a.riskLevel] - rank[b.riskLevel]);
+  return out;
+}
+

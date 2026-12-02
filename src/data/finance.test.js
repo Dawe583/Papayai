@@ -2,7 +2,7 @@
    Cisty node:test + node:assert/strict, zadne externi zavislosti, pouze ASCII. */
 import * as m from "./finance.js";
 import * as fin from "./finance.js";
-import { partialCreditNote, invoiceEffectiveAmount, clientEngagementDecay, suggestedPaymentTerms, } from "./finance.js";
+import { partialCreditNote, invoiceEffectiveAmount, clientEngagementDecay, suggestedPaymentTerms, clientOnboardingAudit, } from "./finance.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
@@ -1727,4 +1727,29 @@ test("cashConversionCycle: zaplaceno jen stavem paid bez data se preskoci", () =
   const out = m.cashConversionCycle(invoices, { todayStr: "2026-02-01" });
   assert.ok(out);
   assert.equal(out.monthlySeries[0].count, 3);
+});
+
+
+test("clientOnboardingAudit: aktivni klient bez ICO a emailu je high risk", () => {
+ const clients = [
+ { id: "c1", jmeno: "Firma ABC", data: {} },
+ { id: "c2", jmeno: "Komplet sro", data: { ico: "12345678", dic: "CZ12345678", email: "a@b.cz" } },
+ ];
+ const invoices = [
+ { id: "i1", klient: "c1", castka: 50000, vystaveno: "2026-11-01", mena: "CZK" },
+ ];
+ const out = clientOnboardingAudit(clients, { invoices });
+ const c1 = out.find((r) => r.clientId === "c1");
+ assert.ok(c1);
+ assert.equal(c1.riskLevel, "high");
+ assert.ok(c1.missing.includes("ico"));
+ assert.ok(c1.missing.includes("email"));
+ const c2 = out.find((r) => r.clientId === "c2");
+ assert.ok(!c2 || c2.missing.length === 0);
+});
+
+test("clientOnboardingAudit: neaktivni klient bez historie se nehlasi", () => {
+ const clients = [{ id: "c1", jmeno: "Stary klient", data: {} }];
+ const out = clientOnboardingAudit(clients, { invoices: [] });
+ assert.equal(out.length, 0);
 });
