@@ -10,7 +10,7 @@ import { mrrAnalysis } from "../data/mrr.js";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { cisloFaze } from "../data/financeCore";
-import { TAX_RESERVE_MODES, agingReportRows, cashConversionCycle, clientAgingAcceleration, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, invoiceAging, seasonalIncomeAnalysis, currencyExposureAnalysis, duplicateClientCandidates, clientOnboardingAudit } from "../data/finance";
+import { TAX_RESERVE_MODES, agingReportRows, cashConversionCycle, clientAgingAcceleration, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, invoiceAging, seasonalIncomeAnalysis, currencyExposureAnalysis, duplicateClientCandidates, clientOnboardingAudit, depositReconciliationReport } from "../data/finance";
 import { toCSV, downloadText } from "../data/export";
 import { numberingGaps } from "../data/invoiceNumbering";
 import { clientMargins, deductibleExpenseSummary } from "../data/costMargins";
@@ -265,6 +265,18 @@ function InsightsForUser({ userId }) {
      ale bez castek, cisel a opravne cesty. Orphan unlink zrusi viseci vazbu
      na smazanou fakturu (platba zustane prijmem, jen bez faktury); duplicitni
      cisla se opravuji prepsanim v editaci faktury - report je vycita. */
+  /* Deposit reconciliation: zaloha zaplacena, prace hotova, finalni faktura
+     nevystavena = freelancer pracuje za zalohu zadarmo zbytek. Cross-job report,
+     per-job deposit coverage v JobInspectoru. needsFinalInvoice je nejvetsi riziko. */
+  const depositReconReport = useMemo(
+    () => depositReconciliationReport(jobs, faktury),
+    [jobs, faktury]
+  );
+  const depositRecon = depositReconReport && Array.isArray(depositReconReport.rows) ? depositReconReport.rows : [];
+  const depositAttention = useMemo(
+    () => depositRecon.filter((row) => row.needsFinalInvoice || row.depositsUnpaid > 0),
+    [depositRecon]
+  );
   const unlinkOrphanPayment = (paymentId) => {
     const row = (data && data.payments ? data.payments : []).find((p) => p && String(p.id) === String(paymentId));
     if (!row) return;
@@ -1316,6 +1328,48 @@ function InsightsForUser({ userId }) {
                 />
               )}
             </Card>
+          </section>
+
+          <section className="app-section" aria-labelledby="insights-deposit-recon-title">
+            <div className="app-section-head">
+              <h2 id="insights-deposit-recon-title">
+                <AlertTriangle size={20} aria-hidden="true" /> Deposit reconciliation
+              </h2>
+              {depositAttention.length > 0 ? (
+                <span className="app-kpi-hint" style={{ color: "var(--warning)" }}>
+                  {depositAttention.length} job{depositAttention.length === 1 ? "" : "s"} need attention
+                </span>
+              ) : null}
+            </div>
+            {depositRecon.length === 0 ? (
+              <EmptyState title="No deposits recorded." detail="Jobs with deposit invoices appear here once you issue them." />
+            ) : (
+              <div className="app-list" aria-label="Deposit reconciliation rows">
+                {depositRecon.map((row) => (
+                  <div key={row.jobId} className="app-list-item record-item">
+                    <div className="app-list-main record-row">
+                      <span className="record-row__name">{row.nazev}</span>
+                      <span className="app-kpi-hint">
+                        deposits paid {money(row.depositsPaid, "CZK")}
+                        {row.depositsUnpaid > 0 ? " · unpaid " + money(row.depositsUnpaid, "CZK") : ""}
+                        {" · finals " + row.finalCount + " (" + money(row.finalsPaid, "CZK") + " paid)"}
+                      </span>
+                    </div>
+                    {row.needsFinalInvoice ? (
+                      <span className="app-kpi-hint" role="alert" style={{ color: "var(--warning)" }}>
+                        Deposit paid but no final invoice - issue it before the work fades from memory
+                      </span>
+                    ) : row.unreconciled > 0 ? (
+                      <span className="app-kpi-hint">
+                        {money(row.unreconciled, "CZK")} still unreconciled
+                      </span>
+                    ) : (
+                      <span className="app-kpi-hint" style={{ color: "var(--success)" }}>Reconciled</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
 
           <section className="app-section" aria-labelledby="insights-yearly-title">
