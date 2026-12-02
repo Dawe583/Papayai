@@ -20,6 +20,7 @@ import {
   softDeleteRecord,
   softDeleteRecords,
   mergeCollection,
+  mergeCollectionWipeAware,
   validateJob,
   validateClient,
   validatePayment,
@@ -1780,4 +1781,29 @@ test("paymentFields: ceske formaty castky se normalizuji", () => {
   /* Nejednoznacne/neplatne zustavaji neplatne - zadne tiche Number() NaN. */
   const errors = validatePayment({ popis: "x", druh: "income", castka: "abc", zaplaceno: "2026-12-01" });
   assert.ok(errors.castka);
+});
+
+
+test("mergeCollectionWipeAware zahodi memory-only radky starsi nez wipe", () => {
+  const stale = [
+    { id: "a", zmeneno: "2026-12-01T10:00:00Z" },
+    { id: "b", zmeneno: "2026-12-02T18:00:00Z" },
+  ];
+  /* Cache je po wipu prazdna; radek a vznikl pred wipem, b po nem. */
+  const merged = mergeCollectionWipeAware(stale, [], Date.parse("2026-12-02T12:00:00Z"));
+  assert.deepEqual(merged.map((r) => r.id), ["b"]);
+});
+
+test("mergeCollectionWipeAware bez wipe timestampu se chova jako mergeCollection", () => {
+  const local = [{ id: "a", zmeneno: "2026-12-01T10:00:00Z" }];
+  const merged = mergeCollectionWipeAware(local, [], 0);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].id, "a");
+});
+
+test("mergeCollectionWipeAware zachova radky pritomne v cache bez ohledu na wipe", () => {
+  const local = [{ id: "a", zmeneno: "2026-12-01T10:00:00Z" }];
+  const cache = [{ id: "a", zmeneno: "2026-12-01T10:00:00Z", popis: "v cache" }];
+  const merged = mergeCollectionWipeAware(local, cache, Date.parse("2026-12-02T12:00:00Z"));
+  assert.equal(merged.length, 1);
 });

@@ -16,6 +16,7 @@ import {
   createRecord,
   localDate,
   mergeCollection,
+  mergeCollectionWipeAware,
   softDeleteRecord,
   softDeleteRecords,
   updateRecord as patchRecord,
@@ -72,6 +73,16 @@ const EMPTY = {
 };
 
 const CACHE_KEY = "papayai-cache-v2";
+const WIPE_KEY = "papayai-cache-wipe-v1";
+function readWipeTs(userId = null) {
+  try {
+    const raw = scopedLocalStorage(userId)?.getItem(WIPE_KEY);
+    const ts = raw ? Date.parse(raw) : NaN;
+    return Number.isNaN(ts) ? 0 : ts;
+  } catch {
+    return 0;
+  }
+}
 const LAST_SYNC_KEY = "papayai-last-sync-v1";
 
 function scopedLocalStorage(userId) {
@@ -675,11 +686,12 @@ export function StoreProvider({ children }) {
        data se neztrati, i kdyz UI v druhem tabu zobrazuje starou verzi az do
        reloadu). */
     const persisted = readCache(userId);
+    const wipeTs = readWipeTs(userId);
     const merged = { ...changed };
     for (const key of Object.keys(EMPTY)) {
       const cacheRows = persisted && Array.isArray(persisted[key]) ? persisted[key] : [];
       if (cacheRows.length === 0 && !Array.isArray(changed[key])) continue;
-      merged[key] = mergeCollection(changed[key] || [], cacheRows);
+      merged[key] = mergeCollectionWipeAware(changed[key] || [], cacheRows, wipeTs);
     }
     dataRef.current = merged;
     /* Persistence bezi synchronne z dataRef MIMO React updater (review sync
@@ -693,6 +705,50 @@ export function StoreProvider({ children }) {
       return { ...prev, [collection]: merged[collection] };
     });
   };
+
+  /* Vlna 37 audit - cross-tab live refresh. Bez nej druhy tab ukazoval stale
+     data az do reloadu (data se po merge-on-write neztrati, ale uzivatel je
+     nevidel). Listener reaguje jen na cache klic aktualniho scope: obsah se
+     mergne LWW do dataRef a React stavu se zaktualizuje jen kolekce, ktere se
+     zmenily (shallow compare - zadne zbytecne re-rendery pri storage eventech
+     jinych aplikaci). Zapis se neprovadi - tim neni loop ani interference
+     s rozepsanym formularem (ten je dialog-local state, nerenderuje se znovu
+     z hodnot, takze merge ho nerozbije). Wipe-aware: clearAllData v druhem
+     tabu zahodi lokalni radky starsi nez wipe. */
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.addEventListener !== "function") return undefined;
+    const onStorage = (event) => {
+      if (!event || typeof event.key !== "string") return;
+      const userId = scopeUserId.current ?? null;
+      if (event.key !== accountStorageKey(CACHE_KEY, userId)) return;
+      if (!scopeReady.current) return;
+      const incoming = readCache(userId);
+      const wipeTs = readWipeTs(userId);
+      const mirror = dataRef.current;
+      const next = { ...mirror };
+      let changedAny = false;
+      for (const key of Object.keys(EMPTY)) {
+        const mergedRows = mergeCollectionWipeAware(mirror[key] || [], incoming[key] || [], wipeTs);
+        const prevRows = mirror[key] || [];
+        if (
+          mergedRows.length !== prevRows.length ||
+          mergedRows.some((row, i) => row !== prevRows[i])
+        ) {
+          next[key] = mergedRows;
+          changedAny = true;
+        }
+      }
+      if (!changedAny) return;
+      dataRef.current = next;
+      const epoch = scopeEpoch.current;
+      setData((prev) => {
+        if (epoch !== scopeEpoch.current || scopeUserId.current !== userId) return prev;
+        return { ...prev, ...next };
+      });
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   const znama = (collection) => Object.prototype.hasOwnProperty.call(EMPTY, collection);
 
@@ -1055,6 +1111,14 @@ export function StoreProvider({ children }) {
     const cleared = { ...EMPTY };
     setData(cleared);
     const userId = scopeUserId.current ?? null;
+    /* Wipe timestamp: bez nej by zapis ve druhem tabu (merge-on-write, vlna 37)
+       resuscitoval prave smazana data - merge nevi, ze prazdna cache je zamer.
+       Radky starsi nez tento okamzik se pri merge zahazuji. */
+    try {
+      scopedLocalStorage(userId)?.setItem(WIPE_KEY, new Date().toISOString());
+    } catch {
+      /* private mode */
+    }
     writeCache(cleared, userId);
     clearWorkspaceIDB(undefined, workspaceStorageKey(userId));
     dataRef.current = cleared;

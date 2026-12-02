@@ -120,6 +120,27 @@ function casZmeny(row) {
    vrati k cistemu LWW (review 2026-11, issue #54). Trigger dotkni_se uz
    zmeneno neprestempluje - klientem nesene casy editaci se zachovavaji,
    migrace 20261129140000. */
+/* Vlna 37 audit - wipe-aware varianta mergeCollection. clearAllData v jednom
+   tabu zapise wipe timestamp; radky, ktere v cache chybi a vznikly pred wipem,
+   se pri merge zahodi - jinak by zapis ve druhem tabu resuscitoval smazana
+   data. Radky pritomne v cache resi LWW jako vzdy; radky vznikle po wipu
+   preziji. wipeTs null/0/NaN = zadny wipe, chovani identicke mergeCollection. */
+export function mergeCollectionWipeAware(local, server, wipeTs) {
+  const threshold = Number.isFinite(wipeTs) ? wipeTs : 0;
+  if (threshold <= 0) return mergeCollection(local, server);
+  const serverIds = new Set(
+    seznam(server)
+      .filter((row) => row && row.id != null)
+      .map((row) => String(row.id))
+  );
+  const filtered = seznam(local).filter((row) => {
+    if (!row || row.id == null) return true;
+    if (serverIds.has(String(row.id))) return true;
+    return casZmeny(row) > threshold;
+  });
+  return mergeCollection(filtered, server);
+}
+
 export function mergeCollection(local, server, options = {}) {
   const mistni = seznam(local);
   if (!Array.isArray(server)) return mistni;
