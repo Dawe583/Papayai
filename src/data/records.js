@@ -1886,8 +1886,20 @@ export function recurringDeadlineSpawn(deadline) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) return null;
   const step = new Date(due + "T00:00:00Z");
   if (Number.isNaN(step.getTime())) return null;
-  if (repeat === "weekly") step.setUTCDate(step.getUTCDate() + 7);
-  else step.setUTCMonth(step.getUTCMonth() + 1);
+  if (repeat === "weekly") {
+    step.setUTCDate(step.getUTCDate() + 7);
+  } else {
+    /* Monthly advance s clampnutim: setUTCMonth(31.1 + 1) by overflowl na
+       3.3. a preskocil unor (vlna 43 soak). Posun na cilovy mesic se dnem
+       omezenym na jeho posledni den - VAT deadline 31.1. -> 28.2., ne 3.3.
+       Stejna konvence jako advancePeriod v recurringInvoices/subscriptions. */
+    const totalMonths = step.getUTCFullYear() * 12 + step.getUTCMonth() + 1;
+    const targetYear = Math.floor(totalMonths / 12);
+    const targetMonth = totalMonths % 12;
+    const lastDay = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
+    const clampedDay = Math.min(step.getUTCDate(), lastDay);
+    step.setTime(Date.UTC(targetYear, targetMonth, clampedDay));
+  }
   return {
     text: deadline.text || "",
     priorita: deadline.priorita != null ? deadline.priorita : null,

@@ -1831,3 +1831,19 @@ test("mergeCollection bez preferLocal: shoda razitek nechava server (pull autori
   );
   assert.equal(merged.find((r) => r.id === "x").data.val, "server");
 });
+
+
+test("recurringDeadlineSpawn monthly z 31.1. clampuje na 28.2., neskipuje unor", () => {
+  const spawn = recurringDeadlineSpawn({ text: "VAT", deadline: "2026-01-31", hotovo: false, data: { repeat: "monthly" } });
+  assert.equal(spawn.deadline, "2026-02-28");
+});
+
+test("recurringDeadlineSpawn monthly z 31.3. drzi 30.4. bez driftu", () => {
+  const spawn = recurringDeadlineSpawn({ text: "VAT", deadline: "2026-03-31", hotovo: false, data: { repeat: "monthly" } });
+  assert.equal(spawn.deadline, "2026-04-30");
+});
+
+test("recurringDeadlineSpawn monthly z normalniho data je nezmenen", () => {
+  const spawn = recurringDeadlineSpawn({ text: "VAT", deadline: "2026-11-25", hotovo: false, data: { repeat: "monthly" } });
+  assert.equal(spawn.deadline, "2026-12-25");
+});
