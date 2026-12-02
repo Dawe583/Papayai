@@ -1918,3 +1918,69 @@ export function clientEngagementDecay(invoices, clients, options = {}) {
   return out;
 }
 
+
+/* Expense deduplication detection: freelancer obcas zada stejny vydaj dvakrat -
+   zapomene ze uz ho zadal, nebo CSV import znovu nahraje rucne zadane. V danove
+   evidenci duplicita znamena problem pri kontrole. Kandidatni par: shodna absolutni
+   castka (presne), podobny popis (normalizovany lowercase trim shodny, nebo jeden
+   obsahuje druhy) a datumy max 14 dni od sebe. Confidence: high = stejne datum +
+   castka + popis; medium = castka + popis a datumy do 7 dni; low = zbytek do 14 dni.
+   Cte envelope: data.popis/data.castka/data.datum fallbacky. Par se nevraci dvakrat,
+   jedna platba muze byt ve vice parech (triplikaty). Serazeno high > medium > low,
+   uvnitr dle daysApart. Prazdny vysledek = prazdne pole, konzistentne s detectory. */
+export function expenseDuplicates(payments, options) {
+  const rows = aktivni(payments).filter((p) => jeVydaj(p));
+  if (rows.length < 2) return [];
+
+  const norm = rows.map((p) => ({
+    original: p,
+    amount: Math.abs(Number(pole(p, "castka", "amount") || (p.data && (p.data.castka ?? p.data.amount)))),
+    desc: text((p.data && p.data.popis) || pole(p, "popis", "description", "nazev", "text"))
+      .trim().toLowerCase().replace(/\s+/g, " "),
+    date: datumPlatby(p) || text(p.data && (p.data.datum || p.data.date || p.data.zaplaceno)).slice(0, 10),
+  }));
+
+  const pairs = [];
+  const seen = new Set();
+  for (let i = 0; i < norm.length; i++) {
+    for (let j = i + 1; j < norm.length; j++) {
+      const a = norm[i];
+      const b = norm[j];
+      if (!Number.isFinite(a.amount) || !Number.isFinite(b.amount) || a.amount !== b.amount) continue;
+      if (!a.desc || !b.desc) continue;
+      const sameDesc = a.desc === b.desc;
+      const contains = !sameDesc && (a.desc.includes(b.desc) || b.desc.includes(a.desc));
+      if (!sameDesc && !contains) continue;
+      if (!a.date || !b.date) continue;
+      const daysApart = Math.abs(diffCalendarDays(a.date, b.date));
+      if (!Number.isFinite(daysApart) || daysApart > 14) continue;
+
+      const key = String(a.original.id ?? i) + "|" + String(b.original.id ?? j);
+      if (seen.has(key)) continue;
+      seen.add(key);
+
+      let confidence = "low";
+      if (sameDesc && a.date === b.date) confidence = "high";
+      else if (daysApart <= 7) confidence = "medium";
+
+      const descText = a.desc.length <= b.desc.length ? b.desc : a.desc;
+      const reason =
+        "same amount " + a.amount + ", " +
+        (sameDesc ? "identical description" : "overlapping description") +
+        ", " + daysApart + " day" + (daysApart === 1 ? "" : "s") + " apart";
+
+      pairs.push({
+        paymentA: a.original,
+        paymentB: b.original,
+        confidence,
+        reason,
+        daysApart,
+        description: descText,
+        amount: a.amount,
+      });
+    }
+  }
+
+  const rank = { high: 0, medium: 1, low: 2 };
+  return pairs.sort((x, y) => rank[x.confidence] - rank[y.confidence] || x.daysApart - y.daysApart);
+}

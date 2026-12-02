@@ -1418,3 +1418,123 @@ test("clientEngagementDecay: stabilni klient nema alert", () => {
  const out = clientEngagementDecay(invoices, [{ id: "c1", jmeno: "Firma ABC" }], { today: "2026-12-02" });
  assert.equal(out.length, 0);
 });
+
+/* Expense deduplication: freelancer zada stejny vydaj dvakrat - rucne + CSV import.
+   Duplicita v danove evidenci je problem pri kontrole, detector hlida pary. */
+test("expenseDuplicates: prazdne/null vstupy vraci prazdne pole", () => {
+  assert.deepEqual(m.expenseDuplicates(null), []);
+  assert.deepEqual(m.expenseDuplicates(undefined), []);
+  assert.deepEqual(m.expenseDuplicates([]), []);
+  assert.deepEqual(m.expenseDuplicates("nonsense"), []);
+});
+
+test("expenseDuplicates: income platby se ignoruji, smazane taky", () => {
+  const payments = [
+    { id: "p1", amount: -599, description: "Adobe", date: "2026-11-01", data: { typ: "income" } },
+    { id: "p2", amount: -599, description: "Adobe", date: "2026-11-02", data: { typ: "income" } },
+    { id: "p3", amount: -599, description: "Adobe", date: "2026-11-01", smazano: true, data: { typ: "expense" } },
+    { id: "p4", amount: -599, description: "Adobe", date: "2026-11-01", data: { typ: "expense" } },
+  ];
+  assert.deepEqual(m.expenseDuplicates(payments), []);
+});
+
+test("expenseDuplicates: stejne datum+castka+popis je high confidence", () => {
+  const payments = [
+    { id: "p1", amount: -599, description: "Adobe Creative Cloud", date: "2026-11-10", data: { typ: "expense" } },
+    { id: "p2", amount: -599, description: "Adobe Creative Cloud", date: "2026-11-10", data: { typ: "expense" } },
+  ];
+  const out = m.expenseDuplicates(payments);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].confidence, "high");
+  assert.equal(out[0].daysApart, 0);
+  assert.equal(out[0].paymentA.id, "p1");
+  assert.equal(out[0].paymentB.id, "p2");
+  assert.ok(typeof out[0].reason === "string" && out[0].reason.length > 0);
+});
+
+test("expenseDuplicates: stejny popis+castka, datumy do 7 dni je medium", () => {
+  const payments = [
+    { id: "p1", amount: -599, description: "Adobe", date: "2026-11-01", data: { typ: "expense" } },
+    { id: "p2", amount: -599, description: "Adobe", date: "2026-11-05", data: { typ: "expense" } },
+  ];
+  const out = m.expenseDuplicates(payments);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].confidence, "medium");
+  assert.equal(out[0].daysApart, 4);
+});
+
+test("expenseDuplicates: datumy 8-14 dni od sebe je low, pres 14 nic", () => {
+  const base = [
+    { id: "p1", amount: -599, description: "Adobe", date: "2026-11-01", data: { typ: "expense" } },
+    { id: "p2", amount: -599, description: "Adobe", date: "2026-11-11", data: { typ: "expense" } },
+    { id: "p3", amount: -599, description: "Adobe", date: "2026-12-20", data: { typ: "expense" } },
+  ];
+  const out = m.expenseDuplicates(base);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].confidence, "low");
+  assert.equal(out[0].daysApart, 10);
+});
+
+test("expenseDuplicates: ruzne castky nebo popisy netvori par", () => {
+  const payments = [
+    { id: "p1", amount: -599, description: "Adobe", date: "2026-11-01", data: { typ: "expense" } },
+    { id: "p2", amount: -600, description: "Adobe", date: "2026-11-01", data: { typ: "expense" } },
+    { id: "p3", amount: -599, description: "Figma", date: "2026-11-01", data: { typ: "expense" } },
+  ];
+  assert.deepEqual(m.expenseDuplicates(payments), []);
+});
+
+test("expenseDuplicates: popis jeden obsahuje druhy - normalizace case/trim", () => {
+  const payments = [
+    { id: "p1", amount: -599, description: "  ADOBE  ", date: "2026-11-01", data: { typ: "expense" } },
+    { id: "p2", amount: -599, description: "Adobe Creative Cloud", date: "2026-11-02", data: { typ: "expense" } },
+  ];
+  const out = m.expenseDuplicates(payments);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].confidence, "medium");
+});
+
+test("expenseDuplicates: data envelope data.popis a data.datum fallback", () => {
+  const payments = [
+    { id: "p1", data: { typ: "expense", popis: "Notion", castka: 250, datum: "2026-11-01" } },
+    { id: "p2", data: { typ: "expense", popis: "Notion", castka: 250, datum: "2026-11-03" } },
+  ];
+  const out = m.expenseDuplicates(payments);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].confidence, "medium");
+});
+
+test("expenseDuplicates: par se nevraci dvakrat, platba muze byt ve vice parech", () => {
+  const payments = [
+    { id: "p1", amount: -599, description: "Adobe", date: "2026-11-01", data: { typ: "expense" } },
+    { id: "p2", amount: -599, description: "Adobe", date: "2026-11-01", data: { typ: "expense" } },
+    { id: "p3", amount: -599, description: "Adobe", date: "2026-11-01", data: { typ: "expense" } },
+  ];
+  const out = m.expenseDuplicates(payments);
+  assert.equal(out.length, 3);
+  const keys = out.map((o) => [o.paymentA.id, o.paymentB.id].sort().join("+")).sort();
+  assert.deepEqual(keys, ["p1+p2", "p1+p3", "p2+p3"]);
+});
+
+test("expenseDuplicates: serazeno dle confidence pak daysApart", () => {
+  const payments = [
+    { id: "low1", amount: -100, description: "A tool", date: "2026-11-01", data: { typ: "expense" } },
+    { id: "low2", amount: -100, description: "A tool", date: "2026-11-11", data: { typ: "expense" } },
+    { id: "high1", amount: -200, description: "B tool", date: "2026-11-01", data: { typ: "expense" } },
+    { id: "high2", amount: -200, description: "B tool", date: "2026-11-01", data: { typ: "expense" } },
+    { id: "med1", amount: -300, description: "C tool", date: "2026-11-01", data: { typ: "expense" } },
+    { id: "med2", amount: -300, description: "C tool", date: "2026-11-03", data: { typ: "expense" } },
+  ];
+  const out = m.expenseDuplicates(payments);
+  assert.deepEqual(out.map((o) => o.confidence), ["high", "medium", "low"]);
+});
+
+test("expenseDuplicates: vydaj poznany jen zaporne castkou bez typu", () => {
+  const payments = [
+    { id: "p1", amount: -599, description: "Adobe", date: "2026-11-01" },
+    { id: "p2", amount: -599, description: "Adobe", date: "2026-11-01" },
+    { id: "p3", amount: 599, description: "Adobe refund", date: "2026-11-01" },
+  ];
+  const out = m.expenseDuplicates(payments);
+  assert.equal(out.length, 1);
+});

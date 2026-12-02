@@ -42,6 +42,7 @@ import {
   filterDeadlines,
   quickDeadlinePayload,
 } from "../data/kanban";
+import { deadlineRiskReport } from "../data/deadlineRisk";
 import BigNumber from "../components/BigNumber";
 import Card from "../components/Card";
 import Segmented from "../components/Segmented";
@@ -270,6 +271,21 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
     () => countDeadlineFilters(deadlines, dnes),
     [deadlines, dnes]
   );
+  /* Vlna 21 - deadline risk scoring: join deadlines na zakazky s
+     estimatedHours a sessions; badge se ukazuje jen pro tight a vyssi. */
+  const riskReport = useMemo(
+    () => deadlineRiskReport(deadlines, jobs, {}),
+    [deadlines, jobs]
+  );
+
+  const riskByDeadline = useMemo(() => {
+    const map = {};
+    for (const item of riskReport.items) {
+      if (item.deadlineId) map[String(item.deadlineId)] = item;
+    }
+    return map;
+  }, [riskReport]);
+
 
   const viditelneTerminy = useMemo(
     () => filterDeadlines(deadlines, deadlineFilter, dnes),
@@ -632,6 +648,9 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
                   jmenoKlienta(u.klient) ||
                   popisekPriority(u.priorita) ||
                   "Unassigned";
+                const risk = !hotovo ? riskByDeadline[String(u.id)] : null;
+                const showRisk =
+                  risk && (risk.risk === "critical" || risk.risk === "at-risk" || risk.risk === "tight");
                 const isPopped = poppedId && u.id === poppedId;
                 return (
                   <div className="app-list-item record-item" key={u.id || i}>
@@ -670,6 +689,24 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
                           {nazev}
                         </span>
                         <span className="app-kpi-hint record-row__meta">{vazba}</span>
+                        {showRisk ? (
+                          <span className="record-row__meta">
+                            <span
+                              className={"record-badge record-badge--risk-" + risk.risk}
+                              title={
+                                "Remaining " +
+                                risk.remainingHours +
+                                "h, needs " +
+                                (risk.requiredPerDay === null ? "overtime - past due" : risk.requiredPerDay + "h/day") +
+                                " over " +
+                                risk.workdaysUntil +
+                                " workdays"
+                              }
+                            >
+                              {risk.risk}
+                            </span>
+                          </span>
+                        ) : null}
                         <span className="app-list-value record-row__due record-row__end">
                           {hotovo ? (
                             <span className="record-badge record-badge--paid">Done</span>

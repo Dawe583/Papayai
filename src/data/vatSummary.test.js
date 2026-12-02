@@ -162,3 +162,90 @@ test("expense platby a null kurz se ignoruji, prazdny vstup ok", () => {
   assert.equal(out.status, "ok");
   assert.equal(out.monthsToLimit, null);
 });
+
+/* Vlna 21: projekce prekroceni 2M limitu DPH pri soucasnem tempu. */
+import { vatThresholdProjection } from "./vatSummary.js";
+
+test("projekce watch: 8 mesicu pri 100k/mesic tempe", () => {
+  const payments = mesicniPlatby("2025-12-01", 12, 100000);
+  const out = vatThresholdProjection([], payments, { today: "2026-12-02" });
+  assert.equal(out.rollingObrat12m, 1200000);
+  assert.equal(out.monthlyRate, 100000);
+  assert.equal(out.remaining, 800000);
+  assert.equal(out.monthsToThreshold, 8);
+  assert.equal(out.projectedDate, "2027-08");
+  assert.equal(out.status, "watch");
+  assert.equal(out.utilizationPct, 60);
+});
+
+test("projekce exceeded: rolling nad 2M", () => {
+  const payments = mesicniPlatby("2025-12-01", 12, 200000);
+  const out = vatThresholdProjection([], payments, { today: "2026-12-02" });
+  assert.equal(out.rollingObrat12m, 2400000);
+  assert.equal(out.status, "exceeded");
+  assert.equal(out.monthsToThreshold, 0);
+  assert.equal(out.remaining, 0);
+});
+
+test("projekce critical: zrychlene tempo posledni 3 mesice", () => {
+  /* 9 mesicu po 100k + 3 mesice po 200k = rolling 1.5M, rate 200k,
+     remaining 500k -> 2.5 mesice -> critical */
+  const payments = [
+    ...mesicniPlatby("2025-12-01", 9, 100000),
+    ...mesicniPlatby("2026-09-01", 3, 200000),
+  ];
+  const out = vatThresholdProjection([], payments, { today: "2026-12-02" });
+  assert.equal(out.rollingObrat12m, 1500000);
+  assert.equal(out.monthlyRate, 200000);
+  assert.equal(out.monthsToThreshold, 2.5);
+  assert.equal(out.status, "critical");
+  assert.equal(out.projectedDate, "2027-02");
+});
+
+test("projekce safe: pomale tempo, prekroceni za 15 mesicu", () => {
+  const payments = mesicniPlatby("2025-12-01", 12, 30000);
+  const out = vatThresholdProjection([], payments, { today: "2026-12-02" });
+  /* rolling 360k, remaining 1.64M, rate 30k -> 54.6 mesicu */
+  assert.equal(out.monthsToThreshold, 54.7);
+  assert.equal(out.status, "safe");
+});
+
+test("projekce insufficient-data: zadne platby", () => {
+  const out = vatThresholdProjection([], [], { today: "2026-12-02" });
+  assert.equal(out.status, "insufficient-data");
+  assert.equal(out.monthsToThreshold, null);
+  assert.equal(out.projectedDate, null);
+  assert.equal(out.rollingObrat12m, 0);
+});
+
+test("projekce fallback na zaplacene faktury kdyz nejsou income platby", () => {
+  const invoices = [
+    { id: "f1", castka: 100000, data: { castka: 100000, zaplaceno: "2026-11-05" } },
+    { id: "f2", castka: 100000, data: { castka: 100000, zaplaceno: "2026-10-05" } },
+    { id: "f3", castka: 100000, data: { castka: 100000, zaplaceno: "2026-09-05" } },
+  ];
+  const out = vatThresholdProjection(invoices, [], { today: "2026-12-02" });
+  assert.equal(out.rollingObrat12m, 300000);
+  assert.equal(out.monthlyRate, 100000);
+  assert.equal(out.status, "safe");
+});
+
+test("projekce fallback na 12m prumer kdyz posledni 3 mesice bez obratu", () => {
+  /* 9 mesicu po 150k v minulosti, posledni 3 mesice nic */
+  const payments = mesicniPlatby("2025-12-01", 9, 150000);
+  const out = vatThresholdProjection([], payments, { today: "2026-12-02" });
+  assert.equal(out.rollingObrat12m, 1350000);
+  /* rate z 12m prumeru: 1350000/12 = 112500 */
+  assert.equal(out.monthlyRate, 112500);
+  assert.equal(out.monthsToThreshold, 5.8);
+  assert.equal(out.status, "warning");
+});
+
+test("projekce expense platby ignoruje", () => {
+  const payments = [
+    { id: "e1", druh: "expense", castka: -500000, zaplaceno: "2026-11-10", data: { typ: "expense" } },
+    ...mesicniPlatby("2025-12-01", 12, 100000),
+  ];
+  const out = vatThresholdProjection([], payments, { today: "2026-12-02" });
+  assert.equal(out.rollingObrat12m, 1200000);
+});

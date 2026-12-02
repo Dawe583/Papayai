@@ -17,7 +17,7 @@ import { flatTaxSummary } from "../data/flatTax";
 import { insuranceAdvanceEstimate } from "../data/socialHealth";
 import { amountInCzk } from "../data/invoiceCurrency";
 import { jobsRoiSummary } from "../data/timeRoi";
-import { vatQuarterlySummary, vatRegistrationWatch } from "../data/vatSummary";
+import { vatQuarterlySummary, vatRegistrationWatch, vatThresholdProjection } from "../data/vatSummary";
 import { khExportRows, khExportCsv } from "../data/khExport";
 import { buildKhXml } from "../data/khXml";
 import { taxBundleContents } from "../data/taxBundle";
@@ -407,6 +407,13 @@ function InsightsForUser({ userId }) {
   const vatWatch = useMemo(
     () => vatRegistrationWatch(platby, { today: localDate() }),
     [platby]
+  );
+
+  /* Vlna 21: projekce, kdy rolling obrat prekroci 2M limit pri soucasnem
+     tempu (3m pace, fallback 12m prumer). */
+  const vatProjection = useMemo(
+    () => vatThresholdProjection(faktury, platby, { today: localDate() }),
+    [faktury, platby]
   );
 
   const pasmaFaktur = useMemo(() => {
@@ -1509,7 +1516,7 @@ function InsightsForUser({ userId }) {
                 </div>
                 {vatWatch.status === "exceeded" ? (
                   <span className="app-kpi-hint" role="alert" style={{ color: "var(--danger)" }}>
-                    EXCEEDED - register for VAT immediately. Rolling 12-month turnover is over the 2M CZK limit.
+                    Registration required - rolling 12m turnover exceeds CZK 2M. Register for VAT immediately.
                   </span>
                 ) : vatWatch.status === "critical" ? (
                   <span className="app-kpi-hint" role="alert" style={{ color: "var(--danger)" }}>
@@ -1524,6 +1531,21 @@ function InsightsForUser({ userId }) {
                 ) : (
                   <span className="app-kpi-hint">
                     {"OK - " + vatWatch.percentUsed + "% of CZK 2M limit"}
+                  </span>
+                )}
+                {vatProjection.status !== "exceeded" && vatProjection.status !== "insufficient-data" && vatProjection.monthsToThreshold !== null && (
+                  <span
+                    className="app-kpi-hint"
+                    style={{
+                      color:
+                        vatProjection.status === "critical"
+                          ? "var(--danger)"
+                          : vatProjection.status === "warning"
+                            ? "var(--warning)"
+                            : undefined,
+                    }}
+                  >
+                    {"At current pace, threshold in ~" + vatProjection.monthsToThreshold + " months (" + vatProjection.projectedDate + ")"}
                   </span>
                 )}
               </div>

@@ -127,3 +127,134 @@ export function vatRegistrationWatch(payments, options = {}) {
 
   return { rollingTurnover: rolling, limitCzk, percentUsed, status, monthsToLimit, monthlyAvg };
 }
+
+/* Vlna 21: projekce, kdy rolling 12m obrat prekroci 2M limit pri soucasnem
+   tempu. Tempo = prumer poslednich 3 mesicu (recent pace), fallback na 12m
+   prumer kdyz posledni 3 mesice bez obratu. Income platby primarne, fallback
+   zaplacene faktury - stejny pattern jako currencyExposureAnalysis. */
+
+function incomeRows(invoices, payments, from, today) {
+  const rows = [];
+  const pushRow = (record) => {
+    const env = record.data && typeof record.data === "object" ? record.data : {};
+    const effective =
+      record.castka === undefined && record.amount === undefined && env.castka !== undefined
+        ? { ...record, castka: env.castka }
+        : record;
+    const amountCzk = amountInCzk(effective);
+    if (amountCzk === null || !Number.isFinite(amountCzk) || amountCzk <= 0) return;
+    const rawDate = env.zaplaceno || record.zaplaceno || env.paidAt || record.paidAt || "";
+    const dateStr = String(rawDate).slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+    if (dateStr < from || dateStr > today) return;
+    rows.push({ date: dateStr, amountCzk });
+  };
+
+  const list = Array.isArray(payments) ? payments : [];
+  for (const p of list) {
+    if (!p || typeof p !== "object" || p.smazano) continue;
+    const data = p.data && typeof p.data === "object" ? p.data : {};
+    const kind = data.typ || p.druh;
+    if (kind === "expense") continue;
+    pushRow(p);
+  }
+  if (rows.length === 0) {
+    const invList = Array.isArray(invoices) ? invoices : [];
+    for (const inv of invList) {
+      if (!inv || typeof inv !== "object" || inv.smazano) continue;
+      const env = inv.data && typeof inv.data === "object" ? inv.data : {};
+      if (!env.zaplaceno && !inv.zaplaceno && !inv.paidAt && !env.paidAt) continue;
+      pushRow(inv);
+    }
+  }
+  return rows;
+}
+
+function addMonthsIsoYearMonth(isoDate, monthsFloat) {
+  /* today + monthsFloat mesicu jako yyyy-mm; floor - prekroceni nastane
+     behem mesice, do ktereho monthsFloat zasahuje */
+  const whole = Math.floor(monthsFloat);
+  const [y, m] = isoDate.slice(0, 7).split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + whole, 1));
+  return d.toISOString().slice(0, 7);
+}
+
+export function vatThresholdProjection(invoices, payments, options = {}) {
+  const opts = options && typeof options === "object" ? options : {};
+  const today = typeof opts.today === "string" ? opts.today.slice(0, 10) : new Date().toISOString().slice(0, 10);
+  const threshold = Number.isFinite(Number(opts.thresholdCzk)) && Number(opts.thresholdCzk) > 0 ? Number(opts.thresholdCzk) : 2000000;
+  const from12 = shiftMonthsBack(today, 12);
+  const from3 = shiftMonthsBack(today, 3);
+
+  const rows = incomeRows(invoices, payments, from12, today);
+
+  let rolling = 0;
+  let last3 = 0;
+  for (const r of rows) {
+    rolling += r.amountCzk;
+    if (r.date >= from3) last3 += r.amountCzk;
+  }
+  rolling = roundMoney(rolling);
+
+  const utilizationPct = Math.round((rolling / threshold) * 1000) / 10;
+
+  if (rolling >= threshold) {
+    return {
+      rollingObrat12m: rolling,
+      monthlyRate: 0,
+      remaining: 0,
+      monthsToThreshold: 0,
+      projectedDate: today.slice(0, 7),
+      status: "exceeded",
+      utilizationPct,
+    };
+  }
+  if (rows.length === 0) {
+    return {
+      rollingObrat12m: 0,
+      monthlyRate: 0,
+      remaining: threshold,
+      monthsToThreshold: null,
+      projectedDate: null,
+      status: "insufficient-data",
+      utilizationPct: 0,
+    };
+  }
+
+  /* tempo: posledni 3 mesice / 3; kdyz v nich nic neprislo, fallback na
+     12m prumer rolling okna */
+  let monthlyRate = last3 > 0 ? last3 / 3 : rolling / 12;
+  monthlyRate = roundMoney(monthlyRate);
+
+  if (monthlyRate <= 0) {
+    return {
+      rollingObrat12m: rolling,
+      monthlyRate: 0,
+      remaining: roundMoney(threshold - rolling),
+      monthsToThreshold: null,
+      projectedDate: null,
+      status: "safe",
+      utilizationPct,
+    };
+  }
+
+  const remaining = roundMoney(threshold - rolling);
+  const monthsToThreshold = Math.round((remaining / monthlyRate) * 10) / 10;
+  const projectedDate = addMonthsIsoYearMonth(today, monthsToThreshold);
+
+  const status =
+    monthsToThreshold <= 3 ? "critical"
+    : monthsToThreshold <= 6 ? "warning"
+    : monthsToThreshold <= 12 ? "watch"
+    : "safe";
+
+  return {
+    rollingObrat12m: rolling,
+    monthlyRate,
+    remaining,
+    monthsToThreshold,
+    projectedDate,
+    status,
+    utilizationPct,
+  };
+}

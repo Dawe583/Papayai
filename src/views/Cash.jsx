@@ -52,7 +52,7 @@ import ExecutiveReportModal from "../components/ExecutiveReportModal";
 import CashForecastPanel from "../components/CashForecastPanel";
 import { resolveNextInvoiceNumber, parseInvoiceNumberSeries } from "../data/invoiceNumbering";
 import {
-  invoiceAging, buildCreditNote, partialCreditNote, invoiceEffectiveAmount, applyDepositDeduction, recurringExpenseForecast, cashFlowStressTest } from "../data/finance";
+  invoiceAging, buildCreditNote, partialCreditNote, invoiceEffectiveAmount, applyDepositDeduction, recurringExpenseForecast, cashFlowStressTest, expenseDuplicates } from "../data/finance";
 import { recurringInvoiceQueue, buildRecurringInvoice, processRecurringQueue, autoIssueDueInvoices } from "../data/recurringInvoices";
 import { detectRecurringExpenses } from "../data/recurringDetection";
 import { jobAutoAdvancePatch } from "../data/kanban";
@@ -813,6 +813,14 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     if (paymentFilter === "Expenses") return serazenePlatby.filter(jeVydaj);
     return serazenePlatby;
   }, [serazenePlatby, paymentFilter]);
+
+  /* Expense deduplikace: stejny vydaj zadany dvakrat (rucne + CSV import)
+     je problem v danove evidenci. Banner jen pro high/medium, low je sum. */
+  const expenseDuplicatePairs = useMemo(
+    () => expenseDuplicates(payments).filter((d) => d.confidence !== "low"),
+    [payments]
+  );
+  const platbyListRef = useRef(null);
 
   const serazeneFaktury = useMemo(() => [...invoices].sort(sestupneFaktury), [invoices]);
   const viditelneFaktury = useMemo(() => {
@@ -2182,6 +2190,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         invoices={invoices}
         subscriptions={subscriptions}
         contracts={contracts}
+        clients={clients}
         onOpenInvoice={(invoiceId) => {
           const found = invoices.find((inv) => inv && inv.id === invoiceId);
           if (found) setInvoiceForm({ invoice: found });
@@ -2220,6 +2229,43 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           </p>
         ) : null}
 
+        {expenseDuplicatePairs.length > 0 ? (
+          <div className="recurring-queue" data-testid="expense-duplicates-warning">
+            <div className="recurring-queue__head">
+              <p className="app-kpi-hint recurring-queue__hint">
+                {expenseDuplicatePairs.length} possible duplicate expense
+                {expenseDuplicatePairs.length === 1 ? "" : "s"} detected{" - "}check before tax filing.
+              </p>
+            </div>
+            <div className="app-list">
+              {expenseDuplicatePairs.map((dup, i) => (
+                <button
+                  type="button"
+                  className="app-list-item record-row"
+                  key={"dup:" + i}
+                  onClick={() =>
+                    platbyListRef.current &&
+                    platbyListRef.current.scrollIntoView({ behavior: "smooth", block: "start" })
+                  }
+                >
+                  <span className="app-list-main record-row__grid">
+                    <span className="record-row__name">
+                      Possible duplicate expense: {popisPlatby(dup.paymentA)}{" "}
+                      {money(dup.amount)} x2
+                    </span>
+                    <span className="app-kpi-hint record-row__end">
+                      <span className={"record-badge" + (dup.confidence === "high" ? " record-badge--overdue" : "")}>
+                        {dup.confidence}{" - "}
+                        {dup.daysApart === 0 ? "same day" : dup.daysApart + " day" + (dup.daysApart === 1 ? "" : "s") + " apart"}
+                      </span>
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
         {payments.length === 0 ? (
           <EmptyState
             title="No payments yet."
@@ -2229,7 +2275,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         ) : viditelnePlatby.length === 0 ? (
           <EmptyState title="No matching payments." />
         ) : (
-          <div className="app-list">
+          <div className="app-list" ref={platbyListRef}>
             {viditelnePlatby.map((p, i) => {
               const popis = popisPlatby(p);
               const den = datum(p) || "No date";

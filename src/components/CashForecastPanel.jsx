@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { buildCashForecast, weekContributors, compareForecastBaseline } from "../data/cashForecast.js";
+import { compareScenarios, scenarioPresets } from "../data/cashScenarios.js";
 import { readCashForecastState, writeCashForecastState, readForecastBaseline, writeForecastBaseline, deleteForecastBaseline, addEstimate, updateEstimate, removeEstimate as removeEstimateFromList } from "../data/cashForecastStorage.js";
 
 const CURRENCIES = ["CZK", "EUR", "USD"];
@@ -58,12 +59,13 @@ function estimateSummary(estimate) {
   return `${date} | ${label} | ${direction}${cashAmount(amount, currency)}`;
 }
 
-export default function CashForecastPanel({ userId, scopeLoaded, payments, invoices, subscriptions, contracts, onOpenInvoice, onOpenSubscription }) {
+export default function CashForecastPanel({ userId, scopeLoaded, payments, invoices, subscriptions, contracts, clients, onOpenInvoice, onOpenSubscription }) {
   const [inputs, setInputs] = useState(null);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [expandedWeek, setExpandedWeek] = useState(null);
   const [editingEstimateId, setEditingEstimateId] = useState(null);
   const [baseline, setBaseline] = useState(null);
+  const [activeScenarioKey, setActiveScenarioKey] = useState(null);
 
   useEffect(() => {
     if (!scopeLoaded) return;
@@ -178,6 +180,36 @@ export default function CashForecastPanel({ userId, scopeLoaded, payments, invoi
     if (!baseline) return null;
     return compareForecastBaseline(baseline, payments);
   }, [baseline, payments]);
+
+  /* What-if scenarios: presety z aktualnich faktur/klientu; aktivni scenar
+     se simuluje proti aktualne zobrazenemu forecastu jako baseline. */
+  const presets = useMemo(
+    () => scenarioPresets(invoices, clients),
+    [invoices, clients]
+  );
+
+  const activePreset = presets.find((preset) => preset.key === activeScenarioKey) || null;
+
+  const scenarioResult = useMemo(() => {
+    if (!forecast || !inputs || !inputs.asOfDate || !activePreset) return null;
+    try {
+      const results = compareScenarios(payments, invoices, forecast, [activePreset.scenario], {
+        asOfDate: inputs.asOfDate,
+        openingBalances: inputs.openingBalances,
+        subscriptions,
+        estimates: inputs.estimates,
+        contracts,
+        clients,
+      });
+      return results[0] || null;
+    } catch {
+      return null;
+    }
+  }, [forecast, inputs, activePreset, payments, invoices, subscriptions, contracts, clients]);
+
+  const toggleScenario = (key) => {
+    setActiveScenarioKey((current) => (current === key ? null : key));
+  };
 
   const toggleWeek = (weekIndex, currency) => {
     setExpandedWeek((current) =>
@@ -506,6 +538,46 @@ export default function CashForecastPanel({ userId, scopeLoaded, payments, invoi
                   ) : null}
                 </div>
               ) : null}
+
+              <div className="cash-forecast__scenarios" aria-label="What-if scenarios">
+                <h3>What-if scenarios</h3>
+                <div className="cash-forecast__scenario-buttons">
+                  {presets.map((preset) => (
+                    <button
+                      key={preset.key}
+                      type="button"
+                      className={activeScenarioKey === preset.key
+                        ? "cash-forecast__button cash-forecast__button--secondary"
+                        : "cash-forecast__button"}
+                      aria-pressed={activeScenarioKey === preset.key}
+                      onClick={() => toggleScenario(preset.key)}
+                    >
+                      {preset.label}{activeScenarioKey === preset.key ? " (clear)" : ""}
+                    </button>
+                  ))}
+                </div>
+                {activePreset && scenarioResult ? (
+                  <p
+                    className={scenarioResult.endBalance !== null && scenarioResult.endBalance < 0
+                      ? "cash-forecast__scenario-result cash-forecast__diff--negative"
+                      : "cash-forecast__scenario-result cash-forecast__diff--positive"}
+                  >
+                    {`${activePreset.label}: end balance ${cashAmount(scenarioResult.endBalance, scenarioResult.currency || "CZK")}`}
+                    {scenarioResult.deltaVsBaseline !== null
+                      ? ` (delta ${cashAmount(scenarioResult.deltaVsBaseline, scenarioResult.currency || "CZK")})`
+                      : ""}
+                    {scenarioResult.minBalanceWeek !== null
+                      ? `, min balance ${cashAmount(scenarioResult.minBalance, scenarioResult.currency || "CZK")} in week ${scenarioResult.minBalanceWeek + 1}`
+                      : ""}
+                    {scenarioResult.runwayImpact !== 0
+                      ? `, runway ${scenarioResult.runwayImpact > 0 ? "+" : ""}${scenarioResult.runwayImpact} weeks`
+                      : ""}
+                  </p>
+                ) : null}
+                {activePreset && !scenarioResult ? (
+                  <p className="app-kpi-hint">Enter an opening balance date to run the simulation.</p>
+                ) : null}
+              </div>
 
               {comparison && comparison.weeks.length > 0 ? (
                 <div className="cash-forecast__comparison" aria-label="Baseline comparison">

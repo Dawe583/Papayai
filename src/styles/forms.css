@@ -189,6 +189,19 @@
   border-color: var(--accent-cyan);
   color: var(--accent-cyan);
 }
+.record-badge--risk-tight {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+.record-badge--risk-at-risk {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.record-badge--risk-critical {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--on-danger, #ffffff);
+}
 .record-amount--in {
   color: var(--accent-cyan);
   font-weight: 700;

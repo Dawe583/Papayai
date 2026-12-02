@@ -92,9 +92,11 @@ WATCHDOG.yml
 .ua/intermediate/
 .ua/fingerprints.json
 
-# Vystup dev watch buildu (`npm run dev` pise do dist-dev/),
+# Vystup dev watch buildu (`npm run dev` pise do dist-dev/
+dist/),
 # je to build artefakt stejne jako dist.
 dist-dev/
+dist/
 
 # Understand-tool trash cache - commitnuty omylem, neni zdroj.
 .ua/.trash-*/
