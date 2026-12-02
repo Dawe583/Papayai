@@ -21,6 +21,7 @@ import {
   ChartNoAxesCombined,
   CheckSquare,
   Flame,
+  Landmark,
   GitCompareArrows,
   LayoutDashboard,
   PieChart,
@@ -81,6 +82,7 @@ const SearchView = lazyWithReload(() => import("./views/Search"));
 const SettingsView = lazyWithReload(() => import("./views/Settings"));
 const ActivityView = lazyWithReload(() => import("./views/Activity"));
 const InsightsView = lazyWithReload(() => import("./views/Insights"));
+const TaxHubView = lazyWithReload(() => import("./views/TaxHub"));
 const Markets = lazyWithReload(() => import("./views/Markets"));
 const CoinDetail = lazyWithReload(() => import("./views/CoinDetail"));
 const WatchlistView = lazyWithReload(() => import("./views/WatchlistView"));
@@ -190,6 +192,14 @@ const ROUTES = {
     icon: ChartNoAxesCombined,
     view: InsightsView,
   },
+  tax: {
+    title: "Tax hub",
+    subtitle: "Reserve, VAT & deadlines",
+    group: "Workspace",
+    tone: "amber",
+    icon: Landmark,
+    view: TaxHubView,
+  },
   cash: {
     title: "Cash",
     subtitle: "Flow & invoices",
@@ -285,7 +295,7 @@ const ROUTES = {
 const SECTION_KEYS = [
   {
     group: "Workspace",
-    keys: ["dashboard", "growth", "jobs", "tasks", "clients", "activity", "insights"],
+    keys: ["dashboard", "growth", "jobs", "tasks", "clients", "activity", "insights", "tax"],
   },
   {
     group: "Finance & Markets",

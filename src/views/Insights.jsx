@@ -10,23 +10,14 @@ import { mrrAnalysis } from "../data/mrr.js";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { cisloFaze } from "../data/financeCore";
-import { TAX_RESERVE_MODES, agingReportRows, cashConversionCycle, clientAgingAcceleration, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, expenseRatioComparison, invoiceAging, seasonalIncomeAnalysis, currencyExposureAnalysis, taxReserveSummary, duplicateClientCandidates, clientOnboardingAudit } from "../data/finance";
+import { TAX_RESERVE_MODES, agingReportRows, cashConversionCycle, clientAgingAcceleration, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, invoiceAging, seasonalIncomeAnalysis, currencyExposureAnalysis, duplicateClientCandidates, clientOnboardingAudit } from "../data/finance";
 import { toCSV, downloadText } from "../data/export";
 import { numberingGaps } from "../data/invoiceNumbering";
-import { deductibleAnnualReport } from "../data/deductibleReport";
 import { clientMargins, deductibleExpenseSummary } from "../data/costMargins";
 import { DEFAULT_BUDGETS, budgetStatus } from "../data/budgets";
-import { flatTaxSummary } from "../data/flatTax";
-import { flatVsActualComparison } from "../data/flatVsActual";
-import { insuranceAdvanceEstimate } from "../data/socialHealth";
 import { amountInCzk } from "../data/invoiceCurrency";
 import { jobsRoiSummary } from "../data/timeRoi";
 import { phaseProfitAnalysis } from "../data/phaseProfit";
-import { vatQuarterlySummary, vatRegistrationWatch, vatThresholdProjection } from "../data/vatSummary";
-import { khExportRows, khExportCsv } from "../data/khExport";
-import { buildKhXml } from "../data/khXml";
-import { taxBundleContents } from "../data/taxBundle";
-import { readCompanyProfile } from "../data/companyProfile";
 import { receiptCoverageAudit } from "../data/receiptCoverage";
 import { listAllAttachments } from "../data/vault";
 import { money } from "../data/format";
@@ -34,13 +25,11 @@ import { localDate } from "../data/records";
 import Card from "../components/Card";
 import Gauge from "../components/Gauge";
 import RunwaySimulator from "../components/RunwaySimulator";
-import Segmented from "../components/Segmented";
 import Sparkline from "../components/Sparkline";
 import EmptyState from "../components/EmptyState";
 import ExecutiveReportModal from "../components/ExecutiveReportModal";
 
 const TAX_MODE_KEY = "papayai-tax-mode-v1";
-const TAX_MODE_OPTIONS = TAX_RESERVE_MODES.map((m) => ({ value: m.id, label: m.label }));
 
 function nactenyDanovyRezim(userId) {
   try {
@@ -259,27 +248,6 @@ function InsightsForUser({ userId }) {
   const noveCelkem = noveJobs.reduce((s, n) => s + n, 0);
   const rozdeleni = fazoveRozdeleni(jobs);
 
-  const danovySouhrn = useMemo(
-    () => taxReserveSummary(platby, { mode: taxMode }),
-    [platby, taxMode]
-  );
-  /* A5: pausalni dan widget - vyuziti limitu pasma, povinne pasmo, projekce.
-     Pocita se jen pro flat mody; elapsedMonths stejna logika jako v
-     taxReserveSummary (aktualni rok -> ubehnuty mesic). */
-  const pausalni = useMemo(() => {
-    if (!/^cz_band_\d$/.test(taxMode)) return null;
-    const dnes = localDate();
-    const rok = dnes.slice(0, 4);
-    const mesic = Math.max(1, Math.min(12, Number(dnes.slice(5, 7)) || 1));
-    return flatTaxSummary(platby, { modeId: taxMode, year: rok, elapsedMonths: mesic });
-  }, [platby, taxMode]);
-  /* R5#4 vlna 27: porovnani pausalni dan vs bezny rezim (60% vydajovy
-     pausal nebo skutecne vydaje). Zobrazuje se jen v pausalnim rezimu -
-     tam rozhodnuti "zustat / vystoupit" dava smysl. Orientacni odhad. */
-  const pausalniPorovnani = useMemo(() => {
-    if (!pausalni) return null;
-    return flatVsActualComparison(platby, { year: pausalni.year });
-  }, [platby, pausalni]);
   /* V13: ROI casoveho trackingu - efektivni hodinova sazba per zakazka
      proti cilove sazbe. Jen zakazky se sessions i prijmy. */
   const timeRoi = useMemo(() => jobsRoiSummary(jobs, faktury), [jobs, faktury]);
@@ -330,10 +298,6 @@ function InsightsForUser({ userId }) {
   /* Pausalni vs skutecne vydaje: porovnani metod pro OSVC. Ratio 0.6 = volna
      zivnost; freelancer vidi, jestli se mu pausal vyplati, nebo jestli ma
      vest skutecnou evidenci vydaju. */
-  const porovnaniVydaju = useMemo(
-    () => expenseRatioComparison(platby, { year: localDate().slice(0, 4), ratio: 0.6 }),
-    [platby]
-  );
 
   /* Vlna 19: sezonni index prijmu - kdy je peak (typicky Q4 pred Vanoci) a
      kdy slabina (leto). Pomaha planovat setreni a marketing. Zobrazuje se
@@ -366,25 +330,10 @@ function InsightsForUser({ userId }) {
 
   /* Vlna 22: rocni report uznatelnosti nakladu pro danove priznani - per
      kategorie, mesicni rozpad pro ucetni a top neuznatelne polozky. */
-  const rocniUznatelnost = useMemo(
-    () => deductibleAnnualReport(platby, { year: Number(localDate().slice(0, 4)) }),
-    [platby]
-  );
   const rozpocty = useMemo(() => {
     const mesic = localDate().slice(0, 7);
     const mesicni = platby.filter((p) => datum(p).slice(0, 7) === mesic);
     return budgetStatus(mesicni, { budgets: DEFAULT_BUDGETS, today: new Date() });
-  }, [platby]);
-  /* Vlna 11: orientacni zalohy OSSZ/VZP z rocneho zisku (prijmy minus vydaje
-     aktualniho roku, konverze pres amountInCzk v podepsanaCastka). */
-  const zalohyPojisteni = useMemo(() => {
-    const rok = localDate().slice(0, 4);
-    let profit = 0;
-    for (const p of platby) {
-      if (datum(p).slice(0, 4) !== rok) continue;
-      profit += podepsanaCastka(p);
-    }
-    return insuranceAdvanceEstimate(profit, { year: Number(rok) });
   }, [platby]);
   /* Leaderboard platebni discipliny: kdo plati nejpomaleji. */
   const velocityRanking = useMemo(
@@ -437,35 +386,8 @@ function InsightsForUser({ userId }) {
     [klienti, jobs, platby]
   );
 
-  /* D110: kvartalni DPH souhrn pro platce DPH - zaklad a vystupni DPH
-     z income plateb aktualniho kvartalu. */
-  const vatSouhrn = useMemo(() => {
-    const dnes = localDate();
-    const rok = Number(dnes.slice(0, 4));
-    const kvartal = Math.floor((Number(dnes.slice(5, 7)) - 1) / 3) + 1;
-    return { ...vatQuarterlySummary(platby, rok, kvartal), rok, kvartal };
-  }, [platby]);
-  /* D-w12: podklad pro kontrolni hlaseni DPH - B2 radky vydanych faktur
-     zaplacenych v aktualnim kvartalu. NENI hotove XML KH. */
-  const khExport = useMemo(() => {
-    const dnes = localDate();
-    const rok = Number(dnes.slice(0, 4));
-    const kvartal = Math.floor((Number(dnes.slice(5, 7)) - 1) / 3) + 1;
-    return khExportRows(faktury, klienti, { quarter: kvartal, year: rok, today: dnes });
-  }, [faktury, klienti]);
 
-  /* D-w10: rolling 12m obrat k 2M limitu povinne registrace DPH. */
-  const vatWatch = useMemo(
-    () => vatRegistrationWatch(platby, { today: localDate() }),
-    [platby]
-  );
 
-  /* Vlna 21: projekce, kdy rolling obrat prekroci 2M limit pri soucasnem
-     tempu (3m pace, fallback 12m prumer). */
-  const vatProjection = useMemo(
-    () => vatThresholdProjection(faktury, platby, { today: localDate() }),
-    [faktury, platby]
-  );
 
   const pasmaFaktur = useMemo(() => {
     const base = starnutiFaktur.totalUnpaid;
@@ -480,15 +402,6 @@ function InsightsForUser({ userId }) {
       pct: base > 0 ? Math.round((row.band.amount / base) * 100) : 0,
     }));
   }, [starnutiFaktur]);
-
-  const vybratDanovyRezim = (nextMode) => {
-    setTaxMode(nextMode);
-    try {
-      scopedStorage(localStorage, userId).setItem(TAX_MODE_KEY, nextMode);
-    } catch {
-      /* soukromy rezim - volba zustava jen v pameti */
-    }
-  };
 
   /* Bez dat je i kazdy ring null, staci overit zdroje a metriky. */
   const maData =
@@ -539,7 +452,7 @@ function InsightsForUser({ userId }) {
         <section className="app-section">
           <EmptyState
             title="Start recording workspace data."
-            detail="Add payments, invoices, or jobs to populate live trends, or explore the 12-Month Runway Simulator and tax bands below."
+            detail="Add payments, invoices, or jobs to populate live trends, or explore the 12-Month Runway Simulator below, or open the Tax hub for reserve and VAT."
           />
         </section>
       ) : (
@@ -999,292 +912,6 @@ function InsightsForUser({ userId }) {
             <RunwaySimulator payments={platby} jobs={jobs} invoices={faktury} />
           </section>
 
-          <section className="app-section" aria-labelledby="insights-tax-title">
-            <div className="app-section-head">
-              <h2 id="insights-tax-title">
-                <Landmark size={20} aria-hidden="true" /> Tax Reserve & Spendable Cash
-              </h2>
-            </div>
-            <Card subtitle={danovySouhrn.year + " - " + danovySouhrn.modeHint}>
-              <div className="form-stack">
-                <Segmented
-                  label="Tax reserve mode"
-                  options={TAX_MODE_OPTIONS}
-                  value={taxMode}
-                  onChange={vybratDanovyRezim}
-                />
-                <div className="form-stats" aria-label="Cash and tax reserve breakdown">
-                  <div className="form-stat">
-                    <span className="form-stat__label">Gross cash</span>
-                    <span className="form-stat__value">{money(danovySouhrn.grossCash)}</span>
-                  </div>
-                  <div className="form-stat">
-                    <span className="form-stat__label">Estimated tax reserve</span>
-                    <span
-                      className="form-stat__value"
-                      style={{
-                        color: danovySouhrn.estimatedReserve > 0 ? "var(--warning)" : "var(--text)",
-                      }}
-                    >
-                      {money(danovySouhrn.estimatedReserve)}
-                    </span>
-                  </div>
-                  <div className="form-stat">
-                    <span className="form-stat__label">True spendable cash</span>
-                    <span
-                      className="form-stat__value"
-                      style={{
-                        color:
-                          danovySouhrn.spendableCash < 0
-                            ? "var(--danger)"
-                            : "var(--accent-cyan)",
-                      }}
-                    >
-                      {money(danovySouhrn.spendableCash)}
-                    </span>
-                  </div>
-                </div>
-                <span className="app-kpi-hint">
-                  {"YTD income: " +
-                    money(danovySouhrn.ytdIncome) +
-                    " | YTD expenses: " +
-                    money(danovySouhrn.ytdExpense) +
-                    " | YTD net: " +
-                    money(danovySouhrn.ytdNet)}
-                </span>
-
-                {pausalni && (
-                  <div className="flat-tax-widget" data-testid="flat-tax-widget">
-                    <div className="form-stats" aria-label="Flat tax band breakdown">
-                      <div className="form-stat">
-                        <span className="form-stat__label">Flat tax band</span>
-                        <span className="form-stat__value">
-                          {pausalni.overLimit ? "Over 2M - not eligible" : "Band " + pausalni.requiredBand}
-                        </span>
-                      </div>
-                      <div className="form-stat">
-                        <span className="form-stat__label">Monthly advance</span>
-                        <span className="form-stat__value">
-                          {pausalni.activeMonthlyCzk === null ? "-" : money(pausalni.activeMonthlyCzk)}
-                        </span>
-                      </div>
-                      <div className="form-stat">
-                        <span className="form-stat__label">Band limit headroom</span>
-                        <span
-                          className="form-stat__value"
-                          style={{
-                            color:
-                              pausalni.utilization !== null && pausalni.utilization >= 0.9
-                                ? "var(--danger)"
-                                : pausalni.utilization !== null && pausalni.utilization >= 0.7
-                                  ? "var(--warning)"
-                                  : "var(--text)",
-                          }}
-                        >
-                          {pausalni.headroomCzk === null ? "-" : money(pausalni.headroomCzk)}
-                        </span>
-                      </div>
-                    </div>
-                    {pausalni.utilization !== null && !pausalni.overLimit && (
-                      <div
-                        className="progress-track"
-                        role="progressbar"
-                        aria-label={"Band limit usage: " + pausalni.utilizationPct + "%"}
-                        aria-valuenow={pausalni.utilizationPct}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                      >
-                        <div
-                          className="progress-fill"
-                          style={{
-                            width: Math.min(100, pausalni.utilizationPct) + "%",
-                            background:
-                              pausalni.utilization >= 0.9
-                                ? "var(--danger)"
-                                : pausalni.utilization >= 0.7
-                                  ? "var(--warning)"
-                                  : "var(--accent)",
-                          }}
-                        />
-                      </div>
-                    )}
-                    <span className="app-kpi-hint">
-                      {"Band limit usage: " +
-                        (pausalni.utilizationPct === null ? "-" : pausalni.utilizationPct + "%") +
-                        " of " +
-                        money(pausalni.limitCzk || 0) +
-                        (pausalni.projectedAnnual !== null && pausalni.projectedBand !== null
-                          ? " | projection: " + money(pausalni.projectedAnnual) + "/yr -> band " + pausalni.projectedBand
-                          : "")}
-                    </span>
-                    {pausalni.mismatch && (
-                      <span className="app-kpi-hint" role="alert" style={{ color: "var(--warning)" }}>
-                        {"Selected band " + pausalni.selectedBand + " but income already requires band " + pausalni.requiredBand + " - check your registration."}
-                      </span>
-                    )}
-                    {pausalni.overLimit && (
-                      <span className="app-kpi-hint" role="alert" style={{ color: "var(--danger)" }}>
-                        Income over 2M CZK - flat tax regime is not available this year.
-                      </span>
-                    )}
-                    {pausalniPorovnani && pausalniPorovnani.flatAnnualCzk !== null && (
-                      <div className="form-stats" aria-label="Flat tax versus standard taxation comparison" style={{ marginTop: "var(--space-2, 8px)" }}>
-                        <div className="form-stat">
-                          <span className="form-stat__label">Flat tax / year</span>
-                          <span className="form-stat__value">{money(pausalniPorovnani.flatAnnualCzk)}</span>
-                        </div>
-                        <div className="form-stat">
-                          <span className="form-stat__label">Standard best / year</span>
-                          <span className="form-stat__value">{money(pausalniPorovnani.standard.bestTotalCzk)}</span>
-                        </div>
-                        <div className="form-stat">
-                          <span className="form-stat__label">Verdict</span>
-                          <span
-                            className="form-stat__value"
-                            style={{
-                              color:
-                                pausalniPorovnani.verdict === "flat-cheaper"
-                                  ? "var(--success)"
-                                  : pausalniPorovnani.verdict === "standard-cheaper"
-                                    ? "var(--warning)"
-                                    : "var(--text)",
-                            }}
-                          >
-                            {pausalniPorovnani.verdict === "flat-cheaper"
-                              ? "Flat saves " + money(pausalniPorovnani.savingCzk)
-                              : pausalniPorovnani.verdict === "standard-cheaper"
-                                ? "Standard saves " + money(Math.abs(pausalniPorovnani.savingCzk))
-                                : "Even"}
-                          </span>
-                        </div>
-                        <span className="app-kpi-hint">
-                          {"Standard = income tax + social + health with " +
-                            (pausalniPorovnani.standard.bestKind === "flat-expense" ? "60% flat-rate expenses" : "actual expenses " + money(pausalniPorovnani.actualExpenses)) +
-                            " - rough estimate, verify with your accountant."}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            </Card>
-          </section>
-
-          {porovnaniVydaju.income > 0 && (
-            <section className="app-section" aria-labelledby="insights-expense-method-title">
-              <div className="app-section-head">
-                <h2 id="insights-expense-method-title">
-                  <Landmark size={20} aria-hidden="true" /> Expense method
-                </h2>
-                <span className="app-kpi-hint">
-                  {porovnaniVydaju.recommendation === "flat" ? "Flat 60% wins" : "Actual expenses win"}
-                </span>
-              </div>
-              <Card subtitle={porovnaniVydaju.income ? "Income " + money(porovnaniVydaju.income) : undefined}>
-                <div className="form-stats" aria-label="Expense method comparison">
-                  <div className="form-stat">
-                    <span className="form-stat__label">Actual expenses</span>
-                    <span className="form-stat__value">{money(porovnaniVydaju.actualExpenses)}</span>
-                  </div>
-                  <div className="form-stat">
-                    <span className="form-stat__label">Flat 60% expenses</span>
-                    <span className="form-stat__value">{money(porovnaniVydaju.flatExpenses)}</span>
-                  </div>
-                  <div className="form-stat">
-                    <span className="form-stat__label">Estimated tax saving</span>
-                    <span
-                      className="form-stat__value"
-                      style={{ color: porovnaniVydaju.taxDiff > 0 ? "var(--accent-cyan)" : "var(--text)" }}
-                    >
-                      {money(porovnaniVydaju.taxDiff)}
-                    </span>
-                  </div>
-                  {porovnaniVydaju.recommendation === "actual" && uznatelnostVydaju.totalExpenses > 0 && (
-                    <div className="form-stat" data-testid="deductible-portion">
-                      <span className="form-stat__label">Tax-deductible portion</span>
-                      <span className="form-stat__value">
-                        {money(uznatelnostVydaju.deductibleExpenses) + " of " + money(uznatelnostVydaju.totalExpenses) +
-                          " (" + (uznatelnostVydaju.deductiblePct === null ? "-" : uznatelnostVydaju.deductiblePct) + "%)"}
-                      </span>
-                    </div>
-                  )}
-                </div>
-                <span className="app-kpi-hint">
-                  {"Break-even ratio: " +
-                    (porovnaniVydaju.breakEvenRatio === null ? "-" : Math.round(porovnaniVydaju.breakEvenRatio * 100) + "%") +
-                    " of income - flat 60% wins while your actual expenses stay below 60%."}
-                </span>
-                <span className="app-kpi-hint">
-                  Estimate for 15% rate, ignores taxpayer credit - verify with accountant.
-                </span>
-              </Card>
-            </section>
-          )}
-
-          {rocniUznatelnost.totalGross > 0 && (
-            <section className="app-section" aria-labelledby="insights-annual-deductible-title" data-testid="annual-deductible-report">
-              <div className="app-section-head">
-                <h2 id="insights-annual-deductible-title">
-                  <FileText size={20} aria-hidden="true" /> Annual deductible report
-                </h2>
-                <span className="app-kpi-hint">
-                  {String(rocniUznatelnost.year) + " | effective deductible " +
-                    (rocniUznatelnost.effectiveDeductiblePct === null ? "-" : rocniUznatelnost.effectiveDeductiblePct) + "%"}
-                </span>
-              </div>
-              <Card
-                subtitle={
-                  "Deductible " + money(rocniUznatelnost.totalDeductible) + " of " + money(rocniUznatelnost.totalGross) +
-                  " - non-deductible " + money(rocniUznatelnost.totalNonDeductible)
-                }
-              >
-                <div className="app-list" aria-label="Deductible expenses by category">
-                  {rocniUznatelnost.byCategory.map((row) => (
-                    <div className="app-list-item" key={row.category}>
-                      <span className="app-list-name">{row.category}</span>
-                      <span className="app-list-meta">
-                        {row.count + (row.count === 1 ? " expense" : " expenses") + " | gross " + money(row.gross)}
-                      </span>
-                      <span className="app-list-value">{money(row.deductible)}</span>
-                    </div>
-                  ))}
-                  <div className="app-list-item" style={{ fontWeight: 700 }}>
-                    <span className="app-list-name">Total</span>
-                    <span className="app-list-meta">{"gross " + money(rocniUznatelnost.totalGross)}</span>
-                    <span className="app-list-value">{money(rocniUznatelnost.totalDeductible)}</span>
-                  </div>
-                </div>
-                {rocniUznatelnost.byMonth.length > 1 && (
-                  <div className="app-list" aria-label="Monthly deductible breakdown">
-                    {rocniUznatelnost.byMonth.map((row) => (
-                      <div className="app-list-item" key={row.month}>
-                        <span className="app-list-name">{row.month}</span>
-                        <span className="app-list-meta">{"gross " + money(row.gross)}</span>
-                        <span className="app-list-value">{money(row.deductible)}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {rocniUznatelnost.topNonDeductible.length > 0 && (
-                  <div className="app-list" aria-label="Top non-deductible items">
-                    {rocniUznatelnost.topNonDeductible.map((row, i) => (
-                      <div className="app-list-item" key={row.popis + "-" + i}>
-                        <span className="app-list-name">{row.popis}</span>
-                        <span className="app-list-meta">{row.kategorie + " | " + money(row.castka)}</span>
-                        <span className="app-list-value" style={{ color: "var(--warning)" }}>
-                          {"-" + money(row.nonDeductiblePart)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                <span className="app-kpi-hint">
-                  Deductibility ratios are orientational (meals/representation 50%, personal 0%) - verify with your accountant before filing.
-                </span>
-              </Card>
-            </section>
-          )}
-
           {timeRoi.rows.length > 0 && (
             <section className="app-section" aria-labelledby="insights-time-roi-title" data-testid="time-roi">
               <div className="app-section-head">
@@ -1369,43 +996,6 @@ function InsightsForUser({ userId }) {
               </Card>
             </section>
           )}
-
-          <section className="app-section" aria-labelledby="insights-insurance-title" data-testid="insurance-advances">
-            <div className="app-section-head">
-              <h2 id="insights-insurance-title">
-                <Landmark size={20} aria-hidden="true" /> Insurance advances
-              </h2>
-              <span className="app-kpi-hint">
-                Orientative estimate for main activity 2026 - verify with OSSZ/VZP
-              </span>
-            </div>
-            <Card subtitle={"Profit this year feeds the estimate - " + zalohyPojisteni.disclaimer}>
-              <div className="form-stats" aria-label="Social and health insurance advances">
-                <div className="form-stat">
-                  <span className="form-stat__label">Social (OSSZ) monthly</span>
-                  <span className="form-stat__value">{money(zalohyPojisteni.ossz.monthlyEstimate)}</span>
-                </div>
-                <div className="form-stat">
-                  <span className="form-stat__label">Health (VZP) monthly</span>
-                  <span className="form-stat__value">{money(zalohyPojisteni.vzp.monthlyEstimate)}</span>
-                </div>
-                <div className="form-stat">
-                  <span className="form-stat__label">Combined monthly</span>
-                  <span className="form-stat__value" style={{ color: "var(--warning)" }}>
-                    {money(zalohyPojisteni.combined.monthlyTotal)}
-                  </span>
-                </div>
-              </div>
-              <span className="app-kpi-hint">
-                {"Annual total: " +
-                  money(zalohyPojisteni.combined.annualTotal) +
-                  " | minimum advances apply when profit-based estimate is lower."}
-              </span>
-              <span className="app-kpi-hint">
-                Orientative estimate for main activity 2026 - verify with OSSZ/VZP.
-              </span>
-            </Card>
-          </section>
 
           {integrita.issueCount > 0 || mezeryCisel.gaps.length > 0 || duplikatiKlientu.length > 0 || onboardingAudits.length > 0 || (pokrytiDokladu && pokrytiDokladu.missingCount > 0) ? (
             <section className="app-section" aria-labelledby="insights-integrity-title">
@@ -1728,206 +1318,6 @@ function InsightsForUser({ userId }) {
                     </div>
                   );
                 })}
-              </div>
-            )}
-          </section>
-
-          <section className="app-section" aria-labelledby="insights-vat-title">
-            <div className="app-section-head">
-              <h2 id="insights-vat-title">
-                <Landmark size={20} aria-hidden="true" /> VAT overview
-              </h2>
-              <button
-                type="button"
-                className="record-action"
-                disabled={khExport.rows.length === 0}
-                title="Podklad pro kontrolni hlaseni - ne hotove XML"
-                onClick={() => {
-                  /* CSV podklad pro kontrolni hlaseni DPH: sekce B2 vydanych
-                     dokladu zaplacenych v tomto kvartalu. Ucetni dozpracuje -
-                     NENI hotove XML kontrolniho hlaseni. */
-                  const csv = khExportCsv(khExport);
-                  if (!csv) return;
-                  downloadText(
-                    csv,
-                    "papayai-kh-" + khExport.year + "-q" + khExport.quarter + ".csv",
-                    "text/csv;charset=utf-8"
-                  );
-                }}
-              >
-                Export KH CSV
-              </button>
-              <button
-                type="button"
-                className="record-action"
-                disabled={khExport.rows.length === 0}
-                title="Skeleton XML kontrolniho hlaseni - overit proti XSD financni spravy"
-                onClick={() => {
-                  /* D-w14: XML skeleton kontrolniho hlaseni DPH - hlavicka
-                     (DIC dodavatele z profilu firmy, kvartal, rok) + B2 radky.
-                     Orientacni, pred podanim overit proti aktualnimu XSD. */
-                  const profile = readCompanyProfile(undefined, userId) || {};
-                  const xml = buildKhXml(khExport.rows, {
-                    dic: profile.dic || "",
-                    quarter: khExport.quarter,
-                    year: khExport.year,
-                  });
-                  downloadText(
-                    xml,
-                    "kh-" + khExport.year + "-q" + khExport.quarter + ".xml",
-                    "text/xml;charset=utf-8"
-                  );
-                }}
-              >
-                Export KH XML
-              </button>
-              <button
-                type="button"
-                className="record-action"
-                title="Kvartalni danovy bundle: ISDOC XML faktur, KH CSV a income/expense CSV najednou"
-                onClick={async () => {
-                  /* Vlna 17: ctvrtletni danovy bundle pro uctni/DPH priznani.
-                     Vsechny soubory kvartalu najednou jako samostatne stahnuti
-                     (ne zip) - postupne se zpozdenim kvuli browser burst
-                     limitu, stejny pattern jako bulk remindry v Cash. */
-                  const profile = readCompanyProfile(undefined, userId) || {};
-                  const bundle = taxBundleContents(faktury, platby, klienti, profile, {
-                    quarter: khExport.quarter,
-                    year: khExport.year,
-                  });
-                  if (!bundle.files.length) return;
-                  const ok = typeof window !== "undefined" && typeof window.confirm === "function"
-                    ? window.confirm(
-                        "Export tax bundle for " + bundle.summary.quarterLabel + ": " +
-                          bundle.files.length + " file" + (bundle.files.length === 1 ? "" : "s") +
-                          " (" + bundle.summary.invoiceCount + " invoice" + (bundle.summary.invoiceCount === 1 ? "" : "s") +
-                          ", " + money(bundle.summary.totalRevenue) + " revenue). Download now?"
-                      )
-                    : true;
-                  if (!ok) return;
-                  for (const file of bundle.files) {
-                    downloadText(file.content, file.name, file.mime + ";charset=utf-8");
-                    /* Download burst limit prohlizece - pauza mezi soubory. */
-                    await new Promise((r) => setTimeout(r, 400));
-                  }
-                  notify(
-                    "Tax bundle " + bundle.summary.quarterLabel + ": " +
-                      bundle.files.length + " file" + (bundle.files.length === 1 ? "" : "s") + " downloaded (" +
-                      bundle.summary.invoiceCount + " invoice" + (bundle.summary.invoiceCount === 1 ? "" : "s") + ").",
-                    "success"
-                  );
-                }}
-              >
-                Export tax bundle (Q{khExport.quarter} {khExport.year})
-              </button>
-              <span className="app-kpi-hint">
-                Q{vatSouhrn.kvartal} {vatSouhrn.rok} · VAT payer estimate - verify with your accountant before filing
-              </span>
-            </div>
-            <div className="app-list-item record-item" style={{ marginBottom: "var(--space-3, 12px)" }}>
-              <div className="record-row record-row--embedded" style={{ flexDirection: "column", alignItems: "stretch", gap: 6 }}>
-                <span className="app-list-main record-row__grid record-row__grid--invoice">
-                  <span className="record-row__name">VAT registration watch</span>
-                  <span className="app-kpi-hint">
-                    Rolling 12-month turnover {money(vatWatch.rollingTurnover)} of {money(vatWatch.limitCzk)}
-                  </span>
-                  <span
-                    className="app-list-value record-row__price record-row--end"
-                    style={{
-                      color:
-                        vatWatch.status === "exceeded" || vatWatch.status === "critical"
-                          ? "var(--danger)"
-                          : vatWatch.status === "warning"
-                            ? "var(--warning)"
-                            : "var(--text)",
-                    }}
-                  >
-                    {vatWatch.percentUsed}%
-                  </span>
-                </span>
-                <div
-                  className="progress-track"
-                  role="progressbar"
-                  aria-label={"VAT registration limit usage: " + vatWatch.percentUsed + "%"}
-                  aria-valuenow={Math.min(100, vatWatch.percentUsed)}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                >
-                  <div
-                    className="progress-fill"
-                    style={{
-                      width: Math.min(100, vatWatch.percentUsed) + "%",
-                      background:
-                        vatWatch.status === "exceeded" || vatWatch.status === "critical"
-                          ? "var(--danger)"
-                          : vatWatch.status === "warning"
-                            ? "var(--warning)"
-                            : "var(--accent)",
-                    }}
-                  />
-                </div>
-                {vatWatch.status === "exceeded" ? (
-                  <span className="app-kpi-hint" role="alert" style={{ color: "var(--danger)" }}>
-                    Registration required - rolling 12m turnover exceeds CZK 2M. Register for VAT immediately.
-                  </span>
-                ) : vatWatch.status === "critical" ? (
-                  <span className="app-kpi-hint" role="alert" style={{ color: "var(--danger)" }}>
-                    {"Critical - " + vatWatch.percentUsed + "% of CZK 2M limit" +
-                      (vatWatch.monthsToLimit !== null ? " - registration in ~" + Math.ceil(vatWatch.monthsToLimit) + " months at current pace" : "")}
-                  </span>
-                ) : vatWatch.status === "warning" ? (
-                  <span className="app-kpi-hint" role="alert" style={{ color: "var(--warning)" }}>
-                    {"Warning - " + vatWatch.percentUsed + "%" +
-                      (vatWatch.monthsToLimit !== null ? " - registration in ~" + Math.ceil(vatWatch.monthsToLimit) + " months at current pace" : "")}
-                  </span>
-                ) : (
-                  <span className="app-kpi-hint">
-                    {"OK - " + vatWatch.percentUsed + "% of CZK 2M limit"}
-                  </span>
-                )}
-                {vatProjection.status !== "exceeded" && vatProjection.status !== "insufficient-data" && vatProjection.monthsToThreshold !== null && (
-                  <span
-                    className="app-kpi-hint"
-                    style={{
-                      color:
-                        vatProjection.status === "critical"
-                          ? "var(--danger)"
-                          : vatProjection.status === "warning"
-                            ? "var(--warning)"
-                            : undefined,
-                    }}
-                  >
-                    {"At current pace, threshold in ~" + vatProjection.monthsToThreshold + " months (" + vatProjection.projectedDate + ")"}
-                  </span>
-                )}
-              </div>
-            </div>
-            {vatSouhrn.paymentCount === 0 ? (
-              <EmptyState title="No income this quarter." detail="VAT summary appears after the first payment in this quarter." />
-            ) : (
-              <div className="app-list">
-                <div className="app-list-item record-item">
-                  <div className="record-row record-row--embedded">
-                    <span className="app-list-main record-row__grid record-row__grid--invoice">
-                      <span className="record-row__name">Total Q{vatSouhrn.kvartal}</span>
-                      <span className="app-kpi-hint">
-                        {vatSouhrn.paymentCount} payment{vatSouhrn.paymentCount === 1 ? "" : "s"} · base {money(vatSouhrn.zaklad)}
-                      </span>
-                      <span className="app-list-value record-row__price record-row--end">{money(vatSouhrn.dph)}</span>
-                    </span>
-                  </div>
-                </div>
-                {vatSouhrn.byRate.map((row) => (
-                  <div className="app-list-item record-item" key={row.sazba}>
-                    <div className="record-row record-row--embedded">
-                      <span className="app-list-main record-row__grid record-row__grid--invoice">
-                        <span className="record-row__name">{row.sazba}% rate</span>
-                        <span className="app-kpi-hint">base {money(row.zaklad)}</span>
-                        <span className="app-list-value record-row__price record-row--end">{money(row.dph)}</span>
-                      </span>
-                    </div>
-                  </div>
-                ))}
               </div>
             )}
           </section>
