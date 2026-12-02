@@ -6,8 +6,14 @@ import { useCallback, useEffect, useState } from "react";
 import { RefreshCw, Landmark } from "lucide-react";
 import { getSupabase } from "../data/client";
 import { fioStatus, fioConfigure, fioImportNow, fioRemove } from "../data/fio";
+import { useStore } from "../data/store";
+import StatementModal from "./StatementModal";
 
 export default function FioBankPanel({ userId, online, notify }) {
+  /* Vlna 32 R5#13: pohyby pro bankovni vypis cteme ze store - modal je
+     read-only rezie nad importovanymi platbami, zadny dalsi API call. */
+  const { data } = useStore();
+  const [statementOpen, setStatementOpen] = useState(false);
   const [configured, setConfigured] = useState(null);
   const [tokenInput, setTokenInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -173,6 +179,13 @@ export default function FioBankPanel({ userId, online, notify }) {
             <RefreshCw size={13} aria-hidden="true" />
             {importBusy ? "Starting..." : "Import now"}
           </button>
+          <button
+            type="button"
+            className="record-action"
+            onClick={() => setStatementOpen(true)}
+          >
+            View statement
+          </button>
           {configured === true ? (
             <button
               type="button"
@@ -190,6 +203,13 @@ export default function FioBankPanel({ userId, online, notify }) {
         <span style={{ color: "var(--error)" }} role="alert">
           {error}
         </span>
+      ) : null}
+      {statementOpen ? (
+        <StatementModal
+          payments={data && data.payments}
+          invoices={data && data.invoices}
+          onClose={() => setStatementOpen(false)}
+        />
       ) : null}
     </div>
   );

@@ -58,6 +58,7 @@ import { detectRecurringExpenses } from "../data/recurringDetection";
 import { jobAutoAdvancePatch } from "../data/kanban";
 import { getSupabase } from "../data/client";
 import { fioImportNow } from "../data/fio";
+import StatementModal from "../components/StatementModal";
 import { buildIsdocInvoice } from "../data/isdoc";
 import { readCompanyProfile } from "../data/companyProfile";
 import { accountantInvoiceRows, accountantPaymentRows, ACCOUNTANT_INVOICE_COLUMNS, ACCOUNTANT_PAYMENT_COLUMNS } from "../data/accountantExport";
@@ -710,6 +711,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
      nez 7 tlacitek na radku - primarni zustanou videt, zbytek v "More". */
   const [otevreneAkcniMenu, setOtevreneAkcniMenu] = useState(null);
   const [csvOpen, setCsvOpen] = useState(false);
+  const [statementOpen, setStatementOpen] = useState(false);
   const [csvImportUndoBatches, setCsvImportUndoBatches] = useState([]);
   const [reportOpen, setReportOpen] = useState(false);
   /* Kotvy dropdown menu v action baru: import a export skupiny. */
@@ -2130,6 +2132,17 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
             </ListItemIcon>
             <ListItemText>{fioBusy ? "Starting Fio sync..." : "Sync Fio bank"}</ListItemText>
           </MenuItem>
+          <MenuItem
+            onClick={() => {
+              setImportMenuAnchor(null);
+              setStatementOpen(true);
+            }}
+          >
+            <ListItemIcon>
+              <Landmark size={18} aria-hidden="true" />
+            </ListItemIcon>
+            <ListItemText>Bank statement</ListItemText>
+          </MenuItem>
         </Menu>
         <Menu
           anchorEl={exportMenuAnchor}
@@ -2850,6 +2863,13 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           initialMonth={mesic}
           onNotify={notify}
           onClose={() => setReportOpen(false)}
+        />
+      ) : null}
+      {statementOpen ? (
+        <StatementModal
+          payments={payments}
+          invoices={invoices}
+          onClose={() => setStatementOpen(false)}
         />
       ) : null}
     </div>
