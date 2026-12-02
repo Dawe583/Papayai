@@ -24,7 +24,7 @@ import { monthEndChecklist } from "../data/monthEnd.js";
 import { onboardingProgress } from "../data/onboarding.js";
 import { buildFollowUpQueue } from "../data/growth";
 import { money } from "../data/crypto";
-import { invoiceAging, invoicesDueSoon } from "../data/finance";
+import { invoiceAging, invoicesDueSoon , promisesDueSignal } from "../data/finance";
 import { unbilledJobsQueue } from "../data/timeBilling";
 import { fetchFiatRates } from "../data/fiat";
 import { useCryptoRates, useMarkets } from "../data/marketHooks";
@@ -368,6 +368,10 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
     [invoices, clients]
   );
   const promises = aktivni(data && data.promises);
+  const promiseSignal = useMemo(
+    () => promisesDueSignal(promises, { horizonDays: 7 }),
+    [promises]
+  );
   const deadlines = aktivni(data && data.deadlines);
 
   /* Onboarding checklist: persistovany dismiss podle userId, guest = "::guest". */
@@ -817,6 +821,64 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
                 tone={unbilledSouhrn.jobCount > 0 ? "violet" : undefined}
               />
             </button>
+          </div>
+        </section>
+      ) : null}
+
+      {/* Promises due: sliby po terminu nebo v horizontu 7 dnu */}
+      {promiseSignal.overdue.length + promiseSignal.dueSoon.length > 0 ? (
+        <section className="bento-card bento-duesoon" aria-labelledby="promise-due-title">
+          <div className="bento-card__head">
+            <div>
+              <span className="bento-eyebrow">Promises</span>
+              <h2 id="promise-due-title" className="bento-title">
+                Promises to follow up
+              </h2>
+            </div>
+            <button
+              type="button"
+              className="bento-link-pill"
+              onClick={() => navigate("cash")}
+            >
+              <span>Cash</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </button>
+          </div>
+          <div className="bento-list">
+            {promiseSignal.overdue.map((p) => (
+              <button
+                key={"od-" + String(p.id)}
+                type="button"
+                className="bento-list-row"
+                onClick={() => navigate("cash")}
+              >
+                <span className="bento-list-row__main">
+                  <span className="bento-list-row__title">{p.text || "Promise"}</span>
+                  <span className="bento-list-row__sub">
+                    {(p.komu || "unassigned") + " - overdue " + p.daysOverdue + "d"}
+                  </span>
+                </span>
+                <span className="bento-due-pill bento-due-pill--today">Overdue</span>
+              </button>
+            ))}
+            {promiseSignal.dueSoon.map((p) => (
+              <button
+                key={"ds-" + String(p.id)}
+                type="button"
+                className="bento-list-row"
+                onClick={() => navigate("cash")}
+              >
+                <span className="bento-list-row__main">
+                  <span className="bento-list-row__title">{p.text || "Promise"}</span>
+                  <span className="bento-list-row__sub">
+                    {(p.komu || "unassigned") + " - due " + p.termin}
+                  </span>
+                </span>
+                <span className="bento-due-pill bento-due-pill--upcoming">
+                  {p.daysLeft === 0 ? "Today" : p.daysLeft === 1 ? "Tomorrow" : "In " + p.daysLeft + " days"}
+                </span>
+              </button>
+            ))}
           </div>
         </section>
       ) : null}

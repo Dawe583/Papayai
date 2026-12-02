@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { attachmentPreviewKind, isPreviewableAttachment } from "./attachments.js";
+import { attachmentPreviewKind, canInlinePreview, isPreviewableAttachment } from "./attachments.js";
 
 test("image mime -> image kind", () => {
   assert.equal(attachmentPreviewKind({ mime: "image/png", name: "receipt.png" }), "image");
@@ -36,4 +36,17 @@ test("isPreviewableAttachment odpovida kindu", () => {
   assert.equal(isPreviewableAttachment({ mime: "image/png", name: "a.png" }), true);
   assert.equal(isPreviewableAttachment({ mime: "text/plain", name: "a.txt" }), true);
   assert.equal(isPreviewableAttachment({ mime: "application/zip", name: "a.zip" }), false);
+});
+
+test("canInlinePreview: image s blobem/data true, bez false", () => {
+  assert.equal(canInlinePreview({ mime: "image/png", name: "r.png", blob: new Blob(["x"]) }), true);
+  assert.equal(canInlinePreview({ mime: "image/png", name: "r.png", data: "abc" }), true);
+  /* Lazy zaznam bez binarniho obsahu - zadna miniatura, jen ikona. */
+  assert.equal(canInlinePreview({ mime: "image/png", name: "r.png" }), false);
+});
+
+test("canInlinePreview: neobrazky a neplatne vstupy false", () => {
+  assert.equal(canInlinePreview({ mime: "application/pdf", name: "f.pdf", blob: new Blob(["x"]) }), false);
+  assert.equal(canInlinePreview(null), false);
+  assert.equal(canInlinePreview({}), false);
 });

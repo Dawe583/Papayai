@@ -14,6 +14,7 @@ import { clientMargins } from "../data/costMargins";
 import { flatTaxSummary } from "../data/flatTax";
 import { insuranceAdvanceEstimate } from "../data/socialHealth";
 import { amountInCzk } from "../data/invoiceCurrency";
+import { jobsRoiSummary } from "../data/timeRoi";
 import { vatQuarterlySummary, vatRegistrationWatch } from "../data/vatSummary";
 import { khExportRows, khExportCsv } from "../data/khExport";
 import { money } from "../data/format";
@@ -238,6 +239,9 @@ function InsightsForUser({ userId }) {
     const mesic = Math.max(1, Math.min(12, Number(dnes.slice(5, 7)) || 1));
     return flatTaxSummary(platby, { modeId: taxMode, year: rok, elapsedMonths: mesic });
   }, [platby, taxMode]);
+  /* V13: ROI casoveho trackingu - efektivni hodinova sazba per zakazka
+     proti cilove sazbe. Jen zakazky se sessions i prijmy. */
+  const timeRoi = useMemo(() => jobsRoiSummary(jobs, faktury), [jobs, faktury]);
   const starnutiFaktur = useMemo(() => invoiceAging(faktury, undefined, platby), [faktury, platby]);
   /* D113 I1: integrity report - orphan platby, duplicitni cisla, preplatky.
    Czech danova evidence vyzaduje konzistentni data; ticho clampovane preplatky
@@ -684,6 +688,41 @@ function InsightsForUser({ userId }) {
                 </span>
                 <span className="app-kpi-hint">
                   Estimate for 15% rate, ignores taxpayer credit - verify with accountant.
+                </span>
+              </Card>
+            </section>
+          )}
+
+          {timeRoi.rows.length > 0 && (
+            <section className="app-section" aria-labelledby="insights-time-roi-title" data-testid="time-roi">
+              <div className="app-section-head">
+                <h2 id="insights-time-roi-title">
+                  <Clock size={20} aria-hidden="true" /> Time ROI
+                </h2>
+                <span className="app-kpi-hint">
+                  {timeRoi.jobsBelowTarget > 0 ? timeRoi.jobsBelowTarget + " jobs below target rate" : "Worst effective rates first"}
+                </span>
+              </div>
+              <Card subtitle={timeRoi.avgRate !== null ? "Average effective rate " + money(timeRoi.avgRate) + "/h" : undefined}>
+                <div className="app-list" aria-label="Jobs by worst effective hourly rate">
+                  {timeRoi.rows.slice(0, 5).map((row) => (
+                    <div className="app-list-item" key={row.jobId}>
+                      <span className="app-list-name">{row.nazev}</span>
+                      <span className="app-list-meta">
+                        {String(row.hours).replace(".", ",") + "h | billed " + money(row.billedCzk)}
+                      </span>
+                      <span
+                        className="app-list-value"
+                        style={{ color: row.delta !== null && row.delta < 0 ? "var(--warning)" : "var(--accent-cyan)" }}
+                      >
+                        {money(row.effectiveRate) + "/h"}
+                        {row.delta !== null ? " (" + (row.delta >= 0 ? "+" : "") + money(row.delta) + ")" : ""}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <span className="app-kpi-hint">
+                  Fixed-price reality check: billed amount divided by tracked hours. Delta compares against the job target hourly rate.
                 </span>
               </Card>
             </section>

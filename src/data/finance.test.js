@@ -1,5 +1,6 @@
 /* D96/D97 - jednotkove testy pro financni agregace, starnuti faktur a danovou rezervu.
    Cisty node:test + node:assert/strict, zadne externi zavislosti, pouze ASCII. */
+import * as m from "./finance.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
@@ -864,4 +865,19 @@ test("tax reserve cz_band_1 odpovida flatTax zdroji pravdy 2026", () => {
   const band = TAX_RESERVE_MODES.find((m) => m.id === "cz_band_1");
   /* 2026 hodnota z flatTax.js (novela zpetne snizena na 9162), ne hardcoded fallback */
   assert.equal(band.monthlyCzk, flatBandMonthlyCzk(1, "2026"));
+});
+
+
+test("promisesDueSignal: slib po terminu je overdue, otevreny v horizontu due", () => {
+  const promises = [
+    { id: 'pr1', text: 'Doplati fakturu', termin: '2026-11-25', splneno: null },
+    { id: 'pr2', text: 'Zavola zpatky', termin: '2026-12-05', splneno: null },
+    { id: 'pr3', text: 'Splneno davno', termin: '2026-11-01', splneno: '2026-11-02' },
+  ];
+  const out = m.promisesDueSignal(promises, { today: '2026-12-02', horizonDays: 7 });
+  assert.equal(out.overdue.length, 1);
+  assert.equal(out.overdue[0].id, 'pr1');
+  assert.equal(out.dueSoon.length, 1);
+  assert.equal(out.dueSoon[0].id, 'pr2');
+  assert.equal(out.done, 1);
 });

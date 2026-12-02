@@ -1127,3 +1127,32 @@ export function expenseRatioComparison(payments = [], options = {}) {
     breakEvenRatio,
   };
 }
+
+/* Sliby plateb/ukonu - signal pro Dashboard. Otevrene sliby (splneno = null)
+   deli na overdue (termin pred today) a dueSoon (termin do horizonDays dopredu).
+   Splnene se pocitaji jen prosumu. Sliby bez terminu jsou open bez signalu. */
+export function promisesDueSignal(promises = [], options = {}) {
+  const today = options && options.today ? String(options.today).slice(0, 10) : localDate();
+  const horizon = Number.isFinite(Number(options && options.horizonDays)) ? Number(options.horizonDays) : 7;
+  const overdue = [];
+  const dueSoon = [];
+  let done = 0;
+  let open = 0;
+  for (const p of seznam(promises)) {
+    if (!p || p.smazano) continue;
+    if (p.splneno) {
+      done += 1;
+      continue;
+    }
+    open += 1;
+    const termin = p.termin ? String(p.termin).slice(0, 10) : null;
+    if (!termin) continue;
+    if (termin < today) {
+      overdue.push({ ...p, daysOverdue: diffCalendarDays(termin, today) });
+    } else if (diffCalendarDays(today, termin) <= horizon) {
+      dueSoon.push({ ...p, daysLeft: diffCalendarDays(today, termin) });
+    }
+  }
+  return { overdue, dueSoon, open, done, total: open + done };
+}
+

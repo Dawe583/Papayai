@@ -24,6 +24,7 @@ import ContactsPanel from "./ContactsPanel";
 import QrPaymentModal from "./QrPaymentModal";
 import { clientFinancials, clientPaymentVelocity, clientStatementRows,
   clientPaymentTrend, dormantClients } from "../data/finance";
+import { buildStatementPdf } from "../data/statementPdf";
 import { toCSV, downloadText } from "../data/export";
 import { dateLabel, money } from "../data/format";
 import {
@@ -295,6 +296,38 @@ export default function ClientInspector({
       "text/csv;charset=utf-8"
     );
     if (typeof onNotify === "function") onNotify("Statement downloaded.", "success");
+  };
+
+  /* Vlna 13: PDF vypis pohybu klienta pro ucetnictvi. Generuje hand-rolled
+     PDF 1.4 (src/data/statementPdf.js) - bez QR platby, vypis neni platebni
+     doklad. Prazdny vypis se povoluje, ucetni muze chtit doklad o nulovem saldu. */
+  const exportStatementPdf = () => {
+    if (!client || !client.id) return;
+    const rows = clientStatementRows(client.id, invoices, {
+      jobName: (jobId) => {
+        const job = (jobs || []).find((j) => j && j.id === jobId);
+        return job ? job.nazev || job.title || job.name || "" : "";
+      },
+    });
+    try {
+      const profile = readCompanyProfile(undefined, userId) || {};
+      const bytes = buildStatementPdf(client, rows, profile);
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const safeName = String(client.jmeno || client.name || "client").replace(/[^\w-]+/g, "-").slice(0, 40);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "vypis-pohybu-" + safeName + ".pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+      if (typeof onNotify === "function") onNotify("Statement PDF downloaded.", "success");
+    } catch (err) {
+      if (typeof onNotify === "function") {
+        onNotify("PDF could not be generated: " + ((err && err.message) || "unknown error"), "error");
+      }
+    }
   };
 
   const clientJobs = useMemo(() => {
@@ -661,14 +694,24 @@ export default function ClientInspector({
                   Client value
                 </h3>
               </div>
-              <button
-                type="button"
-                className="record-action"
-                onClick={exportStatement}
-                aria-label="Export client statement as CSV"
-              >
-                Export statement
-              </button>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  type="button"
+                  className="record-action"
+                  onClick={exportStatement}
+                  aria-label="Export client statement as CSV"
+                >
+                  Export statement
+                </button>
+                <button
+                  type="button"
+                  className="record-action"
+                  onClick={exportStatementPdf}
+                  aria-label="Download client statement as PDF"
+                >
+                  Statement PDF
+                </button>
+              </div>
               
             </div>
 

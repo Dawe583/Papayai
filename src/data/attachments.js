@@ -42,3 +42,12 @@ export function attachmentPreviewKind(item) {
 export function isPreviewableAttachment(item) {
   return attachmentPreviewKind(item) !== "other";
 }
+
+/* Inline miniatury v seznamu priloh: true jen kdyz jde o obrazek A zaroven
+   je binarni obsah uz v pameti (blob/data). Lazy zaznamy bez blobu vraci
+   false, aby se kvuli kazde radce nespoustel fetch z DB. */
+export function canInlinePreview(item) {
+  if (!item || typeof item !== "object") return false;
+  if (attachmentPreviewKind(item) !== "image") return false;
+  return Boolean(item.blob || item.data);
+}

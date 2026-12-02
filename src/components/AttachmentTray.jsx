@@ -21,7 +21,7 @@ import {
   listAttachments,
   saveAttachment,
 } from "../data/vault";
-import { attachmentPreviewKind, isPreviewableAttachment } from "../data/attachments.js";
+import { attachmentPreviewKind, canInlinePreview, isPreviewableAttachment } from "../data/attachments.js";
 import { useStore } from "../data/store";
 
 function shortTypeLabel(mime, name) {
@@ -45,6 +45,34 @@ function toBlob(record) {
   return new Blob([record.blob], { type: record.mime || "application/octet-stream" });
 }
 
+/* Miniatura radku pro obrazkove prilohy, ktere uz maji binarni obsah v pameti.
+   objectUrl se uklada do sdilene cache (useRef mapa podle item.id) v rodici,
+   revoke probiha pri zmene polozky nebo unmountu traye. Pri chybe nacteni
+   obrazku fallback na generickou ikonu. Lazy zaznamy bez blobu thumb nemaji
+   - nespoustime kvuli kazde radce fetch z DB. */
+function AttachmentThumb({ item, thumbUrl, FallbackIcon }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    setFailed(false);
+  }, [thumbUrl]);
+  if (thumbUrl && !failed) {
+    return (
+      <img
+        src={thumbUrl}
+        alt=""
+        className="attachment-thumb"
+        loading="lazy"
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+  return (
+    <span className="attachment-thumb-icon" aria-hidden="true">
+      <FallbackIcon size={16} style={{ color: "var(--accent)" }} />
+    </span>
+  );
+}
+
 export default function AttachmentTray(props) {
   const { user } = useStore();
   const userId = user?.id || null;
@@ -65,6 +93,49 @@ function AttachmentTrayForAccount({ entityType, entityId, onNotify, userId }) {
   const [error, setError] = useState("");
   const [preview, setPreview] = useState(null);
   const [textState, setTextState] = useState(null);
+
+  /* Cache objectUrl miniatur: klic item.id, hodnota { url, source }. Kdyz se
+     blob polozky zmeni (reload po novem ulozeni), stary url revokneme a
+     vytvorime novy; pri unmountu traye revokneme vsechny najednou. */
+  const thumbCacheRef = useRef(new Map());
+  useEffect(() => {
+    const cache = thumbCacheRef.current;
+    return () => {
+      for (const entry of cache.values()) {
+        try {
+          URL.revokeObjectURL(entry.url);
+        } catch {
+          /* ignore */
+        }
+      }
+      cache.clear();
+    };
+  }, []);
+
+  const thumbUrlFor = (item) => {
+    if (!canInlinePreview(item)) return null;
+    const cache = thumbCacheRef.current;
+    const source = item.blob || item.data;
+    const cached = cache.get(item.id);
+    if (cached && cached.source === source) return cached.url;
+    if (cached) {
+      try {
+        URL.revokeObjectURL(cached.url);
+      } catch {
+        /* ignore */
+      }
+      cache.delete(item.id);
+    }
+    const blob = toBlob(item);
+    if (!blob) return null;
+    try {
+      const url = URL.createObjectURL(blob);
+      cache.set(item.id, { url, source });
+      return url;
+    } catch {
+      return null;
+    }
+  };
 
   const reload = useCallback(async () => {
     if (!entityType || !entityId) {
@@ -309,10 +380,10 @@ function AttachmentTrayForAccount({ entityType, entityId, onNotify, userId }) {
                 : File;
             return (
               <div className="inspector-list-row inspector-list-row--padded" key={item.id}>
-                <Icon
-                  size={16}
-                  aria-hidden="true"
-                  style={{ color: "var(--accent)", flexShrink: 0 }}
+                <AttachmentThumb
+                  item={item}
+                  thumbUrl={thumbUrlFor(item)}
+                  FallbackIcon={Icon}
                 />
                 <div className="inspector-row-main">
                   <span className="inspector-row-title">{item.name}</span>
