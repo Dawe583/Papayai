@@ -892,3 +892,89 @@ test("extractAmountFromFilename: parsuje castku z nazvu souboru", () => {
   /* nezamenovat rok 2026 za castku */
   assert.equal(m.extractAmountFromFilename("2026-12-01_scan.jpg"), null);
 });
+
+
+test("cashFlowStressTest: runway v mesicich bez prijmu", () => {
+  const payments = [
+    { druh: "expense", castka: -20000, zaplaceno: "2026-11-05" },
+    { druh: "expense", castka: -25000, zaplaceno: "2026-10-05" },
+    { druh: "income", castka: 100000, zaplaceno: "2026-11-10" },
+  ];
+  const out = m.cashFlowStressTest(payments, { balanceCzk: 90000, today: "2026-12-02" });
+  /* prumerny mesicni vydaj ~22500, runway 90000/22500 = 4 mesice */
+  assert.ok(out.runwayMonths >= 3 && out.runwayMonths <= 5);
+  assert.equal(out.monthlyExpenses > 0, true);
+  assert.equal(typeof out.survivalDate, "string");
+});
+
+test("cashFlowStressTest: nulove vydaje = infinite runway", () => {
+  const out = m.cashFlowStressTest([], { balanceCzk: 50000, today: "2026-12-02" });
+  assert.equal(out.runwayMonths, null);
+  assert.equal(out.status, "safe");
+});
+
+test("cashFlowStressTest: kratky runway je critical", () => {
+  const payments = [{ druh: "expense", castka: -50000, zaplaceno: "2026-11-01" }];
+  const out = m.cashFlowStressTest(payments, { balanceCzk: 30000, today: "2026-12-02" });
+  assert.equal(out.status, "critical");
+});
+
+
+/* clientConcentrationRisk - vlna 16: jeden dominantni klient = obri riziko
+   ztraty prijmu a potencialne svarc-system problematika. */
+test("clientConcentrationRisk: rovnomerne portfolio je low risk", () => {
+  const invoices = [
+    { id: "a1", klient: "c1", castka: 100000, stav: "paid", zaplaceno: "2026-06-01" },
+    { id: "a2", klient: "c2", castka: 100000, stav: "paid", zaplaceno: "2026-07-01" },
+    { id: "a3", klient: "c3", castka: 100000, stav: "paid", zaplaceno: "2026-08-01" },
+    { id: "a4", klient: "c4", castka: 100000, stav: "paid", zaplaceno: "2026-09-01" },
+  ];
+  const clients = [
+    { id: "c1", jmeno: "Alfa" }, { id: "c2", jmeno: "Beta" },
+    { id: "c3", jmeno: "Gama" }, { id: "c4", jmeno: "Delta" },
+  ];
+  const out = m.clientConcentrationRisk(invoices, clients, { today: "2026-12-02" });
+  assert.equal(out.riskLevel, "low");
+  assert.equal(out.topClient.share, 25);
+  assert.equal(out.clientCount, 4);
+  assert.equal(out.hhi, 2500);
+});
+
+test("clientConcentrationRisk: jeden klient 60 procent je high risk", () => {
+  const invoices = [
+    { id: "a1", klient: "c1", castka: 60000, stav: "paid", zaplaceno: "2026-06-01" },
+    { id: "a2", klient: "c2", castka: 40000, stav: "paid", zaplaceno: "2026-07-01" },
+  ];
+  const clients = [{ id: "c1", jmeno: "Alfa" }, { id: "c2", jmeno: "Beta" }];
+  const out = m.clientConcentrationRisk(invoices, clients, { today: "2026-12-02" });
+  assert.equal(out.riskLevel, "high");
+  assert.equal(out.topClient.id, "c1");
+  assert.equal(out.topClient.name, "Alfa");
+  assert.equal(out.topClient.share, 60);
+  assert.equal(out.topClient.amount, 60000);
+  assert.match(out.recommendation, /60%/);
+});
+
+test("clientConcentrationRisk: pres 70 procent je critical", () => {
+  const invoices = [
+    { id: "a1", klient: "c1", castka: 75000, stav: "paid", zaplaceno: "2026-06-01" },
+    { id: "a2", klient: "c2", castka: 25000, stav: "paid", zaplaceno: "2026-07-01" },
+  ];
+  const clients = [{ id: "c1", jmeno: "Alfa" }, { id: "c2", jmeno: "Beta" }];
+  const out = m.clientConcentrationRisk(invoices, clients, { today: "2026-12-02" });
+  assert.equal(out.riskLevel, "critical");
+  assert.equal(out.topClient.share, 75);
+  /* HHI = 75^2 + 25^2 = 5625 + 625 */
+  assert.equal(out.hhi, 6250);
+});
+
+test("clientConcentrationRisk: prazdna data vrati null; stare faktury se nepocitaji", () => {
+  assert.equal(m.clientConcentrationRisk([], []), null);
+  assert.equal(m.clientConcentrationRisk(null, null), null);
+  /* nezaplacene a starsi 12 mesicu nevstupuji do vypoctu */
+  const invoices = [
+    { id: "a1", klient: "c1", castka: 50000, stav: "unpaid", zaplaceno: "2026-06-01" },
+    { id: "a2", klient: "c1", castka: 50000, stav: "paid", zaplaceno: "2025-11-01" },
+  ];
+  assert.equal(m.clientConcentrationRisk(invoices, [{ id: "c1", jmeno: "Alfa" }], { today: "2026-12-02" }), null);
+});

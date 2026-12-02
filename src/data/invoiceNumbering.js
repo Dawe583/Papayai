@@ -64,3 +64,43 @@ export async function resolveNextInvoiceNumber(invoices, { deposit = false, cred
   }
   return nextLocalInvoiceNumber(invoices, { deposit, credit, year });
 }
+
+/* Vlna 16: detekce mezer v bezne rade ROK/NNN. Cesky uctni standard vyzaduje
+   souvislou radu bez mezer - financni urad se pri kontrole pta na chybejici
+   cisla. Smazana faktura je legitimni duvod mezery (reason voided), chybejici
+   cislo bez zaznamu je missing. Zalohove a dobropisove rady se nekontroluji,
+   zakonem vyzadana souvislost plati pro danove doklady hlavni rady. */
+export function numberingGaps(invoices, { year } = {}) {
+  const list = Array.isArray(invoices) ? invoices : [];
+  const targetYear = Number.isFinite(year) ? year : new Date().getFullYear();
+  const active = new Set();
+  const voided = new Set();
+  let maxSeq = 0;
+  for (const row of list) {
+    if (!row) continue;
+    const parsed = parseInvoiceNumberSeries(row.cislo);
+    if (!parsed || parsed.deposit || parsed.credit || parsed.year !== targetYear) continue;
+    if (parsed.seq > maxSeq) maxSeq = parsed.seq;
+    if (row.smazano) voided.add(parsed.seq);
+    else active.add(parsed.seq);
+  }
+  const pad = (n) => String(n).padStart(3, "0");
+  const gaps = [];
+  for (let seq = 1; seq <= maxSeq; seq += 1) {
+    if (active.has(seq)) continue;
+    gaps.push({
+      cislo: targetYear + "/" + pad(seq),
+      reason: voided.has(seq) ? "voided" : "missing",
+    });
+  }
+  /* Coverage = podil obsazenych pozic v rade 1..maxSeq; voided pozice pocita
+     jako obsazena, protoze existuje legitimni zaznam mezery. */
+  const filled = new Set([...active, ...voided].filter((s) => s <= maxSeq)).size;
+  const coverage = maxSeq === 0 ? 100 : Math.round((filled / maxSeq) * 100);
+  return {
+    gaps,
+    maxCislo: maxSeq === 0 ? null : targetYear + "/" + pad(maxSeq),
+    totalCount: active.size,
+    coverage,
+  };
+}

@@ -157,3 +157,67 @@ export function suggestCategory(popis, payments = []) {
   return [...scores.entries()].sort((a, b) => b[1] - a[1])[0][0];
 }
 
+
+/* D-w16: danova uznatelnost nakladu. Reprezentace (obedy s klienty) bezne jen
+   50-70 % - zakon dan z prijmu reprezentaci jako naklad neuznava vubec, ale
+   interni pravidlo firem casto uctuje polovinu; orientacni 0.5. Osobni
+   spotreba 0 %. Software/hardware/doprava plne. Default 1.0. */
+export const DEDUCTIBILITY_RULES = {
+  software: 1.0,
+  icloud: 1.0,
+  hardware: 1.0,
+  travel: 1.0,
+  doprava: 1.0,
+  meals: 0.5,
+  reprezentace: 0.5,
+  personal: 0.0,
+  osobni: 0.0,
+  other: 1.0,
+  ostatni: 1.0,
+};
+
+function deductibilityRatio(kategorie) {
+  const key = String(kategorie || "").trim().toLowerCase();
+  if (key && key in DEDUCTIBILITY_RULES) return DEDUCTIBILITY_RULES[key];
+  return 1.0;
+}
+
+/* Uznatelna cast jednoho vydaje: castka * ratio dle kategorie. Prijmy = 0. */
+export function deductibleExpenseAmount(payment) {
+  if (!payment || payment.smazano) return 0;
+  if (!isExpense(payment)) return 0;
+  const cat = (payment.data && payment.data.kategorie) || payment.kategorie || "";
+  const amount = czkOf(payment) * deductibilityRatio(cat);
+  return Math.round(amount * 100) / 100;
+}
+
+/* Souhrn uznatelnosti pres vsechny vydaje: total vs deductible, rozdil =
+   non-deductible, plus rozpad per kategorie. */
+export function deductibleExpenseSummary(payments, options) {
+  const list = Array.isArray(payments) ? payments : [];
+  const buckets = new Map();
+  let total = 0;
+  let deductible = 0;
+  for (const p of list) {
+    if (!p || p.smazano || !isExpense(p)) continue;
+    const cat = String((p.data && p.data.kategorie) || p.kategorie || "Uncategorized");
+    const amount = czkOf(p);
+    const ded = Math.round(amount * deductibilityRatio(cat) * 100) / 100;
+    total += amount;
+    deductible += ded;
+    const bucket = buckets.get(cat) || { total: 0, deductible: 0 };
+    bucket.total += amount;
+    bucket.deductible += ded;
+    buckets.set(cat, bucket);
+  }
+  const round = (v) => Math.round(v * 100) / 100;
+  return {
+    totalExpenses: round(total),
+    deductibleExpenses: round(deductible),
+    nonDeductible: round(total - deductible),
+    deductiblePct: total > 0 ? Math.round((deductible / total) * 1000) / 10 : null,
+    byCategory: [...buckets.entries()]
+      .map(([category, b]) => ({ category, total: round(b.total), deductible: round(b.deductible) }))
+      .sort((a, b) => b.total - a.total),
+  };
+}

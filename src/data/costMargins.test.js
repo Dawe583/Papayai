@@ -93,3 +93,42 @@ test("suggestCategory: case insensitive, token overlap scoring", () => {
   assert.equal(suggestCategory("COWORKING Prague", history), "office");
   assert.equal(suggestCategory("uber ride", history), "travel");
 });
+
+/* D-w16: danova uznatelnost nakladu - software plne, reprezentace pulka,
+   osobni spotreba vubec. */
+import { DEDUCTIBILITY_RULES, deductibleExpenseAmount, deductibleExpenseSummary } from "./costMargins.js";
+
+test("deductibleExpenseAmount: software je plne uznatelny", () => {
+  const p = { castka: -1000, druh: "expense", data: { kategorie: "Software" } };
+  assert.equal(deductibleExpenseAmount(p), 1000);
+});
+
+test("deductibleExpenseAmount: reprezentace jen z poloviny", () => {
+  const p = { castka: -1000, druh: "expense", data: { kategorie: "Meals" } };
+  assert.equal(deductibleExpenseAmount(p), 500);
+});
+
+test("deductibleExpenseAmount: osobni spotreba neni uznatelna", () => {
+  const p = { castka: -1000, druh: "expense", data: { kategorie: "Personal" } };
+  assert.equal(deductibleExpenseAmount(p), 0);
+  assert.equal(DEDUCTIBILITY_RULES.personal, 0);
+});
+
+test("deductibleExpenseSummary: agregace total vs deductible a rozpad", () => {
+  const payments = [
+    { castka: -1000, druh: "expense", data: { kategorie: "Software" } },
+    { castka: -2000, druh: "expense", data: { kategorie: "Meals" } },
+    { castka: -3000, druh: "expense", data: { kategorie: "Personal" } },
+    { castka: -500, druh: "expense", data: {}, smazano: true },
+    { castka: 50000, druh: "income", data: {} },
+  ];
+  const s = deductibleExpenseSummary(payments);
+  assert.equal(s.totalExpenses, 6000);
+  assert.equal(s.deductibleExpenses, 2000, "1000 + 1000 (pulka z 2000)");
+  assert.equal(s.nonDeductible, 4000);
+  assert.equal(Math.round(s.deductiblePct * 10) / 10, 33.3);
+  const meals = s.byCategory.find((r) => r.category === "Meals");
+  assert.equal(meals.total, 2000);
+  assert.equal(meals.deductible, 1000);
+  assert.equal(s.byCategory.some((r) => r.category === "smazano"), false);
+});

@@ -1,11 +1,12 @@
 /* D100 - kompaktni Focus Timer widget pro zakazky (25m / 50m / Stopwatch).
    Uklada odpracovany blok do job.data.sessions pres store.logFocusSession. */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@mui/material";
 import { Check, Pause, Play, RotateCcw, Timer } from "lucide-react";
 import Segmented from "./Segmented";
 import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
+import { idleStatus } from "../data/timerIdle";
 
 const STORAGE_KEY = "papayai-focus-timer-v1";
 const MODES = [
@@ -100,6 +101,45 @@ function FocusTimerBarForUser({ jobs, onLogSession, userId }) {
     return () => window.clearInterval(id);
   }, [state.running]);
 
+  /* Idle detection: poslouchej aktivitu uzivatele a kazdych 30 s over,
+     jestli bezi timer bez jakekoli aktivity dele nez 10 minut. Timer
+     nikdy nezastavujeme, jen zobrazime signalni chip. */
+  const lastActivityRef = useRef(Date.now());
+  const [idleInfo, setIdleInfo] = useState(null);
+
+  useEffect(() => {
+    const mark = () => {
+      lastActivityRef.current = Date.now();
+    };
+    window.addEventListener("mousemove", mark, { passive: true });
+    window.addEventListener("keydown", mark, { passive: true });
+    window.addEventListener("click", mark, { passive: true });
+    return () => {
+      window.removeEventListener("mousemove", mark);
+      window.removeEventListener("keydown", mark);
+      window.removeEventListener("click", mark);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!state.running) {
+      setIdleInfo(null);
+      return undefined;
+    }
+    const check = () => {
+      const s = idleStatus(lastActivityRef.current, Date.now(), 10);
+      setIdleInfo(s.thresholdExceeded ? s : null);
+    };
+    check();
+    const id = window.setInterval(check, 30000);
+    return () => window.clearInterval(id);
+  }, [state.running]);
+
+  const confirmActive = () => {
+    lastActivityRef.current = Date.now();
+    setIdleInfo(null);
+  };
+
   const elapsedSec = state.running && state.startedAtMs
     ? state.accumulatedSec + Math.max(0, Math.floor((nowMs - state.startedAtMs) / 1000))
     : state.accumulatedSec;
@@ -187,6 +227,17 @@ function FocusTimerBarForUser({ jobs, onLogSession, userId }) {
               {formatClock(displaySec)}
             </span>
           </div>
+
+          {idleInfo && (
+            <button
+              type="button"
+              className="focus-timer-idle-chip"
+              onClick={confirmActive}
+              title="You seem idle — click to confirm you are still working"
+            >
+              {"Idle " + idleInfo.idleMinutes + "m — still working?"}
+            </button>
+          )}
 
           <Segmented
             label="Focus timer mode"

@@ -8,9 +8,10 @@ import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { cisloFaze } from "../data/financeCore";
-import { TAX_RESERVE_MODES, agingReportRows, financialIntegrityReport, clientsVelocityRanking, clientYearlySummary, expenseBreakdown, expenseRatioComparison, invoiceAging, taxReserveSummary } from "../data/finance";
+import { TAX_RESERVE_MODES, agingReportRows, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, expenseRatioComparison, invoiceAging, taxReserveSummary } from "../data/finance";
 import { toCSV, downloadText } from "../data/export";
-import { clientMargins } from "../data/costMargins";
+import { numberingGaps } from "../data/invoiceNumbering";
+import { clientMargins, deductibleExpenseSummary } from "../data/costMargins";
 import { flatTaxSummary } from "../data/flatTax";
 import { insuranceAdvanceEstimate } from "../data/socialHealth";
 import { amountInCzk } from "../data/invoiceCurrency";
@@ -252,6 +253,12 @@ function InsightsForUser({ userId }) {
     () => financialIntegrityReport(faktury, platby),
     [faktury, platby]
   );
+  /* Vlna 16: mezery v ciselne rade faktur - financni urad se pta na chybejici
+     cisla, smazana faktura je legitimni duvod. Aktualni rok hlavni rady. */
+  const mezeryCisel = useMemo(
+    () => numberingGaps(faktury, { year: new Date().getFullYear() }),
+    [faktury]
+  );
   /* Rocni prijmy per klient: koncentracni riziko - freelancer nesmi zaviset
      na jednom klientovi pres 50 %. Zaklad pro danove priznani. */
   const rocniKlienti = useMemo(
@@ -268,6 +275,15 @@ function InsightsForUser({ userId }) {
     () => expenseRatioComparison(platby, { year: localDate().slice(0, 4), ratio: 0.6 }),
     [platby]
   );
+
+  /* Vlna 16: danove uznatelna cast skutecnych vydaju za aktualni rok.
+     Reprezentace orientacne 50 %, osobni 0 % - zobrazuje se jen v rezimu
+     skutecnych vydaju, ve flat 60 % je to irelevatni. */
+  const uznatelnostVydaju = useMemo(() => {
+    const rok = localDate().slice(0, 4);
+    const rocni = platby.filter((p) => datum(p).slice(0, 4) === rok);
+    return deductibleExpenseSummary(rocni);
+  }, [platby]);
   /* Vlna 11: orientacni zalohy OSSZ/VZP z rocneho zisku (prijmy minus vydaje
      aktualniho roku, konverze pres amountInCzk v podepsanaCastka). */
   const zalohyPojisteni = useMemo(() => {
@@ -283,6 +299,13 @@ function InsightsForUser({ userId }) {
   const velocityRanking = useMemo(
     () => clientsVelocityRanking(klienti, faktury),
     [klienti, faktury]
+  );
+  /* Vlna 16: koncentracni riziko klientu - jeden dominantni klient nad 50 %
+     prijmu znamena obri riziko pri jeho ztrate a potencionalne svarc-system
+     problematiku. Zobrazuje se jako alert karta v prehledu. */
+  const koncentrace = useMemo(
+    () => clientConcentrationRisk(faktury, klienti),
+    [faktury, klienti]
   );
   /* Ziskovost klientu: margin pres zakazky - kdo realne vydelava a kdo zere. */
   const marzeKlientu = useMemo(
@@ -473,6 +496,64 @@ function InsightsForUser({ userId }) {
             <span className="app-kpi-hint">
               Slowest payers first - consider shorter payment terms or deposits for the top rows.
             </span>
+          </div>
+        </section>
+      ) : null}
+
+      {koncentrace ? (
+        <section className="app-section" aria-labelledby="insights-concentration-title">
+          <div className="app-section-head">
+            <h2 id="insights-concentration-title">
+              <AlertTriangle size={20} aria-hidden="true" /> Client Concentration
+            </h2>
+          </div>
+          <div className="app-card">
+            <div className="expense-row">
+              <span className="expense-row__name">{koncentrace.topClient.name}</span>
+              <span className="expense-row__bar" aria-hidden="true">
+                <span
+                  className={
+                    "expense-row__fill" +
+                    (koncentrace.riskLevel === "low" || koncentrace.riskLevel === "medium"
+                      ? " expense-row__fill--velocity"
+                      : "")
+                  }
+                  style={{
+                    width: Math.max(2, Math.round(koncentrace.topClient.share)) + "%",
+                    background:
+                      koncentrace.riskLevel === "critical"
+                        ? "var(--danger)"
+                        : koncentrace.riskLevel === "high"
+                          ? "var(--warning)"
+                          : undefined,
+                  }}
+                />
+              </span>
+              <span className="expense-row__amount">{koncentrace.topClient.share}%</span>
+              <span className="expense-row__share app-kpi-hint">
+                {money(koncentrace.topClient.amount)} / 12mo
+              </span>
+            </div>
+            <span className="app-kpi-hint" style={{ display: "block", marginBottom: 8 }}>
+              Risk level:{" "}
+              <strong
+                style={{
+                  color:
+                    koncentrace.riskLevel === "critical"
+                      ? "var(--danger)"
+                      : koncentrace.riskLevel === "high"
+                        ? "var(--warning)"
+                        : koncentrace.riskLevel === "medium"
+                          ? "#f97316"
+                          : "var(--accent)",
+                }}
+              >
+                {koncentrace.riskLevel}
+              </strong>
+              {" - "}
+              {koncentrace.clientCount} active clients, HHI {koncentrace.hhi}
+            </span>
+            <span className="app-kpi-hint">{koncentrace.recommendation}</span>
           </div>
         </section>
       ) : null}
@@ -682,6 +763,15 @@ function InsightsForUser({ userId }) {
                       {money(porovnaniVydaju.taxDiff)}
                     </span>
                   </div>
+                  {porovnaniVydaju.recommendation === "actual" && uznatelnostVydaju.totalExpenses > 0 && (
+                    <div className="form-stat" data-testid="deductible-portion">
+                      <span className="form-stat__label">Tax-deductible portion</span>
+                      <span className="form-stat__value">
+                        {money(uznatelnostVydaju.deductibleExpenses) + " of " + money(uznatelnostVydaju.totalExpenses) +
+                          " (" + (uznatelnostVydaju.deductiblePct === null ? "-" : uznatelnostVydaju.deductiblePct) + "%)"}
+                      </span>
+                    </div>
+                  )}
                 </div>
                 <span className="app-kpi-hint">
                   {"Break-even ratio: " +
@@ -767,7 +857,7 @@ function InsightsForUser({ userId }) {
             </Card>
           </section>
 
-          {integrita.issueCount > 0 ? (
+          {integrita.issueCount > 0 || mezeryCisel.gaps.length > 0 ? (
             <section className="app-section" aria-labelledby="insights-integrity-title">
               <div className="app-section-head">
                 <h2 id="insights-integrity-title">
@@ -795,6 +885,28 @@ function InsightsForUser({ userId }) {
                         <span className="app-kpi-hint">
                           {integrita.duplicateNumbers.length} number
                           {integrita.duplicateNumbers.length === 1 ? "" : "s"} used more than once - Czech records require unique series
+                        </span>
+                      </div>
+                    </div>
+                  ) : null}
+                  {mezeryCisel.gaps.length > 0 ? (
+                    <div
+                      className="app-list-item"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => { window.location.hash = "#cash"; }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          window.location.hash = "#cash";
+                        }
+                      }}
+                    >
+                      <div className="app-list-main">
+                        <span className="app-label">Invoice numbering gaps</span>
+                        <span className="app-kpi-hint">
+                          {mezeryCisel.gaps.map((g) => g.cislo + " " + g.reason).join(", ")}
+                          {" - Czech records require continuous series"}
                         </span>
                       </div>
                     </div>

@@ -80,3 +80,47 @@ test("nextLocalInvoiceNumber credit rada je oddelena od bezne i zalohove", () =>
   ];
   assert.equal(nextLocalInvoiceNumber(invoices, { credit: true, year: 2026 }), "DOB 2026/003");
 });
+
+/* Vlna 16: detekce mezer v ciselne rade - financni urad se pri kontrole
+   pta na chybejici cisla, smazana faktura je legitimni duvod mezery. */
+import { numberingGaps } from "./invoiceNumbering.js";
+
+test("numberingGaps: souvisla rada bez mezer", () => {
+  const invoices = [
+    { id: "1", cislo: "2026/001" },
+    { id: "2", cislo: "2026/002" },
+    { id: "3", cislo: "2026/003" },
+  ];
+  const out = numberingGaps(invoices, { year: 2026 });
+  assert.deepEqual(out.gaps, []);
+  assert.equal(out.maxCislo, "2026/003");
+  assert.equal(out.totalCount, 3);
+  assert.equal(out.coverage, 100);
+});
+
+test("numberingGaps: mezera missing detekovana", () => {
+  const invoices = [
+    { id: "1", cislo: "2026/001" },
+    { id: "2", cislo: "2026/003" },
+    { id: "3", cislo: "2026/005" },
+  ];
+  const out = numberingGaps(invoices, { year: 2026 });
+  assert.deepEqual(out.gaps, [
+    { cislo: "2026/002", reason: "missing" },
+    { cislo: "2026/004", reason: "missing" },
+  ]);
+  assert.equal(out.maxCislo, "2026/005");
+  assert.equal(out.totalCount, 3);
+  assert.equal(out.coverage, 60);
+});
+
+test("numberingGaps: smazana faktura tvori mezeru s reason voided", () => {
+  const invoices = [
+    { id: "1", cislo: "2026/001" },
+    { id: "2", cislo: "2026/002", smazano: true },
+    { id: "3", cislo: "2026/003" },
+  ];
+  const out = numberingGaps(invoices, { year: 2026 });
+  assert.deepEqual(out.gaps, [{ cislo: "2026/002", reason: "voided" }]);
+  assert.equal(out.coverage, 100);
+});

@@ -50,7 +50,7 @@ import ExecutiveReportModal from "../components/ExecutiveReportModal";
 import CashForecastPanel from "../components/CashForecastPanel";
 import { resolveNextInvoiceNumber, parseInvoiceNumberSeries } from "../data/invoiceNumbering";
 import {
-  invoiceAging, buildCreditNote, applyDepositDeduction, recurringExpenseForecast } from "../data/finance";
+  invoiceAging, buildCreditNote, applyDepositDeduction, recurringExpenseForecast, cashFlowStressTest } from "../data/finance";
 import { recurringInvoiceQueue, buildRecurringInvoice, processRecurringQueue, autoIssueDueInvoices } from "../data/recurringInvoices";
 import { jobAutoAdvancePatch } from "../data/kanban";
 import { getSupabase } from "../data/client";
@@ -774,6 +774,12 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     }
     return { balance, income, expense, unpriced };
   }, [payments, mesic]);
+
+  /* Stress test: runway bez prijmu - balance / prumerny mesicni vydaj. */
+  const stressTest = useMemo(
+    () => cashFlowStressTest(payments, { balanceCzk: kpi.balance }),
+    [payments, kpi.balance]
+  );
 
   const denni = useMemo(() => denniPlatby(payments), [payments]);
 
@@ -1818,7 +1824,13 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         <BigNumber
           value={money(kpi.balance)}
           label="Balance"
-          hint={kpi.unpriced ? `${kpi.unpriced} foreign payment${kpi.unpriced === 1 ? "" : "s"} missing FX rate` : "All recorded payments, converted to CZK"}
+          hint={
+            stressTest && stressTest.runwayMonths !== null && stressTest.status !== "safe"
+              ? `Runway: ${stressTest.runwayMonths} months at current expenses`
+              : kpi.unpriced
+                ? `${kpi.unpriced} foreign payment${kpi.unpriced === 1 ? "" : "s"} missing FX rate`
+                : "All recorded payments, converted to CZK"
+          }
           icon={Wallet}
         />
         <BigNumber

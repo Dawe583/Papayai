@@ -1185,3 +1185,138 @@ export function extractAmountFromFilename(filename) {
   return null;
 }
 
+/* Stress test cash flow: jak dlouho freelancer prezije bez jakehokoliv prijmu.
+   Runway = aktualni balance / prumerny mesicni vydaj. Klasicky startup runway
+   prepocet pro solo freelancera - ranny signal ze je cas hledat praci. */
+export function cashFlowStressTest(payments = [], options = {}) {
+  const today = options.today || localDate();
+  const balanceCzk = Number.isFinite(options.balanceCzk) ? options.balanceCzk : 0;
+
+  /* Prumerny mesicni vydaj z poslednich 3 mesicu - aktualni trend, ne historie */
+  const expenses = [];
+  for (const p of Array.isArray(payments) ? payments : []) {
+    if (!p || p.smazano) continue;
+    const isExpense = ["expense", "vydaj", "out", "naklad", "debit"].includes(String(p.druh || "").toLowerCase()) || Number(p.castka) < 0;
+    if (!isExpense) continue;
+    const amt = Math.abs(Number(p.castka) || 0);
+    if (amt <= 0) continue;
+    const date = String(p.zaplaceno || p.datum || "").slice(0, 7); /* YYYY-MM */
+    if (!date) continue;
+    expenses.push({ month: date, amount: amt });
+  }
+  if (expenses.length === 0) {
+    return { runwayMonths: null, monthlyExpenses: 0, status: "safe", survivalDate: null, balanceCzk };
+  }
+
+  /* Agregace per mesic, posledni 3 unikatni mesice */
+  const byMonth = {};
+  for (const e of expenses) {
+    byMonth[e.month] = (byMonth[e.month] || 0) + e.amount;
+  }
+  const months = Object.keys(byMonth).sort().slice(-3);
+  const monthlyExpenses = months.reduce((sum, m) => sum + byMonth[m], 0) / Math.max(1, months.length);
+
+  if (monthlyExpenses <= 0) {
+    return { runwayMonths: null, monthlyExpenses: 0, status: "safe", survivalDate: null, balanceCzk };
+  }
+
+  const runwayMonths = Math.round((balanceCzk / monthlyExpenses) * 10) / 10;
+  /* survival date = dnes + runway mesicu */
+  const d = new Date(today + "T12:00:00");
+  d.setMonth(d.getMonth() + Math.floor(runwayMonths));
+  d.setDate(d.getDate() + Math.round((runwayMonths % 1) * 30));
+  const survivalDate = d.toISOString().slice(0, 10);
+
+  /* status: critical <2 mesice, warning <4, watch <6, safe nad */
+  const status = runwayMonths < 2 ? "critical" : runwayMonths < 4 ? "warning" : runwayMonths < 6 ? "watch" : "safe";
+  return { runwayMonths, monthlyExpenses: Math.round(monthlyExpenses), status, survivalDate, balanceCzk };
+}
+
+
+/* Koncentracni riziko klientu - vlna 16. Freelancer s jednim dominantnim
+   klientem nad 50 % prijmu riskuje okamzitou krizi pri jeho ztrate a navic
+   to muze smovat k problematice tzv. svarc-systemu (skryte zamestnani).
+   Pocita podily zaplacenych faktur za poslednich 12 mesicu vuci today,
+   HHI (Herfindahl index, soucet ctvercu podilu v %, skala 0-10000) jako
+   ukazatel diverzifikace. Hranice: low < 30, medium 30-50, high nad 50,
+   critical nad 70 procent. Bez dat null. */
+export function clientConcentrationRisk(invoices = [], clients = [], options = {}) {
+  const today = options && options.today ? String(options.today).slice(0, 10) : localDate();
+  const cutoffDate = parseUtcDate(today);
+  if (!cutoffDate) return null;
+  cutoffDate.setUTCMonth(cutoffDate.getUTCMonth() - 12);
+  const cutoff = cutoffDate.toISOString().slice(0, 10);
+
+  const clientById = new Map();
+  for (const client of aktivni(clients)) {
+    if (client && client.id !== undefined && client.id !== null) {
+      clientById.set(String(client.id), client);
+    }
+  }
+
+  const perClient = new Map();
+  let total = 0;
+  for (const inv of aktivni(invoices)) {
+    if (!jeZaplacenaFaktura(inv)) continue;
+    const paidAt = datumPlatby(inv);
+    if (!paidAt || paidAt < cutoff || paidAt > today) continue;
+    const amt = Math.abs(castkaCzk(inv));
+    if (!Number.isFinite(amt) || amt <= 0) continue;
+    const key = inv.klient !== undefined && inv.klient !== null ? String(inv.klient) : "?";
+    perClient.set(key, (perClient.get(key) || 0) + amt);
+    total += amt;
+  }
+
+  if (total <= 0 || perClient.size === 0) return null;
+
+  let topId = null;
+  let topAmount = 0;
+  let hhi = 0;
+  for (const [id, amount] of perClient) {
+    const share = (amount / total) * 100;
+    hhi += share * share;
+    if (amount > topAmount) {
+      topAmount = amount;
+      topId = id;
+    }
+  }
+
+  const topShare = Math.round((topAmount / total) * 1000) / 10;
+  const client = topId !== null ? clientById.get(String(topId)) || null : null;
+  const topName = client
+    ? String(client.jmeno || client.name || topId)
+    : topId === "?"
+      ? "Unknown client"
+      : String(topId);
+
+  let riskLevel = "low";
+  if (topShare > 70) riskLevel = "critical";
+  else if (topShare > 50) riskLevel = "high";
+  else if (topShare >= 30) riskLevel = "medium";
+
+  const shareRounded = Math.round(topShare);
+  let recommendation;
+  if (riskLevel === "critical") {
+    recommendation =
+      "Critical concentration - top client " + topName + " represents " + shareRounded +
+      "% of revenue. A single client this dominant may also raise svarc-system concerns; diversify urgently.";
+  } else if (riskLevel === "high") {
+    recommendation =
+      "Consider diversifying - top client " + topName + " represents " + shareRounded + "% of revenue.";
+  } else if (riskLevel === "medium") {
+    recommendation =
+      "Moderate concentration - top client " + topName + " represents " + shareRounded +
+      "% of revenue. Keep building other client relationships.";
+  } else {
+    recommendation =
+      "Revenue is well diversified across " + perClient.size + " clients.";
+  }
+
+  return {
+    topClient: { id: topId, name: topName, share: topShare, amount: Math.round(topAmount * 100) / 100 },
+    riskLevel,
+    hhi: Math.round(hhi),
+    clientCount: perClient.size,
+    recommendation,
+  };
+}

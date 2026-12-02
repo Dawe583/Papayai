@@ -487,6 +487,21 @@
   align-items: center;
   gap: var(--s1);
 }
+.focus-timer-idle-chip {
+  padding: 4px 12px;
+  border-radius: var(--radius-capsule);
+  border: 1px solid var(--warning, #b45309);
+  background: color-mix(in srgb, var(--warning, #b45309) 12%, var(--surface));
+  color: var(--warning, #b45309);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.focus-timer-idle-chip:hover {
+  background: color-mix(in srgb, var(--warning, #b45309) 22%, var(--surface));
+}
+
 
 .cloud-status-pill {
   display: inline-flex;
