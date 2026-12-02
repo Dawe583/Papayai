@@ -3,10 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Button,
+  Checkbox,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControlLabel,
   TextField,
 } from "@mui/material";
 import {
@@ -464,6 +466,7 @@ function ContractDialog({ contract, clients, onSave, onDelete, onClose }) {
     konec: (contract && contract.konec) || "",
     stav: (contract && contract.stav) || "active",
     poznamka: (contract && contract.poznamka) || "",
+    autoIssue: Boolean(contract && contract.data && contract.data.autoIssue),
   }));
   const [submitted, setSubmitted] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -577,6 +580,18 @@ function ContractDialog({ contract, clients, onSave, onDelete, onClose }) {
             helperText={errors.konec}
             slotProps={{ inputLabel: { shrink: true } }}
           />
+          <FormControlLabel
+            control={
+              <Checkbox
+                name="autoIssue"
+                checked={Boolean(values.autoIssue)}
+                onChange={(e) => setValues((prev) => ({ ...prev, autoIssue: e.target.checked }))}
+              />
+            }
+            label="Auto-issue invoices"
+          />
+          {/* Opt-in automaticke vystavovani retainer faktur pri nacteni Cash
+              view - bez potvrzovani, protoze souhlas je uz na smlouve. */}
           <TextField
             name="poznamka"
             label="Note"

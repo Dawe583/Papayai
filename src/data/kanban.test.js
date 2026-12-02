@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   CLIENT_FILTERS,
+  JOB_PHASES,
   JOBS_VIEW_KEY,
   KANBAN_COLUMNS,
   TASK_FILTERS,
@@ -16,6 +17,8 @@ import {
   groupJobsIntoKanban,
   jobAutoAdvancePatch,
   jobDeadlineState,
+  wipLimitStatus,
+  wipLimitStatusByColumn,
   nextColumnForPhase,
   nextStageTargetPhase,
   normalizeJobPhase,
@@ -280,4 +283,66 @@ test("jobAutoAdvancePatch advances job to Paid only when all linked invoices are
     { id: "i5", zakazka: "j2", stav: "unpaid" },
   ];
   assert.deepEqual(jobAutoAdvancePatch(job, mixed), { faze: 6 });
+});
+
+test("wipLimitStatus reports ok under limit, at-limit at exactly the limit, over-limit with violation", () => {
+  /* Faze 4 = In build s limitem 3. Smazane zakazky se nepocitaji. */
+  const base = [
+    { id: "a", faze: 4 },
+    { id: "b", faze: 4 },
+    { id: "deleted", faze: 4, smazano: true },
+  ];
+  const limits = { 3: 3, 4: 3, 5: 2 };
+
+  /* Under limit: 2 zakazky ve fazi 4, limit 3 -> ok. */
+  const under = wipLimitStatus(base, JOB_PHASES, limits);
+  assert.deepEqual(under[4], { count: 2, limit: 3, status: "ok" });
+  assert.deepEqual(under.violations, []);
+
+  /* Exactly at limit: 3 zakazky, limit 3 -> at-limit, ne violation. */
+  const atLimitJobs = [...base, { id: "c", faze: 4 }];
+  const atLimit = wipLimitStatus(atLimitJobs, JOB_PHASES, limits);
+  assert.deepEqual(atLimit[4], { count: 3, limit: 3, status: "at-limit" });
+  assert.deepEqual(atLimit.violations, []);
+
+  /* Over limit: 4 zakazky -> over-limit a faze 4 ve violations. */
+  const overJobs = [...atLimitJobs, { id: "d", faze: 4 }];
+  const over = wipLimitStatus(overJobs, JOB_PHASES, limits);
+  assert.deepEqual(over[4], { count: 4, limit: 3, status: "over-limit" });
+  assert.deepEqual(over.violations, [4]);
+
+  /* Faze bez limitu hlasi limit null a status ok. */
+  assert.deepEqual(over[0], { count: 0, limit: null, status: "ok" });
+
+  /* Nevalidni vstupy nezpanikari. */
+  const empty = wipLimitStatus(null, null, null);
+  assert.equal(empty[4].count, 0);
+  assert.deepEqual(empty.violations, []);
+});
+
+test("wipLimitStatusByColumn aggregates phase limits into kanban columns", () => {
+  const jobs = [
+    { id: "a", faze: 0 },
+    { id: "b", faze: 1 },
+    { id: "c", faze: 4 },
+    { id: "d", faze: 4 },
+    { id: "e", faze: 4 },
+    { id: "f", faze: 4 },
+  ];
+  const columns = wipLimitStatusByColumn(jobs, { 0: 2, 1: 2, 4: 3 });
+  const discovery = columns.find((c) => c.id === "discovery");
+  const building = columns.find((c) => c.id === "building");
+  const paid = columns.find((c) => c.id === "paid");
+
+  /* Discovery: faze 0+1, limit 2+2=4, count 2 -> ok. */
+  assert.deepEqual(discovery, { id: "discovery", title: "Discovery", count: 2, limit: 4, status: "ok" });
+
+  /* Building: jen faze 4, limit 3, count 4 -> over-limit. */
+  assert.equal(building.count, 4);
+  assert.equal(building.limit, 3);
+  assert.equal(building.status, "over-limit");
+
+  /* Paid bez limitu -> limit null, status ok. */
+  assert.equal(paid.limit, null);
+  assert.equal(paid.status, "ok");
 });

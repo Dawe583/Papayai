@@ -85,7 +85,7 @@ export default function AttachmentTray(props) {
   );
 }
 
-function AttachmentTrayForAccount({ entityType, entityId, onNotify, userId }) {
+function AttachmentTrayForAccount({ entityType, entityId, onNotify, userId, expectedAmount }) {
   const inputRef = useRef(null);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -234,6 +234,17 @@ function AttachmentTrayForAccount({ entityType, entityId, onNotify, userId }) {
       await reload();
       if (typeof onNotify === "function") {
         onNotify(added === 1 ? "Attachment saved offline" : added + " attachments saved", "success");
+        /* Receipt hint: filename s castkou muze naznacit preklep pri zadavani.
+           Jen informace, zadny blok - castka v dokumentu ma prednost pred nazvem. */
+        if (typeof expectedAmount === "number" && expectedAmount > 0) {
+          for (const file of files) {
+            const detected = extractAmountFromFilename(file && file.name);
+            if (detected !== null && Math.abs(detected - expectedAmount) / expectedAmount > 0.02) {
+              onNotify("Note: filename suggests " + detected + " but payment is " + expectedAmount + " - worth checking.", "info");
+              break;
+            }
+          }
+        }
       }
     } else if (lastError && typeof onNotify === "function") {
       onNotify(lastError, "error");

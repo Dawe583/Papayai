@@ -416,3 +416,68 @@ export function filterClients(enrichedClients = [], filterId = "all", searchQuer
     return fields.some((val) => text(val).toLowerCase().includes(query));
   });
 }
+
+/* WIP limits per faze: pomaha udrzet focus, freelancer si nenatrhne 20 zakazek
+   do faze In build. Vstup limits je mapovani cislo faze -> max pocet zakazek.
+   Faze bez limitu hlasi status 'ok' a limit null. Smazane zakazky se nepocitaji.
+   Vystup: { [phase]: { count, limit, status }, violations: [...] } kde status
+   je 'ok' | 'at-limit' | 'over-limit' a violations jsou cisla fazi nad limitem. */
+export function wipLimitStatus(jobs = [], phases = JOB_PHASES, limits = {}) {
+  const counts = {};
+  const list = Array.isArray(jobs) ? jobs : [];
+  for (const job of list) {
+    if (!job || job.smazano) continue;
+    const p = normalizeJobPhase(job);
+    counts[p] = (counts[p] || 0) + 1;
+  }
+
+  const lim = limits && typeof limits === "object" ? limits : {};
+  const out = {};
+  const len = Array.isArray(phases) && phases.length ? phases.length : JOB_PHASES.length;
+  const violations = [];
+  for (let p = 0; p < len; p += 1) {
+    const count = counts[p] || 0;
+    const rawLimit = lim[p];
+    const limit = Number.isFinite(Number(rawLimit)) && Number(rawLimit) > 0 ? Math.trunc(Number(rawLimit)) : null;
+    let status = "ok";
+    if (limit !== null) {
+      if (count > limit) status = "over-limit";
+      else if (count === limit) status = "at-limit";
+    }
+    out[p] = { count, limit, status };
+    if (status === "over-limit") violations.push(p);
+  }
+  out.violations = violations;
+  return out;
+}
+
+/* Agregace WIP stavu fazi do 5 Kanban sloupcu: limit sloupce je soucet limitu
+   jeho fazi; bez limitu je null a status vzdy 'ok'. */
+export function wipLimitStatusByColumn(jobs = [], limits = {}) {
+  const perPhase = wipLimitStatus(jobs, JOB_PHASES, limits);
+  return KANBAN_COLUMNS.map((col) => {
+    let count = 0;
+    let limit = 0;
+    let hasLimit = false;
+    for (const p of col.phases) {
+      const row = perPhase[p] || { count: 0, limit: null };
+      count += row.count;
+      if (row.limit !== null) {
+        hasLimit = true;
+        limit += row.limit;
+      }
+    }
+    let status = "ok";
+    if (hasLimit) {
+      if (count > limit) status = "over-limit";
+      else if (count === limit) status = "at-limit";
+    }
+    return {
+      id: col.id,
+      title: col.title,
+      count,
+      limit: hasLimit ? limit : null,
+      status,
+    };
+  });
+}

@@ -235,6 +235,9 @@ export function contractFields(input, existingData) {
   data.stav = stav;
   if (klient === null) delete data.klient;
   else data.klient = klient;
+  /* Opt-in automaticke fakturace retaineru - jen kdyz formular hodnotu posle,
+     jinak se necha drivejsi nastaveni v existingData nedotcene. */
+  if (v.autoIssue !== undefined) data.autoIssue = v.autoIssue === true;
 
   return {
     nazev: trimStr(v.nazev),

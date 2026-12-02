@@ -51,7 +51,7 @@ import CashForecastPanel from "../components/CashForecastPanel";
 import { resolveNextInvoiceNumber, parseInvoiceNumberSeries } from "../data/invoiceNumbering";
 import {
   invoiceAging, buildCreditNote, applyDepositDeduction, recurringExpenseForecast } from "../data/finance";
-import { recurringInvoiceQueue, buildRecurringInvoice, processRecurringQueue } from "../data/recurringInvoices";
+import { recurringInvoiceQueue, buildRecurringInvoice, processRecurringQueue, autoIssueDueInvoices } from "../data/recurringInvoices";
 import { jobAutoAdvancePatch } from "../data/kanban";
 import { getSupabase } from "../data/client";
 import { fioImportNow } from "../data/fio";
@@ -60,7 +60,7 @@ import { readCompanyProfile } from "../data/companyProfile";
 import { accountantInvoiceRows, accountantPaymentRows, ACCOUNTANT_INVOICE_COLUMNS, ACCOUNTANT_PAYMENT_COLUMNS } from "../data/accountantExport";
 import { isdocBatchRows, buildZip } from "../data/isdocBatch";
 import { validateInvoiceForIsdoc, validateInvoicesForIsdoc } from "../data/isdocValidation";
-import { isReminderCandidate, reminderMailto, buildReminderActivity, buildDigestEmail, extractEmail, groupOverdueByClient, sendInvoiceMailto, buildSendInvoiceActivity, resolveClientEmail } from "../data/reminders";
+import { isReminderCandidate, reminderMailto, buildReminderActivity, buildDigestEmail, extractEmail, groupOverdueByClient, sendInvoiceMailto, buildSendInvoiceActivity, resolveClientEmail, reminderEscalationLevel, escalatedReminderMailto } from "../data/reminders";
 import { buildShareSnapshot, buildShareLink, pickActiveShare } from "../data/invoiceShares";
 import { activityFields } from "../data/records";
 
@@ -916,6 +916,63 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     [contracts, dnesniDatum]
   );
   const recurringInFlight = useRef(new Set());
+  /* Auto-issue: smlouvy s opt-in autoIssue se fakturuji bez klikani pri
+     nacteni Cash view. Jednou za session (ref guard) - opakovane behy by
+     pri pomale synci generovaly zatiz; polozky se stejne odstrani pres
+     posledniFakturace, kdyz se data dozprsou. Bez potvrzovani - autoIssue
+     je explicitni souhlas na smlouve. */
+  const autoIssueRan = useRef(false);
+  useEffect(() => {
+    if (!scopeLoaded || autoIssueRan.current) return;
+    autoIssueRan.current = true;
+    const queue = recurringInvoiceQueue(contracts, localDate());
+    if (queue.length === 0) return;
+    const today = localDate();
+    let cancelled = false;
+    (async () => {
+      const startCislo = await resolveNextInvoiceNumber(invoices, { fetchServer: fetchServerCislo });
+      if (cancelled) return;
+      const { payloads } = autoIssueDueInvoices(queue, contracts, {
+        today,
+        startCislo,
+        invoices,
+      });
+      let vytvoreno = 0;
+      for (const row of payloads) {
+        const payload = row.payload;
+        if (Boolean((readCompanyProfile(undefined, userId) || {}).vatPayer)) {
+          payload.data = { ...(payload.data || {}), dphSazba: 21 };
+        }
+        /* Klient smlouvy muze byt jmeno nebo id - stejne resolvi jako rucni batch. */
+        if (payload.klient) {
+          const byId = clients.find((c) => c && c.id === payload.klient);
+          if (!byId) {
+            const needle = String(payload.klient).trim().toLowerCase();
+            const byName = clients.find(
+              (c) => String(c.jmeno || c.name || "").trim().toLowerCase() === needle
+            );
+            if (byName) payload.klient = byName.id;
+          }
+        }
+        const created = addRecord("invoices", payload);
+        if (!created || !created.id) continue;
+        const contract = contracts.find((c) => c && c.id === row.contractId);
+        if (contract) {
+          updateRecord("contracts", row.contractId, {
+            data: { ...(contract.data || {}), posledniFakturace: row.payload.data.recurringPeriod },
+          });
+        }
+        vytvoreno += 1;
+      }
+      if (!cancelled && vytvoreno > 0) {
+        notify("Auto-issued " + vytvoreno + " recurring invoice" + (vytvoreno === 1 ? "" : "s") + ".", "success");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [scopeLoaded]);
+
   /* Serverove cislovani faktur - injektovane pro resolvery. Offline nebo
      guest rezim vraci undefined a resolver spadne na lokalni scan. */
   const fetchServerCislo = userId
@@ -1091,11 +1148,17 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     const profile = readCompanyProfile(undefined, userId);
     const issuerName = profile && (profile.ownerName || profile.companyName);
     const shareLink = await resolveShareLink(invoice, profile);
-    const href = reminderMailto(invoice, {
+    /* Eskalacni serie: level z historie reminder aktivit (1 gentle, 2 firm
+       po 14+ dnech, 3 final po 30+ dnech nebo 2 odeslanych). Toast ukazuje
+       cislo upominky a ton, at uzivatel vi co posila. */
+    const activities = seznam(data && data.activities).filter(jeZivy);
+    const esc = reminderEscalationLevel(invoice, activities, { today: dnes });
+    const href = escalatedReminderMailto(invoice, {
       clientEmail: email,
       clientName: client ? client.jmeno || client.name : "",
       issuerName,
       today: dnes,
+      level: esc.level,
       shareLink,
     });
     if (!href) {
@@ -1107,6 +1170,8 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       new Date()
     );
     if (fields) addRecord("activities", fields);
+    const tone = esc.level === 3 ? "final" : esc.level === 2 ? "firm" : "gentle";
+    notify("Reminder #" + (esc.remindersSent + 1) + " prepared (" + tone + ").", "success");
     window.open(href, "_self");
   };
 

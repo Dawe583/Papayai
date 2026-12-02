@@ -6,6 +6,7 @@ import { localDate, validateInvoice, invoiceFields, invoiceFieldsWithDefaults } 
 import { fetchHistoricalCzkRate } from "../data/fiat";
 import { validateIco, validateDic } from "../data/czBusinessIds";
 import { nextLocalInvoiceNumber } from "../data/invoiceNumbering";
+import { paymentTermsForClient, suggestedDueDate } from "../data/paymentTerms";
 
 const FIELDS = ["cislo", "popis", "klient", "zakazka", "castka", "mena", "stav", "vystaveno", "splatnost", "zaplaceno"];
 
@@ -77,6 +78,10 @@ export default function InvoiceForm({
   const [fxError, setFxError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  /* Splatnost se pri zmene klienta/vystaveno prepocitava podle payment terms
+     klienta, dokud ji uzivatel rucne neprepsal. U editace existujici faktury
+     povazujeme ulozenou splatnost za rucni volbu - nikdy ji tise nemenujeme. */
+  const [splatnostDirty, setSplatnostDirty] = useState(() => Boolean(invoice && !duplicate));
 
   const fxActive = fx && fx.mena === values.mena && fx.forDate === values.vystaveno ? fx : null;
   const valuesWithFx = {
@@ -153,14 +158,33 @@ export default function InvoiceForm({
 
   const set = (key) => (event) => {
     const nextVal = event.target.value;
+    if (key === "splatnost") setSplatnostDirty(true);
+    /* Dirty flag cteme z closure aktualniho renderu - handler vznikl v nem,
+       takze odpovida posledni uzivatelove akci. */
+    const dirty = splatnostDirty || key === "splatnost";
     setValues((prev) => {
       const next = { ...prev, [key]: nextVal };
       if (key === "stav" && nextVal === "paid" && !prev.zaplaceno) {
         next.zaplaceno = localDate();
       }
+      if ((key === "klient" || key === "vystaveno") && !dirty) {
+        const klientId = key === "klient" ? nextVal : prev.klient;
+        const clientObj = (clients || []).find((c) => c && String(c.id) === String(klientId));
+        const issued = key === "vystaveno" ? nextVal : prev.vystaveno;
+        const due = suggestedDueDate({ vystaveno: issued }, clientObj);
+        if (due) next.splatnost = due;
+      }
       return next;
     });
   };
+
+  /* Hint u splatnosti: klient s vlastni lhutou (30/60 dni) ji ma domluvenou
+     ve smlouve, freelancer vidi proc formular navrhuje jine datum. */
+  const zvolenyKlient = (clients || []).find((c) => c && String(c.id) === String(values.klient));
+  const klientTerms = zvolenyKlient ? paymentTermsForClient(zvolenyKlient) : null;
+  const splatnostHint = klientTerms && klientTerms.source === "client"
+    ? "Client terms: " + klientTerms.days + " days"
+    : "";
 
   const puvodniKlient = text(invoice && invoice.klient);
   const nabidkaKlientu = (clients || [])
@@ -343,7 +367,7 @@ export default function InvoiceForm({
             value={values.splatnost}
             onChange={set("splatnost")}
             error={Boolean(errors.splatnost)}
-            helperText={errors.splatnost}
+            helperText={errors.splatnost || splatnostHint}
             slotProps={{ inputLabel: { shrink: true } }}
           />
           {values.stav === "paid" ? (

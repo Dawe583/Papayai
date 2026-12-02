@@ -271,3 +271,111 @@ export function buildWinbackEmail(client, dormant, options = {}) {
     "&body=" + encodeURIComponent(body);
   return { subject, body, mailto };
 }
+
+/* Eskalacni serie upominek - cesky freelance standard: 1. upominka slusna
+   hned po splatnosti, 2. pevnejsi po 14+ dnech overdue, final notice pred
+   pravnim vymahanim po 30+ dnech (nebo uz po 2 odeslanych upominkach -
+   dalsi slusna upominka nema smysl, klient ignoruje). Level se odvozuje
+   z historie reminder aktivit v CRM timeline (data.reminderForInvoice),
+   takze staci standardni zapis pres buildReminderActivity - zadna nova
+   schema data. */
+export function reminderEscalationLevel(invoice, activities, options = {}) {
+  const today = options.today;
+  const overdue = daysOverdue(invoice, today);
+  const id = invoice && invoice.id;
+  const list = Array.isArray(activities) ? activities : [];
+  let sent = 0;
+  for (const act of list) {
+    if (!act) continue;
+    const data = act.data;
+    if (data && data.reminderForInvoice && data.reminderForInvoice === id) sent += 1;
+  }
+  let level = 1;
+  if (sent >= 2 || overdue >= 30) level = 3;
+  else if (sent >= 1) level = 2;
+  const action = level === 3 ? "final" : level === 2 ? "firm" : "gentle";
+  return { level, daysOverdue: overdue, remindersSent: sent, recommendedAction: action };
+}
+
+/* Upominkovy e-mail podle eskalacniho levelu. Level 1 znovu pouziva gentle
+   template (stejny subject/body jako buildReminderEmail), level 2 je druha
+   upominka s explicitnim deadlinem 7 dni (cz zvyklost "do 7 dnu" pred
+   dalsim krokem), level 3 final notice pred dalsim krokem - formalni ton,
+   ale anglicky protoze UI appky je anglicke. Vystup vcetne mailto href
+   bez prijemce - UI doplní e-mail klienta (mailto: -> mailto:adresa). */
+export function buildEscalatedReminderEmail(invoice, { clientName, issuerName, today, level, shareLink } = {}) {
+  if (!invoice) return null;
+  const lvl = Number(level) || 1;
+  if (lvl <= 1) {
+    const gentle = buildReminderEmail(invoice, { clientName, issuerName, today, shareLink });
+    if (!gentle) return null;
+    return { ...gentle, mailto: mailtoHref("", gentle) };
+  }
+  const cislo = text(invoice.cislo) || "(no number)";
+  const client = text(clientName) || "there";
+  const issuer = text(issuerName) || "";
+  const overdue = daysOverdue(invoice, today);
+  const amount = fmtCzk(invoice.castka);
+  const due = text(invoice.splatnost).slice(0, 10);
+  const linkLines = text(shareLink) ? ["", "View or download the invoice online: " + text(shareLink)] : [];
+  let subject;
+  let lines;
+  if (lvl === 2) {
+    subject = "Second reminder: invoice " + cislo + " overdue";
+    lines = [
+      "Hello " + client + ",",
+      "",
+      "despite my previous reminder, invoice " + cislo +
+        (amount ? " for " + amount : "") +
+        (due ? " (due on " + due + ")" : "") +
+        (overdue > 0 ? " is still unpaid, now " + overdue + " days overdue" : " is still unpaid") +
+        ".",
+      "",
+      "Please arrange the payment within 7 days of this message.",
+      "If there is an issue on your end - a missing invoice copy, a bank detail, anything - let me know and I will sort it out right away.",
+      ...linkLines,
+      "",
+      "Thank you,",
+      issuer || "your partner",
+    ];
+  } else {
+    subject = "Final reminder: invoice " + cislo + " - payment required";
+    lines = [
+      "Hello " + client + ",",
+      "",
+      "this is a final reminder before further action regarding invoice " + cislo +
+        (amount ? " for " + amount : "") +
+        (due ? ", due on " + due + "," : ",") +
+        (overdue > 0 ? " which is now " + overdue + " days overdue" : " which remains unpaid") +
+        ".",
+      "",
+      "Unless the payment is received within 7 days of this message, I will have no choice but to pursue further action to recover the amount due, which may include late payment interest and additional costs.",
+      "",
+      "I would much rather settle this amicably - if payment is already on its way, please let me know.",
+      ...linkLines,
+      "",
+      "Regards,",
+      issuer || "your partner",
+    ];
+  }
+  const mail = { subject, body: lines.join("\n") };
+  return { ...mail, mailto: mailtoHref("", mail) };
+}
+
+/* mailto href bez prijemce (UI doplní e-mail) nebo s prijemcem. */
+function mailtoHref(email, mail) {
+  return (
+    "mailto:" + (email ? encodeURIComponent(email) : "") +
+    "?subject=" + encodeURIComponent(mail.subject) +
+    "&body=" + encodeURIComponent(mail.body)
+  );
+}
+
+/* Eskalovane mailto s prijemcem - analogie reminderMailto pro serie. */
+export function escalatedReminderMailto(invoice, { clientEmail, clientName, issuerName, today, level, shareLink } = {}) {
+  const email = text(clientEmail);
+  if (!email) return null;
+  const mail = buildEscalatedReminderEmail(invoice, { clientName, issuerName, today, level, shareLink });
+  if (!mail) return null;
+  return mailtoHref(email, mail);
+}

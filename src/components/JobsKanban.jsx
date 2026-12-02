@@ -6,11 +6,17 @@ import { checklistStats } from "../data/finance";
 import { money } from "../data/format";
 import {
   groupJobsIntoKanban,
+  wipLimitStatusByColumn,
   jobDeadlineState,
   nextColumnForPhase,
   normalizeJobPhase,
   phaseLabel,
 } from "../data/kanban";
+
+/* WIP limits per faze (cislo faze -> max pocet aktivnich zakazek). Zatim
+   hardcoded; pozdeji muze byt configurable v Settings.
+   Faze: 4 = In build, 5 = In delivery - tam se focus nejvic ztraci. */
+export const KANBAN_WIP_LIMITS = { 0: 4, 1: 4, 2: 3, 3: 3, 4: 3, 5: 3 };
 
 export default function JobsKanban({
   jobs,
@@ -23,6 +29,10 @@ export default function JobsKanban({
   const [dropColId, setDropColId] = useState(null);
 
   const columns = useMemo(() => groupJobsIntoKanban(jobs), [jobs]);
+  const wipColumns = useMemo(
+    () => wipLimitStatusByColumn(jobs, KANBAN_WIP_LIMITS),
+    [jobs]
+  );
 
   const clientName = (clientId) => {
     if (clientId === null || clientId === undefined || clientId === "") {
@@ -75,6 +85,15 @@ export default function JobsKanban({
     <div className="kanban-board" role="region" aria-label="Jobs pipeline board">
       {columns.map((col) => {
         const isDropTarget = dropColId === col.id;
+        const wip = wipColumns.find((w) => w.id === col.id) || null;
+        const wipClass =
+          wip && wip.status === "over-limit"
+            ? "kanban-col__count kanban-col__count--over-limit"
+            : wip && wip.status === "at-limit"
+              ? "kanban-col__count kanban-col__count--at-limit"
+              : "kanban-col__count";
+        const countLabel =
+          wip && wip.limit !== null ? wip.count + "/" + wip.limit : String(col.count);
         return (
           <section
             key={col.id}
@@ -91,8 +110,16 @@ export default function JobsKanban({
             <header className="kanban-col__head">
               <div className="kanban-col__title-row">
                 <h3 className="kanban-col__title">{col.title}</h3>
-                <span className="kanban-col__count" aria-label={col.count + " jobs"}>
-                  {col.count}
+                <span
+                  className={wipClass}
+                  aria-label={
+                    wip && wip.limit !== null
+                      ? col.count + " of max " + wip.limit + " jobs"
+                      : col.count + " jobs"
+                  }
+                  title={wip && wip.limit !== null ? "WIP limit " + wip.limit : undefined}
+                >
+                  {countLabel}
                 </span>
               </div>
               <span className="kanban-col__sum">

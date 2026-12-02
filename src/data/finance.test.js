@@ -881,3 +881,14 @@ test("promisesDueSignal: slib po terminu je overdue, otevreny v horizontu due", 
   assert.equal(out.dueSoon[0].id, 'pr2');
   assert.equal(out.done, 1);
 });
+
+
+test("extractAmountFromFilename: parsuje castku z nazvu souboru", () => {
+  assert.equal(m.extractAmountFromFilename("faktura_12500czk.pdf"), 12500);
+  assert.equal(m.extractAmountFromFilename("2026-11_adobe-599.pdf"), 599);
+  assert.equal(m.extractAmountFromFilename("scan-vyuctovani-1250.50.pdf"), 1250.5);
+  assert.equal(m.extractAmountFromFilename("photo.jpg"), null);
+  assert.equal(m.extractAmountFromFilename("doklad.pdf"), null);
+  /* nezamenovat rok 2026 za castku */
+  assert.equal(m.extractAmountFromFilename("2026-12-01_scan.jpg"), null);
+});

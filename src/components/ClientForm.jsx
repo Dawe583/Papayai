@@ -20,6 +20,7 @@ export default function ClientForm({ client, onSave, onDelete, onClose }) {
     web: text(client && ((client.data && client.data.web) || client.web || client.website)),
     ico: text(client && client.data && (client.data.ico || client.data.ICO)),
     dic: text(client && client.data && (client.data.dic || client.data.DIC)),
+    paymentTermDays: text(client && client.data && client.data.paymentTermDays),
     poznamka: text(client && client.poznamka),
   }));
   const [submitted, setSubmitted] = useState(false);
@@ -100,6 +101,15 @@ export default function ClientForm({ client, onSave, onDelete, onClose }) {
             value={values.web}
             onChange={set("web")}
             slotProps={{ htmlInput: { inputMode: "url", autoCapitalize: "none" } }}
+          />
+          <TextField
+            name="paymentTermDays"
+            label="Payment terms (days)"
+            autoComplete="off"
+            value={values.paymentTermDays}
+            onChange={set("paymentTermDays")}
+            helperText="Invoice due date suggestion, default 14 days"
+            slotProps={{ htmlInput: { inputMode: "numeric" } }}
           />
           <TextField
             name="ico"

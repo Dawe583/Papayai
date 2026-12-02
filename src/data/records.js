@@ -485,6 +485,15 @@ export function clientFields(input, existingData) {
       else data[key] = val;
     }
   }
+  /* Payment terms: pocet dni splatnosti navrzene pri vystaveni faktury
+     (14/30/60, typicky z ramcove smlouvy). Prazdne = default 14 dni
+     z paymentTerms.js, nevalidni cislo se neuklada. */
+  if ("paymentTermDays" in v) {
+    const raw = orez(v.paymentTermDays);
+    const n = Number(raw);
+    if (raw === "") delete data.paymentTermDays;
+    else if (Number.isInteger(n) && n >= 0) data.paymentTermDays = n;
+  }
   return {
     jmeno: orez(v.jmeno),
     kontakt: textNeboNull(v.kontakt),

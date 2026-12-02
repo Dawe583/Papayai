@@ -2,7 +2,7 @@
    Spusteni: node --test src/data/recurringInvoices.test.js */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { contractDuePeriods, recurringInvoiceQueue, buildRecurringInvoice, processRecurringQueue } from "./recurringInvoices.js";
+import { contractDuePeriods, recurringInvoiceQueue, buildRecurringInvoice, processRecurringQueue, autoIssueDueInvoices } from "./recurringInvoices.js";
 
 const CONTRACT = {
   id: "c1",
@@ -121,4 +121,33 @@ test("processRecurringQueue: vazba na smlouvu pres data.contractId i contractId 
 test("processRecurringQueue: prazdna fronta vraci prazdny vystup", () => {
   assert.deepEqual(processRecurringQueue([], [CONTRACT], { today: "2026-01-15" }), []);
   assert.deepEqual(processRecurringQueue(null, null, { today: "2026-01-15" }), []);
+});
+
+test("autoIssueDueInvoices: smlouva s autoIssue generuje payload", () => {
+  const c = { ...CONTRACT, data: { autoIssue: true } };
+  const queue = recurringInvoiceQueue([c], "2026-01-15");
+  const out = autoIssueDueInvoices(queue, [c], { today: "2026-01-15", startCislo: "2026/001" });
+  assert.equal(out.payloads.length, 1);
+  assert.equal(out.payloads[0].payload.cislo, "2026/001");
+  assert.equal(out.payloads[0].contractId, "c1");
+  assert.equal(out.skipped.length, 0);
+});
+
+test("autoIssueDueInvoices: smlouva bez autoIssue jde do skipped", () => {
+  const queue = recurringInvoiceQueue([CONTRACT], "2026-01-15");
+  const out = autoIssueDueInvoices(queue, [CONTRACT], { today: "2026-01-15", startCislo: "2026/001" });
+  assert.equal(out.payloads.length, 0);
+  assert.equal(out.skipped.length, 1);
+  assert.equal(out.skipped[0].contractId, "c1");
+});
+
+test("autoIssueDueInvoices: mix dvou smluv spravne rozdeleny", () => {
+  const auto = { ...CONTRACT, id: "c-auto", data: { autoIssue: true } };
+  const manual = { ...CONTRACT, id: "c-manual" };
+  const queue = recurringInvoiceQueue([auto, manual], "2026-01-15");
+  const out = autoIssueDueInvoices(queue, [auto, manual], { today: "2026-01-15", startCislo: "2026/001" });
+  assert.equal(out.payloads.length, 1);
+  assert.equal(out.payloads[0].contractId, "c-auto");
+  assert.equal(out.skipped.length, 1);
+  assert.equal(out.skipped[0].contractId, "c-manual");
 });

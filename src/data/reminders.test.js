@@ -210,3 +210,57 @@ test("buildWinbackEmail: klient bez dormant dat - null", () => {
   const mail = buildWinbackEmail({ jmeno: "K", kontakt: "k@example.com" }, null, { senderName: "D" });
   assert.equal(mail, null);
 });
+
+/* Eskalacni serie upominek - cesky freelance standard: 1. upominka slusna,
+   2. pevnejsi po 14 dnech overdue, final notice po 30+ dnech nebo po 2
+   odeslanych upominkach. */
+import { reminderEscalationLevel, buildEscalatedReminderEmail } from "./reminders.js";
+
+const REM1 = { typ: "Email", data: { reminderForInvoice: "inv-1" } };
+
+test("reminderEscalationLevel: 1 bez historie, 2 po jedne a 14+ dnech, 3 final", () => {
+  /* zadny reminder zatim -> level 1, gentle */
+  const l1 = reminderEscalationLevel(OVERDUE, [], { today: "2026-11-05" });
+  assert.equal(l1.level, 1);
+  assert.equal(l1.remindersSent, 0);
+  assert.equal(l1.daysOverdue, 4);
+  assert.equal(l1.recommendedAction, "gentle");
+  /* uz byl 1 reminder a 14+ dni overdue -> level 2, firm */
+  const l2 = reminderEscalationLevel(OVERDUE, [REM1], { today: "2026-11-20" });
+  assert.equal(l2.level, 2);
+  assert.equal(l2.remindersSent, 1);
+  assert.equal(l2.recommendedAction, "firm");
+  /* 30+ dni overdue -> level 3 final, i kdyz jen 1 reminder */
+  const l3 = reminderEscalationLevel(OVERDUE, [REM1], { today: "2026-12-02" });
+  assert.equal(l3.level, 3);
+  assert.equal(l3.recommendedAction, "final");
+  /* 2 odeslane upominky -> final bez ohledu na dny */
+  const l3b = reminderEscalationLevel(OVERDUE, [REM1, { ...REM1 }], { today: "2026-11-06" });
+  assert.equal(l3b.level, 3);
+  /* aktivity jinych faktur se nepocitaji */
+  const other = reminderEscalationLevel(OVERDUE, [{ typ: "Email", data: { reminderForInvoice: "inv-x" } }], { today: "2026-11-05" });
+  assert.equal(other.remindersSent, 0);
+  assert.equal(other.level, 1);
+});
+
+test("buildEscalatedReminderEmail: level 1 je existujici gentle template", () => {
+  const mail = buildEscalatedReminderEmail(OVERDUE, { clientName: "Klient A", issuerName: "David", today: "2026-11-28", level: 1 });
+  const gentle = buildReminderEmail(OVERDUE, { clientName: "Klient A", issuerName: "David", today: "2026-11-28" });
+  assert.equal(mail.subject, gentle.subject);
+  assert.equal(mail.body, gentle.body);
+  assert.ok(mail.mailto.includes("mailto:"));
+});
+
+test("buildEscalatedReminderEmail: level 2 firm obsahuje explicitni deadline 7 dni", () => {
+  const mail = buildEscalatedReminderEmail(OVERDUE, { clientName: "Klient A", issuerName: "David", today: "2026-11-28", level: 2 });
+  assert.match(mail.subject, /[Ss]econd reminder/);
+  assert.match(mail.body, /within 7 days/);
+  assert.match(mail.body, /12[ ]500/);
+});
+
+test("buildEscalatedReminderEmail: level 3 final notice s final v subjectu", () => {
+  const mail = buildEscalatedReminderEmail(OVERDUE, { clientName: "Klient A", issuerName: "David", today: "2026-11-28", level: 3 });
+  assert.match(mail.subject, /[Ff]inal/);
+  assert.match(mail.body, /final reminder/i);
+  assert.match(mail.body, /further action/);
+});

@@ -613,3 +613,15 @@
     border-color: var(--border-strong);
   }
 }
+
+/* WIP limit badge: neutral = pod limitem, amber = presne na limitu,
+   cervena = nad limitem. Drzi focus freelancera na dokoncovani. */
+.kanban-col__count--at-limit {
+  background: var(--warning-soft, rgba(255, 159, 10, 0.15));
+  color: var(--warning);
+}
+
+.kanban-col__count--over-limit {
+  background: var(--danger-soft, rgba(255, 69, 58, 0.15));
+  color: var(--danger, #ff453a);
+}

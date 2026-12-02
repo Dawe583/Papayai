@@ -181,3 +181,23 @@ export function processRecurringQueue(queue, contracts, { today = localDate(), s
   }
   return out;
 }
+
+/* Rozdeleni splatne fronty recurring faktur podle opt-in auto-issue na smlouve.
+   Smlouvy se zapnutym autoIssue (v data.autoIssue nebo top-level autoIssue -
+   import z JSON muze donest cokoliv) jdou do davky pres processRecurringQueue,
+   zbytek zustane ve skipped pro rucni Issue all. Cista funkce. */
+export function autoIssueDueInvoices(queue, contracts, { today = localDate(), startCislo = null, invoices = [] } = {}) {
+  const items = Array.isArray(queue) ? queue : [];
+  const list = Array.isArray(contracts) ? contracts : [];
+  const auto = [];
+  const skipped = [];
+  for (const item of items) {
+    if (!item || !item.contractId) continue;
+    const contract = list.find((c) => c && c.id === item.contractId);
+    const flag = contract ? Boolean((contract.data && contract.data.autoIssue) || contract.autoIssue) : false;
+    if (flag) auto.push(item);
+    else skipped.push(item);
+  }
+  const payloads = processRecurringQueue(auto, list, { today, startCislo, invoices });
+  return { payloads, skipped };
+}

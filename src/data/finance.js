@@ -1156,3 +1156,32 @@ export function promisesDueSignal(promises = [], options = {}) {
   return { overdue, dueSoon, open, done, total: open + done };
 }
 
+/* Extrakce castky z nazvu souboru vydajoveho dokladu - pomucka pri rucnim
+   zadavani vydaju. Hleda cislo pred klicovym slovem nebo za pomlckou/podtrzitkem,
+   ignoruje datove vzory (2026-12-01) aby rok nevypadal jako castka. */
+export function extractAmountFromFilename(filename) {
+  const name = String(filename || "").toLowerCase();
+  if (!name) return null;
+  /* Odstranit datove vzory YYYY-MM-DD a YYYYMMDD - rok/mesic/den nejsou castka */
+  const withoutDates = name
+    .replace(/\d{4}-\d{2}-\d{2}/g, " ")
+    .replace(/\d{8}/g, " ");
+  /* 1) cislo tesne pred menou/jednotkou: 12500czk, 599kc, 100eur, 50usd */
+  const currencyMatch = withoutDates.match(/(\d+(?:[.,]\d{1,2})?)\s*(?:czk|kc|eur|usd)\b/);
+  if (currencyMatch) {
+    const n = Number(currencyMatch[1].replace(",", "."));
+    if (Number.isFinite(n) && n > 0) return n;
+  }
+  /* 2) cislo za pomlckou/podtrzitkem: doklad-599.pdf, scan_1250.50.pdf */
+  const suffixMatch = withoutDates.match(/[-_](\d+(?:[.,]\d{1,2})?)(?:\.|\s|$)/);
+  if (suffixMatch) {
+    const n = Number(suffixMatch[1].replace(",", "."));
+    /* filtr: samostatne 4ciferne cislo muze byt rok nebo mesic - jen kdyz
+       ma desetinnou cast nebo je realne velke */
+    if (Number.isFinite(n) && n > 0 && (suffixMatch[1].includes(".") || suffixMatch[1].includes(",") || n < 100 || n >= 1000 || !/^\d{4}$/.test(suffixMatch[1]))) {
+      return n;
+    }
+  }
+  return null;
+}
+

@@ -25,7 +25,9 @@ import {
   JOB_PHASES,
   readJobsView,
   writeJobsView,
+  wipLimitStatus,
 } from "../data/kanban";
+import { KANBAN_WIP_LIMITS } from "../components/JobsKanban";
 
 function text(value) {
   return value === null || value === undefined ? "" : String(value);
@@ -485,6 +487,24 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
                  do enumu JOB_PHASES, jinak ignorujeme (review views low). */
               const faze = Number(targetPhase);
               if (!Number.isInteger(faze) || faze < 0 || faze >= JOB_PHASES.length) return;
+              /* Soft WIP limit: presun nad limit jen varuje toastem, neblokuje. */
+              const wipLimit = KANBAN_WIP_LIMITS[faze];
+              if (wipLimit) {
+                const wip = wipLimitStatus(jobs, JOB_PHASES, KANBAN_WIP_LIMITS);
+                const row = wip[faze] || { count: 0 };
+                if (row.count + 1 > wipLimit) {
+                  notify(
+                    "Warning: " +
+                      (JOB_PHASES[faze] || "phase") +
+                      " is over WIP limit (" +
+                      (row.count + 1) +
+                      "/" +
+                      wipLimit +
+                      ").",
+                    "error"
+                  );
+                }
+              }
               updateRecord("jobs", id, { faze });
             }}
           />
