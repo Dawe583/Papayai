@@ -663,7 +663,25 @@ export function StoreProvider({ children }) {
        dvakrat na tyz data - mirror a updater pocitaji nezavisle z vlastnich
        vstupu a oba vedou ke stejnemu vysledku. */
     const base = dataRef.current[collection] || [];
-    dataRef.current = { ...dataRef.current, [collection]: change(base) };
+    const changed = { ...dataRef.current, [collection]: change(base) };
+    /* Vlna 37 audit fix - cross-tab DATA LOSS: write do cache byl plny snapshot
+       in-memory stavu. Druhy tab drzi vlastni (starsi) pamet a jeho prvni zapis
+       prepal concurrent zapisy prvniho tabu (overeno e2e: klient vytvoreny
+       v tabu A zmizel po zapisu platby v tabu B). Fix: pred persistenci se
+       in-memory vysledek mergne s aktualne zapsanou cache - mergeCollection
+       je LWW per-id se stejnou semantikou jako server sync. Radky zapsane
+       druhym tabem preziji; konflikt tehoz radku resi zmeneno jako vzdy.
+       Refresh stale UI druheho tabu je separatni problem (bezpecnejsi varianta:
+       data se neztrati, i kdyz UI v druhem tabu zobrazuje starou verzi az do
+       reloadu). */
+    const persisted = readCache(userId);
+    const merged = { ...changed };
+    for (const key of Object.keys(EMPTY)) {
+      const cacheRows = persisted && Array.isArray(persisted[key]) ? persisted[key] : [];
+      if (cacheRows.length === 0 && !Array.isArray(changed[key])) continue;
+      merged[key] = mergeCollection(changed[key] || [], cacheRows);
+    }
+    dataRef.current = merged;
     /* Persistence bezi synchronne z dataRef MIMO React updater (review sync
        high, 2026-11): updaty musi byt ciste funkce - ve StrictMode nebo pri
        opakovanem/zahozenem renderu by writeCache/writeWorkspaceIDB uvnitr
@@ -672,7 +690,7 @@ export function StoreProvider({ children }) {
     ulozitOdolne(dataRef.current, true, userId, epoch);
     setData((prev) => {
       if (epoch !== scopeEpoch.current || scopeUserId.current !== userId) return prev;
-      return { ...prev, [collection]: change(prev[collection] || []) };
+      return { ...prev, [collection]: merged[collection] };
     });
   };
 
