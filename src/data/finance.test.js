@@ -978,3 +978,70 @@ test("clientConcentrationRisk: prazdna data vrati null; stare faktury se nepocit
   ];
   assert.equal(m.clientConcentrationRisk(invoices, [{ id: "c1", jmeno: "Alfa" }], { today: "2026-12-02" }), null);
 });
+
+/* clientAgingAcceleration: eskalace platebniho chovani - linear regrese daysLate. */
+import { clientAgingAcceleration } from "./finance.js";
+
+test("clientAgingAcceleration: eskalujici klient ma worsening trend a kladny slope", () => {
+  const invoices = [
+    { id: "i1", klient: "c1", splatnost: "2026-08-01", zaplaceno: "2026-07-30", castka: 1000 },
+    { id: "i2", klient: "c1", splatnost: "2026-09-01", zaplaceno: "2026-09-06", castka: 1000 },
+    { id: "i3", klient: "c1", splatnost: "2026-10-01", zaplaceno: "2026-10-16", castka: 1000 },
+    { id: "i4", klient: "c1", splatnost: "2026-11-01", zaplaceno: "2026-12-01", castka: 1000 },
+  ];
+  const out = clientAgingAcceleration(invoices, [{ id: "c1", jmeno: "Eskalator" }]);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].trend, "worsening");
+  assert.ok(out[0].slope > 0);
+  assert.ok(out[0].riskScore > 0);
+  assert.equal(out[0].invoiceCount, 4);
+  assert.equal(out[0].clientName, "Eskalator");
+});
+
+test("clientAgingAcceleration: stabilni klient ma stable trend", () => {
+  const invoices = [
+    { id: "i1", klient: "c1", splatnost: "2026-08-01", zaplaceno: "2026-08-05", castka: 1000 },
+    { id: "i2", klient: "c1", splatnost: "2026-09-01", zaplaceno: "2026-09-06", castka: 1000 },
+    { id: "i3", klient: "c1", splatnost: "2026-10-01", zaplaceno: "2026-10-04", castka: 1000 },
+    { id: "i4", klient: "c1", splatnost: "2026-11-01", zaplaceno: "2026-11-05", castka: 1000 },
+  ];
+  const out = clientAgingAcceleration(invoices, [{ id: "c1", jmeno: "Stabilni" }]);
+  assert.equal(out[0].trend, "stable");
+  assert.ok(Math.abs(out[0].slope) < 0.5);
+});
+
+test("clientAgingAcceleration: zlepsujici se klient ma zaporny slope a improving trend", () => {
+  const invoices = [
+    { id: "i1", klient: "c1", splatnost: "2026-08-01", zaplaceno: "2026-08-31", castka: 1000 },
+    { id: "i2", klient: "c1", splatnost: "2026-09-01", zaplaceno: "2026-09-16", castka: 1000 },
+    { id: "i3", klient: "c1", splatnost: "2026-10-01", zaplaceno: "2026-10-08", castka: 1000 },
+    { id: "i4", klient: "c1", splatnost: "2026-11-01", zaplaceno: "2026-11-01", castka: 1000 },
+  ];
+  const out = clientAgingAcceleration(invoices, [{ id: "c1", jmeno: "Zlepsenec" }]);
+  assert.equal(out[0].trend, "improving");
+  assert.ok(out[0].slope < 0);
+  assert.ok(out[0].riskScore < 0);
+});
+
+test("clientAgingAcceleration: nedostatek dat, nezaplacene ignorovany, razeni podle riskScore", () => {
+  const invoices = [
+    { id: "i1", klient: "c1", splatnost: "2026-11-01", zaplaceno: "2026-11-05", castka: 1000 },
+    { id: "i2", klient: "c2", splatnost: "2026-09-01", zaplaceno: "2026-09-01", castka: 1000 },
+    { id: "i3", klient: "c2", splatnost: "2026-10-01", zaplaceno: "2026-10-10", castka: 1000 },
+    { id: "i4", klient: "c2", splatnost: "2026-11-01", zaplaceno: "2026-11-20", castka: 1000 },
+    { id: "i5", klient: "c1", splatnost: "2026-12-15", castka: 500 },
+  ];
+  const out = clientAgingAcceleration(invoices, [
+    { id: "c1", jmeno: "Malovka" },
+    { id: "c2", jmeno: "Eskalator" },
+  ]);
+  assert.equal(out.length, 2);
+  const malovka = out.find((r) => r.clientId === "c1");
+  assert.equal(malovka.trend, "insufficient data");
+  assert.equal(malovka.slope, null);
+  assert.equal(out[0].clientId, "c2");
+  assert.equal(out[0].trend, "worsening");
+  /* prazdne vstupy */
+  assert.deepEqual(clientAgingAcceleration([], []), []);
+  assert.deepEqual(clientAgingAcceleration(null, null), []);
+});

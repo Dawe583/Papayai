@@ -1320,3 +1320,84 @@ export function clientConcentrationRisk(invoices = [], clients = [], options = {
     recommendation,
   };
 }
+
+/* Aging acceleration: linear regrese daysLate v case per klient. Pozitivni
+   slope znamena, ze klient plati kazdou dalsi fakturou pozdeji - nejnebezpecnejsi
+   signal, eskalace typicky konci nezaplacenim. Na rozdil od aging snapshotu
+   (staticky pohled) zachytuje dynamiku zhorsovani.
+   x = poradi zaplacene faktury (0, 1, 2...), y = daysLate vuci splatnosti.
+   Pod 2 zaplacenymi fakturami slope nelze rict - insufficient data.
+   riskScore = slope * confidence (rostouci s poctem vzorku, cap 4 faktury),
+   serazeno od nejvyssiho rizika. */
+export function clientAgingAcceleration(invoices = [], clients = [], options = {}) {
+  const threshold = Number.isFinite(Number(options.threshold))
+    ? Number(options.threshold)
+    : 0.5;
+  const clientById = new Map();
+  for (const client of aktivni(clients)) {
+    if (client && client.id !== undefined && client.id !== null) {
+      clientById.set(String(client.id), client);
+    }
+  }
+  const perClient = new Map();
+  for (const inv of aktivni(invoices)) {
+    if (!inv || !jeZaplacenaFaktura(inv)) continue;
+    const clientId = inv.klient ?? inv.client ?? null;
+    if (clientId === null || clientId === undefined) continue;
+    const due = datumSplatnosti(inv);
+    const paidAt = String(pole(inv, "zaplaceno", "datum", "date", "paidAt") || "").slice(0, 10);
+    if (!due || !paidAt) continue;
+    const daysLate = diffCalendarDays(due, paidAt);
+    if (daysLate === null) continue;
+    const vystaveno = text(pole(inv, "vystaveno", "issued", "issueDate")) || due;
+    const key = String(clientId);
+    if (!perClient.has(key)) perClient.set(key, []);
+    perClient.get(key).push({ vystaveno: String(vystaveno), paidAt, daysLate });
+  }
+  const rows = [];
+  for (const [clientKey, list] of perClient.entries()) {
+    list.sort((a, b) => {
+      const byIssued = a.vystaveno.localeCompare(b.vystaveno);
+      return byIssued !== 0 ? byIssued : a.paidAt.localeCompare(b.paidAt);
+    });
+    const invoiceCount = list.length;
+    const client = clientById.get(clientKey) || null;
+    const clientName = client
+      ? String(client.jmeno || client.name || client.id)
+      : clientKey;
+    const avgDaysLate = Math.round((list.reduce((s, r) => s + r.daysLate, 0) / invoiceCount) * 10) / 10;
+    let slope = null;
+    let trend = "insufficient data";
+    let riskScore = 0;
+    if (invoiceCount >= 2) {
+      /* least squares pres indexy 0..n-1; x je poradi faktury, ne kalendarni cas,
+         aby slope cetl primo "dny navic za fakturu" */
+      const n = invoiceCount;
+      let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+      for (let i = 0; i < n; i++) {
+        sumX += i;
+        sumY += list[i].daysLate;
+        sumXY += i * list[i].daysLate;
+        sumXX += i * i;
+      }
+      const denom = n * sumXX - sumX * sumX;
+      const rawSlope = denom !== 0 ? (n * sumXY - sumX * sumY) / denom : 0;
+      slope = Math.round(rawSlope * 100) / 100;
+      if (slope >= threshold) trend = "worsening";
+      else if (slope <= -threshold) trend = "improving";
+      else trend = "stable";
+      const confidence = Math.min(1, invoiceCount / 4);
+      riskScore = Math.round(slope * confidence * 100) / 100;
+    }
+    rows.push({
+      clientId: clientKey,
+      clientName,
+      slope,
+      avgDaysLate,
+      trend,
+      riskScore,
+      invoiceCount,
+    });
+  }
+  return rows.sort((a, b) => b.riskScore - a.riskScore);
+}

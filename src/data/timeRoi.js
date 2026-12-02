@@ -102,3 +102,59 @@ export function jobsRoiSummary(jobs, invoices, options = {}) {
     jobsBelowTarget,
   };
 }
+
+/* Unbilled sessions leakage: hodiny zaznamenane v sessions, ktere jeste nejsou
+   pokryte zadnou fakturou. Freelancer casto trackuje cas ale zapomene ho
+   prefakturovat - tady vidi kolik penez mu lezi na stole.
+   Heuristika pokryti: zaplacene/nezaplacene faktury navazane na zakazku pocitame
+   jako pokryti proporcionalne - jednoducha aproximace bez line-item granularity. */
+export function unbilledSessionsSummary(jobs, invoices, options = {}) {
+  const hourlyRate = Number.isFinite(options.hourlyRate) && options.hourlyRate > 0 ? options.hourlyRate : 500;
+  const rows = [];
+  let totalUnbilledMinutes = 0;
+  for (const job of Array.isArray(jobs) ? jobs : []) {
+    if (!job || !job.id || job.smazano) continue;
+    const sessions = job.data && Array.isArray(job.data.sessions) ? job.data.sessions : [];
+    const totalMinutes = sessions.reduce((sum, s) => sum + (Number(s && s.minutes) || 0), 0);
+    if (!(totalMinutes > 0)) continue;
+
+    /* Pokryti: faktury na zakazku; cena zakazky je target coverage.
+       Pokud job.cena existuje a faktury ji pokryvaji, sessions jsou 'fakturovane'.
+       Jinak proportionalni odhad unbilled minutes. */
+    const linked = (Array.isArray(invoices) ? invoices : []).filter(
+      (inv) => inv && !inv.smazano && inv.zakazka === job.id
+    );
+    const invoicedTotal = linked.reduce((sum, inv) => sum + Math.abs(Number(inv.castka) || 0), 0);
+    const jobPrice = Number(job.cena) || 0;
+
+    let unbilledMinutes;
+    if (jobPrice > 0 && invoicedTotal >= jobPrice) {
+      /* zakazka plne fakturovana - sessions covered */
+      unbilledMinutes = 0;
+    } else if (invoicedTotal > 0 && jobPrice > 0) {
+      /* castecne - proporcionalni odhad */
+      const coverageRatio = invoicedTotal / jobPrice;
+      unbilledMinutes = Math.round(totalMinutes * (1 - coverageRatio));
+    } else {
+      /* zadna faktura nebo zadna cena - vsechno unbilled */
+      unbilledMinutes = totalMinutes;
+    }
+    if (unbilledMinutes <= 0) continue;
+    totalUnbilledMinutes += unbilledMinutes;
+    rows.push({
+      jobId: job.id,
+      nazev: String(job.nazev || job.name || "Unnamed job"),
+      totalMinutes,
+      unbilledMinutes,
+      estimatedLeakageCzk: Math.round((unbilledMinutes / 60) * hourlyRate),
+    });
+  }
+  rows.sort((a, b) => b.estimatedLeakageCzk - a.estimatedLeakageCzk);
+  return {
+    totalUnbilledMinutes,
+    leakageCzk: rows.reduce((sum, r) => sum + r.estimatedLeakageCzk, 0),
+    byJob: rows,
+    hourlyRateUsed: hourlyRate,
+  };
+}
+

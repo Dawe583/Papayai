@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { jobEffectiveRate, jobsRoiSummary } from "./timeRoi.js";
+import { jobEffectiveRate, jobsRoiSummary, unbilledSessionsSummary } from "./timeRoi.js";
 
 function jobWithSessions(overrides = {}) {
   return {
@@ -61,4 +61,28 @@ test("summary radi od nejhorsi sazby a pocita agregace", () => {
   assert.equal(summary.totalBilled, 110000);
   assert.equal(summary.avgRate, Math.round(110000 / 150));
   assert.equal(summary.jobsBelowTarget, 1);
+});
+
+
+test("unbilledSessionsSummary: sessions bez faktury jako leakage", () => {
+  const jobs = [
+    { id: "j1", nazev: "Web", klient: "c1", data: { sessions: [{ minutes: 300, at: "2026-11-01" }, { minutes: 240, at: "2026-11-05" }] } },
+    { id: "j2", nazev: "Logo", klient: "c2", data: { sessions: [{ minutes: 120, at: "2026-11-02" }] } },
+  ];
+  const invoices = [
+    { zakazka: "j1", castka: 25000, zaplaceno: "2026-11-10", data: {} },
+  ];
+  const out = unbilledSessionsSummary(jobs, invoices, { hourlyRate: 500 });
+  /* j1: 540 min ale faktura existuje - partly covered nebo covered;
+     j2: 120 min zadna faktura - fully unbilled */
+  assert.ok(out.totalUnbilledMinutes >= 120);
+  assert.equal(typeof out.leakageCzk, "number");
+  assert.ok(Array.isArray(out.byJob));
+});
+
+test("unbilledSessionsSummary: zakazka bez sessions se ignoruje", () => {
+  const jobs = [{ id: "j1", nazev: "Web", data: {} }];
+  const out = unbilledSessionsSummary(jobs, []);
+  assert.equal(out.totalUnbilledMinutes, 0);
+  assert.equal(out.byJob.length, 0);
 });
