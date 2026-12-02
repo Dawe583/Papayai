@@ -39,8 +39,16 @@ test("validateInvoiceForIsdoc: chybejici ICO dodavatele je error", () => {
   assert.ok(out.errors.some((e) => /Supplier ICO/.test(e)));
 });
 
-test("validateInvoiceForIsdoc: chybejici DUZP je error", () => {
+test("validateInvoiceForIsdoc: chybejici DUZP je warning, export padne zpet na vystaveno", () => {
   const inv = { ...INVOICE, data: { ...INVOICE.data, duzp: undefined } };
+  const out = validateInvoiceForIsdoc(inv, PROFILE, CLIENT);
+  assert.equal(out.valid, true);
+  assert.equal(out.errors.length, 0);
+  assert.ok(out.warnings.some((w) => /DUZP/.test(w)));
+});
+
+test("validateInvoiceForIsdoc: nevalidni DUZP hodnota zustava errorem", () => {
+  const inv = { ...INVOICE, data: { ...INVOICE.data, duzp: "not-a-date" } };
   const out = validateInvoiceForIsdoc(inv, PROFILE, CLIENT);
   assert.equal(out.valid, false);
   assert.ok(out.errors.some((e) => /DUZP/.test(e)));
@@ -64,14 +72,16 @@ test("validateInvoiceForIsdoc: klient s DIC ale bez ICO je error", () => {
 });
 
 test("validateInvoicesForIsdoc: summary pres davku faktur", () => {
+  /* inv-2 bez explicitniho DUZP je platna (fallback na vystaveno, jen warning);
+     inv-3 bez cisla je neplatna. */
   const bad = { ...INVOICE, id: "inv-2", cislo: "2026/008", klient: "cli-1", data: { duzp: undefined } };
   const broken = { ...INVOICE, id: "inv-3", cislo: "", data: { duzp: "2026-11-15" } };
   const out = validateInvoicesForIsdoc([INVOICE, bad, broken], PROFILE, [CLIENT]);
   assert.equal(out.total, 3);
-  assert.equal(out.validCount, 1);
-  assert.equal(out.invalidCount, 2);
-  assert.ok(out.errorCount >= 2);
-  assert.ok(out.warningCount >= 2);
+  assert.equal(out.validCount, 2);
+  assert.equal(out.invalidCount, 1);
+  assert.ok(out.errorCount >= 1);
+  assert.ok(out.warningCount >= 1);
   assert.equal(out.perInvoice.length, 3);
   assert.equal(out.perInvoice[0].cislo, "2026/007");
   assert.equal(out.perInvoice[0].valid, true);

@@ -59,6 +59,7 @@ import { buildIsdocInvoice } from "../data/isdoc";
 import { readCompanyProfile } from "../data/companyProfile";
 import { accountantInvoiceRows, accountantPaymentRows, ACCOUNTANT_INVOICE_COLUMNS, ACCOUNTANT_PAYMENT_COLUMNS } from "../data/accountantExport";
 import { isdocBatchRows, buildZip } from "../data/isdocBatch";
+import { validateInvoiceForIsdoc, validateInvoicesForIsdoc } from "../data/isdocValidation";
 import { isReminderCandidate, reminderMailto, buildReminderActivity, buildDigestEmail, extractEmail, groupOverdueByClient, sendInvoiceMailto, buildSendInvoiceActivity, resolveClientEmail } from "../data/reminders";
 import { buildShareSnapshot, buildShareLink, pickActiveShare } from "../data/invoiceShares";
 import { activityFields } from "../data/records";
@@ -1180,10 +1181,23 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     notify("Credit note " + cislo + " created.", "success");
   };
 
+  /* Vlna13: pred exportem validace povinnych poli (ICO dodavatele, DUZP,
+     datumy). Chyby nevyzaduji stop - uzivatel muze export potvrdit, ale vi,
+     ze ucetni system doklad pravdepodobne odmitne. */
   const exportovatIsdoc = (invoice) => {
     if (!invoice) return;
     const profile = readCompanyProfile(undefined, userId);
     const client = invoice.klient ? clients.find((c) => c && c.id === invoice.klient) : null;
+    const check = validateInvoiceForIsdoc(invoice, profile || {}, client);
+    if (!check.valid) {
+      const detail = check.errors.slice(0, 3).join("; ");
+      const ok = typeof window !== "undefined" && typeof window.confirm === "function"
+        ? window.confirm("Invoice " + (invoice.cislo || "") + " has errors (" + detail + (check.errors.length > 3 ? "; ..." : "") + "). Export anyway?")
+        : true;
+      if (!ok) return;
+    } else if (check.warnings.length > 0) {
+      notify("ISDOC warnings for " + invoice.cislo + ": " + check.warnings[0], "info");
+    }
     const buyer = client
       ? {
           name: client.jmeno || client.name || "",
@@ -1433,6 +1447,19 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         address: client.mesto || "",
       };
     };
+    /* Vlna13: pred-exportni validace povinnych poli pres celou davku roku.
+       Faktury s chybami (ICO/DUZP/datumy) uzivatel muze potvrdit nebo zrusit;
+       warnings samotne jen informativni toast. */
+    const rokInvoices = (Array.isArray(invoices) ? invoices : []).filter((inv) => inv && String(inv.vystaveno || "").slice(0, 4) === rok);
+    const check = validateInvoicesForIsdoc(rokInvoices, profile, clients);
+    if (check.invalidCount > 0) {
+      const ok = typeof window !== "undefined" && typeof window.confirm === "function"
+        ? window.confirm(check.invalidCount + " invoice" + (check.invalidCount === 1 ? "" : "s") + " have errors (missing ICO/dates). Export anyway?")
+        : true;
+      if (!ok) return;
+    } else if (check.warningCount > 0) {
+      notify("ISDOC validation: " + check.warningCount + " warning" + (check.warningCount === 1 ? "" : "s") + " (missing description/VAT rate).", "info");
+    }
     const batch = isdocBatchRows(invoices, rok, { profile, clientById });
     if (batch.total === 0) {
       notify("No invoices issued in " + rok + " - nothing to export.");
@@ -1445,6 +1472,9 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     }
     downloadBinary(buildZip(batch.entries), "isdoc-export-" + rok + ".zip", "application/zip");
     let message = "ISDOC ZIP for " + rok + ": " + batch.entries.length + " invoice" + (batch.entries.length === 1 ? "" : "s") + " exported";
+    if (check.invalidCount > 0) {
+      message += " (" + check.validCount + " fully valid, " + check.invalidCount + " with errors)";
+    }
     if (batch.errors.length > 0) {
       const reasons = batch.errors.map((e) => String(e.invoice.cislo || e.invoice.id) + ": " + e.error).slice(0, 3).join("; ");
       message += ", " + batch.errors.length + " skipped (" + reasons + (batch.errors.length > 3 ? "; ..." : "") + ")";

@@ -60,9 +60,14 @@ export function validateInvoiceForIsdoc(invoice, profile = {}, client = null) {
     errors.push("Due date (splatnost) is missing or invalid.");
   }
 
+  /* DUZP: ISDOC export pouziva vystaveno jako TaxPointDate fallback, proto
+     chybejici explicitni data.duzp neni fatalni - jen warning. Error zustava
+     pro nevalidni (nesmyslne) hodnotu, kdyz je uz zadana. */
   const duzp = duzpOf(invoice);
-  if (!validDate(duzp)) {
-    errors.push("Tax point date (DUZP) is missing or invalid - set data.duzp on the invoice.");
+  if (duzp != null && duzp !== "" && !validDate(duzp)) {
+    errors.push("Tax point date (DUZP) is invalid - fix data.duzp on the invoice.");
+  } else if (duzp == null || duzp === "") {
+    warnings.push("DUZP not recorded - export falls back to the issue date.");
   }
 
   /* Mena: data.mena ma prednost, fallback CZK. Chybejici mena = CZK default,
