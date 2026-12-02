@@ -12,7 +12,11 @@ function aktivni(arr) {
 
 /* onboardingProgress(data, options)
    data: objekt workspace dat (data.clients, data.jobs, data.invoices, data.payments)
-   options: { dismissed: boolean } - true = uzivatel zavrel kartu, isVisible=false.
+   options: { dismissed: boolean, profile: object } - dismissed true = uzivatel
+   zavrel kartu; profile je company profile z localStorage (cte ho view,
+   modul zustava cisty). Vlna 30 R5#8: krok company-profile je blokujici
+   pro QR platbu i PDF fakturu (bez ICO/IBAN nejde vystavit kompletni
+   fakturu), proto stoji v checklistu hned po prvnim klientovi.
    Vraci kroky, completedCount, totalCount, percentDone, nextStep, isVisible. */
 export function onboardingProgress(data, options = {}) {
   const zdroj = data && typeof data === "object" ? data : {};
@@ -20,6 +24,14 @@ export function onboardingProgress(data, options = {}) {
   const jobs = aktivni(zdroj.jobs);
   const invoices = aktivni(zdroj.invoices);
   const payments = aktivni(zdroj.payments);
+  /* Kompletni profil pro vystaveni faktury: ICO + IBAN jsou povinne na
+     ceske fakture/QR platbe, nazev dodavatele doporuceny. DIČ povinne jen
+     pro platce DPH - neni blokujici pro neplatce. */
+  const profil = options && typeof options.profile === "object" && options.profile ? options.profile : {};
+  const profilHotovy =
+    String(profil.ico || "").trim() !== "" &&
+    String(profil.iban || "").trim() !== "" &&
+    (String(profil.companyName || "").trim() !== "" || String(profil.ownerName || "").trim() !== "");
 
   /* Platba se pocita pouze jako income: vydaj neni dukaz hotoveho obchodu. */
   const incomeCount = payments.filter(
@@ -32,6 +44,12 @@ export function onboardingProgress(data, options = {}) {
       label: "Create your first client",
       done: clients.length > 0,
       count: clients.length,
+    },
+    {
+      id: "company-profile",
+      label: "Fill in company profile (ICO + IBAN)",
+      done: profilHotovy,
+      count: profilHotovy ? 1 : 0,
     },
     {
       id: "job",

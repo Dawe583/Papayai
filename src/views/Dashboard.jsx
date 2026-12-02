@@ -23,6 +23,7 @@ import { weeklyDigest } from "../data/brief.js";
 import { weeklyDigest as weeklyReviewDigest } from "../data/weeklyDigest.js";
 import { MANUAL_CHECKABLE_MONTH_END_IDS, mergeMonthEndState, monthEndChecklist, monthEndStorageKey } from "../data/monthEnd.js";
 import { onboardingProgress } from "../data/onboarding.js";
+import { readCompanyProfile } from "../data/companyProfile.js";
 import { buildFollowUpQueue } from "../data/growth";
 import { money } from "../data/crypto";
 import { invoiceAging, invoicesDueSoon , promisesDueSignal } from "../data/finance";
@@ -127,6 +128,7 @@ const ONBOARDING_DISMISS_KEY = "papayai-onboarding-dismissed";
 /* Kam navigovat pro vytvoreni zaznamu kazdeho kroku. */
 const ONBOARDING_TARGETS = {
   client: { screen: "clients", hint: "Open Clients and add your first client" },
+  "company-profile": { screen: "settings", hint: "Open Settings and fill in your company profile" },
   job: { screen: "jobs", hint: "Open Jobs and add your first job" },
   invoice: { screen: "cash", hint: "Open Cash and create your first invoice" },
   payment: { screen: "cash", hint: "Open Cash and record the payment" },
@@ -432,8 +434,10 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
   }, [onboardingKey]);
   /* Prubeh onboarding checklistu z workspace dat. */
   const onboarding = useMemo(
-    () => onboardingProgress(data, { dismissed: onboardingDismissed }),
-    [data, onboardingDismissed]
+    /* Vlna 30 R5#8: profil se cte z localStorage per userId; zmena v Settings
+       se projevi pri opusteni a navratu na Dashboard (view se remountuje). */
+    () => onboardingProgress(data, { dismissed: onboardingDismissed, profile: readCompanyProfile(undefined, userId) }),
+    [data, onboardingDismissed, userId]
   );
   /* Kde uzivatel vytvori dany zaznam: hint navigace pro next step. */
   const onboardingTarget = useMemo(() => {
