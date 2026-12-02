@@ -1870,3 +1870,51 @@ export function currencyExposureAnalysis(invoices = [], payments = [], options =
     months: 12,
   };
 }
+
+/* Client engagement decay: klient neodchazi najednou - nejdriv klesa velikost
+ zakazek. Prumerna faktura v druhe polovine vztahu vs prvni: pokles >40% je
+ signal k proaktivnimu kontaktu driv nez klient zmizi uplne. Min 4 faktury,
+ jinak je sum - tri male zakazky muzou byt jen nahoda. */
+export function clientEngagementDecay(invoices, clients, options = {}) {
+  const today = options.today || localDate();
+  const list = Array.isArray(invoices) ? invoices : [];
+  const byClient = new Map();
+  for (const inv of list) {
+    if (!inv || inv.smazano) continue;
+    const env = inv.data || inv;
+    const cid = inv.klient || env.klient || (inv.clientId ?? "");
+    const castka = Number(env.castka ?? inv.castka) || 0;
+    const datum = String(env.vystaveno || inv.vystaveno || "").slice(0, 10);
+    if (!cid || castka <= 0 || !datum) continue;
+    if (!byClient.has(cid)) byClient.set(cid, []);
+    byClient.get(cid).push({ castka, datum });
+  }
+  const clientNames = new Map(
+    (Array.isArray(clients) ? clients : []).map((c) => [c.id, c.jmeno || c.name || "Unnamed client"]),
+  );
+  const out = [];
+  for (const [cid, rows] of byClient) {
+    if (rows.length < 4) continue;
+    rows.sort((a, b) => a.datum.localeCompare(b.datum));
+    const half = Math.floor(rows.length / 2);
+    const firstHalf = rows.slice(0, half);
+    const secondHalf = rows.slice(rows.length - half);
+    const avgFirst = firstHalf.reduce((s, r) => s + r.castka, 0) / firstHalf.length;
+    const avgSecond = secondHalf.reduce((s, r) => s + r.castka, 0) / secondHalf.length;
+    if (avgFirst <= 0) continue;
+    const decayPct = Math.round(((avgFirst - avgSecond) / avgFirst) * 100);
+    if (decayPct < 40) continue;
+    out.push({
+      clientId: cid,
+      clientName: clientNames.get(cid) || "Unnamed client",
+      trend: "declining",
+      decayPct,
+      avgFirst: Math.round(avgFirst),
+      avgSecond: Math.round(avgSecond),
+      invoiceCount: rows.length,
+    });
+  }
+  out.sort((a, b) => b.decayPct - a.decayPct);
+  return out;
+}
+

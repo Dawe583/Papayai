@@ -11,7 +11,7 @@ import EmptyState from "../components/EmptyState";
 import ClientForm from "../components/ClientForm";
 import ClientInspector from "../components/ClientInspector";
 import { money, percent } from "../data/format";
-import { clientLifetimeValue } from "../data/finance";
+import { clientEngagementDecay, clientLifetimeValue } from "../data/finance";
 import {
   CLIENT_FILTERS,
   countClientFilters,
@@ -173,6 +173,16 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
     return map;
   }, [invoices, clients]);
 
+  /* Vlna 21 - engagement decay: klesajici velikost zakazek = klient pomalu
+     odchazi. Signal pro proaktivni kontakt driv nez zmizi uplne. */
+  const decayByClientId = useMemo(() => {
+    const map = new Map();
+    for (const row of clientEngagementDecay(invoices, clients)) {
+      map.set(String(row.clientId), row);
+    }
+    return map;
+  }, [invoices, clients]);
+
   const filterCounts = useMemo(
     () => countClientFilters(enrichedClients),
     [enrichedClients]
@@ -308,6 +318,7 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
               const mesto = mestoKlienta(c);
               const hasValue = fin.paidTotal > 0 || fin.unpaidTotal > 0 || fin.jobCount > 0;
               const clv = clvByClientId.get(String(c.id)) || null;
+              const decay = decayByClientId.get(String(c.id)) || null;
               /* aktivni klient s vysokou predikci = vizualne zvyrazneny chip */
               const clvHigh = clv && clv.status === "active" && clv.predictedClv >= 100000;
               return (
@@ -357,6 +368,18 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
                           }
                         >
                           Est. lifetime value {money(clv.predictedClv)}
+                        </span>
+                      ) : null}
+                      {decay ? (
+                        <span
+                          className="ltv-chip ltv-chip--warning"
+                          title={
+                            "Average invoice size down " + decay.decayPct + "%: " +
+                            money(decay.avgFirst) + " -> " + money(decay.avgSecond) +
+                            " across " + decay.invoiceCount + " invoices. Consider a check-in."
+                          }
+                        >
+                          Engagement declining -{decay.decayPct}%
                         </span>
                       ) : null}
                       {!hasValue ? (

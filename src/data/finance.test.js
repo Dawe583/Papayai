@@ -1,7 +1,8 @@
 /* D96/D97 - jednotkove testy pro financni agregace, starnuti faktur a danovou rezervu.
    Cisty node:test + node:assert/strict, zadne externi zavislosti, pouze ASCII. */
 import * as m from "./finance.js";
-import { partialCreditNote, invoiceEffectiveAmount } from "./finance.js";
+import * as fin from "./finance.js";
+import { partialCreditNote, invoiceEffectiveAmount, clientEngagementDecay, } from "./finance.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
@@ -1391,4 +1392,29 @@ test("currencyExposureAnalysis: prazdny stav a zaznamy mimo okno nepadaji", () =
   );
   assert.equal(env.nonCzkShare, 100);
   assert.equal(env.riskLevel, "high");
+});
+
+
+test("clientEngagementDecay: klesajici velikost faktur signalizuje odchod klienta", () => {
+ const invoices = [
+ { id: "i1", klient: "c1", castka: 100000, vystaveno: "2026-01-10", mena: "CZK" },
+ { id: "i2", klient: "c1", castka: 95000, vystaveno: "2026-02-10", mena: "CZK" },
+ { id: "i3", klient: "c1", castka: 40000, vystaveno: "2026-09-10", mena: "CZK" },
+ { id: "i4", klient: "c1", castka: 35000, vystaveno: "2026-11-10", mena: "CZK" },
+ ];
+ const out = clientEngagementDecay(invoices, [{ id: "c1", jmeno: "Firma ABC" }], { today: "2026-12-02" });
+ assert.equal(out.length, 1);
+ assert.equal(out[0].clientId, "c1");
+ assert.equal(out[0].trend, "declining");
+ assert.ok(out[0].decayPct > 50);
+});
+
+test("clientEngagementDecay: stabilni klient nema alert", () => {
+ const invoices = [
+ { id: "i1", klient: "c1", castka: 50000, vystaveno: "2026-01-10", mena: "CZK" },
+ { id: "i2", klient: "c1", castka: 52000, vystaveno: "2026-06-10", mena: "CZK" },
+ { id: "i3", klient: "c1", castka: 51000, vystaveno: "2026-11-10", mena: "CZK" },
+ ];
+ const out = clientEngagementDecay(invoices, [{ id: "c1", jmeno: "Firma ABC" }], { today: "2026-12-02" });
+ assert.equal(out.length, 0);
 });
