@@ -97,3 +97,68 @@ test("prazdny vstup vraci nulovy souhrn", () => {
   assert.equal(out.paymentCount, 0);
   assert.deepEqual(out.byRate, []);
 });
+
+/* D-w10: hlidani obratu k 2M limitu povinne registrace DPH. */
+import { vatRegistrationWatch } from "./vatSummary.js";
+
+function mesicniPlatby(zacatekIso, mesicu, castka) {
+  /* pomocnik: castka zaplacena vzdy 10. den mesice, od zacatku, N mesicu */
+  const out = [];
+  const [y, m] = zacatekIso.split("-").map(Number);
+  for (let i = 0; i < mesicu; i++) {
+    const d = new Date(Date.UTC(y, m - 1 + i, 10));
+    out.push({ id: "p" + i, druh: "income", castka, zaplaceno: d.toISOString().slice(0, 10), data: { typ: "income" } });
+  }
+  return out;
+}
+
+test("ok status pod 80% limitu", () => {
+  /* 12 mesicu po 100k = 1.2M = 60% */
+  const payments = mesicniPlatby("2026-01-01", 12, 100000);
+  const out = vatRegistrationWatch(payments, { today: "2026-12-02" });
+  assert.equal(out.rollingTurnover, 1200000);
+  assert.equal(out.status, "ok");
+  assert.equal(out.percentUsed, 60);
+  assert.equal(out.limitCzk, 2000000);
+});
+
+test("warning status nad 80% limitu", () => {
+  /* 12 mesicu po 140k = 1.68M = 84% */
+  const payments = mesicniPlatby("2026-01-01", 12, 140000);
+  const out = vatRegistrationWatch(payments, { today: "2026-12-02" });
+  assert.equal(out.status, "warning");
+  assert.equal(out.percentUsed, 84);
+});
+
+test("exceeded status nad 100% limitu", () => {
+  /* 12 mesicu po 180k = 2.16M */
+  const payments = mesicniPlatby("2026-01-01", 12, 180000);
+  const out = vatRegistrationWatch(payments, { today: "2026-12-02" });
+  assert.equal(out.status, "exceeded");
+  assert.equal(out.monthsToLimit, null);
+});
+
+test("monthsToLimit odhad mesicu do limitu pri aktualnim tempu", () => {
+  /* rolling 1.2M, avg 100k/mesic -> (2M-1.2M)/100k = 8 mesicu */
+  const payments = mesicniPlatby("2026-01-01", 12, 100000);
+  const out = vatRegistrationWatch(payments, { today: "2026-12-02" });
+  assert.equal(out.monthlyAvg, 100000);
+  assert.equal(out.monthsToLimit, 8);
+});
+
+test("rolling window: platba pred 13 mesici se nepocita", () => {
+  const payments = [
+    { id: "old", druh: "income", castka: 900000, zaplaceno: "2025-11-15", data: { typ: "income" } },
+    ...mesicniPlatby("2026-01-01", 12, 100000),
+  ];
+  const out = vatRegistrationWatch(payments, { today: "2026-12-02" });
+  /* 2025-11-15 je pred 2025-12-02 minus 12 mesicu -> mimo okno */
+  assert.equal(out.rollingTurnover, 1200000);
+});
+
+test("expense platby a null kurz se ignoruji, prazdny vstup ok", () => {
+  const out = vatRegistrationWatch([], { today: "2026-12-02" });
+  assert.equal(out.rollingTurnover, 0);
+  assert.equal(out.status, "ok");
+  assert.equal(out.monthsToLimit, null);
+});

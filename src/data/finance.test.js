@@ -19,6 +19,7 @@ import {
   clientsVelocityRanking,
   clientStatementRows,
   expenseBreakdown,
+  expenseRatioComparison,
   TAX_RESERVE_MODES,
   uhrazenoFaktury,
   checklistStats,
@@ -807,4 +808,53 @@ test("financialIntegrityReport: zdrava data = zadne problemy; smazane ignorovany
   ];
   const report = financialIntegrityReport(invoices, payments);
   assert.equal(report.issueCount, 0);
+});
+
+/* Pausalni vs skutecne vydaje: porovnani metod pro OSVC ve vydajovem pausalu. */
+test("expenseRatioComparison: flat vyhrava pro male skutecne vydaje", () => {
+  const platby = [
+    { typ: "in", castka: 100000, zaplaceno: "2026-03-10", data: {} },
+    { typ: "out", castka: -10000, zaplaceno: "2026-03-05", data: {} },
+  ];
+  const v = expenseRatioComparison(platby, { year: "2026", ratio: 0.6 });
+  assert.equal(v.income, 100000);
+  assert.equal(v.actualExpenses, 10000);
+  assert.equal(v.flatExpenses, 60000);
+  assert.equal(v.taxableBaseFlat, 40000);
+  assert.equal(v.taxableBaseActual, 90000);
+  assert.equal(v.recommendation, "flat");
+  assert.equal(v.taxDiff, Math.round((90000 - 40000) * 0.15));
+  assert.equal(v.breakEvenRatio, 0.1);
+});
+
+test("expenseRatioComparison: actual vyhrava pro velke skutecne vydaje", () => {
+  const platby = [
+    { typ: "in", castka: 100000, zaplaceno: "2026-01-10", data: {} },
+    { typ: "out", castka: -70000, zaplaceno: "2026-02-05", data: {} },
+  ];
+  const v = expenseRatioComparison(platby, { year: "2026", ratio: 0.6 });
+  assert.equal(v.recommendation, "actual");
+  assert.equal(v.taxDiff, Math.round((40000 - 30000) * 0.15));
+  assert.equal(v.breakEvenRatio, 0.7);
+});
+
+test("expenseRatioComparison: nulovy prijem = insufficient-data", () => {
+  const platby = [
+    { typ: "out", castka: -5000, zaplaceno: "2026-02-05", data: {} },
+  ];
+  const v = expenseRatioComparison(platby, { year: "2026" });
+  assert.equal(v.income, 0);
+  assert.equal(v.recommendation, "insufficient-data");
+});
+
+test("expenseRatioComparison: FX platba bez kurzu se preskoci, se zamcenym kurzem pocita", () => {
+  const platby = [
+    { typ: "in", castka: 100000, zaplaceno: "2026-01-10", data: { mena: "CZK" } },
+    { typ: "in", castka: 1000, zaplaceno: "2026-01-11", data: { mena: "EUR" } },
+    { typ: "in", castka: 1000, zaplaceno: "2026-01-12", data: { mena: "EUR", kurzCzk: 25 } },
+    { typ: "in", castka: 999999, zaplaceno: "2025-12-31", data: {} },
+    { typ: "in", castka: 5000, zaplaceno: "2026-01-13", smazano: true, data: {} },
+  ];
+  const v = expenseRatioComparison(platby, { year: "2026", ratio: 0.6 });
+  assert.equal(v.income, 125000);
 });
