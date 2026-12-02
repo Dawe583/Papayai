@@ -264,3 +264,72 @@ test("buildCashForecast: mesicni predplatne ze 31. nedriftuje po unoru na 28.", 
   assert.ok(dates.includes("2026-02-28"), "unor clamp na 28.");
   assert.ok(dates.includes("2026-03-31"), "brezen zpet na 31. - bez driftu");
 });
+
+test("buildCashForecast projects monthly retainer contracts as scheduled income in week buckets", () => {
+  const forecast = buildCashForecast({
+    asOfDate: "2026-11-22",
+    openingBalances: { CZK: 0 },
+    contracts: [
+      { id: "retainer-1", nazev: "Acme retainer", castka: 20000, cyklus: "monthly", zacatek: "2026-11-25", stav: "active", data: { mena: "CZK" } },
+    ],
+  });
+
+  const items = forecast.weeks.flatMap((week) => week.items).filter((item) => item.source === "contract");
+  /* Od 25.11.2026 za 13 tydnu (do 21.2.2027): 25.11, 25.12, 25.1, 25.2? ne - konec horizontu 2027-02-21, tedy 3 vyskyt. */
+  assert.equal(items.length, 3);
+  assert.ok(items.every((item) => item.amount === 20000 && item.classification === "scheduled" && item.currency === "CZK"));
+  assert.equal(items[0].date, "2026-11-25");
+  assert.equal(items[0].label, "Acme retainer");
+  assert.equal(items[0].id, "retainer-1");
+  /* Prvni vyskyt je v tydnu 0, druhy v tydnu 4 (2026-12-20..2026-12-27). */
+  assert.equal(forecast.weeks[0].items.some((item) => item.id === "retainer-1"), true);
+  assert.equal(forecast.weeks[4].items.some((item) => item.id === "retainer-1" && item.date === "2026-12-25"), true);
+  assert.equal(forecast.weeks[0].totals.CZK.scheduled, 20000);
+});
+
+test("buildCashForecast projects yearly contracts only once within the horizon", () => {
+  const forecast = buildCashForecast({
+    asOfDate: "2026-11-22",
+    contracts: [
+      { id: "yearly-1", nazev: "Annual support", klient: "Beta s.r.o.", castka: 120000, cyklus: "yearly", zacatek: "2027-01-10", stav: "active" },
+    ],
+  });
+
+  const items = forecast.weeks.flatMap((week) => week.items).filter((item) => item.source === "contract");
+  assert.equal(items.length, 1);
+  assert.equal(items[0].date, "2027-01-10");
+  assert.equal(items[0].amount, 120000);
+});
+
+test("buildCashForecast ignores inactive, deleted, one-off and incomplete contracts", () => {
+  const forecast = buildCashForecast({
+    asOfDate: "2026-11-22",
+    contracts: [
+      { id: "ended", nazev: "Ended", castka: 1000, cyklus: "monthly", zacatek: "2026-11-25", stav: "ended" },
+      { id: "pending", nazev: "Pending", castka: 1000, cyklus: "monthly", zacatek: "2026-11-25", stav: "pending" },
+      { id: "deleted", nazev: "Deleted", castka: 1000, cyklus: "monthly", zacatek: "2026-11-25", stav: "active", smazano: true },
+      { id: "oneoff", nazev: "One off", castka: 1000, cyklus: "one-off", zacatek: "2026-11-25", stav: "active" },
+      { id: "no-amount", nazev: "Free", castka: 0, cyklus: "monthly", zacatek: "2026-11-25", stav: "active" },
+      { id: "no-date", nazev: "Unscheduled", castka: 1000, cyklus: "monthly", zacatek: null, stav: "active" },
+      { id: "past-end", nazev: "Terminated early", castka: 1000, cyklus: "monthly", zacatek: "2026-11-25", konec: "2026-11-26", stav: "active" },
+    ],
+  });
+
+  const items = forecast.weeks.flatMap((week) => week.items).filter((item) => item.source === "contract");
+  /* past-end: 25.11 je pred koncem 26.11, takze jedna perioda projde; dalsi uz ne. */
+  assert.deepEqual(items.map((item) => item.id), ["past-end"]);
+});
+
+test("buildCashForecast without contracts keeps output identical to before", () => {
+  const input = {
+    asOfDate: "2026-11-22",
+    openingBalances: { CZK: 1000 },
+    invoices: [{ id: "inv", stav: "unpaid", castka: 50, splatnost: "2026-11-24" }],
+    subscriptions: [{ id: "sub", nazev: "Hosting", castka: 10, dalsi: "2026-11-25", data: { cyklus: "monthly", mena: "CZK" } }],
+    estimates: [{ id: "est", label: "X", date: "2026-11-23", amount: 5, direction: "income", currency: "CZK" }],
+  };
+  const without = buildCashForecast(input);
+  const withEmpty = buildCashForecast({ ...input, contracts: [] });
+  assert.deepEqual(withEmpty, without);
+  assert.ok(without.weeks.flatMap((week) => week.items).every((item) => item.source !== "contract"));
+});

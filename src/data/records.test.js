@@ -1638,3 +1638,98 @@ test("bulkDeadlinePatch: merge zachova pole a null/undefined hodnoty ignoruje", 
   assert.equal(patch.priorita, "1");
   assert.equal(patch.text, "Keep me");
 });
+
+/* --- Invariant testy merge/restore (vlna 10) --- */
+
+test("mergeCollection: novejsi serverovy tombstone vyhraje - zaznam se nevzkrisi", () => {
+  /* Symetrie LWW pro smazane radky: tombstone z druheho zarizeni je novejsi
+     nez lokalni aktivni verze, vysledek musi zustat smazano. Jinak by se
+     smazana data po kazdem pullu znovu objevila. */
+  const local = [{ id: "j-1", nazev: "Aktivni lokal", zmeneno: "2026-03-01T10:00:00Z", smazano: false }];
+  const server = [{ id: "j-1", nazev: "Tombstone", zmeneno: "2026-04-01T10:00:00Z", smazano: true }];
+  const merged = mergeCollection(local, server);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].smazano, true, "novejsi tombstone musi vyhrat");
+  /* Opacny smer: starsi serverova aktivni verze nesmi zrusit lokalni smazani. */
+  const localTomb = [{ id: "j-2", zmeneno: "2026-04-01T10:00:00Z", smazano: true }];
+  const serverLive = [{ id: "j-2", nazev: "Stary aktivni", zmeneno: "2026-03-01T10:00:00Z", smazano: false }];
+  const merged2 = mergeCollection(localTomb, serverLive);
+  assert.equal(merged2[0].smazano, true, "starsi aktivni verze nesmi vzkrisit tombstone");
+});
+
+test("mergeCollection: duplicitni id se slouci do jedineho radku, vyhrava novejsi", () => {
+  /* Duplicitni id ve vstupu (serverova migrace, vadny import) nesmi propasovat
+     duplikaty do vystupu - zdvojene radky by se pocitaly dvakrat v agregacich. */
+  const server = [
+    { id: "j-1", nazev: "Starsi duplicita", zmeneno: "2026-01-01T10:00:00Z" },
+    { id: "j-1", nazev: "Novejsi duplicita", zmeneno: "2026-02-01T10:00:00Z" },
+    { id: "j-2", nazev: "Normalni", zmeneno: "2026-01-01T10:00:00Z" },
+  ];
+  const merged = mergeCollection([], server);
+  assert.equal(merged.filter((r) => r && r.id === "j-1").length, 1, "jedno id = jeden radek");
+  assert.equal(merged.find((r) => r.id === "j-1").nazev, "Novejsi duplicita");
+  /* Stejna invarianta pro lokalni stranu. */
+  const localDup = [
+    { id: "j-9", nazev: "Stary lokal", zmeneno: "2026-01-01T10:00:00Z" },
+    { id: "j-9", nazev: "Novy lokal", zmeneno: "2026-03-01T10:00:00Z" },
+  ];
+  const mergedLocal = mergeCollection(localDup, []);
+  assert.equal(mergedLocal.length, 1);
+  assert.equal(mergedLocal[0].nazev, "Novy lokal");
+});
+
+test("mergeCollection: vitezny radek vyhrava atomicky - zamceny FX kurz se nemicha mezi verzemi", () => {
+  /* Faktura v cizi mene ma zamceny kurz k datu vystaveni. LWW porovnava cele
+     radky: kdyz serverova verze vyhraje, musi prenest JEJI data payload komplet
+     (kurzProDatum, kurzCzk, mena) - zadne michani poli z prohravajici verze,
+     jinak by castka a kurz prestaly odpovidat. */
+  const local = [{
+    id: "inv-1",
+    castka: 100,
+    vystaveno: "2026-03-01",
+    zmeneno: "2026-03-01T10:00:00Z",
+    data: { mena: "EUR", kurzProDatum: "2026-03-01", kurzCzk: 25.2, castkaCzk: 2520 },
+  }];
+  const serverRow = {
+    id: "inv-1",
+    castka: 100,
+    vystaveno: "2026-03-01",
+    poznamka: "Upraveno na jinem zarizeni",
+    zmeneno: "2026-03-02T10:00:00Z",
+    data: { mena: "EUR", kurzProDatum: "2026-03-01", kurzCzk: 25.2, castkaCzk: 2520 },
+  };
+  const merged = mergeCollection(local, [serverRow]);
+  assert.equal(merged.length, 1);
+  assert.deepEqual(merged[0], serverRow, "vitezna verze prenese cely radek vcetne FX payloadu");
+  /* A kdyz vyhraje lokal (editace vystaveno), data zustanou lokalni - ne serverova. */
+  const localNewer = [{ ...local[0], vystaveno: "2026-02-15", zmeneno: "2026-03-05T10:00:00Z" }];
+  const merged2 = mergeCollection(localNewer, [serverRow]);
+  assert.deepEqual(merged2[0], localNewer[0]);
+  assert.equal(merged2[0].data.kurzProDatum, "2026-03-01", "kurz zustane zamceny k puvodnimu datu");
+});
+
+test("mergeCollection: vstupni seznamy se nemutuji", () => {
+  /* Merge je cista funkce - mutace vstupu by rozbila React memoizaci a dify
+     v nadrazenem store. */
+  const local = [{ id: "j-1", nazev: "Lokal", zmeneno: "2026-03-01T10:00:00Z" }];
+  const server = [{ id: "j-1", nazev: "Server", zmeneno: "2026-02-01T10:00:00Z" }, { id: "j-2", zmeneno: "2026-01-01T10:00:00Z" }];
+  const localCopy = JSON.parse(JSON.stringify(local));
+  const serverCopy = JSON.parse(JSON.stringify(server));
+  mergeCollection(local, server);
+  assert.deepEqual(local, localCopy);
+  assert.deepEqual(server, serverCopy);
+});
+
+test("buildRestoreOutboxPlan: plan neobsahuje dve polozky pro stejne collection+id", () => {
+  /* Radek oznaceny smazano v zaloze a zaroven pritomny v previous nesmi dostat
+     update i remove zaroven - dvojite mutace by zahlcovaly flush a poradi
+     aplikace by bylo nahodne. */
+  const previous = { clients: [{ id: "c-1", jmeno: "Stary" }] };
+  const restored = { clients: [{ id: "c-1", jmeno: "Stary", smazano: true }] };
+  const serverIds = { clients: new Set(["c-1"]) };
+  const plan = buildRestoreOutboxPlan(previous, restored, ["clients"], serverIds);
+  const keys = plan.map((p) => p.collection + ":" + p.id);
+  assert.deepEqual(keys, [...new Set(keys)], "zadne duplicitni collection+id v planu");
+  assert.equal(plan.length, 1);
+  assert.equal(plan[0].op, "remove", "smazany radek zalohy jde jako jediny remove");
+});

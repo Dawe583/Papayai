@@ -1048,3 +1048,83 @@ test("writeOutbox: selhani persistence se oznami console.warn (quota/private mod
     console.warn = originalWarn;
   }
 });
+
+/* --- Invariant testy row mapping a outboxu (vlna 10) --- */
+
+test("invoices/payments: orphan FK se posila pravdive, nesmi se tise znullifiat", () => {
+  /* Stejna invarianta jako jobs.klient: vazba na neexistujici/zastaraly cil
+     je uzivatelova data. Tise nullifikovana vazba je neopravitelna ztrata -
+     server-side FK constraint je jediny spravny arbit (issue #54). */
+  const inv = toDbRow("invoices", {
+    id: "inv-orph", cislo: "INV-1", zakazka: "j-zmizela", klient: "c-zmizely",
+    castka: 5000, stav: "unpaid", zmeneno: "2026-03-01T10:00:00.000Z",
+  }, { knownIds: { clients: [], jobs: [] } });
+  assert.equal(inv.zakazka, "j-zmizela", "orphan zakazka zustane v rows");
+  assert.equal(inv.klient, "c-zmizely", "orphan klient zustane v rows");
+
+  const pay = toDbRow("payments", {
+    id: "pay-orph", zakazka: "j-neexistuje", castka: 1000, druh: "prijem",
+    zaplaceno: "2026-03-01", zmeneno: "2026-03-01T10:00:00.000Z",
+  }, { knownIds: { jobs: ["j-jiny"] } });
+  assert.equal(pay.zakazka, "j-neexistuje", "orphan zakazka platby se nestripne");
+
+  const dl = toDbRow("deadlines", {
+    id: "d-orph", text: "Ukol", deadline: "2026-04-01", zakazka: "j-gone", klient: "c-gone",
+    zmeneno: "2026-03-01T10:00:00.000Z",
+  }, { knownIds: { clients: [], jobs: [] } });
+  assert.equal(dl.zakazka, "j-gone");
+  assert.equal(dl.klient, "c-gone");
+});
+
+test("payments: orphan vazba data.faktura prezije round-trip i kdyz faktura v kolekci neni", () => {
+  /* Faktura mohla byt smazana na jinem zarizeni nebo import prisel bez ni.
+     Vazba v data payloadu neni FK sloupec, takze ji zadna cast pipeline
+     nesmi stripnout - pro uzivatele je to jedina stopa, ke ktere fature
+     platba patrila. */
+  const payment = {
+    id: "pay-link", castka: 2500, druh: "prijem", zaplaceno: "2026-03-05",
+    data: { faktura: "inv-smazana", mena: "CZK" },
+    smazano: false, zmeneno: "2026-03-05T10:00:00.000Z",
+  };
+  const roundTripped = fromDbRow("payments", toDbRow("payments", payment));
+  assert.equal(roundTripped.data.faktura, "inv-smazana", "orphan faktura link se zachova");
+  assert.equal(roundTripped.data.mena, "CZK", "ostatni data payload se nemichaji");
+});
+
+test("readOutbox: vadny JSON a polozky bez collection/id se zahodi bez vyjimky", () => {
+  /* Korumpovane localStorage (ruční editace, castecny zapis) nesmi shodit
+     boot aplikace - fronta se cte jako prazdna a do ni se nepropaguji
+     zmetky, ktere by pak flush posilal na server. */
+  const storage = memoryStorage();
+  storage.setItem("papayai-outbox-v1", "{{{not json");
+  assert.deepEqual(readOutbox(storage), []);
+
+  storage.setItem("papayai-outbox-v1", JSON.stringify({ notAnArray: true }));
+  assert.deepEqual(readOutbox(storage), []);
+
+  storage.setItem("papayai-outbox-v1", JSON.stringify([
+    { collection: "jobs", id: "j-1", op: "update" },
+    { id: "j-bez-kolekce" },
+    { collection: "jobs" },
+    null,
+    { collection: "jobs", id: "j-2", op: "remove" },
+  ]));
+  const entries = readOutbox(storage);
+  assert.equal(entries.length, 2, "jen validni polozky preziji");
+  assert.deepEqual(entries.map((e) => e.id), ["j-1", "j-2"]);
+});
+
+test("enqueueOutbox: neznama kolekce se zahodi a numericke id se koalescuje se stringovym", () => {
+  /* Kolekce mimo SYNC_TABLES by se nikdy neflushla a hnila by ve fronte
+     vecne - enqueue ji rovnou zahodi. Id v klici je stringove, takze
+     ciselne id z API a textove z UI musi skoncit v jedne polozce, ne ve
+     dvou duplicitnich mutacich. */
+  const unknown = enqueueOutbox([], { collection: "neexistuje", id: "x-1", op: "update" });
+  assert.equal(unknown.length, 0, "neznama kolekce se nezaradi");
+
+  let box = enqueueOutbox([], { collection: "jobs", id: 42, op: "update", record: { id: 42, nazev: "A" } });
+  box = enqueueOutbox(box, { collection: "jobs", id: "42", op: "update", record: { id: "42", nazev: "B" } });
+  assert.equal(box.length, 1, "ciselne a stringove id je jedna mutace");
+  assert.equal(box[0].key, "jobs:42");
+  assert.equal(box[0].record.nazev, "B", "novejsi mutace vyhrava v koalescenci");
+});

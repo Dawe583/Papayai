@@ -715,6 +715,7 @@
 .cash-forecast__chip--invoice { color: var(--accent); }
 .cash-forecast__chip--subscription { color: var(--accent-cyan, var(--accent)); }
 .cash-forecast__chip--estimate { color: var(--warning); }
+.cash-forecast__chip--contract { color: var(--success, var(--accent)); }
 .cash-forecast__open-source {
   min-height: var(--touch);
   padding: 0 var(--s1);

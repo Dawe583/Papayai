@@ -85,12 +85,13 @@ export default function CashForecastPanel({ userId, scopeLoaded, payments, invoi
         payments,
         invoices,
         subscriptions,
+        contracts,
         estimates: inputs.estimates,
       });
     } catch {
       return null;
     }
-  }, [scopeLoaded, inputs, payments, invoices, subscriptions]);
+  }, [scopeLoaded, inputs, payments, invoices, subscriptions, contracts]);
 
   const updateInput = (key, value) => {
     setInputs((current) => ({ ...current, [key]: value }));
@@ -411,7 +412,7 @@ export default function CashForecastPanel({ userId, scopeLoaded, payments, invoi
                                             {contributors.map((contributor) => (
                                               <li key={`${contributor.source}-${contributor.id}-${contributor.date}`}>
                                                 <span className={`cash-forecast__chip cash-forecast__chip--${contributor.sourceKind}`}>
-                                                  {contributor.sourceKind}
+                                                  {contributor.sourceKind === "contract" ? "retainer" : contributor.sourceKind}
                                                 </span>
                                                 <span>{contributor.date}</span>
                                                 <span>{contributor.label}</span>

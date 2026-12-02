@@ -352,3 +352,61 @@ test("syncAppBadge: nastavuje a maze odznak ikony a pohlcuje chyby", async () =>
   assert.equal(syncAppBadge(0, rejectingNav), false);
   await new Promise((r) => setTimeout(r, 10));
 });
+
+/* --- Invariant testy reconcile (vlna 10) --- */
+
+test("reconcileWorkspace: prazdne vstupy vrati kompletni prazdny workspace", () => {
+  /* Kontrakt pro boot: i bez jakychkoliv dat musi vysledek obsahovat vsechny
+     kolekce jako pole - UI a agregace iteruji kolekce bez null-checku. */
+  const merged = reconcileWorkspace(null, null);
+  assert.equal(typeof merged, "object");
+  for (const key of Object.keys(merged)) {
+    assert.deepEqual(merged[key], [], "kolekce " + key + " je prazdne pole");
+  }
+  assert.ok(Object.keys(merged).length > 5, "workspace ma vsechny kolekce, ne jen par");
+  const merged2 = reconcileWorkspace(undefined, undefined);
+  assert.deepEqual(Object.keys(merged2).sort(), Object.keys(merged).sort());
+});
+
+test("reconcileWorkspace: hluboka data radku preziji a vstupy se nemutuji", () => {
+  /* FX payloady, checklisty a sessions ziji v row.data/objektech. Reconcile
+     je posledni brana pred hydrataci store - hluboka data nesmi zplostit
+     ani se ztratit, vstupni struktury se nemutuji (React dify). */
+  const localCache = {
+    jobs: [{
+      id: "j-1", nazev: "Hluboky", zmeneno: "2026-03-01T10:00:00Z",
+      checklist: [{ id: "ch-1", text: "Krok", done: false }],
+      data: { sessions: [{ start: "2026-03-01T09:00:00Z", minutes: 45 }] },
+    }],
+    invoices: [{
+      id: "inv-1", castka: 100, zmeneno: "2026-03-01T10:00:00Z",
+      data: { mena: "EUR", kurzProDatum: "2026-03-01", kurzCzk: 25.2 },
+    }],
+  };
+  const snapshot = JSON.parse(JSON.stringify(localCache));
+  const merged = reconcileWorkspace(localCache, null);
+  assert.deepEqual(localCache, snapshot, "vstup zustava beze zmeny");
+  assert.deepEqual(merged.jobs[0].checklist, snapshot.jobs[0].checklist, "checklist prezije");
+  assert.deepEqual(merged.jobs[0].data.sessions, snapshot.jobs[0].data.sessions, "sessions v data preziji");
+  assert.equal(merged.invoices[0].data.kurzProDatum, "2026-03-01", "zamceny FX kurz prezije");
+});
+
+test("reconcileWorkspace: prijme zaznam z IDB i bez data obalky (raw object)", () => {
+  /* Defenzivni cteni: starsi zaznamy nebo prime test zapisy nemusi mit
+     obalku { updatedAt, data } - reconcile ma zachovat radky v obou tvarech,
+     ne je zahodit jako prazdne IDB. */
+  const bare = {
+    jobs: [{ id: "j-bare", nazev: "Bez obalky", zmeneno: "2026-03-01T10:00:00Z" }],
+  };
+  const mergedBare = reconcileWorkspace(null, bare);
+  assert.equal(mergedBare.jobs.length, 1);
+  assert.equal(mergedBare.jobs[0].id, "j-bare");
+
+  const enveloped = {
+    updatedAt: "2026-03-01T10:00:00Z",
+    data: { jobs: [{ id: "j-env", nazev: "V obalce", zmeneno: "2026-03-01T10:00:00Z" }] },
+  };
+  const mergedEnv = reconcileWorkspace(null, enveloped);
+  assert.equal(mergedEnv.jobs.length, 1);
+  assert.equal(mergedEnv.jobs[0].id, "j-env");
+});

@@ -8,12 +8,12 @@ import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { cisloFaze } from "../data/financeCore";
-import { TAX_RESERVE_MODES, agingReportRows, financialIntegrityReport, clientsVelocityRanking, clientYearlySummary, expenseBreakdown, invoiceAging, taxReserveSummary } from "../data/finance";
+import { TAX_RESERVE_MODES, agingReportRows, financialIntegrityReport, clientsVelocityRanking, clientYearlySummary, expenseBreakdown, expenseRatioComparison, invoiceAging, taxReserveSummary } from "../data/finance";
 import { toCSV, downloadText } from "../data/export";
 import { clientMargins } from "../data/costMargins";
 import { flatTaxSummary } from "../data/flatTax";
 import { amountInCzk } from "../data/invoiceCurrency";
-import { vatQuarterlySummary } from "../data/vatSummary";
+import { vatQuarterlySummary, vatRegistrationWatch } from "../data/vatSummary";
 import { money } from "../data/format";
 import { localDate } from "../data/records";
 import Card from "../components/Card";
@@ -253,6 +253,13 @@ function InsightsForUser({ userId }) {
   /* Rozpad nakladu podle kategorii za aktualni rok: freelancer vidi na prvni
      pohled, jestli zere infra nebo software, a muze kategorizaci dodelat. */
   const rozpadNakladu = useMemo(() => expenseBreakdown(platby), [platby]);
+  /* Pausalni vs skutecne vydaje: porovnani metod pro OSVC. Ratio 0.6 = volna
+     zivnost; freelancer vidi, jestli se mu pausal vyplati, nebo jestli ma
+     vest skutecnou evidenci vydaju. */
+  const porovnaniVydaju = useMemo(
+    () => expenseRatioComparison(platby, { year: localDate().slice(0, 4), ratio: 0.6 }),
+    [platby]
+  );
   /* Leaderboard platebni discipliny: kdo plati nejpomaleji. */
   const velocityRanking = useMemo(
     () => clientsVelocityRanking(klienti, faktury),
@@ -272,6 +279,12 @@ function InsightsForUser({ userId }) {
     const kvartal = Math.floor((Number(dnes.slice(5, 7)) - 1) / 3) + 1;
     return { ...vatQuarterlySummary(platby, rok, kvartal), rok, kvartal };
   }, [platby]);
+
+  /* D-w10: rolling 12m obrat k 2M limitu povinne registrace DPH. */
+  const vatWatch = useMemo(
+    () => vatRegistrationWatch(platby, { today: localDate() }),
+    [platby]
+  );
 
   const pasmaFaktur = useMemo(() => {
     const base = starnutiFaktur.totalUnpaid;
@@ -613,6 +626,48 @@ function InsightsForUser({ userId }) {
             </Card>
           </section>
 
+          {porovnaniVydaju.income > 0 && (
+            <section className="app-section" aria-labelledby="insights-expense-method-title">
+              <div className="app-section-head">
+                <h2 id="insights-expense-method-title">
+                  <Landmark size={20} aria-hidden="true" /> Expense method
+                </h2>
+                <span className="app-kpi-hint">
+                  {porovnaniVydaju.recommendation === "flat" ? "Flat 60% wins" : "Actual expenses win"}
+                </span>
+              </div>
+              <Card subtitle={porovnaniVydaju.income ? "Income " + money(porovnaniVydaju.income) : undefined}>
+                <div className="form-stats" aria-label="Expense method comparison">
+                  <div className="form-stat">
+                    <span className="form-stat__label">Actual expenses</span>
+                    <span className="form-stat__value">{money(porovnaniVydaju.actualExpenses)}</span>
+                  </div>
+                  <div className="form-stat">
+                    <span className="form-stat__label">Flat 60% expenses</span>
+                    <span className="form-stat__value">{money(porovnaniVydaju.flatExpenses)}</span>
+                  </div>
+                  <div className="form-stat">
+                    <span className="form-stat__label">Estimated tax saving</span>
+                    <span
+                      className="form-stat__value"
+                      style={{ color: porovnaniVydaju.taxDiff > 0 ? "var(--accent-cyan)" : "var(--text)" }}
+                    >
+                      {money(porovnaniVydaju.taxDiff)}
+                    </span>
+                  </div>
+                </div>
+                <span className="app-kpi-hint">
+                  {"Break-even ratio: " +
+                    (porovnaniVydaju.breakEvenRatio === null ? "-" : Math.round(porovnaniVydaju.breakEvenRatio * 100) + "%") +
+                    " of income - flat 60% wins while your actual expenses stay below 60%."}
+                </span>
+                <span className="app-kpi-hint">
+                  Estimate for 15% rate, ignores taxpayer credit - verify with accountant.
+                </span>
+              </Card>
+            </section>
+          )}
+
           {integrita.issueCount > 0 ? (
             <section className="app-section" aria-labelledby="insights-integrity-title">
               <div className="app-section-head">
@@ -794,6 +849,69 @@ function InsightsForUser({ userId }) {
               <span className="app-kpi-hint">
                 Q{vatSouhrn.kvartal} {vatSouhrn.rok} · VAT payer estimate - verify with your accountant before filing
               </span>
+            </div>
+            <div className="app-list-item record-item" style={{ marginBottom: "var(--space-3, 12px)" }}>
+              <div className="record-row record-row--embedded" style={{ flexDirection: "column", alignItems: "stretch", gap: 6 }}>
+                <span className="app-list-main record-row__grid record-row__grid--invoice">
+                  <span className="record-row__name">VAT registration watch</span>
+                  <span className="app-kpi-hint">
+                    Rolling 12-month turnover {money(vatWatch.rollingTurnover)} of {money(vatWatch.limitCzk)}
+                  </span>
+                  <span
+                    className="app-list-value record-row__price record-row--end"
+                    style={{
+                      color:
+                        vatWatch.status === "exceeded" || vatWatch.status === "critical"
+                          ? "var(--danger)"
+                          : vatWatch.status === "warning"
+                            ? "var(--warning)"
+                            : "var(--text)",
+                    }}
+                  >
+                    {vatWatch.percentUsed}%
+                  </span>
+                </span>
+                <div
+                  className="progress-track"
+                  role="progressbar"
+                  aria-label={"VAT registration limit usage: " + vatWatch.percentUsed + "%"}
+                  aria-valuenow={Math.min(100, vatWatch.percentUsed)}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className="progress-fill"
+                    style={{
+                      width: Math.min(100, vatWatch.percentUsed) + "%",
+                      background:
+                        vatWatch.status === "exceeded" || vatWatch.status === "critical"
+                          ? "var(--danger)"
+                          : vatWatch.status === "warning"
+                            ? "var(--warning)"
+                            : "var(--accent)",
+                    }}
+                  />
+                </div>
+                {vatWatch.status === "exceeded" ? (
+                  <span className="app-kpi-hint" role="alert" style={{ color: "var(--danger)" }}>
+                    EXCEEDED - register for VAT immediately. Rolling 12-month turnover is over the 2M CZK limit.
+                  </span>
+                ) : vatWatch.status === "critical" ? (
+                  <span className="app-kpi-hint" role="alert" style={{ color: "var(--danger)" }}>
+                    {"Critical - " + vatWatch.percentUsed + "% of CZK 2M limit" +
+                      (vatWatch.monthsToLimit !== null ? " - registration in ~" + Math.ceil(vatWatch.monthsToLimit) + " months at current pace" : "")}
+                  </span>
+                ) : vatWatch.status === "warning" ? (
+                  <span className="app-kpi-hint" role="alert" style={{ color: "var(--warning)" }}>
+                    {"Warning - " + vatWatch.percentUsed + "%" +
+                      (vatWatch.monthsToLimit !== null ? " - registration in ~" + Math.ceil(vatWatch.monthsToLimit) + " months at current pace" : "")}
+                  </span>
+                ) : (
+                  <span className="app-kpi-hint">
+                    {"OK - " + vatWatch.percentUsed + "% of CZK 2M limit"}
+                  </span>
+                )}
+              </div>
             </div>
             {vatSouhrn.paymentCount === 0 ? (
               <EmptyState title="No income this quarter." detail="VAT summary appears after the first payment in this quarter." />

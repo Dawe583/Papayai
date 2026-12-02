@@ -66,6 +66,7 @@ export function buildCashForecast({
   invoices = [],
   subscriptions = [],
   estimates = [],
+  contracts = [],
 } = {}) {
   if (!isCalendarDate(asOfDate)) {
     throw new Error("asOfDate must be a valid date in YYYY-MM-DD format.");
@@ -202,6 +203,52 @@ export function buildCashForecast({
       });
       periods += 1;
       occurrence = advanceSubscriptionDate(date, cycle, periods);
+    }
+  }
+
+  /* Retainer smlouvy (growth contracts): active monthly/yearly smlouva produkuje
+     prijem kotveny na zacatek, iterace anchor-based stejne jako subscriptions.
+     konec smlouvy projekci usekne; posledniFakturace forecast neovlivnuje -
+     forecast planuje prijem, ne fakturaci. */
+  for (const contract of Array.isArray(contracts) ? contracts : []) {
+    if (!contract || contract.smazano) continue;
+    const data = contract.data && typeof contract.data === "object" ? contract.data : {};
+    const stav = String(contract.stav ?? data.stav ?? "active").toLowerCase();
+    if (stav !== "active") continue;
+    const cycle = String(contract.cyklus ?? data.cyklus ?? "monthly").toLowerCase();
+    if (cycle !== "monthly" && cycle !== "yearly") continue;
+    const anchor = dateOnly(contract.zacatek ?? data.zacatek);
+    if (!anchor) continue;
+    const amount = amountOrNull(contract.castka ?? contract.cena ?? data.castka);
+    const currency = currencyOrNull(data.mena || contract.mena || "CZK");
+    if (amount === null || amount === 0) {
+      warn("invalid-contract-amount", contract, currency);
+      continue;
+    }
+    if (!currency) {
+      warn("unsupported-currency", contract, data.mena || contract.mena);
+      continue;
+    }
+    const endDate = dateOnly(contract.konec ?? data.konec);
+    let periods = 0;
+    let occurrence = anchor;
+    while (occurrence < horizonEnd) {
+      if (endDate && occurrence > endDate) break;
+      if (occurrence >= asOfDate) {
+        addItem({
+          id: contract.id ?? null,
+          date: occurrence,
+          label: contract.nazev || contract.klient || data.klient || "Retainer",
+          amount: Math.abs(amount),
+          currency,
+          classification: "scheduled",
+          source: "contract",
+        });
+      }
+      periods += 1;
+      const next = advanceSubscriptionDate(anchor, cycle, periods);
+      if (next <= occurrence) break;
+      occurrence = next;
     }
   }
 

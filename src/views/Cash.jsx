@@ -1835,6 +1835,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         payments={payments}
         invoices={invoices}
         subscriptions={subscriptions}
+        contracts={contracts}
         onOpenInvoice={(invoiceId) => {
           const found = invoices.find((inv) => inv && inv.id === invoiceId);
           if (found) setInvoiceForm({ invoice: found });

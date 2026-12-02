@@ -1073,3 +1073,57 @@ export function financialIntegrityReport(invoices = [], payments = []) {
     issueCount: orphanPayments.length + duplicateNumbers.length + overpaid.length,
   };
 }
+
+/* Pausalni vs skutecne vydaje: porovnani pro OSVC ve vydajovem pausalu
+   (60 % volna zivnost, 80 % remeslna, 40 % nektera povolani, 30 % najem).
+   Danova sazba 15 %, sleva na poplatnika se pro porovnani metod zanedbava
+   - je stejna pro obe metody, takze na relativni vysledek nema vliv.
+   breakEvenRatio = podil skutecnych vydaju na prijmech; pri pausalu nad tuto
+   hodnotu se pausal vyplati, pod ni skutecne vydaje. FX platby bez zamceneho
+   kurzu se preskakuji, smazane zaznamy se ignoruji. */
+export function expenseRatioComparison(payments = [], options = {}) {
+  const year =
+    typeof options.year === "string" && /^\d{4}$/.test(options.year)
+      ? options.year
+      : String(options.year || localDate().slice(0, 4));
+  const ratio = Number.isFinite(options.ratio) && options.ratio >= 0 ? options.ratio : 0.6;
+  let income = 0;
+  let actualExpenses = 0;
+  for (const p of seznam(payments)) {
+    if (!p || p.smazano) continue;
+    const datum = datumPlatby(p);
+    if (!datum || datum.slice(0, 4) !== year) continue;
+    const converted = amountInCzk(p);
+    if (converted === null) continue;
+    if (jeVydaj(p)) {
+      actualExpenses += Math.abs(converted);
+    } else {
+      income += Math.abs(converted);
+    }
+  }
+  income = Math.round(income * 100) / 100;
+  actualExpenses = Math.round(actualExpenses * 100) / 100;
+  const flatExpenses = Math.round(income * ratio * 100) / 100;
+  const taxableBaseActual = Math.max(0, Math.round((income - actualExpenses) * 100) / 100);
+  const taxableBaseFlat = Math.max(0, Math.round((income - flatExpenses) * 100) / 100);
+  const taxActual = taxableBaseActual * 0.15;
+  const taxFlat = taxableBaseFlat * 0.15;
+  const taxDiff = Math.round(Math.abs(taxActual - taxFlat) * 100) / 100;
+  let recommendation = "insufficient-data";
+  if (income > 0) {
+    recommendation = actualExpenses < flatExpenses ? "flat" : "actual";
+  }
+  const breakEvenRatio =
+    income > 0 ? Math.round((actualExpenses / income) * 1000) / 1000 : null;
+  return {
+    income,
+    actualExpenses,
+    flatExpenses,
+    ratio,
+    taxableBaseActual,
+    taxableBaseFlat,
+    taxDiff,
+    recommendation,
+    breakEvenRatio,
+  };
+}
