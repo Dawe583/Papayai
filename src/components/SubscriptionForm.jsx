@@ -10,25 +10,30 @@ function text(value) {
   return value === null || value === undefined ? "" : String(value);
 }
 
-export default function SubscriptionForm({ subscription, onSave, onDelete, onClose }) {
+export default function SubscriptionForm({ subscription, prefill, onSave, onDelete, onClose }) {
   const [values, setValues] = useState(() => {
-    const rawAmount = Number(subscription && subscription.castka);
+    /* W17: prefill z detekce recurring vydaju - jen pro novou subscription,
+       editace zije ciste ze zaznamu. */
+    const pre = !subscription && prefill ? prefill : {};
+    const rawAmount = Number((subscription && subscription.castka) || pre.castka);
     return {
-      nazev: text(subscription && (subscription.nazev || subscription.name)),
+      nazev: text((subscription && (subscription.nazev || subscription.name)) || pre.nazev),
       castka: Number.isFinite(rawAmount) && rawAmount > 0 ? String(rawAmount) : "",
       mena: text(
         (subscription && subscription.data && subscription.data.mena) ||
           (subscription && subscription.mena) ||
+          pre.mena ||
           "CZK"
       ).toUpperCase(),
       cyklus:
         text(
           (subscription && subscription.data && subscription.data.cyklus) ||
-            (subscription && subscription.cyklus)
+            (subscription && subscription.cyklus) ||
+            pre.cyklus
         ) === "yearly"
           ? "yearly"
           : "monthly",
-      dalsi: subscription ? text(subscription.dalsi).slice(0, 10) : localDate(),
+      dalsi: subscription ? text(subscription.dalsi).slice(0, 10) : text(pre.dalsi).slice(0, 10) || localDate(),
       kategorie: text(
         (subscription && subscription.data && subscription.data.kategorie) ||
           (subscription && subscription.kategorie)

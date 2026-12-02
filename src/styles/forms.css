@@ -911,3 +911,27 @@
   accent-color: var(--accent-cyan);
   cursor: pointer;
 }
+
+/* W17: bannery detekce recurring vydaju v sekci Subscriptions. */
+.recurring-detection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.recurring-detection__item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--accent-soft, rgba(80, 140, 255, 0.08));
+  border: 1px solid var(--accent-border, rgba(80, 140, 255, 0.25));
+}
+
+.recurring-detection__text {
+  flex: 1 1 auto;
+  font-size: 0.9rem;
+}

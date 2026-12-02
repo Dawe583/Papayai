@@ -46,8 +46,8 @@ test("kvartal s 2 fakturami generuje spravny pocet files a nazvy Q1-2026-*", () 
   ];
   const out = taxBundleContents(invoices, payments, [CLIENT], PROFILE, { year: 2026, quarter: 1 });
 
-  /* 2x ISDOC XML + KH CSV + income-expenses CSV = 4 soubory. */
-  assert.equal(out.files.length, 4);
+  /* 2x ISDOC XML + KH CSV + income-expenses CSV + summary CSV = 5 souboru. */
+  assert.equal(out.files.length, 5);
   const names = out.files.map((f) => f.name);
   /* Naming konvence Q1-2026-*. */
   for (const name of names) {

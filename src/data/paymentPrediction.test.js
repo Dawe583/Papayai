@@ -29,17 +29,17 @@ test("trend detekce: worsening kdyz novejsi polovina plati pozdeji", () => {
     paidInvoice("2025-01-01", "2025-01-02", { vystaveno: "2024-12-01" }),
     paidInvoice("2025-02-01", "2025-02-02", { vystaveno: "2025-01-05" }),
     paidInvoice("2025-03-01", "2025-03-21", { vystaveno: "2025-02-05" }),
+    paidInvoice("2025-04-01", "2025-04-21", { vystaveno: "2025-03-05" }),
+  ];
+  const pattern = clientPaymentPattern(invoices, "c1");
+  assert.equal(pattern.trend, "worsening");
+
   const improving = [
     paidInvoice("2025-01-01", "2025-01-25", { vystaveno: "2024-12-01" }),
     paidInvoice("2025-02-01", "2025-02-25", { vystaveno: "2025-01-05" }),
     paidInvoice("2025-03-01", "2025-03-01", { vystaveno: "2025-02-05" }),
     paidInvoice("2025-04-01", "2025-04-01", { vystaveno: "2025-03-05" }),
   ];
-  const back = clientPaymentPattern(improving, "c1");
-  const improving = invoices.map((inv) => ({
-    ...inv,
-    zaplaceno: inv.splatnost.slice(0, 8) + "01",
-  }));
   const back = clientPaymentPattern(improving, "c1");
   assert.equal(back.trend, "improving");
 

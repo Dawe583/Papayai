@@ -1,5 +1,7 @@
 import { advanceSubscriptionDate } from "./records.js";
 import { invoiceRemainingInOwnCurrency } from "./bankReconciliation.js";
+import { clientPaymentPattern, predictedPaymentDate } from "./paymentPrediction.js";
+
 
 const DAYS_PER_WEEK = 7;
 const FORECAST_WEEKS = 13;
@@ -117,6 +119,19 @@ export function buildCashForecast({
     if (!date) warn("payment-invalid-date", payment);
     else if (date >= asOfDate) warn("payment-after-opening-balance", payment);
   }
+  /* Platebni predikce per klient: zaplacene faktury v seznamu davaji
+     historii platebni discipliny. Neprazdne predikce posouvaji scheduled
+     prijem z idealni splatnosti na realisticky den zaplaceni - klient
+     platci konzistentne 20 dni po splatnosti jinak forecast lhal. */
+  const patternCache = new Map();
+  const patternFor = (clientId) => {
+    const key = clientId === undefined || clientId === null ? "" : String(clientId);
+    if (!patternCache.has(key)) {
+      patternCache.set(key, clientPaymentPattern(invoices, clientId));
+    }
+    return patternCache.get(key);
+  };
+
 
   for (const invoice of Array.isArray(invoices) ? invoices : []) {
     if (!invoice || invoice.smazano || !isUnpaidInvoice(invoice)) continue;
@@ -129,6 +144,15 @@ export function buildCashForecast({
       warn("overdue-invoice", invoice);
       continue;
     }
+    /* Klient s medium+ confidence historii: scheduled prijem planujeme na
+       predikovane datum zaplaceni, ne na idealni splatnost. Predikce mimo
+       horizont nebo pred asOf = faktura z okna vypada stejne jako splatnost
+       mimo horizont. */
+    const pattern = patternFor(invoice.klient);
+    const predicted = pattern ? predictedPaymentDate(invoice, pattern) : null;
+    const effective = dateOnly(predicted) || date;
+    if (effective < asOfDate) continue;
+    if (effective >= horizonEnd) continue;
     if (date >= horizonEnd) continue;
     const amount = amountOrNull(invoice.castka);
     const currency = currencyOrNull(invoice.mena || (invoice.data && invoice.data.mena) || "CZK");
@@ -149,7 +173,7 @@ export function buildCashForecast({
     if (scheduled <= 0) continue;
     addItem({
       id: invoice.id ?? null,
-      date,
+      date: effective,
       label: invoice.cislo || invoice.popis || "Invoice",
       amount: scheduled,
       currency,

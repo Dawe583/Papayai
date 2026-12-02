@@ -8,7 +8,7 @@ import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { cisloFaze } from "../data/financeCore";
-import { TAX_RESERVE_MODES, agingReportRows, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, expenseRatioComparison, invoiceAging, taxReserveSummary } from "../data/finance";
+import { TAX_RESERVE_MODES, agingReportRows, clientAgingAcceleration, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, expenseRatioComparison, invoiceAging, taxReserveSummary } from "../data/finance";
 import { toCSV, downloadText } from "../data/export";
 import { numberingGaps } from "../data/invoiceNumbering";
 import { clientMargins, deductibleExpenseSummary } from "../data/costMargins";
@@ -19,6 +19,7 @@ import { jobsRoiSummary } from "../data/timeRoi";
 import { vatQuarterlySummary, vatRegistrationWatch } from "../data/vatSummary";
 import { khExportRows, khExportCsv } from "../data/khExport";
 import { buildKhXml } from "../data/khXml";
+import { taxBundleContents } from "../data/taxBundle";
 import { readCompanyProfile } from "../data/companyProfile";
 import { money } from "../data/format";
 import { localDate } from "../data/records";
@@ -300,6 +301,17 @@ function InsightsForUser({ userId }) {
     () => clientsVelocityRanking(klienti, faktury),
     [klienti, faktury]
   );
+  /* Aging acceleration: klient co plati cim dal pozdeji je nebezpecnejsi
+     nez klient co plati pomalu ale stabilne. Mapa clientId -> trend. */
+  const agingAccel = useMemo(
+    () => clientAgingAcceleration(faktury, klienti),
+    [faktury, klienti]
+  );
+  const accelByClient = useMemo(() => {
+    const map = new Map();
+    for (const row of agingAccel) map.set(String(row.clientId), row);
+    return map;
+  }, [agingAccel]);
   /* Vlna 16: koncentracni riziko klientu - jeden dominantni klient nad 50 %
      prijmu znamena obri riziko pri jeho ztrate a potencionalne svarc-system
      problematiku. Zobrazuje se jako alert karta v prehledu. */
@@ -491,10 +503,37 @@ function InsightsForUser({ userId }) {
                 <span className="expense-row__share app-kpi-hint">
                   {row.lateShare > 0 ? row.lateShare + "% late" : "on time"}
                 </span>
+                {(() => {
+                  const accel = accelByClient.get(String(row.clientId));
+                  if (!accel || accel.trend === "insufficient data") return null;
+                  const color =
+                    accel.trend === "worsening"
+                      ? accel.riskScore >= 5
+                        ? "var(--danger)"
+                        : "var(--warning)"
+                      : accel.trend === "improving"
+                        ? "var(--accent)"
+                        : undefined;
+                  return (
+                    <span
+                      className="app-kpi-hint"
+                      style={{ color, fontWeight: accel.trend === "worsening" ? 600 : undefined, whiteSpace: "nowrap" }}
+                      title={
+                        accel.trend === "worsening"
+                          ? "Payment behavior deteriorating: +" + accel.slope + " days per invoice"
+                          : accel.trend === "improving"
+                            ? "Payment behavior improving: " + accel.slope + " days per invoice"
+                            : "Payment behavior stable over time"
+                      }
+                    >
+                      {accel.trend}
+                    </span>
+                  );
+                })()}
               </div>
             ))}
             <span className="app-kpi-hint">
-              Slowest payers first - consider shorter payment terms or deposits for the top rows.
+              Slowest payers first - consider shorter payment terms or deposits for the top rows. Trend shows payment behavior change over time.
             </span>
           </div>
         </section>
@@ -1148,6 +1187,45 @@ function InsightsForUser({ userId }) {
                 }}
               >
                 Export KH XML
+              </button>
+              <button
+                type="button"
+                className="record-action"
+                title="Kvartalni danovy bundle: ISDOC XML faktur, KH CSV a income/expense CSV najednou"
+                onClick={async () => {
+                  /* Vlna 17: ctvrtletni danovy bundle pro uctni/DPH priznani.
+                     Vsechny soubory kvartalu najednou jako samostatne stahnuti
+                     (ne zip) - postupne se zpozdenim kvuli browser burst
+                     limitu, stejny pattern jako bulk remindry v Cash. */
+                  const profile = readCompanyProfile(undefined, userId) || {};
+                  const bundle = taxBundleContents(faktury, platby, klienti, profile, {
+                    quarter: khExport.quarter,
+                    year: khExport.year,
+                  });
+                  if (!bundle.files.length) return;
+                  const ok = typeof window !== "undefined" && typeof window.confirm === "function"
+                    ? window.confirm(
+                        "Export tax bundle for " + bundle.summary.quarterLabel + ": " +
+                          bundle.files.length + " file" + (bundle.files.length === 1 ? "" : "s") +
+                          " (" + bundle.summary.invoiceCount + " invoice" + (bundle.summary.invoiceCount === 1 ? "" : "s") +
+                          ", " + money(bundle.summary.totalRevenue) + " revenue). Download now?"
+                      )
+                    : true;
+                  if (!ok) return;
+                  for (const file of bundle.files) {
+                    downloadText(file.content, file.name, file.mime + ";charset=utf-8");
+                    /* Download burst limit prohlizece - pauza mezi soubory. */
+                    await new Promise((r) => setTimeout(r, 400));
+                  }
+                  notify(
+                    "Tax bundle " + bundle.summary.quarterLabel + ": " +
+                      bundle.files.length + " file" + (bundle.files.length === 1 ? "" : "s") + " downloaded (" +
+                      bundle.summary.invoiceCount + " invoice" + (bundle.summary.invoiceCount === 1 ? "" : "s") + ").",
+                    "success"
+                  );
+                }}
+              >
+                Export tax bundle (Q{khExport.quarter} {khExport.year})
               </button>
               <span className="app-kpi-hint">
                 Q{vatSouhrn.kvartal} {vatSouhrn.rok} · VAT payer estimate - verify with your accountant before filing

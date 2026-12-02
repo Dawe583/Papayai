@@ -52,6 +52,7 @@ import { resolveNextInvoiceNumber, parseInvoiceNumberSeries } from "../data/invo
 import {
   invoiceAging, buildCreditNote, applyDepositDeduction, recurringExpenseForecast, cashFlowStressTest } from "../data/finance";
 import { recurringInvoiceQueue, buildRecurringInvoice, processRecurringQueue, autoIssueDueInvoices } from "../data/recurringInvoices";
+import { detectRecurringExpenses } from "../data/recurringDetection";
 import { jobAutoAdvancePatch } from "../data/kanban";
 import { getSupabase } from "../data/client";
 import { fioImportNow } from "../data/fio";
@@ -687,6 +688,16 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
      zdrzovani. Vyber prezije rerender, resetuje se po batch akci. */
   const [vybraneFaktury, setVybraneFaktury] = useState(() => new Set());
   const [subscriptionForm, setSubscriptionForm] = useState(null);
+  /* W17: dismissnute detekce recurring vydaju - uzivatel nechce navrh,
+     pamatujeme trvale v localStorage, klic popis+castka. */
+  const RECURRING_DISMISS_KEY = "papayai:recurringDismissed";
+  const [recurringDismissed, setRecurringDismissed] = useState(() => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(RECURRING_DISMISS_KEY) || "[]"));
+    } catch {
+      return new Set();
+    }
+  });
   const [qrInvoice, setQrInvoice] = useState(null);
   const [csvOpen, setCsvOpen] = useState(false);
   const [csvImportUndoBatches, setCsvImportUndoBatches] = useState([]);
@@ -828,6 +839,39 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   /* Forecast splatek predplatneho: kolik burnu uteci v nasledujicich 30 dnech
      a jak vypada schedule - freelancer planuje cashflow dopredu. */
   const subsForecast = useMemo(() => recurringExpenseForecast(subscriptions), [subscriptions]);
+  /* W17: detekce recurring vydaju z plateb, filtr dismissnutych navrhu.
+     Klic identity navrhu: popis + zaokrouhlena castka. */
+  const recurringKlic = (d) => d.description + "|" + Math.round(d.amount);
+  const recurringNavrhy = useMemo(
+    () => detectRecurringExpenses(payments, subscriptions).filter((d) => !recurringDismissed.has(recurringKlic(d))),
+    [payments, subscriptions, recurringDismissed]
+  );
+  const dismissRecurring = (d) => {
+    setRecurringDismissed((prev) => {
+      const next = new Set(prev);
+      next.add(recurringKlic(d));
+      try {
+        localStorage.setItem(RECURRING_DISMISS_KEY, JSON.stringify([...next]));
+      } catch {
+        /* localStorage plny/nedostupny - dismiss zustane jen ve state */
+      }
+      return next;
+    });
+  };
+  /* Predvyplneny formular nove subscription z detekce: dalsi platba mesic
+     po poslednim videnem vydaji. */
+  const pridatZdetekce = (d) => {
+    const base = d.lastSeen || dnes;
+    const dt = new Date(base + "T00:00:00");
+    if (d.frequency === "yearly") dt.setFullYear(dt.getFullYear() + 1);
+    else dt.setMonth(dt.getMonth() + 1);
+    const dalsi = dt.toISOString().slice(0, 10);
+    const nazev = d.description.replace(/\b\w/g, (c) => c.toUpperCase());
+    setSubscriptionForm({
+      subscription: null,
+      prefill: { nazev, castka: String(d.amount), mena: d.currency, cyklus: d.frequency, dalsi },
+    });
+  };
 
   const ulozitPredplatne = (fields) => {
     if (subscriptionForm.subscription) {
@@ -2336,6 +2380,36 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           </div>
         </div>
 
+        {/* W17: bannery detekovanych recurring vydaju - jednim kliknutim
+            predvyplni formular nove subscription, dismiss je trvaly. */}
+        {recurringNavrhy.length > 0 ? (
+          <div className="recurring-detection" role="status">
+            {recurringNavrhy.map((d) => (
+              <div className="recurring-detection__item" key={recurringKlic(d)}>
+                <span className="recurring-detection__text">
+                  Detected recurring: {d.description} {money(d.amount, d.currency)}/
+                  {d.frequency === "yearly" ? "year" : "month"} ({d.occurrences}x)
+                </span>
+                <Button
+                  size="small"
+                  variant="contained"
+                  onClick={() => pridatZdetekce(d)}
+                >
+                  Add as subscription
+                </Button>
+                <button
+                  type="button"
+                  className="record-action"
+                  aria-label={"Dismiss detection " + d.description}
+                  onClick={() => dismissRecurring(d)}
+                >
+                  Dismiss
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : null}
+
         {subscriptions.length === 0 ? (
           <EmptyState
             title="No subscriptions yet."
@@ -2433,6 +2507,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       {subscriptionForm ? (
         <SubscriptionForm
           subscription={subscriptionForm.subscription}
+          prefill={subscriptionForm.prefill || null}
           onSave={ulozitPredplatne}
           onDelete={smazatPredplatne}
           onClose={() => setSubscriptionForm(null)}
