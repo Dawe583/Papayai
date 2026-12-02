@@ -1220,7 +1220,8 @@ export function cashFlowStressTest(payments = [], options = {}) {
     return { runwayMonths: null, monthlyExpenses: 0, status: "safe", survivalDate: null, balanceCzk };
   }
 
-  const runwayMonths = Math.round((balanceCzk / monthlyExpenses) * 10) / 10;
+  /* Zaporna balance nema smysl jako zaporny runway - uz jsi v minusu, runway je 0. */
+  const runwayMonths = Math.max(0, Math.round((balanceCzk / monthlyExpenses) * 10) / 10);
   /* survival date = dnes + runway mesicu */
   const d = new Date(today + "T12:00:00");
   d.setMonth(d.getMonth() + Math.floor(runwayMonths));

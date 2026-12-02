@@ -15,7 +15,8 @@ function normalizedPopis(popis) {
 
 function jeVydajovaPlatba(p) {
   if (!p || p.smazano) return false;
-  const typ = String((p.data && p.data.typ) || "").toLowerCase();
+  /* Fallback top-level druh: starsi/importovana data nemusi mit data envelope. */
+  const typ = String((p.data && p.data.typ) || p.druh || "").toLowerCase();
   if (typ === "expense") return true;
   if (typ === "income") return false;
   return Number(p.castka) < 0;
@@ -60,13 +61,13 @@ export function detectRecurringExpenses(payments, existingSubscriptions, options
   const skupiny = new Map();
   for (const p of list) {
     if (!jeVydajovaPlatba(p)) continue;
-    const popis = normalizedPopis((p.data && p.data.popis) || "");
+    const popis = normalizedPopis((p.data && p.data.popis) || p.popis || "");
     if (!popis) continue;
     const castka = Math.abs(Number(p.castka));
     if (!Number.isFinite(castka) || castka === 0) continue;
     const datum = String(p.zaplaceno || "").slice(0, 10);
     if (!datum) continue;
-    const mena = String((p.data && p.data.mena) || "CZK").toUpperCase();
+    const mena = String((p.data && p.data.mena) || p.mena || "CZK").toUpperCase();
     if (!skupiny.has(popis)) skupiny.set(popis, []);
     skupiny.get(popis).push({ castka, datum, mena });
   }
