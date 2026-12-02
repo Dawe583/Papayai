@@ -17,6 +17,7 @@ import { deductibleAnnualReport } from "../data/deductibleReport";
 import { clientMargins, deductibleExpenseSummary } from "../data/costMargins";
 import { DEFAULT_BUDGETS, budgetStatus } from "../data/budgets";
 import { flatTaxSummary } from "../data/flatTax";
+import { flatVsActualComparison } from "../data/flatVsActual";
 import { insuranceAdvanceEstimate } from "../data/socialHealth";
 import { amountInCzk } from "../data/invoiceCurrency";
 import { jobsRoiSummary } from "../data/timeRoi";
@@ -272,6 +273,13 @@ function InsightsForUser({ userId }) {
     const mesic = Math.max(1, Math.min(12, Number(dnes.slice(5, 7)) || 1));
     return flatTaxSummary(platby, { modeId: taxMode, year: rok, elapsedMonths: mesic });
   }, [platby, taxMode]);
+  /* R5#4 vlna 27: porovnani pausalni dan vs bezny rezim (60% vydajovy
+     pausal nebo skutecne vydaje). Zobrazuje se jen v pausalnim rezimu -
+     tam rozhodnuti "zustat / vystoupit" dava smysl. Orientacni odhad. */
+  const pausalniPorovnani = useMemo(() => {
+    if (!pausalni) return null;
+    return flatVsActualComparison(platby, { year: pausalni.year });
+  }, [platby, pausalni]);
   /* V13: ROI casoveho trackingu - efektivni hodinova sazba per zakazka
      proti cilove sazbe. Jen zakazky se sessions i prijmy. */
   const timeRoi = useMemo(() => jobsRoiSummary(jobs, faktury), [jobs, faktury]);
@@ -1118,6 +1126,43 @@ function InsightsForUser({ userId }) {
                       <span className="app-kpi-hint" role="alert" style={{ color: "var(--danger)" }}>
                         Income over 2M CZK - flat tax regime is not available this year.
                       </span>
+                    )}
+                    {pausalniPorovnani && pausalniPorovnani.flatAnnualCzk !== null && (
+                      <div className="form-stats" aria-label="Flat tax versus standard taxation comparison" style={{ marginTop: "var(--space-2, 8px)" }}>
+                        <div className="form-stat">
+                          <span className="form-stat__label">Flat tax / year</span>
+                          <span className="form-stat__value">{money(pausalniPorovnani.flatAnnualCzk)}</span>
+                        </div>
+                        <div className="form-stat">
+                          <span className="form-stat__label">Standard best / year</span>
+                          <span className="form-stat__value">{money(pausalniPorovnani.standard.bestTotalCzk)}</span>
+                        </div>
+                        <div className="form-stat">
+                          <span className="form-stat__label">Verdict</span>
+                          <span
+                            className="form-stat__value"
+                            style={{
+                              color:
+                                pausalniPorovnani.verdict === "flat-cheaper"
+                                  ? "var(--success)"
+                                  : pausalniPorovnani.verdict === "standard-cheaper"
+                                    ? "var(--warning)"
+                                    : "var(--text)",
+                            }}
+                          >
+                            {pausalniPorovnani.verdict === "flat-cheaper"
+                              ? "Flat saves " + money(pausalniPorovnani.savingCzk)
+                              : pausalniPorovnani.verdict === "standard-cheaper"
+                                ? "Standard saves " + money(Math.abs(pausalniPorovnani.savingCzk))
+                                : "Even"}
+                          </span>
+                        </div>
+                        <span className="app-kpi-hint">
+                          {"Standard = income tax + social + health with " +
+                            (pausalniPorovnani.standard.bestKind === "flat-expense" ? "60% flat-rate expenses" : "actual expenses " + money(pausalniPorovnani.actualExpenses)) +
+                            " - rough estimate, verify with your accountant."}
+                        </span>
+                      </div>
                     )}
                   </div>
                 )}

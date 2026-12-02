@@ -430,6 +430,37 @@
 select { color-scheme: dark; }
 [data-theme="light"] select { color-scheme: light; }
 
+/* Overflow menu sekundarnich akci faktury (ISDOC, dobropisy). Absolutne
+   pozadovany panel nad radkem, z-index podle stacking contextu karty. */
+.invoice-actions-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-2, 0 8px 24px rgba(0, 0, 0, 0.4));
+}
+.invoice-actions-menu__item {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.invoice-actions-menu__item:hover { background: var(--surface-3, var(--border)); }
+
 .record-form__actions { flex-wrap: wrap; row-gap: var(--s1); }
 .record-form__confirm {
   flex: 1 1 100%;

@@ -706,6 +706,9 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     }
   });
   const [qrInvoice, setQrInvoice] = useState(null);
+  /* R5#15 vlna 27: overflow menu pro sekundarni akce faktury. Jine reseni
+     nez 7 tlacitek na radku - primarni zustanou videt, zbytek v "More". */
+  const [otevreneAkcniMenu, setOtevreneAkcniMenu] = useState(null);
   const [csvOpen, setCsvOpen] = useState(false);
   const [csvImportUndoBatches, setCsvImportUndoBatches] = useState([]);
   const [reportOpen, setReportOpen] = useState(false);
@@ -1597,6 +1600,18 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   /* Guard se cisti az po renderu, ve kterem store uz prvni zapis zna -
      nechat ho naplneny naporad by zablokovalo opakovane oznaceni po
      zruseni zaplacenosti (review views medium). */
+  /* Click mimo overflow menu ho zavre - jinak by zustalo viset pri kliku jinam. */
+  useEffect(() => {
+    if (!otevreneAkcniMenu) return undefined;
+    const zavri = (event) => {
+      if (!(event.target instanceof Element) || !event.target.closest(".invoice-actions-overflow")) {
+        setOtevreneAkcniMenu(null);
+      }
+    };
+    document.addEventListener("click", zavri);
+    return () => document.removeEventListener("click", zavri);
+  }, [otevreneAkcniMenu]);
+
   useEffect(() => {
     paidInFlight.current.clear();
   }, [payments, invoices]);
@@ -2529,34 +2544,6 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                   <button
                     type="button"
                     className="record-action"
-                    onClick={() => exportovatIsdoc(f)}
-                    aria-label={"ISDOC export for " + nazev}
-                  >
-                    ISDOC
-                  </button>
-                  {castka(f) > 0 ? (
-                    <button
-                      type="button"
-                      className="record-action"
-                      onClick={() => vytvoritDobropis(f)}
-                      aria-label={"Create credit note for " + nazev}
-                    >
-                      Credit note
-                    </button>
-                  ) : null}
-                  {castka(f) > 0 && effectiveF > 0 ? (
-                    <button
-                      type="button"
-                      className="record-action"
-                      onClick={() => vytvoritPartialCredit(f)}
-                      aria-label={"Issue partial credit for " + nazev}
-                    >
-                      Partial credit
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    className="record-action"
                     onClick={() => odeslatFakturu(f)}
                     aria-label={"Send invoice by e-mail: " + nazev}
                   >
@@ -2582,6 +2569,64 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                       Mark paid
                     </button>
                   ) : null}
+                  {/* R5#15: sekundarni akce (ISDOC, dobropisy) v overflow menu -
+                      sedm tlacitek na radku tlacilo data sloupcu na necitelnost. */}
+                  <span className="invoice-actions-overflow" style={{ position: "relative", display: "inline-flex" }}>
+                    <button
+                      type="button"
+                      className="record-action"
+                      aria-label={"More actions for " + nazev}
+                      aria-expanded={otevreneAkcniMenu === f.id}
+                      aria-haspopup="menu"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setOtevreneAkcniMenu((prev) => (prev === f.id ? null : f.id));
+                      }}
+                    >
+                      More
+                    </button>
+                    {otevreneAkcniMenu === f.id ? (
+                      <span className="invoice-actions-menu" role="menu">
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="invoice-actions-menu__item"
+                          onClick={() => {
+                            setOtevreneAkcniMenu(null);
+                            exportovatIsdoc(f);
+                          }}
+                        >
+                          ISDOC export
+                        </button>
+                        {castka(f) > 0 ? (
+                          <button
+                            type="button"
+                            role="menuitem"
+                            className="invoice-actions-menu__item"
+                            onClick={() => {
+                              setOtevreneAkcniMenu(null);
+                              vytvoritDobropis(f);
+                            }}
+                          >
+                            Credit note
+                          </button>
+                        ) : null}
+                        {castka(f) > 0 && effectiveF > 0 ? (
+                          <button
+                            type="button"
+                            role="menuitem"
+                            className="invoice-actions-menu__item"
+                            onClick={() => {
+                              setOtevreneAkcniMenu(null);
+                              vytvoritPartialCredit(f);
+                            }}
+                          >
+                            Partial credit
+                          </button>
+                        ) : null}
+                      </span>
+                    ) : null}
+                  </span>
                   </div>
                 </div>
               );
