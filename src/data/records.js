@@ -125,9 +125,9 @@ function casZmeny(row) {
    se pri merge zahodi - jinak by zapis ve druhem tabu resuscitoval smazana
    data. Radky pritomne v cache resi LWW jako vzdy; radky vznikle po wipu
    preziji. wipeTs null/0/NaN = zadny wipe, chovani identicke mergeCollection. */
-export function mergeCollectionWipeAware(local, server, wipeTs) {
+export function mergeCollectionWipeAware(local, server, wipeTs, options = {}) {
   const threshold = Number.isFinite(wipeTs) ? wipeTs : 0;
-  if (threshold <= 0) return mergeCollection(local, server);
+  if (threshold <= 0) return mergeCollection(local, server, options);
   const serverIds = new Set(
     seznam(server)
       .filter((row) => row && row.id != null)
@@ -138,7 +138,7 @@ export function mergeCollectionWipeAware(local, server, wipeTs) {
     if (serverIds.has(String(row.id))) return true;
     return casZmeny(row) > threshold;
   });
-  return mergeCollection(filtered, server);
+  return mergeCollection(filtered, server, options);
 }
 
 export function mergeCollection(local, server, options = {}) {
@@ -190,7 +190,15 @@ export function mergeCollection(local, server, options = {}) {
     const muj = podleId.get(String(row.id));
     if (!muj) return row;
     if (isPending(muj)) return muj;
-    return casZmeny(muj) > casZmeny(row) ? muj : row;
+    /* Shoda razitek: implicitne vyhrava server/cache (konzervativni pro pull).
+       V merge-on-write ceste zapsat() je lokalni strana vzdy cerstvejsi zapis
+       tehoz radku (batch loop v jednom microtasku sdili ms razitko), proto
+       preferLocal obraci tie-break - bez nej finalni persistovany stav
+       posledniho zapisu davky prepsal vzdy zapis prvni (vlna 40 audit bug:
+       recurring auto-issue persistoval posledniFakturace prvni periody). */
+    if (casZmeny(muj) > casZmeny(row)) return muj;
+    if (casZmeny(muj) === casZmeny(row) && options.preferLocal === true) return muj;
+    return row;
   });
 
   /* Mistni radky bez protejsku jdou na zacatek, jsou to nejnovejsi zapisy. */

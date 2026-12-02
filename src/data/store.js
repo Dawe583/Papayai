@@ -691,7 +691,7 @@ export function StoreProvider({ children }) {
     for (const key of Object.keys(EMPTY)) {
       const cacheRows = persisted && Array.isArray(persisted[key]) ? persisted[key] : [];
       if (cacheRows.length === 0 && !Array.isArray(changed[key])) continue;
-      merged[key] = mergeCollectionWipeAware(changed[key] || [], cacheRows, wipeTs);
+      merged[key] = mergeCollectionWipeAware(changed[key] || [], cacheRows, wipeTs, { preferLocal: true });
     }
     dataRef.current = merged;
     /* Persistence bezi synchronne z dataRef MIMO React updater (review sync

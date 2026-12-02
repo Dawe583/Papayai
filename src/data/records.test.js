@@ -1807,3 +1807,27 @@ test("mergeCollectionWipeAware zachova radky pritomne v cache bez ohledu na wipe
   const merged = mergeCollectionWipeAware(local, cache, Date.parse("2026-12-02T12:00:00Z"));
   assert.equal(merged.length, 1);
 });
+
+
+test("mergeCollection preferLocal: shoda razitek vyhraje lokalni zapis (batch loop fix)", () => {
+  const now = new Date("2026-12-02T10:00:00.000Z");
+  let cache = [{ id: "c1", data: { posledniFakturace: null }, zmeneno: "2026-12-01T00:00:00Z" }];
+  let memory = [{ id: "c1", data: { posledniFakturace: null }, zmeneno: "2026-12-01T00:00:00Z" }];
+  /* Simulace recurring auto-issue davky: 3 zapisy se stejnym ms razitkem.
+     Bez preferLocal tie-breaku vyhrala prvni perioda a posledniFakturace
+     zustala na rijnu - dalsi bez regeneroval duplicitni faktury. */
+  for (const period of ["2026-10-01", "2026-11-01", "2026-12-01"]) {
+    memory = updateRecord(memory, "c1", { data: { posledniFakturace: period } }, now);
+    cache = mergeCollectionWipeAware(memory, cache, 0, { preferLocal: true });
+  }
+  assert.equal(cache.find((r) => r.id === "c1").data.posledniFakturace, "2026-12-01");
+});
+
+test("mergeCollection bez preferLocal: shoda razitek nechava server (pull autorita)", () => {
+  const stamp = "2026-12-02T10:00:00Z";
+  const merged = mergeCollection(
+    [{ id: "x", zmeneno: stamp, data: { val: "local" } }],
+    [{ id: "x", zmeneno: stamp, data: { val: "server" } }]
+  );
+  assert.equal(merged.find((r) => r.id === "x").data.val, "server");
+});
