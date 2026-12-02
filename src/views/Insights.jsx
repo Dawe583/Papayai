@@ -210,7 +210,7 @@ export default function Insights() {
 }
 
 function InsightsForUser({ userId }) {
-  const { data, notify } = useStore();
+  const { data, notify, updateRecord } = useStore();
   const [taxMode, setTaxMode] = useState(() => nactenyDanovyRezim(userId));
   const [reportOpen, setReportOpen] = useState(false);
   /* Vlna 19: index priloh z vaultu pro audit pokryti doklady. Vault je async
@@ -261,6 +261,20 @@ function InsightsForUser({ userId }) {
     () => financialIntegrityReport(faktury, platby),
     [faktury, platby]
   );
+  /* Vlna 38 audit: integrity report byl dead-end - ukazoval pocet problemu,
+     ale bez castek, cisel a opravne cesty. Orphan unlink zrusi viseci vazbu
+     na smazanou fakturu (platba zustane prijmem, jen bez faktury); duplicitni
+     cisla se opravuji prepsanim v editaci faktury - report je vycita. */
+  const unlinkOrphanPayment = (paymentId) => {
+    const row = (data && data.payments ? data.payments : []).find((p) => p && String(p.id) === String(paymentId));
+    if (!row) return;
+    const nextData = { ...(row.data || {}) };
+    delete nextData.faktura;
+    delete nextData.cislo;
+    updateRecord("payments", row.id, { data: nextData });
+    if (typeof notify === "function") notify("Payment unlinked from the missing invoice.", "success");
+  };
+  const fmtCzk = (n) => money(n, "CZK");
   /* Vlna 19: audit pokryti doklady - danova kontrola vyzaduje doklad ke
      kazdemu vydaji. Zobrazuje se jen kdyz nejaky doklad chybi. Index null
      znamena, ze se vault jeste nacita - nepocitat, at z nekrytych vydaju
@@ -1017,7 +1031,24 @@ function InsightsForUser({ userId }) {
                         <span className="app-kpi-hint">
                           {integrita.orphanPayments.length} payment
                           {integrita.orphanPayments.length === 1 ? "" : "s"} linked to missing invoices
+                          {" "}({fmtCzk(integrita.orphanPayments.reduce((s, o) => s + (Number.isFinite(o.castka) ? o.castka : 0), 0))} total)
                         </span>
+                        <div className="integrity-repairs">
+                          {integrita.orphanPayments.slice(0, 8).map((orphan) => (
+                            <div key={orphan.paymentId || orphan.invoiceRef} className="integrity-repair-row">
+                              <span className="app-kpi-hint">
+                                {money(orphan.castka, "CZK")} linked to a deleted invoice
+                              </span>
+                              <button
+                                type="button"
+                                className="record-action"
+                                onClick={() => unlinkOrphanPayment(orphan.paymentId)}
+                              >
+                                Unlink
+                              </button>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   ) : null}
@@ -1027,7 +1058,11 @@ function InsightsForUser({ userId }) {
                         <span className="app-label">Duplicate invoice numbers</span>
                         <span className="app-kpi-hint">
                           {integrita.duplicateNumbers.length} number
-                          {integrita.duplicateNumbers.length === 1 ? "" : "s"} used more than once - Czech records require unique series
+                          {integrita.duplicateNumbers.length === 1 ? "" : "s"} used more than once
+                          {integrita.duplicateNumbers[0] && integrita.duplicateNumbers[0].cislo
+                            ? " (" + integrita.duplicateNumbers.slice(0, 3).map((d) => d.cislo).join(", ") + ")"
+                            : ""}
+                          {" - "}Czech records require unique series; edit the invoice to renumber
                         </span>
                       </div>
                     </div>

@@ -989,3 +989,17 @@
 .expense-row__fill--velocity {
   background: var(--accent, #0a84ff);
 }
+
+/* Data integrity repair rows - actionable orphan/duplicate fixes (vlna 38 audit) */
+.integrity-repairs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+.integrity-repair-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
