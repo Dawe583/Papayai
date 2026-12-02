@@ -61,3 +61,29 @@ test("accountantInvoiceRows: vat sloupce z invoice data", () => {
   assert.equal(rows[0].base_czk, "10000.00");
   assert.equal(rows[0].vat_czk, "2100.00");
 });
+
+test("accountantInvoiceRows: credit note exportuje zaporne a status fallback z zaplaceno", () => {
+  const rows = accountantInvoiceRows(
+    [
+      { id: "f1", cislo: "2026/001", castka: 60000, klient: "c1", vystaveno: "2026-11-01", zaplaceno: "2026-11-15", data: {} },
+      { id: "f2", cislo: "DOB 2026/001", castka: -60000, klient: "c1", vystaveno: "2026-11-20", data: { creditNoteFor: "f1" } },
+    ],
+    "2026"
+  );
+  assert.equal(rows.length, 2);
+  /* Credit note bez znamenka by ucetni zapocetl obrat dvakrat - regression guard. */
+  assert.equal(rows[1].amount_czk, "-60000.00");
+  assert.equal(rows[0].amount_czk, "60000.00");
+  /* Faktura bez explicitniho stavu ale se zaplaceno je zaplacena. */
+  assert.equal(rows[0].status, "paid");
+  assert.equal(rows[1].status, "unpaid");
+});
+
+test("accountantPaymentRows: expense castka je absolutni, direction nese znamenko", () => {
+  const rows = accountantPaymentRows(
+    [{ id: "p1", castka: -2500, zaplaceno: "2026-11-29", druh: "vydaj", data: { typ: "expense" } }],
+    "2026"
+  );
+  assert.equal(rows[0].direction, "expense");
+  assert.equal(rows[0].amount_czk, "2500.00");
+});

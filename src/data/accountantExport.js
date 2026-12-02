@@ -12,11 +12,16 @@ function amount2(n) {
 }
 
 function czkAmount(row) {
+  /* Vlna 36 audit fix: znamenko se zachovava - credit note (zaporna faktura)
+     se pro ucetni musi exportovat zaporne, jinak ji zapocita jako prijem
+     podruhe a obrat je nadhodnoteny. Math.abs sem nepatri: zaporna castka
+     je legitimni accounting signal, ne sum cnosti. Platby maji direction
+     sloupec a svuj kod v accountantPaymentRows nize. */
   if (row && row.data && typeof row.data.castkaCzk === "number" && Number.isFinite(row.data.castkaCzk)) {
     return row.data.castkaCzk;
   }
   const n = Number(row && (row.castka != null ? row.castka : row.amount));
-  return Number.isFinite(n) ? Math.abs(n) : 0;
+  return Number.isFinite(n) ? n : 0;
 }
 
 function isExpense(row) {
@@ -81,7 +86,10 @@ export function accountantInvoiceRows(invoices, year, { clientName } = {}) {
       issued: text(f.vystaveno).slice(0, 10),
       due: text(f.splatnost).slice(0, 10),
       paid: text(f.zaplaceno).slice(0, 10),
-      status: text(f.stav) || "unpaid",
+      /* Stav fallback: u starsich/importovanych radku muze chybiet, zaplaceno
+         je autoritativni signal - export paid muze byt jinak unpaid i u
+         skutecne zaplacene faktury. */
+      status: text(f.stav) || (text(f.zaplaceno).slice(0, 10) ? "paid" : "unpaid"),
       amount_czk: amount2(czkAmount(f)),
       currency,
       vat_rate: f.data && Number(f.data.dphSazba) > 0 ? String(Number(f.data.dphSazba)) : "",
@@ -101,7 +109,10 @@ export function accountantPaymentRows(payments, year, { jobName } = {}) {
       date: text(p.zaplaceno || p.datum || p.date).slice(0, 10),
       description: text(p.popis || (p.data && p.data.popis)),
       direction: isExpense(p) ? "expense" : "income",
-      amount_czk: amount2(czkAmount(p)),
+      /* Platby: direction sloupec nese znamenko, castka je absolutni - export
+         income/expense/amount trojice je jednoznacna bez dvojite negace.
+         Faktury naproti tomu signed zustavaji (credit note nema direction). */
+      amount_czk: amount2(Math.abs(czkAmount(p))),
       currency,
       reference: text(p.cislo),
       job: typeof jobName === "function" ? jobName(p.zakazka) : text(p.zakazka),
