@@ -15,6 +15,7 @@ import {
   writeCompanyProfile,
 } from "../data/companyProfile";
 import { formatIbanPretty, validateIban } from "../data/qr";
+import { validateIco, validateDic } from "../data/czBusinessIds";
 
 function toFormState(profile) {
   const p = normalizeCompanyProfile(profile);
@@ -142,12 +143,22 @@ function CompanyProfileCardForUser({ userId }) {
               placeholder="12345678"
               value={form.ico}
               onChange={(e) => updateField("ico", e.target.value)}
+              helperText={
+                form.ico && !validateIco(form.ico).valid
+                  ? "ICO checksum invalid"
+                  : ""
+              }
             />
             <TextField
               label="VAT ID (DIC)"
               placeholder="CZ12345678"
               value={form.dic}
               onChange={(e) => updateField("dic", e.target.value)}
+              helperText={
+                form.dic && !validateDic(form.dic).valid
+                  ? "DIC format invalid"
+                  : ""
+              }
             />
           </div>
 
