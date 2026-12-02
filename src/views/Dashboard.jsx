@@ -21,7 +21,7 @@ import { useStore } from "../data/store";
 import { buildDashboardActions } from "../data/dashboardActions";
 import { weeklyDigest } from "../data/brief.js";
 import { weeklyDigest as weeklyReviewDigest } from "../data/weeklyDigest.js";
-import { mergeMonthEndState, monthEndChecklist, monthEndStorageKey } from "../data/monthEnd.js";
+import { MANUAL_CHECKABLE_MONTH_END_IDS, mergeMonthEndState, monthEndChecklist, monthEndStorageKey } from "../data/monthEnd.js";
 import { onboardingProgress } from "../data/onboarding.js";
 import { buildFollowUpQueue } from "../data/growth";
 import { money } from "../data/crypto";
