@@ -317,3 +317,20 @@ test("pendingEscalations: empty state a razeni podle daysOverdue desc", () => {
   assert.equal(out[0].invoice.id, "inv-b");
   assert.equal(out[1].invoice.id, "inv-a");
 });
+
+
+test("buildReminderActivity: Date objekt jako today nerozbije zapis (vlna 42 audit bug)", () => {
+  const inv = { id: "i1", cislo: "2026/070", splatnost: "2026-10-15", stav: "unpaid" };
+  /* Cash handler predava new Date() kvuli casu - drive today.slice() hodilo
+     TypeError a reminder aktivita se nikdy nezapsala, eskalace stala na 1. */
+  const act = buildReminderActivity(inv, { clientId: "c1", today: new Date("2026-12-02T10:00:00Z") });
+  assert.ok(act, "aktivita se vytvori");
+  assert.ok(act.text.includes("48 days overdue"), "overdue pocitano i z Date objektu: " + act.text);
+});
+
+test("reminderEscalationLevel: druha upominka po zapsane prvni eskaluje", () => {
+  const inv = { id: "i2", cislo: "2026/071", splatnost: "2026-10-15", stav: "unpaid" };
+  const first = buildReminderActivity(inv, { clientId: "c1", today: new Date("2026-11-01T10:00:00Z") });
+  const esc = reminderEscalationLevel(inv, [first], { today: "2026-12-02" });
+  assert.equal(esc.remindersSent, 1);
+});

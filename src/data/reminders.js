@@ -11,8 +11,13 @@ function text(value) {
 function daysOverdue(invoice, today) {
   const due = text(invoice && invoice.splatnost).slice(0, 10);
   if (!due || !today) return 0;
+  /* today muze prijit jako Date objekt (Cash handler predava new Date()
+     kvuli casu zapisu aktivity) - slice na Date je TypeError, ktery drive
+     zabil zapis reminder aktivity a eskalace zustala naveky na levelu 1
+     (vlna 42 audit bug: upominky se nikdy nelogovaly do CRM). */
+  const todayStr = today instanceof Date ? today.toISOString() : text(today);
   const dueMs = Date.parse(due + "T00:00:00Z");
-  const todayMs = Date.parse(today.slice(0, 10) + "T00:00:00Z");
+  const todayMs = Date.parse(todayStr.slice(0, 10) + "T00:00:00Z");
   if (!Number.isFinite(dueMs) || !Number.isFinite(todayMs)) return 0;
   return Math.max(0, Math.round((todayMs - dueMs) / 86400000));
 }
