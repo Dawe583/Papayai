@@ -664,9 +664,12 @@ export function jobDepositCoverage(job, invoices = []) {
    fakturami. remaining je castka pro novou finalni fakturu. */
 export function finalInvoiceStatus(job, invoices = []) {
   const jobId = job && job.id;
-  const rawPrice = job && job.cena !== null && job.cena !== undefined && job.cena !== ""
-    ? Number(job.cena)
-    : NaN;
+  const rawCena = job && job.cena !== null && job.cena !== undefined && job.cena !== ""
+    ? job.cena
+    : job && job.data && job.data.cena !== null && job.data.cena !== undefined && job.data.cena !== ""
+      ? job.data.cena
+      : NaN;
+  const rawPrice = Number(rawCena);
   const price = Number.isFinite(rawPrice) && rawPrice > 0 ? rawPrice : 0;
   let paidDeposits = 0;
   let paidOther = 0;
