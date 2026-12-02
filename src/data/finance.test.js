@@ -1045,3 +1045,95 @@ test("clientAgingAcceleration: nedostatek dat, nezaplacene ignorovany, razeni po
   assert.deepEqual(clientAgingAcceleration([], []), []);
   assert.deepEqual(clientAgingAcceleration(null, null), []);
 });
+
+import { clientLifetimeValue } from "./finance.js";
+
+/* Vlna 18 - CLV prediction: historicky lifespan klienta + konzervativni
+   odhad zbyvajicich mesicu. Churned klient nikdy nedostane vic nez historii. */
+test("clientLifetimeValue: dlouhodoby aktivni klient ma predicted vetsi nez historical", () => {
+  /* 12 zaplacenych faktur po 10k mesicne, posledni pred mesicem = aktivni.
+     reference 2026-12-02 */
+  const invoices = [];
+  for (let i = 0; i < 12; i++) {
+    const month = String(i + 1).padStart(2, "0");
+    invoices.push({
+      id: "inv" + i,
+      klient: "c1",
+      castka: 10000,
+      vystaveno: "2025-" + month + "-15",
+      zaplaceno: "2025-" + month + "-20",
+    });
+  }
+  invoices.push({
+    id: "inv12",
+    klient: "c1",
+    castka: 10000,
+    vystaveno: "2026-11-10",
+    zaplaceno: "2026-11-15",
+  });
+  const out = clientLifetimeValue(invoices, [{ id: "c1", jmeno: "Verny" }], { today: "2026-12-02" });
+  assert.equal(out.length, 1);
+  const row = out[0];
+  assert.equal(row.clientId, "c1");
+  assert.equal(row.clientName, "Verny");
+  assert.equal(row.status, "active");
+  assert.ok(row.historicalRevenue > 0);
+  assert.ok(row.predictedClv > row.historicalRevenue, "active klient ma predicted nad historii");
+  assert.ok(row.lifespanMonths >= 9);
+  assert.ok(row.invoiceCount >= 12);
+});
+
+test("clientLifetimeValue: churned klient ma predicted rovne historical", () => {
+  const invoices = [
+    { id: "i1", klient: "c1", castka: 20000, vystaveno: "2025-01-10", zaplaceno: "2025-01-20" },
+    { id: "i2", klient: "c1", castka: 20000, vystaveno: "2025-03-10", zaplaceno: "2025-03-20" },
+    { id: "i3", klient: "c1", castka: 20000, vystaveno: "2025-05-10", zaplaceno: "2025-05-20" },
+  ];
+  const out = clientLifetimeValue(invoices, [{ id: "c1", jmeno: "Odesly" }], { today: "2026-12-02" });
+  assert.equal(out.length, 1);
+  assert.equal(out[0].status, "churned");
+  assert.equal(out[0].predictedClv, out[0].historicalRevenue);
+  assert.equal(out[0].historicalRevenue, 60000);
+});
+
+test("clientLifetimeValue: novy klient s jednou fakturou nespadne a razeni desc", () => {
+  const invoices = [
+    { id: "i1", klient: "c1", castka: 5000, vystaveno: "2026-11-25", zaplaceno: "2026-11-30" },
+    { id: "i2", klient: "c2", castka: 40000, vystaveno: "2026-11-01", zaplaceno: "2026-11-05" },
+  ];
+  const out = clientLifetimeValue(invoices, [
+    { id: "c1", jmeno: "Novacek" },
+    { id: "c2", jmeno: "Velky" },
+  ], { today: "2026-12-02" });
+  assert.equal(out.length, 2);
+  const novacek = out.find((r) => r.clientId === "c1");
+  assert.equal(novacek.invoiceCount, 1);
+  assert.equal(novacek.status, "active");
+  assert.ok(Number.isFinite(novacek.avgMonthlyRevenue));
+  assert.ok(Number.isFinite(novacek.predictedClv));
+  assert.ok(novacek.predictedClv > 0);
+  /* razeno predictedClv desc - velky klient je prvni */
+  assert.equal(out[0].clientId, "c2");
+});
+
+test("clientLifetimeValue: prazdne data vrati prazdne pole, dormant status v meziprostoru", () => {
+  assert.deepEqual(clientLifetimeValue([], []), []);
+  assert.deepEqual(clientLifetimeValue(null, null), []);
+  assert.deepEqual(clientLifetimeValue([{ id: "i1", klient: "c1", castka: 100 }], [{ id: "c1" }]), []);
+  /* posledni platba pred 4 mesici = dormant (mezi 3 a 6), konzervativne jen historie */
+  const invoices = [
+    { id: "i1", klient: "c1", castka: 30000, vystaveno: "2026-01-10", zaplaceno: "2026-01-20" },
+    { id: "i2", klient: "c1", castka: 30000, vystaveno: "2026-07-20", zaplaceno: "2026-07-25" },
+  ];
+  const out = clientLifetimeValue(invoices, [{ id: "c1", jmeno: "Spici" }], { today: "2026-12-02" });
+  assert.equal(out[0].status, "dormant");
+  assert.equal(out[0].predictedClv, out[0].historicalRevenue);
+  /* data envelope: klient a castka mohou zit v record.data */
+  const wrapped = clientLifetimeValue(
+    [{ id: "i9", data: { klient: "c9", castka: 9000, zaplaceno: "2026-11-28", vystaveno: "2026-11-20" } }],
+    [{ id: "c9", jmeno: "Obalka" }],
+    { today: "2026-12-02" }
+  );
+  assert.equal(wrapped.length, 1);
+  assert.equal(wrapped[0].historicalRevenue, 9000);
+});
