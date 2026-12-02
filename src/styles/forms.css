@@ -400,6 +400,12 @@
 .record-form input[type="date"] { color-scheme: dark; }
 [data-theme="light"] .record-form input[type="date"] { color-scheme: light; }
 
+/* Selecty renderuje WebKit nativne svetle, pokud neni color-scheme nastaveno -
+   v dark tematu pak bile pozadi na tmavem UI (cash forecast, converter, portfolio).
+   Globalni pravidlo pro vsechny selecty v appce. */
+select { color-scheme: dark; }
+[data-theme="light"] select { color-scheme: light; }
+
 .record-form__actions { flex-wrap: wrap; row-gap: var(--s1); }
 .record-form__confirm {
   flex: 1 1 100%;
