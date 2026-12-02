@@ -49,7 +49,7 @@ function vychoziDatum(payment) {
 }
 
 /* vatPayer: sazba pole se ukaze jen plátci DPH (neplatce rozpad neeviduje). */
-export default function PaymentForm({ payment, jobs, invoices, onSave, onDelete, onClose, vatPayer }) {
+export default function PaymentForm({ payment, jobs, invoices, payments, onSave, onDelete, onClose, vatPayer }) {
   const [values, setValues] = useState(() => ({
     popis: vychoziPopis(payment),
     druh: vychoziDruh(payment),

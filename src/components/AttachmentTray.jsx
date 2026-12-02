@@ -22,6 +22,7 @@ import {
   saveAttachment,
 } from "../data/vault";
 import { attachmentPreviewKind, canInlinePreview, isPreviewableAttachment } from "../data/attachments.js";
+import { extractAmountFromFilename } from "../data/finance.js";
 import { useStore } from "../data/store";
 
 function shortTypeLabel(mime, name) {

@@ -2730,6 +2730,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           payment={paymentForm.payment}
           jobs={jobs}
           invoices={invoices}
+          payments={payments}
           onSave={ulozitPlatbu}
           onDelete={smazatPlatbu}
           onClose={() => setPaymentForm(null)}

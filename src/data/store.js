@@ -45,6 +45,7 @@ import {
   buildProposalConversion,
   shouldBlockLeadMutation,
 } from "./growth";
+import { cleanupOrphanAttachments } from "./vault.js";
 import { accountStorageKey, scopedStorage } from "./storageScope.js";
 
 const StoreContext = createContext(null);

@@ -34,6 +34,7 @@ import {
   deadlinesToICS,
   postponeDeadlinePatch,
   bulkDeadlinePatch,
+  deadlineFields,
 } from "../data/records";
 import { downloadText } from "../data/export";
 import {
