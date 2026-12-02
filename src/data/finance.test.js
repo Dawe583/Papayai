@@ -858,3 +858,10 @@ test("expenseRatioComparison: FX platba bez kurzu se preskoci, se zamcenym kurze
   const v = expenseRatioComparison(platby, { year: "2026", ratio: 0.6 });
   assert.equal(v.income, 125000);
 });
+
+
+test("tax reserve cz_band_1 odpovida flatTax zdroji pravdy 2026", () => {
+  const band = TAX_RESERVE_MODES.find((m) => m.id === "cz_band_1");
+  /* 2026 hodnota z flatTax.js (novela zpetne snizena na 9162), ne hardcoded fallback */
+  assert.equal(band.monthlyCzk, flatBandMonthlyCzk(1, "2026"));
+});
