@@ -22,7 +22,7 @@ import { useStore } from "../data/store";
 import { money } from "../data/format";
 import { amountInCzk } from "../data/invoiceCurrency";
 import { fetchHistoricalCzkRate } from "../data/fiat";
-import { deduplicateImportedPayments, matchImportedPayments, paymentInInvoiceCurrency } from "../data/bankReconciliation";
+import { deduplicateImportedPayments, matchImportedPayments, paymentInInvoiceCurrency, batchSuggestMatches } from "../data/bankReconciliation";
 import { toCSV, downloadText } from "../data/export";
 import {
   advanceSubscriptionDate,
@@ -208,6 +208,9 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
   const [confirmedCzk, setConfirmedCzk] = useState(false);
   const [skippedDuplicates, setSkippedDuplicates] = useState(() => new Set());
   const [invoiceLinks, setInvoiceLinks] = useState(() => new Map());
+  /* Vetvove auto-match: explicitni zmeny checkboxu "apply suggested link"
+     per radek; klic chybi = vychozi (strong zapnuto, amount-only vypnuto). */
+  const [suggestOverrides, setSuggestOverrides] = useState({});
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState("");
   const readGuard = useRef(null);
@@ -221,6 +224,10 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
   const reviewedRows = useMemo(
     () => (preview ? matchImportedPayments(preview.rows, invoices, existingPayments) : []),
     [preview, invoices, existingPayments]
+  );
+  const batchSuggestions = useMemo(
+    () => (preview ? batchSuggestMatches(preview.rows, invoices, { today: new Date() }) : []),
+    [preview, invoices]
   );
   const invoiceByIdPreview = useMemo(
     () => new Map(seznam(invoices).map((invoice) => [String(invoice.id), invoice])),
@@ -258,6 +265,7 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
     setConfirmedCzk(false);
     setSkippedDuplicates(new Set());
     setInvoiceLinks(new Map());
+    setSuggestOverrides({});
     setPreview(null);
     if (!file) {
       setFileName("");
@@ -305,12 +313,26 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
       const candidate = invoiceCandidatesByRow.get(rowIndex);
       const manualInvoice = candidate?.invoices.find((invoice) => String(invoice.id) === String(manualId));
       let linkedInvoiceId = manualInvoice ? String(manualInvoice.id) : null;
+      let matchConfidence = null;
       if (!linkedInvoiceId) {
         const selected = String(matches[rowIndex] || "");
         const rowReview = reviewByRowIndex.get(rowIndex);
         if (rowReview && rowReview.candidateInvoiceIds.includes(selected)) linkedInvoiceId = selected;
       }
-      return { row, rowIndex, linkedInvoiceId };
+      /* Auto-match fallback: radek bez rucni/select vazby muze prevzit navrh
+         z batchSuggestMatches, kdyz uzivatel checkbox nechal zapnuty. */
+      if (!linkedInvoiceId) {
+        const batch = batchSuggestions[rowIndex];
+        if (batch && batch.suggestion) {
+          const defaultOn = batch.confidence === "strong";
+          const applied = rowIndex in suggestOverrides ? suggestOverrides[rowIndex] : defaultOn;
+          if (applied) {
+            linkedInvoiceId = String(batch.suggestion.invoiceId);
+            matchConfidence = batch.confidence;
+          }
+        }
+      }
+      return { row, rowIndex, linkedInvoiceId, matchConfidence };
     });
     /* Preplatkovy guard z main: soucet vybranych plateb nesmi prekrocit zbytek faktury. */
     const invoiceById = new Map(seznam(invoices).map((invoice) => [String(invoice.id), invoice]));
@@ -343,10 +365,12 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
         return;
       }
     }
-    const rows = linkedEntries.map(({ row, linkedInvoiceId }) => {
+    const rows = linkedEntries.map(({ row, linkedInvoiceId, matchConfidence }) => {
       const data = { ...(row.data || {}) };
       if (linkedInvoiceId) data.faktura = linkedInvoiceId;
       else delete data.faktura;
+      if (matchConfidence) data.matchConfidence = matchConfidence;
+      else delete data.matchConfidence;
       return { ...row, data };
     });
     setImporting(true);
@@ -447,6 +471,30 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
                         ) : null}
                         </>
                       ) : <span className="app-kpi-hint">No matching invoice</span>}
+                      {!manualLink && !matches[index] && (batchSuggestions[index] || {}).suggestion ? (
+                        <label className="form-checkbox-row">
+                          <input
+                            type="checkbox"
+                            disabled={skipped}
+                            checked={
+                              index in suggestOverrides
+                                ? suggestOverrides[index]
+                                : batchSuggestions[index].confidence === "strong"
+                            }
+                            onChange={(event) =>
+                              setSuggestOverrides((current) => ({ ...current, [index]: event.target.checked }))
+                            }
+                          />
+                          <span>
+                            Apply suggested link to{" "}
+                            {(() => {
+                              const inv = invoiceByIdPreview.get(String(batchSuggestions[index].suggestion.invoiceId));
+                              return inv ? inv.cislo || inv.data?.popis || inv.id : batchSuggestions[index].suggestion.invoiceId;
+                            })()}{" "}
+                            ({batchSuggestions[index].confidence === "strong" ? "amount + VS match" : "amount-only match"})
+                          </span>
+                        </label>
+                      ) : null}
                     </div>
                   );
                 })}
@@ -1627,7 +1675,8 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       if (undoIds.length > 0) {
         setCsvImportUndoBatches((current) => [{ ids: undoIds, autoPaidInvoices: autoPaid }, ...current]);
       }
-      notify(`Imported ${unique.rows.length} payment${unique.rows.length === 1 ? "" : "s"}; skipped ${unique.duplicateCount} duplicate${unique.duplicateCount === 1 ? "" : "s"}`, "success");
+      const autoMatchedCount = unique.rows.filter((row) => row.data && row.data.matchConfidence).length;
+      notify(`Imported ${unique.rows.length} payment${unique.rows.length === 1 ? "" : "s"}; skipped ${unique.duplicateCount} duplicate${unique.duplicateCount === 1 ? "" : "s"}${autoMatchedCount > 0 ? `; ${autoMatchedCount} payment${autoMatchedCount === 1 ? "" : "s"} auto-matched to invoices` : ""}`, "success");
       setCsvOpen(false);
       return true;
     } catch {

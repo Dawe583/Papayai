@@ -171,3 +171,41 @@ export function monthEndChecklist(data, options = {}) {
     overallProgress: Math.round(((items.length - pending) / items.length) * 100),
   };
 }
+/* Vlna 14 - interaktivni checkoff. Rucne odskrtavatelne jsou jen kroky, ktere
+   se automaticky poznat nedaji (potvrzeni, ze uzivatel vydaje zaznamenal, ze
+   odlozil rezervu na dan). Ostatni polozky maji automatickou detekci a manual
+   je nesmi prekryt - bez faktury neni vystavena faktura. */
+export const MANUAL_CHECKABLE_MONTH_END_IDS = ["expense-coverage", "tax-reserve"];
+
+/* Persist klic mesicni uzavierky - mesic v nazvu zaridi automaticky rollover:
+   novy mesic = novy prazdny stav, stary zustava dohledatelny. */
+export function monthEndStorageKey(today) {
+  const iso = datumIso(today) || localDate();
+  return "papayai-monthend-" + iso.slice(0, 7);
+}
+
+/* Prekryje checklist ulozenym rucnim stavem { itemId: { done, doneAt } }.
+   Manual muze oznacit 'pending' nebo uz 'done' manual-checkable polozku;
+   'na' polozky a automaticke detekce manual ignoruji. */
+export function mergeMonthEndState(checklist, storedState) {
+  const base = checklist && Array.isArray(checklist.items) ? checklist : { items: [], overallProgress: 100 };
+  const stored = storedState && typeof storedState === "object" ? storedState : {};
+  const items = base.items.map((row) => {
+    const manual = MANUAL_CHECKABLE_MONTH_END_IDS.includes(row.id);
+    const entry = manual ? stored[row.id] : null;
+    const checked = Boolean(entry && entry.done);
+    const status =
+      manual && checked && (row.status === "pending" || row.status === "done")
+        ? "done"
+        : row.status;
+    return { ...row, status, isManual: manual && checked };
+  });
+  const pending = items.filter((row) => row.status === "pending").length;
+  return {
+    ...base,
+    items,
+    overallProgress: items.length
+      ? Math.round(((items.length - pending) / items.length) * 100)
+      : 100,
+  };
+}

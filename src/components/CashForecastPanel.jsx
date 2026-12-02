@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { buildCashForecast, weekContributors, compareForecastBaseline } from "../data/cashForecast.js";
-import { readCashForecastState, writeCashForecastState, readForecastBaseline, writeForecastBaseline, deleteForecastBaseline } from "../data/cashForecastStorage.js";
+import { readCashForecastState, writeCashForecastState, readForecastBaseline, writeForecastBaseline, deleteForecastBaseline, addEstimate, updateEstimate, removeEstimate as removeEstimateFromList } from "../data/cashForecastStorage.js";
 
 const CURRENCIES = ["CZK", "EUR", "USD"];
 const EMPTY_DRAFT = { label: "", date: "", amount: "", direction: "", currency: "" };
@@ -109,29 +109,25 @@ export default function CashForecastPanel({ userId, scopeLoaded, payments, invoi
 
   const submitEstimate = (event) => {
     event.preventDefault();
-    const amount = Number(draft.amount);
-    if (!inputs || !draft.label.trim() || !draft.date || !Number.isFinite(amount) || amount <= 0 || !draft.direction || !draft.currency) return;
+    if (!inputs) return;
+    const fields = {
+      label: draft.label.trim(),
+      date: draft.date,
+      amount: Number(draft.amount),
+      direction: draft.direction,
+      currency: draft.currency,
+    };
+    if (!fields.label) return;
     if (editingEstimateId) {
       /* Editace lokalniho odhadu: zaznam se nahradi v původnim poradi, id zustava. */
-      setInputs((current) => ({
-        ...current,
-        estimates: current.estimates.map((estimate) =>
-          estimate.id === editingEstimateId
-            ? { ...estimate, label: draft.label.trim(), date: draft.date, amount, direction: draft.direction, currency: draft.currency }
-            : estimate
-        ),
-      }));
+      const next = updateEstimate(inputs.estimates, editingEstimateId, fields);
+      if (!next) return;
+      setInputs((current) => ({ ...current, estimates: next }));
       setEditingEstimateId(null);
     } else {
-      const estimate = {
-        id: `estimate-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-        label: draft.label.trim(),
-        date: draft.date,
-        amount,
-        direction: draft.direction,
-        currency: draft.currency,
-      };
-      setInputs((current) => ({ ...current, estimates: [...current.estimates, estimate] }));
+      const next = addEstimate(inputs.estimates, fields);
+      if (!next) return;
+      setInputs((current) => ({ ...current, estimates: next }));
     }
     setDraft(EMPTY_DRAFT);
   };
@@ -191,10 +187,19 @@ export default function CashForecastPanel({ userId, scopeLoaded, payments, invoi
     );
   };
 
-  const removeEstimate = (id) => {
+  const removeEstimate = (estimate) => {
+    /* Potvrzeni pred smazanim: odhad existuje jen v localStorage, obnovu nema. */
+    const label = typeof estimate.label === "string" && estimate.label ? estimate.label : "this estimate";
+    if (typeof window !== "undefined" && typeof window.confirm === "function") {
+      if (!window.confirm(`Delete ${label}? This cannot be undone.`)) return;
+    }
+    if (editingEstimateId === estimate.id) {
+      setEditingEstimateId(null);
+      setDraft(EMPTY_DRAFT);
+    }
     setInputs((current) => ({
       ...current,
-      estimates: current.estimates.filter((estimate) => estimate.id !== id),
+      estimates: removeEstimateFromList(current.estimates, estimate.id),
     }));
   };
 
@@ -327,7 +332,7 @@ export default function CashForecastPanel({ userId, scopeLoaded, payments, invoi
                   <button
                     className="cash-forecast__remove"
                     type="button"
-                    onClick={() => removeEstimate(estimate.id)}
+                    onClick={() => removeEstimate(estimate)}
                     aria-label={`Remove estimate: ${estimate.label}`}
                   >
                     Remove
@@ -438,18 +443,32 @@ export default function CashForecastPanel({ userId, scopeLoaded, payments, invoi
                                                   </button>
                                                 ) : null}
                                                 {contributor.sourceKind === "estimate" ? (
-                                                  <button
-                                                    type="button"
-                                                    className="cash-forecast__open-source"
-                                                    onClick={(event) => {
-                                                      event.stopPropagation();
-                                                      const estimate = inputs.estimates.find((item) => item.id === contributor.id);
-                                                      if (estimate) startEditEstimate(estimate);
-                                                    }}
-                                                    aria-label={`Edit estimate ${contributor.label}`}
-                                                  >
-                                                    Edit estimate
-                                                  </button>
+                                                  <>
+                                                    <button
+                                                      type="button"
+                                                      className="cash-forecast__open-source"
+                                                      onClick={(event) => {
+                                                        event.stopPropagation();
+                                                        const estimate = inputs.estimates.find((item) => item.id === contributor.id);
+                                                        if (estimate) startEditEstimate(estimate);
+                                                      }}
+                                                      aria-label={`Edit estimate ${contributor.label}`}
+                                                    >
+                                                      Edit estimate
+                                                    </button>
+                                                    <button
+                                                      type="button"
+                                                      className="cash-forecast__remove"
+                                                      onClick={(event) => {
+                                                        event.stopPropagation();
+                                                        const estimate = inputs.estimates.find((item) => item.id === contributor.id);
+                                                        if (estimate) removeEstimate(estimate);
+                                                      }}
+                                                      aria-label={`Delete estimate ${contributor.label}`}
+                                                    >
+                                                      ×
+                                                    </button>
+                                                  </>
                                                 ) : null}
                                               </li>
                                             ))}

@@ -243,3 +243,32 @@ export function suggestInvoiceMatch(payment, invoices = []) {
   return amountHit;
 }
 
+
+/* Davkove navrhy vazeb pro review krok CSV importu. Kazda income platba dostane
+   navrh z suggestInvoiceMatch a uroven confidence: amount+vs je silna shoda
+   (bankovni VS proti cislu faktury), samotna castka slaba (muze byt nahoda),
+   zadna shoda zustava manualni. VS pro CSV radky sedi v data.importReference,
+   kam parser uklada bankovni reference sloupec. Zaplacene faktury filtruje uz
+   samotny suggestInvoiceMatch - dvojita uhrada je jiny problem. */
+export function batchSuggestMatches(rows, invoices = [], options = {}) {
+  void options;
+  return list(rows).map((row) => {
+    const base = { row, suggestion: null, confidence: "none" };
+    if (!row || !isIncome(row)) return base;
+    /* VS pro navrh: rucni data.vs ma prednost, jinak importni reference banky. */
+    const data = row.data || {};
+    const effective =
+      data.vs || data.variabilniSymbol
+        ? row
+        : data.importReference
+          ? { ...row, data: { ...data, vs: data.importReference } }
+          : row;
+    const suggestion = suggestInvoiceMatch(effective, invoices);
+    if (!suggestion) return base;
+    return {
+      row,
+      suggestion,
+      confidence: suggestion.reason === "amount+vs" ? "strong" : "amount-only",
+    };
+  });
+}

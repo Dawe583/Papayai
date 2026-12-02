@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { monthEndChecklist } from "./monthEnd.js";
+import { mergeMonthEndState, monthEndChecklist, monthEndStorageKey } from "./monthEnd.js";
 
 const today = "2026-11-28";
 
@@ -98,4 +98,56 @@ test("income platba bez vazby na fakturu se hlasi v unmatched-payments", () => {
   const reserve = item(result, "tax-reserve");
   assert.equal(reserve.status, "pending");
   assert.match(reserve.detail, /1\s?800/);
+});
+/* Vlna 14 - interaktivni checkoff: manualni odskrtnuti prekryva jen povolene
+   polozky, automaticka detekce (uninvoiced apod.) se manualu nepodklada. */
+function pendingTaxChecklist() {
+  return monthEndChecklist(
+    {
+      jobs: [
+        { id: "j1", nazev: "Web", faze: 5, cena: 10000 },
+      ],
+      invoices: [],
+      payments: [
+        { id: "p1", druh: "income", castka: 8000, zaplaceno: "2026-11-05", mena: "CZK", data: { faktura: "i1" } },
+      ],
+      deadlines: [],
+      promises: [],
+    },
+    { today }
+  );
+}
+
+test("manual checkoff prekryje pending u manual-checkable polozky", () => {
+  const base = pendingTaxChecklist();
+  assert.equal(item(base, "tax-reserve").status, "pending");
+  const merged = mergeMonthEndState(base, {
+    "tax-reserve": { done: true, doneAt: "2026-11-28T10:00:00.000Z" },
+  });
+  const row = item(merged, "tax-reserve");
+  assert.equal(row.status, "done");
+  assert.equal(row.isManual, true);
+  /* Progress se zvysi, protoze pending polozek je mene. */
+  assert.ok(merged.overallProgress > base.overallProgress);
+});
+
+test("automaticke detekce ignoruji manual checkoff", () => {
+  const base = pendingTaxChecklist();
+  assert.equal(item(base, "uninvoiced-completed").status, "pending");
+  const merged = mergeMonthEndState(base, {
+    "uninvoiced-completed": { done: true, doneAt: "2026-11-28T10:00:00.000Z" },
+  });
+  const row = item(merged, "uninvoiced-completed");
+  assert.equal(row.status, "pending");
+  assert.equal(row.isManual, false);
+  /* 'na' polozka se manualne odskrtnout neda. */
+  const mergedNa = mergeMonthEndState(base, {
+    "unmatched-payments": { done: true, doneAt: "2026-11-28T10:00:00.000Z" },
+  });
+  assert.equal(item(mergedNa, "unmatched-payments").status, "na");
+});
+
+test("monthEndStorageKey format papayai-monthend-YYYY-MM", () => {
+  assert.equal(monthEndStorageKey("2026-11-28"), "papayai-monthend-2026-11");
+  assert.equal(monthEndStorageKey("2026-01-03"), "papayai-monthend-2026-01");
 });

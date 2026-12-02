@@ -17,6 +17,8 @@ import { amountInCzk } from "../data/invoiceCurrency";
 import { jobsRoiSummary } from "../data/timeRoi";
 import { vatQuarterlySummary, vatRegistrationWatch } from "../data/vatSummary";
 import { khExportRows, khExportCsv } from "../data/khExport";
+import { buildKhXml } from "../data/khXml";
+import { readCompanyProfile } from "../data/companyProfile";
 import { money } from "../data/format";
 import { localDate } from "../data/records";
 import Card from "../components/Card";
@@ -1010,6 +1012,30 @@ function InsightsForUser({ userId }) {
                 }}
               >
                 Export KH CSV
+              </button>
+              <button
+                type="button"
+                className="record-action"
+                disabled={khExport.rows.length === 0}
+                title="Skeleton XML kontrolniho hlaseni - overit proti XSD financni spravy"
+                onClick={() => {
+                  /* D-w14: XML skeleton kontrolniho hlaseni DPH - hlavicka
+                     (DIC dodavatele z profilu firmy, kvartal, rok) + B2 radky.
+                     Orientacni, pred podanim overit proti aktualnimu XSD. */
+                  const profile = readCompanyProfile(undefined, userId) || {};
+                  const xml = buildKhXml(khExport.rows, {
+                    dic: profile.dic || "",
+                    quarter: khExport.quarter,
+                    year: khExport.year,
+                  });
+                  downloadText(
+                    xml,
+                    "kh-" + khExport.year + "-q" + khExport.quarter + ".xml",
+                    "text/xml;charset=utf-8"
+                  );
+                }}
+              >
+                Export KH XML
               </button>
               <span className="app-kpi-hint">
                 Q{vatSouhrn.kvartal} {vatSouhrn.rok} · VAT payer estimate - verify with your accountant before filing

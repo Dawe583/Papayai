@@ -262,3 +262,42 @@ test("suggestInvoiceMatch: jen castka je slaba shoda, zaplacena se ignoruje", ()
   assert.equal(hit && hit.reason, "amount");
   assert.equal(suggestInvoiceMatch({ castka: 999 }, invoices), null);
 });
+
+test("batchSuggestMatches: strong match amount+vs z bankovni reference", async () => {
+  const { batchSuggestMatches } = await import("./bankReconciliation.js");
+  const row = payment("new", 100, "");
+  row.data.importReference = "2026001";
+  const invoices = [invoice("i1", "2026/001", 100)];
+  const [result] = batchSuggestMatches([row], invoices, { today: "2026-12-02" });
+  assert.equal(result.confidence, "strong");
+  assert.equal(result.suggestion.invoiceId, "i1");
+  assert.equal(result.row, row);
+});
+
+test("batchSuggestMatches: amount-only fallback bez VS", async () => {
+  const { batchSuggestMatches } = await import("./bankReconciliation.js");
+  const row = payment("new", 100, "");
+  const invoices = [invoice("i1", "2026/001", 100)];
+  const [result] = batchSuggestMatches([row], invoices);
+  assert.equal(result.confidence, "amount-only");
+  assert.equal(result.suggestion.invoiceId, "i1");
+});
+
+test("batchSuggestMatches: zadna shoda vraci none", async () => {
+  const { batchSuggestMatches } = await import("./bankReconciliation.js");
+  const row = payment("new", 100, "");
+  const invoices = [invoice("i1", "2026/001", 500)];
+  const [result] = batchSuggestMatches([row], invoices);
+  assert.equal(result.confidence, "none");
+  assert.equal(result.suggestion, null);
+});
+
+test("batchSuggestMatches: zaplacena faktura se nenavrhuje", async () => {
+  const { batchSuggestMatches } = await import("./bankReconciliation.js");
+  const row = payment("new", 100, "");
+  row.data.importReference = "2026001";
+  const paid = { ...invoice("i1", "2026/001", 100), zaplaceno: true };
+  const [result] = batchSuggestMatches([row], [paid]);
+  assert.equal(result.confidence, "none");
+  assert.equal(result.suggestion, null);
+});

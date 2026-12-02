@@ -20,7 +20,7 @@ import {
 import { useStore } from "../data/store";
 import { buildDashboardActions } from "../data/dashboardActions";
 import { weeklyDigest } from "../data/brief.js";
-import { monthEndChecklist } from "../data/monthEnd.js";
+import { mergeMonthEndState, monthEndChecklist, monthEndStorageKey } from "../data/monthEnd.js";
 import { onboardingProgress } from "../data/onboarding.js";
 import { buildFollowUpQueue } from "../data/growth";
 import { money } from "../data/crypto";
@@ -87,6 +87,35 @@ function readBentoLayout() {
 function writeBentoLayout(layout) {
   try {
     localStorage.setItem(BENTO_KEY, JSON.stringify(layout));
+  } catch {
+    /* private mode - jen pamet */
+  }
+
+}
+
+/* Vlna 14 - rucni checkoff stav mesicni uzavierky: { itemId: { done, doneAt } },
+   persistovano per mesic (klic obsahuje YYYY-MM, rollover je automaticky). */
+function readMonthEndState(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const out = {};
+    for (const [itemId, entry] of Object.entries(parsed)) {
+      if (entry && typeof entry === "object" && entry.done) {
+        out[itemId] = { done: true, doneAt: String(entry.doneAt || "") };
+      }
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function writeMonthEndState(key, state) {
+  try {
+    localStorage.setItem(key, JSON.stringify(state));
   } catch {
     /* private mode - jen pamet */
   }
@@ -453,8 +482,36 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
   /* Tydenni digest poslednich 7 dni: platby a terminy z workspace dat. */
   const weekDigest = useMemo(() => weeklyDigest(data, { today }), [data, today]);
 
-  /* Mesicni uzavierka: zpevnene kontrolni kroky na konci mesice. */
-  const monthEnd = useMemo(() => monthEndChecklist(data, { today }), [data, today]);
+
+  /* Mesicni uzavierka: zpevnene kontrolni kroky na konci mesice, prekryte
+     rucne odskrtnutymi kroky (persist per mesic, scoped podle userId). */
+  const monthEndKey = useMemo(
+    () => accountStorageKey(monthEndStorageKey(today), userId),
+    [today, userId]
+  );
+  const [monthEndManual, setMonthEndManual] = useState(() => readMonthEndState(monthEndKey));
+  useEffect(() => {
+    setMonthEndManual(readMonthEndState(monthEndKey));
+  }, [monthEndKey]);
+  const toggleMonthEndItem = useCallback(
+    (itemId) => {
+      setMonthEndManual((prev) => {
+        const next = { ...(prev || {}) };
+        if (next[itemId] && next[itemId].done) {
+          delete next[itemId];
+        } else {
+          next[itemId] = { done: true, doneAt: new Date().toISOString() };
+        }
+        writeMonthEndState(monthEndKey, next);
+        return next;
+      });
+    },
+    [monthEndKey]
+  );
+  const monthEnd = useMemo(
+    () => mergeMonthEndState(monthEndChecklist(data, { today }), monthEndManual),
+    [data, today, monthEndManual]
+  );
 
   const metriky = useMemo(() => deriveMetrics(data), [data]);
   const aktivita = useMemo(() => nedavnaAktivita(jobs, deadlines), [jobs, deadlines]);
@@ -1099,9 +1156,11 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
                 tone={row.status === "pending" ? "amber" : "cyan"}
               />
             );
-            return isPending && row.route ? (
+            /* Rucni checkoff jen u manual-checkable polozek ve stavu done/pending;
+               automaticke detekce a 'na' stav checkbox nedostanou. */
+            const canCheck = MANUAL_CHECKABLE_MONTH_END_IDS.includes(row.id) && row.status !== "na";
+            const linked = isPending && row.route ? (
               <button
-                key={row.id}
                 type="button"
                 className="bento-link-pill"
                 onClick={() => navigate(row.route)}
@@ -1110,7 +1169,24 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
                 {content}
               </button>
             ) : (
-              <div key={row.id}>{content}</div>
+              content
+            );
+            return (
+              <div key={row.id}>
+                {canCheck ? (
+                  <span className="monthend-check" style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                    <input
+                      type="checkbox"
+                      checked={row.status === "done"}
+                      onChange={() => toggleMonthEndItem(row.id)}
+                      aria-label={`${row.label} - manual checkoff`}
+                    />
+                    <span style={{ flex: 1 }}>{linked}</span>
+                  </span>
+                ) : (
+                  linked
+                )}
+              </div>
             );
           })}
         </div>
