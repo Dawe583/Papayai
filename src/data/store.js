@@ -35,6 +35,7 @@ import {
   SYNC_TABLES,
   enqueueOutbox,
   flushOutbox,
+  isDeadLetter,
   pullAllCollections,
   pullReadOnlyLeads,
   readOutbox,
@@ -1208,6 +1209,57 @@ export function StoreProvider({ children }) {
     notify("Workspace cleared", "success");
   };
 
+  /* Dead-letter inspekce (review 2026-12): polozky, ktere trvale padaji
+     (poison rows - cap 25 pokusu) zustanou ve fronte navzdy a bez UI je
+     uzivatel nikdy neuvidi ani nemuze resit. Nabizime retry (reset pokusu)
+     a zahozeni (uzivatel bere ztratu zmeny vedomne). */
+  const listOutboxDeadLetters = () => {
+    const userId = scopeUserId.current ?? null;
+    const box = readOutbox(scopedLocalStorage(userId));
+    return box.filter(isDeadLetter).map((item) => ({
+      key: item.key,
+      collection: item.collection,
+      id: item.id,
+      op: item.op,
+      queuedAt: item.queuedAt || null,
+      attempts: Number(item.attempts) || 0,
+      record: item.record || null,
+    }));
+  };
+
+  const retryDeadLetter = (key) => {
+    const userId = scopeUserId.current ?? null;
+    const storage = scopedLocalStorage(userId);
+    const box = readOutbox(storage);
+    const next = box.map((item) =>
+      item && item.key === key ? { ...item, attempts: 0 } : item
+    );
+    if (next.some((item, i) => item !== box[i])) {
+      persistOutbox(next, storage, { merge: false });
+      setPendingCount(readOutbox(storage).length);
+      scheduleBackgroundFlush();
+      notify("Retrying failed sync item", "success");
+      return { ok: true };
+    }
+    return { ok: false, error: "Item not found in outbox." };
+  };
+
+  const discardDeadLetter = (key) => {
+    const userId = scopeUserId.current ?? null;
+    const storage = scopedLocalStorage(userId);
+    const box = readOutbox(storage);
+    const target = box.find((item) => item && item.key === key);
+    if (!target) return { ok: false, error: "Item not found in outbox." };
+    const next = box.filter((item) => item && item.key !== key);
+    /* merge=false zamerny: zahozeni je absolutni zapis, jinak by merge s
+       tim, co si precetl druhy tab, zahozenou polozku zresurrectoval. */
+    persistOutbox(next, storage, { merge: false });
+    setPendingCount(readOutbox(storage).length);
+    notify("Failed sync item discarded - its change will not reach the server", "info");
+    return { ok: true, discarded: { collection: target.collection, id: target.id, op: target.op } };
+  };
+
+
   const value = {
     data,
     scopeLoaded,
@@ -1241,6 +1293,9 @@ export function StoreProvider({ children }) {
     replaceAllData,
     importData: replaceAllData,
     clearAllData,
+    listOutboxDeadLetters,
+    retryDeadLetter,
+    discardDeadLetter,
   };
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

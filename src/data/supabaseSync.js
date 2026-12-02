@@ -804,7 +804,7 @@ function bumpAttempts(item) {
   return { ...item, attempts: (Number(item.attempts) || 0) + 1 };
 }
 
-function isDeadLetter(item) {
+export function isDeadLetter(item) {
   return (Number(item && item.attempts) || 0) >= DEAD_LETTER_ATTEMPT_CAP;
 }
 

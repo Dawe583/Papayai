@@ -1,6 +1,6 @@
 /* D100 - panel Supabase synchronizace a prihlaseni pro Settings.
    UI anglicky, komentare cesky bez diakritiky, zadna zelena barva. */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@mui/material";
 import { Cloud, CloudOff, LogOut, Mail, RefreshCw, ShieldCheck } from "lucide-react";
 import {
@@ -24,8 +24,15 @@ function formatSyncTime(iso) {
 }
 
 export default function SupabaseCloudPanel() {
-  const { user, syncing, pendingCount, lastSyncedAt, syncError, online, syncNow, notify } =
+  const { user, syncing, pendingCount, lastSyncedAt, syncError, online, syncNow, notify, listOutboxDeadLetters, retryDeadLetter, discardDeadLetter } =
     useStore();
+  const [deadLetters, setDeadLetters] = useState([]);
+  const refreshDeadLetters = () => setDeadLetters(listOutboxDeadLetters());
+  /* Outbox neni reaktivni store state - dead letters cteme pri mountu a po
+     zmene pendingCount/akci. Mezitim seznam zustane, dokument je konzervativni. */
+  useEffect(() => {
+    refreshDeadLetters();
+  }, [pendingCount]);
   const [config, setConfig] = useState(() => getSupabaseConfig());
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -182,6 +189,50 @@ export default function SupabaseCloudPanel() {
           <p className="form-error" role="alert">
             {syncError}
           </p>
+        ) : null}
+
+        {deadLetters.length > 0 ? (
+          <div className="form-error" role="alert" style={{ whiteSpace: "normal" }}>
+            <strong>
+              {deadLetters.length} sync item{deadLetters.length > 1 ? "s" : ""} permanently failing
+            </strong>
+            <div style={{ marginTop: 6 }}>
+              These changes never reached the server. Retry them or discard them.
+            </div>
+            <ul style={{ margin: "8px 0 0", paddingLeft: 18 }}>
+              {deadLetters.map((item) => (
+                <li key={item.key} style={{ marginBottom: 8 }}>
+                  <code>
+                    {item.collection}/{String(item.id).slice(0, 8)}
+                  </code>{" "}
+                  ({item.op}, {item.attempts} failed attempts)
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    style={{ marginLeft: 8, minWidth: 0, padding: "0 8px" }}
+                    onClick={() => {
+                      retryDeadLetter(item.key);
+                      refreshDeadLetters();
+                    }}
+                  >
+                    Retry
+                  </Button>
+                  <Button
+                    size="small"
+                    color="error"
+                    variant="outlined"
+                    style={{ marginLeft: 4, minWidth: 0, padding: "0 8px" }}
+                    onClick={() => {
+                      discardDeadLetter(item.key);
+                      refreshDeadLetters();
+                    }}
+                  >
+                    Discard
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : null}
 
         <div className="form-actions-bar">
