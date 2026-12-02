@@ -346,3 +346,23 @@ test("wipLimitStatusByColumn aggregates phase limits into kanban columns", () =>
   assert.equal(paid.limit, null);
   assert.equal(paid.status, "ok");
 });
+
+
+test("deposit-only zaplacena zaloha neposouva zakazku do Paid", () => {
+  const job = { id: "j1", faze: 2 };
+  const deposit = { id: "i1", zakazka: "j1", stav: "paid", zaplaceno: "2026-12-01", data: { deposit: true } };
+  assert.equal(jobAutoAdvancePatch(job, [deposit]), null);
+});
+
+test("zaloha + finalni faktura zaplacene posunou zakazku do Paid", () => {
+  const job = { id: "j1", faze: 3 };
+  const deposit = { id: "i1", zakazka: "j1", stav: "paid", zaplaceno: "2026-11-01", data: { deposit: true } };
+  const final = { id: "i2", zakazka: "j1", stav: "paid", zaplaceno: "2026-12-01", data: {} };
+  assert.deepEqual(jobAutoAdvancePatch(job, [deposit, final]), { faze: 6 });
+});
+
+test("neznacena bezna faktura zaplacena posune zakazku do Paid", () => {
+  const job = { id: "j1", faze: 1 };
+  const inv = { id: "i1", zakazka: "j1", stav: "paid", zaplaceno: "2026-12-01", data: {} };
+  assert.deepEqual(jobAutoAdvancePatch(job, [inv]), { faze: 6 });
+});

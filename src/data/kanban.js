@@ -229,6 +229,12 @@ export function jobAutoAdvancePatch(job, invoices = []) {
   );
   if (linked.length === 0) return null;
   if (!linked.every(invoiceIsPaid)) return null;
+  /* Zalohova faktura nesmi posunout zakazku do Paid: zaplacena zaloha
+     znamena zahajeni prace, ne dokonceni. Posun povolen jen kdyz existuje
+     aspon jedna nezalohova (finalni/bezna) faktura - jinak by zakazka
+     skocila do faze Paid jeste pred zahajenim (vlna 43 dogfooding). */
+  const hasNonDeposit = linked.some((inv) => !(inv && inv.data && inv.data.deposit));
+  if (!hasNonDeposit) return null;
   return { faze: FAZE_PAID };
 }
 
