@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { coinOptions, convert, fiatUsdPrice, parseAmount, rate } from "../data/converter";
 import { formatPrice } from "../data/format";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpDown } from "lucide-react";
 
 /* Fiat USD v seznamu mincí není, ale všechny ceny jsou v USD.
    Umělá položka s cenou 1 zajistí, že převod do USD vyjde správně. */
@@ -14,11 +14,15 @@ function tick(symbol) {
   return typeof symbol === "string" ? symbol.toUpperCase() : symbol;
 }
 
-/* Skupinování tisícovek pro výsledek: 63182 -> 63,182. Chyba není nula. */
+/* Skupinování tisícovek pro výsledek: 63182 -> 63,182. Chyba není nula.
+   Mali mnozstvi (1 USD v BTC = 0.0000168) nesmi zaokrouhlit na nulu -
+   pod jednickou ukazujeme az 8 desetinnych mist, nad jednickou 2. */
 function grouped(value) {
   if (value == null || !Number.isFinite(value)) return "Not recorded";
+  const abs = Math.abs(value);
+  const digits = abs >= 1 ? 2 : abs === 0 ? 2 : 8;
   try {
-    return new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(value);
+    return new Intl.NumberFormat("en-US", { maximumFractionDigits: digits }).format(value);
   } catch {
     return String(value);
   }
@@ -109,6 +113,18 @@ export default function Converter({ markets, usdToCzk }) {
             aria-label="Amount"
           />
         </label>
+        <button
+          type="button"
+          className="converter__swap"
+          aria-label="Swap currencies"
+          onClick={() => {
+            setFromId(toId);
+            setToId(fromId);
+            setTouched(true);
+          }}
+        >
+          <ArrowUpDown size={16} aria-hidden="true" />
+        </button>
         <CoinSelect
           label="To"
           value={toId}

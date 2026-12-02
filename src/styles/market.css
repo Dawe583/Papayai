@@ -326,6 +326,32 @@
 
 /* Radek ve watchlistu: hlavni tlacitko a inline krizek vedle sebe.
    Bez pevneho layoutu se remove rozpadlo pod polozku jako full-width bar. */
+/* Miniaturni logo mince v radcich watchlistu a vysledku hledani. */
+/* Tlacitko prohozeni men v converteru - dotykovy cil uprostred radku. */
+.converter__swap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: end;
+  width: var(--touch, 44px);
+  height: var(--touch, 44px);
+  margin-bottom: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.converter__swap:hover { color: var(--text); border-color: var(--accent); }
+
+.crypto-card__coin-icon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  align-self: center;
+}
+
 .crypto-card__item.watchlist-row {
   display: flex;
   flex-direction: row;

@@ -66,6 +66,9 @@ export default function MarketSearch({ markets, query, onChange, onSelect }) {
                 key={m.id}
                 onClick={() => (onSelect ? onSelect(m) : undefined)}
               >
+                {m.image ? (
+                  <img className="crypto-card__coin-icon" src={m.image} alt="" width="18" height="18" loading="lazy" />
+                ) : null}
                 <span className="crypto-card__symbol">{m.symbol}</span>
                 <span className="crypto-card__name">{m.name}</span>
                 <strong className="crypto-card__price">{formatPrice(m.current_price)}</strong>
