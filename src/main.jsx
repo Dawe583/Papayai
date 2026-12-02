@@ -2,6 +2,7 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { formatErrorReport, logBoundaryError } from "./data/errorLog";
 import "./styles/tokens.css";
 import "./styles/themes.css";
 import "./styles/app.css";
@@ -32,6 +33,20 @@ class ErrorBoundary extends React.Component {
     return { failed: true };
   }
 
+  componentDidCatch(error) {
+    /* Bez logu by pad zustal nediagnostikovatelny (vlna 41 audit mezera). */
+    logBoundaryError(error, { boundary: "root" });
+  }
+
+  copyReport = () => {
+    try {
+      navigator.clipboard.writeText(formatErrorReport());
+      this.setState({ copied: true });
+    } catch {
+      this.setState({ copied: false });
+    }
+  };
+
   /* Retry nejprve zkusi soft reset v pameti: full reload zahodi vsechny
      neulozene formulare a stav aplikace (review low). Kdyz chyba pretrva i
      po soft retry, teprve pak se provede reload jako posledni zachrana. */
@@ -50,6 +65,9 @@ class ErrorBoundary extends React.Component {
           <h1>Something went wrong.</h1>
           <button type="button" onClick={this.retry}>
             Retry
+          </button>
+          <button type="button" onClick={this.copyReport}>
+            {this.state.copied ? "Error details copied" : "Copy error details"}
           </button>
         </main>
       );

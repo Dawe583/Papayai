@@ -1,6 +1,7 @@
 /* D95 - App shell: routovani bez Capture, Apple MenuSheet, Sidebar a prepinani vzhledu.
    UI anglicky, komentare cesky bez diakritiky, pouze ASCII. */
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { logBoundaryError } from "./data/errorLog";
 /* MUI se nacita lazy pres MuiThemeBridge - drzeni entry chunku maleho. */
 import {
   APPEARANCE_KEY,
@@ -104,6 +105,9 @@ class RouteBoundary extends React.Component {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+  componentDidCatch(error) {
+    logBoundaryError(error, { boundary: "route" });
   }
   render() {
     if (this.state.failed) {
