@@ -389,8 +389,26 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
     await Promise.all(
       vybrane.map((u) => updateRecord("deadlines", u.id, bulkDeadlinePatch(u, { hotovo: true })))
     );
+    /* Vlna 36 audit fix: bulk cesta musi spawnout dalsi instanci opakovaneho
+       terminu stejne jako jednotlive prepnuti (prepnoutHotovo). Bez toho
+       hromadne dokonceni tiche zabije vsechny budouci instance - presne
+       scenar, kteremu ma recurrence zabranit. Spawn jen pro polozky, ktere
+       jeste hotove nebyly (re-oznaceni uz hotoveho nespawni znovu). */
+    let spawned = 0;
+    for (const u of vybrane) {
+      if (!u || u.hotovo) continue;
+      const spawn = recurringDeadlineSpawn(u);
+      if (spawn) {
+        addRecord("deadlines", spawn);
+        spawned += 1;
+      }
+    }
     setSelection([]);
-    notify(vybrane.length + " deadline(s) marked done.", "success");
+    notify(
+      vybrane.length + " deadline(s) marked done." +
+        (spawned > 0 ? " " + spawned + " recurring instance(s) scheduled." : ""),
+      "success"
+    );
   };
 
   const hromadnyTyden = async () => {
