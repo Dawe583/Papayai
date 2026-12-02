@@ -639,6 +639,7 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
     updateRecord,
     removeRecord,
     convertLeadToJob,
+    revertLeadConversion,
     convertProposalToJob,
     notify,
   } = useStore();
@@ -1069,6 +1070,7 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
                       ) : null}
 
                       {convertedJobId ? (
+                        <>
                         <button
                           type="button"
                           className="growth-chip growth-chip--accent"
@@ -1080,6 +1082,18 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
                           <Check size={13} aria-hidden="true" />
                           Converted
                         </button>
+                        <button
+                          type="button"
+                          className="growth-chip"
+                          title="Undo conversion - removes the created job and returns the lead to the pipeline"
+                          onClick={() => {
+                            const result = revertLeadConversion(lead.id);
+                            if (result && !result.ok && result.error) notify(result.error, "error");
+                          }}
+                        >
+                          Undo
+                        </button>
+                        </>
                       ) : !isImportedLead ? (
                         <button
                           type="button"

@@ -913,6 +913,10 @@ export function StoreProvider({ children }) {
             ...(lead.data || {}),
             convertedClientId: clientRecord.id,
             convertedJobId: jobRecord.id,
+            /* Undo konverze potrebuje znat puvodni fazi leadu a jestli klient
+               vznikl konverzi (existujiciho klienta nesmime smazat). */
+            conversionPrevStav: lead.stav || "new",
+            conversionCreatedClient: clientCreated ? true : undefined,
           },
         },
         now
@@ -937,6 +941,86 @@ export function StoreProvider({ children }) {
     }
     notify("Lead converted to Client & Job", "success");
     return { ok: true, client: clientRecord, job: jobRecord };
+  };
+
+  /* Undo konverze leadu: konverze je jedina destruktivni akce bez confirmu -
+     omylem vytvoreny klient/job se neda vratit jinak nez rucnim mazanim a lead
+     zustane navzdy won. Revert je bezpecny jen dokud na job nevznikla prace
+     (sessions) ani faktury; klienta maze jen kdyz ho konverze sama zalozila. */
+  const revertLeadConversion = (leadId) => {
+    const lead = (dataRef.current.leads || []).find((l) => l && !l.smazano && l.id === leadId);
+    if (!lead) return { ok: false, error: "Lead not found." };
+    if (shouldBlockLeadMutation("leads", lead)) {
+      return { ok: false, error: "Imported LinkedIn leads are read-only." };
+    }
+    const jobId = lead.data && lead.data.convertedJobId;
+    const clientId = lead.data && lead.data.convertedClientId;
+    if (!jobId) return { ok: false, error: "Lead is not converted." };
+    const job = (dataRef.current.jobs || []).find((j) => j && !j.smazano && j.id === jobId);
+    if (!job) return { ok: false, error: "Converted job no longer exists." };
+    const sessions = job.data && Array.isArray(job.data.sessions) ? job.data.sessions : [];
+    if (sessions.length > 0) {
+      return { ok: false, error: "Cannot undo conversion - the job already has tracked time." };
+    }
+    const linkedInvoices = (dataRef.current.invoices || []).filter(
+      (inv) => inv && !inv.smazano && String(inv.zakazka || "") === String(jobId)
+    );
+    if (linkedInvoices.length > 0) {
+      return { ok: false, error: "Cannot undo conversion - the job already has invoices." };
+    }
+    const otherJobsOnClient = clientId
+      ? (dataRef.current.jobs || []).filter(
+          (j) => j && !j.smazano && j.id !== jobId && String(j.klient || "") === String(clientId)
+        )
+      : [];
+    const deleteClient =
+      Boolean(clientId) && lead.data && lead.data.conversionCreatedClient === true && otherJobsOnClient.length === 0;
+    const now = new Date();
+    const userId = scopeUserId.current ?? null;
+    const epoch = scopeEpoch.current;
+    const storage = scopedLocalStorage(userId);
+    const baseState = dataRef.current;
+    const nextData = { ...(lead.data || {}) };
+    delete nextData.convertedClientId;
+    delete nextData.convertedJobId;
+    const prevStav = lead.data && lead.data.conversionPrevStav ? lead.data.conversionPrevStav : "meeting";
+    delete nextData.conversionPrevStav;
+    delete nextData.conversionCreatedClient;
+    const next = {
+      ...baseState,
+      clients: deleteClient ? softDeleteRecord(baseState.clients || [], clientId, now) : baseState.clients || [],
+      jobs: softDeleteRecord(baseState.jobs || [], jobId, now),
+      leads: patchRecord(
+        baseState.leads || [],
+        leadId,
+        { stav: prevStav, data: nextData },
+        now
+      ),
+    };
+    if (!ulozitOdolne(next, true, userId, epoch)) {
+      return { ok: false, error: "Workspace changed while undoing - try again." };
+    }
+    setData((prev) =>
+      epoch === scopeEpoch.current && scopeUserId.current === userId ? next : prev
+    );
+    let box = readOutbox(storage);
+    const tombstoneJob = (next.jobs || []).find((j) => j && j.id === jobId);
+    if (tombstoneJob) {
+      box = enqueueOutbox(box, { collection: "jobs", id: jobId, op: "remove", record: tombstoneJob }, now);
+    }
+    if (deleteClient) {
+      const tombstoneClient = (next.clients || []).find((c) => c && c.id === clientId);
+      if (tombstoneClient) {
+        box = enqueueOutbox(box, { collection: "clients", id: clientId, op: "remove", record: tombstoneClient }, now);
+      }
+    }
+    const persistedBox = persistOutbox(box, storage);
+    if (epoch === scopeEpoch.current && scopeUserId.current === userId) {
+      setPendingCount(persistedBox.length);
+      scheduleBackgroundFlush();
+    }
+    notify("Conversion undone - lead is back in the pipeline.", "success");
+    return { ok: true };
   };
 
   /* Konverze nabidky na zakazku (faze 2 Proposal) a volitelnou zalohovou fakturu. */
@@ -1151,6 +1235,7 @@ export function StoreProvider({ children }) {
     updateSubscription,
     deleteSubscription,
     convertLeadToJob,
+    revertLeadConversion,
     convertProposalToJob,
     logFocusSession,
     replaceAllData,
