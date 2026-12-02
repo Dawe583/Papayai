@@ -1767,3 +1767,17 @@ test("clientTimelineWithNotes: prazdne vstupy vraci prazdne pole", () => {
   assert.deepEqual(clientTimelineWithNotes(undefined, ""), []);
   assert.deepEqual(clientTimelineWithNotes([{ id: "a", klient: "c-1" }], null), []);
 });
+
+test("paymentFields: ceske formaty castky se normalizuji", () => {
+  const comma = paymentFields({ popis: "x", druh: "income", castka: "1500,50", zaplaceno: "2026-12-01" });
+  assert.equal(comma.castka, 1500.5);
+  const spaces = paymentFields({ popis: "x", druh: "income", castka: "15 000", zaplaceno: "2026-12-01" });
+  assert.equal(spaces.castka, 15000);
+  const combined = paymentFields({ popis: "x", druh: "income", castka: "1 500,50", zaplaceno: "2026-12-01" });
+  assert.equal(combined.castka, 1500.5);
+  const dot = paymentFields({ popis: "x", druh: "income", castka: "1500.50", zaplaceno: "2026-12-01" });
+  assert.equal(dot.castka, 1500.5);
+  /* Nejednoznacne/neplatne zustavaji neplatne - zadne tiche Number() NaN. */
+  const errors = validatePayment({ popis: "x", druh: "income", castka: "abc", zaplaceno: "2026-12-01" });
+  assert.ok(errors.castka);
+});

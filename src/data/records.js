@@ -583,11 +583,25 @@ const KOLEKCE_ZALOHY = [
   "activities",
 ];
 
-function kladneCisloText(value) {
+/* Vlna 36 audit fix: cesky ciselny vstup. Number() odmita "1500,50" i "15 000",
+   pritom to jsou pro ceskou OSVC bezne formaty - uzivatel opisuje castku
+   z bankovniho vypisu a validace ho posle do neexistujici chyby. Parser:
+   mezery/nbsp jsou tisicinne oddelovace, carka je desetinna, tecka zustava
+   desetinna (anglicke zadani). Kombinace "1 500,50" funguje; nejednoznacne
+   vstupy jako "1,500" cteme jako desetinne (1500.5 je vzdy spatne pro
+   tisicinny zapis v CR - carkou se tisice nedeluji). */
+function parseCzechAmount(value) {
   const s = orez(value);
   if (s === "") return null;
-  const n = Number(s);
-  return Number.isFinite(n) && n > 0 ? n : null;
+  const cleaned = s.replace(/[\s  ]/g, "").replace(",", ".");
+  if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return null;
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : null;
+}
+
+function kladneCisloText(value) {
+  const n = parseCzechAmount(value);
+  return n !== null && n > 0 ? n : null;
 }
 
 function kopieDat(existingData) {
@@ -628,7 +642,7 @@ export function validatePayment(input) {
 export function paymentFields(input, existingData) {
   const v = input || {};
   const kind = orez(v.druh) === "expense" ? "expense" : "income";
-  const amount = Math.abs(Number(orez(v.castka)));
+  const amount = Math.abs(parseCzechAmount(v.castka) || 0);
   const data = kopieDat(existingData);
   data.popis = orez(v.popis);
   data.typ = kind;
@@ -801,7 +815,7 @@ export function invoiceFields(input, existingData) {
   if ("dphSazba" in v) {
     const rateRaw = orez(v.dphSazba);
     const rate = rateRaw === "" ? null : Number(rateRaw);
-    const amount = Math.abs(Number(orez(v.castka)));
+    const amount = Math.abs(parseCzechAmount(v.castka) || 0);
     if (rate !== null && Number.isFinite(rate) && rate > 0 && amount > 0) {
       data.dphSazba = rate;
       data.zakladDph = Math.round((amount / (1 + rate / 100)) * 100) / 100;
@@ -817,7 +831,7 @@ export function invoiceFields(input, existingData) {
     popis,
     klient: textNeboNull(v.klient),
     zakazka: textNeboNull(v.zakazka),
-    castka: Math.abs(Number(orez(v.castka))),
+    castka: Math.abs(parseCzechAmount(v.castka) || 0),
     stav,
     vystaveno: textNeboNull(v.vystaveno),
     splatnost: textNeboNull(v.splatnost),
@@ -1539,7 +1553,7 @@ export function subscriptionFields(input, existingData) {
   else data.kategorie = kategorie;
   return {
     nazev: orez(v.nazev),
-    castka: Math.abs(Number(orez(v.castka))),
+    castka: Math.abs(parseCzechAmount(v.castka) || 0),
     dalsi: textNeboNull(v.dalsi),
     poznamka: textNeboNull(v.poznamka),
     data,
