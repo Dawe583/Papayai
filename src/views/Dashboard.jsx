@@ -20,6 +20,7 @@ import {
 import { useStore } from "../data/store";
 import { buildDashboardActions } from "../data/dashboardActions";
 import { weeklyDigest } from "../data/brief.js";
+import { weeklyDigest as weeklyReviewDigest } from "../data/weeklyDigest.js";
 import { mergeMonthEndState, monthEndChecklist, monthEndStorageKey } from "../data/monthEnd.js";
 import { onboardingProgress } from "../data/onboarding.js";
 import { buildFollowUpQueue } from "../data/growth";
@@ -481,7 +482,9 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
 
   /* Tydenni digest poslednich 7 dni: platby a terminy z workspace dat. */
   const weekDigest = useMemo(() => weeklyDigest(data, { today }), [data, today]);
-
+  /* Weekly review digest: pondelni sumar minuleho tydne - income, hodiny,
+     overdue, nadchazejici terminy a winback v jednom prehledu. */
+  const weekReview = useMemo(() => weeklyReviewDigest(data, { today }), [data, today]);
 
   /* Mesicni uzavierka: zpevnene kontrolni kroky na konci mesice, prekryte
      rucne odskrtnutymi kroky (persist per mesic, scoped podle userId). */
@@ -881,6 +884,106 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
           </div>
         </section>
       ) : null}
+
+      {/* Weekly review: pondelni sumar minuleho tydne. Vzdy viditelny,
+          i prazdna data jsou validni sumar ('No income this week'). */}
+      <section className="bento-section" aria-label="Weekly review">
+        <div className="bento-card__head">
+          <div>
+            <span className="bento-eyebrow">Weekly review</span>
+            <h2 className="bento-title">Last week in one view</h2>
+          </div>
+          <span className="bento-due-pill bento-due-pill--upcoming">
+            {weekReview.weekStart} - {weekReview.weekEnd}
+          </span>
+        </div>
+        <div className="app-grid app-grid--kpi">
+          <BigNumber
+            icon={Wallet}
+            label="Income"
+            value={weekReview.income.current > 0 ? money(weekReview.income.current) : money(0)}
+            hint={
+              weekReview.income.current > 0
+                ? weekReview.income.deltaPct !== null
+                  ? (weekReview.income.deltaPct >= 0 ? "+" : "") + weekReview.income.deltaPct + "% vs previous week (" + money(weekReview.income.previous) + ")"
+                  : "No income previous week"
+                : "No income this week"
+            }
+            tone="cyan"
+            valueClassName="money-value"
+          />
+          <BigNumber
+            icon={Hourglass}
+            label="Hours tracked"
+            value={weekReview.hoursTracked + "h"}
+            hint={
+              "Sent " + weekReview.invoicesSent + " / paid " + weekReview.invoicesPaid + " invoices this week"
+            }
+            tone="blue"
+          />
+          <BigNumber
+            icon={CalendarClock}
+            label="Overdue invoices"
+            value={weekReview.overdue.count}
+            hint={
+              weekReview.overdue.count > 0
+                ? money(weekReview.overdue.amount) + " past due date"
+                : "Nothing past due"
+            }
+            tone={weekReview.overdue.count > 0 ? "amber" : undefined}
+          />
+          <BigNumber
+            icon={BriefcaseBusiness}
+            label="Expenses"
+            value={money(weekReview.expensesWeek)}
+            hint={
+              weekReview.winbackCount > 0
+                ? weekReview.winbackCount + " winback candidate" + (weekReview.winbackCount === 1 ? "" : "s") + " (90+ days quiet)"
+                : "No winback candidates"
+            }
+            tone="violet"
+          />
+        </div>
+        {weekReview.upcomingDeadlines.length > 0 ? (
+          <div className="bento-list">
+            {weekReview.upcomingDeadlines.slice(0, 3).map((deadline) => (
+              <button
+                key={"wd:" + deadline.datum + ":" + deadline.text}
+                type="button"
+                className="bento-list-row"
+                onClick={() => navigate("tasks")}
+              >
+                <span className="bento-list-row__main">
+                  <span className="bento-list-row__title">{deadline.text}</span>
+                  <span className="bento-list-row__sub">{deadline.datum}</span>
+                </span>
+                <span
+                  className={
+                    "bento-due-pill " +
+                    (deadline.daysUntil <= 1 ? "bento-due-pill--overdue" : "bento-due-pill--upcoming")
+                  }
+                >
+                  {deadline.daysUntil === 0
+                    ? "Today"
+                    : deadline.daysUntil === 1
+                      ? "Tomorrow"
+                      : "in " + deadline.daysUntil + " days"}
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            title="No deadlines next 7 days"
+            detail="Upcoming open deadlines appear here for your Monday planning."
+          />
+        )}
+        {weekReview.topClient ? (
+          <p className="bento-list-row__sub" style={{ padding: "8px 4px 0" }}>
+            Top client this week: {weekReview.topClient.name} ({money(weekReview.topClient.amount)})
+          </p>
+        ) : null}
+      </section>
 
       {/* Promises due: sliby po terminu nebo v horizontu 7 dnu */}
       {promiseSignal.overdue.length + promiseSignal.dueSoon.length > 0 ? (

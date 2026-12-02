@@ -2029,3 +2029,137 @@ export function suggestedPaymentTerms(invoices, clientId) {
   };
 }
 
+
+/* Cash conversion cycle: portfolio-wide metrika "kolik dnu trva nez faktura
+   prejde v hotovost". clientPaymentPattern pocita per-klient prumer, ale
+   zhorsujici se trend napric celym portfoliem je cash flow problem jeste
+   predtim, nez je videt v zustatku. Group by mesic vystaveni (nikoli zaplaceni -
+   mesic vystaveni rika, jaka generace faktur se zhorsuje), avg + median
+   daysToCollect, least-squares slope pres mesicni prumery jako trend.
+   Zaporne daysToCollect = zaloha zaplacena pred vystavenim: legitimni pripad,
+   zahrneme do statistik, ale pocet flagujeme v prepaidCount, aby velky podil
+   zaloh byl rozpoznatelny. Min 3 zaplacene faktury celkem, jinak null -
+   pod tim je jakykoli trend sum. */
+export function cashConversionCycle(invoices = [], options = {}) {
+  const todayStr = text(options.todayStr) || localDate();
+  const anchorMonth = jeKalendarniDatum(todayStr) ? todayStr.slice(0, 7) : "";
+
+  const rows = [];
+  let prepaidCount = 0;
+  for (const inv of aktivni(invoices)) {
+    if (!inv) continue;
+    const d = inv.data || {};
+    const vystavenoRaw = d.vystaveno || d.issued || d.issueDate || inv.vystaveno || inv.issued || inv.issueDate || "";
+    const zaplacenoRaw = d.zaplaceno || d.paidAt || inv.zaplaceno || inv.paidAt || "";
+    const vystaveno = String(vystavenoRaw).slice(0, 10);
+    const zaplaceno = String(zaplacenoRaw).slice(0, 10);
+    /* jen zaplacene: stav unpaid nezapocitavat nikdy; jinak fyzicke datum
+       zaplaceni je samo o sobe dukaz zaplaceni (envelope i plocha forma) */
+    if (!jeZaplacenaFaktura(inv) && !jeKalendarniDatum(zaplaceno)) continue;
+    const stav = text(pole(inv, "stav", "status") || d.stav || d.status).toLowerCase();
+    if (stav === "unpaid" || stav === "nezaplaceno") continue;
+    if (!jeKalendarniDatum(vystaveno) || !jeKalendarniDatum(zaplaceno)) continue;
+    const days = diffCalendarDays(vystaveno, zaplaceno);
+    if (days === null) continue;
+    if (days < 0) prepaidCount++;
+    rows.push({ month: vystaveno.slice(0, 7), days });
+  }
+  if (rows.length < 3) return null;
+
+  const allDays = rows.map((r) => r.days).sort((a, b) => a - b);
+  const portfolioAvgDays =
+    Math.round((allDays.reduce((s, v) => s + v, 0) / allDays.length) * 10) / 10;
+  const mid = Math.floor(allDays.length / 2);
+  const portfolioMedianDays =
+    Math.round((allDays.length % 2 === 1 ? allDays[mid] : (allDays[mid - 1] + allDays[mid]) / 2) * 10) / 10;
+
+  /* posledni 12 mesicu vuci anchor mesici; mesice bez faktur v serii chybi */
+  const byMonth = new Map();
+  for (const r of rows) {
+    if (!byMonth.has(r.month)) byMonth.set(r.month, []);
+    byMonth.get(r.month).push(r.days);
+  }
+  const monthsSorted = [...byMonth.keys()].sort();
+  let windowMonths = monthsSorted;
+  if (anchorMonth) {
+    const anchorDt = parseUtcDate(anchorMonth + "-01");
+    if (anchorDt) {
+      const cutoff = new Date(anchorDt.getTime());
+      cutoff.setUTCMonth(cutoff.getUTCMonth() - 11);
+      const cutoffKey = cutoff.toISOString().slice(0, 7);
+      windowMonths = monthsSorted.filter((mo) => mo >= cutoffKey && mo <= anchorMonth);
+    }
+  }
+
+  const medianOf = (arr) => {
+    const s = [...arr].sort((a, b) => a - b);
+    const m2 = Math.floor(s.length / 2);
+    return s.length % 2 === 1 ? s[m2] : (s[m2 - 1] + s[m2]) / 2;
+  };
+
+  const monthlySeries = windowMonths.map((mo) => {
+    const list = byMonth.get(mo);
+    const avg = list.reduce((s, v) => s + v, 0) / list.length;
+    return {
+      month: mo,
+      avgDays: Math.round(avg * 10) / 10,
+      medianDays: Math.round(medianOf(list) * 10) / 10,
+      count: list.length,
+    };
+  });
+
+  /* least squares pres mesicni prumery: x = index mesice v serii 0..n-1,
+     y = avgDays. Slope cte "dny navic za mesic". Pod 2 mesici slope 0. */
+  const threshold = Number.isFinite(Number(options.threshold)) ? Number(options.threshold) : 0.5;
+  const n = monthlySeries.length;
+  let slope = 0;
+  if (n >= 2) {
+    let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+    for (let i = 0; i < n; i++) {
+      sumX += i;
+      sumY += monthlySeries[i].avgDays;
+      sumXY += i * monthlySeries[i].avgDays;
+      sumXX += i * i;
+    }
+    const denom = n * sumXX - sumX * sumX;
+    slope = denom !== 0 ? (n * sumXY - sumX * sumY) / denom : 0;
+  }
+  slope = Math.round(slope * 100) / 100;
+
+  let interpretation = "stable";
+  if (slope >= threshold) interpretation = "worsening";
+  else if (slope <= -threshold) interpretation = "improving";
+
+  const latestMonthAvg = n > 0 ? monthlySeries[n - 1].avgDays : null;
+
+  /* year-ago comparison: stejny mesic pred rokem vuci anchoru */
+  let yearAgoMonthAvg = null;
+  let yearAgoDeltaDays = null;
+  if (anchorMonth) {
+    const anchorDt = parseUtcDate(anchorMonth + "-01");
+    if (anchorDt) {
+      const yearAgo = new Date(anchorDt.getTime());
+      yearAgo.setUTCFullYear(yearAgo.getUTCFullYear() - 1);
+      const yearAgoKey = yearAgo.toISOString().slice(0, 7);
+      if (byMonth.has(yearAgoKey) && latestMonthAvg !== null) {
+        const list = byMonth.get(yearAgoKey);
+        yearAgoMonthAvg = Math.round((list.reduce((s, v) => s + v, 0) / list.length) * 10) / 10;
+        yearAgoDeltaDays = Math.round((latestMonthAvg - yearAgoMonthAvg) * 10) / 10;
+      }
+    }
+  }
+
+  return {
+    monthlySeries,
+    trend: interpretation,
+    slope,
+    portfolioAvgDays,
+    portfolioMedianDays,
+    latestMonthAvg,
+    interpretation,
+    prepaidCount,
+    yearAgoMonthAvg,
+    yearAgoDeltaDays,
+    invoiceCount: rows.length,
+  };
+}

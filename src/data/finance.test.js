@@ -1562,3 +1562,169 @@ test("suggestedPaymentTerms: spolehlivy klient standard nebo prodlouzeni", () =>
  assert.ok(out);
  assert.equal(out.recommendation, "standard");
 });
+
+test("cashConversionCycle: pod 3 zaplacene faktury vraci null", () => {
+  assert.equal(m.cashConversionCycle([]), null);
+  assert.equal(
+    m.cashConversionCycle([
+      { id: "i1", vystaveno: "2026-01-01", zaplaceno: "2026-01-15" },
+      { id: "i2", vystaveno: "2026-02-01", zaplaceno: "2026-02-15" },
+    ]),
+    null
+  );
+});
+
+test("cashConversionCycle: nezaplacene, smazane a faktury bez datumu se preskakuji", () => {
+  const invoices = [
+    { id: "i1", vystaveno: "2026-01-01", zaplaceno: "2026-01-11" },
+    { id: "i2", vystaveno: "2026-01-05", zaplaceno: "2026-01-15" },
+    { id: "i3", vystaveno: "2026-01-10", zaplaceno: "2026-01-20" },
+    { id: "i4", vystaveno: "2026-01-12" },
+    { id: "i5", vystaveno: "2026-01-12", zaplaceno: "2026-01-30", smazano: true },
+    { id: "i6", zaplaceno: "2026-01-30" },
+  ];
+  const out = m.cashConversionCycle(invoices, { todayStr: "2026-02-01" });
+  assert.ok(out);
+  assert.equal(out.monthlySeries.length, 1);
+  assert.equal(out.monthlySeries[0].count, 3);
+  assert.equal(out.monthlySeries[0].month, "2026-01");
+  assert.equal(out.monthlySeries[0].avgDays, 10);
+});
+
+test("cashConversionCycle: zaporne dny (zaloha zaplacena pred vystavenim) se zahrnu a flaguji", () => {
+  const invoices = [
+    { id: "i1", vystaveno: "2026-01-10", zaplaceno: "2026-01-05" },
+    { id: "i2", vystaveno: "2026-01-10", zaplaceno: "2026-01-15" },
+    { id: "i3", vystaveno: "2026-01-10", zaplaceno: "2026-01-20" },
+  ];
+  const out = m.cashConversionCycle(invoices, { todayStr: "2026-02-01" });
+  assert.ok(out);
+  assert.equal(out.prepaidCount, 1);
+  assert.equal(out.monthlySeries[0].count, 3);
+  assert.equal(out.monthlySeries[0].avgDays, 3.3);
+});
+
+test("cashConversionCycle: zhorsujici se trend pozna positive slope a worsening", () => {
+  const months = ["2025-12", "2026-01", "2026-02"];
+  const avgs = [15, 20, 25];
+  const invoices = [];
+  months.forEach((mo, idx) => {
+    invoices.push({
+      id: "w" + idx,
+      vystaveno: mo + "-01",
+      zaplaceno: null,
+    });
+    const paid = new Date(Date.UTC(Number(mo.slice(0, 4)), Number(mo.slice(5, 7)) - 1, 1 + avgs[idx]));
+    invoices[idx].zaplaceno = paid.toISOString().slice(0, 10);
+  });
+  const out = m.cashConversionCycle(invoices, { todayStr: "2026-03-15" });
+  assert.ok(out);
+  assert.equal(out.trend, "worsening");
+  assert.equal(out.interpretation, "worsening");
+  assert.ok(out.slope > 0);
+  assert.equal(out.latestMonthAvg, 25);
+  assert.equal(out.portfolioAvgDays, 20);
+  assert.equal(out.portfolioMedianDays, 20);
+});
+
+test("cashConversionCycle: stabilni faktury davaji stable a slope blizko nuly", () => {
+  const mk = (mo, days, id) => {
+    const d = new Date(Date.UTC(2026, Number(mo) - 1, 1 + days));
+    return { id, vystaveno: "2026-" + mo + "-01", zaplaceno: d.toISOString().slice(0, 10) };
+  };
+  const out = m.cashConversionCycle(
+    [mk("01", 10, "a"), mk("02", 10, "b"), mk("03", 10, "c"), mk("04", 11, "d")],
+    { todayStr: "2026-05-01" }
+  );
+  assert.ok(out);
+  assert.equal(out.trend, "stable");
+  assert.ok(Math.abs(out.slope) < 0.5);
+});
+
+test("cashConversionCycle: zlepsujici se trend je improving a slope zaporna", () => {
+  const mk = (mo, days, id) => {
+    const d = new Date(Date.UTC(2026, Number(mo) - 1, 1 + days));
+    return { id, vystaveno: "2026-" + mo + "-01", zaplaceno: d.toISOString().slice(0, 10) };
+  };
+  const out = m.cashConversionCycle(
+    [mk("01", 30, "a"), mk("02", 20, "b"), mk("03", 10, "c")],
+    { todayStr: "2026-04-01" }
+  );
+  assert.ok(out);
+  assert.equal(out.trend, "improving");
+  assert.ok(out.slope < 0);
+});
+
+test("cashConversionCycle: mesicni serie je max 12 mesicu a serazena", () => {
+  const invoices = [];
+  for (let i = 0; i < 15; i++) {
+    const d = new Date(Date.UTC(2025, i, 1));
+    const mo = d.toISOString().slice(0, 7);
+    const paid = new Date(d.getTime() + 10 * 86400000);
+    invoices.push({ id: "x" + i, vystaveno: mo + "-01", zaplaceno: paid.toISOString().slice(0, 10) });
+  }
+  const out = m.cashConversionCycle(invoices, { todayStr: "2026-04-15" });
+  assert.ok(out);
+  assert.equal(out.monthlySeries.length, 11);
+  const keys = out.monthlySeries.map((r) => r.month);
+  assert.deepEqual([...keys].sort(), keys);
+});
+
+test("cashConversionCycle: envelope data envelope fallback se cte", () => {
+  const invoices = [
+    { id: "i1", data: { vystaveno: "2026-01-01", zaplaceno: "2026-01-11" } },
+    { id: "i2", data: { vystaveno: "2026-01-05", zaplaceno: "2026-01-20" } },
+    { id: "i3", data: { vystaveno: "2026-01-10", zaplaceno: "2026-01-25" } },
+  ];
+  const out = m.cashConversionCycle(invoices, { todayStr: "2026-02-01" });
+  assert.ok(out);
+  assert.equal(out.portfolioMedianDays, 15);
+});
+
+test("cashConversionCycle: yearAgoMonthAvg je null kdyz mesic pred rokem neni", () => {
+  const invoices = [
+    { id: "i1", vystaveno: "2026-01-01", zaplaceno: "2026-01-11" },
+    { id: "i2", vystaveno: "2026-02-01", zaplaceno: "2026-02-11" },
+    { id: "i3", vystaveno: "2026-03-01", zaplaceno: "2026-03-11" },
+  ];
+  const out = m.cashConversionCycle(invoices, { todayStr: "2026-03-15" });
+  assert.ok(out);
+  assert.equal(out.yearAgoMonthAvg, null);
+  assert.equal(out.yearAgoDeltaDays, null);
+});
+
+test("cashConversionCycle: yearAgoMonthAvg a delta kdyz mesic pred rokem existuje", () => {
+  const mk = (ymd, days, id) => {
+    const d0 = parseTestDate(ymd);
+    const paid = new Date(d0.getTime() + days * 86400000);
+    return { id, vystaveno: ymd, zaplaceno: paid.toISOString().slice(0, 10) };
+  };
+  function parseTestDate(ymd) {
+    const [y, mo, d] = ymd.split("-").map(Number);
+    return new Date(Date.UTC(y, mo - 1, d));
+  }
+  const out = m.cashConversionCycle(
+    [
+      mk("2025-03-01", 30, "old"),
+      mk("2026-01-01", 10, "a"),
+      mk("2026-02-01", 10, "b"),
+      mk("2026-03-01", 10, "c"),
+    ],
+    { todayStr: "2026-03-15" }
+  );
+  assert.ok(out);
+  assert.equal(out.yearAgoMonthAvg, 30);
+  assert.equal(out.yearAgoDeltaDays, -20);
+});
+
+test("cashConversionCycle: zaplaceno jen stavem paid bez data se preskoci", () => {
+  const invoices = [
+    { id: "i1", vystaveno: "2026-01-01", zaplaceno: "2026-01-11" },
+    { id: "i2", vystaveno: "2026-01-05", zaplaceno: "2026-01-15" },
+    { id: "i3", vystaveno: "2026-01-10", zaplaceno: "2026-01-20" },
+    { id: "i4", vystaveno: "2026-01-12", stav: "paid" },
+  ];
+  const out = m.cashConversionCycle(invoices, { todayStr: "2026-02-01" });
+  assert.ok(out);
+  assert.equal(out.monthlySeries[0].count, 3);
+});

@@ -8,15 +8,16 @@ import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { cisloFaze } from "../data/financeCore";
-import { TAX_RESERVE_MODES, agingReportRows, clientAgingAcceleration, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, expenseRatioComparison, invoiceAging, seasonalIncomeAnalysis, currencyExposureAnalysis, taxReserveSummary, duplicateClientCandidates } from "../data/finance";
+import { TAX_RESERVE_MODES, agingReportRows, cashConversionCycle, clientAgingAcceleration, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, expenseRatioComparison, invoiceAging, seasonalIncomeAnalysis, currencyExposureAnalysis, taxReserveSummary, duplicateClientCandidates } from "../data/finance";
 import { toCSV, downloadText } from "../data/export";
 import { numberingGaps } from "../data/invoiceNumbering";
-import { clientMargins, deductibleExpenseSummary } from "../data/costMargins";
+import { deductibleAnnualReport } from "../data/deductibleReport";
 import { DEFAULT_BUDGETS, budgetStatus } from "../data/budgets";
 import { flatTaxSummary } from "../data/flatTax";
 import { insuranceAdvanceEstimate } from "../data/socialHealth";
 import { amountInCzk } from "../data/invoiceCurrency";
 import { jobsRoiSummary } from "../data/timeRoi";
+import { phaseProfitAnalysis } from "../data/phaseProfit";
 import { vatQuarterlySummary, vatRegistrationWatch, vatThresholdProjection } from "../data/vatSummary";
 import { khExportRows, khExportCsv } from "../data/khExport";
 import { buildKhXml } from "../data/khXml";
@@ -270,6 +271,8 @@ function InsightsForUser({ userId }) {
   /* V13: ROI casoveho trackingu - efektivni hodinova sazba per zakazka
      proti cilove sazbe. Jen zakazky se sessions i prijmy. */
   const timeRoi = useMemo(() => jobsRoiSummary(jobs, faktury), [jobs, faktury]);
+  /* Vlna 22: ekonomika fazi pipeline - bottleneck a value leak per faze. */
+  const phaseProfit = useMemo(() => phaseProfitAnalysis(jobs, faktury), [jobs, faktury]);
   const starnutiFaktur = useMemo(() => invoiceAging(faktury, undefined, platby), [faktury, platby]);
   /* D113 I1: integrity report - orphan platby, duplicitni cisla, preplatky.
    Czech danova evidence vyzaduje konzistentni data; ticho clampovane preplatky
@@ -341,6 +344,13 @@ function InsightsForUser({ userId }) {
      Prekroceni obalky = warning driv, nez je pozde; OSVC nema finance
      department a hlida si cashflow sam. Limity jsou zatim defaultni
      (WIP) - settings pridej pozdeji. */
+
+  /* Vlna 22: rocni report uznatelnosti nakladu pro danove priznani - per
+     kategorie, mesicni rozpad pro ucetni a top neuznatelne polozky. */
+  const rocniUznatelnost = useMemo(
+    () => deductibleAnnualReport(platby, { year: Number(localDate().slice(0, 4)) }),
+    [platby]
+  );
   const rozpocty = useMemo(() => {
     const mesic = localDate().slice(0, 7);
     const mesicni = platby.filter((p) => datum(p).slice(0, 7) === mesic);
@@ -367,6 +377,12 @@ function InsightsForUser({ userId }) {
   const agingAccel = useMemo(
     () => clientAgingAcceleration(faktury, klienti),
     [faktury, klienti]
+  );
+  /* Portfolio-wide cash conversion: dny od vystaveni do zaplaceni s trendem.
+     Zhorsujici se slope = cash flow problem driv nez je videt v zustatku. */
+  const cashConversion = useMemo(
+    () => cashConversionCycle(faktury),
+    [faktury]
   );
   const accelByClient = useMemo(() => {
     const map = new Map();
@@ -625,6 +641,45 @@ function InsightsForUser({ userId }) {
                 })()}
               </div>
             ))}
+            {cashConversion ? (() => {
+              const ccc = cashConversion;
+              const cccColor =
+                ccc.interpretation === "worsening"
+                  ? "var(--danger)"
+                  : ccc.interpretation === "improving"
+                    ? "var(--accent)"
+                    : undefined;
+              const slopeLabel =
+                ccc.slope > 0 ? "+" + ccc.slope : String(ccc.slope);
+              const last3 = ccc.monthlySeries.slice(-3).map((mo) => mo.avgDays + "d");
+              return (
+                <div
+                  className="expense-row"
+                  style={{ borderTop: "1px solid var(--border, rgba(0,0,0,.08))", paddingTop: 8, marginTop: 4 }}
+                >
+                  <span className="expense-row__name">
+                    Cash conversion: {Math.round(ccc.portfolioAvgDays)} days avg
+                    {" "}
+                    <span
+                      className="app-kpi-hint"
+                      style={{ color: cccColor, fontWeight: ccc.interpretation === "worsening" ? 600 : undefined }}
+                      title={
+                        ccc.interpretation === "worsening"
+                          ? "Invoices take longer to convert to cash - cash flow risk building up"
+                          : ccc.interpretation === "improving"
+                            ? "Invoices convert to cash faster over time"
+                            : "Cash conversion timing is stable"
+                      }
+                    >
+                      (trend: {ccc.interpretation} {slopeLabel} days/month)
+                    </span>
+                  </span>
+                  <span className="expense-row__amount app-kpi-hint">
+                    {last3.join(" / ")}
+                  </span>
+                </div>
+              );
+            })() : null}
             <span className="app-kpi-hint">
               Slowest payers first - consider shorter payment terms or deposits for the top rows. Trend shows payment behavior change over time.
             </span>
@@ -1019,6 +1074,70 @@ function InsightsForUser({ userId }) {
             </section>
           )}
 
+          {rocniUznatelnost.totalGross > 0 && (
+            <section className="app-section" aria-labelledby="insights-annual-deductible-title" data-testid="annual-deductible-report">
+              <div className="app-section-head">
+                <h2 id="insights-annual-deductible-title">
+                  <FileText size={20} aria-hidden="true" /> Annual deductible report
+                </h2>
+                <span className="app-kpi-hint">
+                  {String(rocniUznatelnost.year) + " | effective deductible " +
+                    (rocniUznatelnost.effectiveDeductiblePct === null ? "-" : rocniUznatelnost.effectiveDeductiblePct) + "%"}
+                </span>
+              </div>
+              <Card
+                subtitle={
+                  "Deductible " + money(rocniUznatelnost.totalDeductible) + " of " + money(rocniUznatelnost.totalGross) +
+                  " - non-deductible " + money(rocniUznatelnost.totalNonDeductible)
+                }
+              >
+                <div className="app-list" aria-label="Deductible expenses by category">
+                  {rocniUznatelnost.byCategory.map((row) => (
+                    <div className="app-list-item" key={row.category}>
+                      <span className="app-list-name">{row.category}</span>
+                      <span className="app-list-meta">
+                        {row.count + (row.count === 1 ? " expense" : " expenses") + " | gross " + money(row.gross)}
+                      </span>
+                      <span className="app-list-value">{money(row.deductible)}</span>
+                    </div>
+                  ))}
+                  <div className="app-list-item" style={{ fontWeight: 700 }}>
+                    <span className="app-list-name">Total</span>
+                    <span className="app-list-meta">{"gross " + money(rocniUznatelnost.totalGross)}</span>
+                    <span className="app-list-value">{money(rocniUznatelnost.totalDeductible)}</span>
+                  </div>
+                </div>
+                {rocniUznatelnost.byMonth.length > 1 && (
+                  <div className="app-list" aria-label="Monthly deductible breakdown">
+                    {rocniUznatelnost.byMonth.map((row) => (
+                      <div className="app-list-item" key={row.month}>
+                        <span className="app-list-name">{row.month}</span>
+                        <span className="app-list-meta">{"gross " + money(row.gross)}</span>
+                        <span className="app-list-value">{money(row.deductible)}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {rocniUznatelnost.topNonDeductible.length > 0 && (
+                  <div className="app-list" aria-label="Top non-deductible items">
+                    {rocniUznatelnost.topNonDeductible.map((row, i) => (
+                      <div className="app-list-item" key={row.popis + "-" + i}>
+                        <span className="app-list-name">{row.popis}</span>
+                        <span className="app-list-meta">{row.kategorie + " | " + money(row.castka)}</span>
+                        <span className="app-list-value" style={{ color: "var(--warning)" }}>
+                          {"-" + money(row.nonDeductiblePart)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <span className="app-kpi-hint">
+                  Deductibility ratios are orientational (meals/representation 50%, personal 0%) - verify with your accountant before filing.
+                </span>
+              </Card>
+            </section>
+          )}
+
           {timeRoi.rows.length > 0 && (
             <section className="app-section" aria-labelledby="insights-time-roi-title" data-testid="time-roi">
               <div className="app-section-head">
@@ -1049,6 +1168,56 @@ function InsightsForUser({ userId }) {
                 </div>
                 <span className="app-kpi-hint">
                   Fixed-price reality check: billed amount divided by tracked hours. Delta compares against the job target hourly rate.
+                </span>
+              </Card>
+            </section>
+          )}
+
+          {phaseProfit.totalHoursAll > 0 && (
+            <section className="app-section" aria-labelledby="insights-phase-profit-title" data-testid="phase-economics">
+              <div className="app-section-head">
+                <h2 id="insights-phase-profit-title">
+                  <TrendingUp size={20} aria-hidden="true" /> Phase economics
+                </h2>
+                <span className="app-kpi-hint">
+                  {phaseProfit.bottleneckPhase
+                    ? "Bottleneck: " + phaseProfit.bottleneckPhase + (phaseProfit.valueLeakPhase ? " | Value leak: " + phaseProfit.valueLeakPhase : "")
+                    : "Hours distributed across pipeline phases"}
+                </span>
+              </div>
+              <Card subtitle={"Total tracked " + String(phaseProfit.totalHoursAll).replace(".", ",") + "h across jobs"}>
+                <div className="app-list" aria-label="Hours and rates per pipeline phase">
+                  {Object.entries(phaseProfit.byPhase).map(([phase, row]) => (
+                    <div
+                      className="app-list-item"
+                      key={phase}
+                      style={
+                        phase === phaseProfit.bottleneckPhase
+                          ? { borderLeft: "3px solid var(--warning)", paddingLeft: "8px" }
+                          : undefined
+                      }
+                    >
+                      <span className="app-list-name">
+                        {phase}
+                        {phase === phaseProfit.bottleneckPhase ? " (bottleneck)" : ""}
+                        {phase === phaseProfit.valueLeakPhase && phase !== phaseProfit.bottleneckPhase ? " (value leak)" : ""}
+                      </span>
+                      <span className="app-list-meta">
+                        {String(row.totalHours).replace(".", ",") + "h | " + row.jobCount + (row.jobCount === 1 ? " job" : " jobs") +
+                          " | avg " + String(row.avgHoursPerJob).replace(".", ",") + "h/job" +
+                          (row.stuckCount > 0 ? " | " + row.stuckCount + " stuck 30d+" : "")}
+                      </span>
+                      <span
+                        className="app-list-value"
+                        style={{ color: phase === phaseProfit.valueLeakPhase ? "var(--warning)" : "var(--accent-cyan)" }}
+                      >
+                        {row.effectiveRateAvg !== null ? money(row.effectiveRateAvg) + "/h" : "-"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <span className="app-kpi-hint">
+                  Sessions map to the job current phase (phase history is not tracked) - approximation that fits billed work dominated by build hours.
                 </span>
               </Card>
             </section>
