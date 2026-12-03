@@ -1443,7 +1443,7 @@ function InsightsForUser({ userId }) {
                     ))}
                   </div>
                 ) : (
-                  <EmptyState title="No jobs to break down." />
+                  <EmptyState title="No jobs to break down."  detail="Create a job first - profitability and hour breakdowns appear per job." />
                 )}
                 {rozdeleni.pozde > 0 ? (
                   <span className="app-kpi-hint">

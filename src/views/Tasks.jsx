@@ -975,7 +975,7 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
             {notes.length === 0 ? (
               <EmptyState
                 title="No notes yet."
-                detail="Saved workspace notes will appear here."
+                detail="Saved workspace notes will appear here. Use the form above to write the first one."
                 icon={StickyNote}
               />
             ) : viditelnePoznamky.length === 0 ? (

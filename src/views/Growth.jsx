@@ -1018,7 +1018,7 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
               action={{ label: "Add Lead", onClick: () => setLeadForm({ lead: null }) }}
             />
           ) : filteredLeads.length === 0 ? (
-            <EmptyState title="No leads in this stage." icon={Users} />
+            <EmptyState title="No leads in this stage." detail="Leads move here when their stage changes." icon={Users} />
           ) : (
             <div className="app-list">
               {filteredLeads.map((lead) => {
@@ -1130,8 +1130,9 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
             {propFunnel.sent === 0 ? (
               <EmptyState
                 title="No proposals sent yet."
-                detail="Send your first proposal to start tracking conversion rate and time-to-decision."
+                detail="Send your first proposal to start tracking conversion rate and time-to-decision. Proposals start from a lead."
                 icon={FileText}
+                action={{ label: "Add Lead", onClick: () => setLeadForm({ lead: null }) }}
               />
             ) : (
               <div>
