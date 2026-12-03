@@ -1,4 +1,9 @@
 /* D87 - velke KPI cislo. Zobrazi jen skutecna data, nic nevymysli. */
+/* Unslop treatment: numericke hodnoty se pri zmene animuji spring count-upem
+   (motion/react). Reduced-motion a neciselne hodnoty zustavaji staticke. */
+import AnimatedNumber from "./AnimatedNumber";
+
+const numberFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
 /* Odstin karty podle metriky. */
 const TONE_CLASS = {
@@ -50,7 +55,13 @@ export default function BigNumber({
         ) : null}
         {label}
       </div>
-      <div className={valClass} style={valStyle}>{display}</div>
+      <div className={valClass} style={valStyle}>
+        {typeof value === "number" && Number.isFinite(value) ? (
+          <AnimatedNumber value={value} format={(n) => numberFmt.format(n)} />
+        ) : (
+          display
+        )}
+      </div>
       {hint ? <div className="stat-card__hint">{hint}</div> : null}
     </div>
   );

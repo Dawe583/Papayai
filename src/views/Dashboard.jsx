@@ -727,7 +727,9 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
       {layout.networth || layout.scores ? (
         <div
           className={
-            "bento-grid bento-grid--hero" +
+            /* Unslop: stagger vstup potomku (drive mrtva anim-stagger) - hero karty
+               pri prvnim renderu vystupuji v case, ne naraz. */
+            "bento-grid bento-grid--hero anim-stagger" +
             (layout.networth && layout.scores ? " has-both" : "")
           }
         >
@@ -784,7 +786,7 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
       {/* Klicove pracovni KPI s proklikem na jednotlive obrazovky */}
       {layout.kpi ? (
         <section className="bento-section" aria-label="Key figures">
-          <div className="app-grid app-grid--kpi">
+          <div className="app-grid app-grid--kpi anim-stagger">
             <button
               type="button"
               className="bento-kpi-btn"

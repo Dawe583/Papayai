@@ -12,6 +12,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Unslop: selection v barve tematu misto vychozi systemove modre.
+   Accent-soft je tintovan accent, na nemz zustava text citelny. */
+::selection {
+  background: var(--accent-soft, rgba(56, 189, 248, 0.32));
+  color: var(--text);
+}
+
 /* 2. Spekularni horni okraj na kartach v glass rezimu (dark mode) */
 [data-surface="glass"]:not([data-theme="light"]) .app-card,
 [data-surface="glass"]:not([data-theme="light"]) .stat-card,

@@ -42,6 +42,7 @@ import TabBar from "./components/TabBar";
 import TopBar from "./components/TopBar";
 import Sidebar from "./components/Sidebar";
 import Toast from "./components/Toast";
+import { AnimatePresence } from "motion/react";
 import { MorningBriefScheduler } from "./components/MorningBriefCard";
 import MenuSheet from "./components/MenuSheet";
 /* Route-level code splitting (2026-11-30): kazdy view je vlastni lazy chunk.
@@ -641,7 +642,9 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
           notifications={notifications}
           onNavigate={go}
         />
-        <main className="app-content" data-view={route}>
+        {/* key={route}: remount pri zmene trasy spusti anim-rise vstup (drive
+            mrtva animace). Zaroven resetuje RouteBoundary po selhani chunku. */}
+        <main className="app-content anim-rise" data-view={route} key={route}>
           <Suspense fallback={<RouteFallback />}>
             {/* key={route}: po selhani chunku se boundary resetuje zmenou
                 trasy - uzivatel se muze vratit a chunk se zkusi znovu. */}
@@ -694,7 +697,12 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
           <span>-&gt; D / J / T / C / F / I / M / S</span>
         </div>
       ) : null}
-      <Toast message={toastMessage} tone={toastTone} />
+      {/* AnimatePresence necha toast odejit exit animaci misto tvrdeho zmizeni. */}
+      <AnimatePresence>
+        {toastMessage ? (
+          <Toast key={toastMessage} message={toastMessage} tone={toastTone} />
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

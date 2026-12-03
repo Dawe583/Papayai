@@ -1,6 +1,7 @@
 /* D101 - Bento Hero karta pro Unified Net Worth a rozpad likvidity.
    Vsechny hodnoty vychazeji z computeUnifiedNetWorth, zadne zelene barvy, pouze ASCII. */
 import { ArrowUpRight, FileText, PieChart, Wallet } from "lucide-react";
+import AnimatedNumber from "./AnimatedNumber";
 import { money, percent } from "../data/format";
 
 export default function NetWorthCard({
@@ -69,7 +70,16 @@ export default function NetWorthCard({
 
       <div className="networth-hero">
         <div className="networth-hero__value networth-amount money-value">
-          {money(nw.totalNetWorth)}
+          {/* Unslop: hlavni cislo dashboardu se animuje pri zmene (sync, FX update). */}
+          {Number.isFinite(Number(nw.totalNetWorth)) && nw.totalNetWorth != null ? (
+            <AnimatedNumber
+              value={Number(nw.totalNetWorth)}
+              format={(n) => money(n)}
+              springConfig={{ stiffness: 60, damping: 18 }}
+            />
+          ) : (
+            money(nw.totalNetWorth)
+          )}
         </div>
         <p className="networth-hero__sub">
           Cash balance + unpaid invoices{hasCryptoHoldings ? " + crypto holdings" : ""}
