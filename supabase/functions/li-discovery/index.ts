@@ -1,5 +1,6 @@
 // Papayai owns discovery. Personal helpers only execute approved deliveries.
 import { proved, researchPerson, klic, hlavicky } from './worker.js';
+import { sameSecret, readBody } from './li-core.mjs';
 
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-discovery-secret', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
@@ -58,40 +59,6 @@ function client(token: string, signal?: AbortSignal) {
   };
 }
 
-// Fixed-length digest comparison avoids exposing the scheduler secret through timing.
-async function sameSecret(a: string, b: string) {
-  if (!a || !b) return false;
-  const digest = async (s: string) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
-  const [x, y] = await Promise.all([digest(a), digest(b)]);
-  let different = 0;
-  for (let i = 0; i < x.length; i++) different |= x[i] ^ y[i];
-  return different === 0;
-}
-
-async function readBody(request: Request) {
-  if (Number(request.headers.get('content-length')) > 16384) throw new Error('large');
-  const reader = request.body?.getReader();
-  if (!reader) return {};
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    const read = async () => {
-      const chunks: Uint8Array[] = []; let size = 0;
-      for (;;) {
-        const part = await reader.read();
-        if (part.done) break;
-        size += part.value.byteLength;
-        if (size > 16384) throw new Error('large');
-        chunks.push(part.value);
-      }
-      const bytes = new Uint8Array(size); let offset = 0;
-      for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-      const body = size ? JSON.parse(new TextDecoder().decode(bytes)) : {};
-      if (!body || Array.isArray(body) || typeof body !== 'object') throw new Error('json');
-      return body;
-    };
-    return await Promise.race([read(), new Promise<never>((_resolve, reject) => { timer = setTimeout(() => reject(new Error('timeout')), 5000); })]);
-  } finally { clearTimeout(timer); await reader.cancel().catch(() => {}); }
-}
 
 Deno.serve(async (request: Request) => {
   if (request.method === 'OPTIONS') return new Response(null, { headers: cors });

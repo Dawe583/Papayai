@@ -10,7 +10,12 @@ const {webcrypto}=require('node:crypto');
  * rikala, co se zmenilo, a to by byl klam, protoze by brana selhala
  * kvuli sve vlastni citlivosti na text. Vyhazuje se cely radek, ktery
  * na tenhle import ukazuje, at si importuje cokoliv. */
-const source=fs.readFileSync(__dirname+'/index.ts','utf8').replace(/^import\s*\{[^}]*\}\s*from\s*'\.\/worker\.js';\s*$/m,'');
+/* Importy se vyhazuji celym radkem: worker.js se injektuje fixturou,
+   li-core.mjs se injektuje skutecnym modulem (pure, bez IO), takze brana
+   testuje realnou implementaci sameSecret/readBody, ne kopii. */
+const source=fs.readFileSync(__dirname+'/index.ts','utf8')
+  .replace(/^import\s*\{[^}]*\}\s*from\s*'\.\/worker\.js';\s*$/m,'')
+  .replace(/^import\s*\{[^}]*\}\s*from\s*'\.\/li-core\.mjs';\s*$/m,'');
 /* Dva ucty jednoho cloveka, zapnuty druhy: takhle vypada stav po
  * 20260926190000, kdy si clovek zapne Lov pro druhou schranku.
  * Fixture bez id a bez radku stavu by k brane nevedela nic, takze
@@ -26,6 +31,8 @@ async function setup(overrides={},zdroj=source) {
     // sb_secret_ jen do `apikey`, coz je jedina vec, kterou tahle zmena
     // dela. Puvodni SUPABASE_SERVICE_ROLE_KEY ve fixture zustava, aby se
     // stara cesta taky chovala tak, jak chovala.
+    sameSecret:require('./li-core.mjs').sameSecret,
+    readBody:require('./li-core.mjs').readBody,
     klic:require('../../../lihunt/klic.js').klic,
     hlavicky:require('../../../lihunt/klic.js').hlavicky,
     proved:async(_db,account,deps)=>{assert.equal(deps.maxCompanies,1);dispatched++;vykonane.push(account);return{};},researchPerson:()=>{},fetch:async(url,options)=>{
