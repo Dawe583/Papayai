@@ -62,7 +62,13 @@ class ErrorBoundary extends React.Component {
     if (this.state.failed) {
       return (
         <main className="error-boundary">
-          <h1>Something went wrong.</h1>
+          <h1>The app hit an unexpected error.</h1>
+          <p>
+            Your data is stored locally in this browser and in the workspace sync,
+            so nothing is lost. Try again first - the app state resets in memory
+            without a full reload. If the error persists, copy the details and
+            report them.
+          </p>
           <button type="button" onClick={this.retry}>
             Retry
           </button>

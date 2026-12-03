@@ -66,8 +66,9 @@
 .gauge-label {
   font-size: calc(var(--font-root) * 0.7);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  /* Unslop: uppercase tracking odstranen - sjednoceno s gauge.css a ostatnimi
+     labely (sentence case system). */
+  letter-spacing: 0.01em;
   color: var(--text-secondary, var(--n7));
 }
 
