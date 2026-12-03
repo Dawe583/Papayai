@@ -824,6 +824,13 @@
   border: 1px solid var(--separator);
 }
 
+/* Unslop: input ma inline outline:none, focus indikuje kontejner.
+   Outline, ne box-shadow - nekoliduje se skeuo inset stiny kontejneru. */
+.app-search-field:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
 .app-search-field input::placeholder {
   color: var(--text-meta);
   opacity: 1;

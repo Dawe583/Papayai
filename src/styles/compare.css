@@ -109,8 +109,7 @@
   color: var(--text-secondary);
   font-size: var(--compare-font-xs);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.01em;
 }
 
 /* Obal grafu je pozicni, aby na nej slo polozit regresni primku. */

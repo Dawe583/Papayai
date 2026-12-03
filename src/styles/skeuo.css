@@ -10,14 +10,16 @@
 [data-surface="skeuo"] {
   /* Hloubkove stiny nesou odstin pozadi (tmave modro-fialove v dark,
      teple hnede v light) - ne cernobily generickej stin. */
-  --skeuo-shadow-dark: 0 1px 2px rgba(2, 4, 12, 0.55),
-    0 6px 18px rgba(2, 4, 12, 0.42),
-    0 18px 44px rgba(2, 4, 12, 0.32);
-  --skeuo-shadow-raised: 0 1px 1px rgba(2, 4, 12, 0.5),
-    0 4px 10px rgba(2, 4, 12, 0.36),
-    0 12px 28px rgba(2, 4, 12, 0.26);
-  --skeuo-shadow-pressed: inset 0 2px 5px rgba(2, 4, 12, 0.5),
-    inset 0 1px 2px rgba(2, 4, 12, 0.6);
+  /* Unslop: stiny ztichnuty na cca 65-70 % sily (direction Calm Studio) -
+     material zustava hmatatelny, ale karta uz "nenori" do pozadi. */
+  --skeuo-shadow-dark: 0 1px 2px rgba(2, 4, 12, 0.38),
+    0 6px 18px rgba(2, 4, 12, 0.28),
+    0 18px 44px rgba(2, 4, 12, 0.20);
+  --skeuo-shadow-raised: 0 1px 1px rgba(2, 4, 12, 0.34),
+    0 4px 10px rgba(2, 4, 12, 0.24),
+    0 12px 28px rgba(2, 4, 12, 0.17);
+  --skeuo-shadow-pressed: inset 0 2px 5px rgba(2, 4, 12, 0.42),
+    inset 0 1px 2px rgba(2, 4, 12, 0.5);
   /* Perlektova horni hrana - imitace odrazu svetla na leskle hranici. */
   --skeuo-edge-hi: inset 0 1px 0 rgba(255, 255, 255, 0.16);
   --skeuo-edge-hi-soft: inset 0 1px 0 rgba(255, 255, 255, 0.10);
@@ -262,6 +264,47 @@
     inset 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
+/* Unslop: cash-forecast__button je primarni akce (base ma background: var(--accent),
+   color: var(--on-accent)). Skeuo placka ho prebarvovala na surface-3 - v light
+   rezimu byl bily text na bilem pozadi a button zmizel. Vraci akcentove lisovane
+   telo v obou rezimech, sekundarni akce zustavaji placky. */
+[data-surface="skeuo"] .cash-forecast__button {
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(255, 255, 255, 0.04) 46%,
+      rgba(0, 0, 0, 0.22) 100%),
+    var(--accent);
+  color: var(--on-accent);
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.28),
+    0 1px 2px rgba(2, 4, 12, 0.5),
+    0 4px 12px rgba(2, 4, 12, 0.3);
+}
+
+[data-surface="skeuo"] .cash-forecast__button:hover {
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.36) 0%,
+      rgba(255, 255, 255, 0.08) 46%,
+      rgba(0, 0, 0, 0.16) 100%),
+    var(--accent-hover);
+  filter: brightness(1.06);
+}
+
+[data-surface="skeuo"][data-theme="light"] .cash-forecast__button {
+  border-color: rgba(0, 60, 130, 0.4);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.2),
+    0 1px 2px rgba(74, 54, 30, 0.2),
+    0 3px 8px rgba(74, 54, 30, 0.16);
+}
+
 /* ==========================================================================
    5. Inputy - zapustene zlabky ve povrchu
    ========================================================================== */
@@ -275,15 +318,18 @@
 [data-surface="skeuo"] input[type="search"],
 [data-surface="skeuo"] textarea,
 [data-surface="skeuo"] select {
-  border: 1px solid rgba(0, 0, 0, 0.5);
+  /* Unslop: viditelny border + hlubsi zlabek - drive inputy v dark spluvaly
+     s kartou a uzivatel nevidel, kam pise (cash opening balances). */
+  border: 1px solid rgba(255, 255, 255, 0.14);
   background:
     linear-gradient(180deg,
-      rgba(0, 0, 0, 0.24) 0%,
-      rgba(0, 0, 0, 0.10) 100%),
+      rgba(0, 0, 0, 0.34) 0%,
+      rgba(0, 0, 0, 0.16) 100%),
     var(--surface);
   box-shadow: var(--skeuo-well);
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
 }
+
 
 [data-surface="skeuo"][data-theme="light"] .form-input,
 [data-surface="skeuo"][data-theme="light"] input[type="text"],
@@ -947,7 +993,8 @@
 [data-surface="skeuo"] .app-sidebar__group-title,
 [data-surface="skeuo"] .bento-eyebrow,
 [data-surface="skeuo"] .stat-card__label {
-  letter-spacing: 0.09em;
+  /* Unslop: drive 0.09em tracking po vzoru tracked-caps tellu - ztisen. */
+  letter-spacing: 0.01em;
   text-shadow:
     0 1px 0 rgba(255, 255, 255, 0.05),
     0 1px 2px rgba(2, 4, 12, 0.7);
@@ -1053,7 +1100,8 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
     inset 0 -2px 0 rgba(0, 0, 0, 0.35),
     0 1px 2px rgba(2, 4, 12, 0.55),
-    0 6px 18px rgba(10, 132, 255, 0.38) !important;
+    /* Unslop: neutralni stin misto salyhave accent glow (generated tell). */
+    0 4px 12px rgba(2, 4, 12, 0.4) !important;
 }
 
 [data-surface="skeuo"] .MuiButton-contained:hover {
@@ -1062,7 +1110,8 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.5),
     inset 0 -2px 0 rgba(0, 0, 0, 0.3),
     0 1px 2px rgba(2, 4, 12, 0.55),
-    0 8px 22px rgba(10, 132, 255, 0.5) !important;
+    /* Unslop: neutralni hover stin - glow pouze 1px accent ring. */
+    0 6px 16px rgba(2, 4, 12, 0.45) !important;
 }
 
 [data-surface="skeuo"] .MuiButton-contained:active {
@@ -1114,10 +1163,12 @@
 
 /* MUI textove inputy - zapustene zlabky */
 [data-surface="skeuo"] .MuiOutlinedInput-root {
+  /* Unslop: hlubsi zlabek - drive input spluval s kartou (stejny surface,
+     neviditelny border), uzivatel nevidel kam pise. */
   background:
     linear-gradient(180deg,
-      rgba(0, 0, 0, 0.24) 0%,
-      rgba(0, 0, 0, 0.10) 100%),
+      rgba(0, 0, 0, 0.34) 0%,
+      rgba(0, 0, 0, 0.16) 100%),
     var(--surface);
   box-shadow:
     inset 0 2px 4px rgba(2, 4, 12, 0.5),
@@ -1125,8 +1176,11 @@
 }
 
 [data-surface="skeuo"] .MuiOutlinedInput-notchedOutline {
-  border-color: rgba(0, 0, 0, 0.5) !important;
+  /* Unslop: rgba(0,0,0,0.5) je na tmavem pozadi neviditelna - nahrazena
+     svetlym separatorem, ktery input od karty oddeli. */
+  border-color: rgba(255, 255, 255, 0.14) !important;
 }
+
 
 [data-surface="skeuo"] .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
   border-color: var(--accent) !important;
@@ -1137,6 +1191,31 @@
     inset 0 2px 4px rgba(2, 4, 12, 0.5),
     inset 0 -1px 0 rgba(255, 255, 255, 0.07),
     0 0 0 3px var(--accent-soft);
+}
+
+/* Unslop: svetly rezim dostaval tmavy zlabek (rgb(17,21,32) pozadi pod bilym textem),
+   inputy byly necitelne. Paper varianta - jemne zapustena, ale cista. */
+[data-surface="skeuo"][data-theme="light"] .MuiOutlinedInput-root {
+  background:
+    linear-gradient(180deg,
+      rgba(74, 54, 30, 0.06) 0%,
+      rgba(74, 54, 30, 0.02) 100%),
+    var(--surface-2);
+  box-shadow:
+    inset 0 1px 3px rgba(74, 54, 30, 0.14),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.8);
+}
+[data-surface="skeuo"][data-theme="light"] .MuiOutlinedInput-notchedOutline {
+  border-color: rgba(74, 54, 30, 0.28) !important;
+}
+[data-surface="skeuo"][data-theme="light"] .MuiOutlinedInput-root.Mui-focused {
+  box-shadow:
+    inset 0 1px 3px rgba(74, 54, 30, 0.14),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.8),
+    0 0 0 3px var(--accent-soft);
+}
+[data-surface="skeuo"][data-theme="light"] .MuiSelect-select {
+  text-shadow: none;
 }
 
 /* MUI select v timeru a filtrech - lisovana placka */

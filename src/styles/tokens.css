@@ -126,6 +126,26 @@
   --gauge-gap: 2deg;
 }
 
+/* Unslop treatment 2026-12-03 - zakladni viditelny focus pro interaktivni prvky
+   bez vlastniho focus stylu. Slabsi specificita nez komponentni focus,
+   ale zarucuje, ze zadny keyboard uzivatel nezustane slepy. */
+button:focus-visible:not([class*="MuiButton"]),
+a:focus-visible,
+[role="button"]:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Unslop: globalni color-scheme - native form controls (date picker ikony,
+   selecty, scrollbars) se ridi tematem appky vsude, ne jen v record-form.
+   Drive bile kalendare na tmavych inputech mimo record-form. */
+:root { color-scheme: dark; }
+[data-theme="light"] { color-scheme: light; }
+
+
+
 /* Svetly rezim v duchu iOS grouped background, kde bile karty ciste vystupuji. */
 [data-theme="light"] {
   --bg: #f5f6fa;

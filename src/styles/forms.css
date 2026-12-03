@@ -802,8 +802,7 @@ select { color-scheme: dark; }
   border-radius: var(--radius-control);
   font-size: 0.75rem;
   font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   background: var(--surface-3, rgba(255, 255, 255, 0.08));
   color: var(--text-secondary);
 }

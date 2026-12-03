@@ -923,8 +923,7 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
             </h2>
             <div className="record-head__tools">
               <label
-                className="app-nav-btn"
-                style={{ width: "auto", flex: "0 1 260px", gap: 8, border: "1px solid var(--separator)" }}
+                className="app-nav-btn app-search-field"
               >
                 <Search size={18} aria-hidden="true" />
                 <input
