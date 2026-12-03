@@ -853,8 +853,21 @@
   line-height: var(--line-base);
   text-align: center;
 }
-.app-toast--success { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-.app-toast--error { background: var(--danger); color: var(--on-danger); border-color: var(--danger); }
+/* Unslop: toast je potvrzeni, ne billboard. Zalita modra/cevena plocha kricela
+   pres cely screen (generated tell) - tichy tinted povrch s accent lemovanim
+   a semantickou barvou jen na ikone hrany. */
+.app-toast--success {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--accent-border, var(--accent));
+  box-shadow: inset 2px 0 0 var(--accent), var(--shadow-2);
+}
+.app-toast--error {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--danger);
+  box-shadow: inset 2px 0 0 var(--danger), var(--shadow-2);
+}
 
 /* Breakpointy */
 @media (min-width: 600px) {

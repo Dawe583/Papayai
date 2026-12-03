@@ -272,11 +272,14 @@
   transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 
-.kanban-col--blue { border-top: 2px solid var(--accent); }
-.kanban-col--cyan { border-top: 2px solid var(--accent-2); }
-.kanban-col--violet { border-top: 2px solid var(--accent-violet); }
-.kanban-col--amber { border-top: 2px solid var(--warning); }
-.kanban-col--accent { border-top: 2px solid var(--accent); }
+/* Unslop: pipeline je jeden system - sloupce nesdili rainbow, ale jednu jemnou
+   hranu. Faze se lisi textem (title + phaseRange), ne barvou. Drop-target
+   zustava accent signal. */
+.kanban-col--blue,
+.kanban-col--cyan,
+.kanban-col--violet,
+.kanban-col--amber,
+.kanban-col--accent { border-top: 2px solid var(--border-strong); }
 
 .kanban-col.is-drop-target {
   border-color: var(--accent);
@@ -419,6 +422,11 @@
   font-variant-numeric: tabular-nums;
   color: var(--text);
   white-space: nowrap;
+}
+
+.kanban-card__price--empty {
+  font-weight: 500;
+  color: var(--text-tertiary);
 }
 
 .kanban-card__title {

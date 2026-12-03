@@ -997,10 +997,13 @@
   transition: background-color 100ms ease, border-color 100ms ease;
 }
 
+/* Unslop: vybrany radek je jemny tint s levou accent znackou, ne zalita modra
+   plocha (generated tell). Cte se lip a sedi do Calm Studio. */
 .cmdk-item.is-active,
 .cmdk-item[aria-selected="true"] {
   background: var(--accent-soft);
-  border-color: var(--accent);
+  border-color: transparent;
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 
 .cmdk-item__icon {
@@ -1021,16 +1024,12 @@
   color: var(--on-accent);
 }
 
-.cmdk-item__icon[data-tone="violet"] {
-  color: var(--accent-violet);
-}
-
-.cmdk-item__icon[data-tone="amber"] {
-  color: var(--warning);
-}
-
+/* Unslop: akcni ikony jsou neutralni - plus je plus. Odstin nese jen semanticky
+   vyznam (screens), ne dekoraci. Active stav pouziva accent jako zbytek radku. */
+.cmdk-item__icon[data-tone="violet"],
+.cmdk-item__icon[data-tone="amber"],
 .cmdk-item__icon[data-tone="sky"] {
-  color: var(--accent-blue);
+  color: var(--text-secondary);
 }
 
 .cmdk-item.is-active .cmdk-item__icon[data-tone="violet"],

@@ -193,11 +193,13 @@ function FocusTimerBarForUser({ jobs, onLogSession, userId }) {
     }));
   };
 
+  /* Unslop: drive se stopwatch blok pod minutu po kliknuti na Save tiše zahodil
+     (minutesToSave = 0) - zadne zduvodneni v historii, pomodoro mody pritom
+     zaokrouhluji na 1 min. Sjednoceno: kazdy blok se zaokrouhli na minuty,
+     minimum 1. Prah 30 s na tlacitku zustava jako filtr nahodnych klepnuti. */
   const saveBlock = () => {
     if (!activeJobId) return;
-    const minutesToSave =
-      elapsedSec >= 60 ? Math.round(elapsedSec / 60) : state.mode === "stopwatch" ? 0 : Math.max(1, Math.round(elapsedSec / 60));
-    if (minutesToSave <= 0) return;
+    const minutesToSave = Math.max(1, Math.round(elapsedSec / 60));
     const ok = onLogSession(activeJobId, {
       minutes: minutesToSave,
       note: state.note.trim(),
@@ -219,7 +221,7 @@ function FocusTimerBarForUser({ jobs, onLogSession, userId }) {
 
   return (
     <section className="app-section" aria-label="Focus timer">
-      <div className="focus-timer-bar">
+      <div className={"focus-timer-bar" + (state.running ? " is-running" : "")}>
         <div className="focus-timer-bar__left">
           <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
             <Timer size={20} color="var(--accent)" aria-hidden="true" />

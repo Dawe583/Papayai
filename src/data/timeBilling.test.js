@@ -88,6 +88,21 @@ test("buildSessionInvoice: payload s vazbou a hodinami", () => {
   assert.match(inv.popis, /Web redesign/);
 });
 
+test("buildSessionInvoice: pod hodinu je popis v minutach, ne 0h", () => {
+  const shortJob = {
+    ...JOB,
+    data: {
+      ...JOB.data,
+      hourlyRate: 1200,
+      sessions: [{ id: "s9", minutes: 45, note: null, startedAt: "2026-11-28T10:00:00.000Z" }],
+    },
+  };
+  const sum = unbilledTimeSummary(shortJob);
+  const inv = buildSessionInvoice(shortJob, sum, { cislo: "2026/011", today: "2026-11-28" });
+  assert.match(inv.popis, /45 min/);
+  assert.ok(!/0h/.test(inv.popis), "popis nesmi obsahovat 0h");
+});
+
 test("buildSessionInvoice: popis obsahuje rozpis sessions s poznamkami", () => {
   const sum = unbilledTimeSummary(JOB);
   const inv = buildSessionInvoice(JOB, sum, { cislo: "2026/010", today: "2026-11-28" });

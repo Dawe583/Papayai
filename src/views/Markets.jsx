@@ -88,15 +88,15 @@ export default function Markets() {
         </p>
       ) : null}
 
+      {/* Unslop: search stoji sam - obalova karta ho zuzovala a pridavala
+          dvojity chrom (karta v karte). Samotny input nese hranici. */}
       <section className="app-section" aria-label="Search markets">
-        <div className="app-card">
-          <MarketSearch
-            markets={seznam}
-            query={query}
-            onChange={setQuery}
-            onSelect={vybrat}
-          />
-        </div>
+        <MarketSearch
+          markets={seznam}
+          query={query}
+          onChange={setQuery}
+          onSelect={vybrat}
+        />
       </section>
 
       <section className="app-section" aria-label="Market panels">

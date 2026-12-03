@@ -6,22 +6,24 @@ import StatTile from "./StatTile";
 import Skeleton from "./Skeleton";
 
 /* Pasek je rad dlazdic. Rozvrzeni drzime v inline stylech, aby magnet byl nezavisly na CSS. */
+/* Unslop: dlazdice v gridu s uniformni sirkou (minmax), ne flex-wrap - karty
+   se roztahely nestejne a magnet plaval. Grid drzi rytmus. */
 const STRIP_STYLE = {
-  display: "flex",
-  flexWrap: "wrap",
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
   gap: "var(--s2)",
   alignItems: "stretch",
 };
 
 const TILES_STYLE = {
-  display: "flex",
-  flexWrap: "wrap",
-  gap: "var(--s2)",
-  flex: "1 1 auto",
+  display: "contents",
 };
 
 const CHANGE_STYLE = {
   display: "flex",
+  justifySelf: "end",
+  alignSelf: "center",
+  width: "fit-content",
   alignItems: "center",
   gap: "var(--s1)",
   padding: "var(--s1) var(--s2)",

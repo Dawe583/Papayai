@@ -548,11 +548,16 @@ select { color-scheme: dark; }
   flex: 1 1 260px;
   min-width: 0;
 }
+/* Unslop: cas je data, ne vzpruha. Accent (modra) zustava akcich prvkach
+   (Start/segmenty), cifernik cte se jako klidny instrument. */
 .focus-timer-bar__clock {
-  font-size: 1.75rem;
-  font-weight: 800;
+  font-size: 1.5rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
+  color: var(--text);
+}
+.focus-timer-bar.is-running .focus-timer-bar__clock {
   color: var(--accent);
 }
 .focus-timer-bar__controls {

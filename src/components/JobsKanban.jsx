@@ -174,7 +174,10 @@ export default function JobsKanban({
                       >
                         <div className="kanban-card__top">
                           <span className="kanban-card__phase">{stageLabel}</span>
-                          <span className="kanban-card__price">{priceLabel}</span>
+                          {/* Unslop: "No price" neni hodnota - renderuje se jako
+                              tiche metadata misto tučného textu. Skutečná cena
+                              zustava plne viditelna. */}
+                          <span className={"kanban-card__price" + (hasPrice ? "" : " kanban-card__price--empty")}>{priceLabel}</span>
                         </div>
 
                         <h4 className="kanban-card__title">{title}</h4>

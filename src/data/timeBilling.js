@@ -118,7 +118,10 @@ export function unbilledJobsQueue(jobs) {
   return out;
 }
 
+/* Unslop: pod hodinu citelne minuty ("45 min"), ne "0h" - v popisu faktury
+   a hlaskach nula pusobi jako chyba dat. Od hodiny desetinna hodnota. */
 function fmtHours(minutes) {
+  if (minutes < 60) return minutes + " min";
   const h = minutes / 60;
   return (Math.round(h * 10) / 10).toString().replace(".", ",") + "h";
 }

@@ -230,7 +230,9 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
       if (billedData) {
         updateRecord("jobs", job.id, { data: billedData });
       }
-      notify("Invoice " + cislo + " created for " + summary.hours + "h.", "success");
+      /* Unslop: pod hodinu minuty v hlasce - "0h" vypada jako chyba. */
+      const billedFor = summary.minutes < 60 ? summary.minutes + " min" : summary.hours + "h";
+      notify("Invoice " + cislo + " created for " + billedFor + ".", "success");
     } finally {
       timeBillInFlight.current.delete(summary.jobId);
     }
@@ -434,20 +436,28 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
                     <span className="record-row__name">{item.nazev}</span>
                     <span className="app-kpi-hint record-row__client">{jmenoKlienta(item.klient)}</span>
                     <span className="app-kpi-hint record-row__due">
-                      {item.hours}h x {item.hourlyRate === null ? "no rate" : money(item.hourlyRate, "CZK") + "/h"}
+                      {/* Unslop: pod hodinu zobraz minuty ("1 min"), ne "0h" - nula
+                          vypada jako chyba dat. Od hodiny desetinna hodnota. */}
+                      {(item.minutes < 60 ? item.minutes + " min" : item.hours + "h")} x {item.hourlyRate === null ? "no rate" : money(item.hourlyRate, "CZK") + "/h"}
                       {" - "}{item.sessionCount} session{item.sessionCount === 1 ? "" : "s"}
                     </span>
                     <span className="app-list-value record-row__price record-row__end">
                       {item.amount === null ? "-" : money(item.amount, "CZK")}
                     </span>
                   </span>
+                  {/* Unslop: chybejici sazba neni slepa ulicka - tlacitko otevre
+                      rovnou JobForm (jine misto s editaci hourlyRate v appce).
+                      Predtim disabled "Set rate first" bez dalsiho kroku. */}
                   <Button
                     size="small"
                     variant="outlined"
-                    disabled={item.amount === null}
-                    onClick={() => invoiceTime(item)}
+                    onClick={() =>
+                      item.amount === null
+                        ? setForm({ job: jobs.find((j) => j && j.id === item.jobId) || null })
+                        : invoiceTime(item)
+                    }
                   >
-                    {item.amount === null ? "Set rate first" : "Invoice time"}
+                    {item.amount === null ? "Set hourly rate" : "Invoice time"}
                   </Button>
                 </div>
               </div>
