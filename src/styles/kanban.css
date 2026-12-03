@@ -680,3 +680,15 @@
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
+
+/* Unslop: floating clone pro touch drag - vypada jako zvedla karta.
+   pointer-events none, aby hit-test videl sloupec pod nim. */
+.kanban-card--touch-ghost {
+  background: var(--surface-2, var(--n2));
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-card, 14px);
+  box-shadow: 0 18px 44px -10px rgba(0, 0, 0, 0.5);
+  opacity: 0.96;
+  transform: rotate(1.5deg) scale(1.02);
+  margin: 0;
+}
