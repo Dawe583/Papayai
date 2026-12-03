@@ -184,12 +184,16 @@ export default function InvoiceShare({ token }) {
           data: {
             mena: inv.mena,
             popis: invDesc,
+            /* Unslop: invoicePdf cte klice zapisu records.js (dphSazba,
+               dphCastka). RPC je vystavuje pod jmeny sazbaDph/castkaDph,
+               proto se tu premapovavaji - predtim rozpad v PDF chybel. */
             zakladDph: inv.zakladDph,
-            sazbaDph: inv.sazbaDph,
-            castkaDph: inv.castkaDph,
+            dphSazba: inv.sazbaDph,
+            dphCastka: inv.castkaDph,
             castkaCzk: inv.castkaCzk,
             kurzCzk: inv.kurzCzk,
             kurzDatum: inv.kurzDatum,
+            timeLines: Array.isArray(inv.timeLines) ? inv.timeLines : [],
           },
         },
         {
