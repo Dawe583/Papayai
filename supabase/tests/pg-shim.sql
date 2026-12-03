@@ -3,6 +3,10 @@
 -- Papayai mimo Supabase. Kopíruje jen to, co migrace opravdu používají:
 -- role, schema auth, auth.uid(), tabulku povoleni, vault, net a cron.
 -- NIC z toho nesmí do repa a nesmí to tvrdit, že je to produkční prostředí.
+-- Schema extensions: Supabase tam instaluje contrib moduly (pgcrypto).
+-- Migrace 2026112825+ delaji create extension with schema extensions,
+-- coz bez existujiciho schematu pada na holo pg.
+create schema if not exists extensions;
 create schema if not exists auth;
 do $$ begin
   if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;

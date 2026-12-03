@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node build.mjs",
     "dev": "node build.mjs --watch --out dist-dev",
-    "test": "node --test \"src/**/*.test.js\" \"supabase/functions/**/*.test.mjs\"",
+    "test": "node --test \"src/**/*.test.js\" \"supabase/functions/**/*.test.mjs\" && node scripts/run-gates.cjs",
     "deploy": "vercel --prod",
     "deploy:pages": "node deploy-pages.mjs"
   },
