@@ -69,12 +69,55 @@ function clientFacingError(raw) {
   return text;
 }
 
-function ErrorState({ message }) {
+/* Unslop: error neni dead-end. Kazdy scenar dostava typ, podle nehoz se lisi
+   vysvetleni a recovery akce. Jedinny opravitelny stav je network - ten ma
+   retry. Zrevokovane/neplatne/proslelinky resi odesilatel, ne klient. */
+function classifyPortalError(message) {
+  const m = typeof message === "string" ? message : "";
+  if (/expired/i.test(m)) return {
+    kind: "expired",
+    title: "This link expired",
+    detail: "Portal links are time-limited. Ask the person who sent it to share a fresh one.",
+    retryable: false,
+  };
+  if (/revoked/i.test(m)) return {
+    kind: "revoked",
+    title: "This link was revoked",
+    detail: "The sender disabled access. If you think this is a mistake, ask them to share a new link.",
+    retryable: false,
+  };
+  if (/connection|try again|could not be loaded/i.test(m)) return {
+    kind: "network",
+    title: "The portal could not be loaded",
+    detail: "This is usually a connection problem. Check your network and try again.",
+    retryable: true,
+  };
+  if (/no longer exists/i.test(m)) return {
+    kind: "gone",
+    title: "The project no longer exists",
+    detail: "The linked project was removed. Contact the sender if you believe this is an error.",
+    retryable: false,
+  };
+  return {
+    kind: "invalid",
+    title: "This link is not valid",
+    detail: "The link may be incomplete or mistyped. Ask the sender to copy the full link again.",
+    retryable: false,
+  };
+}
+
+function ErrorState({ message, onRetry }) {
+  const info = classifyPortalError(message);
   return (
     <main className="portal-state">
       <div className="portal-state__card">
-        <h1 className="portal-state__title">Project portal</h1>
-        <p className="portal-state__text" role="alert">{message}</p>
+        <h1 className="portal-state__title">{info.title}</h1>
+        <p className="portal-state__text" role="alert">{info.detail}</p>
+        {info.retryable && onRetry ? (
+          <button type="button" className="portal-state__retry" onClick={onRetry}>
+            Try again
+          </button>
+        ) : null}
       </div>
     </main>
   );
@@ -82,6 +125,7 @@ function ErrorState({ message }) {
 
 export default function Portal({ token }) {
   const [state, setState] = useState({ loading: true, data: null, error: "" });
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -106,10 +150,10 @@ export default function Portal({ token }) {
     return () => {
       alive = false;
     };
-  }, [token]);
+  }, [token, retryCount]);
 
   if (state.loading) return <LoadingState />;
-  if (state.error) return <ErrorState message={clientFacingError(state.error)} />;
+  if (state.error) return <ErrorState message={clientFacingError(state.error)} onRetry={() => { setState({ loading: true, data: null, error: "" }); setRetryCount((c) => c + 1); }} />;
 
   const d = state.data || {};
   const milestones = Array.isArray(d.milestones) ? d.milestones : [];

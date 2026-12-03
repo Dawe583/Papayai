@@ -45,12 +45,47 @@ function LoadingState() {
   );
 }
 
-function ErrorState({ message }) {
+/* Unslop: error neni dead-end - scenar urcuje vysvetleni a recovery akci.
+   Stejny model jako client portal. */
+function classifyInvoiceError(message) {
+  const m = typeof message === "string" ? message : "";
+  if (/expired/i.test(m)) return {
+    kind: "expired",
+    title: "This link expired",
+    detail: "Invoice links are time-limited. Ask the person who sent it to share a fresh one.",
+    retryable: false,
+  };
+  if (/revoked/i.test(m)) return {
+    kind: "revoked",
+    title: "This link was revoked",
+    detail: "The sender disabled access. If you think this is a mistake, ask them to share a new link.",
+    retryable: false,
+  };
+  if (/connection|try again|could not be loaded/i.test(m)) return {
+    kind: "network",
+    title: "The invoice could not be loaded",
+    detail: "This is usually a connection problem. Check your network and try again.",
+    retryable: true,
+  };
+  return {
+    kind: "invalid",
+    title: "This link is not valid",
+    detail: "The link may be incomplete or mistyped. Ask the sender to copy the full link again.",
+    retryable: false,
+  };
+}
+function ErrorState({ message, onRetry }) {
+  const info = classifyInvoiceError(message);
   return (
     <main className="portal-state">
       <div className="portal-state__card">
-        <h1 className="portal-state__title">Invoice</h1>
-        <p className="portal-state__text" role="alert">{message}</p>
+        <h1 className="portal-state__title">{info.title}</h1>
+        <p className="portal-state__text" role="alert">{info.detail}</p>
+        {info.retryable && onRetry ? (
+          <button type="button" className="portal-state__retry" onClick={onRetry}>
+            Try again
+          </button>
+        ) : null}
       </div>
     </main>
   );
@@ -72,9 +107,12 @@ function invoiceStatus(inv) {
 export default function InvoiceShare({ token }) {
   const [state, setState] = useState({ loading: true, data: null, error: "" });
   const [pdfBusy, setPdfBusy] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     let alive = true;
+    /* Retry reset se deje v onRetry handleru, ne synchronne v tele efektu
+       (render-loop antipattern). */
     (async () => {
       const sb = getSupabase();
       if (!sb || !token) {
@@ -96,7 +134,7 @@ export default function InvoiceShare({ token }) {
     return () => {
       alive = false;
     };
-  }, [token]);
+  }, [token, retryCount]);
 
   const inv = state.data && state.data.invoice ? state.data.invoice : {};
   const supplier = (state.data && state.data.supplier) || {};
@@ -187,7 +225,7 @@ export default function InvoiceShare({ token }) {
   };
 
   if (state.loading) return <LoadingState />;
-  if (state.error) return <ErrorState message={clientFacingError(state.error)} />;
+  if (state.error) return <ErrorState message={clientFacingError(state.error)} onRetry={() => { setState({ loading: true, data: null, error: "" }); setRetryCount((c) => c + 1); }} />;
 
   const status = invoiceStatus(inv);
 
