@@ -1,16 +1,10 @@
 /* D104 - Growth Studio (#growth): Outreach Leads, Proposals & Contracts/Retainers.
    Pouze Apple CSS tokeny bez zelene barvy, pouze ASCII pomlcky, UI anglicky. */
 import { useEffect, useMemo, useState } from "react";
-import {
-  Button,
-  Checkbox,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  FormControlLabel,
-  TextField,
-} from "@mui/material";
+import Button from "../components/ui/Button";
+import TextField from "../components/ui/TextField";
+import { Dialog, DialogActions, DialogContent, DialogTitle } from "../components/ui/Dialog";
+import { Checkbox, FormControlLabel } from "../components/ui/Menu";
 import {
   ArrowRight,
   BriefcaseBusiness,

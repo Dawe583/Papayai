@@ -1,7 +1,7 @@
 /* D100 - kompaktni Focus Timer widget pro zakazky (25m / 50m / Stopwatch).
    Uklada odpracovany blok do job.data.sessions pres store.logFocusSession. */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button } from "@mui/material";
+import Button from "./ui/Button";
 import { Check, Pause, Play, RotateCcw, Timer } from "lucide-react";
 import Segmented from "./Segmented";
 import { useStore } from "../data/store";

@@ -1,7 +1,7 @@
 /* D87/D98 - obrazovka Jobs s Apple JobInspectorem a zivym checklistem.
    Vsechna data jen ze store.data, zadna vymyslena cisla. UI anglicky, jen ASCII. */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button } from "@mui/material";
+import Button from "../components/ui/Button";
 import { cisloFaze } from "../data/financeCore";
 import { BriefcaseBusiness, ChevronRight, Plus, Search
 } from "lucide-react";

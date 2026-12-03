@@ -3,7 +3,9 @@
    podle sazby za km; detaily jizdy ziji v data.mileage bucketu.
    UI anglicky, komentare cesky bez diakritiky. */
 import { useMemo, useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
+import Button from "./ui/Button";
+import TextField from "./ui/TextField";
+import { Dialog, DialogActions, DialogContent, DialogTitle } from "./ui/Dialog";
 import { localDate } from "../data/records";
 import { mileageClaim, paymentFromMileage, MILEAGE_RATES, DEFAULT_VEHICLE } from "../data/mileage";
 

@@ -4,7 +4,7 @@
    jeste ceka na sparovani. Pohyby se ctou ze store.data.payments, zadny
    dalsi API call. UI anglicky, komentare cesky bez diakritiky, jen ASCII. */
 import { useMemo } from "react";
-import { Dialog, DialogContent, DialogTitle } from "@mui/material";
+import { Dialog, DialogContent, DialogTitle } from "./ui/Dialog";
 import { Landmark } from "lucide-react";
 import { money } from "../data/format";
 

@@ -1,7 +1,9 @@
 /* D100 - modal ceske QR platby (SPD*1.0) a tiskove faktury.
    UI anglicky, komentare cesky bez diakritiky, zadna zelena barva. */
 import { useEffect, useMemo, useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
+import Button from "./ui/Button";
+import TextField from "./ui/TextField";
+import { Dialog, DialogActions, DialogContent, DialogTitle } from "./ui/Dialog";
 import { Check, Copy, FileDown, Printer, QrCode, Share2 } from "lucide-react";
 import {
   buildSpdString,

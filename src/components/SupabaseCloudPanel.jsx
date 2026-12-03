@@ -1,7 +1,7 @@
 /* D100 - panel Supabase synchronizace a prihlaseni pro Settings.
    UI anglicky, komentare cesky bez diakritiky, zadna zelena barva. */
 import { useEffect, useState } from "react";
-import { Button } from "@mui/material";
+import Button from "./ui/Button";
 import { Cloud, CloudOff, LogOut, Mail, RefreshCw, ShieldCheck } from "lucide-react";
 import {
   clearSupabaseConfig,

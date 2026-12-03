@@ -23,6 +23,7 @@ import "./styles/animations.css";
 import "./styles/polish.css";
 import "./styles/skeuo.css";
 import "./styles/portal.css";
+import "./styles/ui.css";
 
 /* Chybova hranice zachyti chybu vykresleni a nabidne obnoveni stranky. */
 class ErrorBoundary extends React.Component {

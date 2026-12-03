@@ -3,7 +3,9 @@
    z company profilu - stejny zdroj jako InvoiceQrModal, zadna duplikace.
    UI anglicky, komentare cesky bez diakritiky, pouze ASCII. */
 import { useMemo, useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
+import Button from "./ui/Button";
+import TextField from "./ui/TextField";
+import { Dialog, DialogActions, DialogContent, DialogTitle } from "./ui/Dialog";
 import { Check, Copy, QrCode } from "lucide-react";
 import {
   buildSpdString,

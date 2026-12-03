@@ -1,7 +1,8 @@
 /* D107 - Apple tiskovy nahled mesicniho executive reportu s PDF tiskem a Markdown exportem.
    UI anglicky, komentare cesky bez diakritiky, pouze ASCII a zadna zelena. */
 import { useEffect, useMemo, useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
+import Button from "./ui/Button";
+import { Dialog, DialogActions, DialogContent, DialogTitle } from "./ui/Dialog";
 import { Check, Copy, Download, FileText, Printer } from "lucide-react";
 import { TAX_RESERVE_MODES } from "../data/finance";
 import { money, percent } from "../data/format";

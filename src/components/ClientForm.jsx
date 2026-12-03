@@ -2,7 +2,9 @@
    s potvrzenim. Dialog resi focus trap, Escape a aria.
    UI anglicky, komentare cesky. Zadna vymyslena data, jen predane props. */
 import { useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
+import Button from "./ui/Button";
+import TextField from "./ui/TextField";
+import { Dialog, DialogActions, DialogContent, DialogTitle } from "./ui/Dialog";
 import { validateClient, clientFields } from "../data/records";
 import { validateIco, validateDic } from "../data/czBusinessIds";
 

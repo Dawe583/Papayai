@@ -3,7 +3,7 @@
    view nic nepocita a nic nevymysli. UI anglicky, komentare cesky.
    Zadne zakazane pomlcky, zadna zelena barva ani CJK. */
 import { useMemo, useState } from "react";
-import { Button } from "@mui/material";
+import Button from "../components/ui/Button";
 import { ArrowDown, ArrowUp, Download, TrendingUp } from "lucide-react";
 import {
   addHolding,

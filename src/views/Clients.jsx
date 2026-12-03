@@ -2,7 +2,7 @@
    Vsechna cisla jen ze store.data, zadna vymyslena data.
    UI anglicky, komentare cesky, bez zakazanych pomlcek a CJK. */
 import { useEffect, useMemo, useState } from "react";
-import { Button } from "@mui/material";
+import Button from "../components/ui/Button";
 import { Users, Mail, UserPlus, Globe, Search, ChevronRight, Plus } from "lucide-react";
 import { useStore } from "../data/store";
 import BigNumber from "../components/BigNumber";

@@ -2,7 +2,9 @@
    s potvrzenim. Tvar vystupu odpovida tabulce platby v Supabase.
    UI anglicky, komentare cesky bez diakritiky, zadna vymyslena data. */
 import { useMemo, useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
+import Button from "./ui/Button";
+import TextField from "./ui/TextField";
+import { Dialog, DialogActions, DialogContent, DialogTitle } from "./ui/Dialog";
 import { localDate, validatePayment, paymentFields } from "../data/records";
 import { suggestInvoiceMatch } from "../data/bankReconciliation";
 import { suggestCategory } from "../data/costMargins";

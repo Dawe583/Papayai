@@ -2,7 +2,9 @@
    splneno nese kalendarni datum splneni RRRR-MM-DD nebo null.
    UI anglicky, komentare cesky bez diakritiky, zadna vymyslena data. */
 import { useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
+import Button from "./ui/Button";
+import TextField from "./ui/TextField";
+import { Dialog, DialogActions, DialogContent, DialogTitle } from "./ui/Dialog";
 import { localDate, validatePromise, promiseFields } from "../data/records";
 
 const FIELDS = ["text", "komu", "termin", "splneno", "poznamka"];

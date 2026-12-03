@@ -1,7 +1,9 @@
 /* D100 - formular pravidelnych nakladu (predplatne) v MUI Dialogu.
    UI anglicky, komentare cesky bez diakritiky, zadne zakazane pomlcky. */
 import { useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
+import Button from "./ui/Button";
+import TextField from "./ui/TextField";
+import { Dialog, DialogActions, DialogContent, DialogTitle } from "./ui/Dialog";
 import { localDate, subscriptionFields, validateSubscription } from "../data/records";
 
 const FIELDS = ["nazev", "castka", "mena", "cyklus", "dalsi", "kategorie", "poznamka"];

@@ -1,7 +1,8 @@
 /* D107 - karta firemniho profilu a fakturacniho nastaveni v Settings.
    UI anglicky, komentare cesky bez diakritiky, pouze ASCII a zadna zelena. */
 import { useEffect, useState } from "react";
-import { Button, TextField } from "@mui/material";
+import Button from "./ui/Button";
+import TextField from "./ui/TextField";
 import { Building2, Check, RotateCcw } from "lucide-react";
 import Card from "./Card";
 import { useStore } from "../data/store";

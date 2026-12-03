@@ -2,14 +2,9 @@
    pracovni poznamky (notes) na jednom miste bez stareho Capture.
    UI anglicky, komentare cesky bez diakritiky, zadna vymyslena data. */
 import { useEffect, useMemo, useState } from "react";
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  TextField,
-} from "@mui/material";
+import Button from "../components/ui/Button";
+import TextField from "../components/ui/TextField";
+import { Dialog, DialogActions, DialogContent, DialogTitle } from "../components/ui/Dialog";
 import {
   CalendarClock,
   CheckSquare,

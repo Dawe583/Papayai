@@ -1,7 +1,8 @@
 /* D95 - nastaveni: vzhled, mistni data a JSON zaloha, ucet, pripojeni.
    UI anglicky, komentare cesky bez diakritiky, zadne zakazane pomlcky ani CJK. */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
+import Button from "../components/ui/Button";
+import { Dialog, DialogActions, DialogContent, DialogTitle } from "../components/ui/Dialog";
 import {
   Bell,
   Cloud,

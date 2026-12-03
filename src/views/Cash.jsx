@@ -2,7 +2,9 @@
    Vsechna cisla vychazeji jen ze store.data.payments a store.data.invoices,
    zadna vymyslena data. UI anglicky, komentare cesky bez diakritiky. */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Menu, MenuItem, ListItemIcon, ListItemText } from "@mui/material";
+import Button from "../components/ui/Button";
+import { Dialog, DialogActions, DialogContent, DialogTitle } from "../components/ui/Dialog";
+import { ListItemIcon, ListItemText, Menu, MenuItem } from "../components/ui/Menu";
 import {
   ArrowDownLeft,
   ArrowUpRight,

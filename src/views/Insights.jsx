@@ -2,7 +2,7 @@
    vychazeji vyhradne ze store.data, zadna vymyslena hodnota. UI anglicky,
    komentare cesky bez diakritiky, v souboru jsou jen ASCII znaky. */
 import { useEffect, useMemo, useState } from "react";
-import { Button } from "@mui/material";
+import Button from "../components/ui/Button";
 import { AlertTriangle, BarChart3, Clock, Compass, FileText, Landmark, TrendingUp } from "lucide-react";
 import { useStore } from "../data/store";
 import { vendorSpendAnalysis } from "../data/vendorIntel.js";

@@ -3,7 +3,9 @@
    v case (nove cislo, jina role) a bez editace by slo jen mazani a znovuvlozeni.
    UI anglicky, komentare cesky bez diakritiky, pouze ASCII. */
 import { useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
+import Button from "./ui/Button";
+import TextField from "./ui/TextField";
+import { Dialog, DialogActions, DialogContent, DialogTitle } from "./ui/Dialog";
 import { Mail, Phone } from "lucide-react";
 import { validateContact, contactFields } from "../data/records";
 

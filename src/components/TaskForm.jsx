@@ -2,7 +2,9 @@
    Podporuje vazbu na zakazku i klienta podle migrace 0011.
    UI anglicky, komentare cesky bez diakritiky, zadna vymyslena data. */
 import { useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
+import Button from "./ui/Button";
+import TextField from "./ui/TextField";
+import { Dialog, DialogActions, DialogContent, DialogTitle } from "./ui/Dialog";
 import { validateDeadline, deadlineFields } from "../data/records";
 
 const FIELDS = ["text", "deadline", "priorita", "zakazka", "klient", "poznamka"];

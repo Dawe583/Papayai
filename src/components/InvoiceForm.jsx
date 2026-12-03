@@ -1,7 +1,9 @@
 /* D95 - formular faktury v MUI Dialogu: vytvoreni, uprava, prepnuti uhrazeni
    a smazani s potvrzenim. UI anglicky, komentare cesky bez diakritiky. */
 import { useMemo, useEffect, useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
+import Button from "./ui/Button";
+import TextField from "./ui/TextField";
+import { Dialog, DialogActions, DialogContent, DialogTitle } from "./ui/Dialog";
 import { localDate, validateInvoice, invoiceFields, invoiceFieldsWithDefaults } from "../data/records";
 import { fetchHistoricalCzkRate } from "../data/fiat";
 import { validateIco, validateDic } from "../data/czBusinessIds";
