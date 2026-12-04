@@ -7,7 +7,7 @@
    ignorujeme. */
 import { useEffect, useRef } from "react";
 
-export function Dialog({ open, onClose, maxWidth = "sm", fullWidth, children, ...rest }) {
+export function Dialog({ open, onClose, maxWidth = "sm", fullWidth, PaperProps, children, ...rest }) {
   const panelRef = useRef(null);
   useEffect(() => {
     if (!open) return undefined;
@@ -51,6 +51,9 @@ export function Dialog({ open, onClose, maxWidth = "sm", fullWidth, children, ..
     "ui-dialog__panel--" + maxWidth,
     fullWidth ? "ui-dialog__panel--full" : "",
   ].filter(Boolean).join(" ");
+  /* MUI PaperProps: component="form" + onSubmit/noValidate patri na panel.
+     Bez toho by submit tlacitko nemelo formular a dialogy neslo ulozit. */
+  const { component: PaperTag = "div", ...paperRest } = PaperProps || {};
   return (
     <div className="ui-dialog" role="presentation">
       <div
@@ -59,15 +62,16 @@ export function Dialog({ open, onClose, maxWidth = "sm", fullWidth, children, ..
           if (typeof onClose === "function") onClose();
         }}
       />
-      <div
+      <PaperTag
         className={cls}
         role="dialog"
         aria-modal="true"
         ref={panelRef}
+        {...paperRest}
         {...rest}
       >
         {children}
-      </div>
+      </PaperTag>
     </div>
   );
 }

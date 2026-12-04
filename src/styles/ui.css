@@ -215,3 +215,19 @@
   color: var(--text);
   cursor: pointer;
 }
+
+/* Unslop: destruktivni varianta - color="error" z MUI teardown.
+   Contained: plny danger fill; text/outlined: danger text/border. */
+.ui-btn--danger.ui-btn--contained {
+  background: var(--danger);
+  color: #fff;
+}
+.ui-btn--danger.ui-btn--contained:hover:not(:disabled) { filter: brightness(1.1); }
+.ui-btn--danger.ui-btn--text {
+  color: var(--danger);
+}
+.ui-btn--danger.ui-btn--text:hover:not(:disabled) { background: var(--danger-soft, rgba(244, 63, 94, 0.12)); }
+.ui-btn--danger.ui-btn--outlined {
+  color: var(--danger);
+  border-color: var(--danger);
+}
