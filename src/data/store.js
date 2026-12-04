@@ -51,6 +51,9 @@ import { cleanupOrphanAttachments } from "./vault.js";
 import { accountStorageKey, scopedStorage } from "./storageScope.js";
 
 const StoreContext = createContext(null);
+/* Test seam: DOM smoke testy formularu (src/testFormSmoke.test.js) potrebuji
+   minimalni provider bez supabase bootu. Produkce pouziva StoreProvider. */
+export { StoreContext };
 
 /* Jednou za session: automaticke uklizeni orphan priloh po prvnim
    uspesnem syncu (review misc low). Module-level flag je zamer - sweep

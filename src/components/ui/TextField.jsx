@@ -40,6 +40,8 @@ export default function TextField(props) {
     slotProps,
     inputProps, // starsi MUI api - pro jistotu
     className = "",
+    minRows, // MUI multiline api - do DOM nesmi leaknout (React warning)
+    maxRows,
     ...rest
   } = props;
   const htmlInput = (slotProps && slotProps.htmlInput) || inputProps || {};

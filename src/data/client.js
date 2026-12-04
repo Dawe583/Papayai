@@ -94,8 +94,14 @@ export function getSupabaseConfig() {
 
 function createActiveClient(cfg) {
   if (!cfg.url || !cfg.anonKey) return null;
+  /* Test seam: DOM smoke testy komponent (src/testDomHarness.js) importuji
+     store -> client, ale supabase autoRefreshToken timer by drzel node
+     --test runner 30 s po dobehnuti. Produkce vzdy chce refresh. */
+  const authRefresh = typeof globalThis.__PAPAYAI_TEST_NO_AUTH_REFRESH__ === "undefined";
   return createClient(cfg.url, cfg.anonKey, {
-    auth: { persistSession: true, autoRefreshToken: true },
+    auth: authRefresh
+      ? { persistSession: true, autoRefreshToken: true }
+      : { persistSession: false, autoRefreshToken: false },
   });
 }
 

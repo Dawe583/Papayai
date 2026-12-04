@@ -100,3 +100,5 @@ dist/
 
 # Understand-tool trash cache - commitnuty omylem, neni zdroj.
 .ua/.trash-*/
+.gbrain-source
+test-compiled/
