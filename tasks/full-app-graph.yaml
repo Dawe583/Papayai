@@ -2505,8 +2505,13 @@ nodes:
     palettes (nordic-light 4.18, monochrome-dark 4.12, titanium-light 4.37,
     ultraviolet-dark 4.47). Per-palette text-3 then adjusted + re-measured:
     text-3 >=4.5 in ALL 6 palettes x dark/light. on-accent/on-danger still
-    per-palette <4.5 in several; remaining. My luminance probe is not a
-    certified AA tool. NOT fully verified.'
+    per-palette. After targeted fixes (--on-danger dark -> #090b10, on-accent
+    per-palette, text-3 per-palette): re-measured live, combosFailingAA 0/12
+    for on-accent + on-danger + text-3 across 6 palettes x dark/light
+    (surface=skeuo). worst 4.7/4.7/4.6. NOTE: on-positive, accent-contrast,
+    accent-on-bg, other surfaces (glass/matte/oled), and non-cupertino palette
+    combos not exhaustively measured; my luminance probe is not a certified
+    AA tool; real axe check remains. status stays in_progress.'
 - id: DESIGN-UNIFY-PWA
   status: completed
   owner: root-agent
