@@ -132,7 +132,7 @@ function ExecutiveReportModalForUser({
       </DialogTitle>
 
       <DialogContent>
-        <div className="form-stack" style={{ paddingTop: "var(--s1)" }}>
+        <div className="form-stack form-stack--pt">
           <div className="report-controls no-print">
             <div className="form-field">
               <label className="form-label" htmlFor="exec-report-month">
@@ -172,7 +172,7 @@ function ExecutiveReportModalForUser({
             <div className="invoice-sheet-header">
               <div>
                 <div className="app-label">Executive Summary</div>
-                <strong style={{ fontSize: "1.125rem" }}>{report.monthLabel}</strong>
+                <strong className="er-month">{report.monthLabel}</strong>
                 <div className="app-kpi-hint">
                   Period {report.month} | Generated {report.generatedDate}
                 </div>
@@ -192,7 +192,7 @@ function ExecutiveReportModalForUser({
               <div className="form-stats" aria-label="Financial summary">
                 <div className="form-stat">
                   <span className="form-stat__label">Income</span>
-                  <span className="form-stat__value" style={{ color: "var(--accent-2)" }}>
+                  <span className="form-stat__value form-stat__value--accent2">
                     {money(report.income)}
                   </span>
                 </div>
