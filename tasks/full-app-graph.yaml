@@ -2498,9 +2498,14 @@ nodes:
   goal: Contrast AA - text-3 >=4.5, on-accent/on-danger 3.65/3.41 -> fix +
     re-measure across 6 palettes x dark/light.
   progress: 'text-3 fixed + re-measured live: dark 4.33->6.07, light ->5.54.
-    on-accent/on-danger still 3.65/3.41; dark-on-accent/danger would be
-    5.4/5.78 but not changed pending all-6-palette verification. NOT verified
-    across all palettes.'
+    on-accent/on-danger measured across ALL 6 palettes x dark/light (live):
+    NOT universal - onDanger ultraviolet-dark 2.69, monochrome-dark 3.76,
+    others 3.41-3.76 dark; onAccent sunset-light 3.56, nordic-light 4.1,
+    titanium-light 4.44, cupertino-dark 3.65. text-3 also <4.5 in several
+    palettes (nordic-light 4.18, monochrome-dark 4.12, titanium-light 4.37,
+    ultraviolet-dark 4.47). Only cupertino text-3 fixed. Per-palette
+    correction + a real WCAG checker remain; my luminance probe is not a
+    certified AA tool. NOT verified complete.'
 - id: DESIGN-UNIFY-PWA
   status: completed
   owner: root-agent
