@@ -274,7 +274,7 @@ function InvoiceQrModalForUser({ invoice, client, onClose, onNotify, userId }) {
         QR Payment & Invoice {invNo || ""}
       </DialogTitle>
       <DialogContent>
-        <div className="form-stack invoice-print-sheet" style={{ paddingTop: "var(--s1)" }}>
+        <div className="form-stack invoice-print-sheet form-stack--pt">
           <div className="invoice-sheet-header">
             <div>
               <div className="app-label">Supplier</div>
@@ -307,7 +307,7 @@ function InvoiceQrModalForUser({ invoice, client, onClose, onNotify, userId }) {
             </div>
             <div className="form-stat">
               <span className="form-stat__label">Issued / Due</span>
-              <span className="form-stat__value" style={{ fontSize: "0.9375rem" }}>
+              <span className="form-stat__value form-stat__value--sm">
                 {(issuedDate || "-") + " / " + (dueDate || "-")}
               </span>
             </div>
@@ -322,7 +322,7 @@ function InvoiceQrModalForUser({ invoice, client, onClose, onNotify, userId }) {
           {invDesc ? (
             <div className="app-card app-card--flat">
               <div className="app-label">Description</div>
-              <div style={{ marginTop: 4 }}>{invDesc}</div>
+              <div className="mt-4">{invDesc}</div>
             </div>
           ) : null}
 
@@ -399,9 +399,9 @@ function InvoiceQrModalForUser({ invoice, client, onClose, onNotify, userId }) {
         </div>
       </DialogContent>
       {shareLink ? (
-        <div className="invoice-share-link no-print" style={{ padding: "0 24px 8px" }}>
+        <div className="invoice-share-link no-print invoice-share-link--pad">
           <div className="app-label">Invoice link for the client</div>
-          <code className="invoice-share-link__url" style={{ display: "block", overflowWrap: "anywhere", fontSize: "0.8125rem" }}>
+          <code className="invoice-share-link__url invoice-share-link__url--wrap">
             {shareLink}
           </code>
         </div>
