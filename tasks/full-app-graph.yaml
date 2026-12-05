@@ -2517,6 +2517,40 @@ nodes:
   owner: root-agent
   goal: mobile-web-app-capable meta added (apple kept for iOS) in build.mjs.
   verifier: browser warning resolved path; build ok.
+- id: AXE-01
+  status: ready
+  owner: root-agent
+  goal: Real WCAG check with axe-core across 16 views x 6 palettes x dark/light;
+    fix findings; re-measure. docs/44 F3, docs/45.
+  blocked_by: 'axe-core not in node_modules; needs dev dep + local install.'
+- id: CONTRAST-SURFACES-01
+  status: ready
+  owner: root-agent
+  goal: Measure on-positive + accent-contrast + accent-on-bg across
+    skeuo/glass/matte/oled x 6 palettes x dark/light; fix per surface.
+- id: CONTRAST-NON-CUPERTINO-01
+  status: ready
+  owner: root-agent
+  goal: Exhaustive per-palette contrast for titanium/ultraviolet/sunset/nordic/
+    monochrome; no weakening gates.
+- id: DESIGN-UNIFY-03-PIXEL-01
+  status: ready
+  owner: root-agent
+  goal: Pixel-diff across views x palettes x surfaces; reduced-motion; single
+    tab; numeric metrics (model cannot view images).
+- id: APPLE-GATE-01
+  status: blocked
+  owner: root-agent
+  goal: Run papayai-apple-gate-measure.
+  blocked_reason: 'preview/apple-gate-*.cjs, preview/build.py, preview/pohyb.css,
+    docs/apple-plans absent; preview has only _pomlcky.py. No weakening.'
+- id: CPU-KILL-01
+  status: waiting
+  owner: root-agent
+  goal: Hard reduce CPU process count beyond nice (kill strays / one harness /
+    disable duplicate MCP / mdutil / nomo test-concurrency / AstroPhysics stop).
+  blocked_reason: 'Destructive + other agents own processes; requires explicit
+    owner authorization; we only renice + provide kill-list, never pkill.'
 edges:
 - from: DISC-01
   to: DSH-FU-01
