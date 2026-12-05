@@ -440,8 +440,8 @@ function InsightsForUser({ userId }) {
 
   return (
     <div>
-      <section className="app-section" style={{ marginTop: 0 }} aria-label="Insights actions">
-        <div className="form-actions-bar" style={{ justifyContent: "flex-end" }}>
+      <section className="app-section mt-0" aria-label="Insights actions">
+        <div className="form-actions-bar justify-end">
           <Button
             variant="outlined"
             startIcon={<FileText size={18} aria-hidden="true" />}
@@ -629,7 +629,7 @@ function InsightsForUser({ userId }) {
               return (
                 <div
                   className="expense-row"
-                  style={{ borderTop: "1px solid var(--border, rgba(0,0,0,.08))", paddingTop: 8, marginTop: 4 }}
+                  className="card-sep"
                 >
                   <span className="expense-row__name">
                     Cash conversion: {Math.round(ccc.portfolioAvgDays)} days avg
@@ -770,7 +770,7 @@ function InsightsForUser({ userId }) {
                 {money(koncentrace.topClient.amount)} / 12mo
               </span>
             </div>
-            <span className="app-kpi-hint" style={{ display: "block", marginBottom: 8 }}>
+            <span className="app-kpi-hint kpi-hint-block">
               Risk level:{" "}
               <strong
                 style={{
@@ -827,7 +827,7 @@ function InsightsForUser({ userId }) {
                     <span className="expense-row__amount">{money(sezonnost.monthlyAverages[sezonnost.peakMonth] || 0)}</span>
                     <span className="expense-row__share app-kpi-hint">peak avg</span>
                   </div>
-                  <span className="app-kpi-hint" style={{ display: "block", marginBottom: 8 }}>
+                  <span className="app-kpi-hint kpi-hint-block">
                     {sezonnost.insight}
                   </span>
                   <span className="app-kpi-hint">
@@ -865,7 +865,7 @@ function InsightsForUser({ userId }) {
               <span className="expense-row__amount">{kurzoveExposure.nonCzkShare}%</span>
               <span className="expense-row__share app-kpi-hint">non-CZK / 12mo</span>
             </div>
-            <span className="app-kpi-hint" style={{ display: "block", marginBottom: 8 }}>
+            <span className="app-kpi-hint kpi-hint-block">
               Risk level:{" "}
               <strong
                 style={{
@@ -888,7 +888,7 @@ function InsightsForUser({ userId }) {
               {money(kurzoveExposure.totalCzk)} income in the last 12 months.
             </span>
             {kurzoveExposure.riskLevel === "high" ? (
-              <span className="app-kpi-hint" role="alert" style={{ color: "var(--warning)" }}>
+              <span className="app-kpi-hint kpi-warning" role="alert">
                 High FX exposure: most income is in foreign currency while Czech living costs are in CZK - consider locking rates or invoicing part of work in CZK.
               </span>
             ) : null}
@@ -1336,7 +1336,7 @@ function InsightsForUser({ userId }) {
                 <AlertTriangle size={20} aria-hidden="true" /> Deposit reconciliation
               </h2>
               {depositAttention.length > 0 ? (
-                <span className="app-kpi-hint" style={{ color: "var(--warning)" }}>
+                <span className="app-kpi-hint kpi-warning">
                   {depositAttention.length} job{depositAttention.length === 1 ? "" : "s"} need attention
                 </span>
               ) : null}
@@ -1356,7 +1356,7 @@ function InsightsForUser({ userId }) {
                       </span>
                     </div>
                     {row.needsFinalInvoice ? (
-                      <span className="app-kpi-hint" role="alert" style={{ color: "var(--warning)" }}>
+                      <span className="app-kpi-hint kpi-warning" role="alert">
                         Deposit paid but no final invoice - issue it before the work fades from memory
                       </span>
                     ) : row.unreconciled > 0 ? (
@@ -1364,7 +1364,7 @@ function InsightsForUser({ userId }) {
                         {money(row.unreconciled, "CZK")} still unreconciled
                       </span>
                     ) : (
-                      <span className="app-kpi-hint" style={{ color: "var(--success)" }}>Reconciled</span>
+                      <span className="app-kpi-hint kpi-success">Reconciled</span>
                     )}
                   </div>
                 ))}
