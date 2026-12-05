@@ -1073,3 +1073,14 @@
 .cmp-swatch-a { width: 10px; height: 10px; border-radius: 2px; background: var(--accent-cyan, var(--accent-2)); flex: 0 0 auto; }
 .cmp-swatch-b { width: 10px; height: 10px; border-radius: 2px; background: var(--accent-violet); flex: 0 0 auto; }
 .cmp-pct { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+/* DESIGN-UNIFY-02 davka 5: ContactsPanel inline -> tridy. */
+.contacts-list--bare { list-style: none; margin: 0; padding: 0; }
+.contact-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.contact-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.contact-name-btn { background: none; border: none; padding: 0; cursor: pointer; text-align: left; color: inherit; font: inherit; font-weight: 700; }
+.contact-link { display: inline-flex; align-items: center; gap: 4px; }
+.contacts-add { margin-top: 0.5rem; }
+.field-full { width: 100%; padding: 0.4rem 0.6rem; }
+.field-error { color: var(--error); }
+.contact-actions { display: flex; gap: 0.5rem; }

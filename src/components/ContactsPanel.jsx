@@ -89,33 +89,30 @@ export default function ContactsPanel({ client, contacts = [], onAdd, onDelete, 
           ) : null}
         </>
       ) : (
-        <ul className="contacts-list" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+        <ul className="contacts-list contacts-list--bare">
           {list.map((c) => (
             <li
               key={c.id}
               className="app-list-item"
-              style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}
+              className="contact-row"
             >
-              <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+              <span className="contact-main">
                 <button
                   type="button"
                   aria-label={"Open contact detail: " + (text(c.jmeno) || "Unnamed")}
                   onClick={() => setDetailContactId(c.id)}
-                  style={{
-                    background: "none", border: "none", padding: 0, cursor: "pointer",
-                    textAlign: "left", color: "inherit", font: "inherit", fontWeight: 700,
-                  }}
+                  className="contact-name-btn"
                 >
                   {text(c.jmeno) || "Unnamed"}
                 </button>
                 {text(c.role) ? <span className="app-kpi-hint">{text(c.role)}</span> : null}
                 {text(c.mail) ? (
-                  <a href={"mailto:" + text(c.mail)} className="app-kpi-hint" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                  <a href={"mailto:" + text(c.mail)} className="app-kpi-hint contact-link">
                     <Mail size={12} aria-hidden="true" /> {text(c.mail)}
                   </a>
                 ) : null}
                 {text(c.tel) ? (
-                  <a href={"tel:" + text(c.tel).replace(/\s+/g, "")} className="app-kpi-hint" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                  <a href={"tel:" + text(c.tel).replace(/\s+/g, "")} className="app-kpi-hint contact-link">
                     <Phone size={12} aria-hidden="true" /> {text(c.tel)}
                   </a>
                 ) : null}
@@ -136,7 +133,7 @@ export default function ContactsPanel({ client, contacts = [], onAdd, onDelete, 
       )}
 
       {open ? (
-        <form id="contacts-add-form" className="record-form" onSubmit={submit} style={{ marginTop: "0.5rem" }}>
+        <form id="contacts-add-form" className="record-form contacts-add" onSubmit={submit}>
           <input
             type="text"
             name="jmeno"
@@ -147,9 +144,9 @@ export default function ContactsPanel({ client, contacts = [], onAdd, onDelete, 
             value={values.jmeno}
             onChange={set("jmeno")}
             aria-invalid={Boolean(errors.jmeno)}
-            style={{ width: "100%", padding: "0.4rem 0.6rem" }}
+            className="field-full"
           />
-          {errors.jmeno ? <span style={{ color: "var(--error)" }}>{errors.jmeno}</span> : null}
+          {errors.jmeno ? <span className="field-error">{errors.jmeno}</span> : null}
           <input
             type="text"
             name="role"
@@ -158,7 +155,7 @@ export default function ContactsPanel({ client, contacts = [], onAdd, onDelete, 
             autoComplete="off"
             value={values.role}
             onChange={set("role")}
-            style={{ width: "100%", padding: "0.4rem 0.6rem" }}
+            className="field-full"
           />
           <input
             type="email"
@@ -168,7 +165,7 @@ export default function ContactsPanel({ client, contacts = [], onAdd, onDelete, 
             autoComplete="off"
             value={values.mail}
             onChange={set("mail")}
-            style={{ width: "100%", padding: "0.4rem 0.6rem" }}
+            className="field-full"
           />
           <input
             type="tel"
@@ -178,9 +175,9 @@ export default function ContactsPanel({ client, contacts = [], onAdd, onDelete, 
             autoComplete="off"
             value={values.tel}
             onChange={set("tel")}
-            style={{ width: "100%", padding: "0.4rem 0.6rem" }}
+            className="field-full"
           />
-          <div style={{ display: "flex", gap: "0.5rem" }}>
+          <div className="contact-actions">
             <button type="submit" className="record-action">Save contact</button>
             <button type="button" className="record-action" onClick={() => { setOpen(false); setErrors({}); }}>
               Cancel
