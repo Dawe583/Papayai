@@ -1158,3 +1158,7 @@
 .qr-amount { font-weight: 600; margin-top: 8px; }
 .qr-iban { font-size: 12px; opacity: 0.7; margin-top: 2px; }
 .qr-note { text-align: center; margin-top: 16px; opacity: 0.7; }
+.dash-sub { padding: 8px 4px 0; }
+.ta-left { text-align: left; }
+.monthend-check--flex { display: flex; align-items: flex-start; gap: 8px; }
+.flex-1 { flex: 1; }

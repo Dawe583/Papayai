@@ -992,7 +992,7 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
           />
         )}
         {weekReview.topClient ? (
-          <p className="bento-list-row__sub" style={{ padding: "8px 4px 0" }}>
+          <p className="bento-list-row__sub dash-sub">
             Top client this week: {weekReview.topClient.name} ({money(weekReview.topClient.amount)})
           </p>
         ) : null}
@@ -1280,7 +1280,7 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
                 type="button"
                 className="bento-link-pill"
                 onClick={() => navigate(row.route)}
-                style={{ textAlign: "left" }}
+                className="ta-left"
               >
                 {content}
               </button>
@@ -1290,14 +1290,14 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
             return (
               <div key={row.id}>
                 {canCheck ? (
-                  <span className="monthend-check" style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                  <span className="monthend-check monthend-check--flex">
                     <input
                       type="checkbox"
                       checked={row.status === "done"}
                       onChange={() => toggleMonthEndItem(row.id)}
                       aria-label={`${row.label} - manual checkoff`}
                     />
-                    <span style={{ flex: 1 }}>{linked}</span>
+                    <span className="flex-1">{linked}</span>
                   </span>
                 ) : (
                   linked
