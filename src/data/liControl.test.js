@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   LI_CANCELLABLE_STATES,
+  approvableMessageJobs,
   jobDisplayText,
   jobKindLabel,
   mergeBudgets,
@@ -94,4 +95,38 @@ test("summarizeQueue: pocty podle druhu a stavu", () => {
   assert.equal(summary.byStatus.pending, 2);
   assert.equal(summary.byStatus.navrh, 1);
   assert.equal(summarizeQueue(null).total, 0);
+});
+
+test("approvableMessageJobs: jen vlastni navrh kind=message s ACCEPTED leadem a neprazdnym openerem", () => {
+  const accountsOwned = [{ id: "a1" }];
+  const jobs = [
+    { id: "j1", account: "a1", kind: "message", status: "navrh", lead_id: "l1" },
+    { id: "j2", account: "a1", kind: "message", status: "pending", lead_id: "l2" },
+    { id: "j3", account: "a1", kind: "invite", status: "navrh", lead_id: "l3" },
+    { id: "j4", account: "a1", kind: "message", status: "navrh", lead_id: "l4" },
+    { id: "j5", account: "a1", kind: "message", status: "navrh", lead_id: "l5" },
+    { id: "j6", account: "a1", kind: "message", status: "navrh", lead_id: "zz" },
+  ];
+  const leads = [
+    { id: "l1", account: "a1", stage: "ACCEPTED", opener_status: "draft", opener: "Dobry den,\n\npodpis" },
+    { id: "l2", account: "a1", stage: "ACCEPTED", opener_status: "approved", opener: "x" },
+    { id: "l3", account: "a1", stage: "ACCEPTED", opener_status: "draft", opener: "x" },
+    { id: "l4", account: "a1", stage: "ACCEPTED", opener_status: "draft", opener: "   " },
+    { id: "l5", account: "a1", stage: "INVITED", opener_status: "draft", opener: "x" },
+  ];
+  const out = approvableMessageJobs(jobs, accountsOwned, leads);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].id, "j1");
+  assert.equal(out[0].lead_key, "l1");
+  /* expected_text je PRESNE opener vcetne whitespace. */
+  assert.equal(out[0].expected_text, "Dobry den,\n\npodpis");
+});
+
+test("approvableMessageJobs: lead na cizim uctu a smazany lead se vynecha", () => {
+  const jobs = [{ id: "j1", account: "a1", kind: "message", status: "navrh", lead_id: "l1" }];
+  const accountsOwned = [{ id: "a1" }];
+  const leadBase = { id: "l1", stage: "ACCEPTED", opener_status: "draft", opener: "x" };
+  assert.equal(approvableMessageJobs(jobs, accountsOwned, [{ ...leadBase, account: "zz" }]).length, 0);
+  assert.equal(approvableMessageJobs(jobs, accountsOwned, [{ ...leadBase, account: "a1", smazano: true }]).length, 0);
+  assert.equal(approvableMessageJobs(jobs, accountsOwned, [{ ...leadBase, account: null }]).length, 1);
 });

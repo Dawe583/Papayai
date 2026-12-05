@@ -4,10 +4,11 @@
    Vsechno pres server RPC za je_nas()+owner gatem; bez prihlaseni se panel
    neukaze vubec. */
 import { useCallback, useEffect, useState } from "react";
-import { Ban, Pause, Play, RefreshCw, ShieldAlert } from "lucide-react";
+import { Ban, Check, Pause, Play, RefreshCw, ShieldAlert } from "lucide-react";
 import { getSupabase } from "../data/client";
 import {
   LI_BUDGET_KINDS,
+  approvableMessageJobs,
   jobDisplayText,
   jobKindLabel,
   mergeBudgets,
@@ -28,6 +29,7 @@ const TOGGLES = [
 export default function LiControlPanel({ userId, notify }) {
   const [state, setState] = useState(null);
   const [jobs, setJobs] = useState([]);
+  const [leadRows, setLeadRows] = useState([]);
   const [budgets, setBudgets] = useState({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -48,14 +50,36 @@ export default function LiControlPanel({ userId, notify }) {
          vlastni ucet a pending stavy v pure vrstve. Mutace jdou jen pres
          owner-gated RPC. */
       try {
-        const { data: jobRows } = await sb
+        const { data: jobRowsRaw } = await sb
           .from("li_jobs")
           .select("id,account,kind,lead_id,status,requested_by,payload,zmeneno,created_at,smazano")
           .in("status", ["navrh", "pending"])
           .order("zmeneno", { ascending: false });
-        setJobs(Array.isArray(jobRows) ? jobRows : []);
+        const jobRows = Array.isArray(jobRowsRaw) ? jobRowsRaw : [];
+        setJobs(jobRows);
+        /* Leady k message navrhum - kontrola openeru probiha server-side,
+           tady je jen zdroj presneho expected_text. */
+        try {
+          const leadIds = [...new Set(
+            jobRows
+              .filter((j) => j && String(j.kind || "").toLowerCase() === "message" && j.lead_id != null)
+              .map((j) => String(j.lead_id))
+          )];
+          if (leadIds.length > 0) {
+            const { data: leadRowsRaw } = await sb
+              .from("li_leads")
+              .select("id,account,stage,opener,opener_status,smazano,full_name,title")
+              .in("id", leadIds);
+            setLeadRows(Array.isArray(leadRowsRaw) ? leadRowsRaw : []);
+          } else {
+            setLeadRows([]);
+          }
+        } catch {
+          setLeadRows([]);
+        }
       } catch {
         setJobs([]);
+        setLeadRows([]);
       }
       /* Zbyvajici rozpocet per ucet a druh (read-only RPC, stejny vypocet
          jako server-side vynucovani pred odeslanim). */
@@ -100,9 +124,10 @@ export default function LiControlPanel({ userId, notify }) {
   const queue = state.queue || {};
   const today = state.today || {};
   const leads = state.leads || {};
-  /* C2: vlastni pending/unstarted ulohy + rozpocety. */
+  /* C2: vlastni pending/unstarted ulohy + rozpocety + schvalitelne navrhy. */
   const ownedJobs = pendingOwnedJobs(jobs, state.accounts);
   const queueSummary = summarizeQueue(ownedJobs);
+  const approvable = approvableMessageJobs(jobs, state.accounts, leadRows);
 
   const toggle = async (key, enabled) => {
     if (busy) return;
@@ -119,6 +144,30 @@ export default function LiControlPanel({ userId, notify }) {
       }
     } catch {
       setError("Toggle failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /* C2 schvaleni zpravy: server je autorita; hlaska se ukaze beze zmen. */
+  const approveJob = async (job) => {
+    if (busy || !job || !job.lead_key) return;
+    setBusy(true);
+    setError("");
+    try {
+      const sb = getSupabase();
+      const { error: rpcError } = await sb.rpc("li_approve_message", {
+        lead_key: job.lead_key,
+        expected_text: job.expected_text,
+      });
+      if (rpcError) {
+        setError(rpcError.message || "Approve failed.");
+      } else {
+        say("Message approved - queued for sending.", "success");
+        await reload();
+      }
+    } catch {
+      setError("Approve failed.");
     } finally {
       setBusy(false);
     }
@@ -245,7 +294,7 @@ export default function LiControlPanel({ userId, notify }) {
 
         {/* C2 schvalovani/rušení: vlastni fronta s cekajicimi ulohami.
             Schvaleni zpravy (li_approve_message) ma serverove kontroly
-            openeru/podpisu a zustava samostatnou branou. */}
+            openeru/podpisu; kandidati se jen redukuji, server je autorita. */}
         {ownedJobs.length > 0 ? (
           <div style={{ display: "grid", gap: "0.4rem", marginTop: "0.5rem" }} aria-label="Pending job queue">
             <strong>
@@ -274,6 +323,32 @@ export default function LiControlPanel({ userId, notify }) {
             {ownedJobs.length > 10 ? (
               <span className="app-kpi-hint">+ {ownedJobs.length - 10} more not shown</span>
             ) : null}
+            {/* C2 schvaleni zpravy: PRESNE opener text z li_leads ->
+                li_approve_message(lead_key, expected_text). Server znovu
+                overi stage/opener/podpis/research/autopilot_stop; chyba se
+                ukaze, nic se nedomysli. */}
+            {approvable.map((job) => (
+              <div key={"approve-" + job.id} style={{ display: "grid", gap: "0.3rem", borderTop: "1px solid var(--border, rgba(127,127,127,.25))", paddingTop: "0.4rem" }}>
+                <span className="app-kpi-hint">
+                  Approve message for <strong>{(job.lead && (job.lead.full_name || job.lead.title)) || job.lead_key}</strong>
+                </span>
+                <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", margin: 0, fontSize: "0.78rem", maxHeight: 160, overflow: "auto" }}>
+                  {job.expected_text}
+                </pre>
+                <span>
+                  <button
+                    type="button"
+                    className="record-action"
+                    disabled={busy || stopped}
+                    onClick={() => approveJob(job)}
+                    aria-label={"Approve queued message for " + job.lead_key}
+                    title={stopped ? "Global stop is active - resume sending first" : "Approve the exact text shown"}
+                  >
+                    <Check size={13} aria-hidden="true" /> Approve message
+                  </button>
+                </span>
+              </div>
+            ))}
           </div>
         ) : null}
 

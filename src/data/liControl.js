@@ -4,9 +4,12 @@
    li_remaining_budget počítá zbyvající limit; tady se jen rozhoduje,
    co ma smysl ukazat a nabidnout. */
 
-/* Polozky fronty, ktere vlastnik muze zrusit (kopi s RPC li_cancel_job:
+/* Stavy fronty, ktere vlastnik muze zrusit (kopi s RPC li_cancel_job:
    navrh/pending; running uz worker vlastni a nedotkne se). */
 export const LI_CANCELLABLE_STATES = ["navrh", "pending"];
+
+/* Druh zpravove ulohy k schvaleni (migrace li_approve_message, kind='message'). */
+export const LI_MESSAGE_KIND = "message";
 
 export const LI_BUDGET_KINDS = ["invite", "message"];
 
@@ -81,6 +84,38 @@ export function mergeBudgets(accounts, entries) {
     result[accountId][entry.kind] = Number.isFinite(n) && n >= 0 ? Math.trunc(n) : null;
   }
   return result;
+}
+
+/* Kandidati na schvaleni zpravy (li_approve_message): vlastni navrh kind='message',
+   ke kteremu existuje nesmazany lead na stejnem uctu se stage ACCEPTED,
+   opener_status draft/approved a neprazdnym openerem. Server znovu overuje
+   vsechny invarianty (opener shoda, podpis, li_research_ready, autopilot_stop,
+   uncertain) - tady se jen redukuje seznam, co nema smysl nabizet. */
+export function approvableMessageJobs(jobs, accounts, leads) {
+  const owned = ownedAccountIds(accounts);
+  const leadById = new Map(
+    (Array.isArray(leads) ? leads : [])
+      .filter((l) => l && l.id != null)
+      .map((l) => [String(l.id), l])
+  );
+  return pendingOwnedJobs(jobs, accounts)
+    .filter((job) => trimStr(job.kind).toLowerCase() === LI_MESSAGE_KIND && job.status === "navrh")
+    .filter((job) => {
+      const lead = leadById.get(String(job.lead_id ?? ""));
+      if (!lead || lead.smazano) return false;
+      if (trimStr(lead.stage).toUpperCase() !== "ACCEPTED") return false;
+      if (!["draft", "approved"].includes(trimStr(lead.opener_status).toLowerCase())) return false;
+      if (trimStr(lead.opener) === "") return false;
+      if (lead.account != null && !owned.has(String(lead.account))) return false;
+      if (lead.account != null && job.account != null && String(lead.account) !== String(job.account)) return false;
+      return true;
+    })
+    .map((job) => {
+      const lead = leadById.get(String(job.lead_id ?? ""));
+      /* expected_text musi byt PRESNE opener - server porovnava l.opener
+         s expected_text rovnosti, zadne trimovani. */
+      return { ...job, lead, lead_key: String(job.lead_id), expected_text: lead.opener };
+    });
 }
 
 /* Prazdny stav fronty pro UI (zadne null checky v komponente). */

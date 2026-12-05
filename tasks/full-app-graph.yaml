@@ -2388,6 +2388,45 @@ nodes:
     decision: Add owner queue listing + cancel + budget readout on existing
       RPCs first; keep message approval as a separate live-verified gate.
     next_node: C2-APPROVE-01
+- id: C2-APPROVE-01
+  status: completed
+  owner: root-agent
+  goal: C2 message approval - wire the existing owner-gated li_approve_message
+    RPC for navrh message jobs, passing the exact li_leads.opener as
+    expected_text and surfacing server errors honestly, without new server code.
+  inputs:
+  - supabase/migrations/20260919230000_li_approve_message.sql
+  - src/components/LiControlPanel.jsx
+  - src/data/liControl.js
+  allowed_paths:
+  - src/components/LiControlPanel.jsx
+  - src/data/liControl.js
+  - src/data/liControl.test.js
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - local code and test changes in the assigned feature worktree
+  - local deterministic node tests and build
+  dependencies:
+  - C2-QUEUE-01
+  acceptance_evidence_required:
+  - approvableMessageJobs only offers owned navrh kind=message jobs whose lead
+    is not deleted, stage ACCEPTED, opener_status draft/approved, opener
+    non-empty, account matches
+  - expected_text is the exact untrimmed lead.opener (server compares equality)
+  - li_approve_message RPC error is shown verbatim; no client-side re-check
+    substitutes for server checks (signature, li_research_ready, autopilot_stop,
+    uncertain delivery, already-queued)
+  - Approve disabled while global stop is active; success reloads
+  - No new migration, no schema change, no live Supabase
+  verifier: node --test src/data/liControl.test.js plus full npm test and build
+  stop_condition: Stop before budget editing or any server change; live
+    end-to-end approval still needs a signed-in session + live LI worker.
+  outcome: 'Implemented in feature worktree (restricted mode, no live Supabase):
+    2 new pure helpers (approvableMessageJobs + LI_MESSAGE_KIND) + 2 tests;
+    panel loads leads for navrh message jobs, shows exact opener, calls
+    li_approve_message(lead_key, expected_text). Evidence: npm test 1401/1401
+    + 18 gates; node build.mjs --out /tmp/papayai-c2a-build ok. Not exercised:
+    real LinkedIn worker round-trip or live RPC on deployed migration.'
 edges:
 - from: DISC-01
   to: DSH-FU-01
