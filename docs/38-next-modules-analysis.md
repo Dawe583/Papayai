@@ -45,7 +45,7 @@ Největší nevyužitý inventář v repozitáři: **serverové tabulky a funkce
 | # | Funkce | Stav poznámek |
 |---|---|---|
 | C1 | **Client Delivery Portal** | Syntetický prototyp existuje; validace s klienty nikdy neproběhla. Blokéry: cloud attachment storage (vault je local-only), auth model, RLS cross-tenant testy. Roadmapa dovoluje i rozhodnutí „nestavět" |
-| C2 | **LI hunting control surface** | Masivní backend (8 tabulek, ~40 migrací, 2 edge funkce) běží „ve tmě" — jediný UI povrch je read-only leads. Schvalování zpráv, rozpočty, pause/resume, výkonnostní metriky. Rozhodnout: je hunting aktivně používaný, nebo jen zůstatek? |
+| C2 | **LI hunting control surface** | Masivní backend (8 tabulek, ~40 migrací, 2 edge funkce) běží „ve tmě" — jediný UI povrch je read-only leads. Schvalování zpráv, rozpočty, pause/resume, výkonnostní metriky. Rozhodnout: je hunting aktivně používaný, nebo jen zůstatek? **Odmrazeno 2026-12-05** (rozhodnutí uživatele „odmrazit C2"); zdroj ukazuje, že D110 C2 control surface už v repo je (`LiControlPanel` + `li_control_state`/`li_set_toggle`/`li_cancel_job`/`li_approve_message`/`li_remaining_budget`); probíhá rozšíření stav fronty + rušení + rozpočty. |
 | C3 | **Týmová spolupráce** | Zadefinovaný epic z 28. 11. rozhodnutí: RLS rework, invite flow, sync merge napříč uživateli |
 | C4 | **EET 2.0 / e-invoicing compliance** | Neurgentní: EET 2.0 pro IT freelance okrajové, EU ViDA až 2030. Sledovat, ne stavět |
 
@@ -57,7 +57,7 @@ Review ledger (.ua-review, 27. 11.): ze 39 overenych high/medium nalezu mimo cry
 
 PDF faktury 29. 11. doplnovky: ceska desetinna carka (12 500,00), embedded Roboto Bold pro titulek/hlavicky/castku, DPH rozpad per-faktura sazba, ICO/DIC odberatele, CZK ekvivalent se zamcenym kurzem na cizomenovych. Migrace legacy plaintext kontaktu jednim klikem z ContactsPanelu.
 
-C-tier uzavren rozhodnutim uzivatele (29. 11.): C1 client portal funguje (share link z JobInspector, editorial redesign, validace s klienty neprobehla). C2 LI hunting a C3 tymova spoluprace uzivatel nepouziva - implementace v repozitari zustava jako nevyuzita kapacita, dalsi investice zamrznuta do zmeny rozhodnuti.
+C-tier uzavren rozhodnutim uzivatele (29. 11.): C1 client portal funguje (share link z JobInspector, editorial redesign, validace s klienty neprobehla). C2 LI hunting a C3 tymova spoluprace uzivatel nepouziva - implementace v repozitari zustava jako nevyuzita kapacita, dalsi investice zamrznuta do zmeny rozhodnuti. **C2 odmrazeno 2026-12-05** (uzivatel: "odmrazit C2"); C3 zustava zamrznute.
 
 D111 invoice share linky (29. 11.): klient dostane verejny read-only link na jednotlivou fakturu (`#invoice/<token>`) - castka, splatnost, popis, DPH rozpad, QR platba ze snapshotu IBANu, PDF download; poznamka faktury ani interni data se nikdy nevraci. Server RPC `invoice_create_share` (jen workspace owner, auth), `invoice_read_share` (anon token read, error mapping na prirozene hlasky, audit views/last_viewed_at), `invoice_revoke_share`. Mailto sablony send-invoice a reminder dostaly share link, InvoiceQrModal ma "Share invoice link" tlacitko s reuse aktivniho share. Migrace aplikovana do produkce, verifikovano live na gh-pages.
 

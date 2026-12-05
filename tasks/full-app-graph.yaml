@@ -2300,7 +2300,7 @@ nodes:
       model.
     next_node: TIER-B-ISDOC-01
 - id: DOCS38-NEXT-01
-  status: waiting
+  status: completed
   owner: root-agent
   goal: Pick the next docs/38 item after verifying that the actionable Tier A/B
     backlog is already implemented.
@@ -2329,6 +2329,65 @@ nodes:
   verifier: User decision; no implementation claim before it.
   budget: No code work until the decision.
   stop_condition: Stop here instead of expanding scope speculatively.
+  resolution: 'User unfroze C2 on 2026-12-05 (odmrazit C2); proceeds to
+    C2-QUEUE-01. C3 stays frozen.'
+- id: C2-QUEUE-01
+  status: completed
+  owner: root-agent
+  goal: Unfreeze docs/38 C2 LI hunting control surface and close the verified
+    owner-control gap - expose the own pending job queue with cancellation and
+    show remaining daily/weekly budget - using existing RLS + security-definer
+    RPCs, without new server code, schema, or live calls.
+  inputs:
+  - docs/38-next-modules-analysis.md section C2
+  - supabase/migrations/20261128240000_li_control_surface.sql
+  - supabase/migrations/20260919230000_li_approve_message.sql
+  - supabase/migrations/20260927120000_li_denni_strop.sql
+  - supabase/migrations/0017_li_rls.sql
+  - src/components/LiControlPanel.jsx
+  allowed_paths:
+  - src/components/LiControlPanel.jsx
+  - src/data/liControl.js
+  - src/data/liControl.test.js
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - local code and test changes in the assigned feature worktree
+  - local deterministic node tests and build
+  dependencies:
+  - DOCS38-NEXT-01
+  expected_output: Pure pending-job helpers with tests plus a panel that lists
+    own pending/unstarted jobs, cancels via li_cancel_job, and shows remaining
+    budget via li_remaining_budget.
+  acceptance_evidence_required:
+  - Only jobs on owned, non-deleted accounts with status navrh/pending are listed
+  - Cancellation goes through li_cancel_job (server re-checks owner + status);
+    local state reloads afterwards
+  - Budgets read li_remaining_budget per account for invite+message
+  - No new migration, no schema change, no live Supabase
+  - npm test green and node build.mjs succeeds in the feature worktree
+  verifier: node --test src/data/liControl.test.js plus the full npm test suite
+    and a local build.
+  budget: One bounded implementation pass plus one targeted repair.
+  stop_condition: Stop before message approval (li_approve_message opener/
+    signature checks need live verification), budget editing, or any server change.
+  outcome: 'C2 unfrozen by user on 2026-12-05. Implemented in the feature
+    worktree: src/data/liControl.js (pendingOwnedJobs, jobDisplayText,
+    jobKindLabel, mergeBudgets, summarizeQueue) with 8 unit tests;
+    LiControlPanel now lists own pending/unstarted jobs (navrh+pending, read
+    under existing li_jobs RLS, filtered to owned accounts), cancels via the
+    owner-gated li_cancel_job RPC and reloads, and shows remaining daily budget
+    per account for invite+message via read-only li_remaining_budget. No new
+    migration, no schema change, no live Supabase. Evidence: npm test
+    1399/1399 + 18 gates; node build.mjs --out /tmp/papayai-c2-build ok.
+    Not exercised: real browser with a signed-in session or a live LI worker.'
+  learning:
+    observation: C2 backend shipped security-definer RPCs li_control_state,
+      li_set_toggle, li_cancel_job, li_approve_message, li_remaining_budget,
+      but the panel wired only toggles; nothing called li_cancel_job or
+      li_approve_message and budgets were invisible.
+    decision: Add owner queue listing + cancel + budget readout on existing
+      RPCs first; keep message approval as a separate live-verified gate.
+    next_node: C2-APPROVE-01
 edges:
 - from: DISC-01
   to: DSH-FU-01

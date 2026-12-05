@@ -1,0 +1,97 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  LI_CANCELLABLE_STATES,
+  jobDisplayText,
+  jobKindLabel,
+  mergeBudgets,
+  pendingOwnedJobs,
+  summarizeQueue,
+} from "./liControl.js";
+
+const accounts = [
+  { id: "a1", label: "Main", active: true },
+  { id: "a2", label: "Second", active: true },
+];
+
+test("pendingOwnedJobs: jen vlastni, nesmazane, navrh/pending, od nejnovejsi", () => {
+  const jobs = [
+    { id: "j1", account: "a1", kind: "message", status: "navrh", zmeneno: "2026-12-01T10:00:00Z" },
+    { id: "j2", account: "a1", kind: "invite", status: "pending", zmeneno: "2026-12-03T10:00:00Z" },
+    { id: "j3", account: "a1", kind: "invite", status: "running", zmeneno: "2026-12-04T10:00:00Z" },
+    { id: "j4", account: "a1", kind: "message", status: "done", zmeneno: "2026-12-05T10:00:00Z" },
+    { id: "j5", account: "zzz", kind: "invite", status: "pending", zmeneno: "2026-12-05T10:00:00Z" },
+    { id: "j6", account: "a1", kind: "invite", status: "pending", smazano: true },
+    { id: "j7", account: "a2", kind: "hunt", status: "pending", zmeneno: "2026-12-02T10:00:00Z" },
+    null,
+  ];
+  const out = pendingOwnedJobs(jobs, accounts);
+  assert.deepEqual(out.map((j) => j.id), ["j2", "j7", "j1"]);
+  assert.ok(out.every((j) => LI_CANCELLABLE_STATES.includes(j.status)));
+});
+
+test("pendingOwnedJobs: prazdny nebo vadny vstup", () => {
+  assert.deepEqual(pendingOwnedJobs(null, accounts), []);
+  assert.deepEqual(pendingOwnedJobs([], null), []);
+  assert.deepEqual(pendingOwnedJobs([{ id: "x", account: "a1", status: "navrh" }], []), []);
+});
+
+test("pendingOwnedJobs: numericke id se normalizuje na string", () => {
+  const out = pendingOwnedJobs(
+    [{ id: 42, account: "a1", status: "pending", kind: "invite" }],
+    accounts
+  );
+  assert.equal(out[0].id, "42");
+});
+
+test("jobDisplayText: payload.text, pak opener, nikdy vymysleny obsah", () => {
+  assert.equal(jobDisplayText({ payload: { text: "Ahoj, mam dotaz" } }), "Ahoj, mam dotaz");
+  assert.equal(jobDisplayText({ payload: { opener: "Dobry den" } }), "Dobry den");
+  assert.equal(jobDisplayText({ opener: "x" }), "x");
+  assert.equal(jobDisplayText({ payload: { text: "   " } }), "");
+  assert.equal(jobDisplayText(null), "");
+  assert.equal(jobDisplayText({ payload: "not-an-object" }), "");
+});
+
+test("jobKindLabel: mapa + fallback na puvodni druh", () => {
+  assert.equal(jobKindLabel("message"), "message");
+  assert.equal(jobKindLabel("invite"), "invite");
+  assert.equal(jobKindLabel("hunt"), "hunt");
+  assert.equal(jobKindLabel(""), "job");
+  assert.equal(jobKindLabel("custom_thing"), "custom_thing");
+});
+
+test("mergeBudgets: zbytky z li_remaining_budget, neplatne = null ne 0", () => {
+  const budgets = mergeBudgets(accounts, [
+    { account: "a1", kind: "invite", remaining: 3 },
+    { account: "a1", kind: "message", remaining: 0 },
+    { account: "a2", kind: "invite", remaining: -1 },
+    { account: "a2", kind: "message", remaining: "x" },
+    { account: "a1", kind: "unknown", remaining: 9 },
+    { account: "zz", kind: "invite", remaining: 5 },
+    null,
+  ]);
+  assert.deepEqual(budgets.a1, { invite: 3, message: 0 });
+  assert.deepEqual(budgets.a2, { invite: null, message: null });
+  assert.equal(budgets.zz.invite, 5);
+});
+
+test("mergeBudgets: prazdny vstup zaklada nully pro zname ucety", () => {
+  const budgets = mergeBudgets(accounts, []);
+  assert.deepEqual(budgets.a1, { invite: null, message: null });
+  assert.deepEqual(mergeBudgets(null, null), {});
+});
+
+test("summarizeQueue: pocty podle druhu a stavu", () => {
+  const summary = summarizeQueue([
+    { kind: "invite", status: "pending" },
+    { kind: "invite", status: "navrh" },
+    { kind: "message", status: "pending" },
+  ]);
+  assert.equal(summary.total, 3);
+  assert.equal(summary.byKind.invite, 2);
+  assert.equal(summary.byKind.message, 1);
+  assert.equal(summary.byStatus.pending, 2);
+  assert.equal(summary.byStatus.navrh, 1);
+  assert.equal(summarizeQueue(null).total, 0);
+});

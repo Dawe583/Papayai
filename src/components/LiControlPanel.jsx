@@ -4,8 +4,16 @@
    Vsechno pres server RPC za je_nas()+owner gatem; bez prihlaseni se panel
    neukaze vubec. */
 import { useCallback, useEffect, useState } from "react";
-import { Pause, Play, RefreshCw, ShieldAlert } from "lucide-react";
+import { Ban, Pause, Play, RefreshCw, ShieldAlert } from "lucide-react";
 import { getSupabase } from "../data/client";
+import {
+  LI_BUDGET_KINDS,
+  jobDisplayText,
+  jobKindLabel,
+  mergeBudgets,
+  pendingOwnedJobs,
+  summarizeQueue,
+} from "../data/liControl";
 
 function fmtCount(n) {
   return Number.isFinite(Number(n)) ? String(n) : "0";
@@ -19,6 +27,8 @@ const TOGGLES = [
 
 export default function LiControlPanel({ userId, notify }) {
   const [state, setState] = useState(null);
+  const [jobs, setJobs] = useState([]);
+  const [budgets, setBudgets] = useState({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const say = typeof notify === "function" ? notify : () => {};
@@ -28,9 +38,47 @@ export default function LiControlPanel({ userId, notify }) {
     if (!sb) return;
     try {
       const { data, error: rpcError } = await sb.rpc("li_control_state");
+      let control = null;
       if (!rpcError) {
-        setState(data || null);
+        control = data || null;
+        setState(control);
         setError("");
+      }
+      /* Fronta: RLS li_jobs povoluje cteni clenum workspace; filtrujeme na
+         vlastni ucet a pending stavy v pure vrstve. Mutace jdou jen pres
+         owner-gated RPC. */
+      try {
+        const { data: jobRows } = await sb
+          .from("li_jobs")
+          .select("id,account,kind,lead_id,status,requested_by,payload,zmeneno,created_at,smazano")
+          .in("status", ["navrh", "pending"])
+          .order("zmeneno", { ascending: false });
+        setJobs(Array.isArray(jobRows) ? jobRows : []);
+      } catch {
+        setJobs([]);
+      }
+      /* Zbyvajici rozpocet per ucet a druh (read-only RPC, stejny vypocet
+         jako server-side vynucovani pred odeslanim). */
+      try {
+        const accounts = control && Array.isArray(control.accounts) ? control.accounts : [];
+        const budgetEntries = await Promise.all(
+          accounts.flatMap((a) =>
+            LI_BUDGET_KINDS.map(async (kind) => {
+              try {
+                const { data: remaining } = await sb.rpc("li_remaining_budget", {
+                  account_key: a.id,
+                  action_kind: kind,
+                });
+                return { account: a.id, kind, remaining };
+              } catch {
+                return { account: a.id, kind, remaining: null };
+              }
+            })
+          )
+        );
+        setBudgets(mergeBudgets(accounts, budgetEntries));
+      } catch {
+        setBudgets({});
       }
     } catch {
       /* offline nebo migrace nenasazena - panel ukaze fallback */
@@ -52,6 +100,9 @@ export default function LiControlPanel({ userId, notify }) {
   const queue = state.queue || {};
   const today = state.today || {};
   const leads = state.leads || {};
+  /* C2: vlastni pending/unstarted ulohy + rozpocety. */
+  const ownedJobs = pendingOwnedJobs(jobs, state.accounts);
+  const queueSummary = summarizeQueue(ownedJobs);
 
   const toggle = async (key, enabled) => {
     if (busy) return;
@@ -68,6 +119,28 @@ export default function LiControlPanel({ userId, notify }) {
       }
     } catch {
       setError("Toggle failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const cancelJob = async (jobId) => {
+    if (busy || !jobId) return;
+    setBusy(true);
+    setError("");
+    try {
+      const sb = getSupabase();
+      /* Server znovu overi vlastnika i stav - cancel je bezpecny jen pro
+         navrh/pending, running se nedotkne. */
+      const { error: rpcError } = await sb.rpc("li_cancel_job", { job_key: jobId });
+      if (rpcError) {
+        setError(rpcError.message || "Cancel failed.");
+      } else {
+        say("Queued job cancelled.", "success");
+        await reload();
+      }
+    } catch {
+      setError("Cancel failed.");
     } finally {
       setBusy(false);
     }
@@ -153,7 +226,9 @@ export default function LiControlPanel({ userId, notify }) {
           );
         })}
 
-        {state.accounts.map((a) => (
+        {state.accounts.map((a) => {
+          const accBudget = budgets[String(a.id)] || {};
+          return (
           <div key={a.id} className="app-kpi-hint" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
             <span><strong>{a.label || a.id}</strong></span>
             <span>{a.active ? "active" : "inactive"}</span>
@@ -161,8 +236,46 @@ export default function LiControlPanel({ userId, notify }) {
               worker: {a.worker_seen_at ? "seen " + String(a.worker_seen_at).slice(0, 16).replace("T", " ") : "never seen"}
             </span>
             {a.worker_status ? <span>({a.worker_status})</span> : null}
+            <span>
+              budget: {accBudget.invite ?? "?"} invites · {accBudget.message ?? "?"} messages left today
+            </span>
           </div>
-        ))}
+          );
+        })}
+
+        {/* C2 schvalovani/rušení: vlastni fronta s cekajicimi ulohami.
+            Schvaleni zpravy (li_approve_message) ma serverove kontroly
+            openeru/podpisu a zustava samostatnou branou. */}
+        {ownedJobs.length > 0 ? (
+          <div style={{ display: "grid", gap: "0.4rem", marginTop: "0.5rem" }} aria-label="Pending job queue">
+            <strong>
+              Pending jobs ({queueSummary.total})
+            </strong>
+            {ownedJobs.slice(0, 10).map((job) => (
+              <div key={job.id} style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                <span className="app-kpi-hint" style={{ minWidth: 90 }}>{jobKindLabel(job.kind)}</span>
+                <span className="app-kpi-hint">{job.status}</span>
+                {jobDisplayText(job) ? (
+                  <span style={{ maxWidth: 320, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {jobDisplayText(job)}
+                  </span>
+                ) : null}
+                <button
+                  type="button"
+                  className="record-action"
+                  disabled={busy}
+                  onClick={() => cancelJob(job.id)}
+                  aria-label={"Cancel queued job " + job.id}
+                >
+                  <Ban size={13} aria-hidden="true" /> Cancel
+                </button>
+              </div>
+            ))}
+            {ownedJobs.length > 10 ? (
+              <span className="app-kpi-hint">+ {ownedJobs.length - 10} more not shown</span>
+            ) : null}
+          </div>
+        ) : null}
 
         {error ? <span style={{ color: "var(--error)" }}>{error}</span> : null}
       </div>
