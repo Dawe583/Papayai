@@ -56,7 +56,7 @@ export default function TrendLine({ prices, height = 300 }) {
       preserveAspectRatio="xMidYMid meet"
       role="img"
       aria-label={`Trend line: ${popisek}`}
-      style={{ pointerEvents: "none" }}
+      className="trend-none"
     >
       <path
         className="trend-line-path"
@@ -74,7 +74,7 @@ export default function TrendLine({ prices, height = 300 }) {
         x={SIRKA - VPRAVO}
         y={h - DOLE - 10}
         textAnchor="end"
-        style={{ fill: "var(--text-tertiary)", fontSize: 10 }}
+        className="trend-axis"
       >
         {popisek}
       </text>

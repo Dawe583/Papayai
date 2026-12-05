@@ -217,7 +217,7 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
           tone="violet"
           icon={UserPlus}
         />
-        <div className="stat-card" style={{ alignItems: "center", justifyContent: "center" }}>
+        <div className="stat-card stat-card--center">
           <ProgressRing value={kpi.sWebem} max={kpi.celkem} color="var(--cyan)" size={72}>
             <span
               style={{
@@ -230,7 +230,7 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
               {percent(podilWebu)}
             </span>
           </ProgressRing>
-          <div className="stat-card__label" style={{ textAlign: "center" }}>
+          <div className="stat-card__label ta-center">
             <Globe size={14} aria-hidden="true" /> With website
           </div>
         </div>

@@ -121,7 +121,7 @@ export default function NetWorthCard({
           aria-label={"Open Cash: " + money(nw.cash)}
         >
           <div className="networth-bucket__top">
-            <span className="networth-bucket__dot" style={{ background: "var(--accent)" }} aria-hidden="true" />
+            <span className="networth-bucket__dot networth-dot--accent" aria-hidden="true" />
             <Wallet size={14} aria-hidden="true" />
             <span className="networth-bucket__label">Cash</span>
             <span className="networth-bucket__pct">
@@ -139,7 +139,7 @@ export default function NetWorthCard({
           aria-label={"Open Cash invoices: " + money(nw.openReceivables)}
         >
           <div className="networth-bucket__top">
-            <span className="networth-bucket__dot" style={{ background: "var(--accent-2)" }} aria-hidden="true" />
+            <span className="networth-bucket__dot networth-dot--accent2" aria-hidden="true" />
             <FileText size={14} aria-hidden="true" />
             <span className="networth-bucket__label">Receivables</span>
             <span className="networth-bucket__pct">
@@ -163,7 +163,7 @@ export default function NetWorthCard({
           aria-label={"Open Crypto Portfolio: " + money(nw.cryptoValueCzk)}
         >
           <div className="networth-bucket__top">
-            <span className="networth-bucket__dot" style={{ background: "var(--accent-violet)" }} aria-hidden="true" />
+            <span className="networth-bucket__dot networth-dot--violet" aria-hidden="true" />
             <PieChart size={14} aria-hidden="true" />
             <span className="networth-bucket__label">Crypto Portfolio</span>
             <span className="networth-bucket__pct">

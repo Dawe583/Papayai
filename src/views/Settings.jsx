@@ -514,7 +514,7 @@ export default function Settings() {
         >
           <DialogTitle id="restore-backup-title">Restore backup?</DialogTitle>
           <DialogContent>
-            <p className="record-form__confirm" style={{ paddingInline: 0 }}>
+            <p className="record-form__confirm rfc-flat">
               This replaces all locally stored jobs, clients, payments, invoices, deadlines,
               promises, and notes with the contents of the backup file. The current workspace
               data will be overwritten. Export a fresh backup first if you are unsure.
@@ -541,7 +541,7 @@ export default function Settings() {
         >
           <DialogTitle id="clear-workspace-title">Clear local data?</DialogTitle>
           <DialogContent>
-            <p className="record-form__confirm" style={{ paddingInline: 0 }}>
+            <p className="record-form__confirm rfc-flat">
               This removes all locally stored jobs, clients, payments, invoices, deadlines,
               promises, notes, watchlist items, and portfolio holdings from this browser. Export a
               JSON backup first if you want to keep a copy.

@@ -1174,3 +1174,14 @@
 .kpi-cell { }
 .kpi-warning { color: var(--warning); }
 .kpi-accent { color: var(--accent-cyan, var(--accent-2)); }
+.stat-card--center { align-items: center; justify-content: center; }
+.ta-center { text-align: center; }
+.spark-grid { stroke: var(--surface-3); }
+.networth-dot--accent { background: var(--accent); }
+.networth-dot--accent2 { background: var(--accent-2); }
+.networth-dot--violet { background: var(--accent-violet); }
+.rfc-flat { padding-inline: 0; }
+.trend-none { pointer-events: none; }
+.trend-axis { fill: var(--text-tertiary); font-size: 10px; }
+.sidebar-spread { width: 100%; justify-content: space-between; }
+.sidebar-inline { display: inline; }
