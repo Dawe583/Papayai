@@ -2495,10 +2495,14 @@ nodes:
     #000; reduced-motion matches; WCAG contrast measured; screenshot saved.'
   not_verified: 'model cannot view images; AA gaps recorded not fixed.'
 - id: DESIGN-UNIFY-04
-  status: ready
+  status: in_progress
   owner: root-agent
   goal: Contrast AA - text-3 >=4.5, on-accent/on-danger 3.65/3.41 -> fix +
     re-measure across 6 palettes x dark/light.
+  progress: 'text-3 fixed + re-measured live: dark 4.33->6.07, light ->5.54.
+    on-accent/on-danger still 3.65/3.41; dark-on-accent/danger would be
+    5.4/5.78 but not changed pending all-6-palette verification. NOT verified
+    across all palettes.'
 - id: DESIGN-UNIFY-PWA
   status: completed
   owner: root-agent
