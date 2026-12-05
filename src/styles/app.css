@@ -1097,3 +1097,15 @@
 .cloud-retry { margin-left: 8px; min-width: 0; padding: 0 8px; }
 .cloud-retry--tight { margin-left: 4px; }
 .cloud-status { margin: 0; color: var(--accent-cyan, var(--accent-2)); font-size: 0.875rem; }
+
+/* DESIGN-UNIFY-02 davka 7: JobInspector inline -> tridy. */
+.inspector-portal-shares { padding: 0.4rem 1rem 0.6rem; display: grid; gap: 0.35rem; font-size: 0.8rem; }
+.ji-row-wrap { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.ji-break-all { word-break: break-all; }
+.ji-muted { opacity: 0.65; }
+.inspector-btn--danger-text { color: var(--danger); }
+.inspector-btn--danger { background: var(--danger); border-color: var(--danger); color: var(--on-danger); }
+.inspector-stats-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.inspector-progress__meta--mt { margin-top: 8px; }
+.ji-icon-accent { color: var(--accent-blue); flex-shrink: 0; }
+.ji-icon-muted { color: var(--text-secondary); flex-shrink: 0; }

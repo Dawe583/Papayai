@@ -655,9 +655,9 @@ export default function JobInspector({
           {/* P3 owner side: aktivni share s expiraci a auditem, revokace.
               Blok je mimo close button - drive byl portal link v nem
               (invalid nesting a klik zavrel inspector). */}
-          <div className="inspector-portal-shares" style={{ padding: "0.4rem 1rem 0.6rem", display: "grid", gap: "0.35rem", fontSize: "0.8rem" }}>
+          <div className="inspector-portal-shares">
             {portalSummary.latestActive ? (
-              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+              <div className="ji-row-wrap">
                 <span>
                   <strong>Client portal</strong>
                   {" - expires " + shortDate(portalSummary.latestActive.expires_at)}
@@ -689,10 +689,10 @@ export default function JobInspector({
               <span>No active portal link. Use "Portal link" to create one.</span>
             )}
             {!portalSummary.latestActive && portalLink ? (
-              <code style={{ wordBreak: "break-all" }}>{portalLink}</code>
+              <code className="ji-break-all">{portalLink}</code>
             ) : null}
             {portalSummary.expired.length + portalSummary.revoked.length > 0 ? (
-              <span style={{ opacity: 0.65 }}>
+              <span className="ji-muted">
                 {portalSummary.expired.length} expired, {portalSummary.revoked.length} revoked
               </span>
             ) : null}
@@ -738,9 +738,8 @@ export default function JobInspector({
             {!confirmDelete ? (
               <button
                 type="button"
-                className="inspector-btn inspector-btn--subtle"
+                className="inspector-btn inspector-btn--subtle inspector-btn--danger-text"
                 onClick={() => setConfirmDelete(true)}
-                style={{ color: "var(--danger)" }}
               >
                 <Trash2 size={13} aria-hidden="true" />
                 <span>Delete</span>
@@ -763,12 +762,7 @@ export default function JobInspector({
                 </button>
                 <button
                   type="button"
-                  className="inspector-btn"
-                  style={{
-                    background: "var(--danger)",
-                    borderColor: "var(--danger)",
-                    color: "var(--on-danger)",
-                  }}
+                  className="inspector-btn inspector-btn--danger"
                   onClick={() => onDelete(job.id)}
                 >
                   Delete job
@@ -1146,7 +1140,7 @@ export default function JobInspector({
             </div>
 
             <div className="inspector-card">
-              <div className="inspector-stats-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
+              <div className="inspector-stats-grid inspector-stats-grid--2">
                 <div className="inspector-stat">
                   <span className="inspector-stat__label">Agreed budget</span>
                   <span className="inspector-stat__value">
@@ -1240,7 +1234,7 @@ export default function JobInspector({
               </div>
 
               {forecast && forecast.status !== "no-estimate" ? (
-                <div className="inspector-progress__meta" style={{ marginTop: 8 }}>
+                <div className="inspector-progress__meta inspector-progress__meta--mt">
                   <span>Completion forecast</span>
                   <span
                     className="inspector-progress__pct"
@@ -1439,7 +1433,7 @@ export default function JobInspector({
                   const overdue = !paid && Boolean(due) && due < today;
                   return (
                     <div className="inspector-list-row inspector-list-row--padded" key={"inv-" + inv.id}>
-                      <FileText size={16} aria-hidden="true" style={{ color: "var(--accent-blue)", flexShrink: 0 }} />
+                      <FileText size={16} aria-hidden="true" className="ji-icon-accent" />
                       <div className="inspector-row-main">
                         <span className="inspector-row-title">{invoiceLabel(inv)}</span>
                         <span className="inspector-row-sub">
@@ -1469,7 +1463,7 @@ export default function JobInspector({
                   const paidAt = daySlice(p.zaplaceno || p.datum || p.date);
                   return (
                     <div className="inspector-list-row inspector-list-row--padded" key={"pay-" + p.id}>
-                      <Wallet size={16} aria-hidden="true" style={{ color: "var(--text-secondary)", flexShrink: 0 }} />
+                      <Wallet size={16} aria-hidden="true" className="ji-icon-muted" />
                       <div className="inspector-row-main">
                         <span className="inspector-row-title">{paymentLabel(p)}</span>
                         <span className="inspector-row-sub">
