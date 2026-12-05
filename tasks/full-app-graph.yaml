@@ -2480,7 +2480,7 @@ nodes:
   owner: root-agent
   goal: Extract ~283 inline styles to CSS classes in small verified batches.
   verifier: npm test + node build.mjs + browser console-clean check per batch.
-  progress: '16 verified batches committed. total style={{ ~283 -> ~152. Remaining 205 mostly
+  progress: '20 verified batches committed. total style={{ ~283 -> 134. Remaining 205 mostly
     dynamic (bar widths %, conditional colors, computed values); rule = CSS
     custom properties (style={{ "--x": v }} + class) or className toggle, never
     drop verification. npm test 1402/1402 + 18 gates + build after each.'
