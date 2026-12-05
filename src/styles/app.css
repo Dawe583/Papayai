@@ -1162,3 +1162,9 @@
 .ta-left { text-align: left; }
 .monthend-check--flex { display: flex; align-items: flex-start; gap: 8px; }
 .flex-1 { flex: 1; }
+.cash-hint { margin: 4px 0 8px; }
+.cash-inline { display: inline-flex; align-items: center; gap: 6px; }
+.invoice-actions-overflow--rel { position: relative; display: inline-flex; }
+.kan-inline { display: inline-flex; align-items: center; gap: 4px; }
+.kan-top { padding: 10px 12px 0; }
+.kan-title { padding: 0 12px 10px; }

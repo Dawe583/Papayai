@@ -313,7 +313,7 @@ export default function JobsKanban({
                             aria-label={"Checklist " + chk.done + " of " + chk.total}
                           >
                             <div className="kanban-card__progress-meta">
-                              <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                              <span className="kan-inline">
                                 <CheckSquare size={12} aria-hidden="true" />
                                 Checklist
                               </span>
@@ -369,10 +369,10 @@ export default function JobsKanban({
           }}
           aria-hidden="true"
         >
-          <div className="kanban-card__top" style={{ padding: "10px 12px 0" }}>
+          <div className="kanban-card__top kan-top">
             <span className="kanban-card__phase">{phaseLabel(normalizeJobPhase(touchDrag.job))}</span>
           </div>
-          <h4 className="kanban-card__title" style={{ padding: "0 12px 10px" }}>
+          <h4 className="kanban-card__title kan-title">
             {touchDrag.job.nazev || "Untitled job"}
           </h4>
         </div>
