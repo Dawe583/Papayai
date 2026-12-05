@@ -5,9 +5,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 /* D110 - timer start/stop primo v inspectoru: data.timerStartedAt drzi
    bezici mereni, stop zapise session do data.sessions. */
 import {
+  Ban,
   CalendarClock,
   Check,
   CheckSquare,
+  Copy,
   ExternalLink,
   FileText,
   Pencil,
@@ -43,6 +45,7 @@ import { toCSV, downloadText } from "../data/export";
 import { jobMarginDetail } from "../data/costMargins";
 import { getSupabase } from "../data/client";
 import { money } from "../data/format";
+import { portalShareLink, summarizePortalShares } from "../data/portalShares";
 import AttachmentTray from "./AttachmentTray";
 import { lockScroll } from "../data/scrollLock";
 
@@ -56,6 +59,13 @@ const DEFAULT_PHASES = [
   "Paid",
   "Care",
 ];
+
+function shortDate(value) {
+  if (!value) return "unknown";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value).slice(0, 10);
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
 
 function text(value) {
   return value === null || value === undefined ? "" : String(value);
@@ -183,6 +193,8 @@ export default function JobInspector({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [portalLink, setPortalLink] = useState(null);
   const [portalBusy, setPortalBusy] = useState(false);
+  const [portalShares, setPortalShares] = useState([]);
+  const [portalRefresh, setPortalRefresh] = useState(0);
   const [nextStepDraft, setNextStepDraft] = useState(() => text(job && job.dalsiKrok));
   const [checkDraft, setCheckDraft] = useState("");
   const [addingDeadline, setAddingDeadline] = useState(false);
@@ -283,6 +295,65 @@ export default function JobInspector({
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [isOpen, onClose]);
+
+  /* P3: seznam share linku pro tuto zakazku. RLS portal_shares povoluje
+     select clenum workspace, takze zadny novy RPC ani migrace neni potreba.
+     portalRefresh vynuti reload po create/revoke. */
+  useEffect(() => {
+    let alive = true;
+    const sb = getSupabase();
+    if (!sb || !job || !job.id) {
+      setPortalShares([]);
+      return () => { alive = false; };
+    }
+    (async () => {
+      try {
+        const { data, error } = await sb
+          .from("portal_shares")
+          .select("id,token,expires_at,revoked_at,views,last_viewed_at,created_at")
+          .eq("zakazka", job.id)
+          .order("created_at", { ascending: false });
+        if (alive && !error && Array.isArray(data)) setPortalShares(data);
+      } catch {
+        /* Inspector zustava bez seznamu; create/revoke hlasi chybu sam. */
+      }
+    })();
+    return () => { alive = false; };
+  }, [job && job.id, portalRefresh]);
+
+  const portalSummary = useMemo(() => summarizePortalShares(portalShares), [portalShares]);
+
+  const copyPortalLink = async (token) => {
+    const link = portalShareLink(token, window.location.origin, window.location.pathname);
+    try {
+      await navigator.clipboard.writeText(link);
+      if (typeof onNotify === "function") onNotify("Portal link copied - send it to the client.", "success");
+    } catch {
+      if (typeof onNotify === "function") onNotify("Could not copy the link - open the portal once and copy it from the address bar.", "error");
+    }
+  };
+
+  const revokePortalShare = async (shareId) => {
+    const sb = getSupabase();
+    if (!sb || !shareId) {
+      if (typeof onNotify === "function") onNotify("Sign in to manage client portal links.", "error");
+      return;
+    }
+    setPortalBusy(true);
+    try {
+      const { error } = await sb.rpc("portal_revoke_share", { share_id: shareId });
+      if (error) {
+        if (typeof onNotify === "function") onNotify(error.message || "Revoke failed.", "error");
+      } else {
+        if (typeof onNotify === "function") onNotify("Portal link revoked - the client loses access.", "success");
+        setPortalRefresh((n) => n + 1);
+      }
+    } catch {
+      if (typeof onNotify === "function") onNotify("Revoke failed.", "error");
+    } finally {
+      setPortalBusy(false);
+    }
+  };
 
   const today = localDate();
 
@@ -516,8 +587,9 @@ export default function JobInspector({
                     if (error) {
                       if (typeof onNotify === "function") onNotify(error.message || "Share failed.", "error");
                     } else {
-                      const link = window.location.origin + window.location.pathname + "#portal/" + data.token;
+                      const link = portalShareLink(data.token, window.location.origin, window.location.pathname);
                       setPortalLink(link);
+                      setPortalRefresh((n) => n + 1);
                       try {
                         await navigator.clipboard.writeText(link);
                         if (typeof onNotify === "function") onNotify("Portal link copied - send it to the client.", "success");
@@ -576,13 +648,54 @@ export default function JobInspector({
                 onClick={onClose}
               >
                 <X size={18} aria-hidden="true" />
-              {portalLink ? (
-                <div className="inspector-portal-link" style={{ padding: "0.5rem 1rem", fontSize: "0.8rem" }}>
-                  <code style={{ wordBreak: "break-all" }}>{portalLink}</code>
-                </div>
-              ) : null}
               </button>
             </div>
+          </div>
+
+          {/* P3 owner side: aktivni share s expiraci a auditem, revokace.
+              Blok je mimo close button - drive byl portal link v nem
+              (invalid nesting a klik zavrel inspector). */}
+          <div className="inspector-portal-shares" style={{ padding: "0.4rem 1rem 0.6rem", display: "grid", gap: "0.35rem", fontSize: "0.8rem" }}>
+            {portalSummary.latestActive ? (
+              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                <span>
+                  <strong>Client portal</strong>
+                  {" - expires " + shortDate(portalSummary.latestActive.expires_at)}
+                  {" - " + (Number(portalSummary.latestActive.views) || 0) + " views"}
+                  {portalSummary.latestActive.last_viewed_at
+                    ? " - last " + shortDate(portalSummary.latestActive.last_viewed_at)
+                    : ""}
+                </span>
+                <button
+                  type="button"
+                  className="inspector-btn"
+                  disabled={portalBusy}
+                  onClick={() => copyPortalLink(portalSummary.latestActive.token)}
+                >
+                  <Copy size={13} aria-hidden="true" />
+                  <span>Copy</span>
+                </button>
+                <button
+                  type="button"
+                  className="inspector-btn"
+                  disabled={portalBusy}
+                  onClick={() => revokePortalShare(portalSummary.latestActive.id)}
+                >
+                  <Ban size={13} aria-hidden="true" />
+                  <span>Revoke</span>
+                </button>
+              </div>
+            ) : (
+              <span>No active portal link. Use "Portal link" to create one.</span>
+            )}
+            {!portalSummary.latestActive && portalLink ? (
+              <code style={{ wordBreak: "break-all" }}>{portalLink}</code>
+            ) : null}
+            {portalSummary.expired.length + portalSummary.revoked.length > 0 ? (
+              <span style={{ opacity: 0.65 }}>
+                {portalSummary.expired.length} expired, {portalSummary.revoked.length} revoked
+              </span>
+            ) : null}
           </div>
 
           <div className="inspector-meta-row">

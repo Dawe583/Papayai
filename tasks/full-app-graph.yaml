@@ -1,11 +1,11 @@
 graph:
   id: papayai.full-app-development
   schema_version: 1
-  revision: 112
-  updated_at: '2026-11-25T21:46:56.613399+00:00'
+  revision: 113
+  updated_at: '2026-12-05T19:56:09+00:00'
   owner: root-agent
-  workspace: /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/feature-account-scope-growth-cashforecast
-  base_revision: cd4d6a1f83c8dfc6d0fabd3d990a6b37ba8e8171
+  workspace: /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/feature-sync-portal-next
+  base_revision: 7fab5ccd7cd72f8cc80413e795e4a52c4d20d6a7
   purpose: Bounded, evidence-backed continuation of the current Papayai src application;
     record discoveries, dependencies, verification, and lessons.
 state_contract:
@@ -2191,6 +2191,144 @@ nodes:
     headers.
   expected_output: Push pipeline delivers signed+encrypted webpush requests from production
     edge fn.
+- id: OUTBOX-MULTIDEVICE-01
+  status: completed
+  owner: root-agent
+  goal: Harden the offline outbox for the ratified single-owner multi-device scope
+    - serialize flushes across tabs and bound retry pressure with exponential
+    backoff, so a transient outage cannot dead-letter valid pending changes.
+  inputs:
+  - docs/35-sync-conflict-policy.md
+  - src/data/supabaseSync.js
+  - src/data/supabaseSync.test.js
+  - src/data/store.js
+  allowed_paths:
+  - src/data/supabaseSync.js
+  - src/data/supabaseSync.test.js
+  - src/data/store.js
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - local code and test changes in the assigned feature worktree
+  - local deterministic node tests
+  dependencies:
+  - SYNC-CONFLICT-POLICY-01
+  expected_output: A cross-tab flush lock with a no-op fallback and per-item
+    exponential backoff that preserves idempotent retry semantics, covered by
+    deterministic tests and the full local suite.
+  acceptance_evidence_required:
+  - withOutboxLock serializes two concurrent flushes when locks are available
+    and still runs the flush exactly once when they are not
+  - Items in backoff are kept in the outbox, not flushed, and reported in the result
+  - A failed item gets an increasing nextAttemptAt; a forced flush bypasses backoff
+  - Successful flush still acks by key+queuedAt and preserves mutations enqueued
+    during the flush
+  - npm test green in the feature worktree; no schema or live Supabase change
+  verifier: node --test src/data/supabaseSync.test.js plus the full npm test suite
+  budget: One bounded implementation pass plus one targeted repair if the verifier
+    fails.
+  stop_condition: Stop before any schema/server change or live-service call; report
+    remaining production gates (real multi-tab browser proof, staging RLS).
+  outcome: 'Implemented and verified in the feature worktree: withOutboxLock
+    (Web Locks, injectable, direct fallback) wraps all three flush call sites
+    (manual sync, backfill, background flush); per-item exponential backoff
+    (2s base, 5min cap) via nextAttemptAt with options.force for manual sync;
+    new edits reset backoff by rebuilding the queue item. Evidence: node --test
+    src/data/supabaseSync.test.js 54/54; npm test 1385/1385 + 18 gates pass;
+    node build.mjs --out /tmp/papayai-outbox-build build ok. Not exercised: real
+    two-tab browser race or live Supabase.'
+  learning:
+    observation: The outbox was already idempotent and dead-letter capped, but
+      flushes were not serialized across tabs and attempts grew on every
+      retry, so a transient outage could burn the 25-attempt cap.
+    decision: Add the smallest production hardening - a Web Locks mutex with
+      direct fallback and time-based backoff - rather than a version/CAS
+      schema, which the ratified single-owner policy does not require.
+    next_node: P3-PORTAL-01
+- id: P3-PORTAL-SHARES-01
+  status: completed
+  owner: root-agent
+  goal: Complete the owner side of the existing P3 client portal MVP - list a
+    job's share links, show expiry and view audit, copy and revoke - using the
+    current token RPCs and RLS, without a new auth model or schema.
+  inputs:
+  - docs/34-product-architecture-and-roadmap.md section P3
+  - supabase/migrations/20261128260000_client_portal.sql
+  - src/views/Portal.jsx
+  - src/components/JobInspector.jsx
+  - src/data/e5ClientPortal.test.js
+  allowed_paths:
+  - src/components/JobInspector.jsx
+  - src/data/portalShares.js
+  - src/data/portalShares.test.js
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - local code and test changes in the assigned feature worktree
+  - local deterministic node tests and build
+  dependencies:
+  - E5-PROTOTYPE-STATIC-REVIEW-01
+  expected_output: Pure share-summary helpers with tests plus an inspector panel
+    that loads, copies and revokes shares through the existing portal_shares
+    select policy and portal_revoke_share RPC.
+  acceptance_evidence_required:
+  - Active/expired/revoked classification is deterministic for a fixed now and
+    never treats a revoked or expired share as usable
+  - Inspector loads shares for the current job, shows expiry/views/last viewed,
+    copies the link and revokes via portal_revoke_share
+  - Portal link markup is no longer nested inside the close button
+  - No new migration, no change to portal_read_share allowlist, no live Supabase
+  - npm test green and node build.mjs succeeds in the feature worktree
+  verifier: node --test src/data/portalShares.test.js plus the full npm test suite
+    and a local build.
+  budget: One bounded implementation pass plus one targeted repair.
+  stop_condition: Stop before schema, auth-model or live-service changes; client
+    validation interviews and attachment storage remain product gates.
+  outcome: 'Implemented in the feature worktree: src/data/portalShares.js
+    (portalShareState/summarizePortalShares/portalShareLink) with 6 unit tests;
+    JobInspector now loads the job''s shares through the existing portal_shares
+    RLS select, shows active expiry/views/last-viewed, copies the link and
+    revokes via portal_revoke_share; the portal link markup was moved out of
+    the close button (invalid nesting + click closed the inspector). Evidence:
+    npm test 1391/1391 + 18 gates; node build.mjs --out /tmp/papayai-portal-build
+    ok. No migration or live Supabase change. Not exercised: real browser UI
+    with a signed-in Supabase session.'
+  learning:
+    observation: The portal backend already had token scope, expiry, revocation
+      and audit, but the owner UI only created links and could not see or revoke
+      them; the link element was also nested inside the close button.
+    decision: Use the existing table RLS and revoke RPC instead of adding a new
+      list RPC or schema, keeping the P3 increment inside the ratified token
+      model.
+    next_node: TIER-B-ISDOC-01
+- id: DOCS38-NEXT-01
+  status: waiting
+  owner: root-agent
+  goal: Pick the next docs/38 item after verifying that the actionable Tier A/B
+    backlog is already implemented.
+  inputs:
+  - docs/38-next-modules-analysis.md
+  - docs/34-product-architecture-and-roadmap.md
+  allowed_paths:
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - read-only source/doc inspection and decision recording
+  dependencies:
+  - P3-PORTAL-SHARES-01
+  expected_output: A user-selected next item with a bounded node contract.
+  acceptance_evidence_required:
+  - Source evidence that each Tier A and Tier B item is implemented or explicitly
+    still missing
+  - Explicit user choice before any C-tier or product-semantics work
+  evidence: 'Tier A complete per docs/38 update; Tier B verified in source: B1 Fio
+    (Settings panel + vault token + cron/edge), B2 VAT split (payment fields),
+    B3 accountant export, B4 ISDOC per-invoice and yearly ZIP in Cash.jsx,
+    B5 reminders, B6 contacts entity, B7 job margins and payment receipts.
+    Remaining docs/38 items are decisions, not code: pglite devDependency,
+    .git history size, castkaCzk/jeVydaj semantics unification; C1 needs client
+    validation and attachment storage; C2/C3 are frozen by the 29.11. user
+    decision; C4 is watch-only.'
+  verifier: User decision; no implementation claim before it.
+  budget: No code work until the decision.
+  stop_condition: Stop here instead of expanding scope speculatively.
 edges:
 - from: DISC-01
   to: DSH-FU-01
@@ -2329,3 +2467,7 @@ edges:
 - from: RLS-MEMBERSHIP-REPAIR-01
   to: RLS-STAGING
   condition: approved local repair and tests precede separate authorized staging verification
+- from: SYNC-CONFLICT-POLICY-01
+  to: OUTBOX-MULTIDEVICE-01
+  condition: ratified single-owner multi-device scope leaves production outbox
+    hardening as the next safe local node
