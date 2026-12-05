@@ -1185,3 +1185,5 @@
 .trend-axis { fill: var(--text-tertiary); font-size: 10px; }
 .sidebar-spread { width: 100%; justify-content: space-between; }
 .sidebar-inline { display: inline; }
+.tc-danger { color: var(--danger); flex-shrink: 0; }
+.at-accent { color: var(--accent); }

@@ -220,8 +220,7 @@ function ExecutiveReportModalForUser({
                 <div className="form-stat">
                   <span className="form-stat__label">Tax reserve (YTD)</span>
                   <span
-                    className="form-stat__value"
-                    style={{ color: report.taxReserve > 0 ? "var(--warning)" : "var(--text)" }}
+                    className={"form-stat__value" + (report.taxReserve > 0 ? " kpi-warning" : "")}
                   >
                     {money(report.taxReserve)}
                   </span>

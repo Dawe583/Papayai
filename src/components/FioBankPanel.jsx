@@ -140,8 +140,7 @@ export default function FioBankPanel({ userId, online, notify }) {
         <div className="form-stat">
           <span className="form-stat__label">Token</span>
           <span
-            className="form-stat__value"
-            style={{ color: configured ? "var(--success)" : undefined }}
+            className={"form-stat__value" + (configured ? " kpi-success" : "")}
           >
             {configured === null ? "Unknown" : configured ? "Configured" : "Not configured"}
           </span>

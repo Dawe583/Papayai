@@ -114,8 +114,7 @@ export default function StatementModal({ payments, invoices, onClose }) {
               <div className="form-stat">
                 <span className="form-stat__label">Unmatched income</span>
                 <span
-                  className="form-stat__value"
-                  style={{ color: summary.unmatched > 0 ? "var(--warning)" : undefined }}
+                  className={"form-stat__value" + (summary.unmatched > 0 ? " kpi-warning" : "")}
                 >
                   {summary.unmatched}
                 </span>

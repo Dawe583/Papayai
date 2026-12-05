@@ -782,7 +782,7 @@ function TaxHubForUser({ userId }) {
           </div>
           <div className="form-stat">
             <span className="form-stat__label">FX losses</span>
-            <span className="form-stat__value" style={{ color: fxRozdily.totals.lossCzk > 0 ? "var(--danger)" : undefined }}>
+            <span className={"form-stat__value" + (fxRozdily.totals.lossCzk > 0 ? " kpi-danger" : "")}>
               {money(fxRozdily.totals.lossCzk)}
             </span>
           </div>
