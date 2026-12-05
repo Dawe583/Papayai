@@ -149,7 +149,7 @@ export default function TeamPanel({ userId, notify }) {
   return (
     <div className="form-stack" data-testid="team-panel">
       <p className="app-kpi-hint">
-        <Users size={14} aria-hidden="true" style={{ verticalAlign: "-2px", marginRight: 4 }} />
+        <Users size={14} aria-hidden="true" className="tp-icon" />
         Team mode shares one workspace across signed-in accounts. The owner invites members by
         sending them a one-time link. All data tables then sync across members.
       </p>
@@ -157,7 +157,7 @@ export default function TeamPanel({ userId, notify }) {
       {isMember === false ? (
         <div className="record-form">
           <span className="form-stat__label">You are not a workspace member yet.</span>
-          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+          <div className="tp-row">
             <button type="button" className="record-action" disabled={busy} onClick={bootstrap}>
               Become workspace owner
             </button>
@@ -177,7 +177,7 @@ export default function TeamPanel({ userId, notify }) {
           placeholder="Paste invite link or token"
           value={acceptInput}
           onChange={(event) => setAcceptInput(event.target.value)}
-          style={{ width: "100%", padding: "0.4rem 0.6rem" }}
+          className="field-full"
         />
         <button
           type="button"
@@ -199,7 +199,7 @@ export default function TeamPanel({ userId, notify }) {
             placeholder="teammate@example.com"
             value={inviteEmail}
             onChange={(event) => setInviteEmail(event.target.value)}
-            style={{ width: "100%", padding: "0.4rem 0.6rem" }}
+            className="field-full"
           />
           <button
             type="button"
@@ -210,8 +210,8 @@ export default function TeamPanel({ userId, notify }) {
             <UserPlus size={13} aria-hidden="true" /> Create invite link
           </button>
           {lastInvite && lastInvite.link ? (
-            <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
-              <code style={{ fontSize: "0.8rem", wordBreak: "break-all" }}>{lastInvite.link}</code>
+            <div className="tp-row tp-row--center">
+              <code className="tp-invite-code">{lastInvite.link}</code>
               <button type="button" className="record-action" onClick={copyLink}>
                 <Copy size={13} aria-hidden="true" /> Copy
               </button>
@@ -232,11 +232,11 @@ export default function TeamPanel({ userId, notify }) {
       ) : null}
 
       {members && members.length > 0 ? (
-        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "0.35rem" }}>
+        <ul className="tp-list">
           {members.map((member) => (
             <li
               key={member.user_id}
-              style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}
+              className="tp-item"
             >
               <span className="form-stat__label">
                 {member.email || member.user_id.slice(0, 8)}
@@ -258,7 +258,7 @@ export default function TeamPanel({ userId, notify }) {
         </ul>
       ) : null}
 
-      {error ? <span style={{ color: "var(--error)" }}>{error}</span> : null}
+      {error ? <span className="field-error">{error}</span> : null}
     </div>
   );
 }

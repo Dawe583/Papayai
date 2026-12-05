@@ -1109,3 +1109,24 @@
 .inspector-progress__meta--mt { margin-top: 8px; }
 .ji-icon-accent { color: var(--accent-blue); flex-shrink: 0; }
 .ji-icon-muted { color: var(--text-secondary); flex-shrink: 0; }
+
+/* DESIGN-UNIFY-02 davka 8: PriceChart SVG inline -> tridy/attrs. */
+.pxc-axis { fill: var(--text-tertiary); font-size: 10px; }
+.pxc-axis-sm { fill: var(--text-tertiary); font-size: 9.5px; }
+.pxc-area { fill: var(--pxc-fill, inherit); }
+.pxc-glow { fill: var(--accent-cyan, var(--accent-2)); opacity: 0.18; }
+.pxc-dot { fill: var(--accent-cyan, var(--accent-2)); stroke: var(--bg); stroke-width: 1.4; }
+.pxc-dot2 { fill: var(--bg); stroke: var(--accent-cyan, var(--accent-2)); stroke-width: 2; }
+.pxc-marker { fill: var(--surface-3); stroke: var(--border-strong); stroke-width: 1; }
+
+/* DESIGN-UNIFY-02 davka 9-10. */
+.tp-icon { vertical-align: -2px; margin-right: 4px; }
+.tp-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.tp-row--center { align-items: center; }
+.tp-invite-code { font-size: 0.8rem; word-break: break-all; }
+.tp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.tp-item { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.studio__swatch[data-kind="accent"] { background: var(--studio-accent, currentColor); }
+.studio__ring-swatch--1 { background: var(--ring-1); }
+.studio__ring-swatch--2 { background: var(--ring-2); }
+.studio__ring-swatch--3 { background: var(--ring-3); }

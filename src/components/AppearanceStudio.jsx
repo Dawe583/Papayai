@@ -140,7 +140,7 @@ export default function AppearanceStudio({
   const summaryText = `${activePalette.name} - ${modeLabel} - ${activeSurface.label} - ${activeFont.label}`;
 
   return (
-    <section className="app-section" style={{ marginTop: 0 }} aria-labelledby="appearance-studio-heading">
+    <section className="app-section mt-0" aria-labelledby="appearance-studio-heading">
       <div className="app-section-head">
         <h2 id="appearance-studio-heading">
           <Palette size={20} aria-hidden="true" /> Appearance &amp; Theme Studio
