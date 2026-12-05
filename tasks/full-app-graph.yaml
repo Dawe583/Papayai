@@ -2480,9 +2480,7 @@ nodes:
   owner: root-agent
   goal: Extract ~283 inline styles to CSS classes in small verified batches.
   verifier: npm test + node build.mjs + browser console-clean check per batch.
-  progress: '6 verified batches committed (LiControlPanel->0, Insights 28->18,
-    TaxHub 23->11, CompareChart 18->0 SVG->CSS, ContactsPanel 13->0,
-    SupabaseCloudPanel 12->0). total style={{ ~283 -> 205. Remaining 205 mostly
+  progress: '16 verified batches committed. total style={{ ~283 -> ~152. Remaining 205 mostly
     dynamic (bar widths %, conditional colors, computed values); rule = CSS
     custom properties (style={{ "--x": v }} + class) or className toggle, never
     drop verification. npm test 1402/1402 + 18 gates + build after each.'
