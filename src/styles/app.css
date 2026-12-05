@@ -1029,3 +1029,12 @@
 .li-approve { display: grid; gap: 0.3rem; border-top: 1px solid var(--border); padding-top: 0.4rem; }
 .li-opener { white-space: pre-wrap; word-break: break-word; margin: 0; font-size: 0.78rem; max-height: 160px; overflow: auto; }
 .li-error { color: var(--error, var(--danger)); }
+
+/* DESIGN-UNIFY-02 davka: LiControlPanel inline -> tridy. */
+.form-stat__value.is-stopped { color: var(--error, var(--danger)); }
+.form-stat__value.is-running { color: var(--success); }
+.li-stack { margin-top: 0.75rem; }
+.li-brake { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.li-toggle-row { display: flex; align-items: center; gap: 0.75rem; }
+.li-toggle-label { min-width: 200px; }
+.li-account-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }

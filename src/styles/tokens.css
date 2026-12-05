@@ -40,6 +40,7 @@
   --success: #38bdf8;
   --warning: #fbbf24;
   --danger: #ff453a;
+  --error: var(--danger); /* alias: app pouziva --error i --danger */
   --focus: #38bdf8;
   --on-positive: #090b10;
   --on-danger: #ffffff;

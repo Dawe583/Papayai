@@ -214,7 +214,7 @@ export default function LiControlPanel({ userId, notify }) {
       <div className="form-stats" aria-label="Automation status">
         <div className="form-stat">
           <span className="form-stat__label">Global stop</span>
-          <span className="form-stat__value" style={{ color: stopped ? "var(--error)" : "var(--success)" }}>
+          <span className={"form-stat__value " + (stopped ? "is-stopped" : "is-running")}>
             {stopped ? "STOPPED" : "Running"}
           </span>
         </div>
@@ -238,8 +238,8 @@ export default function LiControlPanel({ userId, notify }) {
         </div>
       </div>
 
-      <div className="form-stack" style={{ marginTop: "0.75rem" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+      <div className="form-stack li-stack">
+        <div className="li-brake">
           <strong>Manual brake</strong>
           <button
             type="button"
@@ -260,8 +260,8 @@ export default function LiControlPanel({ userId, notify }) {
         {TOGGLES.map((t) => {
           const on = toggles[t.key] === "true" || toggles[t.key] === true;
           return (
-            <div key={t.key} style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-              <span style={{ minWidth: 200 }}>{t.label}</span>
+            <div key={t.key} className="li-toggle-row">
+              <span className="li-toggle-label">{t.label}</span>
               <button
                 type="button"
                 className="record-action"
@@ -278,7 +278,7 @@ export default function LiControlPanel({ userId, notify }) {
         {state.accounts.map((a) => {
           const accBudget = budgets[String(a.id)] || {};
           return (
-          <div key={a.id} className="app-kpi-hint" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+          <div key={a.id} className="app-kpi-hint li-account-row">
             <span><strong>{a.label || a.id}</strong></span>
             <span>{a.active ? "active" : "inactive"}</span>
             <span>
