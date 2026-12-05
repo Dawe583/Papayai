@@ -2455,6 +2455,26 @@ nodes:
   acceptance_evidence_required: 'See docs/42 checklist kroky 1-6.'
   resolution: 'User must authorize a staging project + worker and answer
     whether hunting is actually used.'
+- id: DESIGN-UNIFY-01
+  status: completed
+  owner: root-agent
+  goal: Complete design unification + visual upgrade pass - audit against the
+    D87/D95 token contract, remove token violations, keep tests green.
+  allowed_paths:
+  - src/styles/forms.css
+  - src/styles/kanban.css
+  - src/styles/app.css
+  - src/views/Insights.jsx
+  - src/components/LiControlPanel.jsx
+  - docs/43-design-unification-audit.md
+  - tasks/full-app-graph.yaml
+  evidence: 'docs/43 report; removed hardcoded/ wrong-fallback colors incl.
+    green #9be15d; my C2 additions converted to .li-* classes. npm test
+    1402/1402 + 18 gates; node build.mjs ok.'
+  not_verified: 'No browser screenshot/AA check in this environment; inline
+    styles not fully extracted; Apple gate not run here.'
+  next: 'DESIGN-UNIFY-02 inline-style extraction; DESIGN-UNIFY-03 live
+    browser verifier; Apple-gate in root preview checkout.'
 edges:
 - from: DISC-01
   to: DSH-FU-01

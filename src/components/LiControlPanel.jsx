@@ -68,7 +68,7 @@ export default function LiControlPanel({ userId, notify }) {
           if (leadIds.length > 0) {
             const { data: leadRowsRaw } = await sb
               .from("li_leads")
-              .select("id,account,stage,opener,opener_status,smazano,full_name,title")
+              .select("id,account,stage,opener,opener_status,smazano,full_name,title,profile_needs_review,reply_needs_review")
               .in("id", leadIds);
             setLeadRows(Array.isArray(leadRowsRaw) ? leadRowsRaw : []);
           } else {
@@ -296,16 +296,16 @@ export default function LiControlPanel({ userId, notify }) {
             Schvaleni zpravy (li_approve_message) ma serverove kontroly
             openeru/podpisu; kandidati se jen redukuji, server je autorita. */}
         {ownedJobs.length > 0 ? (
-          <div style={{ display: "grid", gap: "0.4rem", marginTop: "0.5rem" }} aria-label="Pending job queue">
+          <div className="li-queue" aria-label="Pending job queue">
             <strong>
               Pending jobs ({queueSummary.total})
             </strong>
             {ownedJobs.slice(0, 10).map((job) => (
-              <div key={job.id} style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-                <span className="app-kpi-hint" style={{ minWidth: 90 }}>{jobKindLabel(job.kind)}</span>
+              <div key={job.id} className="li-job">
+                <span className="app-kpi-hint li-kind">{jobKindLabel(job.kind)}</span>
                 <span className="app-kpi-hint">{job.status}</span>
                 {jobDisplayText(job) ? (
-                  <span style={{ maxWidth: 320, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  <span className="li-text-trunc">
                     {jobDisplayText(job)}
                   </span>
                 ) : null}
@@ -328,11 +328,11 @@ export default function LiControlPanel({ userId, notify }) {
                 overi stage/opener/podpis/research/autopilot_stop; chyba se
                 ukaze, nic se nedomysli. */}
             {approvable.map((job) => (
-              <div key={"approve-" + job.id} style={{ display: "grid", gap: "0.3rem", borderTop: "1px solid var(--border, rgba(127,127,127,.25))", paddingTop: "0.4rem" }}>
+              <div key={"approve-" + job.id} className="li-approve">
                 <span className="app-kpi-hint">
                   Approve message for <strong>{(job.lead && (job.lead.full_name || job.lead.title)) || job.lead_key}</strong>
                 </span>
-                <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", margin: 0, fontSize: "0.78rem", maxHeight: 160, overflow: "auto" }}>
+                <pre className="li-opener">
                   {job.expected_text}
                 </pre>
                 <span>
@@ -352,7 +352,7 @@ export default function LiControlPanel({ userId, notify }) {
           </div>
         ) : null}
 
-        {error ? <span style={{ color: "var(--error)" }}>{error}</span> : null}
+        {error ? <span className="li-error">{error}</span> : null}
       </div>
     </section>
   );

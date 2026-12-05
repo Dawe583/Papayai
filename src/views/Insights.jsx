@@ -420,7 +420,7 @@ function InsightsForUser({ userId }) {
     const rows = [
       { key: "current", label: "Current", band: starnutiFaktur.current, color: "var(--accent)" },
       { key: "d1_30", label: "1-30d overdue", band: starnutiFaktur.d1_30, color: "var(--warning)" },
-      { key: "d31_60", label: "31-60d overdue", band: starnutiFaktur.d31_60, color: "#f97316" },
+      { key: "d31_60", label: "31-60d overdue", band: starnutiFaktur.d31_60, color: "var(--warning)" },
       { key: "d60plus", label: "60d+ overdue", band: starnutiFaktur.d60plus, color: "var(--danger)" },
     ];
     return rows.map((row) => ({
@@ -780,7 +780,7 @@ function InsightsForUser({ userId }) {
                       : koncentrace.riskLevel === "high"
                         ? "var(--warning)"
                         : koncentrace.riskLevel === "medium"
-                          ? "#f97316"
+                          ? "var(--warning)"
                           : "var(--accent)",
                 }}
               >
@@ -873,7 +873,7 @@ function InsightsForUser({ userId }) {
                     kurzoveExposure.riskLevel === "high"
                       ? "var(--warning)"
                       : kurzoveExposure.riskLevel === "medium"
-                        ? "#f97316"
+                        ? "var(--warning)"
                         : "var(--accent)",
                 }}
               >
@@ -912,7 +912,7 @@ function InsightsForUser({ userId }) {
                     className="expense-row__fill"
                     style={{
                       width: Math.max(2, Math.round((Math.abs(row.margin) / Math.max(1, Math.abs(marzeKlientu[0].margin))) * 100)) + "%",
-                      background: row.margin < 0 ? "var(--danger, #f45a3a)" : "var(--accent-lime, #9be15d)",
+                      background: row.margin < 0 ? "var(--danger)" : "var(--accent)",
                     }}
                   />
                 </span>

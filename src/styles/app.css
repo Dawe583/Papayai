@@ -982,7 +982,7 @@
   display: block;
   height: 100%;
   border-radius: 4px;
-  background: var(--danger, #f45a3a);
+  background: var(--danger);
   opacity: 0.75;
 }
 .expense-row__amount {
@@ -1004,7 +1004,7 @@
 
 /* Payment discipline leaderboard: modry accent bar oproti expense danger. */
 .expense-row__fill--velocity {
-  background: var(--accent, #0a84ff);
+  background: var(--accent);
 }
 
 /* Data integrity repair rows - actionable orphan/duplicate fixes (vlna 38 audit) */
@@ -1020,3 +1020,12 @@
   justify-content: space-between;
   gap: 12px;
 }
+
+/* C2 LI control surface - fronta + schvalovani (bez inline stylu). */
+.li-queue { display: grid; gap: 0.4rem; margin-top: 0.5rem; }
+.li-job { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.li-kind { min-width: 90px; }
+.li-text-trunc { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.li-approve { display: grid; gap: 0.3rem; border-top: 1px solid var(--border); padding-top: 0.4rem; }
+.li-opener { white-space: pre-wrap; word-break: break-word; margin: 0; font-size: 0.78rem; max-height: 160px; overflow: auto; }
+.li-error { color: var(--error, var(--danger)); }
