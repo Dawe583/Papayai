@@ -1055,3 +1055,21 @@
 .mb-3 { margin-bottom: var(--s3, 12px); }
 .mt-2 { margin-top: var(--s1, 8px); }
 .record-row--embedded-col { flex-direction: column; align-items: stretch; gap: 6px; }
+
+/* DESIGN-UNIFY-02 davka 4: CompareChart SVG inline -> tridy. */
+.cmp-axis { fill: var(--text-tertiary); font-size: 10px; font-variant-numeric: tabular-nums; }
+.cmp-grid { stroke: var(--surface-3); stroke-width: 1.4; stroke-dasharray: 4 4; }
+.cmp-line-a { fill: none; stroke: var(--accent-cyan, var(--accent-2)); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.cmp-line-b { fill: none; stroke: var(--accent-violet); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.cmp-dot-a { fill: var(--accent-cyan, var(--accent-2)); stroke: var(--bg); stroke-width: 1.4; }
+.cmp-dot-b { fill: var(--accent-violet); stroke: var(--bg); stroke-width: 1.4; }
+.cmp-dot-a2 { fill: var(--bg); stroke: var(--accent-cyan, var(--accent-2)); stroke-width: 2; }
+.cmp-dot-b2 { fill: var(--bg); stroke: var(--accent-violet); stroke-width: 2; }
+.cmp-marker { fill: var(--surface-3); stroke: var(--border-strong); stroke-width: 1; }
+.cmp-label-a { fill: var(--accent-cyan, var(--accent-2)); font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cmp-label-b { fill: var(--accent-violet); font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cmp-legend { display: flex; gap: var(--s3); flex-wrap: wrap; margin-top: var(--s1); }
+.cmp-legend-item { display: inline-flex; align-items: center; gap: 8px; }
+.cmp-swatch-a { width: 10px; height: 10px; border-radius: 2px; background: var(--accent-cyan, var(--accent-2)); flex: 0 0 auto; }
+.cmp-swatch-b { width: 10px; height: 10px; border-radius: 2px; background: var(--accent-violet); flex: 0 0 auto; }
+.cmp-pct { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
