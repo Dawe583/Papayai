@@ -105,6 +105,10 @@ export function approvableMessageJobs(jobs, accounts, leads) {
       if (!lead || lead.smazano) return false;
       if (trimStr(lead.stage).toUpperCase() !== "ACCEPTED") return false;
       if (!["draft", "approved"].includes(trimStr(lead.opener_status).toLowerCase())) return false;
+      /* Server blokuje neprovetene profily / nevyresene odpovedi; nenabizet.
+         li_research_ready a podpis zustavaji server-side. */
+      if (lead.profile_needs_review === true) return false;
+      if (lead.reply_needs_review === true) return false;
       if (trimStr(lead.opener) === "") return false;
       if (lead.account != null && !owned.has(String(lead.account))) return false;
       if (lead.account != null && job.account != null && String(lead.account) !== String(job.account)) return false;

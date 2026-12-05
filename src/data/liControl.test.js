@@ -130,3 +130,11 @@ test("approvableMessageJobs: lead na cizim uctu a smazany lead se vynecha", () =
   assert.equal(approvableMessageJobs(jobs, accountsOwned, [{ ...leadBase, account: "a1", smazano: true }]).length, 0);
   assert.equal(approvableMessageJobs(jobs, accountsOwned, [{ ...leadBase, account: null }]).length, 1);
 });
+
+test("approvableMessageJobs: profile_needs_review / reply_needs_review se vynecha", () => {
+  const jobs = [{ id: "j1", account: "a1", kind: "message", status: "navrh", lead_id: "l1" }];
+  const lead = { id: "l1", account: "a1", stage: "ACCEPTED", opener_status: "draft", opener: "x\n\nS" };
+  assert.equal(approvableMessageJobs(jobs, [{ id: "a1" }], [{ ...lead, profile_needs_review: true }]).length, 0);
+  assert.equal(approvableMessageJobs(jobs, [{ id: "a1" }], [{ ...lead, reply_needs_review: true }]).length, 0);
+  assert.equal(approvableMessageJobs(jobs, [{ id: "a1" }], [lead]).length, 1);
+});

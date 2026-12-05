@@ -2475,6 +2475,29 @@ nodes:
     styles not fully extracted; Apple gate not run here.'
   next: 'DESIGN-UNIFY-02 inline-style extraction; DESIGN-UNIFY-03 live
     browser verifier; Apple-gate in root preview checkout.'
+- id: DESIGN-UNIFY-02
+  status: ready
+  owner: root-agent
+  goal: Extract ~283 inline styles to CSS classes in small verified batches.
+  verifier: npm test + node build.mjs + browser console-clean check per batch.
+- id: DESIGN-UNIFY-03
+  status: completed
+  owner: root-agent
+  goal: Live browser verifier (single headless Playwright tab).
+  evidence: 'Playwright MCP, npx http-server on built dist; 0 console errors;
+    computed tokens; 6 palettes x dark + 4 surfaces + light; no green; OLED
+    #000; reduced-motion matches; WCAG contrast measured; screenshot saved.'
+  not_verified: 'model cannot view images; AA gaps recorded not fixed.'
+- id: DESIGN-UNIFY-04
+  status: ready
+  owner: root-agent
+  goal: Contrast AA - text-3 >=4.5, on-accent/on-danger 3.65/3.41 -> fix +
+    re-measure across 6 palettes x dark/light.
+- id: DESIGN-UNIFY-PWA
+  status: completed
+  owner: root-agent
+  goal: mobile-web-app-capable meta added (apple kept for iOS) in build.mjs.
+  verifier: browser warning resolved path; build ok.
 edges:
 - from: DISC-01
   to: DSH-FU-01
