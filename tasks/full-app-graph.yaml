@@ -2427,6 +2427,34 @@ nodes:
     li_approve_message(lead_key, expected_text). Evidence: npm test 1401/1401
     + 18 gates; node build.mjs --out /tmp/papayai-c2a-build ok. Not exercised:
     real LinkedIn worker round-trip or live RPC on deployed migration.'
+- id: C2-APPROVE-LIVE-01
+  status: blocked
+  owner: root-agent
+  goal: Live end-to-end verification of C2 message approval on an authorized
+    staging Supabase project with a real LI dispatch worker.
+  inputs:
+  - docs/42-c2-approve-live-checklist.md
+  - supabase/functions/li-discovery/README.md
+  - supabase/tests/li-backend-discovery.cjs
+  dependencies:
+  - C2-APPROVE-01
+  allowed_actions:
+  - read-only source inspection; local PGlite gates
+  forbidden_effects:
+  - any write to production; schema change; secret rotation; cron change;
+    enabling autopilot_*; sending any real LinkedIn message
+  evidence_local: 'supabase/tests/li-backend-discovery.cjs 52 checks passed
+    (2026-12-05); npm test 1401/1401 + 18 gates.'
+  source_findings: 'lovec-hunt is a source-disabled 410 stub; lihunt/ sources
+    not in repo; li-discovery worker.js is built from sources outside the repo;
+    personal Windows helpers deliver only explicitly approved messages; nothing
+    in the repo proves C2 hunting is actively used in production.'
+  blocked_reason: 'No authorized staging Supabase access (supabase login CLI
+    403 per docs/36), no deployed li-discovery worker, no live LI worker
+    credentials, no production usage data.'
+  acceptance_evidence_required: 'See docs/42 checklist kroky 1-6.'
+  resolution: 'User must authorize a staging project + worker and answer
+    whether hunting is actually used.'
 edges:
 - from: DISC-01
   to: DSH-FU-01
