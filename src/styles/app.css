@@ -1143,3 +1143,7 @@
 .ac-list { display: flex; flex-direction: column; gap: var(--s1); }
 .ac-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
 .ac-pct { color: var(--text-secondary); }
+/* DESIGN-UNIFY-02 davka 13. */
+.g-auto-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.mb-0 { margin-bottom: 0; }
+.mt-3s { margin-top: 0.75rem; }
