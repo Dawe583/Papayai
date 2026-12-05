@@ -128,16 +128,8 @@ export default function SupabaseCloudPanel() {
   return (
     <Card>
       <div className="form-stack">
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "var(--s1)",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "var(--s1)" }}>
+        <div className="cloud-head">
+          <div className="cloud-head-left">
             {online ? (
               <Cloud size={20} color="var(--accent)" aria-hidden="true" />
             ) : (
@@ -145,7 +137,7 @@ export default function SupabaseCloudPanel() {
             )}
             <div>
               <strong>Supabase Project: {config.projectRef || "custom"}</strong>
-              <div className="app-kpi-hint" style={{ marginTop: 2 }}>
+              <div className="app-kpi-hint cloud-url">
                 {config.url} ({config.source})
               </div>
             </div>
@@ -172,13 +164,13 @@ export default function SupabaseCloudPanel() {
             <span className="form-stat__label">Pending outbox items</span>
           </div>
           <div className="form-stat">
-            <span className="form-stat__value" style={{ fontSize: "0.9375rem" }}>
+            <span className="form-stat__value form-stat__value--sm">
               {formatSyncTime(lastSyncedAt)}
             </span>
             <span className="form-stat__label">Last sync</span>
           </div>
           <div className="form-stat">
-            <span className="form-stat__value" style={{ fontSize: "0.9375rem" }}>
+            <span className="form-stat__value form-stat__value--sm">
               {user ? user.email : "Local only"}
             </span>
             <span className="form-stat__label">Session</span>
@@ -192,16 +184,16 @@ export default function SupabaseCloudPanel() {
         ) : null}
 
         {deadLetters.length > 0 ? (
-          <div className="form-error" role="alert" style={{ whiteSpace: "normal" }}>
+          <div className="form-error form-error--normal" role="alert">
             <strong>
               {deadLetters.length} sync item{deadLetters.length > 1 ? "s" : ""} permanently failing
             </strong>
-            <div style={{ marginTop: 6 }}>
+            <div className="mt-6">
               These changes never reached the server. Retry them or discard them.
             </div>
-            <ul style={{ margin: "8px 0 0", paddingLeft: 18 }}>
+            <ul className="cloud-list">
               {deadLetters.map((item) => (
-                <li key={item.key} style={{ marginBottom: 8 }}>
+                <li key={item.key} className="cloud-list-item">
                   <code>
                     {item.collection}/{String(item.id).slice(0, 8)}
                   </code>{" "}
@@ -209,7 +201,7 @@ export default function SupabaseCloudPanel() {
                   <Button
                     size="small"
                     variant="outlined"
-                    style={{ marginLeft: 8, minWidth: 0, padding: "0 8px" }}
+                    className="cloud-retry"
                     onClick={() => {
                       retryDeadLetter(item.key);
                       refreshDeadLetters();
@@ -221,7 +213,7 @@ export default function SupabaseCloudPanel() {
                     size="small"
                     color="error"
                     variant="outlined"
-                    style={{ marginLeft: 4, minWidth: 0, padding: "0 8px" }}
+                    className="cloud-retry cloud-retry--tight"
                     onClick={() => {
                       discardDeadLetter(item.key);
                       refreshDeadLetters();
@@ -326,7 +318,7 @@ export default function SupabaseCloudPanel() {
                 </p>
               ) : null}
               {authMessage ? (
-                <p role="status" style={{ margin: 0, color: "var(--accent-cyan)", fontSize: "0.875rem" }}>
+                <p role="status" className="cloud-status">
                   {authMessage}
                 </p>
               ) : null}

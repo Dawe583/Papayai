@@ -1084,3 +1084,16 @@
 .field-full { width: 100%; padding: 0.4rem 0.6rem; }
 .field-error { color: var(--error); }
 .contact-actions { display: flex; gap: 0.5rem; }
+
+/* DESIGN-UNIFY-02 davka 6: SupabaseCloudPanel inline -> tridy. */
+.cloud-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s1); }
+.cloud-head-left { display: flex; align-items: center; gap: var(--s1); }
+.cloud-url { margin-top: 2px; }
+.form-stat__value--sm { font-size: 0.9375rem; }
+.form-error--normal { white-space: normal; }
+.mt-6 { margin-top: 6px; }
+.cloud-list { margin: 8px 0 0; padding-left: 18px; }
+.cloud-list-item { margin-bottom: 8px; }
+.cloud-retry { margin-left: 8px; min-width: 0; padding: 0 8px; }
+.cloud-retry--tight { margin-left: 4px; }
+.cloud-status { margin: 0; color: var(--accent-cyan, var(--accent-2)); font-size: 0.875rem; }
