@@ -2503,9 +2503,10 @@ nodes:
     others 3.41-3.76 dark; onAccent sunset-light 3.56, nordic-light 4.1,
     titanium-light 4.44, cupertino-dark 3.65. text-3 also <4.5 in several
     palettes (nordic-light 4.18, monochrome-dark 4.12, titanium-light 4.37,
-    ultraviolet-dark 4.47). Only cupertino text-3 fixed. Per-palette
-    correction + a real WCAG checker remain; my luminance probe is not a
-    certified AA tool. NOT verified complete.'
+    ultraviolet-dark 4.47). Per-palette text-3 then adjusted + re-measured:
+    text-3 >=4.5 in ALL 6 palettes x dark/light. on-accent/on-danger still
+    per-palette <4.5 in several; remaining. My luminance probe is not a
+    certified AA tool. NOT fully verified.'
 - id: DESIGN-UNIFY-PWA
   status: completed
   owner: root-agent
