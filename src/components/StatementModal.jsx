@@ -85,10 +85,10 @@ export default function StatementModal({ payments, invoices, onClose }) {
   return (
     <Dialog open onClose={onClose} maxWidth="md" fullWidth aria-labelledby="statement-title">
       <DialogTitle id="statement-title">
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+        <span className="cmp-legend-item">
           <Landmark size={18} aria-hidden="true" />
           Bank statement
-          <span className="app-kpi-hint" style={{ fontWeight: 400 }}>
+          <span className="app-kpi-hint sm-hint">
             {summary.count + " imported movement" + (summary.count === 1 ? "" : "s")}
           </span>
         </span>
@@ -100,10 +100,10 @@ export default function StatementModal({ payments, invoices, onClose }) {
           </p>
         ) : (
           <>
-            <div className="form-stats" aria-label="Statement totals" style={{ marginBottom: 12 }}>
+            <div className="form-stats mb-12" aria-label="Statement totals">
               <div className="form-stat">
                 <span className="form-stat__label">Incoming</span>
-                <span className="form-stat__value" style={{ color: "var(--accent-cyan)" }}>
+                <span className="form-stat__value form-stat__value--accent">
                   {money(summary.income)}
                 </span>
               </div>
@@ -121,7 +121,7 @@ export default function StatementModal({ payments, invoices, onClose }) {
                 </span>
               </div>
             </div>
-            <div className="app-list" aria-label="Imported bank movements" style={{ maxHeight: "55vh", overflowY: "auto" }}>
+            <div className="app-list app-list--scroll" aria-label="Imported bank movements">
               {rows.map((row) => (
                 <div className="app-list-item" key={row.id}>
                   <span className="app-list-name">

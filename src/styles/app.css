@@ -1147,3 +1147,6 @@
 .g-auto-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .mb-0 { margin-bottom: 0; }
 .mt-3s { margin-top: 0.75rem; }
+.sm-hint { font-weight: 400; }
+.mb-12 { margin-bottom: 12px; }
+.app-list--scroll { max-height: 55vh; overflow-y: auto; }
