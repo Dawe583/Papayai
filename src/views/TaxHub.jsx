@@ -462,7 +462,7 @@ function TaxHubForUser({ userId }) {
             <span className="form-stat__label">Estimated tax saving</span>
             <span
               className="form-stat__value"
-              style={{ color: porovnaniVydaju.taxDiff > 0 ? "var(--accent-cyan)" : "var(--text)" }}
+              className={porovnaniVydaju.taxDiff > 0 ? "kpi-accent" : ""}
             >
               {money(porovnaniVydaju.taxDiff)}
             </span>
