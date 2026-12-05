@@ -66,7 +66,7 @@ export default function AllocationChart({ rows }) {
   return (
     <div
       className="allocation-chart"
-      style={{ display: "flex", alignItems: "center", gap: "var(--s3)", flexWrap: "wrap" }}
+      className="ac-legend"
     >
       <svg
         viewBox={`0 0 ${STRED * 2} ${STRED * 2}`}
@@ -74,7 +74,7 @@ export default function AllocationChart({ rows }) {
         height="160"
         role="img"
         aria-label={popis}
-        style={{ flex: "0 0 auto" }}
+        className="ac-fixed"
       >
         {/* Otoceni o -90 stupnu zacina prvni usek nahoru. */}
         <g transform={`rotate(-90 ${STRED} ${STRED})`}>
@@ -104,7 +104,7 @@ export default function AllocationChart({ rows }) {
           x={STRED}
           y={STRED - 4}
           textAnchor="middle"
-          style={{ fill: "var(--text-secondary)", fontSize: 9 }}
+          className="ac-axis"
         >
           Total
         </text>
@@ -112,20 +112,20 @@ export default function AllocationChart({ rows }) {
           x={STRED}
           y={STRED + 14}
           textAnchor="middle"
-          style={{ fill: "var(--text)", fontSize: 17, fontWeight: 600 }}
+          className="ac-label"
         >
           {compact(total)}
         </text>
       </svg>
-      <div style={{ display: "flex", flexDirection: "column", gap: "var(--s1)" }}>
+      <div className="ac-list">
         {casti.map((c, i) => (
-          <div key={c.symbol + "-" + i} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12 }}>
+          <div key={c.symbol + "-" + i} className="ac-item">
             <span
               aria-hidden="true"
               style={{ width: 10, height: 10, borderRadius: 2, background: c.barva, flex: "0 0 auto" }}
             />
             <span>{c.symbol}</span>
-            <span style={{ color: "var(--text-secondary)" }}>{percent(c.pct, 1)}</span>
+            <span className="ac-pct">{percent(c.pct, 1)}</span>
           </div>
         ))}
       </div>

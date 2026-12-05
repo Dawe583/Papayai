@@ -1130,3 +1130,16 @@
 .studio__ring-swatch--1 { background: var(--ring-1); }
 .studio__ring-swatch--2 { background: var(--ring-2); }
 .studio__ring-swatch--3 { background: var(--ring-3); }
+
+/* DESIGN-UNIFY-02 davka 11. */
+.ci-row { display: flex; gap: 8px; }
+.ci-row-c { display: flex; align-items: center; gap: 10px; }
+.ci-icon { vertical-align: -1px; margin-right: 4px; }
+/* DESIGN-UNIFY-02 davka 12. */
+.ac-legend { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+.ac-fixed { flex: 0 0 auto; }
+.ac-axis { fill: var(--text-secondary); font-size: 9px; }
+.ac-label { fill: var(--text); font-size: 17px; font-weight: 600; }
+.ac-list { display: flex; flex-direction: column; gap: var(--s1); }
+.ac-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.ac-pct { color: var(--text-secondary); }
