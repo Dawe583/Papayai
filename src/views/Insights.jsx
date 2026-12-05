@@ -958,7 +958,7 @@ function InsightsForUser({ userId }) {
                       </span>
                       <span
                         className="app-list-value"
-                        style={{ color: row.delta !== null && row.delta < 0 ? "var(--warning)" : "var(--accent-cyan)" }}
+                        className={"kpi-cell " + (row.delta !== null && row.delta < 0 ? "kpi-warning" : "kpi-accent")}
                       >
                         {money(row.effectiveRate) + "/h"}
                         {row.delta !== null ? " (" + (row.delta >= 0 ? "+" : "") + money(row.delta) + ")" : ""}
@@ -1009,7 +1009,7 @@ function InsightsForUser({ userId }) {
                       </span>
                       <span
                         className="app-list-value"
-                        style={{ color: phase === phaseProfit.valueLeakPhase ? "var(--warning)" : "var(--accent-cyan)" }}
+                        className={"kpi-cell " + (phase === phaseProfit.valueLeakPhase ? "kpi-warning" : "kpi-accent")}
                       >
                         {row.effectiveRateAvg !== null ? money(row.effectiveRateAvg) + "/h" : "-"}
                       </span>

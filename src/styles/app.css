@@ -1171,3 +1171,6 @@
 .mt-4 { margin-top: 4px; }
 .invoice-share-link--pad { padding: 0 24px 8px; }
 .invoice-share-link__url--wrap { display: block; overflow-wrap: anywhere; font-size: 0.8125rem; }
+.kpi-cell { }
+.kpi-warning { color: var(--warning); }
+.kpi-accent { color: var(--accent-cyan, var(--accent-2)); }
