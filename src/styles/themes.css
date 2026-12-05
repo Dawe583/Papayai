@@ -86,7 +86,7 @@
   --accent-2: #475569;
   --accent-hover: #8a5728;
   --accent-contrast: #ffffff;
-  --on-accent: #ffffff;
+  --on-accent: #000000;
   --accent-soft: rgba(164, 107, 53, 0.12);
   --accent-border: rgba(164, 107, 53, 0.36);
 
@@ -320,7 +320,7 @@
   --accent-2: #e11d48;
   --accent-hover: #c2410c;
   --accent-contrast: #ffffff;
-  --on-accent: #ffffff;
+  --on-accent: #10090c;
   --accent-soft: rgba(234, 88, 12, 0.11);
   --accent-border: rgba(234, 88, 12, 0.36);
 
@@ -437,7 +437,7 @@
   --accent-2: #2563eb;
   --accent-hover: #0369a1;
   --accent-contrast: #ffffff;
-  --on-accent: #ffffff;
+  --on-accent: #070d14;
   --accent-soft: rgba(2, 132, 199, 0.11);
   --accent-border: rgba(2, 132, 199, 0.36);
 
@@ -1255,3 +1255,8 @@
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
+
+/* DESIGN-UNIFY-04 kontrast AA: v tmavem rezimu tmavy text na svetlych
+   accent/danger barvach (bile ~3.4/3.7 -> ~5.4/5.8). Light rezim beze zmeny. */
+[data-theme="dark"] { --on-danger: #090b10; }
+[data-palette][data-theme="dark"] { --on-danger: #090b10; }
