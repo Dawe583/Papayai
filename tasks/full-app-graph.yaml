@@ -2387,7 +2387,7 @@ nodes:
       li_approve_message and budgets were invisible.
     decision: Add owner queue listing + cancel + budget readout on existing
       RPCs first; keep message approval as a separate live-verified gate.
-    next_node: C2-APPROVE-01
+    next_node: C2-APPROVE-01 (implemented in restricted mode on 2026-12-05; live gate remains)
 - id: C2-APPROVE-01
   status: completed
   owner: root-agent
