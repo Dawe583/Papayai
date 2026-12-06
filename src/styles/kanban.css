@@ -644,7 +644,7 @@
 
 .kanban-col__count--over-limit {
   background: var(--danger-soft, rgba(255, 69, 58, 0.15));
-  color: var(--danger, #ff453a);
+  color: var(--danger);
 }
 
 /* Audit fix: bulk-select checkbox a complete-toggle vypadaly jako duplicita.

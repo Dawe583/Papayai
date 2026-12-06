@@ -569,16 +569,16 @@ select { color-scheme: dark; }
 .focus-timer-idle-chip {
   padding: 4px 12px;
   border-radius: var(--radius-capsule);
-  border: 1px solid var(--warning, #b45309);
-  background: color-mix(in srgb, var(--warning, #b45309) 12%, var(--surface));
-  color: var(--warning, #b45309);
+  border: 1px solid var(--warning);
+  background: color-mix(in srgb, var(--warning) 12%, var(--surface));
+  color: var(--warning);
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
 }
 .focus-timer-idle-chip:hover {
-  background: color-mix(in srgb, var(--warning, #b45309) 22%, var(--surface));
+  background: color-mix(in srgb, var(--warning) 22%, var(--surface));
 }
 
 
@@ -951,7 +951,7 @@ select { color-scheme: dark; }
   margin: 12px auto 0;
   padding: 10px 16px;
   border-radius: 999px;
-  background: var(--surface-2, #1c1c22);
+  background: var(--surface-2);
   border: 1px solid var(--border, #333);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
