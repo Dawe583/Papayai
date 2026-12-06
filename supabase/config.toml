@@ -422,3 +422,9 @@ verify_jwt = false
 verify_jwt = false
 # Handler sam validuje x-fio-secret z vaultu; gateway JWT by cron volani
 # z pg_net zablokovalo. Endpoint neni anonymni - bez spravneho secretu 401.
+
+[functions.receipt-scan]
+verify_jwt = true
+# User-facing fn: gateway verify_jwt pusti jen validni user JWT, handler navic
+# overi existenci usera pres auth/v1/user. Auth je bearer user token, zadny
+# interni scheduler secret tu neni (na rozdil od fio-import).
