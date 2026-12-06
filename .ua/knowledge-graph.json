@@ -26,8 +26,8 @@
       "GitHub Pages"
     ],
     "description": "Local-first personal finance and business management PWA: invoicing, jobs, clients, cashflow, deadlines, crypto portfolio tracking with Supabase sync. Note: this project has over 100 source files.",
-    "analyzedAt": "2026-12-06T22:30:15.922Z",
-    "gitCommitHash": "57ec3e28015600d889ac862c507cdccbcb8c4302"
+    "analyzedAt": "2026-12-06T23:04:19.355Z",
+    "gitCommitHash": "01839c2d1ca26a13f0836edd6c64dba6479452cd"
   },
   "nodes": [
     {
@@ -2399,7 +2399,8 @@
         "visualization",
         "svg",
         "math",
-        "charts"
+        "charts",
+        "tested"
       ],
       "complexity": "simple"
     },
@@ -10936,7 +10937,8 @@
       "tags": [
         "data",
         "storage",
-        "trhy"
+        "trhy",
+        "tested"
       ],
       "complexity": "simple",
       "filePath": "src/data/marketStorage.js"
@@ -11780,7 +11782,8 @@
       "tags": [
         "utility",
         "notifications",
-        "browser-api"
+        "browser-api",
+        "tested"
       ],
       "complexity": "simple"
     },
@@ -13163,7 +13166,8 @@
         "command-palette",
         "search",
         "keyboard",
-        "modal"
+        "modal",
+        "tested"
       ],
       "complexity": "complex"
     },
@@ -15095,7 +15099,8 @@
         "pdf",
         "engine",
         "fonts",
-        "low-level"
+        "low-level",
+        "tested"
       ],
       "complexity": "complex"
     },
@@ -21286,7 +21291,8 @@
         "supabase",
         "outbox",
         "data-layer",
-        "offline"
+        "offline",
+        "tested"
       ],
       "complexity": "complex"
     },
@@ -21604,7 +21610,8 @@
         "utility",
         "portal",
         "sharing",
-        "data-layer"
+        "data-layer",
+        "tested"
       ],
       "complexity": "moderate"
     },
@@ -21682,7 +21689,8 @@
         "data-model",
         "linkedin",
         "jobs",
-        "utility"
+        "utility",
+        "tested"
       ],
       "complexity": "moderate"
     },
@@ -21842,7 +21850,8 @@
         "component",
         "jobs",
         "finance",
-        "inspector"
+        "inspector",
+        "tested"
       ],
       "complexity": "complex"
     },
@@ -21890,7 +21899,8 @@
         "view",
         "cashflow",
         "csv-import",
-        "finance"
+        "finance",
+        "tested"
       ],
       "complexity": "complex"
     },
@@ -22196,7 +22206,8 @@
         "supabase",
         "auth",
         "client",
-        "configuration"
+        "configuration",
+        "tested"
       ],
       "complexity": "moderate"
     },
@@ -22880,7 +22891,8 @@
         "data",
         "demo",
         "dataset",
-        "seeding"
+        "seeding",
+        "tested"
       ],
       "complexity": "complex"
     },
@@ -22993,20 +23005,6 @@
         "design-system"
       ],
       "complexity": "complex"
-    },
-    {
-      "id": "file:src/styles/gauge.css",
-      "type": "file",
-      "name": "gauge.css",
-      "filePath": "src/styles/gauge.css",
-      "summary": "Styly kruhovych SVG mer (gauge) pro health karty: draha, oblouk hodnoty, velikost rizena tokenem --gauge-size, skalovani pres --gauge-scale, popisky a centrovani.",
-      "tags": [
-        "styling",
-        "gauge",
-        "svg",
-        "health"
-      ],
-      "complexity": "simple"
     },
     {
       "id": "file:src/testCashPaymentRaceSmoke.test.js",
@@ -23223,6 +23221,21 @@
         275,
         1568
       ]
+    },
+    {
+      "id": "file:src/styles/gauge.css",
+      "type": "file",
+      "name": "gauge.css",
+      "filePath": "src/styles/gauge.css",
+      "summary": "Styly kruhovych SVG ukazatelu (gauge) pro health karty: ring geometrie pres token --gauge-size, track/fill tahy s animaci dashoffset, centrovaný overlay s hodnotou a hintem, kompaktni a velke varianty.",
+      "tags": [
+        "styles",
+        "css",
+        "gauge",
+        "svg",
+        "design-system"
+      ],
+      "complexity": "moderate"
     }
   ],
   "edges": [
@@ -37402,14 +37415,6 @@
       "recoveredFromImportMap": true
     },
     {
-      "source": "file:src/components/FearGreedGauge.jsx",
-      "target": "file:src/data/sentiment.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
       "source": "file:src/components/FioBankPanel.jsx",
       "target": "file:src/components/StatementModal.jsx",
       "type": "imports",
@@ -40315,14 +40320,6 @@
     },
     {
       "source": "file:src/main.jsx",
-      "target": "file:src/styles/gauge.css",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/main.jsx",
       "target": "file:src/styles/inspector.css",
       "type": "imports",
       "direction": "forward",
@@ -41076,214 +41073,6 @@
     {
       "source": "file:src/views/ConverterView.jsx",
       "target": "file:src/data/marketHooks.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/components/BigNumber.jsx",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/components/CashFlowChart.jsx",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/components/CryptoRow.jsx",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/components/EmptyState.jsx",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/components/Gauge.jsx",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/components/NetWorthCard.jsx",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/data/brief.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/data/companyProfile.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/data/crypto.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/data/dashboardActions.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/data/demoData.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/data/fiat.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/data/finance.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/data/growth.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/data/marketHooks.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/data/metrics.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/data/monthEnd.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/data/networth.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/data/onboarding.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/data/portfolio.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/data/records.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/data/storageScope.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/data/store.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/data/streaks.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/data/timeBilling.js",
-      "type": "imports",
-      "direction": "forward",
-      "weight": 0.7,
-      "recoveredFromImportMap": true
-    },
-    {
-      "source": "file:src/views/Dashboard.jsx",
-      "target": "file:src/data/weeklyDigest.js",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7,
@@ -42756,6 +42545,230 @@
     {
       "source": "file:supabase/tests/zmeneno-lww-causality.cjs",
       "target": "file:supabase/tests/pglite-bez-modulu.cjs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/main.jsx",
+      "target": "file:src/styles/gauge.css",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/components/FearGreedGauge.jsx",
+      "target": "file:src/data/sentiment.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/components/BigNumber.jsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/components/CashFlowChart.jsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/components/CryptoRow.jsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/components/EmptyState.jsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/components/Gauge.jsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/components/NetWorthCard.jsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/data/brief.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/data/companyProfile.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/data/crypto.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/data/dashboardActions.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/data/demoData.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/data/fiat.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/data/finance.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/data/growth.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/data/marketHooks.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/data/metrics.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/data/monthEnd.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/data/networth.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/data/onboarding.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/data/portfolio.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/data/records.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/data/storageScope.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/data/store.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/data/streaks.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/data/timeBilling.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/views/Dashboard.jsx",
+      "target": "file:src/data/weeklyDigest.js",
       "type": "imports",
       "direction": "forward",
       "weight": 0.7,
