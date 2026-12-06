@@ -69,7 +69,7 @@ function AttachmentThumb({ item, thumbUrl, FallbackIcon }) {
   }
   return (
     <span className="attachment-thumb-icon" aria-hidden="true">
-      <FallbackIcon size={16} style={{ color: "var(--accent)" }} />
+      <FallbackIcon size={16} className="at-accent" />
     </span>
   );
 }

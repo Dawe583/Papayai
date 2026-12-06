@@ -806,8 +806,7 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
       <LiControlPanel userId={user && user.id} notify={notify} />
       {/* 3 Apple KPI karty pro Growth Studio */}
       <div
-        className="app-grid"
-        style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}
+        className="app-grid g-auto-grid"
       >
         <BigNumber
           value={money(propStats.openValue)}
@@ -941,7 +940,7 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
       {tab === "leads" ? (
         <section className="growth-shell" aria-label="Outreach Leads">
           <div className="growth-funnel-card">
-            <div className="app-section-head" style={{ marginBottom: 0 }}>
+            <div className="app-section-head mb-0">
               <h2>Outreach Funnel</h2>
               <span className="app-kpi-hint">New → Contacted → Replied → Meeting → Won</span>
             </div>
@@ -1183,7 +1182,7 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
                     </div>
                   ))}
                 </div>
-                <div className="app-kpi-hint" style={{ marginTop: "0.75rem" }}>
+                <div className="app-kpi-hint mt-3s">
                   {["small", "medium", "large"]
                     .filter((band) => propFunnel.byValueBand[band].sent > 0)
                     .map((band) =>

@@ -86,14 +86,12 @@ export default function Sidebar({
       {typeof onSearch === "function" ? (
         <button
           type="button"
-          className="app-search-pill"
-          aria-label="Open Spotlight search"
+          className="app-search-pill sidebar-spread"
           onClick={onSearch}
-          style={{ width: "100%", justifyContent: "space-between" }}
         >
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+          <span className="cmp-legend-item">
             <Search size={15} aria-hidden="true" />
-            <span className="app-search-pill__text" style={{ display: "inline" }}>
+            <span className="app-search-pill__text sidebar-inline">
               Search...
             </span>
           </span>

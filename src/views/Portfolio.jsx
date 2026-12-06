@@ -123,7 +123,7 @@ function PortfolioForUser({ userId }) {
                 se zobrazi u souctu spolu s retry, ktery vola rucni refresh
                 sdileneho polleru. */}
             {marketsError ? (
-              <p className="app-kpi-hint" role="alert" style={{ color: "var(--warning)" }}>
+              <p className="app-kpi-hint kpi-warning" role="alert">
                 Live prices unavailable - totals may be missing or outdated.{" "}
                 <button type="button" className="app-nav-btn" onClick={refreshMarkets}>
                   Retry

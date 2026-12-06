@@ -58,7 +58,7 @@ export default function CryptoRow({ coins, loading, error, onRetry }) {
   const seznam = Array.isArray(coins) ? coins : [];
 
   return (
-    <div className="crypto-card" aria-label="Cryptocurrency rates">
+    <div className="crypto-card" role="group" aria-label="Cryptocurrency rates">
       {seznam.map((coin, i) => (
         <div className="crypto-card__item" key={(coin && coin.symbol) || i}>
           <span className="crypto-card__symbol">{coin && coin.symbol}</span>

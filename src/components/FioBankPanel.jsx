@@ -130,7 +130,7 @@ export default function FioBankPanel({ userId, online, notify }) {
   return (
     <div className="form-stack" data-testid="fio-bank-panel">
       <p className="app-kpi-hint">
-        <Landmark size={14} aria-hidden="true" style={{ verticalAlign: "-2px", marginRight: 4 }} />
+        <Landmark size={14} aria-hidden="true" className="tp-icon" />
         The server imports account movements from the last 3 days and matches them to invoices by
         variable symbol. The token lives only in the encrypted server vault - it is never shown
         back here.
@@ -140,8 +140,7 @@ export default function FioBankPanel({ userId, online, notify }) {
         <div className="form-stat">
           <span className="form-stat__label">Token</span>
           <span
-            className="form-stat__value"
-            style={{ color: configured ? "var(--success)" : undefined }}
+            className={"form-stat__value" + (configured ? " kpi-success" : "")}
           >
             {configured === null ? "Unknown" : configured ? "Configured" : "Not configured"}
           </span>
@@ -159,9 +158,9 @@ export default function FioBankPanel({ userId, online, notify }) {
           placeholder="Paste read-only token from Fio internet banking"
           value={tokenInput}
           onChange={(event) => setTokenInput(event.target.value)}
-          style={{ width: "100%", padding: "0.4rem 0.6rem" }}
+          className="field-full"
         />
-        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+        <div className="tp-row">
           <button
             type="button"
             className="record-action"
@@ -200,7 +199,7 @@ export default function FioBankPanel({ userId, online, notify }) {
       </div>
 
       {error ? (
-        <span style={{ color: "var(--error)" }} role="alert">
+        <span className="field-error" role="alert">
           {error}
         </span>
       ) : null}

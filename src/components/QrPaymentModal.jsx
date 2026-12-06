@@ -64,7 +64,7 @@ export default function QrPaymentModal({ client, userId, onClose, onNotify }) {
   return (
     <Dialog open onClose={onClose} maxWidth="xs" fullWidth aria-labelledby="qr-payment-title">
       <DialogTitle id="qr-payment-title">
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+        <span className="cmp-legend-item">
           <QrCode size={18} aria-hidden="true" />
           Payment request{client ? " - " + clientName : ""}
         </span>
@@ -76,7 +76,7 @@ export default function QrPaymentModal({ client, userId, onClose, onNotify }) {
           </p>
         ) : (
           <>
-            <div style={{ display: "flex", gap: 12, marginTop: 8 }}>
+            <div className="qr-row">
               <TextField
                 label="Amount (CZK)"
                 value={amountRaw}
@@ -99,7 +99,7 @@ export default function QrPaymentModal({ client, userId, onClose, onNotify }) {
               <p className="form-error" role="alert">Amount must be a positive number.</p>
             ) : null}
             {qrData.svg ? (
-              <div style={{ textAlign: "center", marginTop: 16 }}>
+              <div className="qr-center">
                 <svg
                   viewBox={qrData.svg.viewBox}
                   width="200"
@@ -110,11 +110,11 @@ export default function QrPaymentModal({ client, userId, onClose, onNotify }) {
                   <rect width="100%" height="100%" fill="#fff" />
                   <path d={qrData.svg.path} fill="#000" />
                 </svg>
-                <div style={{ fontWeight: 600, marginTop: 8 }}>{money(amount, "CZK")}</div>
-                <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>{formatIbanPretty(iban)}</div>
+                <div className="qr-amount">{money(amount, "CZK")}</div>
+                <div className="qr-iban">{formatIbanPretty(iban)}</div>
               </div>
             ) : (
-              <p style={{ textAlign: "center", marginTop: 16, opacity: 0.7 }}>
+              <p className="qr-note">
                 Enter an amount to generate the QR code.
               </p>
             )}

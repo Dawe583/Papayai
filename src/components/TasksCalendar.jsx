@@ -327,7 +327,7 @@ export default function TasksCalendar({
                   <FileText
                     size={17}
                     aria-hidden="true"
-                    style={{ color: "var(--danger)", flexShrink: 0 }}
+                    className="tc-danger"
                   />
                   <span className="app-list-main record-row__grid record-row__grid--invoice">
                     <span className="record-row__name">{title}</span>
