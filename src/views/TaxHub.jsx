@@ -207,7 +207,7 @@ function TaxHubForUser({ userId }) {
   <section className="app-section" aria-labelledby="taxhub-reserve-title">
     <div className="app-section-head">
       <h2 id="taxhub-reserve-title">
-        <Landmark size={20} aria-hidden="true" /> Tax Reserve & Spendable Cash
+        <Landmark size={20} aria-hidden="true" /> Tax Reserve &amp; Spendable Cash
       </h2>
     </div>
     <Card subtitle={danovySouhrn.year + " - " + danovySouhrn.modeHint}>
