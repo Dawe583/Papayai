@@ -735,6 +735,7 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
         palette={appearance.palette}
         onThemeChange={onSetThemeChoice}
         onPaletteChange={onSetPalette}
+        sync={{ syncing, pendingCount, syncError, online, lastSyncedAt }}
       />
       <CommandPalette
         open={cmdkOpen}

@@ -65,3 +65,43 @@ test("role=status pro screen reader + detail v aria-label", async () => {
   assert.equal(el.getAttribute("role"), "status");
   assert.ok((el.getAttribute("aria-label") || "").includes("waiting to sync"));
 });
+
+test("MenuSheet renderuje sync status v footeru kdyz dostane sync prop", async () => {
+  const MenuSheet = (await import("../test-compiled/components/MenuSheet.js")).default;
+  const { container } = await renderInto(MenuSheet, {
+    open: true,
+    onClose: () => {},
+    route: "dashboard",
+    activeTitle: "Dashboard",
+    onGo: () => {},
+    sections: [],
+    counts: {},
+    themeChoice: "dark",
+    palette: "cupertino",
+    onThemeChange: () => {},
+    onPaletteChange: () => {},
+    sync: { syncing: false, pendingCount: 3, syncError: "", online: true, lastSyncedAt: null },
+  }, React, createRoot, act);
+  const el = container.querySelector(".sync-status");
+  assert.ok(el, "sync indikator v menu sheetu");
+  assert.ok(el.textContent.includes("3 pending"), el.textContent);
+  assert.equal(el.getAttribute("data-tone"), "pending");
+});
+
+test("MenuSheet bez sync prop zadny indikator - zpetna kompatibilita", async () => {
+  const MenuSheet = (await import("../test-compiled/components/MenuSheet.js")).default;
+  const { container } = await renderInto(MenuSheet, {
+    open: true,
+    onClose: () => {},
+    route: "dashboard",
+    activeTitle: "Dashboard",
+    onGo: () => {},
+    sections: [],
+    counts: {},
+    themeChoice: "dark",
+    palette: "cupertino",
+    onThemeChange: () => {},
+    onPaletteChange: () => {},
+  }, React, createRoot, act);
+  assert.equal(container.querySelector(".sync-status"), null);
+});

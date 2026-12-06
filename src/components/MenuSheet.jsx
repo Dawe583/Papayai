@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Monitor, Moon, Search, Sun, X } from "lucide-react";
 import { PALETTES, resolveMode, writeAppearance } from "../themeData";
 import { lockScroll } from "../data/scrollLock";
+import SyncStatus from "./SyncStatus";
 
 const THEME_OPTIONS = [
   { key: "dark", label: "Dark", icon: Moon },
@@ -24,6 +25,7 @@ export default function MenuSheet({
   palette = "cupertino",
   onThemeChange,
   onPaletteChange,
+  sync = null,
 }) {
   const [query, setQuery] = useState("");
   const inputRef = useRef(null);
@@ -285,6 +287,11 @@ export default function MenuSheet({
         </div>
 
         <div className="menu-sheet__footer menu-sheet__footer--stacked">
+          {sync ? (
+            <div className="menu-sheet__footer-row menu-sheet__footer-row--sync">
+              <SyncStatus sync={sync} />
+            </div>
+          ) : null}
           <div className="menu-sheet__footer-row">
             <span className="menu-sheet__footer-label">Palette</span>
             <div className="menu-palette-row" role="group" aria-label="Theme palette">
