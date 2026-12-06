@@ -388,7 +388,48 @@ export function buildDemoDataset(today) {
     },
   ];
 
-  return { clients, jobs, invoices, payments, deadlines, promises, subscriptions, contracts, activities };
+  const leads = [
+    {
+      key: "lead-czechpost",
+      jmeno: "Tereza Malá",
+      firma: "Logistika Plus s.r.o.",
+      stav: "meeting",
+      hodnota: 120000,
+      kontakt: "tereza.mala@logplus.example",
+      data: { demo: true, nextContactAt: d(2), nextContactNote: "Představit referenční projekty" },
+    },
+    {
+      key: "lead-hotel",
+      jmeno: "Karel Hrubeš",
+      firma: "Hotel U Jezera",
+      stav: "replied",
+      hodnota: 65000,
+      kontakt: "karel@ujezere.example",
+      data: { demo: true, nextContactAt: d(4), nextContactNote: "Poslat finální nabídku webu" },
+    },
+    {
+      key: "lead-fitness",
+      jmeno: "Marek Vrba",
+      firma: "Fitness Centrum Vrba",
+      stav: "new",
+      hodnota: 30000,
+      data: { demo: true },
+    },
+  ];
+
+  const proposals = [
+    {
+      key: "prop-logistika",
+      nazev: "Intranet pro Logistika Plus",
+      stav: "sent",
+      castka: 120000,
+      klient: null,
+      platnost: d(21),
+      data: { demo: true, nazev: "Intranet pro Logistika Plus", castka: 120000, stav: "sent", platnost: d(21) },
+    },
+  ];
+
+  return { clients, jobs, invoices, payments, deadlines, promises, subscriptions, contracts, activities, leads, proposals };
 }
 
 /* Poradi vln vkladani: nezavisle kolekce napred, pak jobs (potrebuji client
@@ -400,6 +441,8 @@ export const DEMO_LOAD_WAVES = [
   { collection: "deadlines", key: "deadlines" },
   { collection: "promises", key: "promises", refs: { klient: "clientKey" } },
   { collection: "activities", key: "activities", refs: { klient: "clientKey" } },
+  { collection: "leads", key: "leads" },
+  { collection: "proposals", key: "proposals" },
   { collection: "subscriptions", key: "subscriptions" },
   { collection: "jobs", key: "jobs", refs: { klient: "clientKey" } },
   { collection: "contracts", key: "contracts", refs: { klient: "clientKey" } },
