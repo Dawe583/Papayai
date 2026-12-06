@@ -162,8 +162,8 @@ export default function PriceChart({ chart, height = 300 }) {
         <filter id={glowId} x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="2.2" result="blur" />
           <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
+            <feMergeNode {...{ in: "blur" }} />
+            <feMergeNode {...{ in: "SourceGraphic" }} />
           </feMerge>
         </filter>
       </defs>

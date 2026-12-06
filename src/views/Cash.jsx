@@ -2585,7 +2585,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                     className="record-action cash-inline"
                   >
                     <QrCode size={15} aria-hidden="true" />
-                    QR & Invoice
+                    QR &amp; Invoice
                   </button>
                   <button
                     type="button"

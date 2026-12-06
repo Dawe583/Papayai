@@ -1096,7 +1096,7 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
                           }}
                         >
                           <BriefcaseBusiness size={14} aria-hidden="true" />
-                          Convert to Client & Job
+                          Convert to Client &amp; Job
                         </button>
                       ) : (
                         <span className="app-kpi-hint">Imported (read-only)</span>

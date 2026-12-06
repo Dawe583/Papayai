@@ -809,7 +809,7 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
               <div className="bento-card__head">
                 <div>
                   <span className="bento-eyebrow">Pulse</span>
-                  <h2 className="bento-title">Readiness & Runway</h2>
+                  <h2 className="bento-title">Readiness &amp; Runway</h2>
                 </div>
                 <button
                   type="button"

@@ -334,7 +334,7 @@ export default function Settings() {
       <section className="app-section" aria-labelledby="backup-heading">
         <div className="app-section-head">
           <h2 id="backup-heading">
-            <HardDrive size={20} aria-hidden="true" /> Local data & backup
+            <HardDrive size={20} aria-hidden="true" /> Local data &amp; backup
           </h2>
           <span className="app-kpi-hint">{celkemMistnich} active records</span>
         </div>
@@ -432,7 +432,7 @@ export default function Settings() {
       <section className="app-section" aria-labelledby="pwa-runtime-heading">
         <div className="app-section-head">
           <h2 id="pwa-runtime-heading">
-            <ShieldCheck size={20} aria-hidden="true" /> PWA Runtime & Storage
+            <ShieldCheck size={20} aria-hidden="true" /> PWA Runtime &amp; Storage
           </h2>
           <span className="app-kpi-hint">
             {attentionCount > 0 ? attentionCount + " overdue badge" : "Badge clear"}
@@ -478,7 +478,7 @@ export default function Settings() {
       <section className="app-section" aria-labelledby="cloud-sync-heading">
         <div className="app-section-head">
           <h2 id="cloud-sync-heading">
-            <Cloud size={20} aria-hidden="true" /> Cloud Sync & Account
+            <Cloud size={20} aria-hidden="true" /> Cloud Sync &amp; Account
           </h2>
         </div>
         <SupabaseCloudPanel />

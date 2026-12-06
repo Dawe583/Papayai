@@ -359,7 +359,7 @@ function InvoiceQrModalForUser({ invoice, client, onClose, onNotify, userId }) {
 
           <div className="app-card app-card--flat no-print">
             <div className="form-stack">
-              <div className="app-label">Your bank & supplier settings (saved on device)</div>
+              <div className="app-label">Your bank &amp; supplier settings (saved on device)</div>
               <TextField
                 label="Bank IBAN"
                 placeholder="CZ65 0800 0000 1920 0014 5399"
