@@ -24,7 +24,7 @@
   top: 0;
   height: 100vh;
   height: 100dvh;
-  overflow-y: auto;
+  overflow: hidden;
   background: var(--glass-bg);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
@@ -71,6 +71,10 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .app-sidebar__group {
@@ -82,7 +86,7 @@
 /* SyncStatus - trvaly indikator synchronizace v patice sidebaru. Klidny
    ink-on-paper: mala tecka + label, semanticka barva jen v teckce. */
 .sync-status {
-  margin-top: auto;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 8px;
