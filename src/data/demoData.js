@@ -72,7 +72,7 @@ export function buildDemoDataset(today) {
       faze: 4,
       cena: 85000,
       clientKey: "cli-ateso",
-      deadline: d(14),
+      termin: d(14),
       zaloha: 25000,
       data: { demo: true, popis: "Kompletni redesign korporatniho webu" },
     },
@@ -82,7 +82,7 @@ export function buildDemoDataset(today) {
       faze: 2,
       cena: 45000,
       clientKey: "cli-kavarna",
-      deadline: d(30),
+      termin: d(30),
       data: { demo: true, popis: "Nabidka na eshop s rozvozem" },
     },
     {
@@ -91,7 +91,7 @@ export function buildDemoDataset(today) {
       faze: 6,
       cena: 28000,
       clientKey: "cli-martin",
-      deadline: d(-8),
+      termin: d(-8),
       data: { demo: true, popis: "Osobni portfolio - dokonceno a zaplaceno" },
     },
     {
@@ -100,7 +100,7 @@ export function buildDemoDataset(today) {
       faze: 5,
       cena: 35000,
       clientKey: "cli-ateso",
-      deadline: d(7),
+      termin: d(7),
       data: { demo: true, popis: "Migrace backendu na Firebase" },
     },
   ];
@@ -266,26 +266,33 @@ export function buildDemoDataset(today) {
     },
   ];
 
-  const tasks = [
+  const deadlines = [
     {
       key: "task-homepage",
-      nazev: "Odeslat návrh homepage Ateso",
+      text: "Odeslat návrh homepage Ateso",
       deadline: d(2),
-      stav: "open",
+      hotovo: false,
       data: { demo: true },
     },
     {
       key: "task-uctarni",
-      nazev: "Připravit podklady pro účetní",
+      text: "Připravit podklady pro účetní",
       deadline: d(5),
-      stav: "open",
+      hotovo: false,
       data: { demo: true },
     },
     {
-      key: "task-deploy",
-      nazev: "Deploy migrace na staging",
+      key: "task-dph",
+      text: "Přiznání k DPH - kontrolní hlášení",
       deadline: d(-1),
-      stav: "open",
+      hotovo: true,
+      data: { demo: true },
+    },
+    {
+      key: "task-eshop-wireframe",
+      text: "Wireframe e-shopu pro kavárnu",
+      deadline: d(-4),
+      hotovo: true,
       data: { demo: true },
     },
   ];
@@ -327,7 +334,61 @@ export function buildDemoDataset(today) {
     },
   ];
 
-  return { clients, jobs, invoices, payments, tasks, subscriptions, contracts };
+  const promises = [
+    {
+      key: "prom-ateso-report",
+      co: "Poslat týdenní status report redesignu",
+      termin: d(-2),
+      splneno: true,
+      clientKey: "cli-ateso",
+      data: { demo: true },
+    },
+    {
+      key: "prom-kavarna-nabidka",
+      co: "Dodat cenovou nabídku na e-shop",
+      termin: d(3),
+      splneno: false,
+      clientKey: "cli-kavarna",
+      data: { demo: true },
+    },
+  ];
+
+  const activities = [
+    {
+      key: "act-pay-zaloha",
+      typ: "payment_received",
+      text: "Záloha ZAL 2026/001 zaplacena - CZK 25,000",
+      datum: d(-10),
+      clientKey: "cli-ateso",
+      data: { demo: true },
+    },
+    {
+      key: "act-inv-final",
+      typ: "invoice_created",
+      text: "Faktura 2026/014 vystavena - CZK 28,000",
+      datum: d(-12),
+      clientKey: "cli-martin",
+      data: { demo: true },
+    },
+    {
+      key: "act-pay-portfolio",
+      typ: "payment_received",
+      text: "Faktura 2026/014 zaplacena - CZK 28,000",
+      datum: d(-6),
+      clientKey: "cli-martin",
+      data: { demo: true },
+    },
+    {
+      key: "act-inv-kavarna",
+      typ: "invoice_created",
+      text: "Faktura 2026/011 vystavena - CZK 15,000",
+      datum: d(-20),
+      clientKey: "cli-kavarna",
+      data: { demo: true },
+    },
+  ];
+
+  return { clients, jobs, invoices, payments, deadlines, promises, subscriptions, contracts, activities };
 }
 
 /* Poradi vln vkladani: nezavisle kolekce napred, pak jobs (potrebuji client
@@ -336,7 +397,9 @@ export function buildDemoDataset(today) {
    z vysledku addRecords (vraci vytvorene zaznamy ve stejnem poradi). */
 export const DEMO_LOAD_WAVES = [
   { collection: "clients", key: "clients" },
-  { collection: "tasks", key: "tasks" },
+  { collection: "deadlines", key: "deadlines" },
+  { collection: "promises", key: "promises", refs: { klient: "clientKey" } },
+  { collection: "activities", key: "activities", refs: { klient: "clientKey" } },
   { collection: "subscriptions", key: "subscriptions" },
   { collection: "jobs", key: "jobs", refs: { klient: "clientKey" } },
   { collection: "contracts", key: "contracts", refs: { klient: "clientKey" } },
