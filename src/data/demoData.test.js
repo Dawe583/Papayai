@@ -139,3 +139,53 @@ test("DEMO_LOAD_WAVES: poradi respektuje zavislosti", () => {
   assert.ok(order.indexOf("jobs") < order.indexOf("invoices"), "joby pred fakturami");
   assert.ok(order.indexOf("invoices") < order.indexOf("payments"), "faktury pred platbami");
 });
+test("DEMO_LOAD_WAVES: kazdy wave key existuje v datasetu - zadna fantomova kolekce", () => {
+  /* Regresni invariant za bug 2026-12: dataset cpal ukoly do pole `tasks`,
+     ale aplikace cte kolekci `deadlines` - zaznamy se nahrabaly, ale nikdy
+     se nezobrazily. Kazdy wave key MUSI mit v datasetu neprazdne pole. */
+  const ds = buildDemoDataset("2026-01-15");
+  for (const wave of DEMO_LOAD_WAVES) {
+    const rows = ds[wave.key];
+    assert.ok(Array.isArray(rows), "dataset neni pole pro wave key: " + wave.key);
+    assert.ok(rows.length > 0, "prazdne pole pro wave key: " + wave.key + " - vlna nic nevlozi");
+  }
+});
+
+test("DEMO_LOAD_WAVES: kazda vlozena kolekce je wipeable - collectDemoIds ji najde", () => {
+  /* Regresni invariant za bug 2026-12: wipeDemo mel hardcoded seznam kolekci
+     a deadlines/promises/activities/leads/proposals prezily wipe - banner
+     zustal navzdy 'Remove demo data'. Simulace: vloz waves, ptn collectDemoIds
+     nad vsemi kolekcemi musi najit kazdy demo zaznam. */
+  const ds = buildDemoDataset("2026-01-15");
+  const idMap = {};
+  const store = {};
+  for (const wave of DEMO_LOAD_WAVES) {
+    const rows = ds[wave.key] || [];
+    const fields = resolveRecordRefs(rows, wave, idMap);
+    const created = fields.map((f, i) => ({ ...f, id: "id-" + wave.collection + "-" + i, smazano: false }));
+    store[wave.collection] = created;
+    rows.forEach((row, idx) => { idMap[row.key] = created[idx].id; });
+  }
+  // wipe simulace pres VSECHNY kolekce (jako opraveny wipeDemo)
+  const collections = Object.keys(store);
+  const ids = collectDemoIds(store, collections);
+  for (const wave of DEMO_LOAD_WAVES) {
+    const found = (ids[wave.collection] || []).length;
+    const inserted = store[wave.collection].length;
+    assert.equal(
+      found,
+      inserted,
+      "kolekce " + wave.collection + ": collectDemoIds nasel " + found + "/" + inserted + " - wipe by zanechal residue"
+    );
+  }
+});
+
+test("buildDemoDataset: joby pouzivaji kanonicky termin, ne deadline", () => {
+  /* Regresni invariant: kanban, focusScore a timeline ctou `job.termin`.
+     Demo joby s polem `deadline` byly pro ne neviditelne. */
+  const ds = buildDemoDataset("2026-01-15");
+  for (const job of ds.jobs) {
+    assert.ok(job.termin, "job '" + (job.nazev || job.key) + "' neni termin - neviditelny pro kanban/timeline");
+    assert.ok(!("deadline" in job), "job '" + (job.nazev || job.key) + "' ma mrtve pole deadline");
+  }
+});
