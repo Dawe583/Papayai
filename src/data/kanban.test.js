@@ -283,6 +283,32 @@ test("jobAutoAdvancePatch advances job to Paid only when all linked invoices are
     { id: "i5", zakazka: "j2", stav: "unpaid" },
   ];
   assert.deepEqual(jobAutoAdvancePatch(job, mixed), { faze: 6 });
+
+  /* Vlna 43 regression: ZAPLNENA ZALOHA sama o sobe NESMI posunout zakazku
+     do Paid - zaloha znamena zahajeni prace, ne dokonceni. Jinak zakazka
+     skoci do Paid jeste pred zahajenim. */
+  const depositOnly = [
+    { id: "i6", zakazka: "j1", stav: "paid", data: { deposit: true } },
+  ];
+  assert.equal(
+    jobAutoAdvancePatch(job, depositOnly),
+    null,
+    "zaplacena zaloha nesmi posunout zakazku do Paid"
+  );
+
+  /* Zaloha + finalni faktura obe zaplacene - posun povolen (finalni existuje). */
+  const depositPlusFinal = [
+    ...depositOnly,
+    { id: "i7", zakazka: "j1", stav: "paid" },
+  ];
+  assert.deepEqual(jobAutoAdvancePatch(job, depositPlusFinal), { faze: 6 });
+
+  /* Zaloha zaplacena, finalni jeste ne - zadny posun. */
+  const depositPaidFinalUnpaid = [
+    ...depositOnly,
+    { id: "i8", zakazka: "j1", stav: "sent" },
+  ];
+  assert.equal(jobAutoAdvancePatch(job, depositPaidFinalUnpaid), null);
 });
 
 test("wipLimitStatus reports ok under limit, at-limit at exactly the limit, over-limit with violation", () => {
