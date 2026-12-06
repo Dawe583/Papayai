@@ -22,7 +22,7 @@ Je to APP, ne site. Uzivatel tu travi hodiny denne. Data jsou hlavni, chrome tic
 ## Co se NECHYBEJNE necha
 - Multi-theme system (palety, surfaces, corners, density, fonts) - je to feature.
 - Skeuo surface jako default - ale zticha.
-- MUI komponenty - bridge tema sjednoti rec, ne prepisujeme na custom.
+- ~~MUI komponenty~~ MUI bylo 5. 12. kompletne odstraneno (vlastni ui/ primitivy). Tato polozka je historicka.
 - Radialni gradient pozadi (velmi jemny) - to je brand, ne slop blob.
 
 ## Pass poradi (podle treatment.md)
