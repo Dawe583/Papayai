@@ -157,6 +157,34 @@ export function buildDemoDataset(today) {
       contractKey: "con-ateso-retainer",
       data: { demo: true, popis: "Měsíční retainer - údržba" },
     },
+    /* Starsi zaplacene faktury: cash flow graf a trendove widgety potrebuji
+       historii pres tydny/mesice, jinak demo vypada prazdne. Ke kazde parujici
+       platba - osiroma platba by v integrity reportu vypadala jako problem. */
+    {
+      key: "inv-retainer-predchozi",
+      cislo: "2026/009",
+      stav: "paid",
+      mena: "CZK",
+      castka: 8000,
+      vystaveno: d(-35),
+      splatnost: d(-21),
+      zaplaceno: d(-33),
+      clientKey: "cli-ateso",
+      data: { demo: true, popis: "Měsíční retainer - údržba" },
+    },
+    {
+      key: "inv-web-milestone",
+      cislo: "2026/007",
+      stav: "paid",
+      mena: "CZK",
+      castka: 40000,
+      vystaveno: d(-48),
+      splatnost: d(-34),
+      zaplaceno: d(-36),
+      clientKey: "cli-ateso",
+      jobKey: "job-web-ateso",
+      data: { demo: true, popis: "Milestone 1 - analýza a wireframes" },
+    },
   ];
 
   const payments = [
@@ -174,6 +202,56 @@ export function buildDemoDataset(today) {
       zaplaceno: d(-5),
       popis: "Portfolio Martin Dvořák - finální",
       invoiceKey: "inv-portfolio-final",
+      data: { demo: true },
+    },
+    {
+      key: "pay-retainer-predchozi",
+      castka: 8000,
+      zaplaceno: d(-33),
+      popis: "Retainer Ateso - listopad",
+      invoiceKey: "inv-retainer-predchozi",
+      data: { demo: true },
+    },
+    {
+      key: "pay-web-milestone",
+      castka: 40000,
+      zaplaceno: d(-36),
+      popis: "Milestone 1 - redesign webu Ateso",
+      invoiceKey: "inv-web-milestone",
+      data: { demo: true },
+    },
+    /* Vydaje: bez nich je burn rate nulovy a Runway ring ukazuje "No data".
+       Realisticky freelance mix - software, coworking, hardware. */
+    {
+      key: "pay-figma",
+      castka: 450,
+      zaplaceno: d(-1),
+      popis: "Figma Professional - předplatné",
+      type: "expense",
+      data: { demo: true },
+    },
+    {
+      key: "pay-vercel",
+      castka: 600,
+      zaplaceno: d(0),
+      popis: "Vercel Pro - hosting",
+      type: "expense",
+      data: { demo: true },
+    },
+    {
+      key: "pay-cowork",
+      castka: 3500,
+      zaplaceno: d(-2),
+      popis: "Coworking - měsíční členství",
+      type: "expense",
+      data: { demo: true },
+    },
+    {
+      key: "pay-macbook",
+      castka: 2800,
+      zaplaceno: d(-20),
+      popis: "MacBook - splátka",
+      type: "expense",
       data: { demo: true },
     },
   ];

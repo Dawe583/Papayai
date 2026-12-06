@@ -44,7 +44,12 @@ test("buildDemoDataset: vsechny symbolicke reference resolvuji na existujici key
     if (inv.contractKey) assert.ok(keys.has(inv.contractKey), "invoice contractKey mimo: " + inv.key);
   }
   for (const pay of ds.payments) {
-    assert.ok(keys.has(pay.invoiceKey), "payment invoiceKey mimo: " + pay.key);
+    /* Expense platby (software, coworking) nemaji fakturu - invoiceKey checkujeme
+       jen u prijmovych plateb, ktere ji mit musi (jinak orphan v integrity reportu). */
+    if (pay.type !== "expense") {
+      assert.ok(pay.invoiceKey, "prijmova platba bez invoiceKey: " + pay.key);
+      assert.ok(keys.has(pay.invoiceKey), "payment invoiceKey mimo: " + pay.key);
+    }
   }
 });
 
@@ -52,13 +57,17 @@ test("buildDemoDataset: data jsou relativni k dnesku - demo nestarne", () => {
   const ds = buildDemoDataset(TODAY);
   for (const inv of ds.invoices) {
     assert.ok(inv.vystaveno <= TODAY, "vystaveno v budoucnosti: " + inv.key);
-    assert.ok(inv.vystaveno >= "2026-11-01", "vystaveno prilis stare - demo by vypadalo mrtve: " + inv.key);
+    assert.ok(inv.vystaveno >= "2026-09-20", "vystaveno prilis stare - i historie ma zustat v aktualnim kvartalu: " + inv.key);
   }
   /* Jedna faktura musi byt po splatnosti (overdue signal v UI), jedna zaplacena. */
   const overdue = ds.invoices.filter((i) => i.stav !== "paid" && i.splatnost < TODAY);
   const paid = ds.invoices.filter((i) => i.stav === "paid");
   assert.ok(overdue.length >= 1, "chybi overdue faktura - aging widget by byl prazdny");
   assert.ok(paid.length >= 1, "chybi zaplacena faktura");
+  /* Vydaje v aktualnim mesici: bez nich je burn nulovy a Runway ring v demu
+     ukazuje "No data" - demo by nepredvedlo vsechny tri metriky. */
+  const expenses = ds.payments.filter((p) => p.type === "expense" && p.zaplaceno >= TODAY.slice(0, 8) + "01");
+  assert.ok(expenses.length >= 2, "chybi vydaje v aktualnim mesici - runway bude prazdny");
 });
 
 test("buildDemoDataset: zaplacene faktury maji parujici platby stejne castky", () => {
