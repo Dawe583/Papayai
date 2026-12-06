@@ -27,7 +27,15 @@ import { readCompanyProfile } from "../data/companyProfile.js";
 import { buildFollowUpQueue } from "../data/growth";
 import { money } from "../data/crypto";
 import { invoiceAging, invoicesDueSoon , promisesDueSignal } from "../data/finance";
+import {
+  buildDemoDataset,
+  resolveRecordRefs,
+  collectDemoIds,
+  countDemoRecords,
+  DEMO_LOAD_WAVES,
+} from "../data/demoData";
 import { unbilledJobsQueue } from "../data/timeBilling";
+import { localDate } from "../data/records";
 import { fetchFiatRates } from "../data/fiat";
 import { useCryptoRates, useMarkets } from "../data/marketHooks";
 import { readHoldings } from "../data/portfolio";
@@ -265,7 +273,7 @@ export default function Dashboard(props) {
 }
 
 function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
-  const { data } = useStore();
+  const { data, addRecords, removeRecord, notify } = useStore();
   const [layout, setLayout] = useState(readBentoLayout);
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const customizeRef = useRef(null);
@@ -282,6 +290,38 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
     useCryptoRates(hasHoldings && layout.crypto);
   const ratesProblem = Boolean(ratesError);
   const { markets, loading: marketsLoading } = useMarkets(60000, hasHoldings);
+
+  /* Demo data: jedno tlacitko v empty state naplni prazdny workspace
+     realistickym datasetem (vsechny zaznamy data.demo=true). Vlnite vkladani,
+     protoze store generuje vlastni id - symbolicke klice se mapuji na realna
+     id z vysledku addRecords. Wipe maze PRESNE demo zaznamy, realna data se
+     nedotkne. */
+  const demoCount = countDemoRecords(data);
+  const loadDemo = useCallback(() => {
+    const ds = buildDemoDataset(localDate());
+    const idMap = {};
+    for (const wave of DEMO_LOAD_WAVES) {
+      const rows = ds[wave.key] || [];
+      if (rows.length === 0) continue;
+      const fields = resolveRecordRefs(rows, wave, idMap);
+      const created = addRecords(wave.collection, fields);
+      rows.forEach((row, idx) => {
+        if (created[idx] && created[idx].id) idMap[row.key] = created[idx].id;
+      });
+    }
+    notify("Demo data loaded - explore the app, then remove them anytime from Dashboard.", "success");
+  }, [addRecords, notify]);
+  const wipeDemo = useCallback(() => {
+    const collections = ["payments", "invoices", "contracts", "jobs", "tasks", "subscriptions", "clients"];
+    const ids = collectDemoIds(data, collections);
+    let removed = 0;
+    for (const col of collections) {
+      for (const id of ids[col] || []) {
+        if (removeRecord(col, id, { silent: true })) removed += 1;
+      }
+    }
+    notify(removed > 0 ? "Demo data removed (" + removed + " records)." : "No demo data found.", removed > 0 ? "success" : "info");
+  }, [data, removeRecord, notify]);
 
   const navigate = useCallback(
     (screen, intent = null) => {
@@ -682,6 +722,20 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
         </div>
       </div>
 
+      {demoCount > 0 ? (
+        <section className="app-section">
+          <div className="demo-banner" role="status">
+            <span className="demo-banner__dot" aria-hidden="true" />
+            <span className="demo-banner__text">
+              Demo data active in this workspace - charts and views show sample records.
+            </span>
+            <button type="button" className="demo-banner__btn" onClick={wipeDemo}>
+              Remove demo data
+            </button>
+          </div>
+        </section>
+      ) : null}
+
       {prazdno ? (
         <section className="app-section bento-empty-banner">
           <div className="app-empty app-empty--cta">
@@ -707,6 +761,14 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
                 onClick={() => navigate("tasks", { type: "newTask" })}
               >
                 <span>Open Tasks</span>
+              </button>
+              <button
+                type="button"
+                className="app-cta-btn app-cta-btn--ghost"
+                onClick={loadDemo}
+                title="Fill the workspace with realistic sample data - removable anytime"
+              >
+                <span>Try demo data</span>
               </button>
             </div>
           </div>

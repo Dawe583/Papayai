@@ -832,7 +832,7 @@ export function StoreProvider({ children }) {
     return true;
   };
 
-  const removeRecord = (collection, id) => {
+  const removeRecord = (collection, id, options = {}) => {
     if (!existuje(collection, id)) return false;
     const currentRecord = (dataRef.current[collection] || []).find((row) => row && row.id === id);
     if (shouldBlockLeadMutation(collection, currentRecord)) return false;
@@ -841,7 +841,9 @@ export function StoreProvider({ children }) {
     const deletedRow = nextRows.find((r) => r && r.id === id) || null;
     zapsat(collection, (rows) => softDeleteRecord(rows, id));
     if (deletedRow) queueMutation(collection, "remove", deletedRow);
-    notify(LABELS[collection] + " deleted", "success");
+    /* options.silent pro davkove mazani (demo wipe): bez nej by 20+ zaznamu
+       vypadlo 20+ toastu a prebil bychom summary toast hlavni akce. */
+    if (!options || options.silent !== true) notify(LABELS[collection] + " deleted", "success");
     return true;
   };
 

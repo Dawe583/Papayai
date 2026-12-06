@@ -1,0 +1,308 @@
+/* Demo dataset pro prazdny workspace: jedno tlacitko naplni aplikaci
+   realistickymi daty ceskeho freelancera, aby sly prozkoumat grafy, kanban,
+   cash flow i fakturace. Bezpečnostni invarianty:
+
+   1. Viditelne jen kdyz je workspace PRAZDNY (zadne riziko pro realna data).
+   2. Kazdy zaznam nese data.demo === true - wipe odstrani PRESNE tyto zaznamy,
+      cizí (realna) data se nikdy nedotkne.
+   3. Data jsou vzdy relativni k "dnes" - demo nestárne.
+
+   Vazby (zakazka/klient/faktura) se resi az pri vkladani, protoze store
+   generuje vlastni id - builder proto vraci zaznamy se SYMBOLICKYMI klici
+   (key) a loader je premapuje na realna id ve vlnach. */
+
+export const DEMO_FLAG = "demo";
+
+function isoOffset(today, offsetDays) {
+  const dt = new Date(today + "T12:00:00");
+  dt.setDate(dt.getDate() + offsetDays);
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, "0");
+  const d = String(dt.getDate()).padStart(2, "0");
+  return y + "-" + m + "-" + d;
+}
+
+export function isDemoRecord(rec) {
+  return Boolean(rec && rec.data && rec.data[DEMO_FLAG] === true);
+}
+
+/* Vraci { clients, jobs, invoices, payments, tasks, subscriptions, contracts }
+   kde kazdy radek ma navic polozku key pro symbolicke reference:
+   job.clientKey, invoice.jobKey/clientKey, payment.invoiceKey.
+   today = "YYYY-MM-DD". */
+export function buildDemoDataset(today) {
+  const d = (offset) => isoOffset(today, offset);
+
+  const clients = [
+    {
+      key: "cli-ateso",
+      jmeno: "Ateso Systems s.r.o.",
+      email: "invoices@ateso.example",
+      telefon: "+420 777 111 222",
+      data: { demo: true, poznamka: "Retainer klient - mesicni udrzba" },
+    },
+    {
+      key: "cli-kavarna",
+      jmeno: "Kavárna U Lišky",
+      email: "majitel@ulisky.example",
+      data: { demo: true },
+    },
+    {
+      key: "cli-martin",
+      jmeno: "Martin Dvořák",
+      email: "martin.dvorak@example.com",
+      data: { demo: true },
+    },
+  ];
+
+  const jobs = [
+    {
+      key: "job-web-ateso",
+      nazev: "Redesign webu Ateso",
+      faze: 4,
+      cena: 85000,
+      clientKey: "cli-ateso",
+      deadline: d(14),
+      zaloha: 25000,
+      data: { demo: true, popis: "Kompletni redesign korporatniho webu" },
+    },
+    {
+      key: "job-eshop-kavarna",
+      nazev: "E-shop pro kavárnu",
+      faze: 2,
+      cena: 45000,
+      clientKey: "cli-kavarna",
+      deadline: d(30),
+      data: { demo: true, popis: "Nabidka na eshop s rozvozem" },
+    },
+    {
+      key: "job-portfolio-martin",
+      nazev: "Portfolio Martin Dvořák",
+      faze: 6,
+      cena: 28000,
+      clientKey: "cli-martin",
+      deadline: d(-8),
+      data: { demo: true, popis: "Osobni portfolio - dokonceno a zaplaceno" },
+    },
+    {
+      key: "job-migrace-ateso",
+      nazev: "Firebase migrace Ateso",
+      faze: 5,
+      cena: 35000,
+      clientKey: "cli-ateso",
+      deadline: d(7),
+      data: { demo: true, popis: "Migrace backendu na Firebase" },
+    },
+  ];
+
+  const invoices = [
+    {
+      key: "inv-zaloha-ateso",
+      cislo: "ZAL 2026/001",
+      stav: "paid",
+      mena: "CZK",
+      castka: 25000,
+      vystaveno: d(-24),
+      splatnost: d(-10),
+      zaplaceno: d(-10),
+      clientKey: "cli-ateso",
+      jobKey: "job-web-ateso",
+      data: { demo: true, deposit: true, popis: "Záloha na redesign webu" },
+    },
+    {
+      key: "inv-portfolio-final",
+      cislo: "2026/014",
+      stav: "paid",
+      mena: "CZK",
+      castka: 28000,
+      vystaveno: d(-12),
+      splatnost: d(2),
+      zaplaceno: d(-5),
+      clientKey: "cli-martin",
+      jobKey: "job-portfolio-martin",
+      data: { demo: true, popis: "Finální faktura - portfolio" },
+    },
+    {
+      key: "inv-migrace-dilci",
+      cislo: "2026/015",
+      stav: "sent",
+      mena: "CZK",
+      castka: 20000,
+      vystaveno: d(-3),
+      splatnost: d(11),
+      clientKey: "cli-ateso",
+      jobKey: "job-migrace-ateso",
+      data: { demo: true, popis: "Dílčí splátka - migrace" },
+    },
+    {
+      key: "inv-konzultace-kavarna",
+      cislo: "2026/011",
+      stav: "sent",
+      mena: "CZK",
+      castka: 15000,
+      vystaveno: d(-20),
+      splatnost: d(-6),
+      clientKey: "cli-kavarna",
+      data: { demo: true, popis: "Konzultace a audit webu" },
+    },
+    {
+      key: "inv-retainer-ateso",
+      cislo: "2026/016",
+      stav: "sent",
+      mena: "CZK",
+      castka: 8000,
+      vystaveno: d(0),
+      splatnost: d(14),
+      clientKey: "cli-ateso",
+      contractKey: "con-ateso-retainer",
+      data: { demo: true, popis: "Měsíční retainer - údržba" },
+    },
+  ];
+
+  const payments = [
+    {
+      key: "pay-zaloha",
+      castka: 25000,
+      zaplaceno: d(-10),
+      popis: "Záloha redesign webu Ateso",
+      invoiceKey: "inv-zaloha-ateso",
+      data: { demo: true },
+    },
+    {
+      key: "pay-portfolio",
+      castka: 28000,
+      zaplaceno: d(-5),
+      popis: "Portfolio Martin Dvořák - finální",
+      invoiceKey: "inv-portfolio-final",
+      data: { demo: true },
+    },
+  ];
+
+  const tasks = [
+    {
+      key: "task-homepage",
+      nazev: "Odeslat návrh homepage Ateso",
+      deadline: d(2),
+      stav: "open",
+      data: { demo: true },
+    },
+    {
+      key: "task-uctarni",
+      nazev: "Připravit podklady pro účetní",
+      deadline: d(5),
+      stav: "open",
+      data: { demo: true },
+    },
+    {
+      key: "task-deploy",
+      nazev: "Deploy migrace na staging",
+      deadline: d(-1),
+      stav: "open",
+      data: { demo: true },
+    },
+  ];
+
+  const subscriptions = [
+    {
+      key: "sub-figma",
+      nazev: "Figma Professional",
+      castka: 450,
+      interval: "monthly",
+      dalsi: d(9),
+      data: { demo: true },
+    },
+    {
+      key: "sub-vercel",
+      nazev: "Vercel Pro",
+      castka: 600,
+      interval: "monthly",
+      dalsi: d(17),
+      data: { demo: true },
+    },
+  ];
+
+  const contracts = [
+    {
+      key: "con-ateso-retainer",
+      nazev: "Ateso - měsíční údržba",
+      clientKey: "cli-ateso",
+      castka: 8000,
+      cyklus: "monthly",
+      aktivni: true,
+      zacatek: d(-60),
+      data: {
+        demo: true,
+        recurring: true,
+        repeatCycle: "monthly",
+        repeatDay: 1,
+      },
+    },
+  ];
+
+  return { clients, jobs, invoices, payments, tasks, subscriptions, contracts };
+}
+
+/* Poradi vln vkladani: nezavisle kolekce napred, pak jobs (potrebuji client
+   id), pak invoices (potrebuji job+client id), nakonec payments (potrebuji
+   invoice id). Loader v kazde vlne premapuje symbolicke klice na realna id
+   z vysledku addRecords (vraci vytvorene zaznamy ve stejnem poradi). */
+export const DEMO_LOAD_WAVES = [
+  { collection: "clients", key: "clients" },
+  { collection: "tasks", key: "tasks" },
+  { collection: "subscriptions", key: "subscriptions" },
+  { collection: "jobs", key: "jobs", refs: { klient: "clientKey" } },
+  { collection: "contracts", key: "contracts", refs: { klient: "clientKey" } },
+  { collection: "invoices", key: "invoices", refs: { klient: "clientKey", zakazka: "jobKey", smlouva: "contractKey" } },
+  { collection: "payments", key: "payments", nestedRefs: { "data.faktura": "invoiceKey" } },
+];
+
+/* Premapuje symbolicke klice zaznamu na realna id a vrati ciste fields
+   pro addRecords (bez key polozek). idMap: { symbolicKey: realId }. */
+export function resolveRecordRefs(records, wave, idMap) {
+  const refs = wave.refs || {};
+  const nested = wave.nestedRefs || {};
+  return records.map((rec) => {
+    const { key, ...fields } = rec;
+    const out = { ...fields };
+    for (const [field, keyProp] of Object.entries(refs)) {
+      const sym = rec[keyProp];
+      if (sym && idMap[sym]) out[field] = idMap[sym];
+    }
+    for (const [path, keyProp] of Object.entries(nested)) {
+      const sym = rec[keyProp];
+      if (!sym || !idMap[sym]) continue;
+      const [top, sub] = path.split(".");
+      out[top] = { ...(out[top] || {}), [sub]: idMap[sym] };
+    }
+    /* key-props z fields odstranime - nepatri do ulozenych dat. */
+    for (const keyProp of [...Object.values(refs), ...Object.values(nested)]) {
+      delete out[keyProp];
+    }
+    delete out.clientKey;
+    delete out.jobKey;
+    delete out.invoiceKey;
+    delete out.contractKey;
+    return out;
+  });
+}
+
+/* Ids vsech demo zaznamu napric kolekcemi - pro wipe. */
+export function collectDemoIds(data, collections) {
+  const out = {};
+  for (const col of collections) {
+    out[col] = (Array.isArray(data && data[col]) ? data[col] : [])
+      .filter((rec) => isDemoRecord(rec) && rec.id)
+      .map((rec) => rec.id);
+  }
+  return out;
+}
+
+/* Kolik demo zaznamu workspace obsahuje - pro banner. */
+export function countDemoRecords(data) {
+  let total = 0;
+  for (const rows of Object.values(data || {})) {
+    if (!Array.isArray(rows)) continue;
+    total += rows.filter((rec) => isDemoRecord(rec) && !rec.smazano).length;
+  }
+  return total;
+}
