@@ -41,6 +41,7 @@ import {
   readOutbox,
   writeOutbox,
   mergeOutboxEntries,
+  withOutboxLock,
 } from "./supabaseSync";
 import {
   buildLeadConversion,
@@ -358,11 +359,15 @@ export function StoreProvider({ children }) {
           return { ok: false, reason: "unauthenticated" };
         }
 
-        const flushRes = await flushOutbox(client, currentOutbox, {
+        /* Cross-tab lock: dva taby nesmi flushovat stejnou frontu soubezne
+           (create commit az po tombstone by vzkrisil smazany radek).
+           Manualni sync obchazi backoff - uzivatel prave opravil problem. */
+        const flushRes = await withOutboxLock(() => flushOutbox(client, currentOutbox, {
           data: dataRef.current,
           expectedUserId: userId,
           storage,
-        });
+          force: !silent,
+        }));
         if (
           requestEpoch !== scopeEpoch.current ||
           scopeUserId.current !== userId ||
@@ -464,11 +469,12 @@ export function StoreProvider({ children }) {
         }
         if (backfillCount > 0) {
           persistOutbox(backfillBox, storage);
-          const backfillRes = await flushOutbox(client, backfillBox, {
+          const backfillRes = await withOutboxLock(() => flushOutbox(client, backfillBox, {
             data: dataRef.current,
             expectedUserId: userId,
             storage,
-          });
+            force: !silent,
+          }));
           if (
             requestEpoch !== scopeEpoch.current ||
             scopeUserId.current !== userId ||
@@ -572,11 +578,11 @@ export function StoreProvider({ children }) {
         const storage = scopedLocalStorage(userId);
         const box = readOutbox(storage);
         if (box.length === 0) return;
-        const res = await flushOutbox(client, box, {
+        const res = await withOutboxLock(() => flushOutbox(client, box, {
           data: dataRef.current,
           expectedUserId: userId,
           storage,
-        });
+        }));
         if (scopeUserId.current !== userId) return;
         /* Dead-letter polozky zustavaji ve fronte, ale nejsou v remaining
            (preskocily flush) - pocitaji se do pending countu take. */

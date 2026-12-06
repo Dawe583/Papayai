@@ -799,9 +799,44 @@ export function mergeOutboxEntries(stored, pending) {
    sama (issue #54 high). */
 const DEAD_LETTER_ATTEMPT_CAP = 25;
 
+/* Exponential backoff pro poison/outage polozky: kazda dalsi neuspesna
+   polozka dostane nextAttemptAt, takze kratkodoby vypadek serveru pri
+   intenzivni praci nevycerpa 25 pokusu a neposle validni zmenu do
+   dead-letter stavu. Novy uzivatelsky edit stejne polozky backoff resetuje
+   (enqueueOutbox stavi novou polozku z noveho vstupu), manualni sync ho
+   obchazi pres options.force. */
+export const OUTBOX_BACKOFF_BASE_MS = 2000;
+export const OUTBOX_BACKOFF_MAX_MS = 5 * 60 * 1000;
+
+export function outboxBackoffMs(attempts) {
+  const n = Math.max(0, Math.floor(Number(attempts) || 0));
+  return Math.min(OUTBOX_BACKOFF_MAX_MS, OUTBOX_BACKOFF_BASE_MS * 2 ** Math.min(n, 8));
+}
+
 function bumpAttempts(item) {
   if (!item || typeof item !== "object") return item;
   return { ...item, attempts: (Number(item.attempts) || 0) + 1 };
+}
+
+function markAttemptFailure(item, nowMs) {
+  const next = bumpAttempts(item);
+  const attempts = Number(next.attempts) || 0;
+  return { ...next, nextAttemptAt: new Date(nowMs + outboxBackoffMs(attempts)).toISOString() };
+}
+
+export const OUTBOX_LOCK_NAME = "papayai-outbox-flush";
+
+/* Cross-tab serializace flushe pres Web Locks API. Dva taby sdili jednu
+   localStorage frontu; soubezny flush muze commitnout create az po tombstone
+   a vzkrisit smazany radek. Lock je volitelny a injektovatelny - bez
+   Web Locks (starsi browser, node testy) se task spusti primo, protoze
+   upsert/tombstone jsou idempotentni a samotny lock neni korektnostni
+   podminka pro single-tab beh. */
+export async function withOutboxLock(task, options = {}) {
+  if (typeof task !== "function") throw new TypeError("withOutboxLock requires a function");
+  const locks = options.locks ?? (typeof navigator !== "undefined" ? navigator.locks : null);
+  if (!locks || typeof locks.request !== "function") return task();
+  return locks.request(OUTBOX_LOCK_NAME, () => task());
 }
 
 export function isDeadLetter(item) {
@@ -815,8 +850,28 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
   /* Dead-letter polozky se neflusuji - zustanou ve fronte (reconcile je
      neodstrani, protoze nejsou v queue) a vysledek je hlasi v deadLetterCount. */
   const deadLetters = coalesced.filter(isDeadLetter);
-  const queue = coalesced.filter((x) => !isDeadLetter(x));
+  const nowMs =
+    options.now instanceof Date
+      ? options.now.getTime()
+      : Number.isFinite(options.now)
+        ? Number(options.now)
+        : Date.now();
+  /* Backoff gate: polozka s budouci nextAttemptAt se letos nezkousi, ale
+     zustava ve fronte i ve vysledku. options.force ho obchazi (manualni
+     sync uzivatele po oprave serveru). */
+  const queue = [];
+  const backedOff = [];
+  for (const item of coalesced) {
+    if (isDeadLetter(item)) continue;
+    const nextAt = Date.parse((item && item.nextAttemptAt) || "");
+    if (!options.force && Number.isFinite(nextAt) && nextAt > nowMs) backedOff.push(item);
+    else queue.push(item);
+  }
+  const pending = [...backedOff, ...queue];
   if (queue.length === 0) {
+    if (backedOff.length > 0) {
+      return { ok: false, reason: "backoff", flushedCount: 0, remaining: backedOff, errors: [] };
+    }
     return { ok: true, reason: "empty", flushedCount: 0, remaining: [], errors: [] };
   }
   if (!supabaseClient || typeof supabaseClient.from !== "function") {
@@ -824,7 +879,7 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
       ok: false,
       reason: "unconfigured",
       flushedCount: 0,
-      remaining: queue,
+      remaining: pending,
       errors: ["Supabase is not configured."],
     };
   }
@@ -836,7 +891,7 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
       ok: false,
       reason: "user-unverified",
       flushedCount: 0,
-      remaining: queue,
+      remaining: pending,
       errors: [],
     };
   }
@@ -858,7 +913,7 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
       ok: false,
       reason: initialIdentityError,
       flushedCount: 0,
-      remaining: queue,
+      remaining: pending,
       errors: [],
     };
   }
@@ -889,7 +944,7 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
 
   let flushedCount = 0;
   let stopReason = null;
-  const remaining = [];
+  const remaining = [...backedOff];
   const errors = [];
 
   for (let index = 0; index < SYNC_ORDER.length; index += 1) {
@@ -928,13 +983,13 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
           errors.push(table + ": " + (error.message || "remove failed"));
           /* Stejny poison cap jako writes: trvale vadny remove (napr. FK
              restrict) by se jinak retryoval donekonecna (review high #4). */
-          remaining.push(bumpAttempts(item));
+          remaining.push(markAttemptFailure(item, nowMs));
         } else {
           flushedCount += 1;
         }
       } catch (err) {
         errors.push(table + ": " + ((err && err.message) || "network error"));
-        remaining.push(bumpAttempts(item));
+        remaining.push(markAttemptFailure(item, nowMs));
       }
     }
 
@@ -954,7 +1009,7 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
         }
         if (chunk.length === 1) {
           errors.push(table + ": " + (error.message || "upsert failed"));
-          remaining.push(bumpAttempts(chunk[0]));
+          remaining.push(markAttemptFailure(chunk[0], nowMs));
           return false;
         }
         /* Chunk selhal - rozpadnout na single-row upserty, aby jedna poison
@@ -965,13 +1020,13 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
             const { error: singleErr } = await supabaseClient.from(table).upsert([singleRow], { onConflict: "id" });
             if (singleErr) {
               errors.push(table + "/" + item.id + ": " + (singleErr.message || "upsert failed"));
-              remaining.push(bumpAttempts(item));
+              remaining.push(markAttemptFailure(item, nowMs));
             } else {
               flushedCount += 1;
             }
           } catch (singleThrown) {
             errors.push(table + "/" + item.id + ": " + (singleThrown && singleThrown.message || "upsert failed"));
-            remaining.push(bumpAttempts(item));
+            remaining.push(markAttemptFailure(item, nowMs));
           }
         }
         return false;
@@ -981,7 +1036,7 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
           await flushChunk(chunk);
         } catch (err) {
           errors.push(table + ": " + (err && err.message || "upsert failed"));
-          remaining.push(...chunk.map(bumpAttempts));
+          remaining.push(...chunk.map((item) => markAttemptFailure(item, nowMs)));
         }
       }
     }

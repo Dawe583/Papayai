@@ -11,6 +11,11 @@ import {
   enqueueOutbox,
   mergeOutboxEntries,
   flushOutbox,
+  withOutboxLock,
+  outboxBackoffMs,
+  OUTBOX_BACKOFF_BASE_MS,
+  OUTBOX_BACKOFF_MAX_MS,
+  OUTBOX_LOCK_NAME,
   pullAllCollections,
   pullReadOnlyLeads,
 } from "./supabaseSync.js";
@@ -1127,4 +1132,150 @@ test("enqueueOutbox: neznama kolekce se zahodi a numericke id se koalescuje se s
   assert.equal(box.length, 1, "ciselne a stringove id je jedna mutace");
   assert.equal(box[0].key, "jobs:42");
   assert.equal(box[0].record.nazev, "B", "novejsi mutace vyhrava v koalescenci");
+});
+
+test("outboxBackoffMs: roste exponencialne a je capnuty na max", () => {
+  assert.equal(outboxBackoffMs(0), OUTBOX_BACKOFF_BASE_MS);
+  assert.equal(outboxBackoffMs(1), OUTBOX_BACKOFF_BASE_MS * 2);
+  assert.equal(outboxBackoffMs(2), OUTBOX_BACKOFF_BASE_MS * 4);
+  assert.equal(outboxBackoffMs(99), OUTBOX_BACKOFF_MAX_MS);
+});
+
+test("withOutboxLock: serializuje soubezne tasky, kdyz jsou locks dostupne", async () => {
+  const chains = new Map();
+  const locks = {
+    request(name, fn) {
+      const prev = chains.get(name) || Promise.resolve();
+      const run = prev.then(fn, fn);
+      chains.set(name, run.then(() => undefined, () => undefined));
+      return run;
+    },
+  };
+  const events = [];
+  let releaseFirst;
+  const firstGate = new Promise((resolve) => { releaseFirst = resolve; });
+  const first = withOutboxLock(async () => {
+    events.push("a-start");
+    await firstGate;
+    events.push("a-end");
+    return "a";
+  }, { locks });
+  const second = withOutboxLock(async () => {
+    events.push("b-start");
+    events.push("b-end");
+    return "b";
+  }, { locks });
+
+  await Promise.resolve();
+  assert.deepEqual(events, ["a-start"], "druhy task ceka na prvni lock");
+  releaseFirst();
+  assert.deepEqual(await Promise.all([first, second]), ["a", "b"]);
+  assert.deepEqual(events, ["a-start", "a-end", "b-start", "b-end"]);
+});
+
+test("withOutboxLock: bez Web Locks spusti task primo a vrati jeho vysledek", async () => {
+  let calls = 0;
+  const result = await withOutboxLock(async () => {
+    calls += 1;
+    return 42;
+  }, { locks: {} });
+  assert.equal(result, 42);
+  assert.equal(calls, 1);
+  assert.equal(OUTBOX_LOCK_NAME, "papayai-outbox-flush");
+});
+
+test("flushOutbox: polozka v backoffu se neodesle, zustane ve fronte a vraci reason backoff", async () => {
+  const storage = memoryStorage();
+  let upserts = 0;
+  const client = {
+    auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
+    from: () => ({ upsert: async () => { upserts += 1; return { error: null }; } }),
+  };
+  const queue = enqueueOutbox([], {
+    collection: "notes", id: "n-1", op: "create", record: { id: "n-1", text: "x" },
+  }).map((x) => ({ ...x, attempts: 2, nextAttemptAt: "2026-01-01T00:05:00.000Z" }));
+  writeOutbox(queue, storage);
+
+  const res = await flushOutbox(client, queue, {
+    storage, expectedUserId: "u-1", now: new Date("2026-01-01T00:00:00Z"),
+  });
+  assert.equal(res.ok, false);
+  assert.equal(res.reason, "backoff");
+  assert.equal(res.flushedCount, 0);
+  assert.equal(res.remaining.length, 1);
+  assert.equal(upserts, 0);
+  assert.equal(readOutbox(storage).length, 1, "backoff polozka se z fronty neodstrani");
+
+  const forced = await flushOutbox(client, queue, {
+    storage, expectedUserId: "u-1", now: new Date("2026-01-01T00:00:00Z"), force: true,
+  });
+  assert.equal(forced.ok, true, "manualni sync backoff obchazi");
+  assert.equal(upserts, 1);
+  assert.deepEqual(readOutbox(storage), []);
+});
+
+test("flushOutbox: ready polozka se flushne i kdyz jina ceka v backoffu", async () => {
+  const storage = memoryStorage();
+  const sent = [];
+  const client = {
+    auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
+    from: () => ({ upsert: async (rows) => { sent.push(...rows.map((r) => r.id)); return { error: null }; } }),
+  };
+  let queue = enqueueOutbox([], {
+    collection: "notes", id: "ready", op: "create", record: { id: "ready", text: "a" },
+  });
+  queue = enqueueOutbox(queue, {
+    collection: "notes", id: "waiting", op: "create", record: { id: "waiting", text: "b" },
+  }).map((x) => (x.id === "waiting" ? { ...x, attempts: 1, nextAttemptAt: "2026-01-01T01:00:00.000Z" } : x));
+  writeOutbox(queue, storage);
+
+  const res = await flushOutbox(client, queue, {
+    storage, expectedUserId: "u-1", now: new Date("2026-01-01T00:00:00Z"),
+  });
+  assert.deepEqual(sent, ["ready"]);
+  assert.equal(res.flushedCount, 1);
+  assert.equal(res.remaining.length, 1);
+  assert.equal(res.remaining[0].id, "waiting");
+  assert.equal(readOutbox(storage).length, 1);
+});
+
+test("flushOutbox: selhani nastavi nextAttemptAt a dalsi pokus ma vetsi backoff", async () => {
+  const storage = memoryStorage();
+  const now = new Date("2026-01-01T00:00:00Z");
+  const failing = {
+    auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
+    from: () => ({ upsert: async () => ({ error: new Error("down") }) }),
+  };
+  const queue = enqueueOutbox([], {
+    collection: "notes", id: "n-1", op: "create", record: { id: "n-1", text: "x" },
+  });
+
+  const first = await flushOutbox(failing, queue, { storage, expectedUserId: "u-1", now });
+  assert.equal(first.remaining[0].attempts, 1);
+  const firstAt = Date.parse(first.remaining[0].nextAttemptAt);
+  assert.equal(firstAt, now.getTime() + outboxBackoffMs(1));
+
+  const stillWaiting = await flushOutbox(failing, first.remaining, {
+    storage, expectedUserId: "u-1", now,
+  });
+  assert.equal(stillWaiting.reason, "backoff");
+
+  const later = await flushOutbox(failing, first.remaining, {
+    storage, expectedUserId: "u-1", now: new Date(firstAt),
+  });
+  assert.equal(later.remaining[0].attempts, 2);
+  assert.ok(Date.parse(later.remaining[0].nextAttemptAt) > firstAt);
+});
+
+test("enqueueOutbox: novy edit stejne polozky resetuje backoff", () => {
+  const failed = enqueueOutbox([], {
+    collection: "notes", id: "n-1", op: "update", record: { id: "n-1", text: "v1" },
+  }).map((x) => ({ ...x, attempts: 3, nextAttemptAt: "2026-01-01T00:10:00.000Z" }));
+  const next = enqueueOutbox(failed, {
+    collection: "notes", id: "n-1", op: "update", record: { id: "n-1", text: "v2" },
+  });
+  assert.equal(next.length, 1);
+  assert.equal(next[0].attempts, undefined);
+  assert.equal(next[0].nextAttemptAt, undefined);
+  assert.equal(next[0].record.text, "v2");
 });
