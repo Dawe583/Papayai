@@ -242,10 +242,10 @@ test("deriveMetrics: values are the three score functions", () => {
 
 test("deriveMetrics: focus hint follows the 34 and 67 thresholds", () => {
   const hint = (jobs) => deriveMetrics({ jobs }).focus.hint;
-  assert.equal(hint([{ faze: 5 }, { faze: 5 }, { faze: 1 }]), "Most work delivered");
-  assert.equal(hint([{ faze: 5 }, { faze: 1 }]), "Work in progress");
-  assert.equal(hint([{ faze: 5 }, { faze: 1 }, { faze: 1 }]), "Pipeline loading");
-  assert.equal(hint([{ faze: 1 }]), "Pipeline loading");
+  assert.equal(hint([{ faze: 5 }, { faze: 5 }, { faze: 1 }]), "Mostly delivered");
+  assert.equal(hint([{ faze: 5 }, { faze: 1 }]), "In progress");
+  assert.equal(hint([{ faze: 5 }, { faze: 1 }, { faze: 1 }]), "Loading");
+  assert.equal(hint([{ faze: 1 }]), "Loading");
 });
 
 test("deriveMetrics: strain hint follows the 34 and 67 thresholds", () => {
@@ -257,7 +257,7 @@ test("deriveMetrics: strain hint follows the 34 and 67 thresholds", () => {
         { amount: expense, type: "expense", date },
       ],
     }).strain.hint;
-  assert.equal(hint(0, 100), "Heavy outflow");
+  assert.equal(hint(0, 100), "Heavy");
   assert.equal(hint(100, 100), "Steady load");
   assert.equal(hint(100, 0), "Light load");
 });
@@ -278,5 +278,5 @@ test("deriveMetrics: runway hint follows the 25 and 50 thresholds", () => {
 test("deriveMetrics: a real zero keeps its band and is not shown as No data", () => {
   const m = deriveMetrics({ jobs: [{ faze: 1 }] });
   assert.equal(m.focus.value, 0);
-  assert.equal(m.focus.hint, "Pipeline loading");
+  assert.equal(m.focus.hint, "Loading");
 });

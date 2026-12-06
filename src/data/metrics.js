@@ -137,14 +137,14 @@ export function runwayScore(data) {
    temy (tmava i svetla) prepnou same a do kodu se nedostane nova barva. */
 function focusBand(value) {
   if (value === null) return { hint: "No data", color: "var(--track)" };
-  if (value >= 67) return { hint: "Most work delivered", color: "var(--accent-lime)" };
-  if (value >= 34) return { hint: "Work in progress", color: "var(--warning)" };
-  return { hint: "Pipeline loading", color: "var(--danger)" };
+  if (value >= 67) return { hint: "Mostly delivered", color: "var(--accent-lime)" };
+  if (value >= 34) return { hint: "In progress", color: "var(--warning)" };
+  return { hint: "Loading", color: "var(--danger)" };
 }
 
 function strainBand(value) {
   if (value === null) return { hint: "No data", color: "var(--track)" };
-  if (value >= 67) return { hint: "Heavy outflow", color: "var(--danger)" };
+  if (value >= 67) return { hint: "Heavy", color: "var(--danger)" };
   if (value >= 34) return { hint: "Steady load", color: "var(--accent-violet)" };
   return { hint: "Light load", color: "var(--accent-cyan)" };
 }

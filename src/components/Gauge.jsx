@@ -69,14 +69,14 @@ export default function Gauge({ value, max = 100, label, color, hint, size }) {
           {display}
         </div>
         {label ? <div className="gauge-label">{label}</div> : null}
-        {/* Bez dat hint "No data" zamlcujeme - hodnota samotna uz "No data"
-            ukazuje a trojice gauge by jinak opakovala totéz 6x (design review). */}
-        {hint && hasData ? (
-          /* Hint se lame na dva radky uvnitr kruhu - delsi popisky jako
-             "Heavy outflow" se jinak orezavaly o okraj gauge. */
-          <div style={{ fontSize: 10, lineHeight: 1.2, color: "var(--text-secondary)", maxWidth: "78%", overflowWrap: "break-word" }}>{hint}</div>
-        ) : null}
       </div>
+      {/* Hint POD kruhem, ne uvnitr: pri hodnote kolem 50 % konci oblouk presne
+          uprostred spodku kruhu - jakakoliv pozice textu uvnitr s nim koliduje
+          (round linecap + glow). Venku je citelny vzdy, uvnitr zustane ciste
+          cislo a label. Bez dat se "No data" neopakuje (uz je v display). */}
+      {hint && hasData ? (
+        <div className="gauge-hint">{hint}</div>
+      ) : null}
     </div>
   );
 }

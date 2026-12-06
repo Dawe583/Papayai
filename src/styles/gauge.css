@@ -3,12 +3,15 @@
 /* Zakladni kruh. Vychozi velikost ridi token --gauge-size. */
 .gauge {
   --gauge-scale: 1;
-  width: calc(var(--gauge-size) * var(--gauge-scale));
-  height: calc(var(--gauge-size) * var(--gauge-scale));
   position: relative;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+}
+.gauge > .gauge-svg {
+  width: calc(var(--gauge-size) * var(--gauge-scale));
+  height: calc(var(--gauge-size) * var(--gauge-scale));
 }
 
 .gauge-svg {
@@ -46,6 +49,14 @@
   text-align: center;
   gap: 2px;
   pointer-events: none;
+  /* Opticky posun nahoru o ~8% velikosti: geometricky stredovany obsah
+     konci spodkem hintu v zone oblouku (zluty text na zlutem oblouku
+     splýval - audit demo dashboardu). Kruh se ctí stredove i tak, protoze
+     oko vazi hodnotu vice nez hint. */
+  /* Pozicovani jen pres SVG plochu kruhu, ne pres cely sloupec s hintem. */
+  bottom: auto;
+  height: calc(var(--gauge-size) * var(--gauge-scale));
+  box-sizing: border-box;
 }
 
 /* Velke cislo s tabulkovymi cislicemi. */
@@ -81,4 +92,15 @@
 /* Bez prechodu pri pozadavku na snazeny pohyb. */
 @media (prefers-reduced-motion: reduce) {
   .gauge-fill { transition: none; }
+}
+
+/* Hint pod kruhem - jeden radek, stredovany, tichejsi nez label. */
+.gauge-hint {
+  margin-top: 6px;
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: var(--text-secondary);
+  text-align: center;
+  max-width: calc(var(--gauge-size) * var(--gauge-scale) * 1.1);
+  overflow-wrap: break-word;
 }
