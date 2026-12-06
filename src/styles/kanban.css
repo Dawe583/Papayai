@@ -407,6 +407,7 @@
 .kanban-card__phase {
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
   padding: 2px 7px;
   border-radius: var(--radius-capsule);
   background: var(--accent-soft);
