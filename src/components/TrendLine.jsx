@@ -50,13 +50,12 @@ export default function TrendLine({ prices, height = 300 }) {
 
   return (
     <svg
-      className="trend-line"
       viewBox={`0 0 ${SIRKA} ${h}`}
       width="100%"
       preserveAspectRatio="xMidYMid meet"
       role="img"
       aria-label={`Trend line: ${popisek}`}
-      style={{ pointerEvents: "none" }}
+      className="trend-line trend-none"
     >
       <path
         className="trend-line-path"
@@ -70,11 +69,7 @@ export default function TrendLine({ prices, height = 300 }) {
         }}
       />
       <text
-        className="trend-line-label"
-        x={SIRKA - VPRAVO}
-        y={h - DOLE - 10}
-        textAnchor="end"
-        style={{ fill: "var(--text-tertiary)", fontSize: 10 }}
+        className="trend-line-label trend-axis"
       >
         {popisek}
       </text>

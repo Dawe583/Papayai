@@ -184,8 +184,7 @@ export default function PriceChart({ chart, height = 300 }) {
             x={VLEVO - 8}
             y={h.y + 3.5}
             textAnchor="end"
-            className="price-chart-axis"
-            style={{ fill: "var(--text-tertiary)", fontSize: 10 }}
+            className="price-chart-axis pxc-axis"
           >
             {formatPrice(h.cena)}
           </text>
@@ -282,7 +281,7 @@ export default function PriceChart({ chart, height = 300 }) {
             <text
               textAnchor="middle"
               y="13"
-              style={{ fill: "var(--text-tertiary)", fontSize: 9.5 }}
+              className="pxc-axis-sm"
             >
               {intraday ? casOsa(hover.cas, true) + " " + formatDate(hover.cas) : formatDate(hover.cas)}
             </text>
@@ -297,8 +296,7 @@ export default function PriceChart({ chart, height = 300 }) {
           x={c.x}
           y={height - 8}
           textAnchor={i === 0 ? "start" : c.konec ? "end" : "middle"}
-          className="price-chart-axis"
-          style={{ fill: "var(--text-tertiary)", fontSize: 10 }}
+          className="price-chart-axis pxc-axis"
         >
           {c.datum}
         </text>

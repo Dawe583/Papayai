@@ -791,7 +791,6 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
               type="button"
               className="bento-kpi-btn"
               onClick={() => navigate("jobs")}
-              aria-label={"Open Jobs, active jobs: " + aktivniZakazky.length}
             >
               <BigNumber
                 icon={BriefcaseBusiness}
@@ -805,7 +804,6 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
               type="button"
               className="bento-kpi-btn"
               onClick={() => navigate("cash")}
-              aria-label={"Open Cash, paid this month: " + money(zaplacenoMesic)}
             >
               <BigNumber
                 icon={Wallet}
@@ -820,7 +818,6 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
               type="button"
               className="bento-kpi-btn"
               onClick={() => navigate("clients")}
-              aria-label={"Open Clients, total: " + clients.length}
             >
               <BigNumber
                 icon={Users}
@@ -834,7 +831,6 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
               type="button"
               className="bento-kpi-btn"
               onClick={() => navigate("tasks")}
-              aria-label={"Open Tasks, overdue deadlines: " + pozdniTerminy}
             >
               <BigNumber
                 icon={CalendarClock}
@@ -848,12 +844,6 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
               type="button"
               className="bento-kpi-btn"
               onClick={() => navigate("cash")}
-              aria-label={
-                "Open Cash, overdue invoices: " +
-                money(fakturyAging.overdueAmount) +
-                ", count: " +
-                fakturyAging.overdueCount
-              }
             >
               <BigNumber
                 icon={Hourglass}
@@ -875,12 +865,6 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
               type="button"
               className="bento-kpi-btn"
               onClick={() => navigate("jobs")}
-              aria-label={
-                "Open Jobs, unbilled time: " +
-                unbilledSouhrn.hours +
-                " hours, value: " +
-                money(unbilledSouhrn.amount)
-              }
             >
               <BigNumber
                 icon={Hourglass}
@@ -992,7 +976,7 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
           />
         )}
         {weekReview.topClient ? (
-          <p className="bento-list-row__sub" style={{ padding: "8px 4px 0" }}>
+          <p className="bento-list-row__sub dash-sub">
             Top client this week: {weekReview.topClient.name} ({money(weekReview.topClient.amount)})
           </p>
         ) : null}
@@ -1135,6 +1119,7 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
           <div
             className="onboarding-progress"
             role="progressbar"
+            aria-label={onboarding.completedCount + " of " + onboarding.totalCount + " done"}
             aria-valuenow={onboarding.percentDone}
             aria-valuemin={0}
             aria-valuemax={100}
@@ -1278,9 +1263,8 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
             const linked = isPending && row.route ? (
               <button
                 type="button"
-                className="bento-link-pill"
                 onClick={() => navigate(row.route)}
-                style={{ textAlign: "left" }}
+                className="bento-link-pill ta-left"
               >
                 {content}
               </button>
@@ -1290,14 +1274,14 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
             return (
               <div key={row.id}>
                 {canCheck ? (
-                  <span className="monthend-check" style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                  <span className="monthend-check monthend-check--flex">
                     <input
                       type="checkbox"
                       checked={row.status === "done"}
                       onChange={() => toggleMonthEndItem(row.id)}
                       aria-label={`${row.label} - manual checkoff`}
                     />
-                    <span style={{ flex: 1 }}>{linked}</span>
+                    <span className="flex-1">{linked}</span>
                   </span>
                 ) : (
                   linked

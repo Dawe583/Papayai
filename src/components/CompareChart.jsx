@@ -164,7 +164,7 @@ export default function CompareChart({ pricesA, pricesB, symbolA, symbolB, heigh
               x={VLEVO - 8}
               y={h.y + 3.5}
               textAnchor="end"
-              style={{ fill: "var(--text-tertiary)", fontSize: 10, fontVariantNumeric: "tabular-nums" }}
+              className="cmp-axis"
             >
               {h.v >= 0 ? "+" : ""}
               {h.v.toFixed(1)}%
@@ -178,31 +178,17 @@ export default function CompareChart({ pricesA, pricesB, symbolA, symbolB, heigh
             x2={SIRKA - VPRAVO}
             y1={zeroY}
             y2={zeroY}
-            style={{ stroke: "var(--surface-3)", strokeWidth: 1.4, strokeDasharray: "4 4" }}
+            className="cmp-grid"
           />
         ) : null}
 
         <path
           d={cestaA}
-          style={{
-            fill: "none",
-            stroke: "var(--accent-cyan)",
-            strokeWidth: 2.2,
-            strokeLinejoin: "round",
-            strokeLinecap: "round",
-            vectorEffect: "non-scaling-stroke",
-          }}
+          className="cmp-line-a"
         />
         <path
           d={cestaB}
-          style={{
-            fill: "none",
-            stroke: "var(--accent-violet)",
-            strokeWidth: 2.2,
-            strokeLinejoin: "round",
-            strokeLinecap: "round",
-            vectorEffect: "non-scaling-stroke",
-          }}
+          className="cmp-line-b"
         />
 
         {/* Koncove body obou rad */}
@@ -211,7 +197,7 @@ export default function CompareChart({ pricesA, pricesB, symbolA, symbolB, heigh
             cx={xPro(posledni)}
             cy={yPro(rows[posledni].a)}
             r="3.4"
-            style={{ fill: "var(--accent-cyan)", stroke: "var(--bg)", strokeWidth: 1.4 }}
+            className="cmp-dot-a"
           />
         )}
         {rows.length > 1 && rows[posledni] && rows[posledni].b !== null && (
@@ -219,7 +205,7 @@ export default function CompareChart({ pricesA, pricesB, symbolA, symbolB, heigh
             cx={xPro(posledni)}
             cy={yPro(rows[posledni].b)}
             r="3.4"
-            style={{ fill: "var(--accent-violet)", stroke: "var(--bg)", strokeWidth: 1.4 }}
+            className="cmp-dot-b"
           />
         )}
 
@@ -241,7 +227,7 @@ export default function CompareChart({ pricesA, pricesB, symbolA, symbolB, heigh
                 cx={hover.x}
                 cy={hover.ya}
                 r="4"
-                style={{ fill: "var(--bg)", stroke: "var(--accent-cyan)", strokeWidth: 2 }}
+                className="cmp-dot-a2"
               />
             )}
             {hover.yb !== null && (
@@ -249,7 +235,7 @@ export default function CompareChart({ pricesA, pricesB, symbolA, symbolB, heigh
                 cx={hover.x}
                 cy={hover.yb}
                 r="4"
-                style={{ fill: "var(--bg)", stroke: "var(--accent-violet)", strokeWidth: 2 }}
+                className="cmp-dot-b2"
               />
             )}
             <g transform={`translate(${Math.min(Math.max(hover.x, VLEVO + 74), SIRKA - VPRAVO - 74)}, ${NAHORE - 2})`}>
@@ -259,19 +245,19 @@ export default function CompareChart({ pricesA, pricesB, symbolA, symbolB, heigh
                 width="140"
                 height="46"
                 rx="8"
-                style={{ fill: "var(--surface-3)", stroke: "var(--border-strong)", strokeWidth: 1 }}
+                className="cmp-marker"
               />
               <text
                 x="-58"
                 y="6"
-                style={{ fill: "var(--accent-cyan)", fontSize: 10.5, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}
+                className="cmp-label-a"
               >
                 {jmenoA} {formatPercent(hover.a)}
               </text>
               <text
                 x="-58"
                 y="22"
-                style={{ fill: "var(--accent-violet)", fontSize: 10.5, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}
+                className="cmp-label-b"
               >
                 {jmenoB} {formatPercent(hover.b)}
               </text>
@@ -280,24 +266,23 @@ export default function CompareChart({ pricesA, pricesB, symbolA, symbolB, heigh
         )}
       </svg>
       <div
-        className="compare-legend"
-        style={{ display: "flex", gap: "var(--s3)", flexWrap: "wrap", marginTop: "var(--s1)" }}
+        className="compare-legend cmp-legend"
       >
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+        <span className="cmp-legend-item">
           <span
             aria-hidden="true"
-            style={{ width: 10, height: 10, borderRadius: 2, background: "var(--accent-cyan)", flex: "0 0 auto" }}
+            className="cmp-swatch-a"
           />
           <span>{jmenoA}</span>
-          <span style={{ color: "var(--text-secondary)", fontVariantNumeric: "tabular-nums" }}>{formatPercent(stats.aChangePct)}</span>
+          <span className="cmp-pct">{formatPercent(stats.aChangePct)}</span>
         </span>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+        <span className="cmp-legend-item">
           <span
             aria-hidden="true"
-            style={{ width: 10, height: 10, borderRadius: 2, background: "var(--accent-violet)", flex: "0 0 auto" }}
+            className="cmp-swatch-b"
           />
           <span>{jmenoB}</span>
-          <span style={{ color: "var(--text-secondary)", fontVariantNumeric: "tabular-nums" }}>{formatPercent(stats.bChangePct)}</span>
+          <span className="cmp-pct">{formatPercent(stats.bChangePct)}</span>
         </span>
       </div>
     </div>

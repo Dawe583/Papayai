@@ -594,9 +594,8 @@ export default function ClientInspector({
             {!confirmDelete ? (
               <button
                 type="button"
-                className="inspector-btn inspector-btn--subtle"
+                className="inspector-btn inspector-btn--subtle inspector-btn--danger-text"
                 onClick={() => setConfirmDelete(true)}
-                style={{ color: "var(--danger)" }}
               >
                 <Trash2 size={13} aria-hidden="true" />
                 <span>Delete</span>
@@ -619,12 +618,7 @@ export default function ClientInspector({
                 </button>
                 <button
                   type="button"
-                  className="inspector-btn"
-                  style={{
-                    background: "var(--danger)",
-                    borderColor: "var(--danger)",
-                    color: "var(--on-danger)",
-                  }}
+                  className="inspector-btn inspector-btn--danger"
                   onClick={() => onDelete(client.id)}
                 >
                   Delete client
@@ -741,7 +735,7 @@ export default function ClientInspector({
                   Client value
                 </h3>
               </div>
-              <div style={{ display: "flex", gap: 8 }}>
+              <div className="ci-row">
                 <button
                   type="button"
                   className="record-action"
@@ -763,8 +757,7 @@ export default function ClientInspector({
             </div>
 
             <div
-              className="inspector-stats-grid"
-              style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}
+              className="inspector-stats-grid inspector-stats-grid--2"
             >
               <div className="inspector-stat">
                 <span className="inspector-stat__label">Total invoiced</span>
@@ -880,14 +873,13 @@ export default function ClientInspector({
                     <button
                       key={j.id}
                       type="button"
-                      className="inspector-list-row--button"
                       onClick={() => onOpenJob && onOpenJob(j)}
-                      style={{ display: "flex", alignItems: "center", gap: 10 }}
+                      className="inspector-list-row--button ci-row-c"
                     >
                       <BriefcaseBusiness
                         size={16}
                         aria-hidden="true"
-                        style={{ color: "var(--accent-blue)", flexShrink: 0 }}
+                        className="ji-icon-accent"
                       />
                       <span className="inspector-row-main">
                         <span className="inspector-row-title">{jobTitle}</span>
@@ -936,7 +928,7 @@ export default function ClientInspector({
                       <FileText
                         size={16}
                         aria-hidden="true"
-                        style={{ color: "var(--accent-blue)", flexShrink: 0 }}
+                        className="ji-icon-accent"
                       />
                       <div className="inspector-row-main">
                         <span className="inspector-row-title">{label}</span>
@@ -1134,7 +1126,7 @@ export default function ClientInspector({
                           <Clock
                             size={11}
                             aria-hidden="true"
-                            style={{ verticalAlign: "-1px", marginRight: 4 }}
+                            className="ci-icon"
                           />
                           {kindLabel} - {when}
                           {manual ? " - manual" : ""}

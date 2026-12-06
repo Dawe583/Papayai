@@ -420,7 +420,7 @@ function InsightsForUser({ userId }) {
     const rows = [
       { key: "current", label: "Current", band: starnutiFaktur.current, color: "var(--accent)" },
       { key: "d1_30", label: "1-30d overdue", band: starnutiFaktur.d1_30, color: "var(--warning)" },
-      { key: "d31_60", label: "31-60d overdue", band: starnutiFaktur.d31_60, color: "#f97316" },
+      { key: "d31_60", label: "31-60d overdue", band: starnutiFaktur.d31_60, color: "var(--warning)" },
       { key: "d60plus", label: "60d+ overdue", band: starnutiFaktur.d60plus, color: "var(--danger)" },
     ];
     return rows.map((row) => ({
@@ -440,8 +440,8 @@ function InsightsForUser({ userId }) {
 
   return (
     <div>
-      <section className="app-section" style={{ marginTop: 0 }} aria-label="Insights actions">
-        <div className="form-actions-bar" style={{ justifyContent: "flex-end" }}>
+      <section className="app-section mt-0" aria-label="Insights actions">
+        <div className="form-actions-bar justify-end">
           <Button
             variant="outlined"
             startIcon={<FileText size={18} aria-hidden="true" />}
@@ -628,8 +628,7 @@ function InsightsForUser({ userId }) {
               const last3 = ccc.monthlySeries.slice(-3).map((mo) => mo.avgDays + "d");
               return (
                 <div
-                  className="expense-row"
-                  style={{ borderTop: "1px solid var(--border, rgba(0,0,0,.08))", paddingTop: 8, marginTop: 4 }}
+                  className="expense-row card-sep"
                 >
                   <span className="expense-row__name">
                     Cash conversion: {Math.round(ccc.portfolioAvgDays)} days avg
@@ -770,7 +769,7 @@ function InsightsForUser({ userId }) {
                 {money(koncentrace.topClient.amount)} / 12mo
               </span>
             </div>
-            <span className="app-kpi-hint" style={{ display: "block", marginBottom: 8 }}>
+            <span className="app-kpi-hint kpi-hint-block">
               Risk level:{" "}
               <strong
                 style={{
@@ -780,7 +779,7 @@ function InsightsForUser({ userId }) {
                       : koncentrace.riskLevel === "high"
                         ? "var(--warning)"
                         : koncentrace.riskLevel === "medium"
-                          ? "#f97316"
+                          ? "var(--warning)"
                           : "var(--accent)",
                 }}
               >
@@ -827,7 +826,7 @@ function InsightsForUser({ userId }) {
                     <span className="expense-row__amount">{money(sezonnost.monthlyAverages[sezonnost.peakMonth] || 0)}</span>
                     <span className="expense-row__share app-kpi-hint">peak avg</span>
                   </div>
-                  <span className="app-kpi-hint" style={{ display: "block", marginBottom: 8 }}>
+                  <span className="app-kpi-hint kpi-hint-block">
                     {sezonnost.insight}
                   </span>
                   <span className="app-kpi-hint">
@@ -865,7 +864,7 @@ function InsightsForUser({ userId }) {
               <span className="expense-row__amount">{kurzoveExposure.nonCzkShare}%</span>
               <span className="expense-row__share app-kpi-hint">non-CZK / 12mo</span>
             </div>
-            <span className="app-kpi-hint" style={{ display: "block", marginBottom: 8 }}>
+            <span className="app-kpi-hint kpi-hint-block">
               Risk level:{" "}
               <strong
                 style={{
@@ -873,7 +872,7 @@ function InsightsForUser({ userId }) {
                     kurzoveExposure.riskLevel === "high"
                       ? "var(--warning)"
                       : kurzoveExposure.riskLevel === "medium"
-                        ? "#f97316"
+                        ? "var(--warning)"
                         : "var(--accent)",
                 }}
               >
@@ -888,7 +887,7 @@ function InsightsForUser({ userId }) {
               {money(kurzoveExposure.totalCzk)} income in the last 12 months.
             </span>
             {kurzoveExposure.riskLevel === "high" ? (
-              <span className="app-kpi-hint" role="alert" style={{ color: "var(--warning)" }}>
+              <span className="app-kpi-hint kpi-warning" role="alert">
                 High FX exposure: most income is in foreign currency while Czech living costs are in CZK - consider locking rates or invoicing part of work in CZK.
               </span>
             ) : null}
@@ -912,7 +911,7 @@ function InsightsForUser({ userId }) {
                     className="expense-row__fill"
                     style={{
                       width: Math.max(2, Math.round((Math.abs(row.margin) / Math.max(1, Math.abs(marzeKlientu[0].margin))) * 100)) + "%",
-                      background: row.margin < 0 ? "var(--danger, #f45a3a)" : "var(--accent-lime, #9be15d)",
+                      background: row.margin < 0 ? "var(--danger)" : "var(--accent)",
                     }}
                   />
                 </span>
@@ -957,8 +956,7 @@ function InsightsForUser({ userId }) {
                         {String(row.hours).replace(".", ",") + "h | billed " + money(row.billedCzk)}
                       </span>
                       <span
-                        className="app-list-value"
-                        style={{ color: row.delta !== null && row.delta < 0 ? "var(--warning)" : "var(--accent-cyan)" }}
+                        className={"app-list-value kpi-cell " + (row.delta !== null && row.delta < 0 ? "kpi-warning" : "kpi-accent")}
                       >
                         {money(row.effectiveRate) + "/h"}
                         {row.delta !== null ? " (" + (row.delta >= 0 ? "+" : "") + money(row.delta) + ")" : ""}
@@ -1008,8 +1006,7 @@ function InsightsForUser({ userId }) {
                           (row.stuckCount > 0 ? " | " + row.stuckCount + " stuck 30d+" : "")}
                       </span>
                       <span
-                        className="app-list-value"
-                        style={{ color: phase === phaseProfit.valueLeakPhase ? "var(--warning)" : "var(--accent-cyan)" }}
+                        className={"app-list-value kpi-cell " + (phase === phaseProfit.valueLeakPhase ? "kpi-warning" : "kpi-accent")}
                       >
                         {row.effectiveRateAvg !== null ? money(row.effectiveRateAvg) + "/h" : "-"}
                       </span>
@@ -1336,7 +1333,7 @@ function InsightsForUser({ userId }) {
                 <AlertTriangle size={20} aria-hidden="true" /> Deposit reconciliation
               </h2>
               {depositAttention.length > 0 ? (
-                <span className="app-kpi-hint" style={{ color: "var(--warning)" }}>
+                <span className="app-kpi-hint kpi-warning">
                   {depositAttention.length} job{depositAttention.length === 1 ? "" : "s"} need attention
                 </span>
               ) : null}
@@ -1356,7 +1353,7 @@ function InsightsForUser({ userId }) {
                       </span>
                     </div>
                     {row.needsFinalInvoice ? (
-                      <span className="app-kpi-hint" role="alert" style={{ color: "var(--warning)" }}>
+                      <span className="app-kpi-hint kpi-warning" role="alert">
                         Deposit paid but no final invoice - issue it before the work fades from memory
                       </span>
                     ) : row.unreconciled > 0 ? (
@@ -1364,7 +1361,7 @@ function InsightsForUser({ userId }) {
                         {money(row.unreconciled, "CZK")} still unreconciled
                       </span>
                     ) : (
-                      <span className="app-kpi-hint" style={{ color: "var(--success)" }}>Reconciled</span>
+                      <span className="app-kpi-hint kpi-success">Reconciled</span>
                     )}
                   </div>
                 ))}

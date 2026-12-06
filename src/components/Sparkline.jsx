@@ -34,9 +34,8 @@ export default function Sparkline({ values, color = "var(--accent-cyan)", height
         aria-label="No data"
       >
         <path
-          className="line"
           d={`M 0,${height / 2} L ${SIRKA},${height / 2}`}
-          style={{ stroke: "var(--surface-3)" }}
+          className="line spark-grid"
         />
       </svg>
     );

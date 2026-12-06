@@ -323,17 +323,17 @@ function TaxHubForUser({ userId }) {
                   : "")}
             </span>
             {pausalni.mismatch && (
-              <span className="app-kpi-hint" role="alert" style={{ color: "var(--warning)" }}>
+              <span className="app-kpi-hint kpi-warning" role="alert">
                 {"Selected band " + pausalni.selectedBand + " but income already requires band " + pausalni.requiredBand + " - check your registration."}
               </span>
             )}
             {pausalni.overLimit && (
-              <span className="app-kpi-hint" role="alert" style={{ color: "var(--danger)" }}>
+              <span className="app-kpi-hint kpi-danger" role="alert">
                 Income over 2M CZK - flat tax regime is not available this year.
               </span>
             )}
             {pausalniPorovnani && pausalniPorovnani.flatAnnualCzk !== null && (
-              <div className="form-stats" aria-label="Flat tax versus standard taxation comparison" style={{ marginTop: "var(--space-2, 8px)" }}>
+              <div className="form-stats mt-2" aria-label="Flat tax versus standard taxation comparison">
                 <div className="form-stat">
                   <span className="form-stat__label">Flat tax / year</span>
                   <span className="form-stat__value">{money(pausalniPorovnani.flatAnnualCzk)}</span>
@@ -422,7 +422,7 @@ function TaxHubForUser({ userId }) {
         </div>
         <div className="form-stat">
           <span className="form-stat__label">Combined monthly</span>
-          <span className="form-stat__value" style={{ color: "var(--warning)" }}>
+          <span className="form-stat__value form-stat__value--warning">
             {money(zalohyPojisteni.combined.monthlyTotal)}
           </span>
         </div>
@@ -461,8 +461,7 @@ function TaxHubForUser({ userId }) {
           <div className="form-stat">
             <span className="form-stat__label">Estimated tax saving</span>
             <span
-              className="form-stat__value"
-              style={{ color: porovnaniVydaju.taxDiff > 0 ? "var(--accent-cyan)" : "var(--text)" }}
+              className={"form-stat__value" + (porovnaniVydaju.taxDiff > 0 ? " kpi-accent" : "")}
             >
               {money(porovnaniVydaju.taxDiff)}
             </span>
@@ -516,7 +515,7 @@ function TaxHubForUser({ userId }) {
               <span className="app-list-value">{money(row.deductible)}</span>
             </div>
           ))}
-          <div className="app-list-item" style={{ fontWeight: 700 }}>
+          <div className="app-list-item app-list-item--strong">
             <span className="app-list-name">Total</span>
             <span className="app-list-meta">{"gross " + money(rocniUznatelnost.totalGross)}</span>
             <span className="app-list-value">{money(rocniUznatelnost.totalDeductible)}</span>
@@ -539,7 +538,7 @@ function TaxHubForUser({ userId }) {
               <div className="app-list-item" key={row.popis + "-" + i}>
                 <span className="app-list-name">{row.popis}</span>
                 <span className="app-list-meta">{row.kategorie + " | " + money(row.castka)}</span>
-                <span className="app-list-value" style={{ color: "var(--warning)" }}>
+                <span className="app-list-value kpi-warning">
                   {"-" + money(row.nonDeductiblePart)}
                 </span>
               </div>
@@ -653,8 +652,8 @@ function TaxHubForUser({ userId }) {
         </span>
       )}
     </div>
-    <div className="app-list-item record-item" style={{ marginBottom: "var(--space-3, 12px)" }}>
-      <div className="record-row record-row--embedded" style={{ flexDirection: "column", alignItems: "stretch", gap: 6 }}>
+    <div className="app-list-item record-item mb-3">
+      <div className="record-row record-row--embedded record-row--embedded-col">
         <span className="app-list-main record-row__grid record-row__grid--invoice">
           <span className="record-row__name">VAT registration watch</span>
           <span className="app-kpi-hint">
@@ -696,16 +695,16 @@ function TaxHubForUser({ userId }) {
           />
         </div>
         {vatWatch.status === "exceeded" ? (
-          <span className="app-kpi-hint" role="alert" style={{ color: "var(--danger)" }}>
+          <span className="app-kpi-hint kpi-danger" role="alert">
             Registration required - rolling 12m turnover exceeds CZK 2M. Register for VAT immediately.
           </span>
         ) : vatWatch.status === "critical" ? (
-          <span className="app-kpi-hint" role="alert" style={{ color: "var(--danger)" }}>
+          <span className="app-kpi-hint kpi-danger" role="alert">
             {"Critical - " + vatWatch.percentUsed + "% of CZK 2M limit" +
               (vatWatch.monthsToLimit !== null ? " - registration in ~" + Math.ceil(vatWatch.monthsToLimit) + " months at current pace" : "")}
           </span>
         ) : vatWatch.status === "warning" ? (
-          <span className="app-kpi-hint" role="alert" style={{ color: "var(--warning)" }}>
+          <span className="app-kpi-hint kpi-warning" role="alert">
             {"Warning - " + vatWatch.percentUsed + "%" +
               (vatWatch.monthsToLimit !== null ? " - registration in ~" + Math.ceil(vatWatch.monthsToLimit) + " months at current pace" : "")}
           </span>
@@ -776,13 +775,13 @@ function TaxHubForUser({ userId }) {
         <div className="form-stats" aria-label="FX gain loss totals">
           <div className="form-stat">
             <span className="form-stat__label">FX gains</span>
-            <span className="form-stat__value" style={{ color: "var(--accent-cyan)" }}>
+            <span className="form-stat__value form-stat__value--accent">
               {money(fxRozdily.totals.gainCzk)}
             </span>
           </div>
           <div className="form-stat">
             <span className="form-stat__label">FX losses</span>
-            <span className="form-stat__value" style={{ color: fxRozdily.totals.lossCzk > 0 ? "var(--danger)" : undefined }}>
+            <span className={"form-stat__value" + (fxRozdily.totals.lossCzk > 0 ? " kpi-danger" : "")}>
               {money(fxRozdily.totals.lossCzk)}
             </span>
           </div>

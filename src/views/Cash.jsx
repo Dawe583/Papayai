@@ -2045,8 +2045,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       ) : null}
       {/* Tri KPI karty odvozene z mistnich plateb bez jakekoli zelene barvy. */}
       <div
-        className="app-grid"
-        style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}
+        className="app-grid g-auto-grid"
       >
         <BigNumber
           value={money(kpi.balance)}
@@ -2272,7 +2271,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         </div>
 
         {mileageSummary.count > 0 ? (
-          <p className="app-kpi-hint" style={{ margin: "4px 0 8px" }}>
+          <p className="app-kpi-hint cash-hint">
             Mileage log: {mileageSummary.totalKm} km = {money(mileageSummary.totalAmountCzk)} total
             {mileageSummary.byMonth.length > 0
               ? " · " +
@@ -2581,10 +2580,9 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                   <div className="record-item__actions">
                   <button
                     type="button"
-                    className="record-action"
                     onClick={() => setQrInvoice(f)}
                     aria-label={"QR & Invoice for " + nazev}
-                    style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+                    className="record-action cash-inline"
                   >
                     <QrCode size={15} aria-hidden="true" />
                     QR & Invoice
@@ -2619,7 +2617,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                   ) : null}
                   {/* R5#15: sekundarni akce (ISDOC, dobropisy) v overflow menu -
                       sedm tlacitek na radku tlacilo data sloupcu na necitelnost. */}
-                  <span className="invoice-actions-overflow" style={{ position: "relative", display: "inline-flex" }}>
+                  <span className="invoice-actions-overflow invoice-actions-overflow--rel">
                     <button
                       type="button"
                       className="record-action"
