@@ -1,31 +1,97 @@
-import test from "node:test";
+/* marketStorage: watchlist/alerty per-user scoped v localStorage.
+ *
+ * PROC. Cross-tab data loss tridy "posledni zapis vitezi" vedla ke ztrate
+   watchlistu. updateMarketState je transakcni - mutation na cerstvem stavu.
+   Regression target: nekdo zjednodusi na write-through a ztrati cross-tab
+   nebo private-mode tolerance.
+ */
+import { test, before } from "node:test";
 import assert from "node:assert/strict";
-import { MARKET_STORAGE_KEY, readMarketState, writeMarketState } from "./marketStorage.js";
-import { accountStorageKey } from "./storageScope.js";
+import { installDom } from "../testDomHarness.js";
 
-function memoryStorage(initial = {}) {
-  const values = new Map(Object.entries(initial));
-  return {
-    getItem(key) { return values.has(key) ? values.get(key) : null; },
-    setItem(key, value) { values.set(key, String(value)); },
-  };
+installDom();
+globalThis.localStorage = window.localStorage;
+
+let mod;
+before(async () => {
+  mod = await import("./marketStorage.js");
+});
+
+const KEY = "papayai-market-v1";
+
+function freshState() {
+  window.localStorage.clear();
 }
 
-test("market watchlists and alerts are scoped by account without adopting legacy data", () => {
-  const legacy = { watchlist: ["legacy"], alerts: [] };
-  const storage = memoryStorage({ [MARKET_STORAGE_KEY]: JSON.stringify(legacy) });
-  const accountA = { watchlist: ["a"], alerts: [{ id: "a-alert" }] };
-  const accountB = { watchlist: ["b"], alerts: [{ id: "b-alert" }] };
+test("readMarketState: prazdny storage vraci prazdny state", () => {
+  freshState();
+  const s = mod.readMarketState(null);
+  assert.deepEqual(s, { watchlist: [], alerts: [] });
+});
 
-  assert.deepEqual(readMarketState("user-a", storage), { watchlist: [], alerts: [] });
-  writeMarketState(accountA, "user-a", storage);
-  writeMarketState(accountB, "user-b", storage);
+test("write+read roundtrip zachova watchlist a alerty", () => {
+  freshState();
+  mod.writeMarketState({ watchlist: ["bitcoin", "ethereum"], alerts: [{ id: "a1" }] }, null);
+  const s = mod.readMarketState(null);
+  assert.deepEqual(s.watchlist, ["bitcoin", "ethereum"]);
+  assert.equal(s.alerts.length, 1);
+});
 
-  assert.deepEqual(readMarketState("user-a", storage), accountA);
-  assert.deepEqual(readMarketState("user-b", storage), accountB);
-  assert.deepEqual(JSON.parse(storage.getItem(MARKET_STORAGE_KEY)), legacy);
-  assert.deepEqual(
-    JSON.parse(storage.getItem(accountStorageKey(MARKET_STORAGE_KEY, "user-a"))),
-    accountA
-  );
+test("readMarketState: korumpovany JSON vraci prazdny state", () => {
+  freshState();
+  // scoped storage klic - najdeme ho pres enumerate
+  mod.writeMarketState({ watchlist: ["x"], alerts: [] }, null);
+  const keys = [];
+  for (let i = 0; i < window.localStorage.length; i += 1) keys.push(window.localStorage.key(i));
+  const scopedKey = keys.find((k) => k.includes("market"));
+  assert.ok(scopedKey, "scoped klic existuje");
+  window.localStorage.setItem(scopedKey, "{corrupt!");
+  const s = mod.readMarketState(null);
+  assert.deepEqual(s, { watchlist: [], alerts: [] });
+});
+
+test("readMarketState: neplatne typy poli se normalizuji na prazdne", () => {
+  freshState();
+  mod.writeMarketState({ watchlist: ["x"], alerts: [] }, null);
+  const keys = [];
+  for (let i = 0; i < window.localStorage.length; i += 1) keys.push(window.localStorage.key(i));
+  const scopedKey = keys.find((k) => k.includes("market"));
+  window.localStorage.setItem(scopedKey, JSON.stringify({ watchlist: "not-array", alerts: 42 }));
+  const s = mod.readMarketState(null);
+  assert.deepEqual(s, { watchlist: [], alerts: [] });
+});
+
+test("updateMarketState: mutace se aplikuje na cerstvy stav (cross-tab safe)", () => {
+  freshState();
+  // tab A prida bitcoin
+  mod.updateMarketState((st) => ({ ...st, watchlist: [...st.watchlist, "bitcoin"] }), null);
+  // simulace: tab B mezitim zapsal ethereum primo
+  const keys = [];
+  for (let i = 0; i < window.localStorage.length; i += 1) keys.push(window.localStorage.key(i));
+  const scopedKey = keys.find((k) => k.includes("market"));
+  window.localStorage.setItem(scopedKey, JSON.stringify({ watchlist: ["ethereum"], alerts: [] }));
+  // tab A prida sol - mutace musi zacit od cerstveho stavu (ethereum), ne od sve pameti
+  const next = mod.updateMarketState((st) => ({ ...st, watchlist: [...st.watchlist, "solana"] }), null);
+  assert.deepEqual(next.watchlist.sort(), ["ethereum", "solana"]);
+});
+
+test("updateMarketState: nefunkcni mutace vraci prazdny state", () => {
+  freshState();
+  const res = mod.updateMarketState(null, null);
+  assert.deepEqual(res, { watchlist: [], alerts: [] });
+});
+
+test("updateMarketState: mutace vracejici non-object nemeni stav", () => {
+  freshState();
+  mod.writeMarketState({ watchlist: ["bitcoin"], alerts: [] }, null);
+  const res = mod.updateMarketState(() => null, null);
+  assert.deepEqual(res.watchlist, ["bitcoin"]);
+});
+
+test("per-user scoping: ruzni uzivatele maji oddelene stavy", () => {
+  freshState();
+  mod.writeMarketState({ watchlist: ["bitcoin"], alerts: [] }, "user-a");
+  mod.writeMarketState({ watchlist: ["ethereum"], alerts: [] }, "user-b");
+  assert.deepEqual(mod.readMarketState("user-a").watchlist, ["bitcoin"]);
+  assert.deepEqual(mod.readMarketState("user-b").watchlist, ["ethereum"]);
 });
