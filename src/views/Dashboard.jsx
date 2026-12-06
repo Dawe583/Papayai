@@ -312,7 +312,11 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
     notify("Demo data loaded - explore the app, then remove them anytime from Dashboard.", "success");
   }, [addRecords, notify]);
   const wipeDemo = useCallback(() => {
-    const collections = ["payments", "invoices", "contracts", "jobs", "tasks", "subscriptions", "clients"];
+    /* Vsechny kolekce ve workspace - hardcoded seznam zustal pozadu (deadlines,
+       promises, activities, leads, proposals chybely), takze wipe nechal demo
+       residue a banner zustal navzdy ve stavu "Remove demo data". Odvozeno z
+       aktualnich dat: future-proof pro nove kolekce. */
+    const collections = Object.keys(data || {}).filter((key) => Array.isArray(data[key]));
     const ids = collectDemoIds(data, collections);
     let removed = 0;
     for (const col of collections) {
