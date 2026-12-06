@@ -17,6 +17,7 @@ import {
   Plus,
   QrCode,
   Repeat,
+  ScanLine,
   Upload,
   Wallet,
 } from "lucide-react";
@@ -59,6 +60,7 @@ import { recurringInvoiceQueue, buildRecurringInvoice, processRecurringQueue, au
 import { detectRecurringExpenses } from "../data/recurringDetection";
 import { jobAutoAdvancePatch } from "../data/kanban";
 import { getSupabase } from "../data/client";
+import { scanReceipt, extractionToPaymentPrefill } from "../data/receiptScan";
 import { fioImportNow } from "../data/fio";
 import StatementModal from "../components/StatementModal";
 import { buildIsdocInvoice } from "../data/isdoc";
@@ -691,6 +693,10 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   const [invoiceShowAll, setInvoiceShowAll] = useState(false);
   const [fioBusy, setFioBusy] = useState(false);
   const [paymentForm, setPaymentForm] = useState(null);
+  /* AI scan uctenky: hidden file input + busy stav. Skenuje se vzdy jako
+     naklad - uctenka je vydaj, prijem se fakturuje. */
+  const [scanning, setScanning] = useState(false);
+  const scanInputRef = useRef(null);
   const [mileageForm, setMileageForm] = useState(null);
   const [invoiceForm, setInvoiceForm] = useState(null);
   /* Batch vyber faktur pro hromadne oznaceni zaplaceni: klient zaplati vic
@@ -949,6 +955,34 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     const cyklus = (sub.data && sub.data.cyklus) || sub.cyklus || "monthly";
     const dalsi = advanceSubscriptionDate(sub.dalsi, cyklus);
     updateSubscription(sub.id, { dalsi });
+  };
+
+  /* Scan flow: foto -> edge fn -> prefill formularu. Uzivatel vidi vysledek
+     ve formulari a muze ho opravit pred ulozenim - zadna slepa automatika,
+     AI jen urychluje prepisovani. Pri low confidence upozornime na kontrolu. */
+  const scanUctenku = async (file) => {
+    if (!file) return;
+    setScanning(true);
+    try {
+      const extraction = await scanReceipt(getSupabase(), file);
+      const prefill = extractionToPaymentPrefill(extraction);
+      if (!prefill) {
+        notify("The receipt could not be read - enter it manually.", "error");
+        return;
+      }
+      setPaymentForm({ payment: prefill });
+      if ((extraction.confidence || "medium") === "low") {
+        notify("Receipt scanned with low confidence - double-check the amounts.", "info");
+      } else {
+        notify("Receipt scanned - check and save.", "success");
+      }
+    } catch (err) {
+      notify((err && err.message) || "Receipt scan failed.", "error");
+    } finally {
+      setScanning(false);
+      /* Stejny soubor jde vybrat znovu - reset inputu. */
+      if (scanInputRef.current) scanInputRef.current.value = "";
+    }
   };
 
   const ulozitPlatbu = (fields) => {
@@ -2086,6 +2120,24 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           >
             Add payment
           </Button>
+          <Button
+            variant="outlined"
+            startIcon={<ScanLine size={18} aria-hidden="true" />}
+            disabled={scanning}
+            onClick={() => scanInputRef.current && scanInputRef.current.click()}
+          >
+            {scanning ? "Scanning…" : "Scan receipt"}
+          </Button>
+          <input
+            ref={scanInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/heic"
+            style={{ display: "none" }}
+            onChange={(e) => {
+              const file = e.target.files && e.target.files[0];
+              if (file) scanUctenku(file);
+            }}
+          />
           <Button
             variant="outlined"
             startIcon={<Plus size={18} aria-hidden="true" />}

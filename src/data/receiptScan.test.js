@@ -1,0 +1,118 @@
+/* receiptScan: chybove kody a prefill mapovani. compressReceiptImage je
+   browser-only (canvas) - pokryva ji browser QA, tady se netestuje. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { normalizeScanError, extractionToPaymentPrefill, scanReceipt, invokeScan } from "./receiptScan.js";
+
+test("normalizeScanError: not-configured propaguje navod do Settings", () => {
+  const err = normalizeScanError(200, { ok: false, error: "not-configured" });
+  assert.equal(err.code, "not-configured");
+  assert.match(err.message, /Settings/);
+});
+
+test("normalizeScanError: unauthorized z 401 i z body", () => {
+  assert.equal(normalizeScanError(401, null).code, "unauthorized");
+  assert.equal(normalizeScanError(200, { error: "unauthorized" }).code, "unauthorized");
+});
+
+test("normalizeScanError: ai-error pro serverove chyby a 5xx", () => {
+  assert.equal(normalizeScanError(200, { error: "ai-error" }).code, "ai-error");
+  assert.equal(normalizeScanError(502, {}).code, "ai-error");
+});
+
+test("normalizeScanError: parse-error a bad-image zustanou rozlisene", () => {
+  assert.equal(normalizeScanError(200, { error: "parse-error" }).code, "parse-error");
+  assert.equal(normalizeScanError(200, { error: "bad-image", message: "too blurry" }).code, "bad-image");
+});
+
+test("normalizeScanError: neznama kombinace pada na unknown", () => {
+  assert.equal(normalizeScanError(200, { error: "cokoliv-jineho" }).code, "unknown");
+  assert.equal(normalizeScanError(null, null).code, "unknown");
+});
+
+test("extractionToPaymentPrefill: uctenka je vzdy naklad s merchant popisem", () => {
+  const prefill = extractionToPaymentPrefill({
+    merchant: "Albert", amount: 350.5, currency: "CZK", date: "2026-12-05",
+    vatRate: 21, vatAmount: 60.8, confidence: "high",
+  });
+  assert.equal(prefill.druh, "expense");
+  assert.equal(prefill.popis, "Albert");
+  assert.equal(prefill.castka, 350.5);
+  assert.equal(prefill.sazba, 21);
+  assert.equal(prefill.zaplaceno, "2026-12-05");
+  assert.equal(prefill.data.scanner.confidence, "high");
+  assert.equal(prefill.data.scanner.currency, "CZK");
+  assert.equal(prefill.data.scanner.vatAmount, 60.8);
+});
+
+test("extractionToPaymentPrefill: null hodnoty se propaguji jako null prazdne", () => {
+  const prefill = extractionToPaymentPrefill({ merchant: null, amount: null, date: null });
+  assert.equal(prefill.popis, "");
+  assert.equal(prefill.castka, null);
+  assert.equal(prefill.sazba, null);
+  assert.equal(prefill.zaplaceno, null);
+});
+
+test("extractionToPaymentPrefill: zaporna castka se neprefiluje", () => {
+  const prefill = extractionToPaymentPrefill({ amount: -50 });
+  assert.equal(prefill.castka, null);
+});
+
+test("extractionToPaymentPrefill: nulovy vstup vraci null", () => {
+  assert.equal(extractionToPaymentPrefill(null), null);
+  assert.equal(extractionToPaymentPrefill("string"), null);
+});
+
+test("invokeScan: bez supabase klienta hlasi unauthorized", async () => {
+  assert.equal(typeof scanReceipt, "function");
+  await assert.rejects(() => invokeScan(null, {}), (err) => {
+    assert.equal(err.code, "unauthorized");
+    return true;
+  });
+});
+
+test("invokeScan: ok odpoved vraci extraction", async () => {
+  const extraction = { merchant: "Shell", amount: 1200, confidence: "high" };
+  const client = {
+    functions: { invoke: async () => ({ data: { ok: true, extraction }, error: null }) },
+  };
+  const out = await invokeScan(client, { image: "xx", mimeType: "image/jpeg" });
+  assert.equal(out.merchant, "Shell");
+});
+
+test("invokeScan: not-configured v 200 body se normalizuje", async () => {
+  const client = {
+    functions: { invoke: async () => ({ data: { ok: false, error: "not-configured" }, error: null }) },
+  };
+  await assert.rejects(() => invokeScan(client, {}), (err) => {
+    assert.equal(err.code, "not-configured");
+    return true;
+  });
+});
+
+test("invokeScan: http chyba se cte z context status a json", async () => {
+  const client = {
+    functions: {
+      invoke: async () => ({
+        data: null,
+        error: {
+          context: { status: 401, json: async () => ({ error: "unauthorized" }) },
+        },
+      }),
+    },
+  };
+  await assert.rejects(() => invokeScan(client, {}), (err) => {
+    assert.equal(err.code, "unauthorized");
+    return true;
+  });
+});
+
+test("invokeScan: vyhozena vyjimka invoke je network chyba", async () => {
+  const client = {
+    functions: { invoke: async () => { throw new Error("socket hangup"); } },
+  };
+  await assert.rejects(() => invokeScan(client, {}), (err) => {
+    assert.equal(err.code, "network");
+    return true;
+  });
+});

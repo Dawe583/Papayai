@@ -7,6 +7,7 @@ import {
   Bell,
   Cloud,
   Landmark,
+  ScanLine,
   Download,
   HardDrive,
   ShieldCheck,
@@ -30,6 +31,7 @@ import SupabaseCloudPanel from "../components/SupabaseCloudPanel";
 import MorningBriefCard from "../components/MorningBriefCard";
 import TeamPanel from "../components/TeamPanel";
 import FioBankPanel from "../components/FioBankPanel";
+import AiScannerPanel from "../components/AiScannerPanel";
 import { cleanupOrphanAttachments, exportVaultAttachments, importVaultAttachments, listAllAttachments } from "../data/vault";
 
 const PORTFOLIO_KEY = "papayai-portfolio-v1";
@@ -501,6 +503,17 @@ export default function Settings() {
         </div>
         <Card>
           <FioBankPanel userId={user && user.id} online={online} notify={notify} />
+        </Card>
+      </section>
+
+      <section className="app-section" aria-labelledby="ai-scanner-heading">
+        <div className="app-section-head">
+          <h2 id="ai-scanner-heading">
+            <ScanLine size={20} aria-hidden="true" /> AI receipt scanning
+          </h2>
+        </div>
+        <Card>
+          <AiScannerPanel userId={user && user.id} online={online} notify={notify} />
         </Card>
       </section>
 
