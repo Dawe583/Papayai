@@ -457,6 +457,62 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
+  /* Chunk preload: po mountu shellu ve volnem case predstavuj lazy chunky,
+     aby prvni navigace na kazdy view byla instantni (modul cache browseru
+     je sdilena, takze React.lazy pak rezolvuje synchronne). prime importy
+     bez lazyWithReload - selhani preloadu je tiche, nikdy netriggeruje
+     reload smycku. saveData/2g preload vypina. */
+  useEffect(() => {
+    const conn = typeof navigator !== "undefined" ? navigator.connection : null;
+    if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ""))) return undefined;
+    const loaders = [
+      () => import("./views/Jobs"),
+      () => import("./views/Cash"),
+      () => import("./views/Tasks"),
+      () => import("./views/Growth"),
+      () => import("./views/Clients"),
+      () => import("./views/Insights"),
+      () => import("./views/TaxHub"),
+      () => import("./views/Activity"),
+      () => import("./views/Settings"),
+      () => import("./views/Search"),
+      () => import("./views/Markets"),
+      () => import("./views/Portfolio"),
+      () => import("./views/CoinDetail"),
+      () => import("./views/WatchlistView"),
+      () => import("./views/ConverterView"),
+      () => import("./views/Screener"),
+      () => import("./views/Compare"),
+      () => import("./views/Trends"),
+    ];
+    let cancelled = false;
+    let idx = 0;
+    let idleId = null;
+    let timeoutId = null;
+    const schedule = () => {
+      if (cancelled) return;
+      if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(step, { timeout: 2000 });
+      } else {
+        timeoutId = window.setTimeout(step, 250);
+      }
+    };
+    const step = () => {
+      if (cancelled || idx >= loaders.length) return;
+      const load = loaders[idx];
+      idx += 1;
+      load().catch(() => {}).finally(() => {
+        if (!cancelled) schedule();
+      });
+    };
+    schedule();
+    return () => {
+      cancelled = true;
+      if (idleId !== null && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleId);
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+    };
+  }, []);
+
   /* Klavesove zkratky: Cmd+K Spotlight, P Privacy, ? Shortcuts, G -> <pismeno> navigace (900 ms). */
   useEffect(() => {
     const disarmG = () => {
