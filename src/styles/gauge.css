@@ -9,11 +9,16 @@
   align-items: center;
   justify-content: center;
 }
-.gauge > .gauge-svg {
+/* Ctvercova jednotka kruh + overlay. Ve flex radach (.app-hero, .bento-rings)
+   kontejner roste/smrstuje nezavisle - ring se drzi tokenu a jen se centruje,
+   pri nedostatku mista se zmensi pod nej (max-width). Svg ani overlay tak
+   nikdy neznehodnoti geometrii na elipsu ani neexploduji pres celou sirku. */
+.gauge-ring {
+  position: relative;
   width: calc(var(--gauge-size) * var(--gauge-scale));
-  height: calc(var(--gauge-size) * var(--gauge-scale));
+  max-width: 100%;
+  aspect-ratio: 1;
 }
-
 .gauge-svg {
   display: block;
   width: 100%;
@@ -53,9 +58,9 @@
      konci spodkem hintu v zone oblouku (zluty text na zlutem oblouku
      splýval - audit demo dashboardu). Kruh se ctí stredove i tak, protoze
      oko vazi hodnotu vice nez hint. */
-  /* Pozicovani jen pres SVG plochu kruhu, ne pres cely sloupec s hintem. */
-  bottom: auto;
-  height: calc(var(--gauge-size) * var(--gauge-scale));
+  /* Overlay sedi presne pres .gauge-ring ctverec - strukturalne zaruceno
+     tim, ze je jeho potomkem, ne pres vypocet velikosti. */
+  inset: 0;
   box-sizing: border-box;
 }
 

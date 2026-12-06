@@ -86,6 +86,7 @@ export default function FearGreedGauge({ sentiment, loading }) {
       role="img"
       aria-label={ariaLabel}
     >
+      <div className="gauge-ring">
       {/* Rotaci o -90 stupnu nastavuje trida gauge-svg v gauge.css. */}
       <svg className="gauge-svg" viewBox="0 0 140 140">
         <circle className="gauge-track" cx="70" cy="70" r={RADIUS} />
@@ -157,6 +158,7 @@ export default function FearGreedGauge({ sentiment, loading }) {
           {display}
         </div>
         {label ? <div className="gauge-label">{label}</div> : null}
+      </div>
       </div>
     </div>
   );

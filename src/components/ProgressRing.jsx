@@ -22,11 +22,12 @@ export default function ProgressRing({ value, max = 100, color, children, size =
   return (
     <div
       className="gauge"
-      style={{ width: size, height: size, color: fillColor }}
+      style={{ color: fillColor }}
       role="img"
       aria-label={label}
     >
-      <svg className="gauge-svg" viewBox="0 0 100 100" width={size} height={size}>
+      <div className="gauge-ring" style={{ width: size, height: size }}>
+      <svg className="gauge-svg" viewBox="0 0 100 100">
         <circle className="gauge-track" cx="50" cy="50" r={RADIUS} />
         <circle
           className="gauge-fill"
@@ -39,6 +40,7 @@ export default function ProgressRing({ value, max = 100, color, children, size =
         />
       </svg>
       <div className="gauge-center">{children}</div>
+      </div>
     </div>
   );
 }

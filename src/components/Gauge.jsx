@@ -40,12 +40,16 @@ export default function Gauge({ value, max = 100, label, color, hint, size }) {
   return (
     <div
       className="gauge"
-      style={{ width: size, height: size, color: fillColor }}
+      style={{ color: fillColor }}
       role="img"
       aria-label={ariaLabel}
     >
+      <div
+        className="gauge-ring"
+        style={size ? { width: size, height: size } : undefined}
+      >
       {/* Rotaci o -90 stupnu nastavuje trida gauge-svg v gauge.css. */}
-      <svg className="gauge-svg" viewBox="0 0 120 120" width={size} height={size}>
+      <svg className="gauge-svg" viewBox="0 0 120 120">
         <circle className="gauge-track" cx="60" cy="60" r={RADIUS} />
         <circle
           className="gauge-fill"
@@ -69,6 +73,7 @@ export default function Gauge({ value, max = 100, label, color, hint, size }) {
           {display}
         </div>
         {label ? <div className="gauge-label">{label}</div> : null}
+      </div>
       </div>
       {/* Hint POD kruhem, ne uvnitr: pri hodnote kolem 50 % konci oblouk presne
           uprostred spodku kruhu - jakakoliv pozice textu uvnitr s nim koliduje
