@@ -2562,7 +2562,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                           <span className="record-badge record-badge--overdue">
                             Overdue {due}
                             {interest && interest.interestCzk > 0 ? (
-                              <span className="app-kpi-hint">{" - +"}{money(interest.interestCzk, "CZK")} late interest accrued</span>
+                              <span className="app-kpi-hint" title={"Late interest accrued: +" + money(interest.interestCzk, "CZK") + " - statutory interest on overdue payment"}>{" - +"}{money(interest.interestCzk, "CZK")} late interest accrued</span>
                             ) : null}
                           </span>
                         ) : due ? (
