@@ -908,7 +908,10 @@ select { color-scheme: dark; }
 
 .segmented__item--active {
   background: var(--accent);
-  color: var(--accent-contrast, #fff);
+  /* on-accent misto accent-contrast: audit 2026-12-06 - accent-contrast je
+     v cupertino dark bila (3.65:1 fail), on-accent je per-theme spravne
+     (dark #090b10 = 5.40:1, sunset-light #10090c) */
+  color: var(--on-accent, var(--accent-contrast, #fff));
   font-weight: 600;
 }
 

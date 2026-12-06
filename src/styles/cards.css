@@ -711,7 +711,9 @@
 
 .bento-status-pill--sky {
   background: var(--accent-soft);
-  color: var(--accent);
+  /* cyan misto accent: audit 2026-12-06 - accent #0a84ff na accent-soft
+     mel jen 3.83:1 (limit 4.5), cyan #38bdf8 ma ~6.5:1 */
+  color: var(--accent-cyan, var(--accent));
   border: 1px solid var(--accent-border, var(--border));
 }
 

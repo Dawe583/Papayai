@@ -945,7 +945,7 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
               <span className="app-kpi-hint">New → Contacted → Replied → Meeting → Won</span>
             </div>
 
-            <div className="growth-funnel-bar" aria-label="Leads funnel distribution">
+            <div className="growth-funnel-bar" role="img" aria-label="Leads funnel distribution">
               {funnelBarTotal === 0 ? (
                 <div className="growth-funnel-bar__empty" />
               ) : (

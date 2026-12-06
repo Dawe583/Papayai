@@ -19,7 +19,7 @@
   --text-2: #9ba4b8;
   --text-3: #868fa4;
   --text-secondary: #9ba4b8;
-  --text-tertiary: #6d768c;
+  --text-tertiary: #8b95ab; /* audit 2026-12-06: #6d768c mel 3.28-4.33:1 fail, novy 4.96+ vsude */
   --text-meta: #8b95ab;
 
   /* Akcenty Apple System Blue, Electric Sky, Iris a Amber. */
@@ -163,7 +163,7 @@ summary:focus-visible {
   --text-2: #475569;
   --text-3: #5b6472;
   --text-secondary: #475569;
-  --text-tertiary: #64748b;
+  --text-tertiary: #55637a; /* audit 2026-12-06: #64748b mel 3.91-4.41:1 fail, novy 4.99+ vsude */
   --text-meta: #526077;
 
   --accent: #0071e3;
