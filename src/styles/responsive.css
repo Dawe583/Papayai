@@ -175,6 +175,18 @@ html {
    Pouze rozliseni do 767 px, desktop se nemeni.
    ================================================================= */
 @media (max-width: 767px) {
+  /* Section headery s nastroji (Payments filter apod.): na uzke obrazovce
+     se segmented ovladac zmackl vedle nadpisu a labely se zkracovaly
+     ellipsou ('Inco...'). Wrap - nastroje spadnou na vlastni radek v plne
+     sirce, kde se kratke labely vejdou cele. */
+  .app-section-head {
+    flex-wrap: wrap;
+  }
+  .app-section-head .record-head__tools,
+  .app-section-head > .segmented {
+    flex: 1 1 100%;
+  }
+
   /* Segmentovane ovladace: roztahnout na sirku, polozky se smrsknou
      misto aby pretiekaly (odstrani horizontalni overflow v Insights). */
   .segmented {
