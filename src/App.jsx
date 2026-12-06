@@ -409,7 +409,7 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
   const gArmedRef = useRef(false);
   const [navIntent, setNavIntent] = useState(null);
   const [privacy, setPrivacy] = useState(readPrivacy);
-  const { data, toast, user } = useStore();
+  const { data, toast, user, syncing, pendingCount, syncError, online, lastSyncedAt } = useStore();
   const market = useMarket();
 
   const togglePrivacy = useCallback(() => {
@@ -682,6 +682,7 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
         onSearch={openCmdk}
         sections={NAV_SECTIONS}
         counts={counts}
+        sync={{ syncing, pendingCount, syncError, online, lastSyncedAt }}
       />
       <div className="app-main">
         <TopBar
