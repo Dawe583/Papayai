@@ -17,7 +17,7 @@
   /* Typograficka hierarchie na tmavem podkladu. */
   --text: #f5f7fa;
   --text-2: #9ba4b8;
-  --text-3: #6d768c;
+  --text-3: #868fa4;
   --text-secondary: #9ba4b8;
   --text-tertiary: #6d768c;
   --text-meta: #8b95ab;
@@ -27,7 +27,7 @@
   --accent-2: #38bdf8;
   --accent-hover: #409cff;
   --accent-contrast: #ffffff;
-  --on-accent: #ffffff;
+  --on-accent: #090b10;
   --accent-soft: rgba(10, 132, 255, 0.16);
   --accent-border: rgba(10, 132, 255, 0.38);
 
@@ -40,6 +40,7 @@
   --success: #38bdf8;
   --warning: #fbbf24;
   --danger: #ff453a;
+  --error: var(--danger); /* alias: app pouziva --error i --danger */
   --focus: #38bdf8;
   --on-positive: #090b10;
   --on-danger: #ffffff;
@@ -160,7 +161,7 @@ summary:focus-visible {
 
   --text: #0f172a;
   --text-2: #475569;
-  --text-3: #64748b;
+  --text-3: #5b6472;
   --text-secondary: #475569;
   --text-tertiary: #64748b;
   --text-meta: #526077;

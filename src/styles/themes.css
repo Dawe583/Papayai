@@ -77,12 +77,12 @@
 
   --text: #1c1917;
   --text-2: #57534e;
-  --text-3: #78716c;
+  --text-3: #6b645c;
   --text-secondary: #57534e;
   --text-tertiary: #78716c;
   --text-meta: #665f59;
 
-  --accent: #a46b35;
+  --accent: #96612d;
   --accent-2: #475569;
   --accent-hover: #8a5728;
   --accent-contrast: #ffffff;
@@ -136,7 +136,7 @@
 
   --text: #f4f3ff;
   --text-2: #a8a2cc;
-  --text-3: #7871a3;
+  --text-3: #8a84b8;
   --text-secondary: #a8a2cc;
   --text-tertiary: #7871a3;
   --text-meta: #928bb8;
@@ -320,7 +320,7 @@
   --accent-2: #e11d48;
   --accent-hover: #c2410c;
   --accent-contrast: #ffffff;
-  --on-accent: #ffffff;
+  --on-accent: #10090c;
   --accent-soft: rgba(234, 88, 12, 0.11);
   --accent-border: rgba(234, 88, 12, 0.36);
 
@@ -428,12 +428,12 @@
 
   --text: #0c1c2e;
   --text-2: #405975;
-  --text-3: #607994;
+  --text-3: #556b85;
   --text-secondary: #405975;
   --text-tertiary: #607994;
   --text-meta: #4e6782;
 
-  --accent: #0284c7;
+  --accent: #0272b3;
   --accent-2: #2563eb;
   --accent-hover: #0369a1;
   --accent-contrast: #ffffff;
@@ -487,7 +487,7 @@
 
   --text: #fafafa;
   --text-2: #a1a1aa;
-  --text-3: #71717a;
+  --text-3: #85858f;
   --text-secondary: #a1a1aa;
   --text-tertiary: #71717a;
   --text-meta: #8b8b96;
@@ -1255,3 +1255,8 @@
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
+
+/* DESIGN-UNIFY-04 kontrast AA: v tmavem rezimu tmavy text na svetlych
+   accent/danger barvach (bile ~3.4/3.7 -> ~5.4/5.8). Light rezim beze zmeny. */
+[data-theme="dark"] { --on-danger: #090b10; }
+[data-palette][data-theme="dark"] { --on-danger: #090b10; }
