@@ -6,7 +6,7 @@ import { localDate } from "./records.js";
 import { amountInCzk, normalizeInvoiceCurrency } from "./invoiceCurrency.js";
 import { linkedToInvoice, invoiceRemainingInOwnCurrency } from "./bankReconciliation.js";
 
-import { jeKalendarniDatum, parseUtcDate, diffCalendarDays } from "./financeCore.js";
+import { jeKalendarniDatum, parseUtcDate, diffCalendarDays, jeVydaj } from "./financeCore.js";
 
 const FAZE_PAID = 6;
 import { flatBandMonthlyCzk } from "./flatTax.js";
@@ -85,15 +85,6 @@ function castka(rad) {
 function castkaCzk(rad) {
   const value = amountInCzk(rad);
   return value === null ? 0 : value;
-}
-
-function jeVydaj(rad) {
-  const typ = text(
-    pole(rad, "druh", "typ", "type", "kind") || (rad && rad.data && rad.data.typ)
-  ).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
-  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
-  return castka(rad) < 0;
 }
 
 

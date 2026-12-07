@@ -2,7 +2,7 @@ graph:
   id: papayai.full-app-development
   schema_version: 1
   revision: 113
-  updated_at: '2026-12-07T23:19:35+00:00'
+  updated_at: '2026-12-07T23:28:28+00:00'
   owner: root-agent
   workspace: /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/complete-roadmap-coderabbit
   base_revision: ec39d42b6396d49586a8bda146f3870b4fd3a35d
@@ -2333,8 +2333,8 @@ nodes:
   dependencies: []
   expected_output: User decision per item; no implementation until then.
   acceptance_evidence_required:
-  - unified financial prediction semantics: choose between the finance/metrics union predicate, the cashScenarios sign-only variant and the flatTax currency-skip variant; each choice changes displayed money
-  - .git history filter-repo cleanup (263 MB)
+  - unified financial prediction semantics: resolved by the canonical jeVydaj contract in financeCore (union of typ keys incl. data.typ and direction, explicit type before sign)
+  - .git history filter-repo cleanup: measured blobs 430 MB under ios/PapayaiCore/.build and 496 MB under graphify-out; requires force-push coordination and a backup
   - Client Portal validation with real clients
   - team collaboration epic (currently frozen)
   - Vercel GitHub webhook reconnect
@@ -2386,6 +2386,48 @@ nodes:
   - "npm test 1533 pass, 0 fail; gates 18 pass, 0 fail, 5 skip"
   - "build ok (cache papayai-6905d02a93)"
   limitation: Live Supabase auth/sync against a real project was not exercised.
+- id: RC-PREDICATE-UNIFY-01
+  status: completed
+  owner: root agent
+  goal: Unify the duplicated income/expense predicates behind one documented contract without flattening deliberate amount conversions.
+  inputs:
+  - src/data/finance.js
+  - src/data/metrics.js
+  - src/data/cashScenarios.js
+  - src/data/flatTax.js
+  allowed_paths:
+  - src/data/financeCore.js
+  - src/data/financeCore.test.js
+  - src/data/finance.js
+  - src/data/metrics.js
+  - src/data/cashScenarios.js
+  - src/data/flatTax.js
+  allowed_actions:
+  - local refactor
+  - targeted tests
+  dependencies: []
+  expected_output: One jeVydaj contract used by all four modules; per-module currency/abs conversion stays untouched.
+  acceptance_evidence_required:
+  - explicit type wins over sign, keys druh/typ/type/kind/direction and data.typ are all recognized
+  - finance, metrics, cashScenarios and flatTax import the shared helper
+  - "targeted tests: 188 pass across financeCore/finance/metrics/cashScenarios/flatTax"
+- id: RC-PROPOSAL-01
+  status: completed
+  owner: root agent
+  goal: Produce a grounded proposal for visual improvements and for adding further modules, functions and screens.
+  inputs:
+  - 21 views, 80 components, 14039 CSS lines
+  - docs 33-41 and research R5
+  allowed_paths:
+  - docs/42-visual-and-module-proposal.md
+  allowed_actions:
+  - read-only source audit
+  dependencies: []
+  expected_output: Prioritized visual waves V1-V3, module waves M1-M4 and an execution graph proposal.
+  acceptance_evidence_required:
+  - evidence table for token drift, state coverage, container queries, data-viz, motion and palette parity
+  - module candidates scored against existing data and local testability
+  - anti-priorities and user decisions listed
 edges:
 - from: CR-AUTH-01
   to: CR-REVIEW-CODE-01
