@@ -69,6 +69,9 @@
 .ui-field__control:focus {
   outline: none;
   border-color: var(--accent);
+}
+/* Ring jen pro klavesnici; mys nepotrebuje barevny halo, ale focus musi zustat videt. */
+.ui-field__control:focus-visible {
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .ui-field--small .ui-field__control { min-height: 36px; padding: 6px 12px; font-size: 0.875rem; }

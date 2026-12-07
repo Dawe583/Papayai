@@ -2,7 +2,7 @@ graph:
   id: papayai.full-app-development
   schema_version: 1
   revision: 113
-  updated_at: '2026-12-07T23:28:28+00:00'
+  updated_at: '2026-12-07T23:54:41+00:00'
   owner: root-agent
   workspace: /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/complete-roadmap-coderabbit
   base_revision: ec39d42b6396d49586a8bda146f3870b4fd3a35d
@@ -2428,6 +2428,62 @@ nodes:
   - evidence table for token drift, state coverage, container queries, data-viz, motion and palette parity
   - module candidates scored against existing data and local testability
   - anti-priorities and user decisions listed
+- id: RC-TEAM-WAVE-01
+  status: completed
+  owner: root agent
+  goal: Run a twelve-role read-only subagent team over an isolated repository copy to brief the next development wave.
+  inputs:
+  - isolated copy /tmp/papayai-team
+  - twelve role briefs
+  allowed_paths:
+  - /tmp/papayai-team (read only)
+  allowed_actions:
+  - nested pi -p runs with read and bash tools
+  dependencies: []
+  expected_output: Twelve technical briefs covering visual system, accessibility, layout, data-viz, palettes and module architecture.
+  acceptance_evidence_required:
+  - all twelve roles completed in three batches of four
+  - reports stored in /tmp/team-reports
+  - no writes to the task worktree by subagents
+- id: VIS-V1-WAVE-01
+  status: completed
+  owner: root agent
+  goal: Implement the first V1 consistency slice from the team briefs.
+  inputs:
+  - /tmp/team-reports/03-a11y.md
+  - /tmp/team-reports/04-layout.md
+  allowed_paths:
+  - src/components/ui/Dialog.jsx
+  - src/components/ui/Menu.jsx
+  - src/styles/ui.css
+  - src/styles/forms.css
+  dependencies:
+  - RC-TEAM-WAVE-01
+  expected_output: Dialog focus contract, keyboard menu navigation, field focus-visible and a cash-forecast container query.
+  acceptance_evidence_required:
+  - "Dialog: initial focus inside, aria-labelledby resolves to the title, Escape returns focus to the trigger (verified in browser)"
+  - "Menu: ArrowUp/Down/Home/End roving focus and first item focus on open (implemented, not browser-tested)"
+  - "ui.css: field ring on focus-visible instead of suppressing the global outline"
+  - "forms.css: cash forecast reacts to its container width via @container"
+  - npm test 1534 pass, gates 18 pass / 0 fail / 5 skip
+  limitation: Focus return is module-tracked globally; menus and container queries still need browser acceptance.
+- id: VIS-NEXT-01
+  status: deferred
+  owner: root agent
+  goal: Continue the visual plan with shared ErrorState, Skeleton loading states and the V2 data-viz contract.
+  inputs:
+  - docs/42-visual-and-module-proposal.md
+  - /tmp/team-reports/02-state.md
+  - /tmp/team-reports/05-dataviz.md
+  allowed_paths:
+  - src/
+  dependencies:
+  - VIS-V1-WAVE-01
+  expected_output: Implemented shared ErrorState and loading matrix, then table alternatives for the top charts.
+  acceptance_evidence_required:
+  - ErrorState used by at least two views with retry
+  - Skeleton coverage for the highest-traffic async lists
+  - chart summary and table data for CashFlowChart, CompareChart and AllocationChart
 edges:
 - from: CR-AUTH-01
   to: CR-REVIEW-CODE-01
