@@ -1,18 +1,19 @@
 /* D110 vlna 11 - orientacni zalohy OSSZ/VZP pro OSVC v danove evidenci
    (vydajovy pausal nebo skutecne vydaje - profit je vzdy prijmy minus vydaje).
    Konstanty 2026:
-   - OSSZ sazba 29.2 % z poloviny zisku; minimalni zaloha leden-cerven 5 720,
-     cervenec-prosinec 5 005 Kc/mesic (zpetna novela - socialni pojisteni se
-     vraci na 35 % prumerne mzdy; zdroj verejny.cz 28. 11. 2026, OVERIT
-     u uctetni). Minimalni rocni zaloha = vazeny prumer 6x5720 + 6x5005.
-   - VZP sazba 13.5 % z poloviny zisku; minimalni zaloha 3 143 Kc/mesic
-     (orientacni - vychazi z prumerne mzdy 48 967 Kc, OVERIT).
+   - OSSZ sazba 29.2 % z 55 % zisku (CSSZ: nejnizsi vymerovaci zaklad je
+     55 % danoveho zakladu); minimalni zaloha leden-cerven 5 720,
+     cervenec-prosinec 5 005 Kc/mesic (CSSZ 2026). Minimalni rocni zaloha =
+     vazeny prumer 6x5720 + 6x5005.
+   - VZP sazba 13.5 % z 50 % zisku; minimalni zaloha 3 306 Kc/mesic pro 2026
+     (VZP: 13.5 % z 50 % prumerne mzdy 48 967 Kc, zaokrouhleno nahoru).
    Vsechny vystupy jsou orientacni odhad, ne podklad pro platbu. */
 
 const OSSZ_RATE = 0.292;
 const VZP_RATE = 0.135;
-/* Polovina zisku je vymerovaci zaklad u obou pojisteni. */
-const BASE_RATIO = 0.5;
+/* Socialni pojisteni: 55 % danoveho zakladu (CSSZ). Zdravotni: 50 %. */
+const OSSZ_BASE_RATIO = 0.55;
+const VZP_BASE_RATIO = 0.5;
 
 const INSURANCE_YEARS = {
   "2026": {
@@ -20,7 +21,7 @@ const INSURANCE_YEARS = {
        - oznaceno orientacni, overit). */
     osszMinMonthlyFirstHalf: 5720, // leden-cerven, orientacni
     osszMinMonthlySecondHalf: 5005, // cervenec-prosinec, orientacni
-    vzpMinMonthly: 3143, // orientacni, overit
+    vzpMinMonthly: 3306, // 2026, dle VZP
     /* Rozhodny zisk pro povinnost zaloh pri vedlejsi cinnosti - orientacni
        (~2,4x prumerna mzda rocne nezavisi, de facto ~108-111 tis. 2026). */
     osszSideDecisiveProfit: 111000, // orientacni, overit
@@ -29,7 +30,7 @@ const INSURANCE_YEARS = {
   fallback: {
     osszMinMonthlyFirstHalf: 5720,
     osszMinMonthlySecondHalf: 5005,
-    vzpMinMonthly: 3143,
+    vzpMinMonthly: 3306,
     osszSideDecisiveProfit: 111000,
   },
 };
@@ -65,9 +66,10 @@ export function insuranceAdvanceEstimate(profitCzk, options) {
   const t = tableForYear(year);
   const profit = Number(profitCzk) > 0 ? Number(profitCzk) : 0;
 
-  const monthlyBase = (profit * BASE_RATIO) / 12;
-  const osszCalculated = monthlyBase * OSSZ_RATE;
-  const vzpCalculated = monthlyBase * VZP_RATE;
+  const monthlyBaseOssz = (profit * OSSZ_BASE_RATIO) / 12;
+  const monthlyBaseVzp = (profit * VZP_BASE_RATIO) / 12;
+  const osszCalculated = monthlyBaseOssz * OSSZ_RATE;
+  const vzpCalculated = monthlyBaseVzp * VZP_RATE;
 
   let osszMin;
   let vzpMin;

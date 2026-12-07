@@ -136,6 +136,19 @@ async function main() {
     let userA = null;
     let userB = null;
     try {
+      /* Signup trigger pousti jen e-maily z allowlistu povoleni; docasne
+         testovaci identity tam musi byt driv nez adminCreateUser. */
+      await report('signup: testovaci e-maily jsou v allowlistu', async () => {
+        const r = await rest('povoleni', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates' },
+          body: JSON.stringify([
+            { mail: emailA, clovek: 'staging-verify' },
+            { mail: emailB, clovek: 'staging-verify' },
+          ]),
+        });
+        assert.ok([200, 201, 204].includes(r.status), 'allowlist insert -> ' + r.status + ' ' + JSON.stringify(r.body).slice(0, 140));
+      });
       await report('signup: uzivatel A se vytvori pres admin API', async () => {
         userA = await adminCreateUser(emailA, password);
         assert.ok(userA.id, 'user id present');
@@ -215,6 +228,12 @@ async function main() {
     } finally {
       if (userA) await adminDeleteUser(userA.id).catch(() => {});
       if (userB) await adminDeleteUser(userB.id).catch(() => {});
+      await report('cleanup: allowlist testovacich e-mailu', async () => {
+        const a = await rest(`povoleni?mail=eq.${encodeURIComponent(emailA)}`, { method: 'DELETE' });
+        const b = await rest(`povoleni?mail=eq.${encodeURIComponent(emailB)}`, { method: 'DELETE' });
+        assert.ok([200, 204].includes(a.status), 'A delete -> ' + a.status);
+        assert.ok([200, 204].includes(b.status), 'B delete -> ' + b.status);
+      });
     }
   }
 

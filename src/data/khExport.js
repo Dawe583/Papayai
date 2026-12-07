@@ -1,6 +1,10 @@
-/* D-w12: podklad pro kontrolni hlaseni DPH - strukturovane radky sekce B2
+/* D-w12: podklad pro kontrolni hlaseni DPH - strukturovane radky sekci A.4/A.5
    (vydane doklady) pro ucetni. NENI hotove XML kontrolniho hlaseni; jde o
    export, ktery ucetni dozpracuje nebo uzivatel pouzije jako podklad.
+
+   Sekce dle Financni spravy: A.4 = uskutecnena zdanitelna plneni s hodnotou
+   nad 10 000 Kc vc. dane, pokud ma odberatel DIC; A.5 = ostatni (do 10 000 Kc
+   nebo bez DIC odberatele). B.2/B.3 patri prijatym plnenim, ne vydanym.
 
    Logika pro freelance evidenci: zdanovaci plneni je prijem platby, proto
    rozhoduje datum zaplaceno. Jen faktury se sazbou DPH > 0 v danem kvartalu.
@@ -15,6 +19,13 @@ function roundMoney(amount) {
 
 function text(value) {
   return value === null || value === undefined ? "" : String(value).trim();
+}
+
+/* A.4 je jen pro tuzemskeho odberatele s ceskym DIC (CZ prefix nepovinny,
+   kmen 8-10 cislic). Cizi DIC patri do A.5 bez ohledu na castku. */
+function isDomesticDic(value) {
+  const normalized = text(value).replace(/\s+/g, "").toUpperCase();
+  return /^(CZ)?\d{8,10}$/.test(normalized);
 }
 
 /* Sazba DPH faktury: data.dphSazba ma prednost, pak top-level sazba.
@@ -84,15 +95,18 @@ export function khExportRows(invoices, clients, options = {}) {
     const client = findClient(clients, inv);
     const clientData = client && client.data && typeof client.data === "object" ? client.data : {};
     const dic = text(clientData.dic ?? clientData.DIC ?? (client && client.dic));
-    if (!dic) {
-      /* Klient bez DIC je v KH problem - doklad jde do B2, ale ucetni ho
-         nejspis nenahlasi jako tuzemsky subjekt; warning je signal k doplneni. */
+    /* A.4 jen pro doklad nad 10 000 Kc vc. dane s DIC odberatele; jinak A.5
+       (bez DIC, agregovane). Chybejici DIC u dokladu nad limit znamena, ze
+       odberatel bude v A.5 jako konecny spotrebitel - warning je signal
+       k doplneni, ne chyba exportu. */
+    const sekce = dic && isDomesticDic(dic) && castkaCzk > 10000 ? "A4" : "A5";
+    if (!dic && castkaCzk > 10000) {
       warnings.push({ cisloFaktury: cislo, reason: "missing-client-dic" });
     }
 
     rows.push({
-      sekce: "B2",
-      dicOdberatele: dic,
+      sekce,
+      dicOdberatele: sekce === "A4" ? dic : "",
       cisloFaktury: cislo,
       datumZdanitelnehoPlneni: paidDate,
       zakladDane: zaklad,
