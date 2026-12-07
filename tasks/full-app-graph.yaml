@@ -2,7 +2,7 @@ graph:
   id: papayai.full-app-development
   schema_version: 1
   revision: 113
-  updated_at: '2026-12-07T22:51:17+00:00'
+  updated_at: '2026-12-07T23:19:35+00:00'
   owner: root-agent
   workspace: /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/complete-roadmap-coderabbit
   base_revision: ec39d42b6396d49586a8bda146f3870b4fd3a35d
@@ -2333,8 +2333,7 @@ nodes:
   dependencies: []
   expected_output: User decision per item; no implementation until then.
   acceptance_evidence_required:
-  - pglite devDependency versus /tmp workflow
-  - unified financial prediction semantics (castkaCzk/jeVydaj)
+  - unified financial prediction semantics: choose between the finance/metrics union predicate, the cashScenarios sign-only variant and the flatTax currency-skip variant; each choice changes displayed money
   - .git history filter-repo cleanup (263 MB)
   - Client Portal validation with real clients
   - team collaboration epic (currently frozen)
@@ -2342,7 +2341,8 @@ nodes:
   - Supabase access token for migrations
   - live Supabase/RLS staging verification
   - auth passkeys from D99 (security/product decision)
-  - supabase-js upgrade for GHSA-8r88-6cj9-9fh5 (npm audit low, outside current range)
+  - pglite: resolved by supabase/tests/README - devDependency since 872f9040, /tmp flow is the documented fallback
+  - supabase-js advisory GHSA-8r88-6cj9-9fh5: resolved by upgrade to 2.120.0
 - id: RC-VERIFY-01
   status: completed
   owner: root agent
@@ -2366,6 +2366,26 @@ nodes:
   - "npm test: 1532 pass, 0 fail, 0 skipped; gates 18 pass, 0 fail, 5 skip"
   - "npm run build: build ok, cache papayai-5ac9d8f4f5"
   - "browser Tax hub after fixes: VZP 3 306 and annual total 104 022 rendered, 0 console errors"
+- id: RC-DEP-UPGRADE-01
+  status: completed
+  owner: root agent
+  goal: Close the only locally actionable dependency advisory without changing application code.
+  inputs:
+  - npm audit report GHSA-8r88-6cj9-9fh5
+  allowed_paths:
+  - package.json
+  - package-lock.json
+  allowed_actions:
+  - npm install of the patched dependency
+  - npm test and build
+  dependencies: []
+  expected_output: Patched dependency with verified local behavior.
+  acceptance_evidence_required:
+  - "@supabase/supabase-js 2.120.0 installed"
+  - "npm audit --omit=dev: 0 vulnerabilities"
+  - "npm test 1533 pass, 0 fail; gates 18 pass, 0 fail, 5 skip"
+  - "build ok (cache papayai-6905d02a93)"
+  limitation: Live Supabase auth/sync against a real project was not exercised.
 edges:
 - from: CR-AUTH-01
   to: CR-REVIEW-CODE-01
