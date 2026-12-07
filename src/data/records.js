@@ -600,6 +600,11 @@ const DRUHY_PLATBY = ["income", "expense"];
 const STAVY_FAKTURY = ["unpaid", "paid"];
 const CYKLY_PREDPLATNE = ["monthly", "yearly"];
 const MENY_PREDPLATNE = ["CZK", "EUR", "USD"];
+/* Kolekce zalohy = vsechny store kolekce. Hardcoded seznam zde zustal pozadu
+   o growth modul (proposals/contracts/leads/contacts) - validateWorkspaceBackup
+   je pri restore TISE zahazoval, takze obnova zalohy mazala CRM pipeline
+   (backup data-loss bug, prosinec 2026). Musi odpovidat klicum EMPTY v store.js
+   - regresni test v records.test.js to hlida behavioralne. */
 const KOLEKCE_ZALOHY = [
   "jobs",
   "invoices",
@@ -610,6 +615,10 @@ const KOLEKCE_ZALOHY = [
   "payments",
   "subscriptions",
   "activities",
+  "proposals",
+  "contracts",
+  "leads",
+  "contacts",
 ];
 
 /* Vlna 36 audit fix: cesky ciselny vstup. Number() odmita "1500,50" i "15 000",

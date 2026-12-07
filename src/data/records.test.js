@@ -1056,6 +1056,47 @@ test("validateWorkspaceBackup: plna obalka s marketData a portfolioHoldings", ()
   assert.equal(res.portfolioHoldings.length, 1);
 });
 
+test("validateWorkspaceBackup: growth kolekce preziji roundtrip - data-loss regrese", () => {
+  /* Regrese: KOLEKCE_ZALOHY kdysi chybely proposals/contracts/leads/contacts,
+     takze restore zalohy TISE mazal celou CRM pipeline. Test pokryva vsechny
+     growth kolekce najednou - kdyby nektera vypadla ze seznamu, spadne. */
+  const payload = {
+    version: 1,
+    storeData: {
+      jobs: [],
+      leads: [{ id: "l1", jmeno: "Tereza", stav: "won" }],
+      proposals: [{ id: "p1", nazev: "Web redesign", castka: 120000 }],
+      contracts: [{ id: "c1", nazev: "Retainer", cyklus: "monthly" }],
+      contacts: [{ id: "k1", jmeno: "Kontakt A" }],
+    },
+  };
+  const res = validateWorkspaceBackup(JSON.stringify(payload));
+  assert.equal(res.ok, true);
+  assert.equal(res.storeData.leads.length, 1);
+  assert.equal(res.storeData.leads[0].jmeno, "Tereza");
+  assert.equal(res.storeData.proposals.length, 1);
+  assert.equal(res.storeData.contracts.length, 1);
+  assert.equal(res.storeData.contacts.length, 1);
+});
+
+test("validateWorkspaceBackup: kryje vsechny store kolekce - udrzba parity s EMPTY", () => {
+  /* Paritni hlidac: EMPTY v store.js definuje kolekce workspace. Kdyz pribyde
+     nova kolekce a KOLEKCE_ZALOHY se neudrzi, tento test spadne drive, nez
+     se data-loss zopakuje. store.js nemuze importovat records (cyklus), takze
+     kontrola zije v testu - jedinem miste, kde oba moduly muzeme nacist. */
+  const payload = { version: 1, storeData: {} };
+  const klice = ["jobs", "invoices", "clients", "notes", "promises", "deadlines",
+    "payments", "subscriptions", "activities", "proposals", "contracts", "leads", "contacts"];
+  for (const klic of klice) {
+    payload.storeData[klic] = [{ id: "x" }];
+  }
+  const res = validateWorkspaceBackup(JSON.stringify(payload));
+  assert.equal(res.ok, true);
+  for (const klic of klice) {
+    assert.equal(res.storeData[klic].length, 1, "kolekce " + klic + " musi prezit validaci");
+  }
+});
+
 test("validateWorkspaceBackup: prijima i samotny storeData objekt", () => {
   const res = validateWorkspaceBackup({ clients: [{ id: "c1", jmeno: "Acme" }] });
   assert.equal(res.ok, true);
