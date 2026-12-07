@@ -61,6 +61,7 @@ import { detectRecurringExpenses } from "../data/recurringDetection";
 import { jobAutoAdvancePatch } from "../data/kanban";
 import { getSupabase } from "../data/client";
 import { scanReceipt, extractionToPaymentPrefill } from "../data/receiptScan";
+import { saveAttachment } from "../data/vault";
 import { fioImportNow } from "../data/fio";
 import StatementModal from "../components/StatementModal";
 import { buildIsdocInvoice } from "../data/isdoc";
@@ -697,6 +698,10 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
      naklad - uctenka je vydaj, prijem se fakturuje. */
   const [scanning, setScanning] = useState(false);
   const scanInputRef = useRef(null);
+  /* Komprimovana fotka posledniho scanu - po ulozeni platby se prilozi jako
+     danovy dukaz. forPayment identity zarucuje, ze se prilozi jen k platbe
+     z vlastniho scanu, ne k rucne zadane (uzivatel muze formular zavrit). */
+  const scanPhotoRef = useRef(null);
   const [mileageForm, setMileageForm] = useState(null);
   const [invoiceForm, setInvoiceForm] = useState(null);
   /* Batch vyber faktur pro hromadne oznaceni zaplaceni: klient zaplati vic
@@ -964,12 +969,13 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     if (!file) return;
     setScanning(true);
     try {
-      const extraction = await scanReceipt(getSupabase(), file);
+      const { extraction, blob } = await scanReceipt(getSupabase(), file);
       const prefill = extractionToPaymentPrefill(extraction);
       if (!prefill) {
         notify("The receipt could not be read - enter it manually.", "error");
         return;
       }
+      scanPhotoRef.current = { blob, forPayment: prefill };
       setPaymentForm({ payment: prefill });
       if ((extraction.confidence || "medium") === "low") {
         notify("Receipt scanned with low confidence - double-check the amounts.", "info");
@@ -986,8 +992,32 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   };
 
   const ulozitPlatbu = (fields) => {
+    let vytvorenaPlatba = null;
     if (paymentForm.payment) updateRecord("payments", paymentForm.payment.id, fields);
-    else addRecord("payments", fields);
+    else vytvorenaPlatba = addRecord("payments", fields);
+    /* Scanovana uctenka se prilozi k nove platbe jako dukaz. Fire-and-forget:
+       platba je ulozena bez ohledu na prilohu, chyba prilohy ji nesmi blokovat.
+       Identity check pres forPayment - fotka patri jen sve vlastni platbe. */
+    const scanPhoto = scanPhotoRef.current;
+    scanPhotoRef.current = null;
+    if (
+      vytvorenaPlatba &&
+      scanPhoto &&
+      scanPhoto.blob &&
+      paymentForm.payment &&
+      paymentForm.payment === scanPhoto.forPayment
+    ) {
+      saveAttachment({
+        entityType: "payment",
+        entityId: vytvorenaPlatba.id,
+        file: scanPhoto.blob,
+        name: "receipt-scan.jpg",
+      }).then((res) => {
+        if (!res || res.ok !== true) {
+          notify("Payment saved, but the receipt photo could not be attached.", "error");
+        }
+      });
+    }
     setPaymentForm(null);
     /* D110 A6: vazba platba -> faktura uzavira loop. Kdyz soucet navazanych
        plateb pokryje castku faktury, oznaci se jako zaplacena. Zadne

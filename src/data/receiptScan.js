@@ -53,7 +53,11 @@ export async function compressReceiptImage(file) {
     const dataUrl = canvas.toDataURL("image/jpeg", JPEG_QUALITY);
     const base64 = String(dataUrl).split(",")[1] || "";
     if (!base64) throw new Error("empty encode");
-    return { base64, mimeType: "image/jpeg", width, height };
+    /* Blob z tehoz base64 bez dalsiho enkodovani - scan flow ho pouziva pro
+       automaticke prilozeni fotky k platbe (danovy dukaz). */
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const blob = new Blob([bytes], { type: "image/jpeg" });
+    return { base64, mimeType: "image/jpeg", width, height, blob };
   } finally {
     if (typeof bitmap.close === "function") bitmap.close();
   }
@@ -144,7 +148,10 @@ export async function invokeScan(client, payload) {
 
 /* Hlavni vstup: komprese + invoke + normalizace. client je supabase-js instance
    (functions.invoke prida Authorization/apikey ze session sam). */
+/* Vraci {extraction, blob} - blob je komprimovana jpeg fotka pro pripadne
+   prilozeni k platbe (bez nej by obrazek po scanu zanikl). */
 export async function scanReceipt(client, file) {
-  const { base64, mimeType } = await compressReceiptImage(file);
-  return invokeScan(client, { image: base64, mimeType });
+  const { base64, mimeType, blob } = await compressReceiptImage(file);
+  const extraction = await invokeScan(client, { image: base64, mimeType });
+  return { extraction, blob };
 }
