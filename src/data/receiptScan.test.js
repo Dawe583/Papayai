@@ -20,6 +20,16 @@ test("normalizeScanError: ai-error pro serverove chyby a 5xx", () => {
   assert.equal(normalizeScanError(502, {}).code, "ai-error");
 });
 
+test("normalizeScanError: 404 / function-not-found je srozumitelna unavailable hlaska", () => {
+  /* Pred deployi edge funkce (nebo na self-host) gateway vraci 404 se syrovou
+     hlaskou - uzivatel ma videt akcinutelnejsi zpravu. */
+  const err404 = normalizeScanError(404, {});
+  assert.equal(err404.code, "unavailable");
+  assert.match(err404.message, /not available/);
+  const errMsg = normalizeScanError(200, { message: "Requested function was not found" });
+  assert.equal(errMsg.code, "unavailable");
+});
+
 test("normalizeScanError: parse-error a bad-image zustanou rozlisene", () => {
   assert.equal(normalizeScanError(200, { error: "parse-error" }).code, "parse-error");
   assert.equal(normalizeScanError(200, { error: "bad-image", message: "too blurry" }).code, "bad-image");

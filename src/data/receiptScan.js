@@ -83,6 +83,13 @@ export function normalizeScanError(status, body) {
   if (code === "ai-error" || (status && status >= 500)) {
     return new ScanError("ai-error", "The AI service is unavailable right now - try again in a moment.");
   }
+  /* Edge funkce chybi v deployi (404) nebo gateway hlasi not-found: syrova
+     hlaska "Requested function was not found" uzivatele matla - mapujeme na
+     srozumitelny stav. Trvale uzitecne i pro self-host/dev prostredi, nejen
+     pro pre-deploy okno. */
+  if ((status && status === 404) || /function was not found|not found/i.test(message)) {
+    return new ScanError("unavailable", "Receipt scanning is not available on this deployment yet - enter the expense manually.");
+  }
   return new ScanError("unknown", message || "Receipt scan failed.");
 }
 
