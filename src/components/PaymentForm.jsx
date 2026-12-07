@@ -9,6 +9,7 @@ import { localDate, validatePayment, paymentFields } from "../data/records";
 import { suggestInvoiceMatch } from "../data/bankReconciliation";
 import { suggestCategory } from "../data/costMargins";
 import AttachmentTray from "./AttachmentTray";
+import { ScanLine } from "lucide-react";
 
 const FIELDS = ["popis", "druh", "castka", "sazba", "zaplaceno", "zakazka", "cislo"];
 
@@ -151,6 +152,17 @@ export default function PaymentForm({ payment, jobs, invoices, payments, onSave,
       <DialogTitle id="payment-form-title">{payment ? "Edit payment" : "Add payment"}</DialogTitle>
       <DialogContent>
         <div className="record-form">
+          {/* AI scan provenience: toast po scanu zmizi, ale platba si nese
+              znacku - u low confidence uzivatel vi, ze ma castky prekontrolovat.
+              Zobrazuje se jen u prefills z scanu, ne u rucnich plateb. */}
+          {payment && payment.data && payment.data.scanner && (
+            <p className={"scanner-note" + (payment.data.scanner.confidence === "low" ? " scanner-note--low" : "")} role="note">
+              <ScanLine size={14} aria-hidden="true" />
+              {payment.data.scanner.confidence === "low"
+                ? "AI scan with low confidence - double-check the amounts before saving."
+                : "Pre-filled from an AI receipt scan - check and save."}
+            </p>
+          )}
           <TextField
             name="popis"
             label="Description"

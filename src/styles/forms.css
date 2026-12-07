@@ -1022,3 +1022,22 @@ select { color-scheme: dark; }
   flex: 1 1 auto;
   font-size: 0.9rem;
 }
+
+/* AI scanner provenience note v payment formu - informace o puvodu prefill,
+   low confidence zvyraznena warning barvou pro prekontrolovani castek. */
+.scanner-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 var(--s2);
+  padding: 8px 12px;
+  border-radius: var(--radius-control, 10px);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: calc(var(--font-height, 16px) * 0.82);
+  font-weight: 500;
+}
+.scanner-note--low {
+  background: var(--warning-soft, rgba(255, 180, 0, 0.12));
+  color: var(--warning, #d99a00);
+}
