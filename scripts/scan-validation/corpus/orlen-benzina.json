@@ -1,0 +1,12 @@
+{
+  "file": "orlen-benzina.png",
+  "note": "Benzinka, uzká uctenka velkym fontem, jedna sazba 21%, castka pres 1000 s mezerou.",
+  "expected": {
+    "merchant": "ORLEN",
+    "date": "2026-12-05",
+    "amount": 1796.42,
+    "currency": "CZK",
+    "vatRate": 21,
+    "vatAmount": 311.78
+  }
+}

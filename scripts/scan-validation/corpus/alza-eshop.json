@@ -1,0 +1,12 @@
+{
+  "file": "alza-eshop.png",
+  "note": "E-shop potvrzeni - ISO datum, castka s mezerou \"3 239,00\", tisicove rozdelovace.",
+  "expected": {
+    "merchant": "Alza.cz",
+    "date": "2026-12-06",
+    "amount": 3239,
+    "currency": "CZK",
+    "vatRate": 21,
+    "vatAmount": 562.14
+  }
+}

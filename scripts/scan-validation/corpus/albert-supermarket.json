@@ -1,0 +1,12 @@
+{
+  "file": "albert-supermarket.png",
+  "note": "Supermarket, sazby 12/21 - vitekem je 21% (vyssi castka DPH)",
+  "expected": {
+    "merchant": "Albert Ceska republika, s.r.o.",
+    "date": "2026-11-28",
+    "amount": 455,
+    "currency": "CZK",
+    "vatRate": 21,
+    "vatAmount": 63.35
+  }
+}

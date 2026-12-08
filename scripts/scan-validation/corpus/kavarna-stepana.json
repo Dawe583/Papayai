@@ -1,0 +1,12 @@
+{
+  "file": "kavarna-stepana.png",
+  "note": "Kavarna, jehlickovy font, jedna sazba 12%, datum s mezerami.",
+  "expected": {
+    "merchant": "Kavarna U Stepana",
+    "date": "2026-12-06",
+    "amount": 365,
+    "currency": "CZK",
+    "vatRate": 12,
+    "vatAmount": 39.11
+  }
+}

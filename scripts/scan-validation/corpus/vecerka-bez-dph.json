@@ -1,0 +1,12 @@
+{
+  "file": "vecerka-bez-dph.png",
+  "note": "Maly obchod bez rozpisu DPH - vatRate i vatAmount maji vyjit null.",
+  "expected": {
+    "merchant": "Vecerka Nonstop",
+    "date": "2026-12-07",
+    "amount": 189.5,
+    "currency": "CZK",
+    "vatRate": null,
+    "vatAmount": null
+  }
+}

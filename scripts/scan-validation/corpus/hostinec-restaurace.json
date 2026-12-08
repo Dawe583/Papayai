@@ -1,0 +1,12 @@
+{
+  "file": "hostinec-restaurace.png",
+  "note": "Restaurace s rozkladem 12% jidlo / 21% alkohol - vitekem 12%. Datum s mezerami.",
+  "expected": {
+    "merchant": "Hostinec U Zlate Husy",
+    "date": "2026-12-03",
+    "amount": 675,
+    "currency": "CZK",
+    "vatRate": 12,
+    "vatAmount": 84.61
+  }
+}
