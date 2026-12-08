@@ -121,9 +121,18 @@ export function formatPrice(value) {
   const n = Number(value);
   if (!Number.isFinite(n)) return NOT_RECORDED;
   const abs = Math.abs(n);
-  const digits = abs < 1 ? 4 : abs < 100 ? 2 : 0;
-  /* Tisicove oddelovace jako money() - "$13,914" misto "$13914" (audit vlna 24).
-     male castky (<1) drzi 4 desetinne pro presnost altcoinu. */
+  /* Male ceny potrebuji vic mist nez 4: SHIB/PEPE pod $0.01 jinak vyjdou
+     jako $0.0000. Pod $0.01 drzime 4 vyznamove cislice v rozmezi 6 az 8
+     desetinnych mist, pod $1 zustavaji 4 mista, vyssi ceny 2 nebo 0. */
+  const digits =
+    abs > 0 && abs < 0.01
+      ? Math.min(8, Math.max(6, 3 - Math.floor(Math.log10(abs))))
+      : abs < 1
+        ? 4
+        : abs < 100
+          ? 2
+          : 0;
+  /* Tisicove oddelovace jako money() - "$13,914" misto "$13914" (audit vlna 24). */
   return "$" + n.toLocaleString("en-US", {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,

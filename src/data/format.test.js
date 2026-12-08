@@ -211,18 +211,22 @@ test("formatPrice: the 1 and 100 boundaries belong to the shorter form", () => {
   assert.equal(formatPrice(100), "$100");
 });
 
+/* Ceny pod jednim centem drzi 4 vyznamove cislice, aby SHIB/PEPE nebyly
+   $0.0000. Rozmezi je 6 az 8 desetinnych mist. */
+test("formatPrice: sub-cent prices keep meaningful digits", () => {
+  assert.equal(formatPrice(0.00001234), "$0.00001234");
+  assert.equal(formatPrice(0.0004), "$0.0004000");
+  assert.equal(formatPrice(0.009), "$0.009000");
+  assert.equal(formatPrice(0.42), "$0.4200");
+  assert.equal(formatPrice(47402), "$47,402");
+});
+
 test("formatPrice: missing or non-numeric price is Not recorded", () => {
   assert.equal(formatPrice(null), NR);
   assert.equal(formatPrice(undefined), NR);
   assert.equal(formatPrice("abc"), NR);
   assert.equal(formatPrice(NaN), NR);
   assert.equal(formatPrice(Infinity), NR);
-});
-
-/* Soucasne chovani, nikoli potvrzeny zamer: cena pod 0.00005 se zobrazi
-   jako nula. Otazka je v reportu D95, kod se zamerne nemenil. */
-test("formatPrice: current behaviour for prices below four decimals", () => {
-  assert.equal(formatPrice(0.00001234), "$0.0000");
 });
 
 /* --- formatMarketCap, formatVolume, formatSupply --- */

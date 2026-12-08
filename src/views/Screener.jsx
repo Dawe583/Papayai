@@ -9,7 +9,7 @@ import ScreenerForm from "../components/ScreenerForm.jsx";
 import ScreenerResults from "../components/ScreenerResults.jsx";
 
 export default function Screener() {
-  const { markets } = useMarkets();
+  const { markets, loading } = useMarkets();
   /* Pocatecni filtry jsou kopii vychozich hodnot, aby se nemenil sdileny objekt. */
   const [filters, setFilters] = useState(() => ({ ...SCREENER_DEFAULTS }));
 
@@ -35,7 +35,12 @@ export default function Screener() {
         <div className="app-section-head">
           <h2 id="screener-results-title">Results</h2>
         </div>
-        <ScreenerResults markets={markets} filters={filters} onSelect={onSelect} />
+        <ScreenerResults
+          markets={markets}
+          filters={filters}
+          onSelect={onSelect}
+          loading={loading}
+        />
       </section>
     </div>
   );
