@@ -603,6 +603,54 @@
   border-color: var(--glass-border, var(--border));
 }
 
+/* Apple Liquid Glass patri vyhradne na plovouci ovladaci chrome, nikdy na content karty. */
+[data-surface="glass"] .app-topbar,
+[data-surface="glass"] .app-tabbar,
+[data-surface="glass"] .app-sidebar,
+[data-surface="glass"] .menu-sheet {
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+}
+
+[data-surface="glass"] .app-topbar {
+  background: var(--glass-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 24px -10px rgba(2, 4, 12, 0.24);
+}
+
+[data-surface="glass"][data-theme="light"] .app-topbar {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 20px -12px rgba(15, 23, 42, 0.12);
+}
+
+[data-surface="glass"] .app-sidebar {
+  background: var(--glass-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+[data-surface="glass"][data-theme="light"] .app-sidebar {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+[data-surface="glass"] .app-tabbar,
+[data-surface="glass"] .menu-sheet {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), var(--shadow-2);
+}
+
+[data-surface="glass"][data-theme="light"] .app-tabbar,
+[data-surface="glass"][data-theme="light"] .menu-sheet {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-2);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  [data-surface="glass"] .app-topbar,
+  [data-surface="glass"] .app-tabbar,
+  [data-surface="glass"] .app-sidebar,
+  [data-surface="glass"] .menu-sheet {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--surface-2);
+  }
+}
+
 [data-surface="matte"] {
   --glass-bg: var(--surface-2);
   --glass-sheet: var(--surface-2);
@@ -671,6 +719,8 @@
   --radius-dock: 26px;
   --radius-tile: 18px;
   --radius-squircle: 10px;
+  --radius-inner-card: calc(var(--radius-card) - 6px);
+  --radius-inner-sheet: calc(var(--radius-sheet) - 12px);
 }
 
 [data-corners="sharp"] {
@@ -681,6 +731,8 @@
   --radius-dock: 10px;
   --radius-tile: 6px;
   --radius-squircle: 4px;
+  --radius-inner-card: 2px;
+  --radius-inner-sheet: 4px;
 }
 
 [data-corners="soft"] {
@@ -691,6 +743,32 @@
   --radius-dock: 30px;
   --radius-tile: 22px;
   --radius-squircle: 14px;
+  --radius-inner-card: calc(var(--radius-card) - 6px);
+  --radius-inner-sheet: calc(var(--radius-sheet) - 12px);
+}
+
+/* Progresivni Apple squircle pro prohlizece s podporou corner-shape. */
+@supports (corner-shape: squircle) {
+  :root:not([data-corners="sharp"]) :is(
+    .app-card,
+    .stat-card,
+    .bento-card,
+    .activity-card,
+    .app-list,
+    .app-empty,
+    .menu-tile,
+    .stat-tile,
+    .studio-palette-card,
+    .app-cta-btn,
+    .ui-btn,
+    .app-tab,
+    .app-tabbar,
+    .menu-sheet,
+    .ui-dialog__panel,
+    .notif-popover
+  ) {
+    corner-shape: squircle;
+  }
 }
 
 /* ==========================================================================
@@ -923,7 +1001,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 10px;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-inner-card, var(--radius-control));
   border: 1px solid;
 }
 

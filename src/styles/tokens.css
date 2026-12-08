@@ -97,6 +97,8 @@
   --radius-dock: 26px;
   --radius-tile: 18px;
   --radius-squircle: 10px;
+  --radius-inner-card: calc(var(--radius-card) - 6px);
+  --radius-inner-sheet: calc(var(--radius-sheet) - 12px);
 
   --card-pad: var(--s2);
   --grid-gap: var(--s2);
@@ -115,6 +117,10 @@
   --font-section: clamp(1.2rem, 0.5vw + 1.08rem, 1.45rem);
   --line-tight: 1.2;
   --line-base: 1.45;
+  --tracking-display: -0.022em;
+  --tracking-heading: -0.015em;
+  --tracking-body: -0.008em;
+  --tracking-caption: 0.006em;
 
   --sidebar-w: 256px;
   --topbar-h: 60px;
@@ -231,6 +237,7 @@ html, body {
   min-height: 100%;
   font-family: var(--font-body);
   font-size: var(--font-root);
+  letter-spacing: var(--tracking-body);
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;

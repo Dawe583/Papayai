@@ -26,9 +26,10 @@
   height: 100dvh;
   overflow: hidden;
   background: var(--glass-bg);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
   border-right: 1px solid var(--border);
+  box-shadow: var(--glass-highlight);
   display: flex;
   flex-direction: column;
   padding: 18px 12px 24px;
@@ -65,6 +66,7 @@
   font-weight: 500;
   color: var(--text-tertiary);
   line-height: 1.2;
+  letter-spacing: var(--tracking-caption);
 }
 
 .app-sidebar__groups {
@@ -257,9 +259,26 @@
   min-height: var(--topbar-h);
   padding-inline: max(var(--s2), env(safe-area-inset-left, 0px)) max(var(--s2), env(safe-area-inset-right, 0px));
   background: var(--glass-bg);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border-bottom: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  border-bottom: 1px solid color-mix(in srgb, var(--glass-border) 55%, transparent);
+  box-shadow: var(--glass-highlight), 0 8px 22px -12px rgba(2, 4, 12, 0.24);
+}
+
+[data-theme="light"] .app-topbar {
+  box-shadow: var(--glass-highlight), 0 6px 18px -12px rgba(15, 23, 42, 0.12);
+}
+
+/* Jemny scroll-edge prechod pod sticky horni listou. */
+.app-topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 14px;
+  pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 55%, transparent) 0%, transparent 100%);
 }
 
 .app-topbar__heading {
@@ -273,7 +292,7 @@
 .app-topbar__eyebrow {
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: var(--tracking-caption);
   color: var(--text-tertiary);
   line-height: 1.1;
 }
@@ -475,6 +494,7 @@
   color: var(--accent);
   font-size: 11px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .notif-popover__count.is-high {
@@ -515,7 +535,7 @@
 .notif-item__icon {
   width: 30px;
   height: 30px;
-  border-radius: 9px;
+  border-radius: var(--radius-inner-card, 9px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -596,11 +616,15 @@
   padding: var(--s3) var(--s2) calc(96px + env(safe-area-inset-bottom, 0px));
 }
 
+h1,
+.app-view-title {
+  letter-spacing: var(--tracking-display);
+}
+
 .app-view-title {
   margin: 0 0 var(--s3);
   font-size: var(--font-title);
   line-height: var(--line-tight);
-  letter-spacing: -0.025em;
 }
 
 .app-grid { display: grid; grid-template-columns: 1fr; gap: var(--grid-gap, var(--s2)); }
@@ -667,7 +691,7 @@
   font-size: 11px;
   font-weight: 600;
   line-height: 1.1;
-  letter-spacing: 0.01em;
+  letter-spacing: var(--tracking-caption);
   color: var(--text-meta);
 }
 
@@ -692,7 +716,7 @@
 }
 .app-section { margin-top: var(--section-gap, var(--s4)); }
 .app-section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin-bottom: var(--s2); }
-.app-section-head h2 { margin: 0; font-size: var(--font-section); letter-spacing: -0.02em; }
+.app-section-head h2 { margin: 0; font-size: var(--font-section); letter-spacing: var(--tracking-heading); }
 
 .app-empty {
   display: flex;
@@ -710,7 +734,7 @@
 .app-empty-badge {
   width: 44px;
   height: 44px;
-  border-radius: 13px;
+  border-radius: var(--radius-inner-card, 10px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -805,8 +829,8 @@
   padding: 5px 6px;
   border-radius: var(--radius-dock, 26px);
   background: var(--glass-bg);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-highlight), var(--shadow-2);
 }
@@ -969,7 +993,8 @@
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .app-topbar,
   .app-tabbar,
-  .app-sidebar {
+  .app-sidebar,
+  .menu-sheet {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background: var(--surface-2);
@@ -1050,6 +1075,7 @@
 .expense-row__share {
   min-width: 42px;
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 @media (max-width: 600px) {
   .expense-row {
@@ -1169,8 +1195,8 @@
 .ji-icon-muted { color: var(--text-secondary); flex-shrink: 0; }
 
 /* DESIGN-UNIFY-02 davka 8: PriceChart SVG inline -> tridy/attrs. */
-.pxc-axis { fill: var(--text-tertiary); font-size: 10px; }
-.pxc-axis-sm { fill: var(--text-tertiary); font-size: 9.5px; }
+.pxc-axis { fill: var(--text-tertiary); font-size: 10px; font-variant-numeric: tabular-nums; }
+.pxc-axis-sm { fill: var(--text-tertiary); font-size: 9.5px; font-variant-numeric: tabular-nums; }
 .pxc-area { fill: var(--pxc-fill, inherit); }
 .pxc-glow { fill: var(--accent-cyan, var(--accent-2)); opacity: 0.18; }
 .pxc-dot { fill: var(--accent-cyan, var(--accent-2)); stroke: var(--bg); stroke-width: 1.4; }
@@ -1196,11 +1222,11 @@
 /* DESIGN-UNIFY-02 davka 12. */
 .ac-legend { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
 .ac-fixed { flex: 0 0 auto; }
-.ac-axis { fill: var(--text-secondary); font-size: 9px; }
-.ac-label { fill: var(--text); font-size: 17px; font-weight: 600; }
+.ac-axis { fill: var(--text-secondary); font-size: 9px; font-variant-numeric: tabular-nums; }
+.ac-label { fill: var(--text); font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ac-list { display: flex; flex-direction: column; gap: var(--s1); }
 .ac-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
-.ac-pct { color: var(--text-secondary); }
+.ac-pct { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 /* DESIGN-UNIFY-02 davka 13. */
 .g-auto-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .mb-0 { margin-bottom: 0; }
@@ -1209,11 +1235,11 @@
 .mb-12 { margin-bottom: 12px; }
 .app-list--scroll { max-height: 55vh; overflow-y: auto; }
 .form-stack--pt { padding-top: var(--s1); }
-.er-month { font-size: 1.125rem; }
+.er-month { font-size: 1.125rem; font-variant-numeric: tabular-nums; }
 .form-stat__value--accent2 { color: var(--accent-2); }
 .qr-row { display: flex; gap: 12px; margin-top: 8px; }
 .qr-center { text-align: center; margin-top: 16px; }
-.qr-amount { font-weight: 600; margin-top: 8px; }
+.qr-amount { font-weight: 600; margin-top: 8px; font-variant-numeric: tabular-nums; }
 .qr-iban { font-size: 12px; opacity: 0.7; margin-top: 2px; }
 .qr-note { text-align: center; margin-top: 16px; opacity: 0.7; }
 .dash-sub { padding: 8px 4px 0; }
@@ -1240,7 +1266,7 @@
 .networth-dot--violet { background: var(--accent-violet); }
 .rfc-flat { padding-inline: 0; }
 .trend-none { pointer-events: none; }
-.trend-axis { fill: var(--text-tertiary); font-size: 10px; }
+.trend-axis { fill: var(--text-tertiary); font-size: 10px; font-variant-numeric: tabular-nums; }
 .sidebar-spread { width: 100%; justify-content: space-between; }
 .sidebar-inline { display: inline; }
 .tc-danger { color: var(--danger); flex-shrink: 0; }
@@ -1273,7 +1299,7 @@
 .demo-banner__btn {
   flex-shrink: 0;
   padding: 6px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-inner-card, 8px);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
@@ -1420,7 +1446,7 @@
   flex-direction: column;
   gap: 4px;
   padding: 12px 14px;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-inner-sheet, var(--radius-control));
   border: 1px solid var(--border);
   background: var(--surface-2);
 }
@@ -1428,6 +1454,7 @@
   font-size: 0.75rem;
   color: var(--text-tertiary);
   font-weight: 500;
+  letter-spacing: var(--tracking-caption);
 }
 .sync-health-stat__value {
   font-size: 1.05rem;
@@ -1465,9 +1492,9 @@
 .sync-health-section__title {
   margin: 0;
   font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: var(--tracking-caption);
+  text-transform: none;
   color: var(--text-tertiary);
 }
 .sync-health-list {
@@ -1475,7 +1502,7 @@
   padding: 0;
   list-style: none;
   border: 1px solid var(--border);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-inner-sheet, var(--radius-control));
   background: var(--surface-2);
   overflow: hidden;
 }
@@ -1515,11 +1542,12 @@
   font-size: 0.75rem;
   font-weight: 700;
   text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .sync-health-alert {
   padding: 12px 14px;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-inner-sheet, var(--radius-control));
   border: 1px solid color-mix(in srgb, var(--error) 42%, transparent);
   background: color-mix(in srgb, var(--error) 12%, var(--surface));
 }
@@ -1561,4 +1589,11 @@
     width: 100%;
     justify-content: flex-start;
   }
+}
+
+/* Zarovnani tabulkovych cislic na odznacich a metrikach. */
+.app-badge,
+.sync-health-metric__value,
+.activity-row-date {
+  font-variant-numeric: tabular-nums;
 }
