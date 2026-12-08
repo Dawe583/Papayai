@@ -925,3 +925,34 @@
    Mimo seznam: .onboarding-step__check--done (#ffffff) ma ekvivalent
    --accent-contrast, ale lezi v cards.css, ktery v teto vlne vlastni jiny
    agent - kandidat na nahradu v jeho scope. */
+
+/* A11Y: skip link - vizualne mimo obraz, pri fokusu viditelny vlevo nahore
+   nad topbarem (z-index 100). Klavesnicovy uzivatel preskoci bocni navigaci. */
+.skip-link {
+  position: absolute;
+  top: var(--s2);
+  left: var(--s2);
+  z-index: 1200;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s3);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}

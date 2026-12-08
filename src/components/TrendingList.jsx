@@ -12,6 +12,9 @@ function Radek({ item, onSelect }) {
   const symbol = item && item.symbol;
   const name = item && item.name;
   const score = item && item.score;
+  /* CoinGecko score je zero-based, pro uzivatele zobrazujeme 1-based. */
+  const trendingRank =
+    score != null && Number.isFinite(Number(score)) ? Number(score) + 1 : null;
   const thumb = item && item.thumb;
 
   return (
@@ -33,9 +36,11 @@ function Radek({ item, onSelect }) {
       ) : null}
       <span className="crypto-card__symbol">{symbol}</span>
       <span className="crypto-card__name">{name}</span>
-      <span className="trending-list__score" title="Position in the trending ranking">
-          trending #{score}
+      {trendingRank != null ? (
+        <span className="trending-list__score" title="Position in the trending ranking">
+          trending #{trendingRank}
         </span>
+      ) : null}
     </button>
   );
 }

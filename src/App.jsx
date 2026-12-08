@@ -446,12 +446,22 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
     setCmdkOpen(false);
     setShortcutsOpen(false);
     setNavIntent(intent || null);
+    /* Kazda trasa zacina nahore. Drive se scroll z minuleho view prenasel
+       (napr. #markets dole -> Tax hub uprostred). */
+    window.scrollTo(0, 0);
   }, []);
 
   useEffect(() => {
     const onHash = () => {
+      /* Skip link meni hash na #main-content. To neni trasa: nativni skok
+         na landmark nechavame bez zmeny view i bez scroll resetu. */
+      const hash = (window.location.hash || "").replace(/^#/, "");
+      if (hash === "main-content") return;
       setRoute(currentRoute());
       setMenuOpen(false);
+      /* Hash zmena zvenku shellu (odkazy #coin/<id>, back/forward) take
+         zacina nahore; vlastni restoration zadna neexistuje. */
+      window.scrollTo(0, 0);
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -675,6 +685,9 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
 
   return (
     <div className="app-shell">
+      {/* Skip link: prvni Tab fokusuje odkaz, Enter skoci na hlavni obsah
+          a obejde bocni navigaci. */}
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <MorningBriefScheduler />
       <Sidebar
         route={route}
@@ -699,7 +712,13 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
         />
         {/* key={route}: remount pri zmene trasy spusti anim-rise vstup (drive
             mrtva animace). Zaroven resetuje RouteBoundary po selhani chunku. */}
-        <main className="app-content anim-rise" data-view={route} key={route}>
+        <main
+          className="app-content anim-rise"
+          data-view={route}
+          key={route}
+          id="main-content"
+          tabIndex={-1}
+        >
           <Suspense fallback={<RouteFallback />}>
             {/* key={route}: po selhani chunku se boundary resetuje zmenou
                 trasy - uzivatel se muze vratit a chunk se zkusi znovu. */}
