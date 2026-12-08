@@ -79,6 +79,23 @@ export default function RunwaySimulator({ payments = [], jobs = [], invoices = [
 
   const activeScenarios = SCENARIOS.filter((s) => visible[s.key]);
 
+  /* Textovy souhrn vsech tri scenaru: konecna hotovost a mesic vycerpani. */
+  const souhrnScenare = (sc) => {
+    const curve = sim[sc.key];
+    return (
+      sc.label +
+      " ends at " +
+      money(curve.endingCash) +
+      (curve.zeroCashMonth !== null ? ", runs out in month " + curve.zeroCashMonth : ", stays solvent")
+    );
+  };
+  const souhrn =
+    "12-month cash runway scenarios. Starting cash " +
+    money(baseline.startingCash) +
+    ". " +
+    SCENARIOS.map(souhrnScenare).join("; ") +
+    ".";
+
   /* Vypocet rozsahu osy Y vzdy zahrnuje 0 CZK pro jasnou carkovanou referenci. */
   const { minY, maxY } = useMemo(() => {
     const values = [0];
@@ -178,7 +195,7 @@ export default function RunwaySimulator({ payments = [], jobs = [], invoices = [
             className="runway-chart__svg"
             viewBox={`0 0 ${VB_W} ${VB_H}`}
             role="img"
-            aria-label="12-month cash runway scenario chart"
+            aria-label={souhrn}
           >
             {/* Vodorovne pomocne linky */}
             <line
@@ -322,6 +339,29 @@ export default function RunwaySimulator({ payments = [], jobs = [], invoices = [
             })}
           </svg>
         </div>
+
+        <p className="sr-only">{souhrn}</p>
+        <table className="sr-only">
+          <caption>12-month runway scenario data</caption>
+          <thead>
+            <tr>
+              <th scope="col">Month</th>
+              {SCENARIOS.map((sc) => (
+                <th scope="col" key={sc.key}>{sc.label}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {sim.realistic.points.map((pt, idx) => (
+              <tr key={pt.month}>
+                <th scope="row">{pt.monthLabel}</th>
+                {SCENARIOS.map((sc) => (
+                  <td key={sc.key}>{money(sim[sc.key].points[idx].cash)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
         <div className="runway-sliders">
           <div className="runway-slider-field">

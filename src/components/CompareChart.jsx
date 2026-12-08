@@ -100,6 +100,23 @@ export default function CompareChart({ pricesA, pricesB, symbolA, symbolB, heigh
   const jmenoB = symbolB == null || symbolB === "" ? "B" : String(symbolB);
   const popis = `Comparison: ${jmenoA} ${formatPercent(stats.aChangePct)}, ${jmenoB} ${formatPercent(stats.bChangePct)}.`;
 
+  /* Textovy souhrn pro ctecky: rozsah a posledni hodnota obou rad. */
+  const hodnotyA = rows.map((r) => r.a).filter((v) => v !== null && Number.isFinite(v));
+  const hodnotyB = rows.map((r) => r.b).filter((v) => v !== null && Number.isFinite(v));
+  const souhrnCast = (nazev, hodnoty) => {
+    if (hodnoty.length === 0) return nazev + " no data";
+    return (
+      nazev +
+      " min " +
+      formatPercent(Math.min(...hodnoty)) +
+      ", max " +
+      formatPercent(Math.max(...hodnoty)) +
+      ", last " +
+      formatPercent(hodnoty[hodnoty.length - 1])
+    );
+  };
+  const souhrn = "Comparison summary: " + souhrnCast(jmenoA, hodnotyA) + "; " + souhrnCast(jmenoB, hodnotyB) + ".";
+
   /* Nulova linka je referencni zakladna, zobrazim ji jen kdyz je v rozsahu. */
   const zeroY =
     rozpeti === 0
@@ -285,6 +302,7 @@ export default function CompareChart({ pricesA, pricesB, symbolA, symbolB, heigh
           <span className="cmp-pct">{formatPercent(stats.bChangePct)}</span>
         </span>
       </div>
+      <p className="sr-only">{souhrn}</p>
       <table className="sr-only">
         <caption>{`Comparison data: ${jmenoA} vs ${jmenoB}`}</caption>
         <thead>

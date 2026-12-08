@@ -37,7 +37,13 @@ export default function Gauge({ value, max = 100, label, color, hint, size }) {
     .filter(Boolean)
     .join(", ");
 
+  /* Souhrn a tabulka pro ctecky; role img uz nese stejnou informaci. */
+  const souhrn = hasData
+    ? `${label || "Gauge"}: ${display} of ${max}, ${pct.toFixed(0)}% filled.`
+    : `${label || "Gauge"}: no data recorded.`;
+
   return (
+    <>
     <div
       className="gauge"
       style={{ color: fillColor }}
@@ -83,5 +89,18 @@ export default function Gauge({ value, max = 100, label, color, hint, size }) {
         <div className="gauge-hint">{hint}</div>
       ) : null}
     </div>
+    <p className="sr-only">{souhrn}</p>
+    <table className="sr-only">
+      <caption>{`${label || "Gauge"} values`}</caption>
+      <thead>
+        <tr><th scope="col">Metric</th><th scope="col">Value</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Current</th><td>{display}</td></tr>
+        <tr><th scope="row">Maximum</th><td>{max}</td></tr>
+        <tr><th scope="row">Filled</th><td>{hasData ? `${pct.toFixed(0)}%` : "No data"}</td></tr>
+      </tbody>
+    </table>
+    </>
   );
 }

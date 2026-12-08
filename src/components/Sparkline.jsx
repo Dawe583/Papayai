@@ -44,6 +44,22 @@ export default function Sparkline({ values, color = "var(--accent-cyan)", height
   const min = Math.min(...cisla);
   const max = Math.max(...cisla);
   const rozpeti = max - min;
+
+  /* Textovy souhrn a tabulkovy preps pro ctecky: hodnoty se zaokrouhli
+     jen pro cteni, samotna krivka zustava presna. */
+  const cislo = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(2));
+  const souhrn =
+    "Trend sparkline: " +
+    cisla.length +
+    " points, from " +
+    cislo(cisla[0]) +
+    " to " +
+    cislo(cisla[cisla.length - 1]) +
+    ", min " +
+    cislo(min) +
+    ", max " +
+    cislo(max) +
+    ".";
   const uzitna = Math.max(height - 2 * OKRAJ, 0);
 
   // Vyssi hodnota = mensi y. Pri konstantnich datech linka uprostred.
@@ -68,12 +84,14 @@ export default function Sparkline({ values, color = "var(--accent-cyan)", height
   const plocha = `${cesta} L ${SIRKA},${height} L 0,${height} Z`;
 
   return (
+    <>
+    <p className="sr-only">{souhrn}</p>
     <svg
       className="sparkline"
       viewBox={viewBox}
       preserveAspectRatio="none"
       role="img"
-      aria-label="Trend sparkline"
+      aria-label={souhrn}
     >
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
@@ -101,5 +119,18 @@ export default function Sparkline({ values, color = "var(--accent-cyan)", height
         />
       ) : null}
     </svg>
+    <table className="sr-only">
+      <caption>Sparkline summary</caption>
+      <thead>
+        <tr><th scope="col">Point</th><th scope="col">Value</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">First</th><td>{cislo(cisla[0])}</td></tr>
+        <tr><th scope="row">Minimum</th><td>{cislo(min)}</td></tr>
+        <tr><th scope="row">Maximum</th><td>{cislo(max)}</td></tr>
+        <tr><th scope="row">Last</th><td>{cislo(cisla[cisla.length - 1])}</td></tr>
+      </tbody>
+    </table>
+    </>
   );
 }

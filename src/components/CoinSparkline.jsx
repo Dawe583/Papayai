@@ -78,6 +78,22 @@ export default function CoinSparkline({
   const min = Math.min(...hodnoty);
   const max = Math.max(...hodnoty);
   const rozpeti = max - min;
+
+  /* Textovy souhrn a tabulkovy preps pro ctecky. U malych sparkline v radcich
+     tabulek staci souhrnne body, plna historie by jen nafoukla DOM. */
+  const cislo = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(2));
+  const souhrn =
+    "Price sparkline: " +
+    hodnoty.length +
+    " points, from " +
+    cislo(hodnoty[0]) +
+    " to " +
+    cislo(hodnoty[hodnoty.length - 1]) +
+    ", min " +
+    cislo(min) +
+    ", max " +
+    cislo(max) +
+    ".";
   const uzitna = Math.max(vyska - 2 * OKRAJ, 0);
 
   // Vyssi hodnota = mensi y. Pri konstantnich datech linka uprostred.
@@ -104,6 +120,8 @@ export default function CoinSparkline({
     .join(" ");
 
   return (
+    <>
+    <p className="sr-only">{souhrn}</p>
     <svg
       className="coin-sparkline"
       viewBox={viewBox}
@@ -111,7 +129,7 @@ export default function CoinSparkline({
       height="100%"
       preserveAspectRatio="none"
       role="img"
-      aria-label="Price sparkline"
+      aria-label={souhrn}
     >
       <polyline
         points={points}
@@ -123,5 +141,18 @@ export default function CoinSparkline({
         vectorEffect="non-scaling-stroke"
       />
     </svg>
+    <table className="sr-only">
+      <caption>Price sparkline summary</caption>
+      <thead>
+        <tr><th scope="col">Point</th><th scope="col">Price</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">First</th><td>{cislo(hodnoty[0])}</td></tr>
+        <tr><th scope="row">Minimum</th><td>{cislo(min)}</td></tr>
+        <tr><th scope="row">Maximum</th><td>{cislo(max)}</td></tr>
+        <tr><th scope="row">Last</th><td>{cislo(hodnoty[hodnoty.length - 1])}</td></tr>
+      </tbody>
+    </table>
+    </>
   );
 }

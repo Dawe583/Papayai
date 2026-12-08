@@ -63,6 +63,19 @@ export default function AllocationChart({ rows }) {
   /* Popisek pro asistivni techniku vsechne radky i celkem. */
   const popis = "Allocation: " + casti.map((c) => c.symbol + " " + percent(c.pct, 1)).join(", ") + ". Total " + compact(total) + ".";
 
+  /* Textovy souhrn: nejvetsi pozice a celkova hodnota. */
+  const nejvetsi = casti.reduce((a, b) => (b.pct > a.pct ? b : a), casti[0]);
+  const souhrn =
+    "Allocation summary: " +
+    casti.length +
+    " holdings, largest " +
+    nejvetsi.symbol +
+    " at " +
+    percent(nejvetsi.pct, 1) +
+    ", total " +
+    compact(total) +
+    ".";
+
   return (
     <div
       className="allocation-chart ac-legend"
@@ -129,6 +142,7 @@ export default function AllocationChart({ rows }) {
         ))}
       </div>
       {/* Textova alternativa grafu pro ctecky a export. */}
+      <p className="sr-only">{souhrn}</p>
       <table className="sr-only">
         <caption>Portfolio allocation by symbol</caption>
         <thead>

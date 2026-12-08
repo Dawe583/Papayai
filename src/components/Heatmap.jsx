@@ -83,7 +83,35 @@ export default function Heatmap({ markets, loading }) {
   const pocetRadku = Math.max(2, Math.round(Math.sqrt(rows.length * 0.55)));
   const radky = radkyLayout(rows, vahyPole, pocetRadku);
 
+  /* Souhrn pro ctecky: pocet aktiv, rust a pokles, nejlepsi a nejhorsi. */
+  const seZmenou = rows.filter(
+    (r) => r.change !== null && r.change !== undefined && Number.isFinite(Number(r.change))
+  );
+  const rust = seZmenou.filter((r) => Number(r.change) > 0).length;
+  const pokles = seZmenou.filter((r) => Number(r.change) < 0).length;
+  const nejlepsi = seZmenou.reduce(
+    (a, b) => (Number(b.change) > Number(a.change) ? b : a),
+    seZmenou[0]
+  );
+  const nejhorsi = seZmenou.reduce(
+    (a, b) => (Number(b.change) < Number(a.change) ? b : a),
+    seZmenou[0]
+  );
+  const jmeno = (r) => mapaJmen.get(r.coinId) || r.symbol || "Unknown";
+  const souhrn =
+    "Market heatmap: " +
+    rows.length +
+    " assets, " +
+    rust +
+    " up, " +
+    pokles +
+    " down" +
+    (nejlepsi ? ", best " + jmeno(nejlepsi) + " " + formatPercent(nejlepsi.change) : "") +
+    (nejhorsi ? ", worst " + jmeno(nejhorsi) + " " + formatPercent(nejhorsi.change) : "") +
+    ".";
+
   return (
+    <>
     <div className="heatmap-treemap" role="list" aria-label="Market heatmap">
       {radky.map((radek, ri) => {
         const sumaRadku = radek.reduce((a, i) => a + vahyPole[i], 0);
@@ -121,5 +149,21 @@ export default function Heatmap({ markets, loading }) {
         );
       })}
     </div>
+    <p className="sr-only">{souhrn}</p>
+    <table className="sr-only">
+      <caption>Market heatmap data</caption>
+      <thead>
+        <tr><th scope="col">Asset</th><th scope="col">24h change</th></tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr key={r.coinId ?? r.symbol ?? i}>
+            <th scope="row">{jmeno(r)}</th>
+            <td>{formatPercent(r.change)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    </>
   );
 }

@@ -113,6 +113,29 @@ export default function NetWorthCard({
         )}
       </div>
 
+      <p className="sr-only">
+        {"Net worth breakdown: total " +
+          money(nw.totalNetWorth) +
+          ", " +
+          segments.map((s) => s.label + " " + money(s.amount) + " (" + percent(s.pct, 0) + ")").join(", ") +
+          "."}
+      </p>
+      <table className="sr-only">
+        <caption>Net worth breakdown</caption>
+        <thead>
+          <tr><th scope="col">Segment</th><th scope="col">Amount</th><th scope="col">Share</th></tr>
+        </thead>
+        <tbody>
+          {segments.map((seg) => (
+            <tr key={seg.key}>
+              <th scope="row">{seg.label}</th>
+              <td>{money(seg.amount)}</td>
+              <td>{percent(seg.pct, 0)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
       <div className="networth-buckets">
         <button
           type="button"

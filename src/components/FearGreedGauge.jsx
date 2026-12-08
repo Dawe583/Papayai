@@ -64,6 +64,11 @@ export default function FearGreedGauge({ sentiment, loading }) {
   }
   const ariaLabel = parts.filter(Boolean).join(", ");
 
+  /* Souhrn a tabulka pro ctecky; vizualni gauge zustava beze zmeny. */
+  const souhrn = hasData
+    ? `Fear and Greed index: ${display}${label ? ", " + label : ""}.`
+    : "Fear and Greed index: no data recorded.";
+
   /* Segmenty pasem pres cely obvod: kazde pasmo presne svuj dil.
      Bez dat se pasma vykresli neutralne sede, aby gauge nevypadal jako
      realna mereni (barevne zony bez cisla imitovaly ziva data). */
@@ -80,6 +85,7 @@ export default function FearGreedGauge({ sentiment, loading }) {
   }
 
   return (
+    <>
     <div
       className="gauge gauge--feargreed"
       style={{ color: fillColor }}
@@ -161,5 +167,18 @@ export default function FearGreedGauge({ sentiment, loading }) {
       </div>
       </div>
     </div>
+    <p className="sr-only">{souhrn}</p>
+    <table className="sr-only">
+      <caption>Fear and Greed index values</caption>
+      <thead>
+        <tr><th scope="col">Metric</th><th scope="col">Value</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Index</th><td>{display}</td></tr>
+        <tr><th scope="row">Sentiment</th><td>{label || "Not recorded"}</td></tr>
+        <tr><th scope="row">Scale</th><td>0 to 100</td></tr>
+      </tbody>
+    </table>
+    </>
   );
 }

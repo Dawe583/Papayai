@@ -48,13 +48,29 @@ export default function TrendLine({ prices, height = 300 }) {
   for (const y of ceny) soucet += y;
   const popisek = trendLabel(line.slope, soucet / n);
 
+  /* Krajni body prolozene primky pro textovy souhrn a tabulku. */
+  const fitStart = line.slope * line.points[0].x + line.intercept;
+  const fitEnd = line.slope * line.points[n - 1].x + line.intercept;
+  const souhrn =
+    "Trend line: " +
+    popisek +
+    ", " +
+    n +
+    " points, fitted from " +
+    fitStart.toFixed(2) +
+    " to " +
+    fitEnd.toFixed(2) +
+    ".";
+
   return (
+    <>
+    <p className="sr-only">{souhrn}</p>
     <svg
       viewBox={`0 0 ${SIRKA} ${h}`}
       width="100%"
       preserveAspectRatio="xMidYMid meet"
       role="img"
-      aria-label={`Trend line: ${popisek}`}
+      aria-label={souhrn}
       className="trend-line trend-none"
     >
       <path
@@ -77,5 +93,18 @@ export default function TrendLine({ prices, height = 300 }) {
         {popisek}
       </text>
     </svg>
+    <table className="sr-only">
+      <caption>Trend line summary</caption>
+      <thead>
+        <tr><th scope="col">Metric</th><th scope="col">Value</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Trend</th><td>{popisek}</td></tr>
+        <tr><th scope="row">Points</th><td>{n}</td></tr>
+        <tr><th scope="row">Fitted start</th><td>{fitStart.toFixed(2)}</td></tr>
+        <tr><th scope="row">Fitted end</th><td>{fitEnd.toFixed(2)}</td></tr>
+      </tbody>
+    </table>
+    </>
   );
 }
