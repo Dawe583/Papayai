@@ -10,7 +10,7 @@ import AlertForm from "../components/AlertForm";
 import AlertRow from "../components/AlertRow";
 import EmptyState from "../components/EmptyState";
 import { priceValues } from "../data/priceArray";
-import { useChart, useMarkets } from "../data/marketHooks";
+import { useChart, useCoin, useMarkets } from "../data/marketHooks";
 import { useMarket } from "../data/marketStore";
 
 /* Hash má tvar #coin/<id>. Bez prefixu coin/ není žádný coin vybrán. */
@@ -31,7 +31,7 @@ export default function CoinDetail() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  const { markets, loading: marketsLoading } = useMarkets();
+  const { markets, loading: marketsLoading, error: marketsError } = useMarkets();
   /* Casove okno grafu v dnech - prepinani primo v hlavicce chart panelu. */
   const [days, setDays] = useState(7);
   const { chart, loading: chartLoading } = useChart(coinId, days);
@@ -42,11 +42,32 @@ export default function CoinDetail() {
   const prices = priceValues(chart && chart.prices);
 
   const seznam = Array.isArray(markets) ? markets : [];
-  const coin = coinId ? seznam.find((m) => m && m.id === coinId) || null : null;
+  const coinFromMarkets = coinId
+    ? seznam.find((m) => m && m.id === coinId) || null
+    : null;
+  /* Trhy jsou vyrizeny, jakmile dorazi pole nebo chyba - prazdne pole je
+     validni odpoved. Teprve pak ma smysl dotahovat detail mince, ktera
+     v seznamu chybi (trending mince mimo top 50). Do te doby karta zustava
+     ve skeletonu, ne v "Not recorded". */
+  const marketsSettled = Array.isArray(markets) || Boolean(marketsError);
+  const needsDetail = Boolean(coinId) && marketsSettled && !coinFromMarkets;
+  const {
+    coin: coinDetail,
+    loading: detailLoading,
+    error: detailError,
+    refresh: refreshCoin,
+  } = useCoin(coinId, needsDetail);
+  /* Detail z markets ma prednost, aby se top 50 chovalo presne jako drive. */
+  const coin = coinFromMarkets || coinDetail || null;
+  const loading =
+    marketsLoading || chartLoading || detailLoading || (!marketsSettled && !coinFromMarkets);
   const watched = Boolean(coinId) && watchlist.includes(coinId);
   const coinAlerts = Array.isArray(alerts)
     ? alerts.filter((a) => a && a.coinId === coinId)
     : [];
+  /* Formular alertu umi pracovat jen s mincemi v nabidce. Mince mimo top 50
+     se doplni z jejiho detailu, aby pro ni slo alert vytvorit. */
+  const alertMarkets = coinDetail && !coinFromMarkets ? [coinDetail, ...seznam] : seznam;
 
   const goMarkets = () => {
     window.location.hash = "#markets";
@@ -68,9 +89,22 @@ export default function CoinDetail() {
       <CoinCard
         coin={coin}
         chart={chart}
-        loading={marketsLoading || chartLoading}
+        loading={loading}
         onBack={goMarkets}
       />
+
+      {needsDetail && detailError && !coin ? (
+        <div
+          className="app-kpi-hint"
+          role="alert"
+          style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}
+        >
+          <span>Coin details unavailable.</span>
+          <button type="button" className="app-nav-btn" onClick={refreshCoin}>
+            Retry
+          </button>
+        </div>
+      ) : null}
 
       <div className="coin-detail__controls">
         <button
@@ -120,7 +154,7 @@ export default function CoinDetail() {
 
       <section className="coin-detail__alerts" aria-label="Price alerts">
         <h2 className="coin-detail__title">Price alerts</h2>
-        <AlertForm markets={seznam} coinId={coinId} />
+        <AlertForm markets={alertMarkets} coinId={coinId} />
         {coinAlerts.length > 0 ? (
           <div className="coin-detail__alert-list">
             {coinAlerts.map((alert) => (

@@ -264,7 +264,12 @@ export async function fetchCoin(id) {
     market_cap_rank: d.market_cap_rank ?? null,
     total_volume: usd("total_volume"),
     price_change_percentage_24h: m.price_change_percentage_24h ?? null,
-    price_change_percentage_7d_in_currency: m.price_change_percentage_7d_in_currency ?? null,
+    /* /coins/{id} vraci 7d zmenu ve dvou tvarech: skalarni
+       price_change_percentage_7d a mapu _in_currency podle meny. Karta
+       potrebuje cislo, proto z mapy bereme usd - jinak by formatPercent
+       dostal objekt a ukazal "Not recorded". */
+    price_change_percentage_7d_in_currency:
+      m.price_change_percentage_7d_in_currency?.usd ?? m.price_change_percentage_7d ?? null,
     ath: usd("ath"),
     ath_change_percentage:
       m.ath_change_percentage && m.ath_change_percentage.usd != null

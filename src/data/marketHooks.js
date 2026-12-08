@@ -3,7 +3,7 @@
    posledni unmount polling zastavi. */
 import { useCallback, useSyncExternalStore } from "react";
 import { createKeyedCache, createResource } from "./marketCache.js";
-import { fetchChart, fetchCrypto, fetchGlobal, fetchMarkets } from "./crypto.js";
+import { fetchChart, fetchCoin, fetchCrypto, fetchGlobal, fetchMarkets } from "./crypto.js";
 
 /* Zdroje existuji na urovni modulu - jedna instance pro celou stranku. */
 const marketsResource = createResource({ fetcher: () => fetchMarkets(), intervalMs: 60000 });
@@ -72,3 +72,25 @@ export function useChart(coinId, days = 7) {
 
 /* Prazdny zdroj pro neexistujici coinId - nikdy nespusti dotaz. */
 const noopResource = createResource({ fetcher: () => Promise.resolve(null), intervalMs: 0 });
+
+/* Detail jednoho coinu, ktery neni v top 50 z useMarkets. Trhy se meni
+   kazdou minutu, ale detail mince mimo zebricek je stabilni - staci jeden
+   fetch na relaci (interval 0), navrat na driv otevreny coin je okamzity
+   z cache. Klicem je id, takze se nikdy nezobrazi data jine mince. */
+const coinCache = createKeyedCache((id) =>
+  createResource({ fetcher: () => fetchCoin(id), intervalMs: 0 })
+);
+
+/* Detail mince podle id. enabled=false odhlasi odber - tim se pro coin
+   nalezeny v markets datech vubec nespusti sitovy dotaz. */
+export function useCoin(coinId, enabled = true) {
+  const resource = coinId ? coinCache.get(coinId) : null;
+  const state = useResource(resource || noopResource, !!coinId && enabled);
+  if (!coinId) return { coin: null, loading: false, error: null, refresh: () => {} };
+  return {
+    coin: state.data,
+    loading: enabled ? state.loading : false,
+    error: enabled ? state.error : null,
+    refresh: () => resource.refresh(),
+  };
+}

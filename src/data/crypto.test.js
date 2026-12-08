@@ -351,6 +351,22 @@ test("fetchCoin: reads the usd values from market_data", async () => {
   });
 });
 
+test("fetchCoin: 7d change from the currency map is a number, scalar is the fallback", async () => {
+  sit({
+    coingecko: {
+      id: "a",
+      market_data: {
+        price_change_percentage_7d_in_currency: { usd: -11.2, czk: -10.7 },
+        price_change_percentage_7d: -11.1,
+      },
+    },
+  });
+  assert.equal((await fetchCoin("a")).price_change_percentage_7d_in_currency, -11.2);
+
+  sit({ coingecko: { id: "a", market_data: { price_change_percentage_7d: -3.5 } } });
+  assert.equal((await fetchCoin("a")).price_change_percentage_7d_in_currency, -3.5);
+});
+
 test("fetchCoin: empty response is all null", async () => {
   for (const body of [null, {}, { market_data: {} }]) {
     sit({ coingecko: body });
