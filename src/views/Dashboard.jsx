@@ -444,6 +444,16 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
     };
   }, [data]);
   const clients = aktivni(data && data.clients);
+  const clientNameMap = useMemo(() => {
+    const map = new Map();
+    for (const c of aktivni(data && data.clients)) {
+      if (c.id == null) continue;
+      const name = String(prvni(c, "jmeno", "name") || (c.data && prvni(c.data, "jmeno", "name")) || "").trim();
+      if (name) map.set(String(c.id), name);
+    }
+    return map;
+  }, [data && data.clients]);
+  const clientNameById = (id) => (id == null || id === "" ? "" : clientNameMap.get(String(id)) || "");
   /* Due soon: nezaplacene faktury se splatnosti v pristim tydnu. Alert
      nad KPI radek - freelancer vidi na prvni pohled, co brzy prijde. */
   const dueSoon = useMemo(
@@ -489,9 +499,10 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
     return ONBOARDING_TARGETS[onboarding.nextStep.id] || null;
   }, [onboarding]);
   const today = dnes();
+  /* Aktivni zakazka = jeste nedoplacena (faze < 6), stejne jako v Jobs.jsx a sidebaru. */
   const aktivniZakazky = jobs.filter((z) => {
     const faze = Number(z.faze);
-    return !Number.isFinite(faze) || faze < 5;
+    return !Number.isFinite(faze) || (faze >= 0 && faze < 6);
   });
   const dnesniZakazky = aktivniZakazky.filter((z) => den(z.termin) === today).length;
 
@@ -1061,9 +1072,9 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
             <button
               type="button"
               className="bento-link-pill"
-              onClick={() => navigate("cash")}
+              onClick={() => navigate("tasks")}
             >
-              <span>Cash</span>
+              <span>Tasks</span>
               <ArrowUpRight size={14} aria-hidden="true" />
             </button>
           </div>
@@ -1073,12 +1084,12 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
                 key={"od-" + String(p.id)}
                 type="button"
                 className="bento-list-row"
-                onClick={() => navigate("cash")}
+                onClick={() => navigate("tasks")}
               >
                 <span className="bento-list-row__main">
-                  <span className="bento-list-row__title">{p.text || "Promise"}</span>
+                  <span className="bento-list-row__title">{p.co || p.text || p.title || "Promise"}</span>
                   <span className="bento-list-row__sub">
-                    {(p.komu || "unassigned") + " - overdue " + p.daysOverdue + "d"}
+                    {(p.komu || clientNameById(p.klient ?? (p.data && p.data.klient)) || "unassigned") + " - overdue " + p.daysOverdue + "d"}
                   </span>
                 </span>
                 <span className="bento-due-pill bento-due-pill--today">Overdue</span>
@@ -1089,12 +1100,12 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
                 key={"ds-" + String(p.id)}
                 type="button"
                 className="bento-list-row"
-                onClick={() => navigate("cash")}
+                onClick={() => navigate("tasks")}
               >
                 <span className="bento-list-row__main">
-                  <span className="bento-list-row__title">{p.text || "Promise"}</span>
+                  <span className="bento-list-row__title">{p.co || p.text || p.title || "Promise"}</span>
                   <span className="bento-list-row__sub">
-                    {(p.komu || "unassigned") + " - due " + p.termin}
+                    {(p.komu || clientNameById(p.klient ?? (p.data && p.data.klient)) || "unassigned") + " - due " + p.termin}
                   </span>
                 </span>
                 <span className="bento-due-pill bento-due-pill--upcoming">

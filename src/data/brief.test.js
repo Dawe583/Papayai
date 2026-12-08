@@ -373,3 +373,17 @@ test("weeklyDigest prijima Date objekt a rozpeti konci dnem today", () => {
   assert.equal(digest.weekEnd, "2026-12-02");
   assert.equal(digest.weekStart, "2026-11-26");
 });
+
+test("weeklyDigest zapocita demo a starsi prijmy bez pole druh a preskoci vydaje", () => {
+  const data = {
+    payments: [
+      { id: "p-demo", castka: 28000, zaplaceno: "2026-12-01", data: { demo: true } },
+      { id: "p-exp-type", castka: 450, type: "expense", zaplaceno: "2026-12-01" },
+      { id: "p-exp-data", castka: 600, zaplaceno: "2026-12-02", data: { typ: "expense" } },
+      { id: "p-exp-neg", castka: -350, zaplaceno: "2026-11-30" },
+    ],
+  };
+  const digest = weeklyDigest(data, { today: "2026-12-02" });
+  assert.equal(digest.incomeLast7, 28000);
+  assert.equal(digest.paymentCount, 4);
+});

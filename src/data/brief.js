@@ -2,7 +2,7 @@
    Zadna data se nevymysli, zadny vedlejsi ucinek mimo predane storage.
    Vsechny znaky jsou ASCII, komentare cesky bez diakritiky. */
 
-import { safeText, wholeInRange } from "./financeCore.js";
+import { jeVydaj, safeText, wholeInRange } from "./financeCore.js";
 import { amountInCzk } from "./invoiceCurrency.js";
 import { localDate } from "./records.js";
 
@@ -302,7 +302,7 @@ export function weeklyDigest(data, options = {}) {
     const datum = datumIso(payment.zaplaceno ?? payment.datum ?? payment.date);
     if (!vOkne(datum)) continue;
     paymentCount += 1;
-    if (String(payment.druh || "") !== "income") continue;
+    if (jeVydaj(payment)) continue;
     /* Platba bez zamknuteho kurzu se preskoci, nez se nahradi nulou. */
     const castka = amountInCzk(payment);
     if (castka !== null) incomeLast7 += castka;

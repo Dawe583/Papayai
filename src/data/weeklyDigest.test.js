@@ -219,3 +219,26 @@ test("weeklyDigest: topClient se rozlisi pres zakazka->job.klient kdyz primy kli
   const out = weeklyDigest(data);
   assert.equal(out.topClient && out.topClient.name, "Firma ABC");
 });
+
+test("weeklyDigest: topClient se rozlisi pres payment.data.faktura -> invoice.klient", () => {
+  const data = {
+    clients: [{ id: "c1", jmeno: "Martin Dvorak" }],
+    invoices: [{ id: "i1", cislo: "2026/014", klient: "c1", castka: 28000 }],
+    payments: [{ id: "p1", castka: 28000, zaplaceno: "2026-11-30", data: { faktura: "i1" } }],
+    jobs: [], deadlines: [], activities: [],
+  };
+  const out = weeklyDigest(data, { today: TODAY });
+  assert.deepEqual(out.topClient, { name: "Martin Dvorak", amount: 28000 });
+});
+
+test("weeklyDigest: topClient pouzije fallback invoice.zakazka -> job.klient", () => {
+  const data = {
+    clients: [{ id: "c2", name: "Ateso Systems" }],
+    jobs: [{ id: "j2", klient: "c2" }],
+    invoices: [{ id: "i2", cislo: "2026/015", zakazka: "j2", castka: 25000 }],
+    payments: [{ id: "p2", castka: 25000, zaplaceno: "2026-12-01", data: { faktura: "i2" } }],
+    deadlines: [], activities: [],
+  };
+  const out = weeklyDigest(data, { today: TODAY });
+  assert.deepEqual(out.topClient, { name: "Ateso Systems", amount: 25000 });
+});

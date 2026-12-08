@@ -136,6 +136,22 @@ export function weeklyDigest(data, options = {}) {
   const deadlines = Array.isArray(zdroj.deadlines) ? zdroj.deadlines : [];
   const activities = Array.isArray(zdroj.activities) ? zdroj.activities : [];
 
+  const jobClientMap = new Map();
+  for (const j of jobs) {
+    if (!j || j.smazano || j.id == null) continue;
+    const cid = String(field(j, "klient", "clientId") || "");
+    if (cid) jobClientMap.set(String(j.id), cid);
+  }
+  /* Platba casto visi jen na fakture (payment.data.faktura), klienta primo
+     nema. Resolvujeme invoice.klient s fallbackem invoice.zakazka -> job.klient. */
+  const invoiceClientMap = new Map();
+  for (const inv of invoices) {
+    if (!inv || inv.smazano || inv.id == null) continue;
+    const invClient = String(field(inv, "klient", "clientId") || "");
+    const invJob = field(inv, "zakazka", "jobId");
+    const cid = invClient || (invJob !== "" ? jobClientMap.get(String(invJob)) || "" : "");
+    if (cid) invoiceClientMap.set(String(inv.id), cid);
+  }
   /* Income a vydaje: prijmy rozdelene do tydnu, vydaje jen aktualni. */
   let incomeCurrent = 0;
   let incomePrevious = 0;
@@ -154,16 +170,18 @@ export function weeklyDigest(data, options = {}) {
     if (vOkne(datum, weekStart, weekEnd)) {
       incomeCurrent += czk;
       if (!biggestPayment || czk > biggestPayment.amount) {
-        /* Vazba pres zakazka->job.klient kdyz primy klient chybi - jinak "Unknown client"
-         i kdyz platba je jednoznacne navazana (audit vlna 24). */
+        /* Vazba pres zakazka->job.klient nebo data.faktura->invoice.klient
+           (s fallbackem invoice.zakazka->job.klient), kdyz primy klient chybi. */
         const directClient = String(field(payment, "klient", "clientId") || "");
-        const viaJob = !directClient && payment.zakazka != null
-          ? (() => {
-              const job = jobs.find((j) => j && String(j.id || "") === String(payment.zakazka));
-              return job ? String(field(job, "klient", "clientId") || "") : "";
-            })()
+        const paymentJob = field(payment, "zakazka", "jobId");
+        const viaJob = !directClient && paymentJob !== ""
+          ? jobClientMap.get(String(paymentJob)) || ""
           : "";
-        biggestPayment = { amount: czk, clientId: directClient || viaJob };
+        const paymentInv = field(payment, "faktura", "invoiceId");
+        const viaInvoice = !directClient && !viaJob && paymentInv !== ""
+          ? invoiceClientMap.get(String(paymentInv)) || ""
+          : "";
+        biggestPayment = { amount: czk, clientId: directClient || viaJob || viaInvoice };
       }
     } else if (vOkne(datum, prevStart, prevEnd)) {
       incomePrevious += czk;

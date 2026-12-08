@@ -5,6 +5,7 @@
 import { cisloFaze, diffCalendarDays, jeKalendarniDatum } from "./financeCore.js";
 import { amountInCzk } from "./invoiceCurrency.js";
 import { finalInvoiceStatus, invoiceAging } from "./finance.js";
+import { money } from "./format.js";
 import { localDate } from "./records.js";
 
 /* Orientacni pauzalni danova rezerva z prijmu mesice. Zjednoduseni - skutecna
@@ -100,7 +101,6 @@ export function monthEndChecklist(data, options = {}) {
   }
   monthIncome = Math.round((monthIncome + Number.EPSILON) * 100) / 100;
   const reserve = Math.round(monthIncome * TAX_RESERVE_RATE);
-  const reserveText = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 0 }).format(reserve);
 
   const items = [
     polozka(
@@ -157,7 +157,7 @@ export function monthEndChecklist(data, options = {}) {
       "tax-reserve",
       "Set aside tax reserve",
       monthIncome > 0
-        ? `~${reserveText} Kc reserve (orientacni 15 % of month income, simplified)`
+        ? `~${money(reserve)} reserve (est. 15% of monthly income, simplified)`
         : "No income this month",
       monthIncome > 0 ? "pending" : "na",
       monthIncome > 0 ? 1 : 0,

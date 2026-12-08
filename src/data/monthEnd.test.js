@@ -97,7 +97,9 @@ test("income platba bez vazby na fakturu se hlasi v unmatched-payments", () => {
   /* Danova rezerva: 15 % z mesicniho prijmu (8000 + 4000) = 1800. */
   const reserve = item(result, "tax-reserve");
   assert.equal(reserve.status, "pending");
-  assert.match(reserve.detail, /1\s?800/);
+  assert.match(reserve.detail, /CZK\s1,800/);
+  assert.match(reserve.detail, /est\. 15% of monthly income, simplified/);
+  assert.doesNotMatch(reserve.detail, /orientacni|\bKc\b/);
 });
 /* Vlna 14 - interaktivni checkoff: manualni odskrtnuti prekryva jen povolene
    polozky, automaticka detekce (uninvoiced apod.) se manualu nepodklada. */
