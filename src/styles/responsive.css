@@ -139,6 +139,30 @@ html {
     box-shadow: none;
     border: 1px solid #ccc;
   }
+  /* Karty a panely si v aplikaci drzi tmavy --surface; pri tisku se zapnutym
+     tiskem pozadi by vznikl cerny text na tmave karte. Pro tisk je vynutime
+     svetle - stejna smlouva jako .app-shell/.app-main vyse. */
+  .app-card,
+  .stat-card,
+  .app-panel,
+  .bento-card,
+  .crypto-card,
+  .app-section {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .app-card *,
+  .stat-card *,
+  .app-panel *,
+  .bento-card * {
+    color: #000 !important;
+    border-color: #ccc !important;
+    box-shadow: none !important;
+  }
+  .app-card svg,
+  .stat-card svg {
+    color: #000 !important;
+  }
 }
 
 /* Trh na uzsim displeji: tabulka vodorovne scrolluje, heatmapa a statistiky ve dvou sloupcich. */
