@@ -270,9 +270,9 @@ export default function TasksCalendar({
             })}
 
             {dayEvents.promises.map((p, idx) => {
-              const title = text(p.text || p.title || p.name).trim() || "Untitled promise";
+              const title = text(p.co || p.text || p.title || p.name).trim() || "Untitled promise";
               const fulfilled = Boolean(p.splneno);
-              const komu = text(p.komu).trim();
+              const komu = text(p.komu).trim() || text(clientName(p.klient)).trim();
               return (
                 <div className="app-list-item record-item" key={"pr-" + (p.id || idx)}>
                   <button

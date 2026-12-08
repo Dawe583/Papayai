@@ -815,7 +815,7 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
           hint={
             propStats.winRate !== null
               ? propStats.openCount + " open | " + percent(propStats.winRate) + " win rate"
-              : propStats.openCount + " open proposals"
+              : propStats.openCount + (propStats.openCount === 1 ? " open proposal" : " open proposals")
           }
           tone="blue"
           icon={FileText}
@@ -830,7 +830,8 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
                 " active | " +
                 contractStats.expiringSoon.length +
                 " renewing in 30d"
-              : contractStats.activeCount + " active contracts"
+              : contractStats.activeCount +
+                (contractStats.activeCount === 1 ? " active contract" : " active contracts")
           }
           tone="violet"
           icon={Repeat}

@@ -224,7 +224,7 @@ export default function Activity() {
             icon={BriefcaseBusiness}
             label="Recently delivered jobs"
             value={hotoveJobs}
-            hint="Phase 5+, deadline in the last 7 days"
+            hint="Phase 5+, completed or updated in the last 7 days"
             tone="blue"
           />
           <BigNumber

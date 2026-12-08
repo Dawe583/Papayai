@@ -413,7 +413,7 @@ export default function MorningBriefCard() {
         {serverStatusText}
       </p>
       <p className="app-kpi-hint">
-        {brief.count} open items. Local scheduling still covers only the time while the app is open.
+        {brief.count} {brief.count === 1 ? "open item." : "open items."} Local scheduling still covers only the time while the app is open.
       </p>
     </Card>
   );

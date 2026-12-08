@@ -276,6 +276,12 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
     return (client && (client.jmeno || client.name)) || String(id);
   };
 
+  const clientNameById = (id) => {
+    if (!id) return "";
+    const client = clients.find((c) => c && c.id === id);
+    return text(client && (client.jmeno || client.name)).trim();
+  };
+
   const metriky = useMemo(() => {
     const openDeadlines = deadlines.filter((u) => !u.hotovo);
     const overdue = openDeadlines.filter((u) => {
@@ -844,12 +850,12 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
           ) : (
             <div className="app-list">
               {viditelneSliby.map((s, i) => {
-                const obsah = text(s.text || s.title || s.name).trim() || "Untitled promise";
+                const obsah = text(s.co || s.text || s.title || s.name).trim() || "Untitled promise";
                 const splneno = den(s.splneno);
                 const jeSplneno = Boolean(splneno);
                 const termin = den(s.termin);
                 const poTerminu = !jeSplneno && Boolean(termin) && termin < dnes;
-                const komu = text(s.komu).trim();
+                const komu = text(s.komu).trim() || clientNameById(s.klient);
                 return (
                   <div className="app-list-item record-item" key={s.id || i}>
                     <button
