@@ -498,3 +498,5 @@
     animation: none;
   }
 }
+
+.menu-sheet__footer-row--sync { justify-content: flex-start; } @media (max-width: 429px){ .menu-sheet__footer { flex-direction: column; align-items: stretch; } .menu-theme-seg { width: 100%; } }

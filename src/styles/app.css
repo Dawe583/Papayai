@@ -1281,3 +1281,9 @@
 .demo-banner__btn:hover {
   background: var(--surface-2, var(--surface));
 }
+
+.app-section-head { flex-wrap: wrap; align-items: flex-start; }
+
+.contact-input { min-height: var(--touch); padding: 0 var(--s1); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--text); font: inherit; }
+.contact-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.contact-row { padding: var(--s1) 0; border-bottom: 1px solid var(--separator); }

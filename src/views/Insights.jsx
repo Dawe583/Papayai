@@ -538,16 +538,14 @@ function InsightsForUser({ userId }) {
                   .map(([cat, v]) => (
                     <span
                       key={cat}
-                      style={{
-                        marginRight: "0.75em",
-                        color:
-                          v.status === "over"
-                            ? "var(--danger)"
-                            : v.status === "warning"
-                              ? "var(--warning)"
-                              : undefined,
-                        fontWeight: v.status === "over" ? 600 : undefined,
-                      }}
+                      className={
+                        v.status === "over"
+                          ? "budget-chip--over"
+                          : v.status === "warning"
+                            ? "budget-chip--warn"
+                            : undefined
+                      }
+                      style={{ marginRight: "0.75em" }}
                     >
                       {cat} {v.utilization}%{v.status === "over" ? " (over)" : ""}
                     </span>
@@ -772,16 +770,13 @@ function InsightsForUser({ userId }) {
             <span className="app-kpi-hint kpi-hint-block">
               Risk level:{" "}
               <strong
-                style={{
-                  color:
-                    koncentrace.riskLevel === "critical"
-                      ? "var(--danger)"
-                      : koncentrace.riskLevel === "high"
-                        ? "var(--warning)"
-                        : koncentrace.riskLevel === "medium"
-                          ? "var(--warning)"
-                          : "var(--accent)",
-                }}
+                className={
+                  koncentrace.riskLevel === "critical"
+                    ? "form-stat__value--danger"
+                    : koncentrace.riskLevel === "high" || koncentrace.riskLevel === "medium"
+                      ? "form-stat__value--warning"
+                      : "form-stat__value--positive"
+                }
               >
                 {koncentrace.riskLevel}
               </strong>
@@ -867,14 +862,11 @@ function InsightsForUser({ userId }) {
             <span className="app-kpi-hint kpi-hint-block">
               Risk level:{" "}
               <strong
-                style={{
-                  color:
-                    kurzoveExposure.riskLevel === "high"
-                      ? "var(--warning)"
-                      : kurzoveExposure.riskLevel === "medium"
-                        ? "var(--warning)"
-                        : "var(--accent)",
-                }}
+                className={
+                  kurzoveExposure.riskLevel === "high" || kurzoveExposure.riskLevel === "medium"
+                    ? "form-stat__value--warning"
+                    : "form-stat__value--positive"
+                }
               >
                 {kurzoveExposure.riskLevel}
               </strong>

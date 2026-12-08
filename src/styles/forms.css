@@ -1055,3 +1055,10 @@ select { color-scheme: dark; }
   background: var(--warning-soft, rgba(255, 180, 0, 0.12));
   color: var(--warning, #d99a00);
 }
+
+.form-stats--runtime { grid-template-columns: repeat(2,minmax(0,1fr)); }
+@media (min-width:700px){ .form-stats--runtime { grid-template-columns: repeat(4,minmax(0,1fr)); } }
+.form-stats--pair { grid-template-columns: repeat(2,minmax(0,1fr)); max-width: 28rem; }
+
+.record-item--task { flex-wrap: wrap; }
+.record-item--task .record-row--embedded { flex: 1 1 180px; }

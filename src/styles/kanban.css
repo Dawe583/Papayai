@@ -693,3 +693,5 @@
   transform: rotate(1.5deg) scale(1.02);
   margin: 0;
 }
+
+@media (max-width:899px){ .quick-add-bar__input, .quick-add-bar__date, .quick-add-bar__submit { min-height: 44px; } }

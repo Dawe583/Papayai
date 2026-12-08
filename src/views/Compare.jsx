@@ -10,6 +10,7 @@ import { priceValues } from "../data/priceArray";
 import CompareChart from "../components/CompareChart";
 import IndicatorPanel from "../components/IndicatorPanel";
 import VolatilityBadge from "../components/VolatilityBadge";
+import EmptyState from "../components/EmptyState";
 
 /* Vse mimo pole je prazdny seznam, dal uz pracujeme jen s polem. */
 function pole(markets) {
@@ -87,9 +88,11 @@ export default function Compare() {
       </div>
 
       {missing ? (
-        <p className="app-kpi-hint" role="status">
-          Coin history is loading or unavailable - the chart appears once the data arrives, or try switching the selection.
-        </p>
+        <EmptyState
+          title="No comparison data"
+          detail="Coin history is unavailable for this pair. Try a different selection or reset to the default pair."
+          action={{ label: "Reset to BTC vs ETH", onClick: () => { setCoinA("bitcoin"); setCoinB("ethereum"); } }}
+        />
       ) : (
         <>
           <div className="compare-volatility">

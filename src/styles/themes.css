@@ -1260,3 +1260,5 @@
    accent/danger barvach (bile ~3.4/3.7 -> ~5.4/5.8). Light rezim beze zmeny. */
 [data-theme="dark"] { --on-danger: #090b10; }
 [data-palette][data-theme="dark"] { --on-danger: #090b10; }
+
+:is(.studio-seg__btn, .studio-palette-card, .menu-palette-dot, .dock-slot, .dock-screen-btn):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

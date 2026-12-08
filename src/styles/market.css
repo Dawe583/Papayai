@@ -417,11 +417,16 @@
   align-items: center;
   gap: var(--s2, 16px);
   width: 100%;
-  padding: var(--s2, 16px) var(--s3, 24px);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card, 16px);
-  box-shadow: var(--shadow-1);
+  padding: var(--s2, 16px) 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--separator);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.alert-row:last-child {
+  border-bottom: 0;
 }
 
 .alert-row__symbol {

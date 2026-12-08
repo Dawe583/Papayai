@@ -215,7 +215,7 @@ html {
 
   /* Statistiky ve formularich: na mobilu uzsi sloupce, aby se vesly
      i tri vedle sebe, jinak pretekaji v gridu. */
-  .form-stats {
+  .form-stats:not(.form-stats--runtime):not(.form-stats--pair) {
     grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
   }
 

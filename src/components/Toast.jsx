@@ -2,7 +2,7 @@
 /* Unslop treatment: enter/exit pres motion spring - toast vyskoci zdola
    a odpluje zpatky misto tvrdeho popu. Reduced-motion respektuje motion interne
    malo, proto fallback na prosty render bez animace. */
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 /* Podporovane odstiny odpovidaji modifikatorum definovanym v app.css. */
 const TONE_CLASS = {
@@ -10,12 +10,8 @@ const TONE_CLASS = {
   error: "app-toast--error",
 };
 
-function prefersReducedMotion() {
-  if (typeof window === "undefined" || !window.matchMedia) return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 export default function Toast({ message, tone }) {
+  const reduced = useReducedMotion();
   if (!message) return null;
   const toneClass = TONE_CLASS[tone] || "";
   const className = ["app-toast", toneClass].filter(Boolean).join(" ");
@@ -25,7 +21,7 @@ export default function Toast({ message, tone }) {
     role: isError ? "alert" : "status",
     "aria-live": isError ? "assertive" : "polite",
   };
-  if (prefersReducedMotion()) {
+  if (reduced) {
     return (
       <div className={className} {...a11y}>
         {message}

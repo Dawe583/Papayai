@@ -285,6 +285,32 @@ export default function CompareChart({ pricesA, pricesB, symbolA, symbolB, heigh
           <span className="cmp-pct">{formatPercent(stats.bChangePct)}</span>
         </span>
       </div>
+      <table className="sr-only">
+        <caption>{`Comparison data: ${jmenoA} vs ${jmenoB}`}</caption>
+        <thead>
+          <tr>
+            <th>Index</th>
+            <th>{`${jmenoA} %`}</th>
+            <th>{`${jmenoB} %`}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, i) => (
+            <tr key={row.x}>
+              <td>{i + 1}</td>
+              <td>{formatPercent(row.a)}</td>
+              <td>{formatPercent(row.b)}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>Total</td>
+            <td>{formatPercent(stats.aChangePct)}</td>
+            <td>{formatPercent(stats.bChangePct)}</td>
+          </tr>
+        </tfoot>
+      </table>
     </div>
   );
 }

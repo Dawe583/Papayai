@@ -897,3 +897,5 @@
   color: var(--violet, var(--accent-2));
   border-color: color-mix(in srgb, var(--violet, var(--accent-2)) 45%, transparent);
 }
+
+.app-search-field input { flex: 1 1 auto; min-width: 0; border: 0; background: transparent; color: inherit; font: inherit; outline: none; }

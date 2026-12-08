@@ -65,7 +65,7 @@ export default function WatchlistView() {
               <Bell size={20} aria-hidden="true" /> Triggered alerts
             </h2>
           </div>
-          <div className="app-card">
+          <div className="coin-detail__alert-list">
             {triggered.map((alert) => (
               <AlertRow key={alert.id} alert={alert} onRemove={removeAlert} />
             ))}
@@ -81,7 +81,7 @@ export default function WatchlistView() {
           </span>
         </div>
         {vsechnyAlerty.length > 0 ? (
-          <div className="app-card">
+          <div className="coin-detail__alert-list">
             {vsechnyAlerty.map((alert) => (
               <AlertRow key={alert.id} alert={alert} onRemove={removeAlert} />
             ))}
