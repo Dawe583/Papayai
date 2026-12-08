@@ -19,7 +19,7 @@ html {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    --gauge-size: 104px;
+    --gauge-size: clamp(88px, 28vw, 104px);
     gap: var(--s1);
   }
   .app-hero > * { flex: 1 1 0; min-width: 0; width: auto; }
@@ -150,9 +150,6 @@ html {
   .heatmap-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .coin-card__stats {
-    grid-template-columns: 1fr 1fr;
-  }
 }
 
 /* Trh na sirsim displeji: tabulka zpet v plne sirce. */
@@ -204,8 +201,8 @@ html {
   }
 
   /* Dotykove plochy pilulek a prepinacu min 40px vysky. */
-  .bento-link-pill { min-height: 40px; }
-  .runway-toggle { min-height: 40px; }
+  .bento-link-pill { min-height: 44px; }
+  .runway-toggle { min-height: 44px; }
 
   /* Karty a sekce se vzdy vejdou do rodice, zadne preteceni doprava. */
   .app-section,

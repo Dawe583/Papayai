@@ -70,6 +70,9 @@ export default function TrendLine({ prices, height = 300 }) {
       />
       <text
         className="trend-line-label trend-axis"
+        x={SIRKA - VPRAVO}
+        y={NAHORE - 10}
+        textAnchor="end"
       >
         {popisek}
       </text>

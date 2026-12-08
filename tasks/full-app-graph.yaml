@@ -2,7 +2,7 @@ graph:
   id: papayai.full-app-development
   schema_version: 1
   revision: 113
-  updated_at: '2026-12-08T20:52:02+00:00'
+  updated_at: '2026-12-08T21:07:46+00:00'
   owner: root-agent
   workspace: /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/complete-roadmap-coderabbit
   base_revision: ec39d42b6396d49586a8bda146f3870b4fd3a35d
@@ -2537,6 +2537,47 @@ nodes:
   - sr-only utility added to the design system
   - table rendered from the same casti data as the donut
   limitation: No browser acceptance of the hidden table yet; build and full suite pass.
+- id: RC-TEAM-WAVE-03
+  status: completed
+  owner: root agent
+  goal: Run fifteen read-only visual subagents in parallel over an isolated copy, one per product area, and orchestrate their briefs as root agent.
+  inputs:
+  - isolated copy /tmp/papayai-team
+  - briefs vw-01 .. vw-15
+  allowed_paths:
+  - /tmp/papayai-team (read only)
+  allowed_actions:
+  - fifteen concurrent nested pi -p runs with read and bash tools
+  dependencies:
+  - RC-TEAM-WAVE-02
+  expected_output: Fifteen visual briefs covering every view group, primitives, typography, motion, icons and mobile.
+  acceptance_evidence_required:
+  - all fifteen processes observed running concurrently (child pids recorded)
+  - reports stored in /tmp/team-reports/vw-*.md (208 lines total)
+  - no writes by subagents to the task worktree
+- id: VIS-V3-WAVE-02
+  status: completed
+  owner: root agent
+  goal: Apply the highest-impact visual fixes from the fifteen briefs as one reviewed change by the root writer.
+  inputs:
+  - /tmp/team-reports/vw-*.md
+  allowed_paths:
+  - src/styles/
+  - src/components/
+  dependencies:
+  - RC-TEAM-WAVE-03
+  expected_output: Fixed overflow, focus, touch target, breakpoint and hierarchy defects.
+  acceptance_evidence_required:
+  - networth bar no longer overflows (gap 2px, no min-width, exact percent)
+  - ClientInspector payment trend and status are inside the stats grid
+  - TrendLine label has x/y/textAnchor
+  - record check/action and bulk select have focus-visible; bulk select has a 44px hit area
+  - dialog/menu focus token unified on --focus
+  - coin card stats breakpoint conflict removed; gauge clamps on narrow screens; pill/toggle targets 44px
+  - inspector grids collapse at 429/479px; coin detail range 44px
+  - duplicate pulse keyframes removed; skeleton radius tokenized
+  - "browser at 390px: document overflow 0 on 11 routes (dashboard, cash, growth, jobs, tasks, clients, insights, tax, markets, portfolio, settings)"
+  limitation: Kanban and market table remain intentional horizontal scrollers; no desktop screenshot regression yet.
 edges:
 - from: CR-AUTH-01
   to: CR-REVIEW-CODE-01

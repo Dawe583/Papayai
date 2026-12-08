@@ -797,10 +797,6 @@
   .market-table__cell {
     padding: var(--s1, 8px) var(--s2, 16px);
   }
-
-  .coin-card__stats {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* Alerty se na mobilu skladaji pod sebe, ovladani zustava dosazitelne. */
@@ -1315,7 +1311,7 @@
   }
 
   .coin-detail__range {
-    min-height: 40px;
+    min-height: 44px;
     padding: 6px 4px;
     font-size: calc(var(--font-root, 16px) * 0.75);
   }

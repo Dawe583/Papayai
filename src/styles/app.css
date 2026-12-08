@@ -887,8 +887,7 @@
 }
 
 /* Skeleton a toast */
-.app-skeleton { height: 16px; border-radius: 8px; background: var(--surface-3); animation: pulse 1.2s infinite; }
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.app-skeleton { height: 16px; border-radius: var(--radius-control, 8px); background: var(--surface-3); }
 
 .app-toast {
   position: fixed;

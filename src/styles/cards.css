@@ -768,8 +768,9 @@
 .networth-bar {
   display: flex;
   align-items: stretch;
-  gap: 3px;
-  height: 10px;
+  gap: 2px;
+  box-sizing: border-box;
+  height: 16px;
   width: 100%;
   padding: 2px;
   border-radius: var(--radius-capsule);
@@ -788,7 +789,6 @@
   height: 100%;
   border-radius: var(--radius-capsule);
   transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
-  min-width: 6px;
 }
 
 .networth-buckets {

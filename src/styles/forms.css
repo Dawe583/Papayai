@@ -170,6 +170,11 @@
 .record-check[aria-pressed="true"] {
   color: var(--accent-cyan);
 }
+.record-check:focus-visible,
+.record-action:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
 
 /* Rychla akce v radku (napr. Mark paid) s plnou dotykovou vyskou. */
 .record-action {
@@ -996,9 +1001,16 @@ select { color-scheme: dark; }
   flex: 0 0 auto;
   width: 20px;
   height: 20px;
+  box-sizing: content-box;
+  padding: 12px;
+  margin: 0;
   align-self: center;
   accent-color: var(--accent-cyan);
   cursor: pointer;
+}
+.bulk-select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
 }
 
 /* W17: bannery detekce recurring vydaju v sekci Subscriptions. */

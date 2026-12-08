@@ -803,7 +803,6 @@ export default function ClientInspector({
                   </span>
                 </div>
               ) : null}
-            </div>
               {trend.direction !== "insufficient data" ? (
                 <div className="inspector-stat">
                   <span className="inspector-stat__label">Payment trend</span>
@@ -835,6 +834,7 @@ export default function ClientInspector({
                   </button>
                 </div>
               ) : null}
+            </div>
           </section>
 
           {/* Zakazky klienta + tlacitko + New Job for Client */}

@@ -23,7 +23,7 @@
 .ui-btn:disabled { opacity: 0.45; cursor: default; }
 .ui-btn:disabled:active { transform: none; }
 .ui-btn:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus, var(--accent));
   outline-offset: 2px;
 }
 .ui-btn__icon { display: inline-flex; align-items: center; }
@@ -198,7 +198,7 @@
   cursor: pointer;
 }
 .ui-menu__item:hover:not(:disabled) { background: var(--accent-soft); }
-.ui-menu__item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ui-menu__item:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: -2px; }
 .ui-menu__item:disabled { opacity: 0.45; cursor: default; }
 .ui-menu__icon { display: inline-flex; align-items: center; color: var(--text-secondary); }
 .ui-menu__text { display: flex; flex-direction: column; }
