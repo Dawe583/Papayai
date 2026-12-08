@@ -191,6 +191,20 @@ export function buildMonthlyExecutiveReport({
     }
   }
 
+  /* Platba casto visi jen na fakture (payment.data.faktura), klienta primo
+     nema. Bez teto mapy spadla do "(no client linked)" i fakturovana platba. */
+  const invoiceClientMap = new Map();
+  for (const inv of invoices) {
+    if (!inv || inv.id == null) continue;
+    const cid =
+      inv.klient != null && inv.klient !== ""
+        ? String(inv.klient)
+        : inv.zakazka != null
+          ? jobClientMap.get(String(inv.zakazka)) || ""
+          : "";
+    if (cid) invoiceClientMap.set(String(inv.id), cid);
+  }
+
   let income = 0;
   let expenses = 0;
   const paymentsUpToMonth = [];
@@ -290,16 +304,14 @@ export function buildMonthlyExecutiveReport({
       (p.klient != null && p.klient !== "" && String(p.klient)) ||
       (p.data && p.data.klient != null && p.data.klient !== "" && String(p.data.klient)) ||
       (p.zakazka != null && jobClientMap.get(String(p.zakazka))) ||
+      (p.data && p.data.faktura != null && p.data.faktura !== "" && invoiceClientMap.get(String(p.data.faktura))) ||
       null;
     if (!cid) continue;
     ensureClient(cid).paid += Math.abs(castkaCzk(p));
   }
 
   for (const inv of invoices) {
-    const cid =
-      (inv.klient != null && inv.klient !== "" && String(inv.klient)) ||
-      (inv.zakazka != null && jobClientMap.get(String(inv.zakazka))) ||
-      null;
+    const cid = inv.id != null ? invoiceClientMap.get(String(inv.id)) || null : null;
     if (!cid) continue;
 
     const amt = Math.abs(castkaCzk(inv));

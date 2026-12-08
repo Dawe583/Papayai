@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
 import {
   agingReportRows,
+  agingExportCSV,
   dormantClients,
   financialIntegrityReport,
   clientPaymentTrend,
@@ -606,6 +607,22 @@ test("agingReportRows: 60+ bucket a serazeni od nejstarsich", () => {
   assert.equal(rows[0].cislo, "A");
   assert.equal(rows[0].bucket, "60+");
   assert.equal(rows[0].daysOverdue, 91);
+});
+
+test("agingExportCSV: hlavicka z labelu a hodnoty v bunkach, ne prazdne carky", () => {
+  const csv = agingExportCSV([
+    { id: "i1", cislo: "2026/001", klient: "c1", mena: "CZK", castka: 30000, vystaveno: "2026-11-01", splatnost: "2026-11-15" },
+    { id: "i2", cislo: "2026/002", klient: "c2", mena: "CZK", castka: 15000, vystaveno: "2026-11-20", splatnost: "2026-12-05" },
+  ], "2026-12-01");
+  const lines = csv.split("\r\n");
+  assert.equal(lines.length, 3);
+  assert.equal(
+    lines[0],
+    "Invoice number,Client,Issued,Due date,Amount CZK,Currency,Days overdue,Bucket"
+  );
+  assert.equal(lines[1], "2026/001,c1,2026-11-01,2026-11-15,30000,CZK,16,1-30");
+  assert.equal(lines[2], "2026/002,c2,2026-11-20,2026-12-05,15000,CZK,0,current");
+  assert.equal(agingExportCSV([]), "");
 });
 
 
@@ -1767,6 +1784,24 @@ test("clientYearlySummary: primy klient ma prednost pred zakazka resoluci", () =
   const payments = [{ id: "p1", castka: 5000, datum: "2026-03-01", zakazka: "j1", klient: "Primo" }];
   const out = clientYearlySummary(payments, 2026, jobs);
   assert.equal(out[0].klient, "Primo");
+});
+
+test("clientYearlySummary: platba pres payment.data.faktura dostane klienta faktury", () => {
+  const invoices = [
+    { id: "i1", klient: "c1" },
+    { id: "i2", zakazka: "j1" },
+  ];
+  const jobs = [{ id: "j1", klient: "c2" }];
+  const payments = [
+    { id: "p1", castka: 25000, datum: "2026-03-01", data: { faktura: "i1" } },
+    { id: "p2", castka: 8000, datum: "2026-04-01", data: { faktura: "i2" } },
+  ];
+  const out = clientYearlySummary(payments, 2026, jobs, invoices);
+  assert.equal(out.length, 2);
+  assert.equal(out[0].klient, "c1");
+  assert.equal(out[0].paidCzk, 25000);
+  assert.equal(out[1].klient, "c2");
+  assert.equal(out[1].paidCzk, 8000);
 });
 
 test("financialIntegrityReport: zaplaceno pred vystavenim je chronologicka chyba", () => {

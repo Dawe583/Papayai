@@ -7,6 +7,7 @@ import { amountInCzk, normalizeInvoiceCurrency } from "./invoiceCurrency.js";
 import { linkedToInvoice, invoiceRemainingInOwnCurrency } from "./bankReconciliation.js";
 
 import { jeKalendarniDatum, parseUtcDate, diffCalendarDays, jeVydaj } from "./financeCore.js";
+import { toCSV } from "./export.js";
 
 const FAZE_PAID = 6;
 import { flatBandMonthlyCzk } from "./flatTax.js";
@@ -878,6 +879,25 @@ export function agingReportRows(invoices = [], todayStr = localDate(), payments 
   return rows;
 }
 
+/* Sloupce aging CSV pro ucetni. toCSV cte objekty { key, label } - drive tu
+   byly dvojice ["klic", "Label"], takze hlavicka i bunky vysly prazdne. */
+export const AGING_EXPORT_COLUMNS = [
+  { key: "cislo", label: "Invoice number" },
+  { key: "klient", label: "Client" },
+  { key: "vystaveno", label: "Issued" },
+  { key: "splatnost", label: "Due date" },
+  { key: "castkaCzk", label: "Amount CZK" },
+  { key: "mena", label: "Currency" },
+  { key: "daysOverdue", label: "Days overdue" },
+  { key: "bucket", label: "Bucket" },
+];
+
+/* Cely aging export jako CSV text: hlavicka plus radek na fakturu.
+   Prazdny report vraci prazdny retezec, takze se nestahuje prazdny soubor. */
+export function agingExportCSV(invoices = [], todayStr, payments = []) {
+  return toCSV(agingReportRows(invoices, todayStr, payments), AGING_EXPORT_COLUMNS);
+}
+
 /* Duplicitni cisla faktur: ceske ucetnictvi vyzaduje unikatni cislo v rade
    a roce - kontrola FU nebo uctarna duplicitu odmitne. ZAL a DOB rady jsou
    separatni sekvence, takze se navzajem nelipsi. Vraci skupiny duplicit
@@ -901,7 +921,7 @@ export function duplicateInvoiceNumbers(invoices = []) {
    nezavisi na jednom klientovi pres 50 %. share je podil na celkovych prijmech
    v roce, serazeno desc podle castky. Platby bez klienta padaji do prazdneho
    bucketu - neztraceji se, uctarne se hlasi zvlast. */
-export function clientYearlySummary(payments = [], year, jobs = []) {
+export function clientYearlySummary(payments = [], year, jobs = [], invoices = []) {
   const targetYear = String(year || new Date().getFullYear());
   /* Platba vetsinou nema klienta primo - vazba jde pres zakazka (job id).
      Bez rozliseni pres jobs spadly takove platby do bucketu "" a UI ukazovalo
@@ -909,6 +929,20 @@ export function clientYearlySummary(payments = [], year, jobs = []) {
   const jobClientById = new Map();
   for (const j of aktivni(jobs)) {
     if (j && j.id != null && j.klient) jobClientById.set(String(j.id), text(j.klient));
+  }
+  /* Druha cesta je pres fakturu: payment.data.faktura -> invoice.klient
+     (nebo invoice.zakazka -> job.klient). Demo data i bezna fakturace vazi
+     prijmove platby na faktury, ne na klienta primo. */
+  const invoiceClientById = new Map();
+  for (const inv of aktivni(invoices)) {
+    if (!inv || inv.id == null) continue;
+    const cid =
+      inv.klient != null && inv.klient !== ""
+        ? text(inv.klient)
+        : inv.zakazka != null
+          ? jobClientById.get(String(inv.zakazka)) || ""
+          : "";
+    if (cid) invoiceClientById.set(String(inv.id), cid);
   }
   const buckets = new Map();
   let totalAll = 0;
@@ -920,6 +954,9 @@ export function clientYearlySummary(payments = [], year, jobs = []) {
     if (amount === null) continue;
     let klient = text(p.klient || "");
     if (!klient && p.zakazka != null) klient = jobClientById.get(String(p.zakazka)) || "";
+    if (!klient && p.data && p.data.faktura != null && p.data.faktura !== "") {
+      klient = invoiceClientById.get(String(p.data.faktura)) || "";
+    }
     if (!buckets.has(klient)) buckets.set(klient, { klient, paidCzk: 0, paymentCount: 0 });
     const b = buckets.get(klient);
     b.paidCzk += Math.abs(amount);

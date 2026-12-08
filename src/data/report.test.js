@@ -176,6 +176,38 @@ test("buildMonthlyExecutiveReport: computes accurate monthly KPIs, pipeline, inv
   assert.equal(report.topClients[2].invoiced, 45000);
 });
 
+test("buildMonthlyExecutiveReport: platba visici jen na fakture patri klientovi faktury", () => {
+  const report = buildMonthlyExecutiveReport({
+    data: {
+      clients: [{ id: "c1", jmeno: "Acme Studio" }],
+      jobs: [],
+      invoices: [
+        {
+          id: "i1",
+          cislo: "2026/001",
+          klient: "c1",
+          castka: 30000,
+          stav: "paid",
+          vystaveno: "2026-04-02",
+          zaplaceno: "2026-04-10",
+        },
+      ],
+      payments: [
+        { id: "p1", castka: 30000, zaplaceno: "2026-04-10", data: { faktura: "i1" } },
+      ],
+    },
+    month: "2026-04",
+    taxMode: "pct_20",
+    today: "2026-04-28",
+  });
+
+  assert.equal(report.topClients.length, 1);
+  assert.equal(report.topClients[0].clientId, "c1");
+  assert.equal(report.topClients[0].name, "Acme Studio");
+  /* Platba i zaplacena faktura patri stejnemu klientovi - nesmi se scitat dvakrat. */
+  assert.equal(report.topClients[0].paid, 30000);
+});
+
 test("buildMonthlyExecutiveReport: empty data produces zeros and null rates without NaN", () => {
   const report = buildMonthlyExecutiveReport({
     data: {},

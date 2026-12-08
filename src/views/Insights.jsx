@@ -10,8 +10,8 @@ import { mrrAnalysis } from "../data/mrr.js";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { cisloFaze } from "../data/financeCore";
-import { TAX_RESERVE_MODES, agingReportRows, cashConversionCycle, clientAgingAcceleration, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, invoiceAging, seasonalIncomeAnalysis, currencyExposureAnalysis, duplicateClientCandidates, clientOnboardingAudit, depositReconciliationReport } from "../data/finance";
-import { toCSV, downloadText } from "../data/export";
+import { TAX_RESERVE_MODES, agingExportCSV, cashConversionCycle, clientAgingAcceleration, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, invoiceAging, seasonalIncomeAnalysis, currencyExposureAnalysis, duplicateClientCandidates, clientOnboardingAudit, depositReconciliationReport } from "../data/finance";
+import { downloadText } from "../data/export";
 import { numberingGaps } from "../data/invoiceNumbering";
 import { clientMargins, deductibleExpenseSummary } from "../data/costMargins";
 import { DEFAULT_BUDGETS, budgetStatus } from "../data/budgets";
@@ -187,17 +187,6 @@ function fazoveRozdeleni(jobs) {
   return { rady, celkem, pozde };
 }
 
-const AGING_EXPORT_COLUMNS = [
-  ["cislo", "Invoice number"],
-  ["klient", "Client"],
-  ["vystaveno", "Issued"],
-  ["splatnost", "Due date"],
-  ["castkaCzk", "Amount CZK"],
-  ["mena", "Currency"],
-  ["daysOverdue", "Days overdue"],
-  ["bucket", "Bucket"],
-];
-
 export default function Insights() {
   const { user } = useStore();
   const userId = user?.id ?? null;
@@ -315,8 +304,8 @@ function InsightsForUser({ userId }) {
   /* Rocni prijmy per klient: koncentracni riziko - freelancer nesmi zaviset
      na jednom klientovi pres 50 %. Zaklad pro danove priznani. */
   const rocniKlienti = useMemo(
-    () => clientYearlySummary(platby, new Date().getFullYear(), jobs).slice(0, 5),
-    [platby]
+    () => clientYearlySummary(platby, new Date().getFullYear(), jobs, faktury).slice(0, 5),
+    [platby, jobs, faktury]
   );
   /* Rozpad nakladu podle kategorii za aktualni rok: freelancer vidi na prvni
      pohled, jestli zere infra nebo software, a muze kategorizaci dodelat. */
@@ -1193,12 +1182,12 @@ function InsightsForUser({ userId }) {
                 type="button"
                 className="record-action"
                 onClick={() => {
-                  const rows = agingReportRows(faktury, undefined, platby);
-                  if (!rows.length) return;
                   /* CSV pro uctarnu nebo collections: per-invoice detail s bucket
                      a dny po splatnosti. Serazeno od nejstarsich pohledavek. */
+                  const csv = agingExportCSV(faktury, undefined, platby);
+                  if (!csv) return;
                   downloadText(
-                    toCSV(rows, AGING_EXPORT_COLUMNS),
+                    csv,
                     "papayai-aging-" + new Date().toISOString().slice(0, 10) + ".csv",
                     "text/csv;charset=utf-8"
                   );
