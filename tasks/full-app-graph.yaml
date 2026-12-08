@@ -2,7 +2,7 @@ graph:
   id: papayai.full-app-development
   schema_version: 1
   revision: 113
-  updated_at: '2026-12-07T23:54:41+00:00'
+  updated_at: '2026-12-08T20:52:02+00:00'
   owner: root-agent
   workspace: /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/complete-roadmap-coderabbit
   base_revision: ec39d42b6396d49586a8bda146f3870b4fd3a35d
@@ -2484,6 +2484,59 @@ nodes:
   - ErrorState used by at least two views with retry
   - Skeleton coverage for the highest-traffic async lists
   - chart summary and table data for CashFlowChart, CompareChart and AllocationChart
+- id: RC-TEAM-WAVE-02
+  status: completed
+  owner: root agent
+  goal: Extend the read-only subagent team to fifteen roles with test, performance and security audits.
+  inputs:
+  - isolated copy /tmp/papayai-team
+  - briefs 13-tests, 14-perf, 15-security
+  allowed_paths:
+  - /tmp/papayai-team (read only)
+  allowed_actions:
+  - nested pi -p runs with read and bash tools
+  dependencies:
+  - RC-TEAM-WAVE-01
+  expected_output: Fifteen-role roster and three additional technical briefs.
+  acceptance_evidence_required:
+  - roles 13-15 completed in parallel
+  - reports stored in /tmp/team-reports
+  - security brief flags workspace_invites token SELECT policy for all members (needs owner review before any RLS change)
+- id: VIS-V2-CONTRAST-01
+  status: completed
+  owner: root agent
+  goal: Make the visual system measurable by gating WCAG contrast of every palette and fixing failing light-mode tokens.
+  inputs:
+  - src/styles/tokens.css
+  - src/styles/themes.css
+  - /tmp/team-reports/06-palette.md
+  allowed_paths:
+  - scripts/contrast-check.mjs
+  - package.json
+  - src/styles/themes.css
+  dependencies:
+  - RC-TEAM-WAVE-02
+  expected_output: Deterministic contrast gate wired into npm test with all palette pairs passing.
+  acceptance_evidence_required:
+  - resolves var() chains and rgba compositing without a browser
+  - six palettes x dark/light checked for text, on-accent, on-danger and status pairs
+  - five failing light text-3 tokens darkened (titanium, ultraviolet, sunset, nordic, monochrome)
+  - "npm test: contrast all pairs pass"
+- id: VIS-V2-ALLOCATION-TABLE-01
+  status: completed
+  owner: root agent
+  goal: Give the allocation donut a text alternative for assistive technology and export.
+  inputs:
+  - src/components/AllocationChart.jsx
+  allowed_paths:
+  - src/components/AllocationChart.jsx
+  - src/styles/app.css
+  dependencies: []
+  expected_output: Visually hidden table with symbol, value and share alongside the chart.
+  acceptance_evidence_required:
+  - sr-only utility added to the design system
+  - table rendered from the same casti data as the donut
+  limitation: No browser acceptance of the hidden table yet; build and full suite pass.
 edges:
 - from: CR-AUTH-01
   to: CR-REVIEW-CODE-01
