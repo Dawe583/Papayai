@@ -14,9 +14,12 @@ const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
    vnorene selektory uvnitr media se parsuji jako samostatne bloky. */
 function blocks(css) {
   const out = [];
+  /* Komentare pred selektorem jinak zustanou v match[1] a rozbiji presne
+     porovnani (":root", "[data-theme=...]") - proto je nejdriv odstranime. */
+  const source = css.replace(/\/\*[\s\S]*?\*\//g, "");
   const re = /([^{}]+)\{([^{}]*)\}/g;
   let match;
-  while ((match = re.exec(css))) {
+  while ((match = re.exec(source))) {
     const selector = match[1].trim().replace(/\s+/g, " ");
     const vars = {};
     for (const declaration of match[2].split(";")) {
@@ -47,8 +50,11 @@ function paletteScopes() {
   const scopes = [];
   const darkBase = collect((s) => s === ":root");
   const lightBase = collect((s) => s === '[data-theme="light"]');
-  scopes.push({ name: "cupertino dark", vars: { ...darkBase } });
-  scopes.push({ name: "cupertino light", vars: { ...lightBase } });
+  /* Prepinace rezimu na konci themes.css (--on-danger) plati pro vsechny
+     palety daneho rezimu, takze je nutne je do scope promitnout. */
+  const darkMode = collect((s) => s === '[data-theme="dark"]' || s === '[data-palette][data-theme="dark"]');
+  scopes.push({ name: "cupertino dark", vars: { ...darkBase, ...darkMode } });
+  scopes.push({ name: "cupertino light", vars: { ...darkBase, ...lightBase } });
   const palettes = [...new Set(
     themeBlocks
       .map((b) => (/^\[data-palette="([^"]+)"\](?:\[data-theme="light"\])?$/.exec(b.selector) || [])[1])
@@ -57,8 +63,10 @@ function paletteScopes() {
   for (const palette of palettes) {
     const dark = collect((s) => s === `[data-palette="${palette}"]`);
     const light = collect((s) => s === `[data-palette="${palette}"][data-theme="light"]`);
-    scopes.push({ name: `${palette} dark`, vars: { ...darkBase, ...dark } });
-    scopes.push({ name: `${palette} light`, vars: { ...lightBase, ...light } });
+    /* Svetla varianta dedi :root aliasy (--error: var(--danger)), ktere sama
+       neprepisuje - bez darkBase by zustaly neresolvovane. */
+    scopes.push({ name: `${palette} dark`, vars: { ...darkBase, ...dark, ...darkMode } });
+    scopes.push({ name: `${palette} light`, vars: { ...darkBase, ...lightBase, ...light } });
   }
   return scopes;
 }
@@ -144,23 +152,75 @@ const UI_PAIRS = [
   ["--danger", "--bg"], ["--warning", "--bg"], ["--success", "--bg"], ["--accent", "--bg"],
 ];
 
-let failures = 0;
-console.log("palette/mode            fg              bg              ratio  min  result");
-for (const scope of paletteScopes()) {
-  for (const [fg, bg] of TEXT_PAIRS) {
-    const ratio = contrast(fg, bg, scope.vars);
-    if (ratio === null) continue;
-    const ok = ratio >= 4.5;
-    if (!ok) failures++;
-    if (!ok) console.log(`${scope.name.padEnd(22)} ${fg.padEnd(15)} ${bg.padEnd(15)} ${String(ratio).padEnd(6)} 4.5  ${ok ? "PASS" : "FAIL"}`);
+/* Maticovy rezim: 6 palet x dark/light. Textove dvojice potrebuji 4.5:1,
+   ramecky/akcenty jako UI 3:1. Border a accent-soft jsou dekorativni vrstvy
+   (translucentni 8-40 %), u nich 3:1 nedava smysl - dokumentovana vyjimka. */
+const MATRIX_TEXT_PAIRS = [
+  ["--text", "--bg"], ["--text", "--surface"], ["--text", "--surface-2"], ["--text", "--surface-3"],
+  ["--text-2", "--surface"], ["--text-2", "--surface-2"], ["--text-2", "--surface-3"],
+  ["--text-3", "--surface"], ["--text-3", "--surface-2"], ["--text-3", "--surface-3"],
+  ["--text-meta", "--surface"], ["--text-meta", "--surface-2"], ["--text-meta", "--surface-3"],
+  ["--on-accent", "--accent"], ["--on-danger", "--danger"],
+];
+const MATRIX_UI_PAIRS = [
+  ["--accent", "--surface"], ["--accent", "--surface-3"], ["--accent", "--bg"],
+  ["--success", "--surface"], ["--success", "--surface-3"], ["--warning", "--surface"],
+  ["--warning", "--surface-3"], ["--error", "--surface"], ["--error", "--surface-3"],
+  ["--focus", "--surface"], ["--focus", "--bg"],
+];
+const MATRIX_EXCEPTIONS = new Set(["--border", "--accent-soft"]);
+
+function runDefault() {
+  let failures = 0;
+  console.log("palette/mode            fg              bg              ratio  min  result");
+  for (const scope of paletteScopes()) {
+    for (const [fg, bg] of TEXT_PAIRS) {
+      const ratio = contrast(fg, bg, scope.vars);
+      if (ratio === null) continue;
+      const ok = ratio >= 4.5;
+      if (!ok) failures++;
+      if (!ok) console.log(`${scope.name.padEnd(22)} ${fg.padEnd(15)} ${bg.padEnd(15)} ${String(ratio).padEnd(6)} 4.5  ${ok ? "PASS" : "FAIL"}`);
+    }
+    for (const [fg, bg] of UI_PAIRS) {
+      const ratio = contrast(fg, bg, scope.vars);
+      if (ratio === null) continue;
+      const ok = ratio >= 3;
+      if (!ok) failures++;
+      if (!ok) console.log(`${scope.name.padEnd(22)} ${fg.padEnd(15)} ${bg.padEnd(15)} ${String(ratio).padEnd(6)} 3.0  ${ok ? "PASS" : "FAIL"}`);
+    }
   }
-  for (const [fg, bg] of UI_PAIRS) {
-    const ratio = contrast(fg, bg, scope.vars);
-    if (ratio === null) continue;
-    const ok = ratio >= 3;
-    if (!ok) failures++;
-    if (!ok) console.log(`${scope.name.padEnd(22)} ${fg.padEnd(15)} ${bg.padEnd(15)} ${String(ratio).padEnd(6)} 3.0  ${ok ? "PASS" : "FAIL"}`);
-  }
+  console.log(failures === 0 ? "contrast: all pairs pass" : `contrast: ${failures} failing pair(s)`);
+  process.exit(failures === 0 ? 0 : 1);
 }
-console.log(failures === 0 ? "contrast: all pairs pass" : `contrast: ${failures} failing pair(s)`);
-process.exit(failures === 0 ? 0 : 1);
+
+function runMatrix() {
+  let failures = 0;
+  const header = "palette/mode".padEnd(22) + "fg".padEnd(15) + "bg".padEnd(13) + "ratio".padEnd(7) + "min".padEnd(5) + "result";
+  console.log(header);
+  for (const scope of paletteScopes()) {
+    const rows = [
+      ...MATRIX_TEXT_PAIRS.map(([fg, bg]) => [fg, bg, 4.5]),
+      ...MATRIX_UI_PAIRS.map(([fg, bg]) => [fg, bg, 3]),
+      ["--border", "--surface", 3, true],
+      ["--accent-soft", "--surface", 3, true],
+    ];
+    for (const [fg, bg, min, exception = false] of rows) {
+      const ratio = contrast(fg, bg, scope.vars);
+      if (ratio === null) {
+        failures++;
+        console.log(`${scope.name.padEnd(22)} ${fg.padEnd(15)} ${bg.padEnd(13)} ${"n/a".padEnd(7)} ${String(min).padEnd(5)} FAIL (unresolved)`);
+        continue;
+      }
+      const documented = exception && MATRIX_EXCEPTIONS.has(fg);
+      const ok = documented || ratio >= min;
+      if (!ok) failures++;
+      const label = documented ? "SKIP (decorative exception)" : ok ? "PASS" : "FAIL";
+      console.log(`${scope.name.padEnd(22)} ${fg.padEnd(15)} ${bg.padEnd(13)} ${String(ratio).padEnd(7)} ${String(min).padEnd(5)} ${label}`);
+    }
+  }
+  console.log(failures === 0 ? "contrast matrix: all pairs pass" : `contrast matrix: ${failures} failing pair(s)`);
+  process.exit(failures === 0 ? 0 : 1);
+}
+
+if (process.argv.slice(2).includes("--matrix")) runMatrix();
+else runDefault();
