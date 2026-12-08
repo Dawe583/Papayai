@@ -72,7 +72,7 @@ async function setNativeField(panel, name, value) {
 test("platce: 12100 CZK + 21 % -> zaklad 10000 a dph 2100 v payloadu", async () => {
   const { calls, props } = makeProps(true);
   const { container } = await renderForm(props);
-  const panel = container.querySelector("[role=dialog]") || container;
+  const panel = document.querySelector("[role=dialog]") || container;
   await setNativeField(panel, "popis", "Konzultace");
   await setNativeField(panel, "castka", "12100");
   await setNativeField(panel, "dphSazba", "21");
@@ -91,7 +91,7 @@ test("platce: 12100 CZK + 21 % -> zaklad 10000 a dph 2100 v payloadu", async () 
 test("neplatce: zadny VAT select, payload bez DPH klicu", async () => {
   const { calls, props } = makeProps(false);
   const { container } = await renderForm(props);
-  const panel = container.querySelector("[role=dialog]") || container;
+  const panel = document.querySelector("[role=dialog]") || container;
   assert.equal(panel.querySelector('[name="dphSazba"]'), null, "no VAT select for non-payer");
   await setNativeField(panel, "popis", "Prace");
   await setNativeField(panel, "castka", "5000");
@@ -106,7 +106,7 @@ test("neplatce: zadny VAT select, payload bez DPH klicu", async () => {
 test("121 CZK s 21 %: halérove zaokrouhleni base 100 vat 21 presne", async () => {
   const { calls, props } = makeProps(true);
   const { container } = await renderForm(props);
-  const panel = container.querySelector("[role=dialog]") || container;
+  const panel = document.querySelector("[role=dialog]") || container;
   await setNativeField(panel, "popis", "Test");
   await setNativeField(panel, "castka", "121");
   await setNativeField(panel, "dphSazba", "21");
