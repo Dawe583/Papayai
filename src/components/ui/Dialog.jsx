@@ -131,6 +131,7 @@ export function Dialog({ open, onClose, maxWidth = "sm", fullWidth, PaperProps, 
         {...paperRest}
         {...rest}
       >
+        <span className="ui-dialog__grabber" aria-hidden="true" />
         <DialogTitleContext.Provider value={titleId}>{children}</DialogTitleContext.Provider>
       </PaperTag>
     </div>,
@@ -138,26 +139,29 @@ export function Dialog({ open, onClose, maxWidth = "sm", fullWidth, PaperProps, 
   );
 }
 
-export function DialogTitle({ children, id, ...rest }) {
+export function DialogTitle({ children, id, className = "", ...rest }) {
   const autoId = useContext(DialogTitleContext);
+  const cls = ["ui-dialog__title", className].filter(Boolean).join(" ");
   return (
-    <div className="ui-dialog__title" id={id || autoId || undefined} {...rest}>
+    <div className={cls} id={id || autoId || undefined} {...rest}>
       {children}
     </div>
   );
 }
 
-export function DialogContent({ children, ...rest }) {
+export function DialogContent({ children, className = "", ...rest }) {
+  const cls = ["ui-dialog__content", className].filter(Boolean).join(" ");
   return (
-    <div className="ui-dialog__content" {...rest}>
+    <div className={cls} {...rest}>
       {children}
     </div>
   );
 }
 
-export function DialogActions({ children, ...rest }) {
+export function DialogActions({ children, className = "", ...rest }) {
+  const cls = ["ui-dialog__actions", className].filter(Boolean).join(" ");
   return (
-    <div className="ui-dialog__actions" {...rest}>
+    <div className={cls} {...rest}>
       {children}
     </div>
   );

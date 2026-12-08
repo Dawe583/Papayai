@@ -40,7 +40,7 @@ import TabBar from "./components/TabBar";
 import TopBar from "./components/TopBar";
 import Sidebar from "./components/Sidebar";
 import Toast from "./components/Toast";
-import { AnimatePresence } from "motion/react";
+import { AnimatePresence, MotionConfig } from "motion/react";
 import { MorningBriefScheduler } from "./components/MorningBriefCard";
 import MenuSheet from "./components/MenuSheet";
 /* Route-level code splitting (2026-11-30): kazdy view je vlastni lazy chunk.
@@ -773,7 +773,7 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
         </div>
       ) : null}
       {/* AnimatePresence necha toast odejit exit animaci misto tvrdeho zmizeni. */}
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {toastMessage ? (
           <Toast key={toastMessage} message={toastMessage} tone={toastTone} />
         ) : null}
@@ -887,8 +887,8 @@ export default function App() {
 
 
   return (
-    <Suspense fallback={null}>
-      <>
+    <MotionConfig reducedMotion="user">
+      <Suspense fallback={null}>
         <StoreProvider>
           <MarketProvider>
             <Shell
@@ -899,7 +899,7 @@ export default function App() {
             />
           </MarketProvider>
         </StoreProvider>
-      </>
-    </Suspense>
+      </Suspense>
+    </MotionConfig>
   );
 }

@@ -240,29 +240,44 @@ export default function InvoiceForm({
       open
       onClose={onClose}
       fullWidth
-      maxWidth="xs"
+      maxWidth="sm"
       aria-labelledby="invoice-form-title"
       PaperProps={{ component: "form", onSubmit: odeslat, noValidate: true }}
     >
       <DialogTitle id="invoice-form-title">{duplicate ? "Duplicate invoice" : invoice ? "Edit invoice" : "Add invoice"}</DialogTitle>
       <DialogContent>
         <div className="record-form">
-          <TextField
-            name="cislo"
-            label="Invoice number"
-            required={values.popis.trim() === ""}
-            autoFocus={!invoice}
-            autoComplete="off"
-            value={values.cislo}
-            onChange={set("cislo")}
-            error={Boolean(errors.cislo) || Boolean(duplicitniCislo)}
-            helperText={
-              errors.cislo ||
-              (duplicitniCislo
-                ? "Warning: invoice number " + values.cislo + " already exists. Czech accounting requires unique numbers per series."
-                : "For example 2026-001")
-            }
-          />
+          <div className="form-row-2">
+            <TextField
+              name="cislo"
+              label="Invoice number"
+              required={values.popis.trim() === ""}
+              autoFocus={!invoice}
+              autoComplete="off"
+              value={values.cislo}
+              onChange={set("cislo")}
+              error={Boolean(errors.cislo) || Boolean(duplicitniCislo)}
+              helperText={
+                errors.cislo ||
+                (duplicitniCislo
+                  ? "Warning: invoice number " + values.cislo + " already exists. Czech accounting requires unique numbers per series."
+                  : "For example 2026-001")
+              }
+            />
+            <TextField
+              select
+              name="stav"
+              label="Status"
+              value={values.stav}
+              onChange={set("stav")}
+              error={Boolean(errors.stav)}
+              helperText={errors.stav}
+              slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
+            >
+              <option value="unpaid">Unpaid</option>
+              <option value="paid">Paid</option>
+            </TextField>
+          </div>
           <TextField
             name="popis"
             label="Description"
@@ -270,66 +285,70 @@ export default function InvoiceForm({
             value={values.popis}
             onChange={set("popis")}
           />
-          <TextField
-            select
-            name="klient"
-            label="Client"
-            value={values.klient}
-            onChange={set("klient")}
-            helperText={klientIdsWarning}
-            slotProps={{
-              select: { native: true },
-              inputLabel: { shrink: true },
-              formHelperText: klientIdsWarning ? { sx: { color: "warning.main" } } : undefined,
-            }}
-          >
-            <option value="">No client</option>
-            {nabidkaKlientu.map((k) => (
-              <option key={k.id} value={k.id}>
-                {k.label}
-              </option>
-            ))}
-          </TextField>
-          <TextField
-            select
-            name="zakazka"
-            label="Linked job"
-            value={values.zakazka}
-            onChange={set("zakazka")}
-            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
-          >
-            <option value="">No job</option>
-            {nabidkaZakazek.map((z) => (
-              <option key={z.id} value={z.id}>
-                {z.label}
-              </option>
-            ))}
-          </TextField>
-          <TextField
-            select
-            name="mena"
-            label="Currency"
-            value={values.mena}
-            onChange={set("mena")}
-            error={Boolean(errors.mena)}
-            helperText={errors.mena || (values.mena === "CZK" ? "" : fxLoading ? "Loading historical exchange rate…" : fxError || (fxActive ? `1 ${values.mena} = ${fxActive.rate} CZK (rate date ${fxActive.date})` : ""))}
-            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
-          >
-            <option value="CZK">CZK</option>
-            <option value="EUR">EUR</option>
-            <option value="USD">USD</option>
-          </TextField>
-          <TextField
-            name="castka"
-            label={`Amount (${values.mena})`}
-            required
-            autoComplete="off"
-            value={values.castka}
-            onChange={set("castka")}
-            error={Boolean(errors.castka)}
-            helperText={errors.castka}
-            slotProps={{ htmlInput: { inputMode: "decimal" } }}
-          />
+          <div className="form-row-2">
+            <TextField
+              select
+              name="klient"
+              label="Client"
+              value={values.klient}
+              onChange={set("klient")}
+              helperText={klientIdsWarning}
+              slotProps={{
+                select: { native: true },
+                inputLabel: { shrink: true },
+                formHelperText: klientIdsWarning ? { sx: { color: "warning.main" } } : undefined,
+              }}
+            >
+              <option value="">No client</option>
+              {nabidkaKlientu.map((k) => (
+                <option key={k.id} value={k.id}>
+                  {k.label}
+                </option>
+              ))}
+            </TextField>
+            <TextField
+              select
+              name="zakazka"
+              label="Linked job"
+              value={values.zakazka}
+              onChange={set("zakazka")}
+              slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
+            >
+              <option value="">No job</option>
+              {nabidkaZakazek.map((z) => (
+                <option key={z.id} value={z.id}>
+                  {z.label}
+                </option>
+              ))}
+            </TextField>
+          </div>
+          <div className="form-row-2">
+            <TextField
+              select
+              name="mena"
+              label="Currency"
+              value={values.mena}
+              onChange={set("mena")}
+              error={Boolean(errors.mena)}
+              helperText={errors.mena || (values.mena === "CZK" ? "" : fxLoading ? "Loading historical exchange rate…" : fxError || (fxActive ? `1 ${values.mena} = ${fxActive.rate} CZK (rate date ${fxActive.date})` : ""))}
+              slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
+            >
+              <option value="CZK">CZK</option>
+              <option value="EUR">EUR</option>
+              <option value="USD">USD</option>
+            </TextField>
+            <TextField
+              name="castka"
+              label={`Amount (${values.mena})`}
+              required
+              autoComplete="off"
+              value={values.castka}
+              onChange={set("castka")}
+              error={Boolean(errors.castka)}
+              helperText={errors.castka}
+              slotProps={{ htmlInput: { inputMode: "decimal" } }}
+            />
+          </div>
           {vatPayer ? (
             <TextField
               select
@@ -349,39 +368,28 @@ export default function InvoiceForm({
               <option value="12">12 %</option>
             </TextField>
           ) : null}
-          <TextField
-            select
-            name="stav"
-            label="Status"
-            value={values.stav}
-            onChange={set("stav")}
-            error={Boolean(errors.stav)}
-            helperText={errors.stav}
-            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
-          >
-            <option value="unpaid">Unpaid</option>
-            <option value="paid">Paid</option>
-          </TextField>
-          <TextField
-            type="date"
-            name="vystaveno"
-            label="Issue date"
-            value={values.vystaveno}
-            onChange={set("vystaveno")}
-            error={Boolean(errors.vystaveno)}
-            helperText={errors.vystaveno}
-            slotProps={{ inputLabel: { shrink: true } }}
-          />
-          <TextField
-            type="date"
-            name="splatnost"
-            label="Due date"
-            value={values.splatnost}
-            onChange={set("splatnost")}
-            error={Boolean(errors.splatnost)}
-            helperText={errors.splatnost || splatnostHint}
-            slotProps={{ inputLabel: { shrink: true } }}
-          />
+          <div className="form-row-2">
+            <TextField
+              type="date"
+              name="vystaveno"
+              label="Issue date"
+              value={values.vystaveno}
+              onChange={set("vystaveno")}
+              error={Boolean(errors.vystaveno)}
+              helperText={errors.vystaveno}
+              slotProps={{ inputLabel: { shrink: true } }}
+            />
+            <TextField
+              type="date"
+              name="splatnost"
+              label="Due date"
+              value={values.splatnost}
+              onChange={set("splatnost")}
+              error={Boolean(errors.splatnost)}
+              helperText={errors.splatnost || splatnostHint}
+              slotProps={{ inputLabel: { shrink: true } }}
+            />
+          </div>
           {values.stav === "paid" ? (
             <>
               <TextField

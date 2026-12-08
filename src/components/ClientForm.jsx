@@ -63,32 +63,34 @@ export default function ClientForm({ client, onSave, onDelete, onClose }) {
       open
       onClose={onClose}
       fullWidth
-      maxWidth="xs"
+      maxWidth="sm"
       aria-labelledby="client-form-title"
       PaperProps={{ component: "form", onSubmit: odeslat, noValidate: true }}
     >
       <DialogTitle id="client-form-title">{client ? "Edit client" : "Add client"}</DialogTitle>
       <DialogContent>
         <div className="record-form">
-          <TextField
-            name="jmeno"
-            label="Name"
-            required
-            autoFocus={!client}
-            autoComplete="off"
-            value={values.jmeno}
-            onChange={set("jmeno")}
-            error={Boolean(errors.jmeno)}
-            helperText={errors.jmeno}
-          />
-          <TextField
-            name="kontakt"
-            label="Contact"
-            autoComplete="off"
-            value={values.kontakt}
-            onChange={set("kontakt")}
-            helperText="Email or phone"
-          />
+          <div className="form-row-2">
+            <TextField
+              name="jmeno"
+              label="Name"
+              required
+              autoFocus={!client}
+              autoComplete="off"
+              value={values.jmeno}
+              onChange={set("jmeno")}
+              error={Boolean(errors.jmeno)}
+              helperText={errors.jmeno}
+            />
+            <TextField
+              name="kontakt"
+              label="Contact"
+              autoComplete="off"
+              value={values.kontakt}
+              onChange={set("kontakt")}
+              helperText="Email or phone"
+            />
+          </div>
           <TextField
             name="mesto"
             label="City"
@@ -113,32 +115,34 @@ export default function ClientForm({ client, onSave, onDelete, onClose }) {
             helperText="Invoice due date suggestion, default 14 days"
             slotProps={{ htmlInput: { inputMode: "numeric" } }}
           />
-          <TextField
-            name="ico"
-            label="Company ID (IČO)"
-            autoComplete="off"
-            value={values.ico}
-            onChange={set("ico")}
-            onBlur={validateId("ico")}
-            helperText={idWarnings.ico || "Required on Czech invoices for company clients"}
-            slotProps={{
-              htmlInput: { inputMode: "numeric" },
-              formHelperText: idWarnings.ico ? { sx: { color: "warning.main" } } : undefined,
-            }}
-          />
-          <TextField
-            name="dic"
-            label="VAT ID (DIČ)"
-            autoComplete="off"
-            value={values.dic}
-            onChange={set("dic")}
-            onBlur={validateId("dic")}
-            helperText={idWarnings.dic || ""}
-            slotProps={{
-              htmlInput: { autoCapitalize: "characters" },
-              formHelperText: idWarnings.dic ? { sx: { color: "warning.main" } } : undefined,
-            }}
-          />
+          <div className="form-row-2">
+            <TextField
+              name="ico"
+              label="Company ID (IČO)"
+              autoComplete="off"
+              value={values.ico}
+              onChange={set("ico")}
+              onBlur={validateId("ico")}
+              helperText={idWarnings.ico || "Required on Czech invoices for company clients"}
+              slotProps={{
+                htmlInput: { inputMode: "numeric" },
+                formHelperText: idWarnings.ico ? { sx: { color: "warning.main" } } : undefined,
+              }}
+            />
+            <TextField
+              name="dic"
+              label="VAT ID (DIČ)"
+              autoComplete="off"
+              value={values.dic}
+              onChange={set("dic")}
+              onBlur={validateId("dic")}
+              helperText={idWarnings.dic || ""}
+              slotProps={{
+                htmlInput: { autoCapitalize: "characters" },
+                formHelperText: idWarnings.dic ? { sx: { color: "warning.main" } } : undefined,
+              }}
+            />
+          </div>
           <TextField
             name="poznamka"
             label="Note"

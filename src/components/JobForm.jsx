@@ -143,7 +143,7 @@ export default function JobForm({
       open
       onClose={onClose}
       fullWidth
-      maxWidth="xs"
+      maxWidth="sm"
       aria-labelledby="job-form-title"
       PaperProps={{ component: "form", onSubmit: odeslat, noValidate: true }}
     >
@@ -189,28 +189,44 @@ export default function JobForm({
             error={Boolean(errors.nazev)}
             helperText={errors.nazev}
           />
-          <TextField
-            select
-            name="klient"
-            label="Client"
-            value={values.klient}
-            onChange={(event) => {
-              if (event.target.value === "__new__") {
-                setNewClientOpen(true);
-                return;
-              }
-              set("klient")(event);
-            }}
-            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
-          >
-            <option value="">No client</option>
-            {moznosti.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.label}
-              </option>
-            ))}
-            <option value="__new__">+ New client...</option>
-          </TextField>
+          <div className="form-row-2">
+            <TextField
+              select
+              name="klient"
+              label="Client"
+              value={values.klient}
+              onChange={(event) => {
+                if (event.target.value === "__new__") {
+                  setNewClientOpen(true);
+                  return;
+                }
+                set("klient")(event);
+              }}
+              slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
+            >
+              <option value="">No client</option>
+              {moznosti.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.label}
+                </option>
+              ))}
+              <option value="__new__">+ New client...</option>
+            </TextField>
+            <TextField
+              select
+              name="cenatyp"
+              label="Billing type"
+              value={values.cenatyp}
+              onChange={set("cenatyp")}
+              error={Boolean(errors.cenatyp)}
+              helperText={errors.cenatyp || "Hourly enables time invoicing"}
+              slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
+            >
+              <option value="">Not set</option>
+              <option value="fixed">Fixed price</option>
+              <option value="hourly">Hourly</option>
+            </TextField>
+          </div>
           <TextField
             select
             name="faze"
@@ -227,30 +243,28 @@ export default function JobForm({
               </option>
             ))}
           </TextField>
-          <TextField
-            select
-            name="cenatyp"
-            label="Billing type"
-            value={values.cenatyp}
-            onChange={set("cenatyp")}
-            error={Boolean(errors.cenatyp)}
-            helperText={errors.cenatyp || "Hourly enables time invoicing"}
-            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
-          >
-            <option value="">Not set</option>
-            <option value="fixed">Fixed price</option>
-            <option value="hourly">Hourly</option>
-          </TextField>
-          <TextField
-            name="cena"
-            label="Price (CZK)"
-            autoComplete="off"
-            value={values.cena}
-            onChange={set("cena")}
-            error={Boolean(errors.cena)}
-            helperText={errors.cena}
-            slotProps={{ htmlInput: { inputMode: "decimal" } }}
-          />
+          <div className="form-row-2">
+            <TextField
+              name="cena"
+              label="Price (CZK)"
+              autoComplete="off"
+              value={values.cena}
+              onChange={set("cena")}
+              error={Boolean(errors.cena)}
+              helperText={errors.cena}
+              slotProps={{ htmlInput: { inputMode: "decimal" } }}
+            />
+            <TextField
+              type="date"
+              name="termin"
+              label="Deadline"
+              value={values.termin}
+              onChange={set("termin")}
+              error={Boolean(errors.termin)}
+              helperText={errors.termin}
+              slotProps={{ inputLabel: { shrink: true } }}
+            />
+          </div>
           <TextField
             name="hourlyRate"
             label="Hourly rate (CZK/h)"
@@ -270,16 +284,6 @@ export default function JobForm({
             error={Boolean(errors.odhad)}
             helperText={errors.odhad || "Optional - hours for hourly jobs, amount otherwise"}
             slotProps={{ htmlInput: { inputMode: "decimal" } }}
-          />
-          <TextField
-            type="date"
-            name="termin"
-            label="Deadline"
-            value={values.termin}
-            onChange={set("termin")}
-            error={Boolean(errors.termin)}
-            helperText={errors.termin}
-            slotProps={{ inputLabel: { shrink: true } }}
           />
         </div>
       </DialogContent>

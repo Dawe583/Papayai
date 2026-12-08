@@ -145,7 +145,7 @@ export default function PaymentForm({ payment, jobs, invoices, payments, onSave,
       open
       onClose={onClose}
       fullWidth
-      maxWidth="xs"
+      maxWidth="sm"
       aria-labelledby="payment-form-title"
       PaperProps={{ component: "form", onSubmit: odeslat, noValidate: true }}
     >
@@ -184,15 +184,30 @@ export default function PaymentForm({ payment, jobs, invoices, payments, onSave,
               Use category: {navrzenaKategorie}
             </button>
           ) : null}
-<TextField
-            name="kategorie"
-            label="Category"
-            autoComplete="off"
-            placeholder="e.g. infra, software, office"
-            value={values.kategorie}
-            onChange={set("kategorie")}
-            slotProps={{ htmlInput: { "aria-label": "Payment category", list: "payment-category-suggestions" } }}
-          />
+          <div className="form-row-2">
+            <TextField
+              select
+              name="druh"
+              label="Type"
+              value={values.druh}
+              onChange={set("druh")}
+              error={Boolean(errors.druh)}
+              helperText={errors.druh}
+              slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
+            >
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </TextField>
+            <TextField
+              name="kategorie"
+              label="Category"
+              autoComplete="off"
+              placeholder="e.g. infra, software, office"
+              value={values.kategorie}
+              onChange={set("kategorie")}
+              slotProps={{ htmlInput: { "aria-label": "Payment category", list: "payment-category-suggestions" } }}
+            />
+          </div>
           <datalist id="payment-category-suggestions">
             <option value="infra" />
             <option value="software" />
@@ -203,30 +218,30 @@ export default function PaymentForm({ payment, jobs, invoices, payments, onSave,
             <option value="tax" />
             <option value="other" />
           </datalist>
-          <TextField
-            select
-            name="druh"
-            label="Type"
-            value={values.druh}
-            onChange={set("druh")}
-            error={Boolean(errors.druh)}
-            helperText={errors.druh}
-            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
-          >
-            <option value="income">Income</option>
-            <option value="expense">Expense</option>
-          </TextField>
-          <TextField
-            name="castka"
-            label="Amount (CZK)"
-            required
-            autoComplete="off"
-            value={values.castka}
-            onChange={set("castka")}
-            error={Boolean(errors.castka)}
-            helperText={errors.castka}
-            slotProps={{ htmlInput: { inputMode: "decimal" } }}
-          />
+          <div className="form-row-2">
+            <TextField
+              name="castka"
+              label="Amount (CZK)"
+              required
+              autoComplete="off"
+              value={values.castka}
+              onChange={set("castka")}
+              error={Boolean(errors.castka)}
+              helperText={errors.castka}
+              slotProps={{ htmlInput: { inputMode: "decimal" } }}
+            />
+            <TextField
+              type="date"
+              name="zaplaceno"
+              label="Date"
+              required
+              value={values.zaplaceno}
+              onChange={set("zaplaceno")}
+              error={Boolean(errors.zaplaceno)}
+              helperText={errors.zaplaceno}
+              slotProps={{ inputLabel: { shrink: true } }}
+            />
+          </div>
           {vatPayer ? (
             <TextField
               select
@@ -250,17 +265,6 @@ export default function PaymentForm({ payment, jobs, invoices, payments, onSave,
               <option value="12">12 % (reduced)</option>
             </TextField>
           ) : null}
-          <TextField
-            type="date"
-            name="zaplaceno"
-            label="Date"
-            required
-            value={values.zaplaceno}
-            onChange={set("zaplaceno")}
-            error={Boolean(errors.zaplaceno)}
-            helperText={errors.zaplaceno}
-            slotProps={{ inputLabel: { shrink: true } }}
-          />
           <TextField
             select
             name="zakazka"

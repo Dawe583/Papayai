@@ -3,7 +3,7 @@
    Escape + outside click zavira. Keyboard: sipky/Home/End mezi polozkami,
    Enter vybira (native button focus), focus jde na prvni polozku po otevreni. */
 import { useEffect, useRef } from "react";
-
+import { createPortal } from "react-dom";
 export function Menu({ anchorEl, open, onClose, children, label }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -48,18 +48,24 @@ export function Menu({ anchorEl, open, onClose, children, label }) {
   let style = {};
   if (anchorEl && typeof anchorEl.getBoundingClientRect === "function") {
     const r = anchorEl.getBoundingClientRect();
+    const maxTop = typeof window !== "undefined" ? Math.max(8, window.innerHeight - 220) : r.bottom + 6;
+    const maxLeft = typeof window !== "undefined" ? Math.max(8, window.innerWidth - 240) : r.left;
     style = {
       position: "fixed",
-      top: r.bottom + 6,
-      left: Math.max(8, Math.min(r.left, window.innerWidth - 240)),
+      top: Math.max(8, Math.min(r.bottom + 6, maxTop)),
+      left: Math.max(8, Math.min(r.left, maxLeft)),
       zIndex: 1400,
     };
   }
-  return (
+  const menuNode = (
     <div className="ui-menu" role="menu" aria-label={label} style={style} ref={ref}>
       {children}
     </div>
   );
+  if (typeof document !== "undefined" && document.body) {
+    return createPortal(menuNode, document.body);
+  }
+  return menuNode;
 }
 
 export function MenuItem({ onClick, children, disabled, ...rest }) {

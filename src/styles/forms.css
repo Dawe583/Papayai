@@ -273,6 +273,16 @@
   color: var(--text);
   font: inherit;
 }
+select.form-input {
+  appearance: none;
+  min-height: var(--touch);
+  padding-right: 34px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%),
+    linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 55%, calc(100% - 12px) 55%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
 .form-textarea {
   min-height: 88px;
   resize: vertical;
@@ -424,6 +434,20 @@
   display: grid;
   gap: var(--s2);
   padding-top: var(--s1);
+}
+.record-form .ui-field {
+  margin-bottom: 0;
+}
+.form-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 519px) {
+  .form-row-2 {
+    grid-template-columns: 1fr;
+  }
 }
 /* Ikona kalendare se ridi vzhledem aplikace, ne systemu. */
 .record-form input[type="date"] { color-scheme: dark; }
@@ -896,6 +920,10 @@ select { color-scheme: dark; }
 }
 
 .segmented__item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 32px;
   padding: 0 var(--s2, 16px);
   background: transparent;
@@ -909,15 +937,32 @@ select { color-scheme: dark; }
   white-space: nowrap;
 }
 
+.segmented__label {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.segmented__thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  z-index: 0;
+  pointer-events: none;
+}
+
 .segmented__item:hover {
   color: var(--text);
 }
 
-.segmented__item--active {
-  background: var(--accent);
-  /* on-accent misto accent-contrast: audit 2026-12-06 - accent-contrast je
-     v cupertino dark bila (3.65:1 fail), on-accent je per-theme spravne
-     (dark #090b10 = 5.40:1, sunset-light #10090c) */
+.segmented__item--active,
+.segmented__item--active:hover {
+  /* Aktivni pilulku kresli .segmented__thumb; tlacitko drzi kontrastni popisek. */
+  background: transparent;
   color: var(--on-accent, var(--accent-contrast, #fff));
   font-weight: 600;
 }
@@ -934,7 +979,7 @@ select { color-scheme: dark; }
     inset 0 -1px 0 rgba(255, 255, 255, 0.05);
 }
 
-[data-surface="skeuo"] .segmented__item--active {
+[data-surface="skeuo"] .segmented__thumb {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
     0 2px 5px rgba(2, 4, 12, 0.4);
