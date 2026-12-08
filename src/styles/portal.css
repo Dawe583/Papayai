@@ -9,12 +9,14 @@
   --p-paper: #f4f1e9;
   --p-panel: #fffdf8;
   --p-ink: #2e2c28;
-  --p-muted: #6e6a62;
+  --p-muted: #625e56;
   --p-line: #d8d2c7;
+  --p-separator: #eee9de;
+  --p-track: #e6e1d5;
   --p-accent: #a84f34;
   --p-accent-ink: #68402f;
-  --p-success: #3e7a4e;
-  --p-warning: #9a6a1f;
+  --p-success: #346b43;
+  --p-warning: #855913;
 }
 
 .portal-shell {
@@ -67,6 +69,7 @@
   font-weight: 500;
   line-height: 1.05;
   letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
   color: var(--p-ink);
 }
 
@@ -113,7 +116,7 @@
   flex: 1;
   height: 5px;
   border-radius: 99px;
-  background: #e6e1d5;
+  background: var(--p-track);
 }
 .portal-phase__seg--done { background: var(--p-accent); }
 .portal-phase__count {
@@ -133,6 +136,7 @@
   color: var(--p-accent-ink);
   font-size: 0.78rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -185,7 +189,7 @@
   gap: 12px;
   padding: 0.62rem 0;
 }
-.portal-milestone + .portal-milestone { border-top: 1px solid #eee9de; }
+.portal-milestone + .portal-milestone { border-top: 1px solid var(--p-separator); }
 .portal-milestone__icon {
   flex: 0 0 auto;
   margin-top: 2px;
@@ -213,7 +217,7 @@
   gap: 16px;
   padding: 0.8rem 0;
 }
-.portal-invoice + .portal-invoice { border-top: 1px solid #eee9de; }
+.portal-invoice + .portal-invoice { border-top: 1px solid var(--p-separator); }
 .portal-invoice__main { min-width: 0; }
 .portal-invoice__number {
   font-weight: 650;
@@ -248,6 +252,7 @@
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .portal-invoice__status--paid {
@@ -270,7 +275,7 @@
   flex-direction: column;
   gap: 4px;
   padding-bottom: 1rem;
-  border-bottom: 1px solid #eee9de;
+  border-bottom: 1px solid var(--p-separator);
 }
 .portal-invoice-total__amount {
   font-family: Georgia, "Times New Roman", serif;
@@ -283,6 +288,7 @@
   color: var(--p-muted);
   font-size: 0.82rem;
   line-height: 1.45;
+  font-variant-numeric: tabular-nums;
 }
 .portal-invoice-facts {
   display: grid;
@@ -318,7 +324,7 @@
 }
 .portal-qr svg {
   flex: 0 0 auto;
-  border: 1px solid #eee9de;
+  border: 1px solid var(--p-separator);
   border-radius: 10px;
   padding: 10px;
   background: #fff;
@@ -400,6 +406,9 @@
   background: var(--p-panel);
   box-shadow: 0 12px 32px -18px rgba(46, 44, 40, 0.22);
 }
+.portal-state__card .portal-eyebrow {
+  justify-content: center;
+}
 .portal-state__title {
   margin: 0 0 0.6rem;
   font-family: Georgia, "Times New Roman", serif;
@@ -428,7 +437,12 @@
 .portal-state__retry:hover {
   background: rgba(168, 79, 52, 0.08);
 }
-.portal-state__retry:focus-visible {
+.portal-shell a:focus-visible,
+.portal-shell button:focus-visible,
+.portal-state a:focus-visible,
+.portal-state button:focus-visible,
+.portal-state__retry:focus-visible,
+.portal-invoice-download:focus-visible {
   outline: 2px solid var(--p-accent);
   outline-offset: 2px;
 }
@@ -436,7 +450,7 @@
   width: 30px;
   height: 30px;
   margin: 0 auto 1.2rem;
-  border: 3px solid #e6e1d5;
+  border: 3px solid var(--p-track);
   border-top-color: var(--p-accent);
   border-radius: 50%;
   animation: portal-spin 0.9s linear infinite;

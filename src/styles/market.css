@@ -39,8 +39,7 @@
   font-weight: 600;
   line-height: var(--line-tight, 1.2);
   text-align: left;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.006em;
   white-space: nowrap;
 }
 
@@ -269,13 +268,13 @@
    takze nedochazi ke kolizi pale blue vs salmon-pink jako driv. */
 .heat-strong-up {
   background: var(--success);
-  color: var(--on-positive, #090b10);
+  color: var(--on-positive);
   font-weight: 700;
 }
 
 .heat-up {
   background: color-mix(in srgb, var(--success) 55%, var(--surface-3));
-  color: var(--on-positive, #090b10);
+  color: var(--on-positive);
 }
 
 .heat-flat {
@@ -285,12 +284,12 @@
 
 .heat-down {
   background: color-mix(in srgb, var(--danger) 60%, var(--surface-3));
-  color: var(--on-danger, #ffffff);
+  color: var(--on-danger);
 }
 
 .heat-strong-down {
   background: var(--danger);
-  color: var(--on-danger, #ffffff);
+  color: var(--on-danger);
   font-weight: 700;
   box-shadow: inset 0 0 0 2px var(--red);
 }
@@ -473,7 +472,7 @@
 
 .alert-row__status--triggered {
   background: var(--warning);
-  color: #090b10;
+  color: var(--on-positive);
   border-color: var(--warning);
 }
 
@@ -679,7 +678,7 @@
 .coin-card__change-label {
   color: var(--text-secondary);
   font-size: calc(var(--font-root, 16px) * 0.75);
-  text-transform: uppercase;
+  letter-spacing: 0.006em;
 }
 
 .coin-card__change-value {
@@ -1216,7 +1215,7 @@
 
 .coin-detail__range--active {
   background: var(--accent);
-  color: var(--on-accent, #ffffff);
+  color: var(--on-accent);
 }
 
 .coin-detail__chart-stage {
@@ -1486,4 +1485,16 @@
     min-width: 64px;
     flex-shrink: 0;
   }
+}
+
+/* Srovnani coinu: .compare-select select ma vyssi specificitu nez .ui-field__control--select
+   a prebiji background shorthandem i padding-right. Obnoveni chevronu bez zasahu do compare.css. */
+.compare-select select.ui-field__control--select {
+  padding-right: 34px;
+  background-color: var(--surface-2);
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%),
+    linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 55%, calc(100% - 12px) 55%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
 }

@@ -1573,7 +1573,7 @@
 .onboarding-step__check--done {
   border-color: var(--accent);
   background: var(--accent);
-  color: #ffffff;
+  color: var(--accent-contrast);
 }
 
 .onboarding-next {

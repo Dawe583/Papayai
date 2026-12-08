@@ -66,8 +66,9 @@ export function useChart(coinId, days = 7) {
   const key = coinId ? `${coinId}:${days}` : null;
   const resource = key ? chartCache.get(key) : null;
   const state = useResource(resource || noopResource, !!coinId);
-  if (!coinId) return { chart: null, loading: false, error: null };
-  return { chart: state.data, loading: state.loading, error: state.error };
+  const refresh = () => (resource ? resource.refresh() : undefined);
+  if (!coinId) return { chart: null, loading: false, error: null, refresh };
+  return { chart: state.data, loading: state.loading, error: state.error, refresh };
 }
 
 /* Prazdny zdroj pro neexistujici coinId - nikdy nespusti dotaz. */

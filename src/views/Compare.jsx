@@ -36,7 +36,12 @@ function CoinSelect({ id, label, value, markets, onChange }) {
   return (
     <label className="compare-select" htmlFor={id}>
       <span>{label}</span>
-      <select id={id} value={value} onChange={(event) => onChange(event.target.value)}>
+      <select
+        id={id}
+        className="ui-field__control ui-field__control--select"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      >
         {pole(markets).map((m) => (
           <option key={m.id} value={m.id}>
             {m.name || m.id}

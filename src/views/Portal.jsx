@@ -49,6 +49,7 @@ function LoadingState() {
   return (
     <main className="portal-state">
       <div className="portal-state__card">
+        <p className="portal-eyebrow">Papayai · Client Portal</p>
         <div className="portal-state__spinner" role="progressbar" aria-label="Loading project portal" />
         <h1 className="portal-state__title">Project portal</h1>
         <p className="portal-state__text">Loading your project...</p>
@@ -111,6 +112,7 @@ function ErrorState({ message, onRetry }) {
   return (
     <main className="portal-state">
       <div className="portal-state__card">
+        <p className="portal-eyebrow">Papayai · Client Portal</p>
         <h1 className="portal-state__title">{info.title}</h1>
         <p className="portal-state__text" role="alert">{info.detail}</p>
         {info.retryable && onRetry ? (

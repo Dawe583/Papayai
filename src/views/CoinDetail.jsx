@@ -34,7 +34,12 @@ export default function CoinDetail() {
   const { markets, loading: marketsLoading, error: marketsError } = useMarkets();
   /* Casove okno grafu v dnech - prepinani primo v hlavicce chart panelu. */
   const [days, setDays] = useState(7);
-  const { chart, loading: chartLoading } = useChart(coinId, days);
+  const {
+    chart,
+    loading: chartLoading,
+    error: chartError,
+    refresh: refreshChart,
+  } = useChart(coinId, days);
   const { watchlist, alerts, toggleWatch, removeAlert } = useMarket();
 
   /* Ceny z grafu rozbalime na ploche pole, aby indikatory a trend dostaly
@@ -143,8 +148,31 @@ export default function CoinDetail() {
           </div>
         </div>
         <div className="coin-detail__chart-stage">
-          <PriceChart chart={chart} height={300} />
-          <TrendLine prices={prices} height={300} />
+          {!chartLoading && (chartError || !prices.length) ? (
+            <div
+              className="app-kpi-hint"
+              role="alert"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "0.5rem",
+                flexWrap: "wrap",
+                minHeight: 160,
+                padding: "1rem",
+              }}
+            >
+              <span>Price chart unavailable.</span>
+              <button type="button" className="app-nav-btn" onClick={refreshChart}>
+                Retry
+              </button>
+            </div>
+          ) : (
+            <>
+              <PriceChart chart={chart} height={300} />
+              <TrendLine prices={prices} height={300} />
+            </>
+          )}
         </div>
       </section>
 
