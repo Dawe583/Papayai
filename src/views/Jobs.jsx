@@ -472,7 +472,7 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
             <BriefcaseBusiness size={20} aria-hidden="true" /> Jobs
           </h2>
           <div className="record-head__tools">
-            <label className="app-search-field">
+            <label className="app-nav-btn app-search-field">
               <Search size={16} aria-hidden="true" />
               <input
                 type="text"

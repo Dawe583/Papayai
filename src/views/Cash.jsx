@@ -2154,7 +2154,13 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
             variant="outlined"
             startIcon={<ScanLine size={18} aria-hidden="true" />}
             disabled={scanning}
-            onClick={() => scanInputRef.current && scanInputRef.current.click()}
+            onClick={() => {
+              if (!userId) {
+                notify("Sign in to scan receipts.", "info");
+                return;
+              }
+              if (scanInputRef.current) scanInputRef.current.click();
+            }}
           >
             {scanning ? "Scanning…" : "Scan receipt"}
           </Button>

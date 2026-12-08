@@ -875,6 +875,7 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
                 </button>
                 <div className="growth-row__actions">
                   <Button
+                    variant="text"
                     size="small"
                     aria-label={`Open follow-up for ${item.title}`}
                     onClick={() => openFollowUp(item)}
@@ -882,6 +883,7 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
                     Open
                   </Button>
                   <Button
+                    variant="outlined"
                     size="small"
                     aria-label={`Snooze follow-up for ${item.title} by 7 days`}
                     onClick={() => setFollowUpDate(item, snoozeFollowUpDate(today, item.date))}
@@ -889,6 +891,7 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
                     Snooze 7 days
                   </Button>
                   <Button
+                    variant="contained"
                     size="small"
                     aria-label={`Mark ${item.title} follow-up done`}
                     onClick={() => setFollowUpDate(item, null)}

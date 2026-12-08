@@ -270,24 +270,24 @@ export default function CashForecastPanel({ userId, scopeLoaded, payments, invoi
                 onChange={(event) => updateInput("asOfDate", event.target.value || null)}
               />
             </label>
-            <fieldset className="cash-forecast__balances">
-              <legend className="form-label">Opening balances</legend>
-              {CURRENCIES.map((currency) => (
-                <label className="form-field" key={currency}>
-                  <span className="form-label">Opening balance ({currency})</span>
-                  <input
-                    className="form-input"
-                    type="number"
-                    step="0.01"
-                    inputMode="decimal"
-                    value={inputs.openingBalances[currency] ?? ""}
-                    onChange={(event) => updateOpeningBalance(currency, event.target.value)}
-                    aria-label={`Opening balance in ${currency}`}
-                  />
-                </label>
-              ))}
-            </fieldset>
           </div>
+          <fieldset className="cash-forecast__balances">
+            <legend className="form-label">Opening balances</legend>
+            {CURRENCIES.map((currency) => (
+              <label className="form-field" key={currency}>
+                <span className="form-label">Opening balance ({currency})</span>
+                <input
+                  className="form-input"
+                  type="number"
+                  step="0.01"
+                  inputMode="decimal"
+                  value={inputs.openingBalances[currency] ?? ""}
+                  onChange={(event) => updateOpeningBalance(currency, event.target.value)}
+                  aria-label={`Opening balance in ${currency}`}
+                />
+              </label>
+            ))}
+          </fieldset>
 
           <form className="cash-forecast__estimate-form" onSubmit={submitEstimate}>
             <h3>{editingEstimateId ? "Edit forecast-only estimate" : "Add forecast-only estimate"}</h3>

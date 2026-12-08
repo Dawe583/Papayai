@@ -1184,7 +1184,7 @@ function InsightsForUser({ userId }) {
                 onClick={() => {
                   /* CSV pro uctarnu nebo collections: per-invoice detail s bucket
                      a dny po splatnosti. Serazeno od nejstarsich pohledavek. */
-                  const csv = agingExportCSV(faktury, undefined, platby);
+                  const csv = agingExportCSV(faktury, undefined, platby, klienti);
                   if (!csv) return;
                   downloadText(
                     csv,

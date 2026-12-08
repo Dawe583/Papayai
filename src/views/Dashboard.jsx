@@ -1249,7 +1249,7 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
           {onboarding.nextStep && onboardingTarget ? (
             <div className="onboarding-next">
               <span className="bento-empty-hint">
-                Next: {onboarding.nextStep.label.toLowerCase()}
+                Next: {onboarding.nextStep.label.charAt(0).toLowerCase() + onboarding.nextStep.label.slice(1)}
               </span>
               <button
                 type="button"

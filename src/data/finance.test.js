@@ -625,6 +625,23 @@ test("agingExportCSV: hlavicka z labelu a hodnoty v bunkach, ne prazdne carky", 
   assert.equal(agingExportCSV([]), "");
 });
 
+test("agingExportCSV: kdyz jsou predani clients, pouzije citelne jmeno klienta misto ID", () => {
+  const clients = [
+    { id: "c1", jmeno: "Acme s.r.o." },
+    { id: "c2", name: "Beta Studio" },
+  ];
+  const csv = agingExportCSV([
+    { id: "i1", cislo: "2026/001", klient: "c1", mena: "CZK", castka: 30000, vystaveno: "2026-11-01", splatnost: "2026-11-15" },
+    { id: "i2", cislo: "2026/002", klient: "c2", mena: "CZK", castka: 15000, vystaveno: "2026-11-20", splatnost: "2026-12-05" },
+    { id: "i3", cislo: "2026/003", klient: "unknown-id", mena: "CZK", castka: 5000, vystaveno: "2026-11-21", splatnost: "2026-12-06" },
+  ], "2026-12-01", [], clients);
+  const lines = csv.split("\r\n");
+  assert.equal(lines.length, 4);
+  assert.equal(lines[1], "2026/001,Acme s.r.o.,2026-11-01,2026-11-15,30000,CZK,16,1-30");
+  assert.equal(lines[2], "2026/002,Beta Studio,2026-11-20,2026-12-05,15000,CZK,0,current");
+  assert.equal(lines[3], "2026/003,unknown-id,2026-11-21,2026-12-06,5000,CZK,0,current");
+});
+
 
 test("duplicateInvoiceNumbers: detekce stejneho cisla ve stejnem roce", () => {
   const dupy = duplicateInvoiceNumbers([

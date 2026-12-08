@@ -825,10 +825,17 @@
 
 /* Vyhledavaci pole klientu: skeuo prohluben ve stejnem jazyce jako inputy. */
 .app-search-field {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
   width: auto;
   flex: 0 1 260px;
   gap: 8px;
+  padding: 0 12px;
   border: 1px solid var(--separator);
+  border-radius: var(--radius-capsule);
+  background: var(--surface-2);
+  color: var(--text);
 }
 
 /* Unslop: input ma inline outline:none, focus indikuje kontejner.
@@ -898,7 +905,35 @@
   border-color: color-mix(in srgb, var(--violet, var(--accent-2)) 45%, transparent);
 }
 
-.app-search-field input { flex: 1 1 auto; min-width: 0; border: 0; background: transparent; color: inherit; font: inherit; outline: none; }
+[data-surface] .app-search-field.app-search-field input,
+[data-surface] .app-search-field.app-search-field input[type="text"],
+[data-surface] .app-search-field.app-search-field input:focus-visible,
+.app-search-field input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+
+/* Cash forecast: Opening balance date nad fieldsetem Opening balances
+   pro jednotne zarovnani bez prazdneho mista nad prvnim sloupcem. */
+.cash-forecast__settings {
+  grid-template-columns: minmax(0, 260px);
+  align-items: start;
+}
+
+.cash-forecast__balances {
+  margin-top: var(--s2);
+}
+
+.cash-forecast__balances legend {
+  margin-bottom: var(--s1);
+}
 
 /* VIS-V1 focus parity: tokens.css vyjima MUI tlacitka z globalniho button
    pravidla pres :not([class*="MuiButton"]), takze keyboard focus na nich

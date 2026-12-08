@@ -842,8 +842,14 @@ export function recurringExpenseForecast(subscriptions = [], { months = 12, toda
 /* Aging report rows: per-invoice detail pro CSV export uctarne nebo collections.
    Kazdy nezaplaceny invoice dostane bucket (current/1-30/31-60/60+), daysOverdue
    a castku v CZK. Serazeno od nejstarsich pohledavek - ty se resi prvni. */
-export function agingReportRows(invoices = [], todayStr = localDate(), payments = []) {
+export function agingReportRows(invoices = [], todayStr = localDate(), payments = [], clients = []) {
   const today = parseUtcDate(todayStr) ? String(todayStr).slice(0, 10) : localDate();
+  const clientById = new Map();
+  for (const c of seznam(clients)) {
+    if (c && c.id !== undefined && c.id !== null) {
+      clientById.set(String(c.id), c);
+    }
+  }
   const rows = [];
   for (const inv of aktivni(invoices)) {
     if (jeZaplacenaFaktura(inv)) continue;
@@ -864,9 +870,14 @@ export function agingReportRows(invoices = [], todayStr = localDate(), payments 
     } else {
       bucket = "no due date";
     }
+    const rawKlient = inv.klient || "";
+    const matchedClient = rawKlient !== "" ? clientById.get(String(rawKlient)) : null;
+    const klient = matchedClient
+      ? text(matchedClient.jmeno || matchedClient.name) || rawKlient
+      : rawKlient;
     rows.push({
       cislo: text(pole(inv, "cislo", "number", "invoiceNumber")) || inv.id || "",
-      klient: inv.klient || "",
+      klient,
       vystaveno: text(pole(inv, "vystaveno", "issued", "issueDate")),
       splatnost: due || "",
       castkaCzk: Math.round(castkaCzk * 100) / 100,
@@ -894,8 +905,8 @@ export const AGING_EXPORT_COLUMNS = [
 
 /* Cely aging export jako CSV text: hlavicka plus radek na fakturu.
    Prazdny report vraci prazdny retezec, takze se nestahuje prazdny soubor. */
-export function agingExportCSV(invoices = [], todayStr, payments = []) {
-  return toCSV(agingReportRows(invoices, todayStr, payments), AGING_EXPORT_COLUMNS);
+export function agingExportCSV(invoices = [], todayStr, payments = [], clients = []) {
+  return toCSV(agingReportRows(invoices, todayStr, payments, clients), AGING_EXPORT_COLUMNS);
 }
 
 /* Duplicitni cisla faktur: ceske ucetnictvi vyzaduje unikatni cislo v rade
