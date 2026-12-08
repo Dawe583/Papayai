@@ -6,6 +6,7 @@
    fullWidth, fullScreen (ignorujeme - sheet je na mobilu vzdy), PaperProps
    ignorujeme. */
 import { createContext, useContext, useEffect, useId, useRef } from "react";
+import { createPortal } from "react-dom";
 
 const DialogTitleContext = createContext(null);
 
@@ -108,7 +109,11 @@ export function Dialog({ open, onClose, maxWidth = "sm", fullWidth, PaperProps, 
      Bez toho by submit tlacitko nemelo formular a dialogy neslo ulozit. */
   const { component: PaperTag = "div", ...paperRest } = PaperProps || {};
   const labelledBy = rest["aria-labelledby"] || (rest["aria-label"] ? undefined : titleId);
-  return (
+  /* Portal do body: main.app-content nese anim-rise (transform), ktery dela
+     z main containing block pro position: fixed. Dialog uvnitr main by se pak
+     pozicoval vuci vysokemu obsahu route (Insights Monthly Report koncil
+     pod viewportem). Portal drzi fixed overlay vzdy vuci viewportu. */
+  return createPortal(
     <div className="ui-dialog" role="presentation">
       <div
         className="ui-dialog__scrim"
@@ -128,7 +133,8 @@ export function Dialog({ open, onClose, maxWidth = "sm", fullWidth, PaperProps, 
       >
         <DialogTitleContext.Provider value={titleId}>{children}</DialogTitleContext.Provider>
       </PaperTag>
-    </div>
+    </div>,
+    document.body
   );
 }
 
