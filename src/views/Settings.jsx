@@ -9,6 +9,7 @@ import {
   Landmark,
   ScanLine,
   Download,
+  FolderArchive,
   HardDrive,
   ShieldCheck,
   Trash2,
@@ -32,7 +33,8 @@ import MorningBriefCard from "../components/MorningBriefCard";
 import TeamPanel from "../components/TeamPanel";
 import FioBankPanel from "../components/FioBankPanel";
 import AiScannerPanel from "../components/AiScannerPanel";
-import { cleanupOrphanAttachments, exportVaultAttachments, importVaultAttachments, listAllAttachments } from "../data/vault";
+import VaultCenter from "../components/VaultCenter";
+import { exportVaultAttachments, importVaultAttachments } from "../data/vault";
 
 const PORTFOLIO_KEY = "papayai-portfolio-v1";
 
@@ -63,10 +65,6 @@ export default function Settings() {
     clearAllData,
   } = useStore();
   const [backupError, setBackupError] = useState("");
-  /* Orphan prilohy: scan pri mountu a po kazdem cleanup. Pocet se ukaze
-     az po nacteni - null znamena "jeste nevime" a tlacitko je disabled. */
-  const [orphanScan, setOrphanScan] = useState({ loading: true, total: 0, orphans: null });
-  const [cleanupBusy, setCleanupBusy] = useState(false);
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
   /* Validovana zaloha cekajici na potvrzeni - nahrazeni vsech dat je
      nevratna operace a nesmi probehnout jen vyberem souboru (issue #58). */
@@ -119,58 +117,9 @@ export default function Settings() {
     };
   }, [storagePersisted]);
 
-  /* Scan orphan priloh - spousti se pri mountu a po zmene dat (smazana
-     entita muze zanechat nove orphans). Zavislost na data je zamerne
-     hruba: scan je levny (par indexovanych getAll) a debaunced remount
-     v praxi nevznikne, protoze data se meni jen pri user akcich. */
-  useEffect(() => {
-    let aktivni = true;
-    async function scan() {
-      const all = await listAllAttachments();
-      if (!aktivni) return;
-      const source = data && typeof data === "object" ? data : {};
-      const live = {
-        job: new Set((Array.isArray(source.jobs) ? source.jobs : []).filter((r) => r && r.id && !r.smazano).map((r) => String(r.id))),
-        payment: new Set((Array.isArray(source.payments) ? source.payments : []).filter((r) => r && r.id && !r.smazano).map((r) => String(r.id))),
-        client: new Set((Array.isArray(source.clients) ? source.clients : []).filter((r) => r && r.id && !r.smazano).map((r) => String(r.id))),
-      };
-      let orphans = 0;
-      for (const row of all) {
-        if (!row || typeof row.entityKey !== "string") continue;
-        const sep = row.entityKey.indexOf(":");
-        if (sep <= 0) continue;
-        const type = row.entityKey.slice(0, sep);
-        const id = row.entityKey.slice(sep + 1);
-        if (live[type] && !live[type].has(id)) orphans += 1;
-      }
-      setOrphanScan({ loading: false, total: all.length, orphans });
-    }
-    scan();
-    return () => {
-      aktivni = false;
-    };
-  }, [data]);
 
   const persistentGranted = storagePersisted === true || runtime.persisted === true;
 
-  /* Jednorazova uklid orphans - maze prilohy bez zive entity. Bezpecne:
-     neznamy entityType (invoice) zustava, soft-smazane entity se uklizi. */
-  const ukliditOrphans = async () => {
-    if (cleanupBusy) return;
-    setCleanupBusy(true);
-    try {
-      const res = await cleanupOrphanAttachments(data);
-      setOrphanScan((prev) => ({ ...prev, orphans: 0, total: Math.max(0, prev.total - res.removed) }));
-      const msg = res.removed > 0
-        ? "Removed " + res.removed + " orphaned attachment" + (res.removed === 1 ? "" : "s") + "."
-        : "No orphaned attachments found.";
-      notify(msg, res.errors.length > 0 ? "error" : "success");
-    } catch {
-      notify("Cleanup failed - try again.", "error");
-    } finally {
-      setCleanupBusy(false);
-    }
-  };
 
   const pocty = useMemo(
     () =>
@@ -358,39 +307,6 @@ export default function Settings() {
               Backups include records, settings and vault attachments (receipts, documents) serialized as base64 - expect larger files with many scans.
             </p>
 
-            {/* Orphan attachments: smazana zakazka/platba/klient nechava
-                prilohy v IndexedDB vaultu. Cleanup je rucni, bezpecny -
-                neznamy entityType se netyka. */}
-            <div className="form-stats form-stats--pair" aria-label="Vault attachment status">
-              <div className="form-stat">
-                <span className="form-stat__value">
-                  {orphanScan.loading ? "..." : orphanScan.total}
-                </span>
-                <span className="form-stat__label">Attachments in vault</span>
-              </div>
-              <div className="form-stat">
-                <span
-                  className="form-stat__value"
-                  style={{ color: orphanScan.orphans > 0 ? "var(--warning)" : undefined }}
-                >
-                  {orphanScan.loading ? "..." : orphanScan.orphans}
-                </span>
-                <span className="form-stat__label">Orphaned</span>
-              </div>
-            </div>
-            {orphanScan.orphans > 0 ? (
-              <div className="form-actions-bar">
-                <Button
-                  variant="outlined"
-                  size="small"
-                  disabled={cleanupBusy}
-                  startIcon={<Trash2 size={16} aria-hidden="true" />}
-                  onClick={ukliditOrphans}
-                >
-                  {cleanupBusy ? "Cleaning..." : "Clean orphaned attachments"}
-                </Button>
-              </div>
-            ) : null}
             <div className="form-actions-bar">
               <Button
                 variant="contained"
@@ -429,6 +345,15 @@ export default function Settings() {
             ) : null}
           </div>
         </Card>
+      </section>
+
+      <section className="app-section" aria-labelledby="vault-center-heading">
+        <div className="app-section-head">
+          <h2 id="vault-center-heading">
+            <FolderArchive size={20} aria-hidden="true" /> Document Vault
+          </h2>
+        </div>
+        <VaultCenter data={data} userId={userId} notify={notify} />
       </section>
 
       <section className="app-section" aria-labelledby="pwa-runtime-heading">
