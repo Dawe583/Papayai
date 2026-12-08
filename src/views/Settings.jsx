@@ -361,7 +361,7 @@ export default function Settings() {
             {/* Orphan attachments: smazana zakazka/platba/klient nechava
                 prilohy v IndexedDB vaultu. Cleanup je rucni, bezpecny -
                 neznamy entityType se netyka. */}
-            <div className="form-stats" aria-label="Vault attachment status">
+            <div className="form-stats form-stats--pair" aria-label="Vault attachment status">
               <div className="form-stat">
                 <span className="form-stat__value">
                   {orphanScan.loading ? "..." : orphanScan.total}
@@ -441,7 +441,7 @@ export default function Settings() {
           </span>
         </div>
         <Card>
-          <div className="form-stats" role="status" aria-label="PWA Runtime & Storage">
+          <div className="form-stats form-stats--runtime" role="status" aria-label="PWA Runtime & Storage">
             <div className="form-stat">
               <span className="form-stat__label">IndexedDB</span>
               <span className="form-stat__value">

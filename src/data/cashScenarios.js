@@ -4,6 +4,7 @@
    Pozor: src/data/scenarios.js je runway simulator (D103) - jiny modul, jiny ucel. */
 
 import { buildCashForecast } from "./cashForecast.js";
+import { jeVydaj } from "./financeCore.js";
 
 const MS_PER_DAY = 86400000;
 const FORECAST_WEEKS = 13;
@@ -30,13 +31,6 @@ function posunDatum(dateStr, days) {
   const date = new Date(`${dateStr}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return dateStr;
   return new Date(date.getTime() + days * MS_PER_DAY).toISOString().slice(0, 10);
-}
-
-function jeVydaj(row) {
-  const typ = String((row && (row.typ || row.type || row.direction)) || "").toLowerCase();
-  if (typ === "expense" || typ === "vydaj") return true;
-  if (typ === "income" || typ === "prijem") return false;
-  return Number(row && row.castka) < 0;
 }
 
 /* Klient muze byt v zaznamu jako id nebo jako jmeno - matching kryje oboje. */

@@ -472,7 +472,7 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
             <BriefcaseBusiness size={20} aria-hidden="true" /> Jobs
           </h2>
           <div className="record-head__tools">
-            <label className="app-nav-btn app-search-field">
+            <label className="app-search-field">
               <Search size={16} aria-hidden="true" />
               <input
                 type="text"
@@ -480,15 +480,6 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
                 onChange={(e) => setJobSearch(e.target.value)}
                 aria-label="Search jobs"
                 placeholder="Search jobs"
-                style={{
-                  flex: "1 1 auto",
-                  minWidth: 0,
-                  border: 0,
-                  background: "transparent",
-                  color: "inherit",
-                  font: "inherit",
-                  outline: "none",
-                }}
               />
             </label>
             <Segmented

@@ -24,7 +24,7 @@ test("zakladna faktura s 21% sazbou se spravne rozdeli na zaklad a dan", () => {
   const result = khExportRows([invoice()], [client()], { quarter: 1, year: 2026 });
   assert.equal(result.rows.length, 1);
   const row = result.rows[0];
-  assert.equal(row.sekce, "B2");
+  assert.equal(row.sekce, "A4");
   assert.equal(row.cisloFaktury, "2026-001");
   assert.equal(row.datumZdanitelnehoPlneni, "2026-02-10");
   assert.equal(row.zakladDane, 10000);
@@ -51,6 +51,7 @@ test("klient bez DIC vyvola warning a dic je prazdne", () => {
     { quarter: 1, year: 2026 }
   );
   assert.equal(result.rows.length, 1);
+  assert.equal(result.rows[0].sekce, "A5", "bez DIC patri vydany doklad do A.5");
   assert.equal(result.rows[0].dicOdberatele, "");
   assert.equal(result.warnings.length, 1);
   assert.equal(result.warnings[0].reason, "missing-client-dic");
@@ -87,7 +88,26 @@ test("CSV pouziva stredniky a cz desetinnou carku", () => {
   const csv = khExportCsv(result);
   const lines = csv.split("\r\n");
   assert.equal(lines[0], "sekce;dic_odberatele;cislo_faktury;duzp;zaklad;sazba;dan");
-  assert.equal(lines[1], "B2;CZ12345678;2026-001;2026-02-10;10000,00;21;2100,00");
+  assert.equal(lines[1], "A4;CZ12345678;2026-001;2026-02-10;10000,00;21;2100,00");
+});
+
+test("limit 10 000 Kc: presne 10 000 jde do A.5, 10 001 uz do A.4", () => {
+  const presne = invoice({ castka: 10000, id: "inv-10k", cislo: "2026-010" });
+  const nad = invoice({ castka: 10001, id: "inv-10k1", cislo: "2026-011" });
+  const result = khExportRows([presne, nad], [client()], { quarter: 1, year: 2026 });
+  const [rowPresne, rowNad] = result.rows;
+  assert.equal(rowPresne.sekce, "A5");
+  assert.equal(rowPresne.dicOdberatele, "");
+  assert.equal(rowNad.sekce, "A4");
+  assert.equal(rowNad.dicOdberatele, "CZ12345678");
+});
+
+test("A.4 jen pro tuzemske DIC: bezny kmen projde, cizi DIC ne", () => {
+  const bezPrefixu = khExportRows([invoice()], [client({ data: { dic: "12345678" } })], { quarter: 1, year: 2026 });
+  assert.equal(bezPrefixu.rows[0].sekce, "A4");
+  const cizi = khExportRows([invoice()], [client({ data: { dic: "DE123456789" } })], { quarter: 1, year: 2026 });
+  assert.equal(cizi.rows[0].sekce, "A5");
+  assert.equal(cizi.rows[0].dicOdberatele, "");
 });
 
 test("prazdny vstup vrati prazdne radky bez padu", () => {

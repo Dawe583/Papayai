@@ -1,24 +1,46 @@
 /* D110+ - vlastni Menu: nahrada MUI Menu/MenuItem/ListItemIcon/ListItemText.
    Popover ukotveny k anchorEl; pouziva se jen v Cash import/export menu.
-   Escape + outside click zavira. Keyboard: sipky mezi polozkami, Enter
-   vybira (native button focus). */
+   Escape + outside click zavira. Keyboard: sipky/Home/End mezi polozkami,
+   Enter vybira (native button focus), focus jde na prvni polozku po otevreni. */
 import { useEffect, useRef } from "react";
 
-export function Menu({ anchorEl, open, onClose, children }) {
+export function Menu({ anchorEl, open, onClose, children, label }) {
   const ref = useRef(null);
   useEffect(() => {
     if (!open) return undefined;
+    const items = () =>
+      Array.from(ref.current ? ref.current.querySelectorAll('[role="menuitem"]:not([disabled])') : []);
     function onKey(e) {
-      if (e.key === "Escape" && typeof onClose === "function") onClose();
+      if (e.key === "Escape" && typeof onClose === "function") {
+        onClose();
+        return;
+      }
+      if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
+        const list = items();
+        if (!list.length) return;
+        e.preventDefault();
+        const index = list.indexOf(document.activeElement);
+        let next;
+        if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = list.length - 1;
+        else if (index === -1) next = e.key === "ArrowDown" ? 0 : list.length - 1;
+        else next = (index + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length;
+        list[next].focus();
+      }
     }
     function onDocClick(e) {
       if (ref.current && !ref.current.contains(e.target) && typeof onClose === "function") onClose();
     }
     document.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onDocClick);
+    const t = window.setTimeout(() => {
+      const list = items();
+      if (list.length) list[0].focus();
+    }, 0);
     return () => {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("mousedown", onDocClick);
+      window.clearTimeout(t);
     };
   }, [open, onClose]);
   if (!open) return null;
@@ -34,7 +56,7 @@ export function Menu({ anchorEl, open, onClose, children }) {
     };
   }
   return (
-    <div className="ui-menu" role="menu" style={style} ref={ref}>
+    <div className="ui-menu" role="menu" aria-label={label} style={style} ref={ref}>
       {children}
     </div>
   );

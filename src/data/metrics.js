@@ -4,7 +4,7 @@
    U+2212 se do souboru nedostanou. */
 
 import { amountInCzk } from "./invoiceCurrency.js";
-import { cisloFaze } from "./financeCore.js";
+import { cisloFaze, jeVydaj } from "./financeCore.js";
 
 const FAZE_HANDOVER = 5; // predani dila, v UI "In delivery"
 const PLNE_MESICU = 12; // platny cil pro plny runway ring, ne data
@@ -38,12 +38,6 @@ function text(hodnota) {
 }
 
 
-/* Castka se jen cte z dat, nikdy se nevymysli. */
-function castka(rad) {
-  const n = Number(pole(rad, "amount", "castka"));
-  return Number.isFinite(n) ? n : 0;
-}
-
 /* Datum z db je RRRR-MM-DD nebo ISO timestamp, klic mesice je prvnich 7 znaku. */
 function datum(rad) {
   const hodnota = pole(rad, "date", "datum", "zaplaceno", "vystaveno", "paidAt");
@@ -63,16 +57,6 @@ function mesicDnes() {
 /* Prijem versus vydaj urci explicitni typ, jinak znamenko castky. */
 function castkaCzk(rad) {
   return amountInCzk(rad);
-}
-
-function jeVydaj(rad) {
-  /* data.typ je primarni kanonicky kanal - sync vrstva ho tam zapisuje;
-     top-level typ/type/kind jsou legacy. Bez nej se expense platby pocitaly
-     jako prijmy, kdyz nemely zapornou castku (review domain low). */
-  const typ = text(pole(rad, "type", "typ", "kind", "druh") || (rad && rad.data && rad.data.typ)).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
-  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
-  return castka(rad) < 0;
 }
 
 /* Penizni tok z plateb: zustatek, prijem a vydaj v aktualnim mesici.

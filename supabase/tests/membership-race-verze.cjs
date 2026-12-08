@@ -27,7 +27,8 @@ async function main() {
      workspace tabulky a faktury jak je migrace ocekava. */
   await db.query("create schema if not exists auth");
   await db.query("create schema if not exists private");
-  await db.query(`create or replace function auth.uid() returns uuid language sql stable as $$ select null::uuid $$`);
+  await db.query(`create table if not exists auth._ctx(uid uuid)`);
+  await db.query(`create or replace function auth.uid() returns uuid language sql stable as $$ select uid from auth._ctx limit 1 $$`);
   await db.query(`create or replace function private.workspace_has_membership() returns boolean language sql stable as $$ select false $$`);
   await db.query(`create table public.workspace (id uuid primary key default gen_random_uuid(), nazev text)`);
   await db.query(`create table public.workspace_clen (
@@ -50,15 +51,27 @@ async function main() {
   const u2 = "22222222-2222-2222-2222-222222222222";
   await db.query("insert into public.workspace_clen (workspace_id, uzivatel_id, role) values ($1, $2, 'owner')", [ws, u1]);
   /* 2. Self-claim druheho uzivatele do obsazeneho workspace se zamitne.
-        auth.uid() je null v scaffoldu, takze podminka new.uzivatel_id = auth.uid()
-        je false -> trigger nezvysi vyjimku touto cestou. Overujeme proto primo
-        lock+check logiku: insert se stejnym uzivatelem projde (je jeho vlastni),
-        cizi uzivatel bez membership musi narazit na vyjimku jen kdyz je to
-        self-claim. V PGlite bez auth kontextu overime primarne invariant:
-        trigger existuje a neblokuje legitimni inserty. */
+        auth.uid() je v PGlite pod kontrolou pres auth._ctx, takze trigger
+        projde realnou self-claim vetvi (dřív byl uid null a vetev se netestovala). */
   await db.query("insert into public.workspace_clen (workspace_id, uzivatel_id, role) values ($1, $2, 'member')", [ws, u1])
     .then(() => { throw new Error("duplicitni PK melo selhat"); })
     .catch((e) => assert.match(e.message, /duplicate key|duplicitni/, "PK dedup drzi"));
+
+  const u3 = "33333333-3333-3333-3333-333333333333";
+  await db.query("insert into auth._ctx (uid) values ($1)", [u3]);
+  let claimBlocked = false;
+  try {
+    await db.query("insert into public.workspace_clen (workspace_id, uzivatel_id, role) values ($1, $2, 'member')", [ws, u3]);
+  } catch (e) {
+    claimBlocked = /workspace already has members/.test(e.message) && /23505/.test(String(e.code));
+  }
+  assert.ok(claimBlocked, "self-claim do obsazeneho workspace je zamitnut");
+
+  const w3 = await db.query("insert into public.workspace (nazev) values ('W3') returning id");
+  await db.query("insert into public.workspace_clen (workspace_id, uzivatel_id, role) values ($1, $2, 'owner')", [w3.rows[0].id, u3]);
+  const claimed = await db.query("select workspace_id from public.workspace_clen where uzivatel_id = $1", [u3]);
+  assert.equal(claimed.rows[0].workspace_id, w3.rows[0].id, "self-claim prazdneho workspace projde");
+  await db.query("delete from auth._ctx");
 
   /* 3. faktury.verze: insert default 0, update inkrementuje. */
   const inv = await db.query("insert into public.faktury (cislo) values ('F1') returning id, verze");

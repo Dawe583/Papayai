@@ -558,100 +558,102 @@ function TaxHubForUser({ userId }) {
         <Landmark size={20} aria-hidden="true" /> VAT overview
       </h2>
       {vatPayer ? (
-        <>
-      <button
-        type="button"
-        className="record-action"
-        disabled={khExport.rows.length === 0}
-        title="Podklad pro kontrolni hlaseni - ne hotove XML"
-        onClick={() => {
-          /* CSV podklad pro kontrolni hlaseni DPH: sekce B2 vydanych
-             dokladu zaplacenych v tomto kvartalu. Ucetni dozpracuje -
-             NENI hotove XML kontrolniho hlaseni. */
-          const csv = khExportCsv(khExport);
-          if (!csv) return;
-          downloadText(
-            csv,
-            "papayai-kh-" + khExport.year + "-q" + khExport.quarter + ".csv",
-            "text/csv;charset=utf-8"
-          );
-        }}
-      >
-        Export KH CSV
-      </button>
-      <button
-        type="button"
-        className="record-action"
-        disabled={khExport.rows.length === 0}
-        title="Skeleton XML kontrolniho hlaseni - overit proti XSD financni spravy"
-        onClick={() => {
-          /* D-w14: XML skeleton kontrolniho hlaseni DPH - hlavicka
-             (DIC dodavatele z profilu firmy, kvartal, rok) + B2 radky.
-             Orientacni, pred podanim overit proti aktualnimu XSD. */
-          const profile = readCompanyProfile(undefined, userId) || {};
-          const xml = buildKhXml(khExport.rows, {
-            dic: profile.dic || "",
-            quarter: khExport.quarter,
-            year: khExport.year,
-          });
-          downloadText(
-            xml,
-            "kh-" + khExport.year + "-q" + khExport.quarter + ".xml",
-            "text/xml;charset=utf-8"
-          );
-        }}
-      >
-        Export KH XML
-      </button>
-      <button
-        type="button"
-        className="record-action"
-        title="Kvartalni danovy bundle: ISDOC XML faktur, KH CSV a income/expense CSV najednou"
-        onClick={async () => {
-          /* Vlna 17: ctvrtletni danovy bundle pro uctni/DPH priznani.
-             Vsechny soubory kvartalu najednou jako samostatne stahnuti
-             (ne zip) - postupne se zpozdenim kvuli browser burst
-             limitu, stejny pattern jako bulk remindry v Cash. */
-          const profile = readCompanyProfile(undefined, userId) || {};
-          const bundle = taxBundleContents(faktury, platby, klienti, profile, {
-            quarter: khExport.quarter,
-            year: khExport.year,
-          });
-          if (!bundle.files.length) return;
-          const ok = typeof window !== "undefined" && typeof window.confirm === "function"
-            ? window.confirm(
-                "Export tax bundle for " + bundle.summary.quarterLabel + ": " +
-                  bundle.files.length + " file" + (bundle.files.length === 1 ? "" : "s") +
-                  " (" + bundle.summary.invoiceCount + " invoice" + (bundle.summary.invoiceCount === 1 ? "" : "s") +
-                  ", " + money(bundle.summary.totalRevenue) + " revenue). Download now?"
-              )
-            : true;
-          if (!ok) return;
-          for (const file of bundle.files) {
-            downloadText(file.content, file.name, file.mime + ";charset=utf-8");
-            /* Download burst limit prohlizece - pauza mezi soubory. */
-            await new Promise((r) => setTimeout(r, 400));
-          }
-          notify(
-            "Tax bundle " + bundle.summary.quarterLabel + ": " +
-              bundle.files.length + " file" + (bundle.files.length === 1 ? "" : "s") + " downloaded (" +
-              bundle.summary.invoiceCount + " invoice" + (bundle.summary.invoiceCount === 1 ? "" : "s") + ").",
-            "success"
-          );
-        }}
-      >
-        Export tax bundle (Q{khExport.quarter} {khExport.year})
-      </button>
-      <span className="app-kpi-hint">
-        Q{vatSouhrn.kvartal} {vatSouhrn.rok} · VAT payer estimate - verify with your accountant before filing
-      </span>
-        </>
+        <span className="app-kpi-hint">
+          Q{vatSouhrn.kvartal} {vatSouhrn.rok} · VAT payer estimate - verify with your accountant before filing
+        </span>
       ) : (
         <span className="app-kpi-hint">
           Not registered for VAT - quarterly summary and exports appear after enabling VAT payer in Settings.
         </span>
       )}
     </div>
+    {vatPayer && (
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+        <button
+          type="button"
+          className="record-action"
+          disabled={khExport.rows.length === 0}
+          title="Podklad pro kontrolni hlaseni - ne hotove XML"
+          onClick={() => {
+            /* CSV podklad pro kontrolni hlaseni DPH: sekce B2 vydanych
+               dokladu zaplacenych v tomto kvartalu. Ucetni dozpracuje -
+               NENI hotove XML kontrolniho hlaseni. */
+            const csv = khExportCsv(khExport);
+            if (!csv) return;
+            downloadText(
+              csv,
+              "papayai-kh-" + khExport.year + "-q" + khExport.quarter + ".csv",
+              "text/csv;charset=utf-8"
+            );
+          }}
+        >
+          Export KH CSV
+        </button>
+        <button
+          type="button"
+          className="record-action"
+          disabled={khExport.rows.length === 0}
+          title="Skeleton XML kontrolniho hlaseni - overit proti XSD financni spravy"
+          onClick={() => {
+            /* D-w14: XML skeleton kontrolniho hlaseni DPH - hlavicka
+               (DIC dodavatele z profilu firmy, kvartal, rok) + B2 radky.
+               Orientacni, pred podanim overit proti aktualnimu XSD. */
+            const profile = readCompanyProfile(undefined, userId) || {};
+            const xml = buildKhXml(khExport.rows, {
+              dic: profile.dic || "",
+              quarter: khExport.quarter,
+              year: khExport.year,
+            });
+            downloadText(
+              xml,
+              "kh-" + khExport.year + "-q" + khExport.quarter + ".xml",
+              "text/xml;charset=utf-8"
+            );
+          }}
+        >
+          Export KH XML
+        </button>
+        <button
+          type="button"
+          className="record-action"
+          title="Kvartalni danovy bundle: ISDOC XML faktur, KH CSV a income/expense CSV najednou"
+          onClick={async () => {
+            /* Vlna 17: ctvrtletni danovy bundle pro uctni/DPH priznani.
+               Vsechny soubory kvartalu najednou jako samostatne stahnuti
+               (ne zip) - postupne se zpozdenim kvuli browser burst
+               limitu, stejny pattern jako bulk remindry v Cash. */
+            const profile = readCompanyProfile(undefined, userId) || {};
+            const bundle = taxBundleContents(faktury, platby, klienti, profile, {
+              quarter: khExport.quarter,
+              year: khExport.year,
+            });
+            if (!bundle.files.length) return;
+            const ok = typeof window !== "undefined" && typeof window.confirm === "function"
+              ? window.confirm(
+                  "Export tax bundle for " + bundle.summary.quarterLabel + ": " +
+                    bundle.files.length + " file" + (bundle.files.length === 1 ? "" : "s") +
+                    " (" + bundle.summary.invoiceCount + " invoice" + (bundle.summary.invoiceCount === 1 ? "" : "s") +
+                    ", " + money(bundle.summary.totalRevenue) + " revenue). Download now?"
+                )
+              : true;
+            if (!ok) return;
+            for (const file of bundle.files) {
+              downloadText(file.content, file.name, file.mime + ";charset=utf-8");
+              /* Download burst limit prohlizece - pauza mezi soubory. */
+              await new Promise((r) => setTimeout(r, 400));
+            }
+            notify(
+              "Tax bundle " + bundle.summary.quarterLabel + ": " +
+                bundle.files.length + " file" + (bundle.files.length === 1 ? "" : "s") + " downloaded (" +
+                bundle.summary.invoiceCount + " invoice" + (bundle.summary.invoiceCount === 1 ? "" : "s") + ").",
+              "success"
+            );
+          }}
+        >
+          Export tax bundle (Q{khExport.quarter} {khExport.year})
+        </button>
+      </div>
+    )}
     <div className="app-list-item record-item mb-3">
       <div className="record-row record-row--embedded record-row--embedded-col">
         <span className="app-list-main record-row__grid record-row__grid--invoice">

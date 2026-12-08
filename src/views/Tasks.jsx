@@ -712,7 +712,7 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
                   risk && (risk.risk === "critical" || risk.risk === "at-risk" || risk.risk === "tight");
                 const isPopped = poppedId && u.id === poppedId;
                 return (
-                  <div className="app-list-item record-item" key={u.id || i}>
+                  <div className="app-list-item record-item record-item--task" key={u.id || i}>
                     <input
                       type="checkbox"
                       className="bulk-select"

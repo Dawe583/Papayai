@@ -7,6 +7,7 @@ import {
   cisloFaze,
   wholeInRange,
   safeText,
+  jeVydaj,
 } from "./financeCore.js";
 
 test("parseUtcDate vrati UTC pulnoc pro platne datum", () => {
@@ -85,4 +86,15 @@ test("safeText propusti jen retezce", () => {
   assert.equal(safeText(5), "");
   assert.equal(safeText(null), "");
   assert.equal(safeText(undefined), "");
+});
+
+test("jeVydaj: explicitni typ vyhrava, unie klicu, znamenko jako fallback", () => {
+  assert.equal(jeVydaj({ typ: "expense", castka: 100 }), true);
+  assert.equal(jeVydaj({ typ: "income", castka: -100 }), false);
+  assert.equal(jeVydaj({ data: { typ: "expense" }, castka: 100 }), true);
+  assert.equal(jeVydaj({ direction: "income", castka: -100 }), false);
+  assert.equal(jeVydaj({ druh: "vydaj", castka: 100 }), true);
+  assert.equal(jeVydaj({ castka: -100 }), true);
+  assert.equal(jeVydaj({ castka: 100 }), false);
+  assert.equal(jeVydaj(null), false);
 });

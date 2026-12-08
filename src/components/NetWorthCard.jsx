@@ -103,7 +103,7 @@ export default function NetWorthCard({
                 key={seg.key}
                 className="networth-bar__segment"
                 style={{
-                  width: Math.max(seg.pct, 2).toFixed(2) + "%",
+                  width: seg.pct.toFixed(2) + "%",
                   background: seg.color,
                 }}
                 title={seg.label + ": " + money(seg.amount) + " (" + percent(seg.pct, 1) + ")"}

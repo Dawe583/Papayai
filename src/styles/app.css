@@ -674,6 +674,18 @@
 .app-sparkline-slot { display: block; width: 100%; min-height: var(--s6); margin-top: var(--s2); }
 
 /* Sekce a prazdne stavy */
+/* Text jen pro ctecky: vizualne skryte, ale zustava v dostupnostnim stromu. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
 .app-section { margin-top: var(--section-gap, var(--s4)); }
 .app-section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin-bottom: var(--s2); }
 .app-section-head h2 { margin: 0; font-size: var(--font-section); letter-spacing: -0.02em; }
@@ -875,8 +887,7 @@
 }
 
 /* Skeleton a toast */
-.app-skeleton { height: 16px; border-radius: 8px; background: var(--surface-3); animation: pulse 1.2s infinite; }
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.app-skeleton { height: 16px; border-radius: var(--radius-control, 8px); background: var(--surface-3); }
 
 .app-toast {
   position: fixed;
@@ -1270,3 +1281,9 @@
 .demo-banner__btn:hover {
   background: var(--surface-2, var(--surface));
 }
+
+.app-section-head { flex-wrap: wrap; align-items: flex-start; }
+
+.contact-input { min-height: var(--touch); padding: 0 var(--s1); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--text); font: inherit; }
+.contact-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.contact-row { padding: var(--s1) 0; border-bottom: 1px solid var(--separator); }

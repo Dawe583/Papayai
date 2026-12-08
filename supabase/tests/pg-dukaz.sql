@@ -69,7 +69,8 @@ select t('li_claim_hunt nema execute pro nikoho, rezervace jde jen skrzi backend
   and not has_function_privilege('service_role','public.li_claim_hunt(text)','execute'), 'anon/authenticated/service_role = false/false/false');
 select t('li_backend_hunt ma execute jen pro service_role',
   has_function_privilege('service_role','public.li_backend_hunt(text,text,uuid,boolean,text)','execute')
-  and not has_function_privilege('anon','public.li_backend_hunt(text,text,uuid,boolean,text)','execute'), 'service_role ano, anon ne');
+  and not has_function_privilege('anon','public.li_backend_hunt(text,text,uuid,boolean,text)','execute')
+  and not has_function_privilege('authenticated','public.li_backend_hunt(text,text,uuid,boolean,text)','execute'), 'service_role ano, anon/authenticated ne');
 reset role; set role service_role;
 select t('ucet bez povoleni Lovu si nezazene, i kdyz jde o vlastni ucet',
   (public.li_backend_hunt('claim','ucet-b') ->> 'run_token') is null, 'B hunt_enabled=false');

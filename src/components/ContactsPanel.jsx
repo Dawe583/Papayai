@@ -93,7 +93,7 @@ export default function ContactsPanel({ client, contacts = [], onAdd, onDelete, 
           {list.map((c) => (
             <li
               key={c.id}
-              className="app-list-item contact-row"
+              className="contact-row"
             >
               <span className="contact-main">
                 <button
@@ -143,7 +143,7 @@ export default function ContactsPanel({ client, contacts = [], onAdd, onDelete, 
             value={values.jmeno}
             onChange={set("jmeno")}
             aria-invalid={Boolean(errors.jmeno)}
-            className="field-full"
+            className="contact-input"
           />
           {errors.jmeno ? <span className="field-error">{errors.jmeno}</span> : null}
           <input
@@ -154,7 +154,7 @@ export default function ContactsPanel({ client, contacts = [], onAdd, onDelete, 
             autoComplete="off"
             value={values.role}
             onChange={set("role")}
-            className="field-full"
+            className="contact-input"
           />
           <input
             type="email"
@@ -164,7 +164,7 @@ export default function ContactsPanel({ client, contacts = [], onAdd, onDelete, 
             autoComplete="off"
             value={values.mail}
             onChange={set("mail")}
-            className="field-full"
+            className="contact-input"
           />
           <input
             type="tel"
@@ -174,7 +174,7 @@ export default function ContactsPanel({ client, contacts = [], onAdd, onDelete, 
             autoComplete="off"
             value={values.tel}
             onChange={set("tel")}
-            className="field-full"
+            className="contact-input"
           />
           <div className="contact-actions">
             <button type="submit" className="record-action">Save contact</button>

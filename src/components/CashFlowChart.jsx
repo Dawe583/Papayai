@@ -333,6 +333,30 @@ export default function CashFlowChart({ series = [], onOpenCash }) {
           Cumulative net
         </span>
       </div>
+
+      <table className="sr-only">
+        <caption>6-month cash flow data</caption>
+        <thead>
+          <tr>
+            <th scope="col">Month</th>
+            <th scope="col">Inflow</th>
+            <th scope="col">Outflow</th>
+            <th scope="col">Net</th>
+            <th scope="col">Cumulative</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.month + "-row"}>
+              <td>{r.month}</td>
+              <td>{money(r.inflow)}</td>
+              <td>{money(r.outflow)}</td>
+              <td>{(r.net > 0 ? "+" : "") + money(r.net)}</td>
+              <td>{money(r.cumulative)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </section>
   );
 }

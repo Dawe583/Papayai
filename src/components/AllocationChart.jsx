@@ -128,6 +128,22 @@ export default function AllocationChart({ rows }) {
           </div>
         ))}
       </div>
+      {/* Textova alternativa grafu pro ctecky a export. */}
+      <table className="sr-only">
+        <caption>Portfolio allocation by symbol</caption>
+        <thead>
+          <tr><th scope="col">Symbol</th><th scope="col">Value</th><th scope="col">Share</th></tr>
+        </thead>
+        <tbody>
+          {casti.map((c, i) => (
+            <tr key={c.symbol + "-" + i}>
+              <th scope="row">{c.symbol}</th>
+              <td>{compact(c.value)}</td>
+              <td>{percent(c.pct, 1)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

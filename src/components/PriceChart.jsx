@@ -92,7 +92,7 @@ export default function PriceChart({ chart, height = 300 }) {
     return <div className="price-chart price-chart--empty">No chart data</div>;
   }
 
-  const { body, cesta, plocha, min, rozpeti, dno, yPro } = model;
+  const { body, cesta, plocha, min, max, rozpeti, dno, yPro } = model;
 
   /* Rozpeti pod dvou dny = intraday, casova osa ukazuje hodiny. */
   const spanMs = rady.length > 1 ? rady[rady.length - 1][0] - rady[0][0] : 0;
@@ -140,19 +140,23 @@ export default function PriceChart({ chart, height = 300 }) {
       : 0;
   const pozitivni = zmena >= 0;
   const barvaLinie = "var(--accent-cyan)";
+  const posledniCena = rady[rady.length - 1][1];
+  const souhrn = `Min ${formatPrice(min)}, max ${formatPrice(max)}, last ${formatPrice(posledniCena)}, change ${pozitivni ? "+" : ""}${zmena.toFixed(1)}% over period.`;
 
   return (
-    <svg
-      ref={svgRef}
-      className="price-chart"
-      viewBox={`0 0 ${SIRKA} ${height}`}
-      width="100%"
-      preserveAspectRatio="xMidYMid meet"
-      role="img"
-      aria-label={`Price chart, ${zmena >= 0 ? "up" : "down"} ${Math.abs(zmena).toFixed(1)} percent over the period`}
-      onMouseMove={onMove}
-      onMouseLeave={() => setHover(null)}
-    >
+    <>
+      <p className="sr-only">{souhrn}</p>
+      <svg
+        ref={svgRef}
+        className="price-chart"
+        viewBox={`0 0 ${SIRKA} ${height}`}
+        width="100%"
+        preserveAspectRatio="xMidYMid meet"
+        role="img"
+        aria-label={`Price chart. ${souhrn}`}
+        onMouseMove={onMove}
+        onMouseLeave={() => setHover(null)}
+      >
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="var(--accent-cyan)" stopOpacity="0.40" />
@@ -317,6 +321,24 @@ export default function PriceChart({ chart, height = 300 }) {
         {pozitivni ? "+" : ""}
         {zmena.toFixed(1)}%
       </text>
-    </svg>
+      </svg>
+      <table className="sr-only">
+        <caption>Price history data</caption>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rady.map(([ts, cena], i) => (
+            <tr key={i}>
+              <td>{intraday ? `${casOsa(ts, true)} ${formatDate(ts)}` : formatDate(ts)}</td>
+              <td>{formatPrice(cena)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
   );
 }

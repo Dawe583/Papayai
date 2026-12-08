@@ -21,7 +21,7 @@ const TILES_STYLE = {
 
 const CHANGE_STYLE = {
   display: "flex",
-  justifySelf: "end",
+  justifySelf: "start",
   alignSelf: "center",
   width: "fit-content",
   alignItems: "center",

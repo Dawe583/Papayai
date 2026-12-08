@@ -70,7 +70,7 @@ export default function Heatmap({ markets, loading }) {
   if (rows.length === 0) {
     return (
       <div className="heatmap-grid" role="status">
-        No heatmap data.
+        <span className="heatmap-loading">No heatmap data.</span>
       </div>
     );
   }

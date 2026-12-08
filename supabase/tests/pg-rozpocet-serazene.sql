@@ -12,6 +12,12 @@ do $$ declare chybovy_kod text; begin
   exception when others then chybovy_kod := sqlstate; end;
   perform t('uprava kreditu se take meri proti stropu', chybovy_kod is null
     and (select sum(credits) from public.li_search_usage where month='2026-10') = 100);
+  chybovy_kod := null;
+  begin
+    update public.li_search_usage set credits=101 where month='2026-10';
+  exception when others then chybovy_kod := sqlstate; end;
+  perform t('uprava nad strop je odmitnuta', chybovy_kod = '23514'
+    and (select sum(credits) from public.li_search_usage where month='2026-10') = 100);
   update public.li_search_usage set credits=60 where month='2026-10';
 end $$;
 do $$ declare chybovy_kod text; begin

@@ -6,12 +6,13 @@
   "scripts": {
     "build": "node build.mjs",
     "dev": "node build.mjs --watch --out dist-dev",
-    "test": "node scripts/compile-test-components.mjs && node --test \"src/**/*.test.js\" \"supabase/functions/**/*.test.mjs\" && node scripts/run-gates.cjs",
+    "test": "node scripts/compile-test-components.mjs && node --test \"src/**/*.test.js\" \"supabase/functions/**/*.test.mjs\" && node scripts/run-gates.cjs && node scripts/contrast-check.mjs",
+    "contrast": "node scripts/contrast-check.mjs",
     "deploy": "vercel --prod",
     "deploy:pages": "node deploy-pages.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.49.0",
+    "@supabase/supabase-js": "^2.120.0",
     "lucide-react": "0.475.0",
     "motion": "^14.14.0",
     "react": "18.3.1",

@@ -5,6 +5,8 @@
    Limity prijmu paušálního rezimu: 1. pasmo do 1 mil., 2. do 1,5 mil.,
    3. do 2 mil. Kc (od novek 2023). */
 
+import { jeVydaj } from "./financeCore.js";
+
 const FLAT_TAX_YEARS = {
   "2026": {
     bands: [
@@ -57,16 +59,8 @@ function text(value) {
   return value === null || value === undefined ? "" : String(value).trim();
 }
 
-/* Stejny kontrakt jako jeVydaj v finance.js: explicitni druh ma prednost,
-   znamenko castky je fallback. Cizi mena se bere pres data.castkaCzk, kdyz
+/* Cizi mena se bere pres data.castkaCzk, kdyz
    je zamcena - limit pasma je v CZK, takze prijmy musi byt v CZK. */
-function jeVydajPlatby(p) {
-  const typ = text((p && (p.druh || p.typ || p.type || p.kind)) || (p && p.data && p.data.typ)).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
-  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
-  return Number(p && (p.castka != null ? p.castka : p.amount)) < 0;
-}
-
 function castkaCzkPlatby(p) {
   if (p && p.data && typeof p.data.castkaCzk === "number" && Number.isFinite(p.data.castkaCzk)) {
     return Math.abs(p.data.castkaCzk);
@@ -96,7 +90,7 @@ export function flatTaxSummary(payments = [], { modeId = null, year, elapsedMont
   const targetYear = String(year || new Date().getFullYear());
   let ytdIncome = 0;
   for (const p of rows) {
-    if (jeVydajPlatby(p)) continue;
+    if (jeVydaj(p)) continue;
     if (datumPlatby(p).slice(0, 4) !== targetYear) continue;
     ytdIncome += castkaCzkPlatby(p);
   }

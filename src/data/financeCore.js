@@ -53,3 +53,22 @@ export function diffCalendarDays(fromStr, toStr) {
   if (!fromDt || !toDt) return null;
   return Math.round((toDt.getTime() - fromDt.getTime()) / MS_PER_DAY);
 }
+
+function castkaZaznamu(record) {
+  const raw = record && (record.castka != null ? record.castka : record.amount);
+  const number = Number(raw);
+  return Number.isFinite(number) ? number : 0;
+}
+
+/* Kanonicka klasifikace prijmu/vydaje: explicitni typ ma prednost pred
+   znamenkem. Sjednocuje drivejsi varianty z finance, metrics, cashScenarios
+   a flatTax (druh/typ/type/kind/direction i data.typ). */
+export function jeVydaj(record) {
+  const data = record && record.data && typeof record.data === "object" ? record.data : {};
+  const typ = text(
+    (record && (record.druh || record.typ || record.type || record.kind || record.direction)) || data.typ
+  ).trim().toLowerCase();
+  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
+  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
+  return castkaZaznamu(record) < 0;
+}

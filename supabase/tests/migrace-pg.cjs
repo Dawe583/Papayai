@@ -56,8 +56,11 @@ if (have.some(x => !x)) {
 
 // stderr se standardne propouzeti do terminalu, takze by brana chrlila
 // stovky NOTICE z migraci. Potichne se a pri chybe se vypise chyba.
+const pgEnv = { ...process.env };
+delete pgEnv.PGHOSTADDR;
+
 const psql = (args, opts = {}) => {
-  const r = spawnSync('psql', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const r = spawnSync('psql', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: pgEnv, ...opts });
   if (r.status !== 0) {
     const radka = String(r.stderr || '').split('\n').find(l => l.includes('ERROR')) || ('exit ' + r.status);
     throw new Error(radka.replace(/^psql:[^ ]+: /, ''));
@@ -140,7 +143,7 @@ try {
   execFileSync('initdb', ['-D', data, '-U', process.env.USER || 'me', '-E', 'UTF8', '--locale=C'], { encoding: 'utf8' });
   execFileSync('pg_ctl', ['-D', data, '-o', `-p ${port} -k ${sock} -c listen_addresses=''`, '-l', path.join(os.tmpdir(), 'papayai-pg.log'), 'start'], { encoding: 'utf8' });
   up = true;
-  execFileSync('createdb', ['-h', sock, '-p', String(port), '-U', process.env.USER || 'me', db]);
+  execFileSync('createdb', ['-h', sock, '-p', String(port), '-U', process.env.USER || 'me', db], { env: pgEnv });
   psql(Q('-f', shim));
 
   for (const jmeno of fs.readdirSync(migrace).filter(x => x.endsWith('.sql') && !NOVE.includes(x)).sort()) {

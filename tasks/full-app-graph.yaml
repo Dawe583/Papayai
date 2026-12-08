@@ -1,11 +1,11 @@
 graph:
   id: papayai.full-app-development
   schema_version: 1
-  revision: 112
-  updated_at: '2026-11-25T21:46:56.613399+00:00'
+  revision: 113
+  updated_at: '2026-12-08T21:07:46+00:00'
   owner: root-agent
-  workspace: /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/feature-account-scope-growth-cashforecast
-  base_revision: cd4d6a1f83c8dfc6d0fabd3d990a6b37ba8e8171
+  workspace: /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/complete-roadmap-coderabbit
+  base_revision: ec39d42b6396d49586a8bda146f3870b4fd3a35d
   purpose: Bounded, evidence-backed continuation of the current Papayai src application;
     record discoveries, dependencies, verification, and lessons.
 state_contract:
@@ -2191,7 +2191,409 @@ nodes:
     headers.
   expected_output: Push pipeline delivers signed+encrypted webpush requests from production
     edge fn.
+- id: RC-DISCOVERY-01
+  status: completed
+  owner: root agent
+  goal: Inventory every remaining item across docs 28-41, research R5 and the task graph; verify each against current source instead of trusting stale docs.
+  inputs:
+  - docs/*.md
+  - research/R5-roadmap-synteza.md
+  - tasks/full-app-graph.yaml
+  - src/
+  - supabase/
+  allowed_paths:
+  - docs/
+  - research/
+  - src/
+  - supabase/
+  allowed_actions:
+  - read-only inspection
+  - grep cross-checks
+  dependencies: []
+  expected_output: Complete implemented / missing / blocked classification with source evidence.
+  acceptance_evidence_required:
+  - R5 15 priorities cross-checked in src; all 15 have an implementation surface (DPH watchdog in vatSummary, retainers in cashForecast, cash action grouping in Cash.jsx, KH export, TaxHub, FX, statement, onboarding, month-end, win-back, inline client, time/PDF/numbering)
+  - docs 33/34/38/41 remaining gates classified as external access, user decision or deferred
+  - npm test on base commit ec39d42b passed 1448/1448
+  verification: recorded 2026-12-07
+- id: CR-AUTH-01
+  status: completed
+  owner: root agent
+  goal: Authenticate CodeRabbit CLI without storing OAuth tokens in the graph.
+  inputs:
+  - CodeRabbit CLI 0.9.8 via npx
+  allowed_paths: []
+  allowed_actions:
+  - local CLI install via npx
+  - user-completed browser sign-in
+  dependencies: []
+  expected_output: coderabbit auth status reports the signed-in account.
+  acceptance_evidence_required:
+  - auth status Dawe583, GitHub provider, US region
+  confidentiality: account identity only; no tokens or credentials stored.
+- id: CR-REVIEW-CODE-01
+  status: completed
+  owner: root agent
+  goal: Whole-codebase CodeRabbit review of production source, Supabase backend and UI/scripts in batches under the free 150-file limit.
+  inputs:
+  - synthetic empty-tree baseline commit
+  - coderabbit review --agent --fresh
+  allowed_paths:
+  - src/
+  - supabase/
+  - scripts/
+  - build.mjs
+  - deploy-pages.mjs
+  - package.json
+  - vercel.json
+  - public/
+  - .github/
+  allowed_actions:
+  - read-only review runs
+  - synthetic local git commits for diff scoping only
+  dependencies:
+  - CR-AUTH-01
+  expected_output: Stored agent-mode findings for every reviewed batch.
+  acceptance_evidence_required:
+  - batch src-code 143 files, batch supabase 126 files, batch ui 120 files reviewed (389 total)
+  - zero verified findings; one unverified finding in src/testDialogContract.test.js about Escape dispatched on document
+  - review logs stored under /tmp/cr-review-*.txt
+- id: CR-REVIEW-TESTS-01
+  status: completed
+  owner: root agent
+  goal: CodeRabbit review of the remaining test files (src/data tests and supabase tests).
+  inputs:
+  - /tmp/batch-tests.txt (148 files)
+  allowed_paths:
+  - src/data/**/*.test.js
+  - supabase/tests/
+  allowed_actions:
+  - read-only review run
+  dependencies:
+  - CR-REVIEW-CODE-01
+  expected_output: Stored agent-mode findings for the test batch.
+  acceptance_evidence_required:
+  - review completed for 148 test files with 8 findings
+  - findings stored in /tmp/cr-review-tests.txt
+- id: CR-TRIAGE-01
+  status: completed
+  owner: root agent
+  goal: Triage every CodeRabbit finding against source, fix only confirmed defects with regression tests, and record dismissed false positives with a reason.
+  inputs:
+  - /tmp/cr-review-*.txt
+  allowed_paths:
+  - src/
+  - supabase/
+  - scripts/
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - local edits
+  - targeted deterministic tests
+  dependencies:
+  - CR-REVIEW-TESTS-01
+  expected_output: Each finding classified as fixed, false positive or deferred with evidence.
+  acceptance_evidence_required:
+  - "confirmed domain fixes: OSSZ assessment base 55 % of tax base (CSSZ) and 2026 VZP minimum 3306 (VZP); regression tests updated"
+  - "confirmed KH fix: issued invoices serialized as A.4 (domestic DIC, over 10000) or A.5 aggregate instead of B.2; CSV and VetaA4/VetaA5 XML"
+  - "test/gate gap fixes: authenticated privilege check, real self-claim auth context, over-cap UPDATE, PG env isolation, staging allowlist setup and cleanup"
+  - "re-review of the fix diff produced 4 minor findings, all fixed: domestic DIC gate for A.4, rate slot 3 for the second reduced rate, personal email removed from this graph, allowlist cleanup status asserted"
+  - "one unverified finding dismissed: testDialogContract Escape dispatches on document, matching Dialog's document listener; not a defect"
+  - npm test green after the final fix
+- id: RC-BROWSER-ACCEPTANCE-01
+  status: completed
+  owner: root agent
+  goal: Close the remaining browser-dependent roadmap gates (Growth follow-up create -> snooze -> done, 13-week cash forecast) against a local build.
+  inputs:
+  - docs/34 sections 15-18
+  - src/views/Growth.jsx
+  - src/components/CashForecastPanel.jsx
+  allowed_paths:
+  - src/
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - local build and static server
+  - Playwright browser verification
+  dependencies: []
+  expected_output: Recorded browser evidence or a precise blocker.
+  acceptance_evidence_required:
+  - "E3: lead created with next contact 2026-12-07, Snooze 7 days moved it to Dec 14 2026, Done emptied the queue while the lead stayed in the list"
+  - "E4: opening balance date 2026-12-01 plus CZK 100000 rendered exactly 13 weekly CZK rows (2026-12-01 .. 2027-02-23) with closing balance 100000 and no FX mixing"
+  evidence:
+  - local build from complete-roadmap-coderabbit served at 127.0.0.1:4173
+  - Playwright snapshots in .playwright-mcp/ (2026-12-07)
+- id: RC-DECISIONS-01
+  status: blocked
+  owner: user
+  goal: Hold roadmap items that cannot be decided or executed locally without explicit user authority.
+  inputs:
+  - docs/34-product-architecture-and-roadmap.md
+  - docs/38-next-modules-analysis.md
+  allowed_paths: []
+  allowed_actions: []
+  dependencies: []
+  expected_output: User decision per item; no implementation until then.
+  acceptance_evidence_required:
+  - unified financial prediction semantics: resolved by the canonical jeVydaj contract in financeCore (union of typ keys incl. data.typ and direction, explicit type before sign)
+  - .git history filter-repo cleanup: measured blobs 430 MB under ios/PapayaiCore/.build and 496 MB under graphify-out; requires force-push coordination and a backup
+  - Client Portal validation with real clients
+  - team collaboration epic (currently frozen)
+  - Vercel GitHub webhook reconnect
+  - Supabase access token for migrations
+  - live Supabase/RLS staging verification
+  - auth passkeys from D99 (security/product decision)
+  - pglite: resolved by supabase/tests/README - devDependency since 872f9040, /tmp flow is the documented fallback
+  - supabase-js advisory GHSA-8r88-6cj9-9fh5: resolved by upgrade to 2.120.0
+- id: RC-VERIFY-01
+  status: completed
+  owner: root agent
+  goal: "Final deterministic verification after any fix: full test suite, gates and build in the task worktree."
+  inputs:
+  - src/
+  - supabase/
+  allowed_paths:
+  - tasks/full-app-graph.yaml
+  allowed_actions:
+  - npm test
+  - npm run build
+  dependencies:
+  - CR-TRIAGE-01
+  - RC-BROWSER-ACCEPTANCE-01
+  expected_output: Recorded pass/fail evidence for the complete task worktree.
+  acceptance_evidence_required:
+  - npm test summary with zero failures
+  - build exit 0
+  evidence:
+  - "npm test: 1532 pass, 0 fail, 0 skipped; gates 18 pass, 0 fail, 5 skip"
+  - "npm run build: build ok, cache papayai-5ac9d8f4f5"
+  - "browser Tax hub after fixes: VZP 3 306 and annual total 104 022 rendered, 0 console errors"
+- id: RC-DEP-UPGRADE-01
+  status: completed
+  owner: root agent
+  goal: Close the only locally actionable dependency advisory without changing application code.
+  inputs:
+  - npm audit report GHSA-8r88-6cj9-9fh5
+  allowed_paths:
+  - package.json
+  - package-lock.json
+  allowed_actions:
+  - npm install of the patched dependency
+  - npm test and build
+  dependencies: []
+  expected_output: Patched dependency with verified local behavior.
+  acceptance_evidence_required:
+  - "@supabase/supabase-js 2.120.0 installed"
+  - "npm audit --omit=dev: 0 vulnerabilities"
+  - "npm test 1533 pass, 0 fail; gates 18 pass, 0 fail, 5 skip"
+  - "build ok (cache papayai-6905d02a93)"
+  limitation: Live Supabase auth/sync against a real project was not exercised.
+- id: RC-PREDICATE-UNIFY-01
+  status: completed
+  owner: root agent
+  goal: Unify the duplicated income/expense predicates behind one documented contract without flattening deliberate amount conversions.
+  inputs:
+  - src/data/finance.js
+  - src/data/metrics.js
+  - src/data/cashScenarios.js
+  - src/data/flatTax.js
+  allowed_paths:
+  - src/data/financeCore.js
+  - src/data/financeCore.test.js
+  - src/data/finance.js
+  - src/data/metrics.js
+  - src/data/cashScenarios.js
+  - src/data/flatTax.js
+  allowed_actions:
+  - local refactor
+  - targeted tests
+  dependencies: []
+  expected_output: One jeVydaj contract used by all four modules; per-module currency/abs conversion stays untouched.
+  acceptance_evidence_required:
+  - explicit type wins over sign, keys druh/typ/type/kind/direction and data.typ are all recognized
+  - finance, metrics, cashScenarios and flatTax import the shared helper
+  - "targeted tests: 188 pass across financeCore/finance/metrics/cashScenarios/flatTax"
+- id: RC-PROPOSAL-01
+  status: completed
+  owner: root agent
+  goal: Produce a grounded proposal for visual improvements and for adding further modules, functions and screens.
+  inputs:
+  - 21 views, 80 components, 14039 CSS lines
+  - docs 33-41 and research R5
+  allowed_paths:
+  - docs/42-visual-and-module-proposal.md
+  allowed_actions:
+  - read-only source audit
+  dependencies: []
+  expected_output: Prioritized visual waves V1-V3, module waves M1-M4 and an execution graph proposal.
+  acceptance_evidence_required:
+  - evidence table for token drift, state coverage, container queries, data-viz, motion and palette parity
+  - module candidates scored against existing data and local testability
+  - anti-priorities and user decisions listed
+- id: RC-TEAM-WAVE-01
+  status: completed
+  owner: root agent
+  goal: Run a twelve-role read-only subagent team over an isolated repository copy to brief the next development wave.
+  inputs:
+  - isolated copy /tmp/papayai-team
+  - twelve role briefs
+  allowed_paths:
+  - /tmp/papayai-team (read only)
+  allowed_actions:
+  - nested pi -p runs with read and bash tools
+  dependencies: []
+  expected_output: Twelve technical briefs covering visual system, accessibility, layout, data-viz, palettes and module architecture.
+  acceptance_evidence_required:
+  - all twelve roles completed in three batches of four
+  - reports stored in /tmp/team-reports
+  - no writes to the task worktree by subagents
+- id: VIS-V1-WAVE-01
+  status: completed
+  owner: root agent
+  goal: Implement the first V1 consistency slice from the team briefs.
+  inputs:
+  - /tmp/team-reports/03-a11y.md
+  - /tmp/team-reports/04-layout.md
+  allowed_paths:
+  - src/components/ui/Dialog.jsx
+  - src/components/ui/Menu.jsx
+  - src/styles/ui.css
+  - src/styles/forms.css
+  dependencies:
+  - RC-TEAM-WAVE-01
+  expected_output: Dialog focus contract, keyboard menu navigation, field focus-visible and a cash-forecast container query.
+  acceptance_evidence_required:
+  - "Dialog: initial focus inside, aria-labelledby resolves to the title, Escape returns focus to the trigger (verified in browser)"
+  - "Menu: ArrowUp/Down/Home/End roving focus and first item focus on open (implemented, not browser-tested)"
+  - "ui.css: field ring on focus-visible instead of suppressing the global outline"
+  - "forms.css: cash forecast reacts to its container width via @container"
+  - npm test 1534 pass, gates 18 pass / 0 fail / 5 skip
+  limitation: Focus return is module-tracked globally; menus and container queries still need browser acceptance.
+- id: VIS-NEXT-01
+  status: deferred
+  owner: root agent
+  goal: Continue the visual plan with shared ErrorState, Skeleton loading states and the V2 data-viz contract.
+  inputs:
+  - docs/42-visual-and-module-proposal.md
+  - /tmp/team-reports/02-state.md
+  - /tmp/team-reports/05-dataviz.md
+  allowed_paths:
+  - src/
+  dependencies:
+  - VIS-V1-WAVE-01
+  expected_output: Implemented shared ErrorState and loading matrix, then table alternatives for the top charts.
+  acceptance_evidence_required:
+  - ErrorState used by at least two views with retry
+  - Skeleton coverage for the highest-traffic async lists
+  - chart summary and table data for CashFlowChart, CompareChart and AllocationChart
+- id: RC-TEAM-WAVE-02
+  status: completed
+  owner: root agent
+  goal: Extend the read-only subagent team to fifteen roles with test, performance and security audits.
+  inputs:
+  - isolated copy /tmp/papayai-team
+  - briefs 13-tests, 14-perf, 15-security
+  allowed_paths:
+  - /tmp/papayai-team (read only)
+  allowed_actions:
+  - nested pi -p runs with read and bash tools
+  dependencies:
+  - RC-TEAM-WAVE-01
+  expected_output: Fifteen-role roster and three additional technical briefs.
+  acceptance_evidence_required:
+  - roles 13-15 completed in parallel
+  - reports stored in /tmp/team-reports
+  - security brief flags workspace_invites token SELECT policy for all members (needs owner review before any RLS change)
+- id: VIS-V2-CONTRAST-01
+  status: completed
+  owner: root agent
+  goal: Make the visual system measurable by gating WCAG contrast of every palette and fixing failing light-mode tokens.
+  inputs:
+  - src/styles/tokens.css
+  - src/styles/themes.css
+  - /tmp/team-reports/06-palette.md
+  allowed_paths:
+  - scripts/contrast-check.mjs
+  - package.json
+  - src/styles/themes.css
+  dependencies:
+  - RC-TEAM-WAVE-02
+  expected_output: Deterministic contrast gate wired into npm test with all palette pairs passing.
+  acceptance_evidence_required:
+  - resolves var() chains and rgba compositing without a browser
+  - six palettes x dark/light checked for text, on-accent, on-danger and status pairs
+  - five failing light text-3 tokens darkened (titanium, ultraviolet, sunset, nordic, monochrome)
+  - "npm test: contrast all pairs pass"
+- id: VIS-V2-ALLOCATION-TABLE-01
+  status: completed
+  owner: root agent
+  goal: Give the allocation donut a text alternative for assistive technology and export.
+  inputs:
+  - src/components/AllocationChart.jsx
+  allowed_paths:
+  - src/components/AllocationChart.jsx
+  - src/styles/app.css
+  dependencies: []
+  expected_output: Visually hidden table with symbol, value and share alongside the chart.
+  acceptance_evidence_required:
+  - sr-only utility added to the design system
+  - table rendered from the same casti data as the donut
+  limitation: No browser acceptance of the hidden table yet; build and full suite pass.
+- id: RC-TEAM-WAVE-03
+  status: completed
+  owner: root agent
+  goal: Run fifteen read-only visual subagents in parallel over an isolated copy, one per product area, and orchestrate their briefs as root agent.
+  inputs:
+  - isolated copy /tmp/papayai-team
+  - briefs vw-01 .. vw-15
+  allowed_paths:
+  - /tmp/papayai-team (read only)
+  allowed_actions:
+  - fifteen concurrent nested pi -p runs with read and bash tools
+  dependencies:
+  - RC-TEAM-WAVE-02
+  expected_output: Fifteen visual briefs covering every view group, primitives, typography, motion, icons and mobile.
+  acceptance_evidence_required:
+  - all fifteen processes observed running concurrently (child pids recorded)
+  - reports stored in /tmp/team-reports/vw-*.md (208 lines total)
+  - no writes by subagents to the task worktree
+- id: VIS-V3-WAVE-02
+  status: completed
+  owner: root agent
+  goal: Apply the highest-impact visual fixes from the fifteen briefs as one reviewed change by the root writer.
+  inputs:
+  - /tmp/team-reports/vw-*.md
+  allowed_paths:
+  - src/styles/
+  - src/components/
+  dependencies:
+  - RC-TEAM-WAVE-03
+  expected_output: Fixed overflow, focus, touch target, breakpoint and hierarchy defects.
+  acceptance_evidence_required:
+  - networth bar no longer overflows (gap 2px, no min-width, exact percent)
+  - ClientInspector payment trend and status are inside the stats grid
+  - TrendLine label has x/y/textAnchor
+  - record check/action and bulk select have focus-visible; bulk select has a 44px hit area
+  - dialog/menu focus token unified on --focus
+  - coin card stats breakpoint conflict removed; gauge clamps on narrow screens; pill/toggle targets 44px
+  - inspector grids collapse at 429/479px; coin detail range 44px
+  - duplicate pulse keyframes removed; skeleton radius tokenized
+  - "browser at 390px: document overflow 0 on 11 routes (dashboard, cash, growth, jobs, tasks, clients, insights, tax, markets, portfolio, settings)"
+  limitation: Kanban and market table remain intentional horizontal scrollers; no desktop screenshot regression yet.
 edges:
+- from: CR-AUTH-01
+  to: CR-REVIEW-CODE-01
+  condition: CodeRabbit CLI is authenticated for Dawe583
+- from: CR-REVIEW-CODE-01
+  to: CR-REVIEW-TESTS-01
+  condition: production and backend batches are reviewed; only test files remain
+- from: CR-REVIEW-TESTS-01
+  to: CR-TRIAGE-01
+  condition: all stored findings are available for classification
+- from: CR-TRIAGE-01
+  to: RC-VERIFY-01
+  condition: confirmed fixes and regression tests are complete
+- from: RC-BROWSER-ACCEPTANCE-01
+  to: RC-VERIFY-01
+  condition: remaining browser gates are closed or precisely blocked
 - from: DISC-01
   to: DSH-FU-01
   condition: current src architecture and existing Growth helper verified

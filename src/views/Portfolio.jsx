@@ -27,6 +27,7 @@ import PortfolioSummary from "../components/PortfolioSummary";
 import AllocationChart from "../components/AllocationChart";
 import PortfolioForm from "../components/PortfolioForm";
 import PortfolioRow from "../components/PortfolioRow";
+import ErrorState from "../components/ErrorState";
 
 function pnlToneColor(value) {
   const n = Number(value);
@@ -123,12 +124,11 @@ function PortfolioForUser({ userId }) {
                 se zobrazi u souctu spolu s retry, ktery vola rucni refresh
                 sdileneho polleru. */}
             {marketsError ? (
-              <p className="app-kpi-hint kpi-warning" role="alert">
-                Live prices unavailable - totals may be missing or outdated.{" "}
-                <button type="button" className="app-nav-btn" onClick={refreshMarkets}>
-                  Retry
-                </button>
-              </p>
+              <ErrorState
+                message="Live prices unavailable - totals may be missing or outdated."
+                onRetry={refreshMarkets}
+                retryLabel="Retry"
+              />
             ) : null}
           </div>
           <div className="record-head__tools">

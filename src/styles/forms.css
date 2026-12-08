@@ -170,6 +170,11 @@
 .record-check[aria-pressed="true"] {
   color: var(--accent-cyan);
 }
+.record-check:focus-visible,
+.record-action:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
 
 /* Rychla akce v radku (napr. Mark paid) s plnou dotykovou vyskou. */
 .record-action {
@@ -626,6 +631,8 @@ select { color-scheme: dark; }
 }
 
 
+.cash-forecast { container-type: inline-size; container-name: cash-forecast; }
+
 .cash-forecast__settings {
   display: grid;
   grid-template-columns: minmax(180px, 0.7fr) minmax(0, 2fr);
@@ -740,7 +747,7 @@ select { color-scheme: dark; }
 .cash-forecast__table td:first-child { text-align: left; }
 .cash-forecast__table tbody th { font-weight: 500; }
 
-@media (max-width: 700px) {
+@container cash-forecast (max-width: 700px) {
   .cash-forecast__settings { grid-template-columns: 1fr; }
   .cash-forecast__balances { grid-template-columns: 1fr; }
 }
@@ -994,9 +1001,16 @@ select { color-scheme: dark; }
   flex: 0 0 auto;
   width: 20px;
   height: 20px;
+  box-sizing: content-box;
+  padding: 12px;
+  margin: 0;
   align-self: center;
   accent-color: var(--accent-cyan);
   cursor: pointer;
+}
+.bulk-select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
 }
 
 /* W17: bannery detekce recurring vydaju v sekci Subscriptions. */
@@ -1041,3 +1055,10 @@ select { color-scheme: dark; }
   background: var(--warning-soft, rgba(255, 180, 0, 0.12));
   color: var(--warning, #d99a00);
 }
+
+.form-stats--runtime { grid-template-columns: repeat(2,minmax(0,1fr)); }
+@media (min-width:700px){ .form-stats--runtime { grid-template-columns: repeat(4,minmax(0,1fr)); } }
+.form-stats--pair { grid-template-columns: repeat(2,minmax(0,1fr)); max-width: 28rem; }
+
+.record-item--task { flex-wrap: wrap; }
+.record-item--task .record-row--embedded { flex: 1 1 180px; }
