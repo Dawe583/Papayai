@@ -1287,3 +1287,274 @@
 .contact-input { min-height: var(--touch); padding: 0 var(--s1); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--text); font: inherit; }
 .contact-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .contact-row { padding: var(--s1) 0; border-bottom: 1px solid var(--separator); }
+
+/* D115 - klikatelny SyncStatus a SyncHealthDialog (Calm Studio tokeny). */
+.sync-status--btn {
+  width: 100%;
+  min-height: var(--touch);
+  padding: var(--s1) 10px;
+  margin-top: 4px;
+  border: 1px solid transparent;
+  border-top-color: var(--border);
+  border-radius: var(--radius-squircle);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out);
+}
+.sync-status--btn:hover {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text);
+}
+.sync-status--btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.sync-status__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sync-status__chev {
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+  transition: transform var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+}
+.sync-status--btn:hover .sync-status__chev {
+  color: var(--text-secondary);
+  transform: translateX(2px);
+}
+
+.sync-health-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  flex-wrap: wrap;
+}
+.sync-health-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: var(--radius-capsule);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.sync-health-badge__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-3);
+  flex-shrink: 0;
+}
+.sync-health-badge[data-tone="ok"] {
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--success) 38%, transparent);
+}
+.sync-health-badge[data-tone="ok"] .sync-health-badge__dot {
+  background: var(--success);
+}
+.sync-health-badge[data-tone="syncing"] {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+.sync-health-badge[data-tone="syncing"] .sync-health-badge__dot {
+  background: var(--accent);
+}
+.sync-health-badge[data-tone="pending"] {
+  background: color-mix(in srgb, var(--warning) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--warning) 38%, transparent);
+}
+.sync-health-badge[data-tone="pending"] .sync-health-badge__dot {
+  background: var(--warning);
+}
+.sync-health-badge[data-tone="offline"],
+.sync-health-badge[data-tone="error"] {
+  background: color-mix(in srgb, var(--error) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--error) 40%, transparent);
+}
+.sync-health-badge[data-tone="offline"] .sync-health-badge__dot,
+.sync-health-badge[data-tone="error"] .sync-health-badge__dot {
+  background: var(--error);
+}
+.sync-health-badge__dot.is-pulsing {
+  animation: syncPulse 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sync-health-badge__dot.is-pulsing { animation: none; }
+  .sync-status--btn:hover .sync-status__chev { transform: none; }
+}
+
+.sync-health-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.sync-health-detail {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: var(--line-base);
+  color: var(--text-secondary);
+}
+
+.sync-health-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s1);
+}
+.sync-health-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.sync-health-stat__label {
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+.sync-health-stat__value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.sync-health-stat__value--sm {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.sync-health-stat__value--inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9375rem;
+}
+.sync-health-stat__value--danger {
+  color: var(--error);
+}
+.sync-health-icon--ok {
+  color: var(--success);
+  flex-shrink: 0;
+}
+.sync-health-icon--error {
+  color: var(--error);
+  flex-shrink: 0;
+}
+
+.sync-health-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+.sync-health-section__title {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.sync-health-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.sync-health-list__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--separator);
+  font-size: 0.875rem;
+}
+.sync-health-list__row:last-child {
+  border-bottom: none;
+}
+.sync-health-list__name {
+  color: var(--text);
+  font-weight: 500;
+}
+.sync-health-list__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  font-variant-numeric: tabular-nums;
+}
+.sync-health-list__err {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--error);
+}
+.sync-health-list__count {
+  min-width: 26px;
+  padding: 2px 8px;
+  border-radius: var(--radius-capsule);
+  background: var(--surface-3);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.sync-health-alert {
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid color-mix(in srgb, var(--error) 42%, transparent);
+  background: color-mix(in srgb, var(--error) 12%, var(--surface));
+}
+.sync-health-alert__title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--error);
+  margin-bottom: 4px;
+}
+.sync-health-alert__msg {
+  font-size: 0.8125rem;
+  line-height: var(--line-base);
+  color: var(--text);
+  word-break: break-word;
+}
+
+.sync-health-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: var(--s2) 20px 20px;
+  margin-top: var(--s1);
+  border-top: 1px solid var(--separator);
+}
+.sync-health-actions .ui-btn {
+  min-height: var(--touch);
+}
+.sync-health-actions__settings {
+  margin-right: auto;
+}
+@media (max-width: 480px) {
+  .sync-health-grid {
+    grid-template-columns: 1fr;
+  }
+  .sync-health-actions__settings {
+    margin-right: 0;
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

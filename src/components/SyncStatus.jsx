@@ -1,40 +1,100 @@
-/* D95 - trvaly indikator stavu synchronizace. Sdili Sidebar (desktop)
-   a MenuSheet (mobil). Klidny ink-on-paper design podle direction.md. */
-/* SyncStatus: trvale vidi stav synchronizace - bez ni uzivatel netusi, ze
-   data zustavaji jen lokalne (offline / server error / pending outbox).
-   Klidny ink-on-paper design: jedna tecka + kratky label, zadny krik.
-   tone: ok (synced), pending (ceka ve fronte), error (chyba/offline). */
-function SyncStatus({ sync }) {
-  const { syncing, pendingCount, syncError, online, lastSyncedAt } = sync || {};
-  let tone = "ok";
-  let label = "Synced";
-  if (!online) {
-    tone = "error";
-    label = "Offline - local only";
-  } else if (syncError) {
-    tone = "error";
-    label = "Sync error";
-  } else if (pendingCount > 0) {
-    tone = "pending";
-    label = syncing ? "Syncing..." : `${pendingCount} pending`;
-  } else if (syncing) {
-    tone = "pending";
-    label = "Syncing...";
+/* D95/D115 - trvaly klikatelny indikator stavu synchronizace. Sdili Sidebar
+   (desktop) a MenuSheet (mobil). Klik otevre SyncHealthDialog s rozpadem
+   outboxu a rychlym Sync now. Zachovava zpetnou kompatibilitu bez StoreProvideru. */
+import { useContext, useMemo, useState } from "react";
+import { ChevronRight } from "lucide-react";
+import { StoreContext } from "../data/store";
+import { readOutbox } from "../data/supabaseSync";
+import { scopedStorage } from "../data/storageScope";
+import { summarizeSyncHealth } from "../data/syncHealth";
+import SyncHealthDialog from "./SyncHealthDialog";
+
+function readScopedOutbox(userId) {
+  try {
+    if (typeof globalThis.localStorage === "undefined") return [];
+    const storage = scopedStorage(globalThis.localStorage, userId);
+    return readOutbox(storage);
+  } catch {
+    return [];
   }
-  const detail = !online
-    ? "No network connection. Changes stay on this device until you are back online."
-    : syncError
-      ? `Last sync failed: ${syncError}. Open Settings to retry.`
-      : pendingCount > 0
-        ? `${pendingCount} change(s) waiting to sync.`
-        : lastSyncedAt
-          ? `Last synced ${new Date(lastSyncedAt).toLocaleString("en-GB")}.`
-          : "All changes synced.";
+}
+
+function SyncStatus({ sync }) {
+  const store = useContext(StoreContext);
+  const [open, setOpen] = useState(false);
+
+  const effectiveSync =
+    sync ||
+    (store
+      ? {
+          syncing: store.syncing,
+          pendingCount: store.pendingCount,
+          syncError: store.syncError,
+          online: store.online,
+          lastSyncedAt: store.lastSyncedAt,
+        }
+      : {});
+
+  const userId = store?.user?.id ?? null;
+  const { syncing, pendingCount, syncError, lastSyncedAt } = effectiveSync;
+
+  /* Outbox neni reaktivni state ve store; cteme pri otevreni dialogu a pri zmene
+     poctu/syncu, aby rozpad kolekci odpovidal aktualni fronte. */
+  const outboxEntries = useMemo(
+    () => readScopedOutbox(userId),
+    [open, userId, pendingCount, syncing, lastSyncedAt]
+  );
+
+  const summary = useMemo(
+    () => summarizeSyncHealth(effectiveSync, outboxEntries),
+    [effectiveSync, outboxEntries]
+  );
+
+  const pillTone =
+    summary.tone === "offline" || summary.tone === "error"
+      ? "error"
+      : summary.tone === "syncing" || summary.tone === "pending"
+        ? "pending"
+        : "ok";
+
+  const label =
+    summary.tone === "offline"
+      ? "Offline - local only"
+      : summary.tone === "error"
+        ? syncError
+          ? "Sync error"
+          : summary.headline
+        : summary.tone === "syncing"
+          ? "Syncing..."
+          : summary.tone === "pending"
+            ? `${summary.pendingCount} pending`
+            : "Synced";
+
   return (
-    <div className="sync-status" data-tone={tone} title={detail} aria-label={detail} role="status">
-      <span className={"sync-status__dot" + (syncing ? " is-pulsing" : "")} aria-hidden="true" />
-      <span className="sync-status__label">{label}</span>
-    </div>
+    <>
+      <button
+        type="button"
+        className="sync-status sync-status--btn"
+        data-tone={pillTone}
+        title={summary.detail}
+        aria-label={summary.detail}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        role="status"
+        onClick={() => setOpen(true)}
+      >
+        <span className={"sync-status__dot" + (syncing ? " is-pulsing" : "")} aria-hidden="true" />
+        <span className="sync-status__label">{label}</span>
+        <ChevronRight size={14} className="sync-status__chev" aria-hidden="true" />
+      </button>
+      <SyncHealthDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        sync={effectiveSync}
+        outboxEntries={outboxEntries}
+        summary={summary}
+      />
+    </>
   );
 }
 
