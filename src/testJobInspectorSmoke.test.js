@@ -83,21 +83,21 @@ async function renderInspector(props) {
 
 test("delete je dvoukrokovy: prvni klik jen ukaze confirm, onDelete se nezavola", async () => {
   const { calls, props } = makeProps(makeJob());
-  const { container } = await renderInspector(props);
-  const delBtn = [...container.querySelectorAll("button")].find((b) => (b.textContent || "").trim() === "Delete" || /delete/i.test(b.textContent || "") && !/keep/i.test(b.textContent || ""));
+  await renderInspector(props);
+  const delBtn = [...document.body.querySelectorAll("button")].find((b) => (b.textContent || "").trim() === "Delete" || /delete/i.test(b.textContent || "") && !/keep/i.test(b.textContent || ""));
   assert.ok(delBtn, "delete button exists");
   await act(async () => { delBtn.click(); });
   assert.equal(calls.deleted.length, 0, "first click must NOT delete");
-  const alert = container.querySelector("[role=alert]");
+  const alert = document.body.querySelector("[role=alert]");
   assert.ok(alert, "confirm panel appeared");
   assert.match(alert.textContent, /delete this job/i, "confirm copy shown");
 });
 
 test("Keep job zrusi confirm bez mazani; druhy pokus + confirm zavola onDelete", async () => {
   const { calls, props } = makeProps(makeJob());
-  const { container } = await renderInspector(props);
+  await renderInspector(props);
   const clickDelete = async () => {
-    const btn = [...container.querySelectorAll("button")].find((b) => {
+    const btn = [...document.body.querySelectorAll("button")].find((b) => {
       const t = (b.textContent || "").trim();
       return /^delete$/i.test(t);
     });
@@ -106,14 +106,14 @@ test("Keep job zrusi confirm bez mazani; druhy pokus + confirm zavola onDelete",
   };
   await clickDelete();
   /* keep job cancel */
-  const keepBtn = [...container.querySelectorAll("button")].find((b) => /keep job/i.test(b.textContent || ""));
+  const keepBtn = [...document.body.querySelectorAll("button")].find((b) => /keep job/i.test(b.textContent || ""));
   assert.ok(keepBtn, "keep button in confirm");
   await act(async () => { keepBtn.click(); });
   assert.equal(calls.deleted.length, 0, "keep must not delete");
-  assert.equal(container.querySelector("[role=alert]"), null, "confirm dismissed");
+  assert.equal(document.body.querySelector("[role=alert]"), null, "confirm dismissed");
   /* znovu delete, tentokrat potvrdit */
   await clickDelete();
-  const alertBtns = [...container.querySelectorAll("[role=alert] button")];
+  const alertBtns = [...document.body.querySelectorAll("[role=alert] button")];
   const confirmBtn = alertBtns.find((b) => /delete/i.test(b.textContent || "") && !/keep/i.test(b.textContent || ""));
   assert.ok(confirmBtn, "confirm delete button, available: " + alertBtns.map((b) => b.textContent.trim()).join("|"));
   await act(async () => { confirmBtn.click(); });
@@ -124,8 +124,8 @@ test("Keep job zrusi confirm bez mazani; druhy pokus + confirm zavola onDelete",
 test("edit tlacitko zavola onEdit s aktualnim jobem", async () => {
   const job = makeJob();
   const { calls, props } = makeProps(job);
-  const { container } = await renderInspector(props);
-  const editBtn = [...container.querySelectorAll("button")].find((b) => /^edit$/i.test((b.textContent || "").trim()));
+  await renderInspector(props);
+  const editBtn = [...document.body.querySelectorAll("button")].find((b) => /^edit$/i.test((b.textContent || "").trim()));
   assert.ok(editBtn, "edit button exists");
   await act(async () => { editBtn.click(); });
   assert.equal(calls.edited.length, 1, "onEdit fired");
@@ -134,18 +134,16 @@ test("edit tlacitko zavola onEdit s aktualnim jobem", async () => {
 
 test("dalsiKrok: zmena textu + save zavola onUpdateJob s dalsiKrok patche", async () => {
   const { calls, props } = makeProps(makeJob());
-  const { container } = await renderInspector(props);
+  await renderInspector(props);
   /* najdi input/textarea s hodnotou dalsiKrok */
-  const input = [...container.querySelectorAll("input, textarea")].find((el) => el.value === "Zavolat klientovi");
+  const input = [...document.body.querySelectorAll("input, textarea")].find((el) => el.value === "Zavolat klientovi");
   assert.ok(input, "next step input with current value");
   await act(async () => {
-    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")
-      || Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value");
     const proto = input.tagName === "TEXTAREA" ? window.HTMLTextAreaElement : window.HTMLInputElement;
     Object.getOwnPropertyDescriptor(proto.prototype, "value").set.call(input, "Poslat nabidku");
     input.dispatchEvent(new window.Event("input", { bubbles: true }));
   });
-  const saveBtn = [...container.querySelectorAll("button")].find((b) => /save/i.test(b.textContent || "") && b.closest(".inspector-quick-form, .inspector-section, form, div"));
+  const saveBtn = [...document.body.querySelectorAll("button")].find((b) => /save/i.test(b.textContent || "") && b.closest(".inspector-quick-form, .inspector-section, form, div"));
   assert.ok(saveBtn, "save button for next step");
   await act(async () => { saveBtn.click(); });
   const patch = calls.updated.find((u) => u.patch && "dalsiKrok" in u.patch);
@@ -153,11 +151,26 @@ test("dalsiKrok: zmena textu + save zavola onUpdateJob s dalsiKrok patche", asyn
   assert.equal(patch.patch.dalsiKrok, "Poslat nabidku", "new next step value saved");
 });
 
-test("scrim click zavola onClose", async () => {
+test("scrim click zavola onClose a sheet je portaled do document.body", async () => {
   const { calls, props } = makeProps(makeJob());
   const { container } = await renderInspector(props);
-  const scrim = container.querySelector(".inspector-scrim");
+  const scrim = document.body.querySelector(".inspector-scrim");
+  const sheet = document.body.querySelector(".inspector-sheet");
   assert.ok(scrim, "scrim rendered");
+  assert.ok(sheet, "sheet rendered");
+  assert.equal(sheet.parentElement, document.body, "sheet portaled directly into document.body");
+  assert.equal(container.querySelector(".inspector-sheet"), null, "sheet not trapped inside mount container");
   await act(async () => { scrim.click(); });
   assert.ok(calls.closed >= 1, "onClose fired on scrim click");
+});
+
+test("Portal link v guest rezimu (user === null) zobrazi warning bez RPC", async () => {
+  const { calls, props } = makeProps(makeJob());
+  await renderInspector(props);
+  const portalBtn = [...document.body.querySelectorAll("button")].find((b) => /portal link/i.test((b.textContent || "").trim()));
+  assert.ok(portalBtn, "Portal link button exists");
+  await act(async () => { portalBtn.click(); });
+  assert.equal(calls.notified.length, 1, "notified once");
+  assert.equal(calls.notified[0].msg, "Sign in to share a client portal link.");
+  assert.equal(calls.notified[0].tone, "warning");
 });

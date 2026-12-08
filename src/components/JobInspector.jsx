@@ -2,6 +2,7 @@
    8-fazovy stepper, dalsiKrok, zivy checklist, financni souhrn a navazane
    terminy, faktury i platby. Pouze design tokeny bez zelene, jen ASCII. */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 /* D110 - timer start/stop primo v inspectoru: data.timerStartedAt drzi
    bezici mereni, stop zapise session do data.sessions. */
 import {
@@ -48,6 +49,7 @@ import { money } from "../data/format";
 import { portalShareLink, summarizePortalShares } from "../data/portalShares";
 import AttachmentTray from "./AttachmentTray";
 import { lockScroll } from "../data/scrollLock";
+import { useStore } from "../data/store";
 
 const DEFAULT_PHASES = [
   "Inquiry",
@@ -190,6 +192,7 @@ export default function JobInspector({
   onNotify,
 }) {
   const closeBtnRef = useRef(null);
+  const { user } = useStore();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [portalLink, setPortalLink] = useState(null);
   const [portalBusy, setPortalBusy] = useState(false);
@@ -301,7 +304,7 @@ export default function JobInspector({
      portalRefresh vynuti reload po create/revoke. */
   useEffect(() => {
     let alive = true;
-    const sb = getSupabase();
+    const sb = user && user.id ? getSupabase() : null;
     if (!sb || !job || !job.id) {
       setPortalShares([]);
       return () => { alive = false; };
@@ -319,7 +322,7 @@ export default function JobInspector({
       }
     })();
     return () => { alive = false; };
-  }, [job && job.id, portalRefresh]);
+  }, [job && job.id, user && user.id, portalRefresh]);
 
   const portalSummary = useMemo(() => summarizePortalShares(portalShares), [portalShares]);
 
@@ -334,9 +337,9 @@ export default function JobInspector({
   };
 
   const revokePortalShare = async (shareId) => {
-    const sb = getSupabase();
+    const sb = user && user.id ? getSupabase() : null;
     if (!sb || !shareId) {
-      if (typeof onNotify === "function") onNotify("Sign in to manage client portal links.", "error");
+      if (typeof onNotify === "function") onNotify("Sign in to manage client portal links.", "warning");
       return;
     }
     setPortalBusy(true);
@@ -547,7 +550,10 @@ export default function JobInspector({
     finBase > 0 ? Math.max(0, finBase - fin.paid) : Math.max(0, fin.unpaid);
   const progressWidth = fin.progressPct !== null ? Math.min(100, Math.max(0, fin.progressPct)) : 0;
 
-  return (
+  /* Portal do body: main.app-content nese anim-rise (transform), ktery dela
+     z main containing block pro position: fixed. Sheet pak zustava vzdy vuci
+     viewportu a na mobilu ho neprekryva spodni dock. */
+  const content = (
     <>
       <div className="inspector-scrim" onClick={onClose} aria-hidden="true" />
       <div
@@ -576,9 +582,9 @@ export default function JobInspector({
                 onClick={async () => {
                   /* D110 C1: client portal share link. Server RPC vytvori
                      token; klient vidi jen allowlistovana data. */
-                  const sb = getSupabase();
+                  const sb = user && user.id ? getSupabase() : null;
                   if (!sb) {
-                    if (typeof onNotify === "function") onNotify("Sign in to share a client portal link.", "error");
+                    if (typeof onNotify === "function") onNotify("Sign in to share a client portal link.", "warning");
                     return;
                   }
                   setPortalBusy(true);
@@ -1490,4 +1496,5 @@ export default function JobInspector({
       </div>
     </>
   );
+  return typeof document !== "undefined" ? createPortal(content, document.body) : content;
 }

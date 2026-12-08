@@ -2,6 +2,7 @@
    Rychle akce kontaktu (kopie ICO/kontaktu, mailto, tel, web), souhrn hodnoty
    klienta (clientFinancials) a prehled zakazek, faktur i slibu. Jen ASCII. */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   BriefcaseBusiness,
   Check,
@@ -509,7 +510,10 @@ export default function ClientInspector({
   const invoicedDisplay =
     fin.invoicedTotal !== undefined ? fin.invoicedTotal : fin.totalContractValue;
 
-  return (
+  /* Portal do body: main.app-content nese anim-rise (transform), ktery dela
+     z main containing block pro position: fixed. Sheet pak zustava vzdy vuci
+     viewportu a na mobilu ho neprekryva spodni dock. */
+  const content = (
     <>
       <div className="inspector-scrim" onClick={onClose} aria-hidden="true" />
       <div
@@ -977,7 +981,7 @@ export default function ClientInspector({
                   const fulfilled = Boolean(p.splneno);
                   const due = daySlice(p.termin);
                   const overdue = !fulfilled && Boolean(due) && due < today;
-                  const body = text(p.text || p.title || p.name).trim() || "Untitled promise";
+                  const body = text(p.co || p.text || p.title || p.name).trim() || "Promise";
                   return (
                     <div className="inspector-list-row inspector-list-row--padded" key={p.id}>
                       <div className="inspector-row-main">
@@ -1163,4 +1167,5 @@ export default function ClientInspector({
       ) : null}
     </>
   );
+  return typeof document !== "undefined" ? createPortal(content, document.body) : content;
 }
