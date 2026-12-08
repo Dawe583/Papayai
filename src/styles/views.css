@@ -1,0 +1,36 @@
+/* V2 - Container queries pro panely a inspektory.
+   Panel se lame podle sve sirky, ne podle okna. Aditivni vrstva: nacita se
+   az za inspector.css, takze v uzkem kontejneru prebije siroke media
+   queries, ale nikdy neroztahuje uzky layout zpet na vic sloupcu.
+   Zadne nove barvy, jen existujici tokeny a breakpointy 340/480px. */
+
+/* Kontejner je jen u tech casti inspektoru, ktere obsahuji grid. Sheet ani
+   telo inspektoru kontejnerem nejsou: obsahuji pevne pozicovany nahled
+   prilohy (vault-modal) a containment by ho ukotvil k panelu misto k oknu. */
+.inspector-card,
+.inspector-section:has(> .inspector-phases),
+.inspector-section:has(> .inspector-quick-form) {
+  container-type: inline-size;
+  container-name: panel;
+}
+
+/* Uzky panel: ctyri faze se do rady nevejdou a dvousloupcovy formular
+   necha kazde pole pres celou sirku. */
+@container panel (max-width: 480px) {
+  .inspector-phases {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .inspector-quick-form__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Velmi uzky panel: vsechny gridy inspektoru na jeden sloupec. */
+@container panel (max-width: 340px) {
+  .inspector-phases,
+  .inspector-stats-grid,
+  .inspector-stats-grid--2 {
+    grid-template-columns: 1fr;
+  }
+}

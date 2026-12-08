@@ -12,6 +12,9 @@
   gap: var(--s1);
   box-shadow: var(--shadow-1);
   transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  /* V2 - karta zna svou sirku: potomci se ridi kartou, ne oknem. */
+  container-type: inline-size;
+  container-name: card;
 }
 
 .stat-card:hover {
@@ -912,6 +915,14 @@
   transform: translateY(0);
 }
 
+/* Hero KPI rada: karty maji stejnou vysku (nejvyssi karta ji urci), ale obsah
+   drive zustaval nalepeny nahore - u nizkych KPI vznikala velka prazdna plocha
+   pod cislem (Clients: ring karta 67 % je vyssi nez tri BigNumber karty).
+   Centrovani obsahu srovna optickou vahu rady. */
+.app-hero .stat-card {
+  justify-content: center;
+}
+
 .stat-card {
   min-width: 0;
 }
@@ -1622,4 +1633,64 @@
   height: 10px;
   border-radius: 3px;
   flex-shrink: 0;
+}
+
+/* ==========================================================================
+   V2 - Container queries pro karty a KPI rady.
+   Aditivni vrstva nad media queries: stoji az za nimi, takze v uzkem
+   kontejneru prebije siroky layout, ale nikdy neroztahuje uzky.
+   Container-name "card" je na .stat-card vyse; "cardslot" je nejblizsi
+   predpis sirky karty a "kpi" sirka sekce, ve ktere KPI rada stoji.
+   ========================================================================== */
+
+/* Sirku karty nejlip zna jeji slot: KPI mrizka nebo klikaci obal karty. */
+.app-grid,
+.g-auto-grid,
+.bento-kpi-btn {
+  container-type: inline-size;
+  container-name: cardslot;
+}
+
+/* KPI rada zna svou sirku diky sekci, ve ktere stoji. */
+.bento-section,
+.bento-card {
+  container-type: inline-size;
+  container-name: kpi;
+}
+
+/* Uzky slot: karta potrebuje kazdy pixel, takze zmensi padding. */
+@container cardslot (max-width: 340px) {
+  .stat-card {
+    padding: var(--s1);
+  }
+}
+
+/* Uzka karta: nadpis a hodnota se zmensi. Hodnota se ridi sirkou karty
+   jednotkou cqi, ne viewportem, takze nikdy nepretece pres okraj. */
+@container card (max-width: 340px) {
+  .stat-card__label {
+    font-size: 10px;
+  }
+
+  .stat-card__hint {
+    font-size: 11px;
+  }
+
+  .stat-card__value,
+  .stat-card .app-big-number {
+    font-size: clamp(1.15rem, 9cqi, 1.5rem);
+  }
+}
+
+/* KPI mrizka: v uzke sekci wrapne po dvou, pod 340px zustane jeden sloupec. */
+@container kpi (max-width: 480px) {
+  .app-grid--kpi {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+}
+
+@container kpi (max-width: 340px) {
+  .app-grid--kpi {
+    grid-template-columns: 1fr;
+  }
 }

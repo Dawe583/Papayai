@@ -10,6 +10,10 @@ const TONE_CLASS = {
   amber: "stat-card--amber",
 };
 
+/* V2 - karta je dotazovaci kontejner: container queries uvnitr karty
+   se ridi sirkou karty, ne sirkou okna. Container-name je v cards.css. */
+const CQ_STYLE = { containerType: "inline-size" };
+
 export default function Card({ title, subtitle, children, tone, icon: Icon, actions, className }) {
   const toneClass = TONE_CLASS[tone] || "";
   const cardClass = ["stat-card", "app-card", toneClass, className].filter(Boolean).join(" ");
@@ -18,7 +22,7 @@ export default function Card({ title, subtitle, children, tone, icon: Icon, acti
   const hasHead = Boolean(title || Icon || actions);
 
   return (
-    <div className={cardClass}>
+    <div className={cardClass} style={CQ_STYLE}>
       {hasHead ? (
         <div className="app-section-head">
           <div className="stat-card__label app-label">
