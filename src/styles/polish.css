@@ -899,3 +899,29 @@
 }
 
 .app-search-field input { flex: 1 1 auto; min-width: 0; border: 0; background: transparent; color: inherit; font: inherit; outline: none; }
+
+/* VIS-V1 focus parity: tokens.css vyjima MUI tlacitka z globalniho button
+   pravidla pres :not([class*="MuiButton"]), takze keyboard focus na nich
+   zavisel jen na lokalnim stylu. ButtonBase pokryva Button, IconButton,
+   Fab, ToggleButton, Tab, MenuItem, ListItemButton, Checkbox, Radio i Chip.
+   Specificita 0,2,0 prebije emotion default (0,1,0); nastavuje se pouze
+   outline, takze MUI/skeuo background, border ani box-shadow se nemeni. */
+.MuiButtonBase-root:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* VIS-V1 token sweep - seznam vyjimek (jednorazove dekorace bez tokenu).
+   Vsechny barvy v Growth.jsx, TaxHub.jsx a Dashboard.jsx uz jsou tokeny;
+   zadna natvrdo zadana barva v techto JSX nezustala. Vyjimky ziji v CSS
+   blocich, ktere vlastni jiny agent (cards.css), proto jsou jen zde:
+   1) .growth-chip--warning / .growth-chip--danger: translucentni tint
+      rgba(251, 191, 36, 0.14) / rgba(255, 69, 58, 0.14). Ekvivalent
+      --warning-soft v tokens chybi, --danger-soft existuje jen pro nektere
+      palety, proto zustavaji.
+   2) [data-surface="skeuo"] .networth-hero__sub: fosforova LCD kontrolka
+      rgba(126, 214, 255, 0.62) + glow; jednorazovy skeuomorphic efekt,
+      ktery nema token (svetla varianta ma vlastni tmavy tyrkys).
+   Mimo seznam: .onboarding-step__check--done (#ffffff) ma ekvivalent
+   --accent-contrast, ale lezi v cards.css, ktery v teto vlne vlastni jiny
+   agent - kandidat na nahradu v jeho scope. */

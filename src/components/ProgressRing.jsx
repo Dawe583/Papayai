@@ -19,10 +19,20 @@ export default function ProgressRing({ value, max = 100, color, children, size =
     ? "Progress not recorded"
     : `Progress ${value} of ${max}`;
 
+  const souhrn =
+    value === null || value === undefined
+      ? "Progress not recorded."
+      : `${label}, ${(ratio * 100).toFixed(0)}% complete.`;
+
+  /* .gauge ma v CSS fixni box z --gauge-size (240px pro velky Fear and
+     Greed gauge). Maly ProgressRing si velikost ridi propem size, takze
+     vnejsi box musi mit stejnou velikost jako vnitrni ring - jinak karta
+     v hero rade roste o 240px prazdneho prostoru (Clients). */
   return (
+    <>
     <div
-      className="gauge"
-      style={{ color: fillColor }}
+      className="gauge gauge--ring"
+      style={{ color: fillColor, width: size, height: size }}
       role="img"
       aria-label={label}
     >
@@ -42,5 +52,18 @@ export default function ProgressRing({ value, max = 100, color, children, size =
       <div className="gauge-center">{children}</div>
       </div>
     </div>
+    <p className="sr-only">{souhrn}</p>
+    <table className="sr-only">
+      <caption>Progress values</caption>
+      <thead>
+        <tr><th scope="col">Metric</th><th scope="col">Value</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Current</th><td>{value === null || value === undefined ? "Not recorded" : value}</td></tr>
+        <tr><th scope="row">Maximum</th><td>{max}</td></tr>
+        <tr><th scope="row">Progress</th><td>{(ratio * 100).toFixed(0)}%</td></tr>
+      </tbody>
+    </table>
+    </>
   );
 }

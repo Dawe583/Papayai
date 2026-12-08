@@ -86,6 +86,21 @@
   padding: var(--s2);
 }
 
+/* Siroke obrazovky: sentiment gauge a trending list vedle sebe. Drive obe
+   sekce sedely pod sebou pres celou sirku a u 1440px zustavala prava polovina
+   u sentimentu prazdna. Kategorie zustavaji full width pod nimi. */
+@media (min-width: 1100px) {
+  .trends-view {
+    display: grid;
+    grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+    align-items: start;
+  }
+  .trends-view > .app-section:nth-of-type(1) { grid-column: 1; }
+  .trends-view > .app-section:nth-of-type(2) { grid-column: 2; }
+  .trends-view > .app-section:nth-of-type(3) { grid-column: 1 / -1; }
+  .trends-view > .crypto-card { grid-column: 1 / -1; }
+}
+
 .app-section {
   margin-top: var(--s4);
 }
