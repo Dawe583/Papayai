@@ -1,9 +1,11 @@
 /* D87 - velke KPI cislo. Zobrazi jen skutecna data, nic nevymysli. */
 /* Unslop treatment: numericke hodnoty se pri zmene animuji spring count-upem
    (motion/react). Reduced-motion a neciselne hodnoty zustavaji staticke. */
+import { useCallback, useRef } from "react";
 import AnimatedNumber from "./AnimatedNumber";
 
-const numberFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+const intFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const decimalFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
 /* Odstin karty podle metriky. */
 const TONE_CLASS = {
@@ -43,8 +45,14 @@ export default function BigNumber({
      do 7 znaku plna velikost, pak ubytek umerny previsu. */
   const shrink = display.length > 7 ? Math.max(0.55, 7 / display.length) : 1;
   const valStyle = shrink < 1 ? { fontSize: shrink + "em" } : undefined;
-
-
+  const isInt = typeof value === "number" && Number.isInteger(value);
+  const isIntRef = useRef(isInt);
+  isIntRef.current = isInt;
+  /* Celociselne pocty formatujeme bez desetin, aby count-up neproblikaval 2.99. */
+  const formatAnimated = useCallback(
+    (n) => (isIntRef.current ? intFmt.format(Math.round(n) || 0) : decimalFmt.format(n)),
+    []
+  );
   return (
     <div className={cardClass}>
       <div className="stat-card__label app-label">
@@ -57,7 +65,7 @@ export default function BigNumber({
       </div>
       <div className={valClass} style={valStyle}>
         {typeof value === "number" && Number.isFinite(value) ? (
-          <AnimatedNumber value={value} format={(n) => numberFmt.format(n)} />
+          <AnimatedNumber value={value} format={formatAnimated} />
         ) : (
           display
         )}

@@ -677,12 +677,16 @@
 /* Text jen pro ctecky: vizualne skryte, ale zustava v dostupnostnim stromu. */
 .sr-only {
   position: absolute;
+  display: block;
+  left: 0;
+  top: 0;
   width: 1px;
   height: 1px;
   padding: 0;
   margin: -1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
