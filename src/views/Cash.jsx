@@ -61,7 +61,7 @@ import { recurringInvoiceQueue, buildRecurringInvoice, processRecurringQueue, au
 import { detectRecurringExpenses } from "../data/recurringDetection";
 import { jobAutoAdvancePatch } from "../data/kanban";
 import { getSupabase } from "../data/client";
-import { scanReceipt, extractionToPaymentPrefill } from "../data/receiptScan";
+import { scanReceipt, extractionToPaymentPrefill, readLocalAiKey } from "../data/receiptScan";
 import { saveAttachment } from "../data/vault";
 import { fioImportNow } from "../data/fio";
 import StatementModal from "../components/StatementModal";
@@ -2182,8 +2182,10 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
             startIcon={<ScanLine size={18} aria-hidden="true" />}
             disabled={scanning}
             onClick={() => {
-              if (!userId) {
-                notify("Sign in to scan receipts.", "info");
+              /* Guest muze skenovat s lokalnim klicem (browser-direct); bez nej
+                 a bez prihlaseni navigujeme do nastaveni. */
+              if (!userId && !readLocalAiKey()) {
+                notify("Add your OpenRouter key in Settings > AI receipt scanning first.", "info");
                 return;
               }
               if (scanInputRef.current) scanInputRef.current.click();

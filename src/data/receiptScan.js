@@ -1,10 +1,25 @@
 /* AI vytezovani uctenek - client vrstva. Fotka se zmensi v canvasu (rychlost,
-   velikost uploadu), posle na edge fn receipt-scan a vysledek se premapuje na
-   prefill PaymentFormu. Ciste casti (normalizace, mapovani) jsou testovatelne
-   v node; canvas komprese je tenka browser-only vrstva.
+   velikost uploadu) a jde na vytezeni. Dve cesty podle konfigurace:
 
-   Klic k vision API zije vyhradne ve vaultu na serveru (stejny princip jako
-   FIO token) - browser ho nikdy nevidi, edge fn ho cte az po overeni JWT. */
+   1. Browser-direct (primarni): uzivatel ma OpenRouter klic ulozeny lokalne
+      v tomto prohlizeci (Settings > AI receipt scanning). scan-core logika je
+      sdilena s edge fn primo ze supabase/functions - zadna duplice. Funguje
+      i v guest rezimu bez prihlaseni, protoze klic patri uzivateli a nikdy
+      neopusti jeho zarizeni jinak nez do OpenRouter API. OpenRouter ma CORS
+      otevrene pro browser klienty (overeno 2026-12-09, preflight 204).
+   2. Edge funkce (fallback): kdyz lokalni klic neni a user je prihlaseny,
+      zkusi se edge fn receipt-scan s klicem ze server vaultu.
+
+   Ciste casti (normalizace, mapovani) jsou testovatelne v node; canvas
+   komprese je tenka browser-only vrstva. */
+
+import {
+  buildScanMessages,
+  parseExtraction,
+  ScanParseError,
+  DEFAULT_BASE_URL,
+  DEFAULT_MODEL,
+} from "../../supabase/functions/receipt-scan/scan-core.mjs";
 
 export class ScanError extends Error {
   constructor(code, message) {
@@ -122,7 +137,7 @@ export function extractionToPaymentPrefill(extraction) {
    v node (kompresni cast je browser-only). payload = {image, mimeType}. */
 export async function invokeScan(client, payload) {
   if (!client || !client.functions || typeof client.functions.invoke !== "function") {
-    throw new ScanError("unauthorized", "Sign in to scan receipts.");
+    throw new ScanError("unauthorized", "Add your OpenRouter key in Settings > AI receipt scanning, or sign in.");
   }
   let result;
   try {
@@ -153,12 +168,119 @@ export async function invokeScan(client, payload) {
   return data.extraction;
 }
 
-/* Hlavni vstup: komprese + invoke + normalizace. client je supabase-js instance
-   (functions.invoke prida Authorization/apikey ze session sam). */
+/* --- Lokalni klic pro browser-direct scan --------------------------------
+   Ulozeny nezalezi na prihlaseni - patri zarizeni, jako FIO token v guest
+   rezimu. Klic je uzivateluv vlastni OpenRouter klic, ktery sam vlozi;
+   bezpecnostni model je stejny jako kdyz ho vlozi do jineho client-side
+   nastroje. Cte se jen v okamziku scanu, nikdy se nikam nepropaguje mimo
+   OpenRouter API call. */
+const LOCAL_KEY_STORAGE = "papayai-ai-scanner-key-v1";
+
+function storageOrNull() {
+  try {
+    return typeof globalThis.localStorage !== "undefined" ? globalThis.localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+export function readLocalAiKey() {
+  const storage = storageOrNull();
+  if (!storage) return "";
+  try {
+    return String(storage.getItem(LOCAL_KEY_STORAGE) || "").trim();
+  } catch {
+    return "";
+  }
+}
+
+export function writeLocalAiKey(key) {
+  const storage = storageOrNull();
+  if (!storage) throw new ScanError("unavailable", "Local storage is not available in this browser.");
+  const clean = String(key || "").trim();
+  if (!clean) throw new ScanError("invalid-key", "Enter the API key first.");
+  storage.setItem(LOCAL_KEY_STORAGE, clean);
+}
+
+export function clearLocalAiKey() {
+  const storage = storageOrNull();
+  if (!storage) return;
+  try {
+    storage.removeItem(LOCAL_KEY_STORAGE);
+  } catch {
+    /* ignore */
+  }
+}
+
+/* Browser-direct scan: stejny OpenRouter call jako edge fn, jen bez vaultu
+   a JWT. fetch je dependency-injectovany pro node testy. */
+export async function scanDirect({ base64Image, mimeType, apiKey, baseUrl, model, fetchImpl }) {
+  const key = String(apiKey || "").trim();
+  if (!key) throw new ScanError("not-configured", "Add your OpenRouter key in Settings first.");
+  const doFetch = fetchImpl || (typeof fetch === "function" ? fetch : null);
+  if (!doFetch) throw new ScanError("unavailable", "Network fetch is not available here.");
+  const urlBase = (baseUrl || DEFAULT_BASE_URL).replace(/\/+$/, "");
+  const cleanImage = String(base64Image || "").replace(/[\r\n]/g, "");
+  let res;
+  try {
+    res = await doFetch(urlBase + "/chat/completions", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: model || DEFAULT_MODEL,
+        messages: buildScanMessages({ base64Image: cleanImage, mimeType }),
+        max_tokens: 800,
+        temperature: 0,
+      }),
+      signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(25000) : undefined,
+    });
+  } catch {
+    throw new ScanError("network", "AI service is unreachable or timed out - check your connection.");
+  }
+  if (!res || !res.ok) {
+    const status = res && res.status;
+    if (status === 401) {
+      throw new ScanError("invalid-key", "The API key was refused (401) - check it in Settings.");
+    }
+    throw new ScanError("ai-error", "The AI service refused the request (upstream " + status + ").");
+  }
+  let data;
+  try {
+    data = await res.json();
+  } catch {
+    throw new ScanError("ai-error", "The AI service returned a broken response.");
+  }
+  const choices = data && typeof data === "object" ? data.choices : null;
+  const first = Array.isArray(choices) && choices.length > 0 ? choices[0] : null;
+  const message = first && typeof first === "object" ? first.message : null;
+  const rawContent = message && typeof message === "object" ? message.content : null;
+  let content = "";
+  if (typeof rawContent === "string") content = rawContent;
+  else if (Array.isArray(rawContent)) {
+    content = rawContent
+      .map((p) => (typeof p === "string" ? p : p && typeof p === "object" && typeof p.text === "string" ? p.text : ""))
+      .join("");
+  }
+  if (!content) throw new ScanError("ai-error", "The AI service returned no completion.");
+  try {
+    return parseExtraction(content);
+  } catch (e) {
+    if (e instanceof ScanParseError) {
+      throw new ScanError("parse-error", "The receipt could not be read reliably - enter it manually or try a sharper photo.");
+    }
+    throw e;
+  }
+}
+
+/* Hlavni vstup: komprese + scan + normalizace. Lokalni klic ma prednost
+   (funguje vsude vcetne guest rezimu); jinak edge fn pres supabase klienta. */
 /* Vraci {extraction, blob} - blob je komprimovana jpeg fotka pro pripadne
    prilozeni k platbe (bez nej by obrazek po scanu zanikl). */
 export async function scanReceipt(client, file) {
   const { base64, mimeType, blob } = await compressReceiptImage(file);
-  const extraction = await invokeScan(client, { image: base64, mimeType });
+  const localKey = readLocalAiKey();
+  const extraction = localKey
+    ? await scanDirect({ base64Image: base64, mimeType, apiKey: localKey })
+    : await invokeScan(client, { image: base64, mimeType });
   return { extraction, blob };
 }

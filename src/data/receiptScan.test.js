@@ -2,7 +2,7 @@
    browser-only (canvas) - pokryva ji browser QA, tady se netestuje. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeScanError, extractionToPaymentPrefill, scanReceipt, invokeScan } from "./receiptScan.js";
+import { normalizeScanError, extractionToPaymentPrefill, scanReceipt, invokeScan, scanDirect } from "./receiptScan.js";
 
 test("normalizeScanError: not-configured propaguje navod do Settings", () => {
   const err = normalizeScanError(200, { ok: false, error: "not-configured" });
@@ -125,4 +125,118 @@ test("invokeScan: vyhozena vyjimka invoke je network chyba", async () => {
     assert.equal(err.code, "network");
     return true;
   });
+});
+
+/* --- browser-direct scan (scanDirect + lokalni klic) -------------------- */
+
+test("scanDirect: ok odpoved se parseuje na extraction", async () => {
+  const extractionJson = JSON.stringify({
+    merchant: "Albert", date: "2026-12-07", amount: 350.5, currency: "CZK",
+    vatRate: 21, vatAmount: 60.8, confidence: "high",
+  });
+  const fetchImpl = async (url, init) => {
+    assert.ok(url.includes("openrouter.ai"));
+    assert.equal(init.method, "POST");
+    assert.equal(init.headers.Authorization, "Bearer sk-or-test");
+    const body = JSON.parse(init.body);
+    assert.equal(body.model, "nvidia/nemotron-3.5-super-vl:free");
+    assert.equal(body.temperature, 0);
+    assert.ok(Array.isArray(body.messages));
+    return {
+      ok: true,
+      json: async () => ({ choices: [{ message: { content: extractionJson } }] }),
+    };
+  };
+  const out = await scanDirect({ base64Image: "aGVsbG8=", mimeType: "image/jpeg", apiKey: "sk-or-test", fetchImpl });
+  assert.equal(out.merchant, "Albert");
+  assert.equal(out.amount, 350.5);
+  assert.equal(out.confidence, "high");
+});
+
+test("scanDirect: bez klice hlasi not-configured", async () => {
+  await assert.rejects(() => scanDirect({ base64Image: "x", mimeType: "image/jpeg", apiKey: "" }), (err) => {
+    assert.equal(err.code, "not-configured");
+    return true;
+  });
+});
+
+test("scanDirect: 401 z OpenRouter je invalid-key", async () => {
+  const fetchImpl = async () => ({ ok: false, status: 401 });
+  await assert.rejects(
+    () => scanDirect({ base64Image: "x", mimeType: "image/jpeg", apiKey: "sk-or-bad", fetchImpl }),
+    (err) => {
+      assert.equal(err.code, "invalid-key");
+      return true;
+    }
+  );
+});
+
+test("scanDirect: 5xx upstream je ai-error, network vyjimka je network", async () => {
+  const fetch500 = async () => ({ ok: false, status: 503 });
+  await assert.rejects(
+    () => scanDirect({ base64Image: "x", mimeType: "image/jpeg", apiKey: "k", fetchImpl: fetch500 }),
+    (err) => {
+      assert.equal(err.code, "ai-error");
+      return true;
+    }
+  );
+  const fetchThrow = async () => { throw new Error("socket hangup"); };
+  await assert.rejects(
+    () => scanDirect({ base64Image: "x", mimeType: "image/jpeg", apiKey: "k", fetchImpl: fetchThrow }),
+    (err) => {
+      assert.equal(err.code, "network");
+      return true;
+    }
+  );
+});
+
+test("scanDirect: neparsovatelna odpoved modelu je parse-error", async () => {
+  const fetchImpl = async () => ({
+    ok: true,
+    json: async () => ({ choices: [{ message: { content: "toto neni zadny json" } }] }),
+  });
+  await assert.rejects(
+    () => scanDirect({ base64Image: "x", mimeType: "image/jpeg", apiKey: "k", fetchImpl }),
+    (err) => {
+      assert.equal(err.code, "parse-error");
+      return true;
+    }
+  );
+});
+
+test("scanDirect: content jako array textovych partu se spoji", async () => {
+  const extractionJson = JSON.stringify({ merchant: "Shell", amount: 100, confidence: "medium" });
+  const fetchImpl = async () => ({
+    ok: true,
+    json: async () => ({
+      choices: [{ message: { content: [{ type: "text", text: extractionJson }] } }],
+    }),
+  });
+  const out = await scanDirect({ base64Image: "x", mimeType: "image/jpeg", apiKey: "k", fetchImpl });
+  assert.equal(out.merchant, "Shell");
+});
+
+test("lokalni klic: write/read/clear roundtrip pres localStorage mock", async () => {
+  const { readLocalAiKey, writeLocalAiKey, clearLocalAiKey } = await import("./receiptScan.js");
+  const map = new Map();
+  const original = globalThis.localStorage;
+  globalThis.localStorage = {
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => map.set(k, String(v)),
+    removeItem: (k) => map.delete(k),
+  };
+  try {
+    assert.equal(readLocalAiKey(), "");
+    writeLocalAiKey("  sk-or-muj-klic  ");
+    assert.equal(readLocalAiKey(), "sk-or-muj-klic");
+    clearLocalAiKey();
+    assert.equal(readLocalAiKey(), "");
+    assert.throws(() => writeLocalAiKey("   "), (err) => {
+      assert.equal(err.code, "invalid-key");
+      return true;
+    });
+  } finally {
+    if (original === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = original;
+  }
 });

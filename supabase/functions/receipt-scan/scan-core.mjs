@@ -23,6 +23,12 @@ Pravidla:
 - confidence: high = vsechny hodnoty jasne citelne, medium = cast nejista, low = spatna kvalita fotky a hodnoty odhadovane.
 - Cokoliv necitelne: null. Castky nikdy nehadej.`;
 
+/* OpenAI-compatible endpoint defaults - sdilene edge fn i browser-direct
+   klientem (receiptScan.js), aby se nerozchazely. Free-tier vision model:
+   uctenky jsou jednoduche dokumenty, staci. */
+export const DEFAULT_BASE_URL = 'https://openrouter.ai/api/v1';
+export const DEFAULT_MODEL = 'nvidia/nemotron-3.5-super-vl:free';
+
 export class ScanParseError extends Error {
   constructor(message) {
     super(message);

@@ -3,7 +3,7 @@
    payment formulare. Extrakcni logika zije v scan-core.mjs (pure, testovana
    node:test kontraktem). API klic je ve vaultu, cte ho jen service_role -
    nikdy se nedeployuje do browseru a nikdy se neloguje (ani image data). */
-import { buildScanMessages, parseExtraction, ScanParseError } from './scan-core.mjs';
+import { buildScanMessages, parseExtraction, ScanParseError, DEFAULT_BASE_URL, DEFAULT_MODEL } from './scan-core.mjs';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -14,8 +14,7 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 const fail = (error: string, message: string, status: number) => json({ ok: false, error, message }, status);
 
-const DEFAULT_BASE_URL = 'https://openrouter.ai/api/v1';
-const DEFAULT_MODEL = 'nvidia/nemotron-3.5-super-vl:free';
+/* DEFAULT_BASE_URL/DEFAULT_MODEL sdili scan-core.mjs s browser klientem. */
 const MAX_IMAGE_CHARS = 4_000_000; // ~4MB base64 payload
 const MIME_RE = /^image\/(jpeg|png|webp|heic)$/;
 const BASE64_RE = /^[A-Za-z0-9+/=\r\n]+$/;
