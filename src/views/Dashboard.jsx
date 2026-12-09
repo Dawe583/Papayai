@@ -1052,6 +1052,58 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
             detail="Upcoming open deadlines appear here for your Monday planning."
           />
         )}
+
+        {/* Winback drill-down: top-3 nejdele tici klienti. Klik naviguje do
+            Clients s intent openClient - otevre se ClientInspector, kde je
+            win-back mailto akce dostupna. Mailto se odsud nespousti. */}
+        {weekReview.winbackList.length > 0 ? (
+          <>
+            <p className="bento-list-row__sub dash-sub">
+              Winback candidates (90+ days quiet) - open the client to send a win-back email
+            </p>
+            <div className="bento-list">
+              {weekReview.winbackList.slice(0, 3).map((kandidat) => (
+                <button
+                  key={"wb:" + kandidat.clientId}
+                  type="button"
+                  className="bento-list-row"
+                  onClick={() =>
+                    navigate("clients", { type: "openClient", clientId: kandidat.clientId })
+                  }
+                >
+                  <span className="bento-list-row__main">
+                    <span className="bento-list-row__title">{kandidat.name}</span>
+                    <span className="bento-list-row__sub">
+                      {kandidat.lastContact
+                        ? "Last contact " + kandidat.lastContact
+                        : "No contact on record"}
+                    </span>
+                  </span>
+                  <span className="bento-due-pill bento-due-pill--upcoming">
+                    {kandidat.daysSince === null
+                      ? "Never contacted"
+                      : kandidat.daysSince + "d quiet"}
+                  </span>
+                </button>
+              ))}
+              {weekReview.winbackList.length > 3 ? (
+                <button
+                  type="button"
+                  className="bento-list-row"
+                  onClick={() => navigate("clients")}
+                >
+                  <span className="bento-list-row__main">
+                    <span className="bento-list-row__title">
+                      {"+" + (weekReview.winbackList.length - 3) + " more winback candidate" + (weekReview.winbackList.length - 3 === 1 ? "" : "s")}
+                    </span>
+                    <span className="bento-list-row__sub">Open Clients for the full list</span>
+                  </span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
+          </>
+        ) : null}
         {weekReview.topClient ? (
           <p className="bento-list-row__sub dash-sub">
             Top client this week: {weekReview.topClient.name} ({money(weekReview.topClient.amount)})

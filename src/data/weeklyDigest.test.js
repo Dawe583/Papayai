@@ -242,3 +242,54 @@ test("weeklyDigest: topClient pouzije fallback invoice.zakazka -> job.klient", (
   const out = weeklyDigest(data, { today: TODAY });
   assert.deepEqual(out.topClient, { name: "Ateso Systems", amount: 25000 });
 });
+
+test("winbackList: jmeno, clientId, posledni kontakt a daysSince pro drill-down", () => {
+  const digest = weeklyDigest(sampleData(), { today: TODAY });
+  assert.equal(digest.winbackList.length, 1);
+  const kandidat = digest.winbackList[0];
+  assert.equal(kandidat.clientId, "c1");
+  assert.equal(kandidat.name, "Acme");
+  // posledni kontakt c1: aktivita 2026-08-15 (platba 2026-06-01 je starsi)
+  assert.equal(kandidat.lastContact, "2026-08-15");
+  assert.equal(kandidat.daysSince, 109); // 2026-08-15 -> 2026-12-02
+});
+
+test("winbackList: klient bez jakehokoliv kontaktu ma daysSince null a jde prvni", () => {
+  const data = sampleData();
+  // c5 nema zadnou platbu ani aktivitu - nikdy kontaktovany
+  data.clients.push({ id: "c5", name: "Never", email: "never@example.com" });
+  const digest = weeklyDigest(data, { today: TODAY });
+  assert.equal(digest.winbackCount, 2);
+  assert.equal(digest.winbackList[0].clientId, "c5");
+  assert.equal(digest.winbackList[0].daysSince, null);
+  assert.equal(digest.winbackList[0].lastContact, "");
+  assert.equal(digest.winbackList[1].clientId, "c1");
+});
+
+test("winbackList: razeni sestupne podle tichych dni, aktivni klienti chybi", () => {
+  const data = {
+    payments: [
+      { id: "p1", druh: "income", castka: 100, mena: "CZK", zaplaceno: "2026-06-01", klient: "k1" },
+      { id: "p2", druh: "income", castka: 100, mena: "CZK", zaplaceno: "2026-03-01", klient: "k2" },
+      { id: "p3", druh: "income", castka: 100, mena: "CZK", zaplaceno: "2026-11-30", klient: "k3" },
+    ],
+    invoices: [], jobs: [], deadlines: [], activities: [],
+    clients: [
+      { id: "k1", name: "Tichy Kratsi", email: "k1@example.com" }, // 184 dni
+      { id: "k2", name: "Tichy Delsi", email: "k2@example.com" }, // 276 dni
+      { id: "k3", name: "Aktivni", email: "k3@example.com" }, // 2 dny - neni kandidat
+    ],
+  };
+  const digest = weeklyDigest(data, { today: TODAY });
+  assert.deepEqual(
+    digest.winbackList.map((k) => k.clientId),
+    ["k2", "k1"]
+  );
+  assert.equal(digest.winbackList[0].daysSince, 276);
+  assert.equal(digest.winbackList[1].daysSince, 184);
+});
+
+test("winbackList: prazdna data vraci prazdny seznam", () => {
+  const digest = weeklyDigest({}, { today: TODAY });
+  assert.deepEqual(digest.winbackList, []);
+});

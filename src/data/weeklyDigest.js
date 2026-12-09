@@ -102,18 +102,37 @@ function posledniKontaktKlienta(clientId, payments, activities) {
 }
 
 /* Winback kandidat: klient s emailem, jehoz posledni kontakt (platba,
-   aktivita) je starsi 90+ dni nebo neexistuje vubec. */
+   aktivita) je starsi 90+ dni nebo neexistuje vubec. Vraci serazeny seznam
+   pro drill-down v dashboardu: nejdriv klienti bez jakehokoliv kontaktu,
+   pak podle poctu tichych dni sestupne. daysSince null = zadny kontakt. */
 function winbackKandidati(clients, payments, activities, today) {
-  let count = 0;
+  const list = [];
   for (const client of clients) {
     if (!client || client.smazano) continue;
     if (!emailKlienta(client)) continue;
     const id = String(client.id || "");
     if (!id) continue;
     const last = posledniKontaktKlienta(id, payments, activities);
-    if (last === "" || diffCalendarDays(last, today) >= 90) count += 1;
+    const days = last === "" ? null : diffCalendarDays(last, today);
+    if (days === null && last !== "") continue; // nevalidni datum kontaktu
+    if (days !== null && days < 90) continue;
+    /* clientId davame ven syrove (nestringovane): Clients.jsx hleda
+       inspectora pres striktni === nad raw id ze store. */
+    list.push({
+      clientId: client.id,
+      name: jmenoKlienta(client) || id,
+      lastContact: last,
+      daysSince: days,
+    });
   }
-  return count;
+  /* Klient bez kontaktu vubec je nejdele ticho - tridime pred vsechny. */
+  list.sort((a, b) => {
+    const da = a.daysSince === null ? Infinity : a.daysSince;
+    const db = b.daysSince === null ? Infinity : b.daysSince;
+    if (da !== db) return da > db ? -1 : 1;
+    return a.name.localeCompare(b.name);
+  });
+  return list;
 }
 
 /* Tydenni sumar: income s deltou, hodiny, faktury, aging, nadchazejici
@@ -245,7 +264,8 @@ export function weeklyDigest(data, options = {}) {
     })
     .sort((a, b) => a.datum.localeCompare(b.datum));
 
-  const winbackCount = winbackKandidati(clients, payments, activities, weekEnd);
+  const winbackList = winbackKandidati(clients, payments, activities, weekEnd);
+  const winbackCount = winbackList.length;
 
   /* Top client: nejvetsi income platba tydne, jmeno klienta nebo id. */
   let topClient = null;
@@ -269,6 +289,7 @@ export function weeklyDigest(data, options = {}) {
     overdue,
     upcomingDeadlines,
     winbackCount,
+    winbackList,
     expensesWeek,
     topClient,
   };
