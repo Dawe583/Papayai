@@ -1814,3 +1814,24 @@
 .ui-btn.expense-proof__btn {
   min-height: var(--touch);
 }
+
+/* Radek mileage hintu s export tlacitkem v Cash - hint zabere zbytek,
+   tlacitko se nezalamuje a na uzky displej spadne pod text. */
+.cash-hint-row {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+}
+
+.cash-hint-row .cash-hint {
+  flex: 1 1 auto;
+  min-width: 200px;
+}
+
+.cash-hint-row .record-action {
+  flex-shrink: 0;
+}
+
+/* Merge dialog: vyber keep klienta - dva radky s radio, aktivni zvyraznen,
+

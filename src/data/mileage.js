@@ -112,3 +112,65 @@ export function paymentFromMileage(entry) {
     },
   };
 }
+
+/* mileageEntries(payments): vysecka jednotlive jizdy z expense plateb
+   s data.mileage bucketem do stejneho tvaru, jaky konzumuje
+   mileageLogSummary - sdilena extrakce pro summary i CSV export, at se
+   kniha jizd nerozjezd s agregatem. Smazane platby se preskakuji. */
+export function mileageEntries(payments) {
+  const out = [];
+  for (const p of payments || []) {
+    if (!p || p.smazano) continue;
+    const m = p.data && p.data.mileage;
+    if (!m) continue;
+    out.push({
+      date: orez(p.zaplaceno || (p.data && p.data.zaplaceno)).slice(0, 10),
+      km: m.km,
+      from: orez(m.from),
+      to: orez(m.to),
+      purpose: orez(m.purpose),
+      vehicleType: m.vehicleType || DEFAULT_VEHICLE,
+      rate: Number(m.rate) > 0 ? Number(m.rate) : null,
+    });
+  }
+  return out;
+}
+
+/* Sloupce CSV knihy jizd pro ucetni - par. 24 ZDP vyzaduje datum, odkud,
+   kam, ucel a km; sazba a castka jsou navic pro kontrolu vykazane nahrady. */
+export const MILEAGE_LOG_COLUMNS = Object.freeze([
+  { key: "date", label: "Date" },
+  { key: "from", label: "From" },
+  { key: "to", label: "To" },
+  { key: "purpose", label: "Purpose" },
+  { key: "km", label: "Km" },
+  { key: "vehicle", label: "Vehicle" },
+  { key: "rateCzkPerKm", label: "Rate CZK/km" },
+  { key: "amountCzk", label: "Amount CZK" },
+]);
+
+/* mileageLogRows(payments): jednotlive jizdy jako radky CSV knihy jizd,
+   serazene chronologicky (kniha jizd je chronologicka evidence). Polozky
+   bez validnich km se preskoci - stejne pravidlo jako mileageLogSummary,
+   takze export sedi na agregat v UI. Castka se pocita z km a sazby
+   ulozene u jizdy; bez ulozene sazby z aktualni vyhlaskove sazby. */
+export function mileageLogRows(payments) {
+  const rows = [];
+  for (const entry of mileageEntries(payments)) {
+    const claim = mileageClaim(entry.km, entry.vehicleType);
+    if (!claim) continue;
+    const rate = entry.rate || claim.rate;
+    rows.push({
+      date: entry.date,
+      from: entry.from,
+      to: entry.to,
+      purpose: entry.purpose,
+      km: claim.km,
+      vehicle: entry.vehicleType,
+      rateCzkPerKm: rate,
+      amountCzk: Math.round(claim.km * rate * 100) / 100,
+    });
+  }
+  rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  return rows;
+}

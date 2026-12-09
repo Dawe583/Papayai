@@ -47,7 +47,7 @@ import Segmented from "../components/Segmented";
 import EmptyState from "../components/EmptyState";
 import PaymentForm from "../components/PaymentForm";
 import MileageForm from "../components/MileageForm";
-import { mileageLogSummary } from "../data/mileage";
+import { mileageLogSummary, mileageEntries, mileageLogRows, MILEAGE_LOG_COLUMNS } from "../data/mileage";
 import InvoiceForm from "../components/InvoiceForm";
 import InvoiceQrModal from "../components/InvoiceQrModal";
 import SubscriptionForm from "../components/SubscriptionForm";
@@ -847,7 +847,6 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     () => expenseDuplicates(payments).filter((d) => d.confidence !== "low"),
     [payments]
   );
-  const platbyListRef = useRef(null);
 
   const serazeneFaktury = useMemo(() => [...invoices].sort(sestupneFaktury), [invoices]);
   const viditelneFaktury = useMemo(() => {
@@ -891,24 +890,10 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
      a jak vypada schedule - freelancer planuje cashflow dopredu. */
   const subsForecast = useMemo(() => recurringExpenseForecast(subscriptions), [subscriptions]);
   /* Kniha jizd: platby s data.mileage bucketem se agreguji per mesic
-     pro danovou evidenci - OSVČ priklada knihu jizd k zaverece. */
-  const mileageSummary = useMemo(() => {
-    const entries = payments
-      .map((p) => {
-        const m = p && p.data && p.data.mileage;
-        if (!m) return null;
-        return {
-          date: (p.zaplaceno || "").slice(0, 10),
-          km: m.km,
-          from: m.from,
-          to: m.to,
-          purpose: m.purpose,
-          vehicleType: m.vehicleType,
-        };
-      })
-      .filter(Boolean);
-    return mileageLogSummary(entries);
-  }, [payments]);
+     pro danovou evidenci - OSVČ priklada knihu jizd k zaverece. Extrakce
+     jizd je sdilena s CSV exportem pres mileageEntries, at se summary
+     a export nikdy nerozmeini. */
+  const mileageSummary = useMemo(() => mileageLogSummary(mileageEntries(payments)), [payments]);
   /* W17: detekce recurring vydaju z plateb, filtr dismissnutych navrhu.
      Klic identity navrhu: popis + zaokrouhlena castka. */
   const recurringKlic = (d) => d.description + "|" + Math.round(d.amount);
@@ -1058,6 +1043,38 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     fields.data.mileage = draft.mileage;
     addRecord("payments", fields);
     setMileageForm(null);
+  };
+
+  /* GAP5: CSV export knihy jizd pro ucetni - par. 24 ZDP vyzaduje evidenci
+     jednotlivych jizd (datum, odkud, kam, ucel, km), ne jen mesicni soucty.
+     Radky sdili extrakci se summary, takze export sedi na agregat v UI. */
+  const exportovatKnihuJizd = () => {
+    const rows = mileageLogRows(payments);
+    if (rows.length === 0) {
+      notify("No mileage trips to export.");
+      return;
+    }
+    downloadText(
+      toCSV(rows, MILEAGE_LOG_COLUMNS),
+      "papayai-mileage-log-" + dnes + ".csv",
+      "text/csv;charset=utf-8"
+    );
+    notify("Mileage log exported - " + rows.length + (rows.length === 1 ? " trip." : " trips."), "success");
+  };
+
+  /* GAP6: klik na duplicitu otevre PaymentForm s pozdeji datovanou platbou
+     z paru - pravdepodobnejsi duplicitni zapis, ktery uzivatel po kontrole
+     smaze nebo upravi. Praktictejsi nez zvyraznovani radku: dialog nabizi
+     Delete primo a detail platby je videt cely. */
+  const otevritDuplicitu = (dup) => {
+    if (!dup) return;
+    const a = dup.paymentA;
+    const b = dup.paymentB;
+    if (!a && !b) return;
+    const da = a ? datum(a) : "";
+    const db = b ? datum(b) : "";
+    const pick = b && (!a || db >= da) ? b : a;
+    setPaymentForm({ payment: pick });
   };
 
   const zaznamenatPlatbuZFaktury = (invoiceId, fields) => {
@@ -1744,6 +1761,15 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       });
     }
     posunoutZakazkyDoPaid({ [String(invoice.id)]: { stav: "paid", zaplaceno: dnesni } });
+    /* QA copy fix: primarni feedback musi mluvit o entite, nad kterou
+       uzivatel akci provedl - faktura, ne zakazka. Toast store ma jeden
+       slot a posledni notify v ticku vyhraje, takze invoice copy prebije
+       pripadny "Job moved to Paid." z auto-advance (job toast zustava
+       jedinym feedbackem ve flow ulozitPlatbu, kde je na miste). */
+    notify(
+      "Invoice" + (invoice.cislo ? " " + invoice.cislo : "") + " marked paid.",
+      "success"
+    );
   };
 
   /* Hromadne oznaceni zaplacenych: projde vybrane faktury a pouzije
@@ -2360,15 +2386,25 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         </div>
 
         {mileageSummary.count > 0 ? (
-          <p className="app-kpi-hint cash-hint">
-            Mileage log: {mileageSummary.totalKm} km = {money(mileageSummary.totalAmountCzk)} total
-            {mileageSummary.byMonth.length > 0
-              ? " · " +
-                mileageSummary.byMonth
-                  .map((m) => m.month + ": " + m.km + " km (" + money(m.amountCzk) + ")")
-                  .join(", ")
-              : ""}
-          </p>
+          <div className="cash-hint-row">
+            <p className="app-kpi-hint cash-hint">
+              Mileage log: {mileageSummary.totalKm} km = {money(mileageSummary.totalAmountCzk)} total
+              {mileageSummary.byMonth.length > 0
+                ? " · " +
+                  mileageSummary.byMonth
+                    .map((m) => m.month + ": " + m.km + " km (" + money(m.amountCzk) + ")")
+                    .join(", ")
+                : ""}
+            </p>
+            <button
+              type="button"
+              className="record-action"
+              title="Download mileage log CSV (date, from, to, purpose, km) for your accountant"
+              onClick={exportovatKnihuJizd}
+            >
+              Export mileage CSV
+            </button>
+          </div>
         ) : null}
 
         {expenseDuplicatePairs.length > 0 ? (
@@ -2385,10 +2421,8 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                   type="button"
                   className="app-list-item record-row"
                   key={"dup:" + i}
-                  onClick={() =>
-                    platbyListRef.current &&
-                    platbyListRef.current.scrollIntoView({ behavior: "smooth", block: "start" })
-                  }
+                  onClick={() => otevritDuplicitu(dup)}
+                  title="Open the later entry of the pair for review - edit or delete it"
                 >
                   <span className="app-list-main record-row__grid">
                     <span className="record-row__name">
@@ -2417,7 +2451,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         ) : viditelnePlatby.length === 0 ? (
           <EmptyState title="No matching payments." />
         ) : (
-          <div className="app-list" ref={platbyListRef}>
+          <div className="app-list">
             {zobrazenaPlatby.map((p, i) => {
               const popis = popisPlatby(p);
               const den = datum(p) || "No date";
