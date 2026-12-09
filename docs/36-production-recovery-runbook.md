@@ -126,6 +126,13 @@ napric org). Uzivatel zalozil novy Supabase ucet a backend se komplet premigrova
 - **Hosting**: primarni je Vercel (`dsakapp.vercel.app`) s Git integration na main.
   gh-pages je jen redirect stub na Vercel (legacy branch deploy nejde vypnout pres API).
   POZOR: denni free limit 100 Vercel deployu se vyčerpal - obchod pres deploy hook
+
+  2026-12-10 update: retry loop sam zravoval kvotu (30min interval = az 48
+  pokusu/den). Opravy: interval 2h (max 12/den), quota backoff 6h po
+  api-deployments-free-per-day erroru, deadline mechanismus odstranen
+  (24h file v /tmp zabijel skript navzdy - produkce zamrzla). Trvaly provoz
+  je zamer; jedina cista cesta zustava reconnect GitHub integrace ve Vercel
+  dashboardu.
   `main-auto` (POST na URL v projektu pod Settings > Git > Deploy Hooks).
   Hook builduje HEAD main i kdyz API deployments hlasi api-deployments-free-per-day.
   `.env` SUPABASE_PROJECT_REF ukazuje na spravny novy projekt.
