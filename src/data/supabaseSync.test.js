@@ -9,6 +9,7 @@ import {
   readOutbox,
   writeOutbox,
   enqueueOutbox,
+  planBackfillEntries,
   mergeOutboxEntries,
   flushOutbox,
   withOutboxLock,
@@ -1278,4 +1279,92 @@ test("enqueueOutbox: novy edit stejne polozky resetuje backoff", () => {
   assert.equal(next[0].attempts, undefined);
   assert.equal(next[0].nextAttemptAt, undefined);
   assert.equal(next[0].record.text, "v2");
+});
+
+/* --- initial-backfill klasifikace (planBackfillEntries) ------------------
+   Kriticka cesta pro preziti lokalnich dat: user bezel tydny v guest rezimu,
+   po prihlaseni se musi vsechno nahrat. Regrese 2026-11-28: bez backfillu
+   zustala data navzdy jen lokalni. */
+
+test("planBackfillEntries: prazdny server = vsechny lokalni radky se frontuji", () => {
+  /* Scenar produkcni situace 2026-12-09: user 14 dni v guest rezimu,
+     server nema zadna data. */
+  const state = {
+    clients: [{ id: "c1", jmeno: "Klient A" }, { id: "c2", jmeno: "Klient B" }],
+    payments: [{ id: "p1", castka: 100 }],
+    jobs: [],
+  };
+  const pulled = { clients: [], payments: [], jobs: [] };
+  const entries = planBackfillEntries(state, pulled, []);
+  assert.equal(entries.length, 3);
+  assert.deepEqual(
+    entries.map((e) => e.collection + ":" + e.id).sort(),
+    ["clients:c1", "clients:c2", "payments:p1"]
+  );
+  assert.ok(entries.every((e) => e.op === "update"));
+  assert.equal(entries.find((e) => e.id === "c1").record.jmeno, "Klient A");
+});
+
+test("planBackfillEntries: radky ktere server ma se neposilaji", () => {
+  const state = {
+    clients: [{ id: "c1", jmeno: "A" }, { id: "c2", jmeno: "B" }],
+  };
+  const pulled = { clients: [{ id: "c1", jmeno: "A" }] };
+  const entries = planBackfillEntries(state, pulled, []);
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].id, "c2");
+});
+
+test("planBackfillEntries: radek uz cekajici v outboxu se neduplikuje", () => {
+  const state = { clients: [{ id: "c1", jmeno: "A" }] };
+  const pulled = { clients: [] };
+  const outbox = [{ key: "clients:c1", collection: "clients", id: "c1", op: "update" }];
+  const entries = planBackfillEntries(state, pulled, outbox);
+  assert.equal(entries.length, 0);
+});
+
+test("planBackfillEntries: tombstoned radky se neposilaji", () => {
+  /* Smazane radky na serveru nikdy neexistovaly - poslat je znamena
+     vzkrisit smazana data na serveru. */
+  const state = {
+    clients: [
+      { id: "c1", jmeno: "A", smazano: true },
+      { id: "c2", jmeno: "B" },
+    ],
+  };
+  const pulled = { clients: [] };
+  const entries = planBackfillEntries(state, pulled, []);
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].id, "c2");
+});
+
+test("planBackfillEntries: kolekce bez pull vysledku se preskoci (neznama server strana)", () => {
+  /* Kdyz pull kolekce selhal (undefined misto pole), nesmime nic poslat -
+     nezname serverovy stav a mohli bychom zpusobit konflikty. */
+  const state = { clients: [{ id: "c1", jmeno: "A" }] };
+  const entries = planBackfillEntries(state, {}, []);
+  assert.equal(entries.length, 0);
+});
+
+test("planBackfillEntries: radky bez id a null vstupy se toleruji", () => {
+  const state = { clients: [{ jmeno: "bez id" }, null, { id: "c1" }] };
+  const pulled = { clients: [] };
+  const entries = planBackfillEntries(state, pulled, []);
+  assert.equal(entries.length, 1);
+  assert.equal(planBackfillEntries(null, null, null).length, 0);
+});
+
+test("planBackfillEntries: idempotence - druhy pruchod po flushi nenajde nic noveho", () => {
+  /* Po uspesnem flushi serverova id obsahuji vsechno z prvniho pruchodu. */
+  const state = { payments: [{ id: "p1", castka: 50 }] };
+  const first = planBackfillEntries(state, { payments: [] }, []);
+  assert.equal(first.length, 1);
+  /* Simulace stavu po flushi: server radek ma. */
+  const second = planBackfillEntries(state, { payments: [{ id: "p1" }] }, []);
+  assert.equal(second.length, 0);
+  /* Simulace selhaneho flushe: radek zustal v outboxu - neduplikuje se. */
+  const third = planBackfillEntries(state, { payments: [] }, [
+    { key: "payments:p1", collection: "payments", id: "p1" },
+  ]);
+  assert.equal(third.length, 0);
 });

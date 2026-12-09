@@ -34,6 +34,7 @@ import {
 import {
   SYNC_TABLES,
   enqueueOutbox,
+  planBackfillEntries,
   flushOutbox,
   isDeadLetter,
   pullAllCollections,
@@ -440,33 +441,17 @@ export function StoreProvider({ children }) {
            neexistovaly. Idempotentni: opakovany sync znovu zatriduje jen
            to, co na serveru stale chybi (neuspesny flush). */
         const mergedState = dataRef.current || {};
-        let backfillBox = readOutbox(storage);
-        const backfillKeys = new Set(
-          backfillBox.filter((x) => x && x.key).map((x) => x.key)
-        );
-        let backfillCount = 0;
-        for (const key of Object.keys(SYNC_TABLES)) {
-          const pulledRows = pulled.collections[key];
-          if (!Array.isArray(pulledRows)) continue;
-          const serverIds = new Set(
-            pulledRows.filter((r) => r && r.id != null).map((r) => String(r.id))
-          );
-          const localRows = Array.isArray(mergedState[key]) ? mergedState[key] : [];
-          for (const row of localRows) {
-            if (!row || row.id == null || row.smazano === true) continue;
-            const rowId = String(row.id);
-            const rowKey = key + ":" + rowId;
-            if (serverIds.has(rowId) || backfillKeys.has(rowKey)) continue;
-            backfillBox = enqueueOutbox(backfillBox, {
-              collection: key,
-              id: rowId,
-              op: "update",
-              record: row,
-            });
-            backfillKeys.add(rowKey);
-            backfillCount += 1;
-          }
+        /* Klasifikace je cista funkce v supabaseSync (testovana v node) -
+           tady se jen aplikuji jeji vysledky do outboxu. */
+        /* Cte se znovu po flushi - flush outbox zmenil (odebral uspesne,
+           oznacil attempts), pre-flush snapshot z radku vyse je stary. */
+        const outboxAfterFlush = readOutbox(storage);
+        const backfillEntries = planBackfillEntries(mergedState, pulled.collections, outboxAfterFlush);
+        let backfillBox = outboxAfterFlush;
+        for (const entry of backfillEntries) {
+          backfillBox = enqueueOutbox(backfillBox, entry);
         }
+        const backfillCount = backfillEntries.length;
         if (backfillCount > 0) {
           persistOutbox(backfillBox, storage);
           const backfillRes = await withOutboxLock(() => flushOutbox(client, backfillBox, {

@@ -1217,3 +1217,48 @@ export async function pullReadOnlyLeads(supabaseClient) {
     return { ok: false, leads: null, error: (err && err.message) || "network error" };
   }
 }
+
+/* Initial-backfill klasifikace - cista funkce extrahovana ze syncNow
+   (store.js), aby byla testovatelna v node. Rozhoduje, ktere lokalni radky
+   se maji zafrontovat jako upsert po pullu: jen ty, ktere server NEMA,
+   nejsou tombstoned a uz necili v outboxu. Data vytvorena pred prvnim
+   prihlasenim nebo offline by se bez tohoto kroku NIKDY nenahrala
+   (produkcni incident 2026-11-28: server 0 radku, klient plny).
+
+   Invarianty:
+   - radek, ktery server ma (podle id z pullu), se neposila - LWW merge
+     uz ho sjednotil na obou stranach
+   - radek uz zafrontovany v outboxu se neduplikuje
+   - tombstoned radek (smazano) se neposila - na serveru nikdy neexistoval
+   - idempotentni: opakovany sync zatriduje jen to, co stale chybi
+
+   Vstupy: mergedState = kolekce z dataRef (po merge), pulledCollections =
+   kolekce stazene ze serveru, outboxEntries = aktualni fronta.
+   Vystup: pole entrad pro enqueueOutbox ve stabilnim poradi kolekci. */
+export function planBackfillEntries(mergedState, pulledCollections, outboxEntries) {
+  const state = mergedState && typeof mergedState === "object" ? mergedState : {};
+  const pulled = pulledCollections && typeof pulledCollections === "object" ? pulledCollections : {};
+  const queuedKeys = new Set(
+    (Array.isArray(outboxEntries) ? outboxEntries : [])
+      .filter((x) => x && x.key)
+      .map((x) => x.key)
+  );
+  const entries = [];
+  for (const key of Object.keys(SYNC_TABLES)) {
+    const pulledRows = pulled[key];
+    if (!Array.isArray(pulledRows)) continue;
+    const serverIds = new Set(
+      pulledRows.filter((r) => r && r.id != null).map((r) => String(r.id))
+    );
+    const localRows = Array.isArray(state[key]) ? state[key] : [];
+    for (const row of localRows) {
+      if (!row || row.id == null || row.smazano === true) continue;
+      const rowId = String(row.id);
+      const rowKey = key + ":" + rowId;
+      if (serverIds.has(rowId) || queuedKeys.has(rowKey)) continue;
+      queuedKeys.add(rowKey);
+      entries.push({ collection: key, id: rowId, op: "update", record: row });
+    }
+  }
+  return entries;
+}
