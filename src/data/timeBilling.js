@@ -53,8 +53,6 @@ export function timerStopPayload(job, note, now = new Date()) {
   return { session, patch: { data } };
 }
 
-
-
 /* Hodinova sazba zakazky v CZK/h. data.hourlyRate ma prednost; validni je
    kladne konecne cislo. 0 se chape jako zadna sazba - faktura za 0 Kc
    nema smysl a zakazka bez sazby se nefakturuje. */
@@ -174,16 +172,6 @@ export function markSessionsBilled(job, invoiceId) {
   });
   if (!changed) return null;
   return { ...job.data, sessions: nextSessions };
-}
-
-/* Zapis/editace hodinove sazby na zakazce - merge do job.data. */
-export function withHourlyRate(job, rate) {
-  if (!job) return null;
-  const data = job.data && typeof job.data === "object" ? { ...job.data } : {};
-  const n = Number(rate);
-  if (!Number.isFinite(n) || n <= 0) delete data.hourlyRate;
-  else data.hourlyRate = Math.round(n);
-  return data;
 }
 
 function orezText(value) {

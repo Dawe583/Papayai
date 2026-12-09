@@ -200,23 +200,6 @@ export function reconcileWorkspace(localCacheData, idbRecord) {
   return merged;
 }
 
-/* Ciste porovnani dvou stavu pracovniho prostoru po kolekcich. */
-export function workspacesEqual(a, b) {
-  if (a === b) return true;
-  if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
-  for (const key of WORKSPACE_COLLECTIONS) {
-    const listA = Array.isArray(a[key]) ? a[key] : [];
-    const listB = Array.isArray(b[key]) ? b[key] : [];
-    if (listA.length !== listB.length) return false;
-    for (let i = 0; i < listA.length; i += 1) {
-      if (listA[i] !== listB[i] && JSON.stringify(listA[i]) !== JSON.stringify(listB[i])) {
-        return false;
-      }
-    }
-  }
-  return true;
-}
-
 /* Pozada prohlizec o trvale uloziste bez automatickeho promazani pri nedostatku mista. */
 export async function requestPersistentStorage(nav = globalThis.navigator) {
   try {

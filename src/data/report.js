@@ -135,29 +135,6 @@ function formatMonthLabel(ym) {
   return (MONTH_NAMES[idx] || clean) + " " + year;
 }
 
-/* Ziska seznam mesicu YYYY-MM z realnych dat pro vyber v report modalu. */
-export function availableReportMonths(data, currentMonth = localDate().slice(0, 7)) {
-  const set = new Set();
-  const addYm = (raw) => {
-    const s = text(raw).trim().slice(0, 7);
-    if (/^\d{4}-(0[1-9]|1[0-2])$/.test(s)) set.add(s);
-  };
-
-  addYm(currentMonth);
-  const d = data && typeof data === "object" ? data : {};
-  for (const p of aktivni(d.payments)) addYm(datumPlatby(p));
-  for (const inv of aktivni(d.invoices)) {
-    addYm(pole(inv, "vystaveno", "zaplaceno", "splatnost", "datum", "date"));
-  }
-  for (const job of aktivni(d.jobs)) {
-    addYm(datumVznikuZakazky(job));
-    const sessions = job && job.data && Array.isArray(job.data.sessions) ? job.data.sessions : [];
-    for (const ses of sessions) addYm(ses && (ses.startedAt || ses.savedAt));
-  }
-
-  return Array.from(set).sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
-}
-
 /* Sestaveni mesicniho executive reportu ze skutecnych dat. */
 export function buildMonthlyExecutiveReport({
   data = {},

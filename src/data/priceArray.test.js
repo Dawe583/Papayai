@@ -3,7 +3,7 @@
    Spusteni: node --test src/data/priceArray.test.js */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { priceValues, pricePoints } from "./priceArray.js";
+import { priceValues } from "./priceArray.js";
 
 /* --- priceValues --- */
 
@@ -46,23 +46,3 @@ test("priceValues: input is not changed", () => {
   assert.equal(JSON.stringify(input), snapshot);
 });
 
-/* --- pricePoints --- */
-
-test("pricePoints: index as x and price as y", () => {
-  assert.deepEqual(pricePoints([[1000, 5], [2000, 7]]), [
-    { x: 0, y: 5 },
-    { x: 1, y: 7 },
-  ]);
-});
-
-test("pricePoints: x follows the cleaned list, without gaps", () => {
-  assert.deepEqual(pricePoints([5, null, 7]), [
-    { x: 0, y: 5 },
-    { x: 1, y: 7 },
-  ]);
-});
-
-test("pricePoints: unsupported or empty input has no points", () => {
-  assert.deepEqual(pricePoints(null), []);
-  assert.deepEqual(pricePoints([]), []);
-});

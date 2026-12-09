@@ -68,20 +68,6 @@ export function percent(value, digits = 0) {
   return `${n.toFixed(digits)}%`;
 }
 
-/* Dnes a vcera podle kalendarnich dnu, jinak kratke datum. */
-export function relativeDay(iso) {
-  if (iso == null) return NOT_RECORDED;
-  const date = parseDate(iso);
-  if (Number.isNaN(date.getTime())) return NOT_RECORDED;
-  const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const today = startOfDay(new Date());
-  const thatDay = startOfDay(date);
-  const diff = Math.round((today.getTime() - thatDay.getTime()) / 86400000);
-  if (diff === 0) return "Today";
-  if (diff === 1) return "Yesterday";
-  return dateLabel(iso);
-}
-
 /* Signed cislo se znamenkem, napr. 42 -> +42, -12 -> -12. */
 export function signed(value) {
   if (value == null) return NOT_RECORDED;

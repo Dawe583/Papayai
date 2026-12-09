@@ -38,27 +38,3 @@ export function resolveRowConflict(localRow, serverRow) {
   return { winner: "server", row: serverRow };
 }
 
-/* Merge dvou workspace kolekci z pohledu dvou uzivatelu - stejna semantika
-   jako mergeCollection, ale explicitne zdokumentovana pro team: serverova
-   data jsou pravda pro sdilene tabulky, lokalni pending zmeny se aplikuji
-   pres zmeneno. Vraci serazeny vysledek. */
-export function mergeWorkspaceCollections(localRows, serverRows) {
-  const local = Array.isArray(localRows) ? localRows : [];
-  const server = Array.isArray(serverRows) ? serverRows : [];
-  const byId = new Map();
-  for (const row of server) {
-    if (row && row.id != null) byId.set(String(row.id), { row, source: "server" });
-  }
-  for (const row of local) {
-    if (!row || row.id == null) continue;
-    const key = String(row.id);
-    const existing = byId.get(key);
-    if (!existing) {
-      byId.set(key, { row, source: "local" });
-      continue;
-    }
-    const verdict = resolveRowConflict(row, existing.row);
-    byId.set(key, { row: verdict.row, source: verdict.winner });
-  }
-  return [...byId.values()].map((entry) => entry.row);
-}

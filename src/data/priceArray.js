@@ -37,8 +37,3 @@ export function priceValues(input) {
   return out;
 }
 
-/* Body pro graf: kazdemu cistemu cislu priradime indexove x a jeho y. Poradi
-   odpovida vycistenemu poli cen, zadna hodnota se nepocita ani nevhazuje. */
-export function pricePoints(input) {
-  return priceValues(input).map((y, x) => ({ x, y }));
-}

@@ -9,7 +9,6 @@ import {
   dateLabel,
   weekdayDateLabel,
   percent,
-  relativeDay,
   signed,
   formatPrice,
   formatMarketCap,
@@ -143,39 +142,6 @@ test("formatDate: millisecond timestamp gives the same label", () => {
   assert.equal(formatDate(null), NR);
 });
 
-/* --- relativeDay --- */
-
-test("relativeDay: missing or invalid date is Not recorded", () => {
-  assert.equal(relativeDay(null), NR);
-  assert.equal(relativeDay("not a date"), NR);
-});
-
-test("relativeDay: today and yesterday by calendar day", () => {
-  const n = new Date();
-  const vcera = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1);
-  assert.equal(relativeDay(n), "Today");
-  assert.equal(relativeDay(n.toISOString()), "Today");
-  assert.equal(relativeDay(den(n)), "Today");
-  assert.equal(relativeDay(vcera), "Yesterday");
-  assert.equal(relativeDay(den(vcera)), "Yesterday");
-});
-
-test("relativeDay: older and future days fall back to the date label", () => {
-  const n = new Date();
-  const predevcirem = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 2);
-  const zitra = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1);
-  assert.equal(relativeDay(predevcirem), dateLabel(predevcirem));
-  assert.equal(relativeDay(zitra), dateLabel(zitra));
-});
-
-test("relativeDay: today's date-only string is Today west of UTC", () => {
-  zapadneOdUtc(() => {
-    const n = new Date();
-    const vcera = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1);
-    assert.equal(relativeDay(den(n)), "Today");
-    assert.equal(relativeDay(den(vcera)), "Yesterday");
-  });
-});
 
 /* --- percent a signed --- */
 

@@ -3,7 +3,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  availableReportMonths,
   buildMonthlyExecutiveReport,
   formatExecutiveReportMarkdown,
 } from "./report.js";
@@ -249,11 +248,6 @@ test("formatExecutiveReportMarkdown: generates clean Obsidian/Notion Markdown wi
   assert.ok(md.includes("## Top Clients"));
   assert.ok(md.includes("Acme Studio"));
   assert.equal(/[\u2010-\u2015\u2212]/.test(md), false);
-});
-
-test("availableReportMonths: extracts sorted unique YYYY-MM months including current", () => {
-  const months = availableReportMonths(SAMPLE_DATA, "2026-04");
-  assert.deepEqual(months, ["2026-04", "2026-03"]);
 });
 
 test("report: aging v backdated mesici se pocita ke konci mesice, ne k dnesku", () => {

@@ -11,7 +11,6 @@ import {
   unbilledJobsQueue,
   buildSessionInvoice,
   markSessionsBilled,
-  withHourlyRate,
   updateSession,
   removeSession,
   timesheetRows,
@@ -144,16 +143,6 @@ test("markSessionsBilled oznaci jen nezafakturovane, idempotentne", () => {
   /* druhy pruchod uz nic nemeni - oznacene zustanou oznacene */
   const again = markSessionsBilled({ ...JOB, data }, "inv-newer");
   assert.equal(again, null);
-});
-
-test("withHourlyRate zapisuje a maze sazbu", () => {
-  const data = withHourlyRate({ id: "x", data: { sessions: [] } }, 1200);
-  assert.equal(data.hourlyRate, 1200);
-  assert.deepEqual(data.sessions, []);
-  const cleared = withHourlyRate({ id: "x", data }, null);
-  assert.equal("hourlyRate" in cleared, false);
-  const invalid = withHourlyRate({ id: "x", data }, -100);
-  assert.equal("hourlyRate" in invalid, false);
 });
 
 test("updateSession meni jen nevyfakturovane sessions, minutes/note", () => {

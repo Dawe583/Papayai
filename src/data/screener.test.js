@@ -3,7 +3,7 @@
    Spusteni: node --test src/data/screener.test.js */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SCREENER_DEFAULTS, screenMarkets, activeFilterCount } from "./screener.js";
+import { SCREENER_DEFAULTS, screenMarkets } from "./screener.js";
 
 const ids = (list) => list.map((m) => m.id);
 
@@ -103,33 +103,3 @@ test("screenMarkets: missing list is empty and the input is not changed", () => 
   assert.equal(JSON.stringify(markets), snapshot);
 });
 
-/* --- activeFilterCount --- */
-
-test("activeFilterCount: nothing set is zero", () => {
-  assert.equal(activeFilterCount(), 0);
-  assert.equal(activeFilterCount(null), 0);
-  assert.equal(activeFilterCount({}), 0);
-  assert.equal(activeFilterCount(SCREENER_DEFAULTS), 0);
-  assert.equal(activeFilterCount({ onlyPositive: false }), 0);
-});
-
-test("activeFilterCount: counts set thresholds and the positive switch", () => {
-  assert.equal(activeFilterCount({ minCap: 80 }), 1);
-  assert.equal(activeFilterCount({ minCap: 0 }), 1);
-  assert.equal(activeFilterCount({ minCap: 80, onlyPositive: true }), 2);
-  assert.equal(
-    activeFilterCount({
-      minCap: 1,
-      maxCap: 2,
-      minVolume: 3,
-      minChange24h: -4,
-      maxChange24h: 5,
-      onlyPositive: true,
-    }),
-    6
-  );
-});
-
-test("activeFilterCount: unknown keys do not count", () => {
-  assert.equal(activeFilterCount({ minPrice: 5, other: true }), 0);
-});

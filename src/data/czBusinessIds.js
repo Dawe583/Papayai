@@ -53,17 +53,3 @@ export function validateDic(dic) {
   return { valid: Number(digits[checkPos]) === r, normalized };
 }
 
-/* CZ IBAN: CZ + 22 cislic, ISO 13616 mod 97 = 1. Rearrangement: prvnich 8
-   znaku (CZ + kontrolni cislice) se presune na konec, C->12 Z->35, zbytek mod 97.
-   Pro velke cislo se pocita prubezne modulo, abychom se vesla do double. */
-export function validateIbanCz(iban) {
-  const normalized = strip(iban).toUpperCase();
-  if (!/^CZ\d{22}$/.test(normalized)) return { valid: false, normalized };
-  const rearranged = normalized.slice(4) + normalized.slice(0, 4);
-  let remainder = 0;
-  for (const ch of rearranged) {
-    const code = ch >= "A" && ch <= "Z" ? String(ch.charCodeAt(0) - 55) : ch;
-    for (const d of code) remainder = (remainder * 10 + Number(d)) % 97;
-  }
-  return { valid: remainder === 1, normalized };
-}

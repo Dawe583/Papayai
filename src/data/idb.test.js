@@ -11,7 +11,6 @@ import {
   writeWorkspaceIDB,
   clearWorkspaceIDB,
   reconcileWorkspace,
-  workspacesEqual,
   requestPersistentStorage,
   readStorageStatus,
   computeAttentionCount,
@@ -239,14 +238,6 @@ test("reconcileWorkspace: obnovi data z IndexedDB po promazani localStorage a za
   assert.equal(byId.get("j-idb-only").nazev, "Only IDB");
   assert.equal(merged.notes.length, 1);
   assert.equal(merged.notes[0].text, "Durable note");
-});
-
-test("workspacesEqual: rozpozna shodny i odlisny stav pracovniho prostoru", () => {
-  const a = reconcileWorkspace({ jobs: [{ id: "j1", nazev: "A" }] }, null);
-  const b = reconcileWorkspace({ jobs: [{ id: "j1", nazev: "A" }] }, null);
-  const c = reconcileWorkspace({ jobs: [{ id: "j1", nazev: "B" }] }, null);
-  assert.equal(workspacesEqual(a, b), true);
-  assert.equal(workspacesEqual(a, c), false);
 });
 
 test("requestPersistentStorage a readStorageStatus: bezpecne volani i bez navigatoru", async () => {

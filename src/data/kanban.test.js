@@ -20,7 +20,6 @@ import {
   wipLimitStatus,
   wipLimitStatusByColumn,
   nextColumnForPhase,
-  nextStageTargetPhase,
   normalizeJobPhase,
   phaseLabel,
   quickDeadlinePayload,
@@ -48,24 +47,6 @@ test("KANBAN_COLUMNS cover all 8 phases (0..7) cleanly in 5 columns", () => {
   assert.equal(columnForPhase(5).id, "delivery");
   assert.equal(columnForPhase(6).id, "paid");
   assert.equal(columnForPhase(7).id, "paid");
-});
-
-test("normalizeJobPhase, phaseLabel, and nextStageTargetPhase handle edge inputs safely", () => {
-  assert.equal(normalizeJobPhase({ faze: "3" }), 3);
-  assert.equal(normalizeJobPhase({ faze: -4 }), 0);
-  assert.equal(normalizeJobPhase({ faze: 99 }), 7);
-  assert.equal(normalizeJobPhase(null), 0);
-  assert.equal(phaseLabel({ faze: 4 }), "In build");
-  assert.equal(phaseLabel({ faze: 5 }), "In delivery");
-
-  assert.equal(nextColumnForPhase(0).id, "proposal");
-  assert.equal(nextStageTargetPhase(0), 2);
-  assert.equal(nextStageTargetPhase(1), 2);
-  assert.equal(nextStageTargetPhase(3), 4);
-  assert.equal(nextStageTargetPhase(4), 5);
-  assert.equal(nextStageTargetPhase(5), 6);
-  assert.equal(nextColumnForPhase(6), null);
-  assert.equal(nextStageTargetPhase(7), null);
 });
 
 test("readJobsView and writeJobsView persist List or Kanban safely", () => {
@@ -372,7 +353,6 @@ test("wipLimitStatusByColumn aggregates phase limits into kanban columns", () =>
   assert.equal(paid.limit, null);
   assert.equal(paid.status, "ok");
 });
-
 
 test("deposit-only zaplacena zaloha neposouva zakazku do Paid", () => {
   const job = { id: "j1", faze: 2 };

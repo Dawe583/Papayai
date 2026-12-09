@@ -85,7 +85,6 @@ function text(value) {
   return value === null || value === undefined ? "" : String(value);
 }
 
-
 function diffDays(fromStr, toStr) {
   const fromDt = parseUtcDate(fromStr);
   const toDt = parseUtcDate(toStr);
@@ -140,11 +139,6 @@ export function nextColumnForPhase(phase) {
   const idx = KANBAN_COLUMNS.findIndex((col) => col.id === current.id);
   if (idx < 0 || idx >= KANBAN_COLUMNS.length - 1) return null;
   return KANBAN_COLUMNS[idx + 1];
-}
-
-export function nextStageTargetPhase(phase) {
-  const next = nextColumnForPhase(phase);
-  return next ? next.targetPhase : null;
 }
 
 /* Vyhodnoti stav terminu zakazky pro varovny chip na Kanban karte. */
@@ -237,7 +231,6 @@ export function jobAutoAdvancePatch(job, invoices = []) {
   if (!hasNonDeposit) return null;
   return { faze: FAZE_PAID };
 }
-
 
 /* Rozdeli zive zakazky do 5 Kanban sloupcu se soucty cen a pocty. */
 export function groupJobsIntoKanban(jobs = []) {

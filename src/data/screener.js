@@ -73,18 +73,3 @@ export function screenMarkets(markets, filters) {
   });
 }
 
-/* Pocet aktivnich filtru. Ciselny prah je aktivni, kdyz neni null,
-   onlyPositive je aktivni, kdyz je true. */
-export function activeFilterCount(filters) {
-  const f = normalize(filters);
-  let pocet = 0;
-  for (const key of Object.keys(SCREENER_DEFAULTS)) {
-    const value = f[key];
-    if (key === "onlyPositive") {
-      if (value === true) pocet += 1;
-    } else if (value !== null) {
-      pocet += 1;
-    }
-  }
-  return pocet;
-}

@@ -3,7 +3,7 @@
    prepisovany nesmysl - plus jedno zname realne ICO (Skoda Auto 00177041). */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateIco, validateDic, validateIbanCz } from "./czBusinessIds.js";
+import { validateIco, validateDic } from "./czBusinessIds.js";
 
 /* Pomocnik: dopocita kontrolni cislici ICO pro prvnich 7 cifer. */
 function icoCheckDigit(first7) {
@@ -75,16 +75,4 @@ test("validateDic: 9/10mistne FO format s vahovanym souctem, mezery tolerovane",
   assert.ok(sum10 % 11 < 10, "testovaci data musi mit zbytek 0-9");
   const dic10 = "CZ" + digits10.join("") + "7" + "0" + String(sum10 % 11);
   assert.equal(validateDic(dic10).valid, true);
-});
-
-test("validateIbanCz: znamy platny IBAN prochazi, mod 97 chyba ne", () => {
-  assert.equal(validateIbanCz("CZ6508000000192000145399").valid, true);
-  /* bezny formatovany zapis s mezerami po 4 znacich */
-  assert.equal(validateIbanCz("CZ65 0800 0000 1920 0014 5399").valid, true);
-  assert.equal(validateIbanCz("CZ6508000000192000145398").valid, false);
-  assert.equal(validateIbanCz("CZ123").valid, false);
-  assert.equal(validateIbanCz("DE6508000000192000145399").valid, false);
-  assert.equal(validateIbanCz("").valid, false);
-  const res = validateIbanCz("cz65 0800 0000 1920 0014 5399");
-  assert.equal(res.normalized, "CZ6508000000192000145399");
 });
