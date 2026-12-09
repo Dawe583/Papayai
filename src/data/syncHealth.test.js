@@ -142,3 +142,53 @@ test("formatLastSynced a collectionLabel osetruji neplatne a nezname vstupy", ()
   assert.equal(collectionLabel("customItems"), "CustomItems");
   assert.equal(collectionLabel(""), "Other");
 });
+
+test("signed-out stav: neprihlaseny user dostane varovny ton misto zklamajiciho ok", () => {
+  /* Regrese produkcni stav 2026-12-09: user bezel 2 tydny v guest rezimu,
+     data jen v IndexedDB, a pilulka ukazovala zelene Synced. */
+  const res = summarizeSyncHealth(
+    { syncing: false, pendingCount: 0, syncError: "", online: true, lastSyncedAt: null, signedIn: false },
+    []
+  );
+  assert.equal(res.tone, "signed-out");
+  assert.equal(res.headline, "Not signed in");
+  assert.ok(res.detail.includes("only on this device"));
+});
+
+test("signed-out ma prednost pred offline i pending stavy", () => {
+  const offline = summarizeSyncHealth(
+    { syncing: false, pendingCount: 0, syncError: "", online: false, lastSyncedAt: null, signedIn: false },
+    []
+  );
+  assert.equal(offline.tone, "signed-out");
+
+  const pending = summarizeSyncHealth(
+    { syncing: false, pendingCount: 3, syncError: "", online: true, lastSyncedAt: null, signedIn: false },
+    []
+  );
+  assert.equal(pending.tone, "signed-out");
+  assert.ok(pending.detail.includes("3"));
+});
+
+test("signedIn null/undefined znamena nerozhodnuto - zadne varovani behem nacitani", () => {
+  for (const flag of [null, undefined]) {
+    const res = summarizeSyncHealth(
+      { syncing: false, pendingCount: 0, syncError: "", online: true, lastSyncedAt: "2026-12-08T10:00:00.000Z", signedIn: flag },
+      []
+    );
+    assert.equal(res.tone, "ok");
+  }
+});
+
+test("signedIn true nemeni stavajici tony", () => {
+  const res = summarizeSyncHealth(
+    { syncing: false, pendingCount: 0, syncError: "", online: true, lastSyncedAt: "2026-12-08T10:00:00.000Z", signedIn: true },
+    []
+  );
+  assert.equal(res.tone, "ok");
+  const offline = summarizeSyncHealth(
+    { syncing: false, pendingCount: 0, syncError: "", online: false, lastSyncedAt: null, signedIn: true },
+    []
+  );
+  assert.equal(offline.tone, "offline");
+});

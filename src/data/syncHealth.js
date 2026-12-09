@@ -94,7 +94,19 @@ export function summarizeSyncHealth(sync, outboxEntries) {
       ? `Last synced ${lastSyncedLabel}.`
       : "All changes synced.";
 
-  if (!online) {
+  /* Odhlaseny stav ma nejvyssi prioritu: data zustavaji jen v prohlizeci a zelene
+     "Synced" by uzivatele klamalo (produkce 2026-12-09 - user 2 tydny bez zalohy
+     cloudu, protoze pilulka tvrdila ze je vse synchronizovano). signedIn je
+     tri-state: true/false rozhodne, null/undefined = auth se jeste nerozolvedl,
+     nevarujeme. */
+  if (s.signedIn === false) {
+    tone = "signed-out";
+    headline = "Not signed in";
+    detail =
+      pendingCount > 0
+        ? `Data is stored only on this device and ${pendingCount} ${plural(pendingCount, "change", "changes")} cannot sync. Sign in to back up and sync to the cloud.`
+        : "Data is stored only on this device. Sign in to back up and sync to the cloud.";
+  } else if (!online) {
     tone = "offline";
     headline = "Offline";
     detail =

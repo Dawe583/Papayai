@@ -1401,11 +1401,13 @@ h1,
 .sync-health-badge[data-tone="syncing"] .sync-health-badge__dot {
   background: var(--accent);
 }
-.sync-health-badge[data-tone="pending"] {
+.sync-health-badge[data-tone="pending"],
+.sync-health-badge[data-tone="signed-out"] {
   background: color-mix(in srgb, var(--warning) 14%, var(--surface));
   border-color: color-mix(in srgb, var(--warning) 38%, transparent);
 }
-.sync-health-badge[data-tone="pending"] .sync-health-badge__dot {
+.sync-health-badge[data-tone="pending"] .sync-health-badge__dot,
+.sync-health-badge[data-tone="signed-out"] .sync-health-badge__dot {
   background: var(--warning);
 }
 .sync-health-badge[data-tone="offline"],

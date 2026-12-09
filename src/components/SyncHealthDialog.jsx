@@ -16,7 +16,8 @@ export default function SyncHealthDialog({
   summary: providedSummary,
 }) {
   const store = useContext(StoreContext);
-  const effectiveSync =
+  const signedIn = store ? (store.scopeLoaded ? Boolean(store.user?.id) : null) : null;
+  const baseSync =
     sync ||
     (store
       ? {
@@ -27,6 +28,12 @@ export default function SyncHealthDialog({
           lastSyncedAt: store.lastSyncedAt,
         }
       : {});
+  /* Stejny merge jako SyncStatus: predany sync prop signedIn nenosi, takze
+     se vzdy doplni ze store - jinak by signed-out stav v dialogu nevznikl. */
+  const effectiveSync = {
+    ...baseSync,
+    signedIn: baseSync.signedIn !== undefined ? baseSync.signedIn : signedIn,
+  };
 
   const summary = providedSummary || summarizeSyncHealth(effectiveSync, outboxEntries);
   const online = "online" in effectiveSync ? Boolean(effectiveSync.online) : true;

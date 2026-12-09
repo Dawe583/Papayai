@@ -23,7 +23,14 @@ function SyncStatus({ sync }) {
   const store = useContext(StoreContext);
   const [open, setOpen] = useState(false);
 
-  const effectiveSync =
+  const userId = store?.user?.id ?? null;
+  /* signedIn je tri-state: null dokud se auth nerozolvedl (scopeLoaded=false),
+     az pak z nej dela varovny stav signed-out - jinak by pri startu probliklo
+     varovani i prihlasenym. */
+  const signedIn = store ? (store.scopeLoaded ? Boolean(userId) : null) : null;
+  /* Sidebar/MenuSheet predavaji sync prop bez signedIn - proto se store hodnota
+     mergeuje do kazde vetve, explicitni prop signedIn ma prednost (testy). */
+  const baseSync =
     sync ||
     (store
       ? {
@@ -34,8 +41,11 @@ function SyncStatus({ sync }) {
           lastSyncedAt: store.lastSyncedAt,
         }
       : {});
+  const effectiveSync = {
+    ...baseSync,
+    signedIn: baseSync.signedIn !== undefined ? baseSync.signedIn : signedIn,
+  };
 
-  const userId = store?.user?.id ?? null;
   const { syncing, pendingCount, syncError, lastSyncedAt } = effectiveSync;
 
   /* Outbox neni reaktivni state ve store; cteme pri otevreni dialogu a pri zmene
@@ -53,22 +63,24 @@ function SyncStatus({ sync }) {
   const pillTone =
     summary.tone === "offline" || summary.tone === "error"
       ? "error"
-      : summary.tone === "syncing" || summary.tone === "pending"
+      : summary.tone === "syncing" || summary.tone === "pending" || summary.tone === "signed-out"
         ? "pending"
         : "ok";
 
   const label =
-    summary.tone === "offline"
-      ? "Offline - local only"
-      : summary.tone === "error"
-        ? syncError
-          ? "Sync error"
-          : summary.headline
-        : summary.tone === "syncing"
-          ? "Syncing..."
-          : summary.tone === "pending"
-            ? `${summary.pendingCount} pending`
-            : "Synced";
+    summary.tone === "signed-out"
+      ? "Not signed in"
+      : summary.tone === "offline"
+        ? "Offline - local only"
+        : summary.tone === "error"
+          ? syncError
+            ? "Sync error"
+            : summary.headline
+          : summary.tone === "syncing"
+            ? "Syncing..."
+            : summary.tone === "pending"
+              ? `${summary.pendingCount} pending`
+              : "Synced";
 
   return (
     <>
