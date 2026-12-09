@@ -7,6 +7,7 @@ import { Dialog, DialogActions, DialogContent, DialogTitle } from "./ui/Dialog";
 import Button from "./ui/Button";
 import { StoreContext } from "../data/store";
 import { summarizeSyncHealth } from "../data/syncHealth";
+import { readLastBackupAt, backupStaleness, backupStalenessLabel } from "../data/backupMeta";
 
 export default function SyncHealthDialog({
   open,
@@ -41,6 +42,17 @@ export default function SyncHealthDialog({
   const syncError =
     typeof effectiveSync.syncError === "string" ? effectiveSync.syncError.trim() : "";
   const canSync = Boolean(store && typeof store.syncNow === "function");
+
+  /* Backup staleness primo v sync dialogu: user sem klikne z pill, zatimco do
+     Settings skoro nikdy nechodi - a ztrata dat je pro neprihlaseneho usera
+     nejvetsi realne riziko (2 tydny prace jen v IndexedDB, produkce 2026-12). */
+  const workspaceRows = store && store.data
+    ? Object.values(store.data).reduce(
+        (sum, rows) => sum + (Array.isArray(rows) ? rows.filter((r) => r && !r.smazano).length : 0),
+        0
+      )
+    : 0;
+  const backupInfo = backupStalenessLabel(backupStaleness(readLastBackupAt(), workspaceRows));
 
   const handleSyncNow = () => {
     if (!online || syncing || !canSync) return;
@@ -121,7 +133,34 @@ export default function SyncHealthDialog({
                 {summary.deadLetterCount}
               </span>
             </div>
+
+            <div className="sync-health-stat">
+              <span className="sync-health-stat__label">Local backup</span>
+              <span
+                className={
+                  "sync-health-stat__value sync-health-stat__value--sm" +
+                  (backupInfo.tone !== "ok" ? " sync-health-stat__value--danger" : "")
+                }
+              >
+                {backupInfo.text
+                  ? backupInfo.tone === "error"
+                    ? "Never exported"
+                    : backupInfo.tone === "warning"
+                      ? "Stale"
+                      : "Recent"
+                  : "No data yet"}
+              </span>
+            </div>
           </div>
+
+          {backupInfo.tone !== "ok" && backupInfo.text ? (
+            <div className="sync-health-alert" role="alert">
+              <div className="sync-health-alert__title">Backup your data</div>
+              <div className="sync-health-alert__msg">
+                {backupInfo.text} Export takes seconds: Settings → Local data &amp; backup → Export backup.
+              </div>
+            </div>
+          ) : null}
 
           {summary.pendingCount > 0 && summary.byCollection.length > 0 ? (
             <section className="sync-health-section" aria-label="Pending changes by collection">
