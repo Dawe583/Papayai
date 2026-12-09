@@ -147,6 +147,7 @@ const TEXT_PAIRS = [
   ["--text-3", "--bg"], ["--text-3", "--surface"], ["--text-3", "--surface-2"], ["--text-3", "--surface-3"],
   ["--text-meta", "--bg"], ["--text-meta", "--surface"], ["--text-meta", "--surface-3"],
   ["--on-accent", "--accent"], ["--on-danger", "--danger"],
+  ["--accent-text", "--surface"],
 ];
 const UI_PAIRS = [
   ["--danger", "--bg"], ["--warning", "--bg"], ["--success", "--bg"], ["--accent", "--bg"],
@@ -161,6 +162,7 @@ const MATRIX_TEXT_PAIRS = [
   ["--text-3", "--surface"], ["--text-3", "--surface-2"], ["--text-3", "--surface-3"],
   ["--text-meta", "--surface"], ["--text-meta", "--surface-2"], ["--text-meta", "--surface-3"],
   ["--on-accent", "--accent"], ["--on-danger", "--danger"],
+  ["--accent-text", "--surface"], ["--accent-text", "--surface-2"], ["--accent-text", "--surface-3"],
 ];
 const MATRIX_UI_PAIRS = [
   ["--accent", "--surface"], ["--accent", "--surface-3"], ["--accent", "--bg"],

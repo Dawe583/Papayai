@@ -176,7 +176,7 @@
 
 .coin-card__back:hover {
   border-color: var(--accent, var(--focus));
-  color: var(--accent, var(--focus));
+  color: var(--accent-text);
 }
 
 .coin-card__image {
@@ -509,7 +509,7 @@
 .cmd-pill.is-active {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .cmd-pill__kbd {
@@ -697,7 +697,7 @@
 
 .bento-link-pill:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--surface-3);
 }
 
@@ -714,9 +714,8 @@
 
 .bento-status-pill--sky {
   background: var(--accent-soft);
-  /* cyan misto accent: audit 2026-12-06 - accent #0a84ff na accent-soft
-     mel jen 3.83:1 (limit 4.5), cyan #38bdf8 ma ~6.5:1 */
-  color: var(--accent-cyan, var(--accent));
+  /* semanticky akcentni text: garantuje >= 4.5:1 napric vsemi 12 kombinacemi palet */
+  color: var(--accent-text);
   border: 1px solid var(--accent-border, var(--border));
 }
 
@@ -971,7 +970,7 @@
 
 .cashflow-stat__val.is-positive,
 .cashflow-tooltip__metrics .is-positive {
-  color: var(--accent-2);
+  color: var(--accent-text);
 }
 
 .cashflow-stat__val.is-negative,
@@ -997,7 +996,7 @@
   align-items: center;
   gap: 6px;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .cashflow-tooltip__metrics {
@@ -1063,7 +1062,7 @@
 .cashflow-month-btn.is-active {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .cashflow-legend {
@@ -1174,7 +1173,7 @@
 }
 
 .bento-due-pill--upcoming {
-  color: var(--accent-2);
+  color: var(--accent-text);
   border-color: var(--accent-border, var(--border));
 }
 
@@ -1382,7 +1381,7 @@
 }
 
 .growth-row__main:hover .growth-row__title {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .growth-row__title {
@@ -1428,12 +1427,12 @@
 .growth-chip--accent {
   border-color: var(--accent-border, var(--accent));
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .growth-chip--sky {
   border-color: var(--accent-2);
-  color: var(--accent-2);
+  color: var(--accent-text);
 }
 
 .growth-chip--violet {
@@ -1473,13 +1472,13 @@
 .growth-step-btn:hover {
   border-color: var(--accent);
   background: var(--surface-3);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .growth-step-btn--primary {
   border-color: var(--accent-border, var(--accent));
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .growth-step-btn--primary:hover {
@@ -1514,7 +1513,7 @@
   font-size: 2.2rem;
   font-weight: 700;
   line-height: 1;
-  color: var(--accent);
+  color: var(--accent-text);
   font-variant-numeric: tabular-nums;
 }
 

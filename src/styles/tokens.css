@@ -25,6 +25,7 @@
   /* Akcenty Apple System Blue, Electric Sky, Iris a Amber. */
   --accent: #0a84ff;
   --accent-2: #38bdf8;
+  --accent-text: #38bdf8; /* semanticky akcentni text >= 4.5:1 na vsech povrsich */
   --accent-hover: #409cff;
   --accent-contrast: #ffffff;
   --on-accent: #090b10;
@@ -180,6 +181,7 @@ summary:focus-visible {
 
   --accent: #0071e3;
   --accent-2: #0284c7;
+  --accent-text: #0052a3; /* semanticky akcentni text >= 4.5:1 na vsech povrsich */
   --accent-hover: #005bb5;
   --accent-contrast: #ffffff;
   --on-accent: #ffffff;

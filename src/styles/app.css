@@ -165,7 +165,7 @@
 
 .app-sidebar__item[aria-current="page"] {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -212,7 +212,7 @@
 
 .app-sidebar__badge.is-nonzero {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .app-sidebar__item[aria-current="page"] .app-sidebar__badge.is-nonzero {
@@ -245,7 +245,7 @@
 .app-nav-btn[aria-current="page"] {
   background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* Horni sklenena lista */
@@ -400,14 +400,14 @@
 
 .app-icon-btn:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--surface-3);
 }
 
 .app-icon-btn.is-active {
   border-color: var(--accent-border, var(--accent));
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* Globalni Privacy Mode (klavesa P): rozmazani castek bez odhaleni pri najeti. */
@@ -491,7 +491,7 @@
   padding: 2px 8px;
   border-radius: var(--radius-capsule);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -739,7 +739,7 @@ h1,
   align-items: center;
   justify-content: center;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .app-empty-title { margin: 0; font-size: var(--font-section); letter-spacing: -0.02em; }
@@ -877,7 +877,7 @@ h1,
 }
 
 .app-tab[aria-current="page"] {
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-soft);
 }
 
@@ -901,17 +901,17 @@ h1,
 
 .app-tab-menu.is-open .app-tab-menu__orb {
   background: var(--surface-3);
-  color: var(--accent);
+  color: var(--accent-text);
   border: 1px solid var(--accent);
   box-shadow: none;
 }
 
 .app-tab-menu.is-open {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .app-tab-menu.is-secondary-active .app-tab__label {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* Skeleton a toast */
@@ -1134,7 +1134,7 @@ h1,
 /* DESIGN-UNIFY-02 davka 3: TaxHub staticke inline -> tridy. */
 .kpi-danger { color: var(--danger); }
 .form-stat__value--warning { color: var(--warning); }
-.form-stat__value--accent { color: var(--accent-cyan, var(--accent-2)); }
+.form-stat__value--accent { color: var(--accent-text); }
 .app-list-item--strong { font-weight: 700; }
 .mb-3 { margin-bottom: var(--s3, 12px); }
 .mt-2 { margin-top: var(--s1, 8px); }
@@ -1180,7 +1180,7 @@ h1,
 .cloud-list-item { margin-bottom: 8px; }
 .cloud-retry { margin-left: 8px; min-width: 0; padding: 0 8px; }
 .cloud-retry--tight { margin-left: 4px; }
-.cloud-status { margin: 0; color: var(--accent-cyan, var(--accent-2)); font-size: 0.875rem; }
+.cloud-status { margin: 0; color: var(--accent-text); font-size: 0.875rem; }
 
 /* DESIGN-UNIFY-02 davka 7: JobInspector inline -> tridy. */
 .inspector-portal-shares { padding: 0.4rem 1rem 0.6rem; display: grid; gap: 0.35rem; font-size: 0.8rem; }
@@ -1236,7 +1236,7 @@ h1,
 .app-list--scroll { max-height: 55vh; overflow-y: auto; }
 .form-stack--pt { padding-top: var(--s1); }
 .er-month { font-size: 1.125rem; font-variant-numeric: tabular-nums; }
-.form-stat__value--accent2 { color: var(--accent-2); }
+.form-stat__value--accent2 { color: var(--accent-text); }
 .qr-row { display: flex; gap: 12px; margin-top: 8px; }
 .qr-center { text-align: center; margin-top: 16px; }
 .qr-amount { font-weight: 600; margin-top: 8px; font-variant-numeric: tabular-nums; }
@@ -1257,7 +1257,7 @@ h1,
 .invoice-share-link__url--wrap { display: block; overflow-wrap: anywhere; font-size: 0.8125rem; }
 .kpi-cell { }
 .kpi-warning { color: var(--warning); }
-.kpi-accent { color: var(--accent-cyan, var(--accent-2)); }
+.kpi-accent { color: var(--accent-text); }
 .stat-card--center { align-items: center; justify-content: center; }
 .ta-center { text-align: center; }
 .spark-grid { stroke: var(--surface-3); }
@@ -1270,7 +1270,7 @@ h1,
 .sidebar-spread { width: 100%; justify-content: space-between; }
 .sidebar-inline { display: inline; }
 .tc-danger { color: var(--danger); flex-shrink: 0; }
-.at-accent { color: var(--accent); }
+.at-accent { color: var(--accent-text); }
 
 /* Demo banner: jemny informativni pas - demo data nejsou chyba ani varovani,
    proto neutralni accent tone, ne warning. */
