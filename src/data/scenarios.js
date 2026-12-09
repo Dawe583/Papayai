@@ -7,6 +7,7 @@ import { parseUtcDate, diffCalendarDays } from "./financeCore.js";
 import { financialIntegrityReport } from "./finance.js";
 import { unbilledJobsQueue } from "./timeBilling.js";
 import { vatRegistrationWatch } from "./vatSummary.js";
+import { buildCashForecast } from "./cashForecast.js";
 import { latePaymentInterest } from "./lateFees.js";
 
 const MONTH_NAMES = [
@@ -568,6 +569,46 @@ export function buildAttentionFeed(input = {}) {
         date: todayStr,
         route: "tax",
       });
+    }
+  }
+
+  /* 8. Cash crunch - projektovany zaporny zustatek je existencialni metrika
+     freelancera. Forecast zije pasivne v Cash view; v feedu proaktivne.
+     Caller predava cashForecast state (opening balances + estimates)
+     z localStorage - bez opening balance nema vypocet smysl. */
+  const cfInput = opts.cashForecast;
+  if (cfInput && cfInput.openingBalances && Object.keys(cfInput.openingBalances).length > 0) {
+    const forecast = buildCashForecast({
+      asOfDate: todayStr,
+      openingBalances: cfInput.openingBalances,
+      payments: aktivni(opts.payments),
+      invoices: aktivni(opts.invoices),
+      subscriptions: aktivni(opts.subscriptions),
+      estimates: Array.isArray(cfInput.estimates) ? cfInput.estimates : [],
+      contracts: aktivni(opts.contracts),
+    });
+    if (forecast && Array.isArray(forecast.weeks)) {
+      let hit = null;
+      for (const week of forecast.weeks) {
+        if (!week || !week.totals) continue;
+        for (const [currency, totals] of Object.entries(week.totals)) {
+          if (!totals || typeof totals.balance !== "number") continue;
+          if (totals.balance < 0 && (!hit || week.start < hit.weekStart)) {
+            hit = { weekStart: week.start, currency, balance: totals.balance };
+          }
+        }
+      }
+      if (hit) {
+        items.push({
+          id: "cash-crunch-" + hit.weekStart + "-" + hit.currency,
+          type: "cash_crunch",
+          severity: "high",
+          title: "Cash goes negative",
+          detail: hit.currency + " balance " + money(hit.balance) + " in the week of " + hit.weekStart + " - check the cash forecast",
+          date: hit.weekStart,
+          route: "cash",
+        });
+      }
     }
   }
 

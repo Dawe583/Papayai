@@ -7,6 +7,7 @@ import { Bell } from "lucide-react";
 import Card from "./Card";
 import { useStore } from "../data/store";
 import { readCompanyProfile } from "../data/companyProfile";
+import { readCashForecastState } from "../data/cashForecastStorage";
 import { buildAttentionFeed } from "../data/scenarios";
 import {
   buildMorningBrief,
@@ -60,6 +61,9 @@ export function MorningBriefScheduler() {
           promises: data && data.promises,
           invoices: data && data.invoices,
           jobs: data && data.jobs,
+          subscriptions: data && data.subscriptions,
+          contracts: data && data.contracts,
+          cashForecast: readCashForecastState(user && user.id),
           vatPayer: Boolean((readCompanyProfile(undefined, user && user.id) || {}).vatPayer),
           payments: data && data.payments,
         }),
@@ -198,6 +202,9 @@ export default function MorningBriefCard() {
           promises: data && data.promises,
           invoices: data && data.invoices,
           jobs: data && data.jobs,
+          subscriptions: data && data.subscriptions,
+          contracts: data && data.contracts,
+          cashForecast: readCashForecastState(user && user.id),
           vatPayer: Boolean((readCompanyProfile(undefined, user && user.id) || {}).vatPayer),
         }),
       ),

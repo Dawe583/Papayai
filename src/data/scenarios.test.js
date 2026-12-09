@@ -352,3 +352,26 @@ test("buildAttentionFeed: promise due-soon okno 0-3 dni vcetne due today", () =>
   assert.ok(todayItem.detail.includes("To Eva"), todayItem.detail);
   assert.ok(todayItem.detail.includes("due today"), todayItem.detail);
 });
+
+test("buildAttentionFeed: cash crunch - projektovany zaporny zustatek je high severity", () => {
+  const base = { deadlines: [], promises: [], invoices: [], jobs: [], payments: [] };
+  const subscriptions = [{ id: "s1", dalsi: "2026-12-15", castka: 3000, data: { cyklus: "monthly" } }];
+
+  /* Kladny cashflow: zadna polozka. */
+  const okFeed = buildAttentionFeed({ ...base, subscriptions, cashForecast: { openingBalances: { CZK: 50000 }, estimates: [] } }, { today: "2026-12-10" });
+  assert.equal(okFeed.filter((it) => it.type === "cash_crunch").length, 0);
+
+  /* Zaporny v horizontu: polozka s datem tydne. */
+  const feed = buildAttentionFeed({ ...base, subscriptions, cashForecast: { openingBalances: { CZK: 5000 }, estimates: [] } }, { today: "2026-12-10" });
+  const crunch = feed.filter((it) => it.type === "cash_crunch");
+  assert.equal(crunch.length, 1);
+  assert.equal(crunch[0].severity, "high");
+  assert.equal(crunch[0].route, "cash");
+  assert.ok(crunch[0].date >= "2026-12-10", crunch[0].date);
+
+  /* Bez opening balance zadna polozka - vypocet nema smysl. */
+  const noBalance = buildAttentionFeed({ ...base, subscriptions, cashForecast: { openingBalances: {}, estimates: [] } }, { today: "2026-12-10" });
+  assert.equal(noBalance.filter((it) => it.type === "cash_crunch").length, 0);
+  const noInput = buildAttentionFeed({ ...base, subscriptions }, { today: "2026-12-10" });
+  assert.equal(noInput.filter((it) => it.type === "cash_crunch").length, 0);
+});
