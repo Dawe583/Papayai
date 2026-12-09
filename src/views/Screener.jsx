@@ -7,9 +7,14 @@ import { SCREENER_DEFAULTS } from "../data/screener.js";
 import { useMarkets } from "../data/marketHooks.js";
 import ScreenerForm from "../components/ScreenerForm.jsx";
 import ScreenerResults from "../components/ScreenerResults.jsx";
+import ErrorState from "../components/ErrorState.jsx";
 
 export default function Screener() {
-  const { markets, loading } = useMarkets();
+  const { markets, loading, error, refresh } = useMarkets();
+  const errorMessage =
+    typeof error === "string"
+      ? error
+      : (error && error.message) || "Unable to load market data.";
   /* Pocatecni filtry jsou kopii vychozich hodnot, aby se nemenil sdileny objekt. */
   const [filters, setFilters] = useState(() => ({ ...SCREENER_DEFAULTS }));
 
@@ -35,12 +40,27 @@ export default function Screener() {
         <div className="app-section-head">
           <h2 id="screener-results-title">Results</h2>
         </div>
-        <ScreenerResults
-          markets={markets}
-          filters={filters}
-          onSelect={onSelect}
-          loading={loading}
-        />
+        {!markets && error && !loading ? (
+          <ErrorState
+            title="Market data unavailable"
+            message={errorMessage}
+            onRetry={refresh}
+          />
+        ) : (
+          <>
+            {error && markets ? (
+              <p className="app-kpi-hint" role="status">
+                Live data unavailable - showing cached values.
+              </p>
+            ) : null}
+            <ScreenerResults
+              markets={markets}
+              filters={filters}
+              onSelect={onSelect}
+              loading={loading}
+            />
+          </>
+        )}
       </section>
     </div>
   );

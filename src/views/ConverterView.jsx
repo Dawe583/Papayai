@@ -5,9 +5,15 @@ import { useEffect, useState } from "react";
 import { useMarkets } from "../data/marketHooks";
 import { fetchFiatRates } from "../data/fiat";
 import Converter from "../components/Converter";
+import Button from "../components/ui/Button";
+import ErrorState from "../components/ErrorState";
 
 export default function ConverterView() {
-  const { markets } = useMarkets();
+  const { markets, loading, error: marketsError, refresh: refreshMarkets } = useMarkets();
+  const marketsErrorMessage =
+    typeof marketsError === "string"
+      ? marketsError
+      : (marketsError && marketsError.message) || "Unable to load market data.";
   /* Kurz USD->CZK pres stavajici frankfurter mechanismus appky. Bez nej
      CZK v nabidce chybi, konvertor zustane ciste USD/CZK-first aplikace. */
   const [usdToCzk, setUsdToCzk] = useState(null);
@@ -21,8 +27,12 @@ export default function ConverterView() {
     setRateError(false);
     fetchFiatRates()
       .then((res) => {
-        if (alive && res && res.rates && Number.isFinite(res.rates.CZK)) {
-          setUsdToCzk(res.rates.CZK);
+        if (!alive) return;
+        const czk = res && res.rates ? Number(res.rates.CZK) : NaN;
+        if (Number.isFinite(czk) && czk > 0) {
+          setUsdToCzk(czk);
+        } else {
+          setRateError(true);
         }
       })
       .catch(() => {
@@ -40,14 +50,47 @@ export default function ConverterView() {
         <p className="app-kpi-hint">Rates update every 60 seconds from CoinGecko.</p>
       </div>
       {rateError ? (
-        <div className="app-kpi-hint" role="alert" style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+        <div
+          className="app-kpi-hint"
+          role="alert"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "var(--s1)",
+            flexWrap: "wrap",
+            marginBottom: "var(--s2)",
+          }}
+        >
           <span>CZK rate unavailable.</span>
-          <button type="button" className="app-nav-btn" onClick={() => setRateAttempt((n) => n + 1)}>
+          <Button
+            variant="outlined"
+            style={{ minHeight: "var(--touch)" }}
+            onClick={() => setRateAttempt((n) => n + 1)}
+          >
             Retry
-          </button>
+          </Button>
         </div>
       ) : null}
-      <Converter markets={markets} usdToCzk={usdToCzk} />
+      {!markets && marketsError && !loading ? (
+        <ErrorState
+          title="Market data unavailable"
+          message={marketsErrorMessage}
+          onRetry={refreshMarkets}
+        />
+      ) : !markets && loading ? (
+        <div className="app-empty" role="status">
+          <p className="app-empty-detail">Loading market rates...</p>
+        </div>
+      ) : (
+        <>
+          {marketsError && markets ? (
+            <p className="app-kpi-hint" role="status">
+              Live data unavailable - showing cached values.
+            </p>
+          ) : null}
+          <Converter markets={markets} usdToCzk={usdToCzk} />
+        </>
+      )}
     </section>
   );
 }

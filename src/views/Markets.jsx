@@ -9,6 +9,7 @@ import GlobalStats from "../components/GlobalStats";
 import MarketSearch from "../components/MarketSearch";
 import MarketTable from "../components/MarketTable";
 import Heatmap from "../components/Heatmap";
+import ErrorState from "../components/ErrorState";
 
 /* Volby panelu. Hodnoty jsou klicemi lokalniho stavu tab. */
 const TABS = [
@@ -24,7 +25,7 @@ function pole(markets) {
 }
 
 export default function Markets() {
-  const { markets, loading, error, updatedAt } = useMarkets();
+  const { markets, loading, error, updatedAt, refresh } = useMarkets();
   const { global, loading: globalLoading } = useGlobal();
 
   const [sortKey, setSortKey] = useState("market_cap");
@@ -57,10 +58,21 @@ export default function Markets() {
     otevrit(market ? market.id : null);
   }
 
+  const errorMessage =
+    typeof error === "string"
+      ? error
+      : (error && error.message) || "Unable to load market data.";
+
   /* Data pro tabulku podle aktivniho panelu, heatmapa ma vlastni render. */
   const tabData = tab === "gainers" ? gainers : tab === "losers" ? losers : serazene;
   const obsah =
-    tab === "heatmap" ? (
+    !markets && error && !loading ? (
+      <ErrorState
+        title="Market data unavailable"
+        message={errorMessage}
+        onRetry={refresh}
+      />
+    ) : tab === "heatmap" ? (
       <Heatmap markets={seznam} loading={loading} />
     ) : (
       <MarketTable

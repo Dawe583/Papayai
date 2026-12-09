@@ -2,13 +2,14 @@
    Data ctena vyhradne z hooku a store, zadne vymyslene hodnoty.
    UI anglicky, komentare cesky. Zadne zakazane pomlcky ani CJK. */
 import { useEffect } from "react";
-import { Bell } from "lucide-react";
+import { Bell, Bookmark } from "lucide-react";
 import { useMarkets } from "../data/marketHooks";
 import { useMarket } from "../data/marketStore";
 import { checkAlerts, summarizeAlerts } from "../data/alerts";
 import Watchlist from "../components/Watchlist";
 import AlertRow from "../components/AlertRow";
 import EmptyState from "../components/EmptyState";
+import ErrorState from "../components/ErrorState";
 
 /* Pole z hooku muze chybet nebo mit jiny typ, vzdy vratime pole. */
 function seznam(arr) {
@@ -16,11 +17,21 @@ function seznam(arr) {
 }
 
 export default function WatchlistView() {
-  const { markets } = useMarkets();
-  const { alerts, removeAlert, syncAlerts } = useMarket();
+  const { markets, loading, error, refresh } = useMarkets();
+  const { watchlist, alerts, removeAlert, syncAlerts } = useMarket();
 
   const rady = seznam(markets);
+  const seznamWatchlistu = seznam(watchlist);
   const vsechnyAlerty = seznam(alerts);
+  const errorMessage =
+    typeof error === "string"
+      ? error
+      : (error && error.message) || "Unable to load market data.";
+
+  /* Navigace z prazdneho stavu na trzni prehled. */
+  const goMarkets = () => {
+    window.location.hash = "#markets";
+  };
 
   /* Mapa cen { coinId: current_price } z aktualnich trhu. Zaznam bez id
      se do mapy nedostane, checkAlerts jej nikdy nevyhodnoti. */
@@ -55,7 +66,33 @@ export default function WatchlistView() {
         <div className="app-section-head">
           <h2 id="watchlist-title">Watchlist</h2>
         </div>
-        <Watchlist markets={rady} onSelect={onSelect} />
+        {seznamWatchlistu.length === 0 ? (
+          <EmptyState
+            icon={Bookmark}
+            title="Your watchlist is empty."
+            detail="Add a coin from Markets to track it here."
+            action={{ label: "Browse markets", onClick: goMarkets }}
+          />
+        ) : !markets && error && !loading ? (
+          <ErrorState
+            title="Market data unavailable"
+            message={errorMessage}
+            onRetry={refresh}
+          />
+        ) : !markets && loading ? (
+          <div className="app-empty" role="status">
+            <p className="app-empty-detail">Loading watchlist prices...</p>
+          </div>
+        ) : (
+          <>
+            {error && markets ? (
+              <p className="app-kpi-hint" role="status">
+                Live data unavailable - showing cached values.
+              </p>
+            ) : null}
+            <Watchlist markets={rady} onSelect={onSelect} />
+          </>
+        )}
       </section>
 
       {triggered.length > 0 ? (
@@ -76,7 +113,7 @@ export default function WatchlistView() {
       <section className="app-section" aria-labelledby="watchlist-all-alerts-title">
         <div className="app-section-head">
           <h2 id="watchlist-all-alerts-title">All alerts</h2>
-          <span className="app-kpi-hint">
+          <span className="app-kpi-hint" style={{ fontVariantNumeric: "tabular-nums" }}>
             {prehled.active} active, {prehled.triggered} triggered
           </span>
         </div>
@@ -91,6 +128,7 @@ export default function WatchlistView() {
             icon={Bell}
             title="No price alerts configured."
             detail="Set an alert on a coin detail page to watch its price."
+            action={{ label: "Browse markets", onClick: goMarkets }}
           />
         )}
       </section>

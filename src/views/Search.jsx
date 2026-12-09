@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Search as SearchIcon, X } from "lucide-react";
 import EmptyState from "../components/EmptyState";
+import ErrorState from "../components/ErrorState";
 import { useStore } from "../data/store";
 import { useDebounced } from "../data/hooks";
 import { useMarkets } from "../data/marketHooks";
@@ -29,7 +30,11 @@ function textOf(row, fields) {
 
 export default function Search() {
   const { data } = useStore();
-  const { markets } = useMarkets();
+  const { markets, error: marketsError, refresh: refreshMarkets } = useMarkets();
+  const marketsErrorMessage =
+    typeof marketsError === "string"
+      ? marketsError
+      : (marketsError && marketsError.message) || "Unable to load market data.";
   const [query, setQuery] = useState("");
   /* Vysledky se spousti az po 200 ms od posledniho stisku, pole reaguje hned. */
   const debounced = useDebounced(query, 200);
@@ -88,6 +93,9 @@ export default function Search() {
       window.location.hash = "#coin/" + id;
     }
   };
+  const goMarkets = () => {
+    window.location.hash = "#markets";
+  };
 
   return (
     <div className="app-section">
@@ -105,7 +113,7 @@ export default function Search() {
                 if (event.key === "Escape") clear();
               }}
               autoComplete="off"
-              style={{ width: "100%" }}
+              style={{ width: "100%", minHeight: "var(--touch)" }}
             />
           </div>
           <button
@@ -114,19 +122,44 @@ export default function Search() {
             aria-label="Clear search"
             onClick={clear}
             disabled={!query}
+            style={{ minWidth: "var(--touch)", minHeight: "var(--touch)" }}
           >
             <X size={20} aria-hidden="true" />
           </button>
         </div>
       </div>
-      <p className="app-kpi-label" role="status" aria-live="polite">
+      <p
+        className="app-kpi-label"
+        role="status"
+        aria-live="polite"
+        style={{ fontVariantNumeric: "tabular-nums" }}
+      >
         {needle ? String(count) + " results" : ""}
       </p>
+      {!markets && marketsError ? (
+        <ErrorState
+          compact
+          title="Coin search unavailable"
+          message={marketsErrorMessage}
+          onRetry={refreshMarkets}
+          retryLabel="Retry"
+        />
+      ) : null}
 
       {!needle ? (
-        <EmptyState title="Start typing to search." />
+        <EmptyState
+          icon={SearchIcon}
+          title="Start typing to search."
+          detail="Search jobs, clients, notes, invoices, and crypto markets."
+          action={{ label: "Browse markets", onClick: goMarkets }}
+        />
       ) : count === 0 ? (
-        <EmptyState title="Nothing found." />
+        <EmptyState
+          icon={SearchIcon}
+          title="Nothing found."
+          detail="Try a different keyword or clear the search."
+          action={{ label: "Clear search", onClick: clear }}
+        />
       ) : (
         groups.map((group) => (
           <section className="app-section" key={group.key} aria-label={group.label}>
@@ -140,11 +173,14 @@ export default function Search() {
                       <button
                         type="button"
                         className="app-nav-btn search-coin-link"
+                        style={{ minWidth: 0 }}
                         onClick={() => openCoin(item.id)}
                       >
                         <span className="crypto-card__symbol">{item.symbol}</span>
                         <span className="crypto-card__name">{item.name}</span>
-                        <strong className="crypto-card__price">{formatPrice(item.price)}</strong>
+                        <strong className="crypto-card__price" style={{ fontVariantNumeric: "tabular-nums" }}>
+                          {formatPrice(item.price)}
+                        </strong>
                       </button>
                     </div>
                   ))
