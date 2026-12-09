@@ -13,6 +13,7 @@ import {
 import { StoreProvider, useStore } from "./data/store";
 import { MarketProvider, useMarket } from "./data/marketStore";
 import { buildAttentionFeed } from "./data/scenarios";
+import { jobsReadyToAutoPaid } from "./data/finance";
 import {
   Activity as ActivityIcon,
   ArrowLeftRight,
@@ -409,8 +410,38 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
   const gArmedRef = useRef(false);
   const [navIntent, setNavIntent] = useState(null);
   const [privacy, setPrivacy] = useState(readPrivacy);
-  const { data, toast, user, syncing, pendingCount, syncError, online, lastSyncedAt } = useStore();
+  const { data, toast, user, syncing, pendingCount, syncError, online, lastSyncedAt, scopeLoaded, updateRecord, notify } = useStore();
   const market = useMarket();
+
+  /* R5 vlna 9 #2: auto-advance zakazky do Paid pri plnem uhrazeni.
+     Reaktivni reconciliation projde po kazde zmene dat, idempotentni.
+     Konzervativni pravidla v jobsReadyToAutoPaid (jen predane dilo faze 5,
+     fixed-price plne pokryta, autoPaidAt flag zamezi boji s rucnim revertem).
+     inFlight set se cisti znovunactenim - zasekly zapis neblokuje navzdy. */
+  const autoPaidInFlight = useRef(new Set());
+  useEffect(() => {
+    if (!scopeLoaded) return;
+    const jobs = data && data.jobs;
+    const invoices = data && data.invoices;
+    const ready = jobsReadyToAutoPaid(jobs, invoices);
+    const readyIds = new Set(ready.map((j) => j && j.id));
+    for (const id of Array.from(autoPaidInFlight.current)) {
+      if (!readyIds.has(id)) autoPaidInFlight.current.delete(id);
+    }
+    for (const job of ready) {
+      if (autoPaidInFlight.current.has(job.id)) continue;
+      autoPaidInFlight.current.add(job.id);
+      const stamp = new Date().toISOString();
+      updateRecord("jobs", job.id, {
+        faze: 6,
+        data: { ...(job.data || {}), autoPaidAt: stamp, autoPaidFrom: 5 },
+      });
+      if (typeof notify === "function") {
+        const label = job.nazev || job.name || job.popis || "";
+        notify("Job moved to Paid - all invoices settled" + (label ? ": " + label : ""), "success");
+      }
+    }
+  }, [data, scopeLoaded, updateRecord, notify]);
 
   const togglePrivacy = useCallback(() => {
     setPrivacy((prev) => {

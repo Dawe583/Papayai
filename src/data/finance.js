@@ -6,7 +6,7 @@ import { localDate } from "./records.js";
 import { amountInCzk, normalizeInvoiceCurrency } from "./invoiceCurrency.js";
 import { linkedToInvoice, invoiceRemainingInOwnCurrency } from "./bankReconciliation.js";
 
-import { jeKalendarniDatum, parseUtcDate, diffCalendarDays, jeVydaj } from "./financeCore.js";
+import { jeKalendarniDatum, parseUtcDate, diffCalendarDays, jeVydaj, cisloFaze } from "./financeCore.js";
 import { toCSV } from "./export.js";
 
 const FAZE_PAID = 6;
@@ -2399,3 +2399,27 @@ export function clientOnboardingAudit(clients, options = {}) {
   return out;
 }
 
+
+
+/* R5 vlna 9 #2: zakazky pripravene k automatickemu posunu do Paid.
+   Pravidla jsou zamerne konzervativni - automatika nesmi bojovat s uzivatelem:
+   - jen faze 5 (In delivery): dilo je predane, Paid je uz jen administrativa.
+     Zaplacena nedokoncena prace (faze 0-4, prepaid) zustava netknutra.
+   - fixed-price s cenou > 0: hodinove zakazky nemaji "plne uhrazeno".
+   - remaining 0 pri realne zaplacenych penzich (paidTotal > 0).
+   - data.autoPaidAt flag: automatika nebo rucni revert uz jednou probehl,
+     nikdy znovu - uzivatelovo rucni rozhodnuti ma vzdy prednost. */
+export function jobsReadyToAutoPaid(jobs = [], invoices = []) {
+  const out = [];
+  for (const job of Array.isArray(jobs) ? jobs : []) {
+    if (!job || job.smazano) continue;
+    if (cisloFaze(job) !== 5) continue;
+    if (job.data && job.data.autoPaidAt) continue;
+    const st = finalInvoiceStatus(job, invoices);
+    if (!(st.price > 0)) continue;
+    if (!(st.paidTotal > 0)) continue;
+    if (st.remaining !== 0) continue;
+    out.push(job);
+  }
+  return out;
+}

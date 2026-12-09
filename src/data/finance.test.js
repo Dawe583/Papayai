@@ -2,7 +2,7 @@
    Cisty node:test + node:assert/strict, zadne externi zavislosti, pouze ASCII. */
 import * as m from "./finance.js";
 import * as fin from "./finance.js";
-import { partialCreditNote, invoiceEffectiveAmount, clientEngagementDecay, suggestedPaymentTerms, clientOnboardingAudit, } from "./finance.js";
+import { partialCreditNote, invoiceEffectiveAmount, clientEngagementDecay, suggestedPaymentTerms, clientOnboardingAudit, jobsReadyToAutoPaid } from "./finance.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
@@ -2010,4 +2010,52 @@ test("clientLifetimeValue: dve faktury aktivniho klienta projekci povoluji", () 
   const out = clientLifetimeValue(invoices, [{ id: "c1", jmeno: "Opakovany" }], { today: "2026-12-09" });
   assert.equal(out[0].invoiceCount, 2);
   assert.ok(out[0].predictedClv > out[0].historicalRevenue, "recurrence dukaz povoluje projekci nad historii");
+});
+
+/* --- jobsReadyToAutoPaid (R5 vlna 9 #2) --- */
+
+test("jobsReadyToAutoPaid: plne uhrazena zakazka v In delivery je ready", () => {
+  const job = { id: "j1", nazev: "Web", cena: 20000, faze: 5, data: {} };
+  const invoices = [
+    { id: "i1", zakazka: "j1", cislo: "ZAL 2026-01", castka: 8000, stav: "paid", zaplaceno: "2026-10-01" },
+    { id: "i2", zakazka: "j1", cislo: "2026-02", castka: 12000, stav: "paid", zaplaceno: "2026-12-01" },
+  ];
+  assert.deepEqual(jobsReadyToAutoPaid([job], invoices).map((j) => j.id), ["j1"]);
+});
+
+test("jobsReadyToAutoPaid: nedokoncena prace se neposouva i kdyz je zaplacena", () => {
+  /* Prepaid zakazka ve fazi 0-4: penize neznamenaji predani dila. */
+  const invoices = [{ id: "i1", zakazka: "j1", cislo: "2026-01", castka: 10000, stav: "paid", zaplaceno: "2026-12-01" }];
+  for (const faze of [0, 1, 2, 3, 4]) {
+    const job = { id: "j1", cena: 10000, faze, data: {} };
+    assert.equal(jobsReadyToAutoPaid([job], invoices).length, 0, "faze " + faze);
+  }
+});
+
+test("jobsReadyToAutoPaid: castecne uhrazeni ani nezaplacena faktura nestaci", () => {
+  const job = { id: "j1", cena: 10000, faze: 5, data: {} };
+  const partial = [{ id: "i1", zakazka: "j1", cislo: "2026-01", castka: 5000, stav: "paid", zaplaceno: "2026-12-01" }];
+  assert.equal(jobsReadyToAutoPaid([job], partial).length, 0);
+  const unpaid = [{ id: "i1", zakazka: "j1", cislo: "2026-01", castka: 10000, stav: "unpaid", zaplaceno: null }];
+  assert.equal(jobsReadyToAutoPaid([job], unpaid).length, 0);
+});
+
+test("jobsReadyToAutoPaid: autoPaidAt flag zamezi opakovanemu posunu po revertu", () => {
+  /* Uzivatel rucne vratil zakazku zpatky - automatika mu nesmi bojovat. */
+  const job = { id: "j1", cena: 10000, faze: 5, data: { autoPaidAt: "2026-12-09T10:00:00Z" } };
+  const invoices = [{ id: "i1", zakazka: "j1", cislo: "2026-01", castka: 10000, stav: "paid", zaplaceno: "2026-12-01" }];
+  assert.equal(jobsReadyToAutoPaid([job], invoices).length, 0);
+});
+
+test("jobsReadyToAutoPaid: hodinove a smazane zakazky se nikdy neposouvaji", () => {
+  const invoices = [{ id: "i1", zakazka: "j1", cislo: "2026-01", castka: 10000, stav: "paid", zaplaceno: "2026-12-01" }];
+  assert.equal(jobsReadyToAutoPaid([{ id: "j1", cena: null, faze: 5, data: {} }], invoices).length, 0, "bez ceny");
+  assert.equal(jobsReadyToAutoPaid([{ id: "j1", cena: 0, faze: 5, data: {} }], invoices).length, 0, "nulova cena");
+  assert.equal(jobsReadyToAutoPaid([{ id: "j1", cena: 10000, faze: 5, smazano: true, data: {} }], invoices).length, 0, "smazana");
+});
+
+test("jobsReadyToAutoPaid: smazana faktura se jako uhrazena nepocita", () => {
+  const job = { id: "j1", cena: 10000, faze: 5, data: {} };
+  const invoices = [{ id: "i1", zakazka: "j1", cislo: "2026-01", castka: 10000, stav: "paid", zaplaceno: "2026-12-01", smazano: true }];
+  assert.equal(jobsReadyToAutoPaid([job], invoices).length, 0);
 });
