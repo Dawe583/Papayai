@@ -1700,3 +1700,21 @@ select { color-scheme: dark; }
     transition: none;
   }
 }
+
+/* GAP1 - radek rozpoctu kategorie v Settings: input s labelem nahoru
+   a reset tlacitko zarovnane na spodni hranu inputu. */
+.budget-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s1);
+}
+.budget-row .ui-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* Ctvercove ikonove tlacitko - ui-btn uz centruje obsah pres inline-flex. */
+.budget-row__reset {
+  flex: 0 0 auto;
+  min-width: 40px;
+  padding: 0;
+}

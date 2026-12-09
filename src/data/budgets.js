@@ -2,11 +2,22 @@
    Cesky OSVC nema finance department, sam si hlida mesicni utratu. Obalka
    nastavi limit per kategorie, prepocet vuci aktualnimu mesici ukaze
    ok/warning/over driv, nez je pozde.
-   Cista domena - zadny zapis ani sync. */
+   Vypocet budgetStatus je cisty; vlastni limity se ukladaji sparse
+   (jen prepsane kategorie) do per-user localStorage a pri cteni se
+   merguji s defaulty. */
+import { scopedStorage } from "./storageScope.js";
 
-/* Orientacni mesicni limity v CZK pro ceskeho freelancera. Individualni,
-   zatim hardcoded jako WIP limits - settings pridej pozdeji. Klice jsou
-   malymi pismeny, kategorie plateb se normalizuji. */
+/* Per-user storage klic pro sparse prepisy rozpoctu a udalost zmeny,
+   na kterou reaguje nastaveni i wiring v Insights. */
+export const BUDGET_STORAGE_KEY = "papayai-budgets-v1";
+export const BUDGETS_EVENT = "papayai-budgets-change";
+
+/* Horni mez jednoho mesicniho limitu - max 7 cislic v CZK, vic je preklep. */
+export const MAX_BUDGET_LIMIT = 9999999;
+
+/* Orientacni mesicni limity v CZK pro ceskeho freelancera. Individualni
+   prepisy se ukladaji v Settings; klice jsou malymi pismeny, kategorie
+   plateb se normalizuji. */
 export const DEFAULT_BUDGETS = {
   software: 2000,
   hardware: 8000,
@@ -101,4 +112,138 @@ export function budgetStatus(payments, options) {
     overBudgetCount,
     worstCategory: worstUtilization > 0 ? worstCategory : null,
   };
+}
+
+/* ---------- persist vlastnich rozpoctu (sparse prepisy defaultu) ---------- */
+
+function resolveStorage(explicitStorage) {
+  if (explicitStorage) return explicitStorage;
+  try {
+    return typeof localStorage !== "undefined" ? localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+function emitBudgetsChange(merged, explicitTarget) {
+  const target = explicitTarget || (typeof window !== "undefined" ? window : null);
+  if (!target || typeof target.dispatchEvent !== "function") return;
+  try {
+    const evt =
+      typeof CustomEvent === "function"
+        ? new CustomEvent(BUDGETS_EVENT, { detail: merged })
+        : { type: BUDGETS_EVENT, detail: merged };
+    target.dispatchEvent(evt);
+  } catch {
+    /* prostredi bez Event konstruktoru - persist probehl i tak */
+  }
+}
+
+/* Validace a normalizace jednoho mesicniho limitu: cele cislo v CZK,
+   0 az MAX_BUDGET_LIMIT. Cokoli jineho (NaN, zaporne, nekonecno, prazdny
+   retezec, presah) vraci null - takova hodnota se nikdy neuklada. */
+export function normalizeBudgetValue(raw) {
+  if (raw === null || raw === undefined) return null;
+  const text = String(raw).trim();
+  if (text === "") return null;
+  const n = Number(text);
+  if (!Number.isFinite(n) || n < 0 || n > MAX_BUDGET_LIMIT) return null;
+  return Math.round(n);
+}
+
+/* Ocisti sparse mapu prepisu: jen zname kategorie z DEFAULT_BUDGETS,
+   jen validni hodnoty, hodnoty shodne s defaultem se zahazuji - sparse
+   princip rika, ze prepis je jen skutecna odchylka. */
+function cleanOverrides(input) {
+  const out = {};
+  if (!input || typeof input !== "object") return out;
+  for (const key of Object.keys(DEFAULT_BUDGETS)) {
+    if (!(key in input)) continue;
+    const value = normalizeBudgetValue(input[key]);
+    if (value === null) continue;
+    if (value === DEFAULT_BUDGETS[key]) continue;
+    out[key] = value;
+  }
+  return out;
+}
+
+/* Cte sparse prepisy z per-user localStorage. Poskozeny JSON, nezname
+   kategorie i nevalidni hodnoty se tise zahazuji. */
+export function readBudgetOverrides(userId, explicitStorage) {
+  const storage = scopedStorage(resolveStorage(explicitStorage), userId);
+  if (!storage || typeof storage.getItem !== "function") return {};
+  try {
+    const raw = storage.getItem(BUDGET_STORAGE_KEY);
+    if (!raw) return {};
+    return cleanOverrides(JSON.parse(raw));
+  } catch {
+    return {};
+  }
+}
+
+/* Merzovane rozpocty pro vypocet: defaulty + validni prepisy. Vraci
+   plnou mapu vsech kategorii, primy vstup pro budgetStatus. */
+export function readBudgets(userId, explicitStorage) {
+  return { ...DEFAULT_BUDGETS, ...readBudgetOverrides(userId, explicitStorage) };
+}
+
+/* Zapis kompletni sady prepisu najednou (formular v Settings odesila
+   vsechny kategorie). Uklada se jen ocisteny sparse tvar; zapisuje se
+   i prazdny objekt, aby se drivejsi prepisy smazaly. Vraci merged
+   rozpocty po zapisu. */
+export function writeBudgetOverrides(overrides, userId, explicitStorage, explicitTarget) {
+  const storage = scopedStorage(resolveStorage(explicitStorage), userId);
+  const clean = cleanOverrides(overrides);
+  if (storage && typeof storage.setItem === "function") {
+    try {
+      storage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(clean));
+    } catch {
+      /* soukromy rezim - zustane jen v pameti tabu */
+    }
+  }
+  const merged = { ...DEFAULT_BUDGETS, ...clean };
+  emitBudgetsChange(merged, explicitTarget);
+  return merged;
+}
+
+/* Transakcni zapis jedne kategorie: nejdriv se prectou cerstve prepisy,
+   mutace se aplikuje a zapise zpet - vzdalene zmeny jine kategorie se
+   nemazou (stejny duvod jako merge-on-write v central store). Hodnota
+   null/undefined znamena reset kategorie na default. Neznamou kategorii
+   ci nevalidni hodnotu ignoruje a vraci aktualni merged stav. */
+export function writeBudgetOverride(category, rawValue, userId, explicitStorage, explicitTarget) {
+  const cat = String(category || "").trim().toLowerCase();
+  if (!(cat in DEFAULT_BUDGETS)) {
+    return readBudgets(userId, explicitStorage);
+  }
+  const current = readBudgetOverrides(userId, explicitStorage);
+  if (rawValue === null || rawValue === undefined) {
+    delete current[cat];
+  } else {
+    const value = normalizeBudgetValue(rawValue);
+    if (value === null) {
+      return { ...DEFAULT_BUDGETS, ...current };
+    }
+    if (value === DEFAULT_BUDGETS[cat]) {
+      delete current[cat];
+    } else {
+      current[cat] = value;
+    }
+  }
+  return writeBudgetOverrides(current, userId, explicitStorage, explicitTarget);
+}
+
+/* Reset vsech prepisu - kategorie se vrati na defaultni limity. */
+export function resetBudgetOverrides(userId, explicitStorage, explicitTarget) {
+  const storage = scopedStorage(resolveStorage(explicitStorage), userId);
+  if (storage && typeof storage.removeItem === "function") {
+    try {
+      storage.removeItem(BUDGET_STORAGE_KEY);
+    } catch {
+      /* soukromy rezim */
+    }
+  }
+  const merged = { ...DEFAULT_BUDGETS };
+  emitBudgetsChange(merged, explicitTarget);
+  return merged;
 }

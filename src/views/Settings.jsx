@@ -26,6 +26,7 @@ import { localDate, validateWorkspaceBackup } from "../data/records";
 import { getSupabase } from "../data/client";
 import { fetchServerIds } from "../data/supabaseSync";
 import AppearanceStudio from "../components/AppearanceStudio";
+import BudgetsPanel from "../components/BudgetsPanel";
 import CompanyProfileCard from "../components/CompanyProfileCard";
 import Card from "../components/Card";
 import SupabaseCloudPanel from "../components/SupabaseCloudPanel";
@@ -286,6 +287,10 @@ export default function Settings() {
       <AppearanceStudio />
 
       <CompanyProfileCard />
+
+      {/* Rozpocty kategorii jsou financni preferencni konfigurace -
+          patri mezi konfiguracni karty nad datove a sync sekce. */}
+      <BudgetsPanel />
 
       <section className="app-section" aria-labelledby="backup-heading">
         <div className="app-section-head">
