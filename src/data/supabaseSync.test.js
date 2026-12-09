@@ -1375,3 +1375,52 @@ test("planBackfillEntries: idempotence - druhy pruchod po flushi nenajde nic nov
   ]);
   assert.equal(third.length, 0);
 });
+
+test("leads: round-trip toDbRow/fromDbRow zachova kanonicke hodnoty", () => {
+  const lead = {
+    id: "l1",
+    jmeno: "Jan Novak",
+    firma: "Acme sro",
+    role: "CEO",
+    kontakt: "jan@acme.cz",
+    stav: "meeting",
+    hodnota: 48000,
+    zdroj: "LinkedIn",
+    poznamka: "schuzka v lednu",
+    data: { nextContactAt: "2027-01-10", custom: "x" },
+    zmeneno: "2026-12-09T10:00:00.000Z",
+  };
+  const db = toDbRow("leads", lead);
+  assert.equal(db.data.stav, "meeting");
+  assert.equal(db.data.jmeno, "Jan Novak");
+  assert.equal(db.data.hodnota, 48000);
+  assert.equal(db.data.nextContactAt, "2027-01-10", "volitelna data klice preziji");
+  const back = fromDbRow("leads", db);
+  assert.equal(back.jmeno, "Jan Novak");
+  assert.equal(back.stav, "meeting");
+  assert.equal(back.hodnota, 48000);
+  assert.equal(back.firma, "Acme sro");
+  assert.equal(back.zmeneno, "2026-12-09T10:00:00.000Z");
+});
+
+test("leads: neplatny stav a zaporna hodnota se normalizuji", () => {
+  const db = toDbRow("leads", { id: "l2", jmeno: "X", stav: "nesmysl", hodnota: -50 });
+  assert.equal(db.data.stav, "new");
+  assert.equal(db.data.hodnota, 0);
+});
+
+test("outbox: li_leads mirror se nikdy nezafrontuje (issue #66)", () => {
+  /* Backfill i import zalohy vidi v leads kolekci read-only kopie li_leads
+     radku. Kdyby se dostaly do outboxu, duplikovala by se data na serveru. */
+  const liRow = {
+    id: "li-42",
+    jmeno: "Pipeline Osoba",
+    stav: "contacted",
+    data: { sourceTable: "li_leads", stage: "MSG1" },
+  };
+  const box = enqueueOutbox([], { collection: "leads", id: "li-42", op: "update", record: liRow });
+  assert.equal(box.length, 0, "li-sourced radek se zahodi");
+  const userLead = { id: "u-1", jmeno: "Rucni lead", stav: "new", data: {} };
+  const box2 = enqueueOutbox([], { collection: "leads", id: "u-1", op: "create", record: userLead });
+  assert.equal(box2.length, 1, "uzivatelsky lead projde");
+});

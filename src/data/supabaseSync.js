@@ -2,7 +2,7 @@
    plus odolna offline Outbox fronta s topologickym poradim cizich klicu.
    Cisty modul bez Reactu a DOM, testovatelny primo pres node --test. */
 
-import { mapLiLeadToLead } from "./growth.js";
+import { LEAD_STATUSES, mapLiLeadToLead, shouldBlockLeadMutation } from "./growth.js";
 
 const OUTBOX_KEY = "papayai-outbox-v1";
 
@@ -19,6 +19,7 @@ export const SYNC_TABLES = {
   proposals: "nabidky",
   contracts: "smlouvy",
   contacts: "kontakty",
+  leads: "leady",
 };
 
 export const SYNC_ORDER = [
@@ -34,6 +35,7 @@ export const SYNC_ORDER = [
   "proposals",
   "contracts",
   "contacts",
+  "leads",
 ];
 
 function str(value) {
@@ -433,6 +435,26 @@ export function toDbRow(collection, record, options = {}) {
       data: baseData,
     };
   }
+  if (collection === "leads") {
+    /* Tabulka leady je cisty JSONB mirror (jako nabidky): kanonicke hodnoty
+       normalizovane primo v data, zadne extra sloupce krome kdo. */
+    const stavRaw = str(r.stav ?? baseData.stav ?? "new").toLowerCase();
+    baseData.stav = LEAD_STATUSES.includes(stavRaw) ? stavRaw : "new";
+    baseData.jmeno = str(r.jmeno ?? baseData.jmeno);
+    const hodnotaRaw = Number(r.hodnota ?? baseData.hodnota ?? 0);
+    baseData.hodnota = Number.isFinite(hodnotaRaw) && hodnotaRaw >= 0 ? hodnotaRaw : 0;
+    for (const key of ["firma", "role", "kontakt", "zdroj", "poznamka"]) {
+      const v = textOrNull(r[key] ?? baseData[key]);
+      if (v !== null) baseData[key] = v;
+      else delete baseData[key];
+    }
+    return {
+      ...baseMeta,
+      kdo: strOrEmpty(r.kdo),
+      data: baseData,
+    };
+  }
+
   if (collection === "contacts") {
     const klient = fkOrNull(r.klient, known.clients) || textOrNull(r.klient ?? baseData.klient);
     baseData.role = textOrNull(r.role ?? baseData.role);
@@ -630,6 +652,26 @@ export function fromDbRow(collection, row) {
     };
   }
 
+  if (collection === "leads") {
+    const stavRaw = str(row.stav ?? data.stav ?? "new").toLowerCase();
+    data.stav = LEAD_STATUSES.includes(stavRaw) ? stavRaw : "new";
+    data.jmeno = str(row.jmeno ?? data.jmeno);
+    const hodnotaRaw = Number(row.hodnota ?? data.hodnota ?? 0);
+    data.hodnota = Number.isFinite(hodnotaRaw) && hodnotaRaw >= 0 ? hodnotaRaw : 0;
+    return {
+      ...row,
+      jmeno: data.jmeno,
+      stav: data.stav,
+      hodnota: data.hodnota,
+      firma: textOrNull(row.firma ?? data.firma),
+      role: textOrNull(row.role ?? data.role),
+      kontakt: textOrNull(row.kontakt ?? data.kontakt),
+      zdroj: textOrNull(row.zdroj ?? data.zdroj),
+      poznamka: textOrNull(row.poznamka ?? data.poznamka),
+      data,
+    };
+  }
+
   if (collection === "contacts") {
     const klient = textOrNull(row.klient ?? data.klient);
     if (klient !== null) data.klient = klient;
@@ -704,6 +746,13 @@ export function writeOutbox(outbox, storage = defaultStorage()) {
 export function enqueueOutbox(outbox, entry, now = new Date()) {
   const list = Array.isArray(outbox) ? [...outbox] : [];
   if (!entry || !entry.collection || !entry.id || !SYNC_TABLES[entry.collection]) {
+    return list;
+  }
+  /* li_leads radky jsou read-only mirror externi pipeline - zadna cesta
+     (backfill, import zalohy, budouci ui) je nesmi dostat na server do
+     leady, jinak by se duplikovala data, ktera uz na serveru jsou. Tohle
+     je jediny choke point, kterym prochazi vsechny outbox vstupy. */
+  if (shouldBlockLeadMutation(entry.collection, entry.record)) {
     return list;
   }
   const collection = entry.collection;

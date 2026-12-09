@@ -418,7 +418,10 @@ export function StoreProvider({ children }) {
           });
         }
         if (pulledLeads && pulledLeads.ok && Array.isArray(pulledLeads.leads)) {
-          next.leads = mergeCollection(mirror.leads, pulledLeads.leads);
+          /* Base je next.leads (vysledek workspace sync merge), ne mirror:
+             jinak by se zahodily leady syncnute z jineho zarizeni, ktere
+             v lokalnim mirroru jeste nejsou (issue #66 integrace). */
+          next.leads = mergeCollection(next.leads, pulledLeads.leads);
         }
         ulozitOdolne(next, false, userId, requestEpoch);
         setData((prev) => {
