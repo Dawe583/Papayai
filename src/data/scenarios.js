@@ -268,14 +268,33 @@ export function buildAttentionFeed(input = {}) {
   const todayStr = parseUtcDate(opts.today) ? String(opts.today).slice(0, 10) : localDate();
   const items = [];
 
-  /* 1. Prosle terminy a terminy dnes */
+  /* 1. Prosle terminy, terminy dnes a blizici se terminy (okno 7 dni -
+     vetne zakonnych danovych, ktere taxCalendarSync vlije do kolekce:
+     OSSZ/VZP zalohy a priznani bez proaktivniho varovani snadno ujedou). */
   for (const d of aktivni(opts.deadlines)) {
     if (d.hotovo) continue;
     const due = text(pole(d, "deadline", "termin")).slice(0, 10);
     if (!due || !parseUtcDate(due)) continue;
 
     const daysOverdue = diffCalendarDays(due, todayStr);
-    if (daysOverdue === null || daysOverdue < 0) continue;
+    if (daysOverdue === null) continue;
+    if (daysOverdue < 0) {
+      /* Due-soon okno 1-7 dni - dal je zanedbatelny signal/noise tradeoff. */
+      const daysUntil = -daysOverdue;
+      if (daysUntil > 7) continue;
+      const titleSoon = text(pole(d, "text", "nazev", "title", "ukol")).trim() || "Untitled deadline";
+      items.push({
+        id: "deadline-soon-" + String(d.id || titleSoon + due),
+        type: "deadline_due_soon",
+        severity: daysUntil <= 2 ? "high" : "medium",
+        title: titleSoon,
+        detail: "due in " + daysUntil + "d (" + due + ")",
+        date: due,
+        route: "tasks",
+        intent: { type: "openTask", taskId: d.id },
+      });
+      continue;
+    }
 
     const title = text(pole(d, "text", "nazev", "title", "ukol")).trim() || "Untitled deadline";
     if (daysOverdue > 0) {

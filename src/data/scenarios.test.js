@@ -146,13 +146,16 @@ test("buildAttentionFeed: sestavi a seradi upozorneni podle nalhavosti vcetne tr
     ],
   });
 
-  assert.equal(feed.length, 5);
+  /* 6 polozek: 5 puvodnich + deadline d3 (6 dni dopredu) v due-soon oknu.
+     inv3 (6 dni) je mimo invoice due-soon okno 0-5 dni - zadna polozka navic. */
+  assert.equal(feed.length, 6);
   assert.equal(feed[0].severity, "high");
   assert.equal(feed[1].severity, "high");
 
   const types = new Set(feed.map((item) => item.type));
   assert.ok(types.has("deadline_overdue"));
   assert.ok(types.has("deadline_today"));
+  assert.ok(types.has("deadline_due_soon"));
   assert.ok(types.has("invoice_overdue"));
   assert.ok(types.has("promise_overdue"));
   assert.ok(types.has("market_alert"));
@@ -309,4 +312,22 @@ test("buildAttentionFeed: VAT threshold watchdog - warning/high podle blizkosti 
   const low = [mk("p4", 500000, "2026-08-10")];
   const feedLow = buildAttentionFeed({ ...base, payments: low }, { today: "2026-12-10" });
   assert.equal(feedLow.filter((it) => it.type === "vat_threshold").length, 0);
+});
+
+test("buildAttentionFeed: deadline due-soon okno 1-7 dni, severity 2d prah", () => {
+  const feed = buildAttentionFeed({
+    deadlines: [
+      { id: "d-tight", text: "Zitra", deadline: "2026-12-11", hotovo: false },
+      { id: "d-week", text: "Za tyden", deadline: "2026-12-17", hotovo: false },
+      { id: "d-far", text: "Daleko", deadline: "2026-12-25", hotovo: false },
+    ],
+    invoices: [], promises: [], payments: [], jobs: [],
+  }, { today: "2026-12-10" });
+  const soon = feed.filter((it) => it.type === "deadline_due_soon");
+  assert.equal(soon.length, 2, "1-7 dni, ne dal");
+  const tight = soon.find((it) => it.title === "Zitra");
+  const week = soon.find((it) => it.title === "Za tyden");
+  assert.equal(tight.severity, "high", "1 den = high");
+  assert.equal(week.severity, "medium", "7 dni = medium");
+  assert.deepEqual(tight.intent, { type: "openTask", taskId: "d-tight" });
 });
