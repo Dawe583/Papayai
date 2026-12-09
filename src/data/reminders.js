@@ -107,9 +107,11 @@ export function extractEmail(kontakt) {
 }
 
 /* E-mail klienta pro fakturacni akce. Kontaktni osoby (kolekce contacts,
-   tabulka kontakty) maji prednost pred legacy plaintext kontaktem: osoba je
-   strukturovany zaznam s polem mail, zatimco kontakt je volny text. Smazane
-   osoby a osoby bez mailu se preskakuji; jineho klienta se necte. */
+   tabulka kontakty) maji prednost: osoba je strukturovany zaznam s polem
+   mail. Pak plaintext kontakt (volny text, muze obsahovat vypsany e-mail)
+   a nakonec strukturovana pole email/mail - ta nese napr. demo data, CSV
+   importy a starsi zaznamy. Smazane osoby a osoby bez mailu se preskakuji;
+   jineho klienta se necte. */
 export function resolveClientEmail(client, contacts) {
   if (!client || !client.id) return null;
   const list = Array.isArray(contacts) ? contacts : [];
@@ -119,7 +121,12 @@ export function resolveClientEmail(client, contacts) {
     const mail = extractEmail(osoba.mail);
     if (mail) return mail;
   }
-  return extractEmail(client.kontakt);
+  return (
+    extractEmail(client.kontakt) ||
+    extractEmail(client.email || client.mail) ||
+    extractEmail(client.data && (client.data.email || client.data.mail)) ||
+    null
+  );
 }
 
 /* D110 A3b: odeslani faktury klientovi e-mailem (ne upominka - prvni doruceni).

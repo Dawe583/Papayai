@@ -8,7 +8,7 @@ import { invoiceEffectiveAmount } from "./finance.js";
 import { invoiceRemainingInOwnCurrency } from "./bankReconciliation.js";
 import { amountInCzk, normalizeInvoiceCurrency } from "./invoiceCurrency.js";
 import { diffCalendarDays, jeKalendarniDatum, parseUtcDate } from "./financeCore.js";
-import { reminderEscalationLevel, resolveClientEmail, extractEmail } from "./reminders.js";
+import { reminderEscalationLevel, resolveClientEmail } from "./reminders.js";
 
 function seznam(arr) {
   return Array.isArray(arr) ? arr : [];
@@ -186,10 +186,9 @@ export function buildCollectionsQueue(
         ? clientById.get(String(clientId)) || null
         : null;
     const clientName = client ? text(client.jmeno || client.name || client.id) : "";
-    const clientEmail =
-      resolveClientEmail(client, liveContacts) ||
-      extractEmail(client && (client.email || (client.data && client.data.email))) ||
-      null;
+    /* resolveClientEmail uz samo pokryva kontaktni osoby, plaintext kontakt
+       i strukturovana email/mail pole - zadny dalsi fallback netreba. */
+    const clientEmail = resolveClientEmail(client, liveContacts) || null;
 
     const escInvoice = inv.splatnost === due ? inv : { ...inv, splatnost: due };
     const escalation = reminderEscalationLevel(escInvoice, liveActivities, { today });

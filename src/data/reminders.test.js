@@ -105,6 +105,28 @@ test("resolveClientEmail: kontaktni osoba ma prednost pred plaintext kontaktem",
   assert.equal(resolveClientEmail(client, bezMailu), "legacy@spad.cz", "kontakt bez mailu se preskoci");
 });
 
+/* Regresni test vlny 2026-12-09: demo klienti (a CSV importy) nesou e-mail
+   ve strukturovanem poli email/mail, plaintext kontakt drzi jen jmeno osoby.
+   Bez fallbacku na tato pole hlasil Remind "Client has no email" navzdory
+   tomu, ze e-mail v zaznamu klienta existoval. */
+test("resolveClientEmail: fallback na strukturovana email/mail pole klienta", () => {
+  // Demo-data tvar: kontakt je jen jmeno osoby, email je extra pole.
+  const demoClient = { id: "k2", kontakt: "Ing. Petr Ates", email: "invoices@ateso.example" };
+  assert.equal(resolveClientEmail(demoClient, []), "invoices@ateso.example");
+  // Vnorene data.email (starsi zaznamy a importy).
+  const legacy = { id: "k3", kontakt: "Jana", data: { email: "jana@firma.example" } };
+  assert.equal(resolveClientEmail(legacy, []), "jana@firma.example");
+  // Plaintext kontakt s vypsanym e-mailem ma prednost pred polem email
+  // (aktualni uzivatelsky zapis v detailu klienta).
+  const both = { id: "k4", kontakt: "Petr, petr@aktualni.cz", email: "stary@import.cz" };
+  assert.equal(resolveClientEmail(both, []), "petr@aktualni.cz");
+  // Kontaktni osoba porad vyhrava nad vsemi poli klienta.
+  const osoby = [{ klient: "k4", jmeno: "Sekretariat", mail: "podatelna@firma.cz" }];
+  assert.equal(resolveClientEmail(both, osoby), "podatelna@firma.cz");
+  // Klient bez jakehokoliv e-mailu vraci null.
+  assert.equal(resolveClientEmail({ id: "k5", kontakt: "Jen jmeno" }, []), null);
+});
+
 test("buildSendInvoiceEmail: share link se vlozi do tela mailu", () => {
   const mail = buildSendInvoiceEmail(
     { cislo: "2026-007", castka: 12500, splatnost: "2026-11-15", data: { mena: "CZK" } },
