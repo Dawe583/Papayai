@@ -1835,3 +1835,45 @@
 
 /* Merge dialog: vyber keep klienta - dva radky s radio, aktivni zvyraznen,
 
+   fate znacka (kept/removed) je na prave strane. */
+.merge-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.merge-pick__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+}
+
+.merge-pick__row.is-active {
+  border-color: var(--accent-border, var(--accent));
+}
+
+.merge-pick__row input[type="radio"] {
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+
+.merge-pick__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.merge-pick__fate {
+  flex-shrink: 0;
+}
+
+.merge-pick__fate.is-drop {
+  color: var(--error, var(--danger));
+}

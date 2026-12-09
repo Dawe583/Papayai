@@ -1,8 +1,9 @@
 /* D87/D96 - Insights/Trends obrazovka inspirovana Apple a Whoop/Fomo. Vsechna cisla
    vychazeji vyhradne ze store.data, zadna vymyslena hodnota. UI anglicky,
    komentare cesky bez diakritiky, v souboru jsou jen ASCII znaky. */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import Button from "../components/ui/Button";
+import { Dialog, DialogActions, DialogContent, DialogTitle } from "../components/ui/Dialog";
 import { AlertTriangle, BarChart3, Clock, Compass, FileText, Landmark, TrendingUp } from "lucide-react";
 import { useStore } from "../data/store";
 import { vendorSpendAnalysis } from "../data/vendorIntel.js";
@@ -10,11 +11,11 @@ import { mrrAnalysis } from "../data/mrr.js";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
 import { cisloFaze } from "../data/financeCore";
-import { TAX_RESERVE_MODES, agingExportCSV, cashConversionCycle, clientAgingAcceleration, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, invoiceAging, seasonalIncomeAnalysis, currencyExposureAnalysis, duplicateClientCandidates, clientOnboardingAudit, depositReconciliationReport } from "../data/finance";
+import { TAX_RESERVE_MODES, agingExportCSV, cashConversionCycle, clientAgingAcceleration, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, invoiceAging, seasonalIncomeAnalysis, currencyExposureAnalysis, duplicateClientCandidates, clientOnboardingAudit, depositReconciliationReport, mergeClients, clientLinkCounts } from "../data/finance";
 import { downloadText } from "../data/export";
 import { numberingGaps } from "../data/invoiceNumbering";
 import { clientMargins, deductibleExpenseSummary } from "../data/costMargins";
-import { DEFAULT_BUDGETS, budgetStatus } from "../data/budgets";
+import { budgetStatus, readBudgets, BUDGETS_EVENT } from "../data/budgets";
 import { amountInCzk } from "../data/invoiceCurrency";
 import { jobsRoiSummary } from "../data/timeRoi";
 import { phaseProfitAnalysis } from "../data/phaseProfit";
@@ -199,9 +200,12 @@ export default function Insights() {
 }
 
 function InsightsForUser({ userId }) {
-  const { data, notify, updateRecord } = useStore();
+  const { data, notify, updateRecord, removeRecord } = useStore();
   const [taxMode, setTaxMode] = useState(() => nactenyDanovyRezim(userId));
   const [reportOpen, setReportOpen] = useState(false);
+  /* Merge duplicitnich klientu: kandidat z duplicateClientCandidates, pro
+     nehoz bezi potvrzovaci dialog. null = dialog zavreny. */
+  const [mergePair, setMergePair] = useState(null);
   /* Vlna 19: index priloh z vaultu pro audit pokryti doklady. Vault je async
      (IndexedDB), proto se nacte jednou v effectu a preda jako
      Map entityKey -> count. Klic je "payment:<id>". */
@@ -275,6 +279,25 @@ function InsightsForUser({ userId }) {
     updateRecord("payments", row.id, { data: nextData });
     if (typeof notify === "function") notify("Payment unlinked from the missing invoice.", "success");
   };
+  /* Merge duplicitnich klientu: plan z mergeClients je cisty seznam zmen,
+     tady se aplikuje pres standardni store API. Vedlejsi zapisy jsou silent,
+     at je jeden summary toast misto desitek "saved" hlasek. Drop klient
+     konci tombstone (removeRecord), keep dostane doplnena prazdna pole. */
+  const runClientMerge = (keepId, dropId) => {
+    const plan = mergeClients(keepId, dropId, data || {});
+    if (!plan) {
+      if (typeof notify === "function") notify("Merge failed - the client no longer exists.", "error");
+      return;
+    }
+    if (plan.clientPatch) updateRecord("clients", plan.keepId, plan.clientPatch, { silent: true });
+    for (const u of plan.updates) updateRecord(u.collection, u.id, u.patch, { silent: true });
+    removeRecord("clients", plan.dropId, { silent: true });
+    setMergePair(null);
+    if (typeof notify === "function") {
+      const n = plan.relinkedCount;
+      notify("Clients merged - " + n + (n === 1 ? " record" : " records") + " relinked.", "success");
+    }
+  };
   const fmtCzk = (n) => money(n, "CZK");
   /* Vlna 19: audit pokryti doklady - danova kontrola vyzaduje doklad ke
      kazdemu vydaji. Zobrazuje se jen kdyz nejaky doklad chybi. Index null
@@ -345,11 +368,25 @@ function InsightsForUser({ userId }) {
 
   /* Vlna 22: rocni report uznatelnosti nakladu pro danove priznani - per
      kategorie, mesicni rozpad pro ucetni a top neuznatelne polozky. */
+  /* Custom rozpocty ze Settings (BudgetsPanel): readBudgets mergeje sparse
+     prepisy z localStorage nad defaulty. Posluchac BUDGETS_EVENT/storage
+     invaliduje memo, aby se zmena projevila bez reloadu stranky. */
+  const [budgetsVer, setBudgetsVer] = useState(0);
+  useEffect(() => {
+    const bump = () => setBudgetsVer((v) => v + 1);
+    window.addEventListener(BUDGETS_EVENT, bump);
+    window.addEventListener("storage", bump);
+    return () => {
+      window.removeEventListener(BUDGETS_EVENT, bump);
+      window.removeEventListener("storage", bump);
+    };
+  }, []);
   const rozpocty = useMemo(() => {
     const mesic = localDate().slice(0, 7);
     const mesicni = platby.filter((p) => datum(p).slice(0, 7) === mesic);
-    return budgetStatus(mesicni, { budgets: DEFAULT_BUDGETS, today: new Date() });
-  }, [platby]);
+    return budgetStatus(mesicni, { budgets: readBudgets(userId), today: new Date() });
+    // budgetsVer schvalne v deps - readBudgets cte z localStorage mimo React
+  }, [platby, userId, budgetsVer]);
   /* Leaderboard platebni discipliny: kdo plati nejpomaleji. */
   const velocityRanking = useMemo(
     () => clientsVelocityRanking(klienti, faktury),
@@ -539,7 +576,7 @@ function InsightsForUser({ userId }) {
                       {cat} {v.utilization}%{v.status === "over" ? " (over)" : ""}
                     </span>
                   ))}
-                {" - default limits, custom budgets in settings later"}
+                {" - custom limits in Settings"}
               </span>
             ) : null}
           </div>
@@ -1080,24 +1117,30 @@ function InsightsForUser({ userId }) {
                     </div>
                   ) : null}
                   {duplikatiKlientu.length > 0 ? (
-                    <div
-                      className="app-list-item"
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => { window.location.hash = "#clients"; }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          window.location.hash = "#clients";
-                        }
-                      }}
-                    >
+                    <div className="app-list-item">
                       <div className="app-list-main">
                         <span className="app-label">Duplicate client candidates</span>
                         <span className="app-kpi-hint">
-                          {duplikatiKlientu.map((g) => g.names.join(" / ") + " (" + g.reason + ")").join("; ")}
-                          {" - consider merging to keep CRM history clean"}
+                          {duplikatiKlientu.length} possible
+                          {duplikatiKlientu.length === 1 ? " duplicate" : " duplicates"}
+                          {" - merge relinks all history onto one client"}
                         </span>
+                        <div className="integrity-repairs">
+                          {duplikatiKlientu.map((g) => (
+                            <div key={g.ids.join("|")} className="integrity-repair-row">
+                              <span className="app-kpi-hint">
+                                {g.names.join(" / ") + " (" + g.reason + ")"}
+                              </span>
+                              <button
+                                type="button"
+                                className="record-action"
+                                onClick={() => setMergePair(g)}
+                              >
+                                Merge
+                              </button>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   ) : null}
@@ -1440,6 +1483,140 @@ function InsightsForUser({ userId }) {
           onClose={() => setReportOpen(false)}
         />
       ) : null}
+      {mergePair ? (
+        <MergeClientsDialog
+          pair={mergePair}
+          clients={seznam(data && data.clients)}
+          collections={data || {}}
+          onMerge={runClientMerge}
+          onClose={() => setMergePair(null)}
+        />
+      ) : null}
     </div>
+  );
+}
+
+/* Pocet vazeb citelne pro merge dialog: "2 jobs, 1 invoice". Genericky
+   plural -y -> -ies, jinak +s. Bez vazeb se rekne explicitne, at je zrejme,
+   ze merge klienta s nulou historii je bezpecny. */
+function linkBreakdownText(counts) {
+  const labels = {
+    jobs: "job",
+    invoices: "invoice",
+    payments: "payment",
+    activities: "activity",
+    contacts: "contact",
+    promises: "promise",
+    contracts: "contract",
+    proposals: "proposal",
+    leads: "lead",
+    notes: "note",
+    deadlines: "deadline",
+    subscriptions: "subscription",
+  };
+  const parts = [];
+  for (const [col, n] of Object.entries((counts && counts.byCollection) || {})) {
+    const base = labels[col] || col.replace(/s$/, "");
+    const plural = n === 1 ? base : base.endsWith("y") ? base.slice(0, -1) + "ies" : base + "s";
+    parts.push(n + " " + plural);
+  }
+  return parts.length > 0 ? parts.join(", ") : "no linked records";
+}
+
+/* Merge duplicitnich klientu - potvrzovaci dialog. Uzivatel vybere, ktery
+   klient zustava (keep), druhy se tombstone smaze a vsechny jeho vazby
+   (zakazky, faktury, platby, aktivity, kontakty) se prelinkuji na keep.
+   Vychozi keep je klient s vice vazbami - min zaznamu se prelinkovava.
+   Prazdna pole keep se doplni z drop (ico/dic/web...), viz mergeClients. */
+function MergeClientsDialog({ pair, clients, collections, onMerge, onClose }) {
+  const groupName = useId();
+  const idA = pair && pair.ids ? pair.ids[0] : null;
+  const idB = pair && pair.ids ? pair.ids[1] : null;
+  const clientA = clients.find((c) => c && !c.smazano && String(c.id) === String(idA)) || null;
+  const clientB = clients.find((c) => c && !c.smazano && String(c.id) === String(idB)) || null;
+  const countsA = useMemo(() => clientLinkCounts(idA, collections), [idA, collections]);
+  const countsB = useMemo(() => clientLinkCounts(idB, collections), [idB, collections]);
+  const [keepId, setKeepId] = useState(() => (countsA.total >= countsB.total ? idA : idB));
+  /* Zivy nahled planu: presny pocet prelinkovanych zaznamu pro potvrzovaci
+     text. Cista funkce nad malymi daty, prepocet pri zmene vyberu je levny. */
+  const dropId = String(keepId) === String(idA) ? idB : idA;
+  const plan = useMemo(
+    () => (clientA && clientB ? mergeClients(keepId, dropId, collections) : null),
+    [keepId, dropId, collections, clientA, clientB]
+  );
+
+  if (!clientA || !clientB) {
+    return (
+      <Dialog open onClose={onClose} maxWidth="sm" fullWidth aria-labelledby="merge-clients-title">
+        <DialogTitle id="merge-clients-title">Merge clients</DialogTitle>
+        <DialogContent>
+          <p className="app-kpi-hint">One of the clients no longer exists - the list has been refreshed.</p>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={onClose}>Close</Button>
+        </DialogActions>
+      </Dialog>
+    );
+  }
+
+  const jmenoA = clientA.jmeno || clientA.name || "Unnamed client";
+  const jmenoB = clientB.jmeno || clientB.name || "Unnamed client";
+  const keepName = String(keepId) === String(idA) ? jmenoA : jmenoB;
+  const dropName = String(keepId) === String(idA) ? jmenoB : jmenoA;
+  const relinked = plan ? plan.relinkedCount : 0;
+
+  const row = (client, id, name, counts) => {
+    const active = String(keepId) === String(id);
+    return (
+      <label className={"merge-pick__row" + (active ? " is-active" : "")}>
+        <input
+          type="radio"
+          name={groupName}
+          checked={active}
+          onChange={() => setKeepId(id)}
+        />
+        <span className="merge-pick__main">
+          <span className="app-label">{name}</span>
+          <span className="app-kpi-hint">{linkBreakdownText(counts)}</span>
+        </span>
+        <span className={"app-kpi-hint merge-pick__fate" + (active ? "" : " is-drop")}>
+          {active ? "kept" : "removed"}
+        </span>
+      </label>
+    );
+  };
+
+  return (
+    <Dialog open onClose={onClose} maxWidth="sm" fullWidth aria-labelledby="merge-clients-title">
+      <DialogTitle id="merge-clients-title">Merge clients</DialogTitle>
+      <DialogContent>
+        <p className="app-kpi-hint">
+          Pick the client to keep. All jobs, invoices, payments, activities and contacts of the
+          removed client are relinked onto it; empty details (ICO, DIC, web) fill in from the
+          removed client. This cannot be undone.
+        </p>
+        <div className="merge-pick" role="radiogroup" aria-label="Client to keep">
+          {row(clientA, idA, jmenoA, countsA)}
+          {row(clientB, idB, jmenoB, countsB)}
+        </div>
+        <p className="app-kpi-hint">
+          {relinked === 0
+            ? dropName + " has no linked records - only its details are merged into " + keepName + "."
+            : relinked +
+              (relinked === 1 ? " record" : " records") +
+              " will be relinked to " +
+              keepName +
+              " and " +
+              dropName +
+              " will be removed."}
+        </p>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Cancel</Button>
+        <Button variant="contained" onClick={() => onMerge(keepId, dropId)}>
+          Merge clients
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 }

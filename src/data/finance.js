@@ -1597,6 +1597,129 @@ export function duplicateClientCandidates(clients = []) {
   return pairs;
 }
 
+/* Prazdna hodnota pro merge strategii poli klienta - null/undefined/prazdny
+   retezec (i whitespace). Nula je platna hodnota (paymentTermDays 0). */
+function jePrazdnePole(value) {
+  if (value === null || value === undefined) return true;
+  if (typeof value === "string") return value.trim() === "";
+  return false;
+}
+
+/* Vazby zaznamu na klienta napric kolekcemi. Zdroj pravdy pro vyzkum
+   (cteni create/update cest ve store a formularech):
+   - top-level klient: jobs, invoices, promises, contracts, proposals,
+     activities, contacts a cast payments zapisuji cizi klic primo na radek
+   - data.klient: payments ho nese vnoreny, growth formulare (proposals,
+     contracts, promises) ho zrcadli do data
+   - data.convertedClientId: leads - ukazatel na klienta vznikleho konverzi,
+     pri merge musi ukazovat na prezivsiho, jinak revert konverze saha
+     na tombstone.
+   Rekord se pocita jednou, i kdyz referencuje obema cestami zaroven. */
+const KLIENT_NESTED_KEYS = ["klient", "convertedClientId"];
+
+function recordReferencesClient(rec, clientIdStr) {
+  if (!rec || rec.id == null || rec.smazano) return false;
+  if (rec.klient != null && String(rec.klient) === clientIdStr) return true;
+  const data = rec.data;
+  if (data && typeof data === "object") {
+    for (const key of KLIENT_NESTED_KEYS) {
+      if (data[key] != null && String(data[key]) === clientIdStr) return true;
+    }
+  }
+  return false;
+}
+
+/* Pocet vazeb klienta per kolekce - pro merge dialog, kde uzivatel vidi,
+   kolik historie ktery zaznam nese (keep vetsinou ten s vice vazbami).
+   Smazane zaznamy se nepocitaji. */
+export function clientLinkCounts(clientId, collections = {}) {
+  const idStr = String(clientId ?? "");
+  const byCollection = {};
+  let total = 0;
+  if (idStr === "") return { total, byCollection };
+  for (const [collection, rows] of Object.entries(collections || {})) {
+    if (collection === "clients" || !Array.isArray(rows)) continue;
+    let count = 0;
+    for (const rec of rows) {
+      if (recordReferencesClient(rec, idStr)) count += 1;
+    }
+    if (count > 0) {
+      byCollection[collection] = count;
+      total += count;
+    }
+  }
+  return { total, byCollection };
+}
+
+/* Merge duplicitnich klientu: cisty plan zmen, zadne mutace. Volajici
+   (Insights data-quality panel) plan aplikuje pres store updateRecord/
+   removeRecord. Vraci null pro neplatny pozadavek (stejne id, chybejici
+   klient). Jinak:
+   - clientPatch: patch keep klienta - neprazdne pole keep vyhrava, prazdne
+     se doplni z drop (top-level jmeno/kontakt/mesto/poznamka/name/email
+     a vsechny klice v data). Null kdyz neni co doplnovat.
+   - updates: seznam { collection, id, patch } pro kazdy zaznam
+     referencujici drop klienta - prelinkuje na keepId.
+   - relinkedCount: pocet prelinkovanych zaznamu (pro toast).
+   Drop klienta maze volajici tombstone flow (removeRecord) - plan nese
+   jen dropId. */
+export function mergeClients(keepId, dropId, collections = {}) {
+  const keepStr = String(keepId ?? "");
+  const dropStr = String(dropId ?? "");
+  /* Merge klienta sam se sebou je zakazany - znicil by zaznam bez efektu. */
+  if (keepStr === "" || dropStr === "" || keepStr === dropStr) return null;
+  const clients = Array.isArray(collections && collections.clients) ? collections.clients : [];
+  const keep = clients.find((c) => c && !c.smazano && String(c.id) === keepStr) || null;
+  const drop = clients.find((c) => c && !c.smazano && String(c.id) === dropStr) || null;
+  if (!keep || !drop) return null;
+
+  /* Pole klienta: keep vyhrava, prazdne doplni drop. */
+  const patch = {};
+  for (const key of ["jmeno", "kontakt", "mesto", "poznamka", "name", "email"]) {
+    if (jePrazdnePole(keep[key]) && !jePrazdnePole(drop[key])) patch[key] = drop[key];
+  }
+  const keepData = keep.data && typeof keep.data === "object" ? keep.data : {};
+  const dropData = drop.data && typeof drop.data === "object" ? drop.data : {};
+  const mergedData = { ...keepData };
+  let dataChanged = false;
+  for (const [key, value] of Object.entries(dropData)) {
+    if (jePrazdnePole(mergedData[key]) && !jePrazdnePole(value)) {
+      mergedData[key] = value;
+      dataChanged = true;
+    }
+  }
+  /* updateRecord melge patch plytce - data se nahradi cele, proto patch
+     nese kompletni slouceny objekt. */
+  if (dataChanged) patch.data = mergedData;
+  const clientPatch = Object.keys(patch).length > 0 ? patch : null;
+
+  /* Prelinkovani vsech zaznamu napric kolekcemi. Skenuji se vsechny
+     kolekce krome clients - genericky, at zadna budouci kolekce
+     neunikne. */
+  const updates = [];
+  for (const [collection, rows] of Object.entries(collections || {})) {
+    if (collection === "clients" || !Array.isArray(rows)) continue;
+    for (const rec of rows) {
+      if (!recordReferencesClient(rec, dropStr)) continue;
+      const recPatch = {};
+      if (rec.klient != null && String(rec.klient) === dropStr) recPatch.klient = keepId;
+      const data = rec.data && typeof rec.data === "object" ? rec.data : null;
+      if (data) {
+        let dataPatch = null;
+        for (const key of KLIENT_NESTED_KEYS) {
+          if (data[key] != null && String(data[key]) === dropStr) {
+            dataPatch = { ...(dataPatch || data), [key]: keepId };
+          }
+        }
+        if (dataPatch) recPatch.data = dataPatch;
+      }
+      if (Object.keys(recPatch).length > 0) {
+        updates.push({ collection, id: rec.id, patch: recPatch });
+      }
+    }
+  }
+  return { keepId, dropId, clientPatch, updates, relinkedCount: updates.length };
+}
 
 /* Partial credit note: dobropis jen casti faktury - realita je sleva
    po dokonceni (reklamace jedne polozky) nebo kompenzace za zpozdeni.

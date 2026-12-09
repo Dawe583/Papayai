@@ -1846,3 +1846,143 @@ test("financialIntegrityReport: faktura bez zaplaceno nebo bez vystaveno se nehl
   );
   assert.equal(out.paidBeforeIssued.length, 0);
 });
+
+/* --- mergeClients / clientLinkCounts: merge duplicitnich klientu --- */
+
+test("mergeClients: sam se sebou a chybejici klient vraci null", () => {
+  const collections = { clients: [{ id: "c1", jmeno: "Ateso" }] };
+  assert.equal(m.mergeClients("c1", "c1", collections), null);
+  assert.equal(m.mergeClients("c1", "cX", collections), null);
+  assert.equal(m.mergeClients("", "c1", collections), null);
+  assert.equal(m.mergeClients(null, null, {}), null);
+});
+
+test("mergeClients: prelinkuje vsechny kolekce z drop na keep", () => {
+  const collections = {
+    clients: [
+      { id: "keep", jmeno: "Ateso s.r.o." },
+      { id: "drop", jmeno: "Ateso" },
+    ],
+    jobs: [
+      { id: "j1", klient: "drop", nazev: "Web" },
+      { id: "j2", klient: "keep", nazev: "Eshop" },
+      { id: "j3", klient: "drop", smazano: true },
+    ],
+    invoices: [
+      { id: "i1", klient: "drop", cislo: "2026-001" },
+      { id: "i2", klient: "other", cislo: "2026-002" },
+    ],
+    payments: [
+      { id: "p1", klient: "drop", castka: 100 },
+      { id: "p2", data: { klient: "drop" }, castka: 200 },
+      { id: "p3", klient: "drop", data: { klient: "drop", mena: "CZK" }, castka: 300 },
+    ],
+    activities: [{ id: "a1", klient: "drop", typ: "Note" }],
+    contacts: [{ id: "k1", klient: "drop", jmeno: "Jan" }],
+    leads: [{ id: "l1", data: { convertedClientId: "drop" } }],
+  };
+  const plan = m.mergeClients("keep", "drop", collections);
+  assert.ok(plan);
+  assert.equal(plan.relinkedCount, 8);
+  const byId = new Map(plan.updates.map((u) => [u.collection + ":" + u.id, u.patch]));
+  /* jobs: j1 prelinkovan, j2 nedotcen, smazany j3 preskocen */
+  assert.deepEqual(byId.get("jobs:j1"), { klient: "keep" });
+  assert.equal(byId.has("jobs:j2"), false);
+  assert.equal(byId.has("jobs:j3"), false);
+  /* invoices: top-level klient */
+  assert.deepEqual(byId.get("invoices:i1"), { klient: "keep" });
+  assert.equal(byId.has("invoices:i2"), false);
+  /* payments: top-level i vnoreny klient, pri obou najednou jeden patch */
+  assert.deepEqual(byId.get("payments:p1"), { klient: "keep" });
+  assert.deepEqual(byId.get("payments:p2"), { data: { klient: "keep" } });
+  assert.deepEqual(byId.get("payments:p3"), { klient: "keep", data: { klient: "keep", mena: "CZK" } });
+  /* activities, contacts, leads */
+  assert.deepEqual(byId.get("activities:a1"), { klient: "keep" });
+  assert.deepEqual(byId.get("contacts:k1"), { klient: "keep" });
+  assert.deepEqual(byId.get("leads:l1"), { data: { convertedClientId: "keep" } });
+});
+
+test("mergeClients: zadne ztraty - data patch zachova ostatni klice zaznamu", () => {
+  const collections = {
+    clients: [
+      { id: "keep", jmeno: "A" },
+      { id: "drop", jmeno: "B" },
+    ],
+    payments: [
+      { id: "p1", data: { klient: "drop", faktura: "i9", mena: "EUR", kurz: 25 } },
+    ],
+  };
+  const plan = m.mergeClients("keep", "drop", collections);
+  const patch = plan.updates[0].patch;
+  assert.equal(patch.data.klient, "keep");
+  assert.equal(patch.data.faktura, "i9");
+  assert.equal(patch.data.mena, "EUR");
+  assert.equal(patch.data.kurz, 25);
+});
+
+test("mergeClients: pole klienta - neprazdne keep vyhrava, prazdne doplni drop", () => {
+  const collections = {
+    clients: [
+      { id: "keep", jmeno: "Ateso s.r.o.", kontakt: "info@ateso.cz", data: { web: "ateso.cz", paymentTermDays: 30 } },
+      { id: "drop", jmeno: "Ateso", kontakt: "drop@ateso.cz", mesto: "Praha", poznamka: "retainer", data: { web: "drop.cz", ico: "05277891", dic: "CZ05277891" } },
+    ],
+    jobs: [],
+  };
+  const plan = m.mergeClients("keep", "drop", collections);
+  assert.ok(plan.clientPatch);
+  /* kontakt keep je neprazdny - drop verze prohraje */
+  assert.equal(plan.clientPatch.kontakt, undefined);
+  /* mesto a poznamka keep nema - doplni se z drop */
+  assert.equal(plan.clientPatch.mesto, "Praha");
+  assert.equal(plan.clientPatch.poznamka, "retainer");
+  /* data: web keep vyhrava, ico/dic se doplni, paymentTermDays zustane */
+  assert.equal(plan.clientPatch.data.web, "ateso.cz");
+  assert.equal(plan.clientPatch.data.ico, "05277891");
+  assert.equal(plan.clientPatch.data.dic, "CZ05277891");
+  assert.equal(plan.clientPatch.data.paymentTermDays, 30);
+});
+
+test("mergeClients: nula vazeb a nic k doplneni - clientPatch null, updates prazdne", () => {
+  const collections = {
+    clients: [
+      { id: "keep", jmeno: "A", data: { ico: "1" } },
+      { id: "drop", jmeno: "B", data: { ico: "1" } },
+    ],
+    jobs: [{ id: "j1", klient: "someone-else" }],
+  };
+  const plan = m.mergeClients("keep", "drop", collections);
+  assert.ok(plan);
+  assert.equal(plan.clientPatch, null);
+  assert.equal(plan.updates.length, 0);
+  assert.equal(plan.relinkedCount, 0);
+});
+
+test("mergeClients: smazany drop klient se nemerguje", () => {
+  const collections = {
+    clients: [
+      { id: "keep", jmeno: "A" },
+      { id: "drop", jmeno: "B", smazano: true },
+    ],
+  };
+  assert.equal(m.mergeClients("keep", "drop", collections), null);
+});
+
+test("clientLinkCounts: pocita vazby per kolekce bez dvojiteho zapocteni", () => {
+  const collections = {
+    clients: [{ id: "c1" }],
+    jobs: [{ id: "j1", klient: "c1" }, { id: "j2", klient: "c1", smazano: true }],
+    payments: [
+      { id: "p1", klient: "c1", data: { klient: "c1" } },
+      { id: "p2", data: { klient: "c1" } },
+    ],
+    contacts: [{ id: "k1", klient: "c1" }],
+  };
+  const out = m.clientLinkCounts("c1", collections);
+  /* p1 referencuje obema cestami, pocita se jednou; smazany job ne */
+  assert.equal(out.total, 4);
+  assert.equal(out.byCollection.jobs, 1);
+  assert.equal(out.byCollection.payments, 2);
+  assert.equal(out.byCollection.contacts, 1);
+  assert.equal(m.clientLinkCounts("cX", collections).total, 0);
+  assert.equal(m.clientLinkCounts("", collections).total, 0);
+});
