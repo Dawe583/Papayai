@@ -76,57 +76,72 @@ test("focusScore: deleted records leave the universe", () => {
   assert.equal(focusScore(data), 100);
 });
 
-/* --- strainScore --- */
+/* --- strainScore - trailing 30d okno (fixed dates, QA 2026-12-09 redesign) --- */
 
-test("strainScore: no payments or no flow this month returns null", () => {
-  assert.equal(strainScore(null), null);
-  assert.equal(strainScore({}), null);
-  assert.equal(strainScore({ payments: [] }), null);
+const STRAIN_TODAY = { today: new Date(2026, 11, 10) };
+
+test("strainScore: no payments or no flow in trailing window returns null", () => {
+  assert.equal(strainScore(null, STRAIN_TODAY), null);
+  assert.equal(strainScore({}, STRAIN_TODAY), null);
+  assert.equal(strainScore({ payments: [] }, STRAIN_TODAY), null);
+  /* Zaznam pred 31+ dny je mimo trailing okno. */
   assert.equal(
-    strainScore({ payments: [{ amount: 100, type: "expense", date: minulyMesic() }] }),
+    strainScore({ payments: [{ amount: 100, type: "expense", date: "2026-11-05" }] }, STRAIN_TODAY),
     null
   );
 });
 
-test("strainScore: payment without a date is not counted into this month", () => {
-  assert.equal(strainScore({ payments: [{ amount: 100, type: "expense" }] }), null);
+test("strainScore: payment without a date is not counted", () => {
+  assert.equal(strainScore({ payments: [{ amount: 100, type: "expense" }] }, STRAIN_TODAY), null);
 });
 
-test("strainScore: share of expenses in this month's flow", () => {
-  const date = tentoMesic();
+test("strainScore: share of expenses in trailing 30d flow", () => {
   const payments = [
-    { amount: 300, type: "income", date },
-    { amount: 100, type: "expense", date },
+    { amount: 300, type: "income", date: "2026-12-05" },
+    { amount: 100, type: "expense", date: "2026-12-08" },
   ];
-  assert.equal(strainScore({ payments }), 25);
+  assert.equal(strainScore({ payments }, STRAIN_TODAY), 25);
+});
+
+test("strainScore: minuly mesic uvnitr trailing okna se pocita - zadny falesny Heavy zacatkem mesice", () => {
+  /* Klicovy scenar redesignu: prijem z 15. listopadu padne do trailing okna
+     i v prvnich prosincovych dnech, takze strain je zdravy misto 100%. */
+  const payments = [
+    { amount: 60000, type: "income", date: "2026-11-15" },
+    { amount: 5000, type: "expense", date: "2026-12-09" },
+  ];
+  assert.equal(strainScore({ payments }, STRAIN_TODAY), 8);
 });
 
 test("strainScore: reads the Czech column names", () => {
-  const datum = tentoMesic();
   const payments = [
-    { castka: 100, typ: "prijem", datum },
-    { castka: 100, typ: "vydaj", datum },
+    { castka: 100, typ: "prijem", datum: "2026-12-01" },
+    { castka: 100, typ: "vydaj", datum: "2026-12-01" },
   ];
-  assert.equal(strainScore({ payments }), 50);
+  assert.equal(strainScore({ payments }, STRAIN_TODAY), 50);
 });
 
 test("strainScore: converts locked foreign payments and ignores unpriced foreign amounts", () => {
-  const date = tentoMesic();
   assert.equal(strainScore({ payments: [
-    { castka: 10, druh: "income", zaplaceno: date, data: { mena: "EUR", kurzDatum: date, kurzCzk: 25 } },
-    { castka: -5, druh: "expense", zaplaceno: date, data: { mena: "EUR", kurzDatum: date, kurzCzk: 25 } },
-    { castka: -100, druh: "expense", zaplaceno: date, data: { mena: "USD" } },
-  ] }), 33);
+    { castka: 10, druh: "income", zaplaceno: "2026-12-05", data: { mena: "EUR", kurzDatum: "2026-12-05", kurzCzk: 25 } },
+    { castka: -5, druh: "expense", zaplaceno: "2026-12-05", data: { mena: "EUR", kurzDatum: "2026-12-05", kurzCzk: 25 } },
+    { castka: -100, druh: "expense", zaplaceno: "2026-12-05", data: { mena: "USD" } },
+  ] }, STRAIN_TODAY), 33);
 });
 
 test("strainScore: without a type the sign of the amount decides", () => {
-  const date = tentoMesic();
   const payments = [
-    { amount: 100, date },
-    { amount: -300, date },
+    { amount: 100, date: "2026-12-05" },
+    { amount: -300, date: "2026-12-05" },
   ];
-  assert.equal(strainScore({ payments }), 75);
+  assert.equal(strainScore({ payments }, STRAIN_TODAY), 75);
 });
+
+test("strainScore: 100% jen kdyz v okne nejsou zadne prijmy - skutecna zatez", () => {
+  const payments = [{ amount: 5000, type: "expense", date: "2026-12-09" }];
+  assert.equal(strainScore({ payments }, STRAIN_TODAY), 100);
+});
+
 
 test("strainScore: only income is a real zero, only expenses is 100", () => {
   const date = tentoMesic();
@@ -134,12 +149,15 @@ test("strainScore: only income is a real zero, only expenses is 100", () => {
   assert.equal(strainScore({ payments: [{ amount: 100, type: "expense", date }] }), 100);
 });
 
-test("strainScore: a timestamp in this month counts, last month does not", () => {
+test("strainScore: timestamp se normalizuje na datum a zaznam za oknem se nepocita", () => {
   const payments = [
-    { amount: 100, type: "expense", date: tentoMesic() + "T12:00:00" },
-    { amount: 900, type: "income", date: minulyMesic() + "T12:00:00" },
+    { amount: 100, type: "expense", date: "2026-12-05T12:00:00" },
+    { amount: 900, type: "income", date: "2026-11-15T12:00:00" },
+    { amount: 500, type: "income", date: "2026-11-01T12:00:00" },
   ];
-  assert.equal(strainScore({ payments }), 100);
+  /* 5.12. expense + 15.11. income jsou v trailing okne (11.11.-10.12.),
+     1.11. income je venku: 100 / (100 + 900) = 10%. */
+  assert.equal(strainScore({ payments }, STRAIN_TODAY), 10);
 });
 
 test("strainScore: deleted payments and non-numeric amounts add nothing", () => {
@@ -237,16 +255,18 @@ test("deriveMetrics: values are the three score functions", () => {
   const data = {
     jobs: [{ faze: 5 }, { faze: 1 }],
     payments: [
-      { amount: 700, type: "income", date: minulyMesic() },
-      { amount: 100, type: "expense", date: tentoMesic() },
+      { amount: 700, type: "income", date: "2026-11-15" },
+      { amount: 100, type: "expense", date: "2026-12-05" },
     ],
   };
-  const m = deriveMetrics(data);
+  const fixedOpts = { today: new Date(2026, 11, 10) };
+  const m = deriveMetrics(data, fixedOpts);
   assert.equal(m.focus.value, focusScore(data));
-  assert.equal(m.strain.value, strainScore(data));
-  assert.equal(m.runway.value, runwayScore(data));
+  assert.equal(m.strain.value, strainScore(data, fixedOpts));
+  assert.equal(m.runway.value, runwayScore(data, fixedOpts));
   assert.equal(m.focus.value, 50);
-  assert.equal(m.strain.value, 100);
+  /* trailing okno: income 15.11. v nem je, takze 100/800 = 13 misto falesne 100. */
+  assert.equal(m.strain.value, 13);
   /* runway hodnota se odvozuje od realneho dneska - exact cislo drifty,
      konzistence s runwayScore je smysluplna aserce */
   assert.equal(m.runway.value, runwayScore(data));

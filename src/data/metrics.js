@@ -95,12 +95,34 @@ export function focusScore(data) {
   return Math.round((100 * (hotoveJobs + hotoveTasks)) / universe);
 }
 
-/* Strain: podil vydaju na celkovem peniznim toku v aktualnim mesici.
-   Castka / typ / datum cteny pres helpery z Cash.jsx, zadny novy udaj.
-   Bez mesicniho toku vraci null. */
-export function strainScore(data) {
+/* Strain: podil vydaju na celkovem peniznim toku za trailing 30 dni.
+   Kalendarni mesic byl zacatkem mesice strukturalne 100% Heavy pro kazdeho
+   (vydaje uz jsou, prijmy jeste neprišly) - ring tak prvni polovinu mesice
+   krical falesny poplach a zbytecne stresoval (QA 2026-12-09). Trailing okno
+   zachycuje i minulomesicni prijmy, ratio je stabilni a ve smerodatne
+   interpretaci: kolik procent peněz, co ti protece, je outflow. Priznak
+   zateze zustava: 100% = jen vydaje bez prijmu = skutecny problem.
+   options.today umoznuje injekci data pro deterministicke testy. */
+export function strainScore(data, options = {}) {
   const payments = aktivni(data && data.payments);
-  const { income, expense } = penizniTok(payments);
+  const dnesRaw = options.today instanceof Date ? options.today : new Date();
+  const dnesStr =
+    dnesRaw.getFullYear() + "-" + String(dnesRaw.getMonth() + 1).padStart(2, "0") + "-" + String(dnesRaw.getDate()).padStart(2, "0");
+  const msDne = Date.parse(dnesStr + "T00:00:00");
+  if (!Number.isFinite(msDne)) return null;
+  const msOknoStart = msDne - 29 * 86400000;
+  let income = 0;
+  let expense = 0;
+  for (const p of payments) {
+    const converted = castkaCzk(p);
+    if (converted === null) continue;
+    const d = datum(p);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+    const msRow = Date.parse(d + "T00:00:00");
+    if (!Number.isFinite(msRow) || msRow > msDne || msRow < msOknoStart) continue;
+    if (jeVydaj(p)) expense += Math.abs(converted);
+    else income += Math.abs(converted);
+  }
   const total = income + expense;
   if (total <= 0) return null;
   return Math.round((100 * expense) / total);
@@ -193,7 +215,7 @@ function metric(label, value, band) {
 export function deriveMetrics(data, options = {}) {
   return {
     focus: metric("Focus", focusScore(data), focusBand),
-    strain: metric("Strain", strainScore(data), strainBand),
+    strain: metric("Strain", strainScore(data, options), strainBand),
     runway: metric("Runway", runwayScore(data, options), runwayBand),
   };
 }
