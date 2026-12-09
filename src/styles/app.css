@@ -1600,3 +1600,15 @@ h1,
 .activity-row-date {
   font-variant-numeric: tabular-nums;
 }
+
+/* Backup staleness indikace v Settings - guest rezim nema cloud backup,
+   stari manualniho exportu je jediny signal rizika ztraty dat. */
+.backup-staleness {
+  font-weight: 600;
+}
+.backup-staleness--error {
+  color: var(--error);
+}
+.backup-staleness--warning {
+  color: var(--warning);
+}

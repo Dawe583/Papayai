@@ -295,7 +295,17 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
     const reader = new FileReader();
     reader.onload = () => {
       if (!readGuard.current.isCurrent(readId)) return;
-      const content = typeof reader.result === "string" ? reader.result : "";
+      /* Encoding detekce: Fio exportuje CSV ve windows-1250, bez urceni by se
+         cetlo jako UTF-8 a ceske znaky v hlavickach i datech by se rozbily
+         (z "Měna" vznikne mojibake a sloupec mena se nenajde). UTF-8 strict
+         decode selze na cp1250 bajtech -> spolehlivy fallback. */
+      let content = "";
+      const buffer = reader.result instanceof ArrayBuffer ? reader.result : new ArrayBuffer(0);
+      try {
+        content = new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+      } catch {
+        content = new TextDecoder("windows-1250").decode(buffer);
+      }
       const parsed = parseCashCSV(content);
       const deduped = deduplicateImportedPayments(parsed.rows, existingPayments);
       const nextPreview = { ...parsed, rows: deduped.rows, duplicateCount: deduped.duplicateCount };
@@ -309,7 +319,7 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
       setPreview(null);
       setReadError("Could not read the selected CSV file.");
     };
-    reader.readAsText(file);
+    reader.readAsArrayBuffer(file);
   };
 
   const potvrdit = async () => {

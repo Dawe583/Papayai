@@ -48,8 +48,10 @@ export default function FioBankPanel({ userId, online, notify }) {
     return (
       <div className="form-stack" data-testid="fio-bank-panel">
         <p className="app-kpi-hint">
-          Sign in to connect your Fio bank account. Payments are imported by the server, never by
-          this browser.
+          Without signing in you can still import bank payments manually: export CSV in your Fio
+          internet banking and drop it into <strong>Cash → CSV import</strong> - the importer reads
+          the Fio format including Czech encoding and matches variable symbols to invoices.
+          Automatic sync needs sign-in: payments are imported by the server, never by this browser.
         </p>
       </div>
     );

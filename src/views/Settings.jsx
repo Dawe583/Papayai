@@ -22,6 +22,7 @@ import { readHoldings, writeHoldings } from "../data/portfolio";
 import { readMarketState, writeMarketState, MARKET_STORAGE_KEY } from "../data/marketStorage";
 import { scopedStorage } from "../data/storageScope";
 import { downloadText, toJSON } from "../data/export";
+import { readLastBackupAt, writeLastBackupAt, backupStaleness, backupStalenessLabel } from "../data/backupMeta";
 import { localDate, validateWorkspaceBackup } from "../data/records";
 import { getSupabase } from "../data/client";
 import { fetchServerIds } from "../data/supabaseSync";
@@ -71,6 +72,7 @@ export default function Settings() {
     clearAllData,
   } = useStore();
   const [backupError, setBackupError] = useState("");
+  const [backupAt, setBackupAt] = useState(() => readLastBackupAt());
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
   /* Validovana zaloha cekajici na potvrzeni - nahrazeni vsech dat je
      nevratna operace a nesmi probehnout jen vyberem souboru (issue #58). */
@@ -141,6 +143,13 @@ export default function Settings() {
     [pocty]
   );
 
+  /* Backup staleness: guest rezim nema cloud, jedina zaloha je manualni export.
+     Ukazeme riziko primo v backup sekci - never/stale/fresh podle stari. */
+  const backupVerdikt = useMemo(
+    () => backupStalenessLabel(backupStaleness(backupAt, celkemMistnich)),
+    [backupAt, celkemMistnich]
+  );
+
   const exportovatZalohu = async () => {
     setBackupError("");
     /* Vault prilohy jdou do zalohy jako base64 (review misc medium) - bez nich
@@ -174,6 +183,8 @@ export default function Settings() {
     if (vault.errors.length > 0) {
       parts.push(vault.errors.length + " unreadable attachment" + (vault.errors.length === 1 ? "" : "s"));
     }
+    writeLastBackupAt();
+    setBackupAt(readLastBackupAt());
     if (storeTotal === 0) {
       notify("Backup exported but the store is empty - nothing to restore (" + parts.join(", ") + ").", "warning");
     } else {
@@ -313,6 +324,22 @@ export default function Settings() {
             {/* Vault prilohy jsou soucasti zalohy - serializovane
                 base64 v JSON. Obnova je additive (nemaze novejsi doklady),
                 orphans uklizi cleanupOrphanAttachments (review data medium). */}
+            {backupVerdikt.text ? (
+              <p
+                className={
+                  "app-kpi-hint backup-staleness" +
+                  (backupVerdikt.tone === "error"
+                    ? " backup-staleness--error"
+                    : backupVerdikt.tone === "warning"
+                      ? " backup-staleness--warning"
+                      : "")
+                }
+                role={backupVerdikt.tone === "error" ? "alert" : "status"}
+              >
+                {backupVerdikt.text}
+              </p>
+            ) : null}
+
             <p className="app-kpi-hint" role="note">
               Backups include records, settings and vault attachments (receipts, documents) serialized as base64 - expect larger files with many scans.
             </p>

@@ -104,8 +104,8 @@ export function summarizeSyncHealth(sync, outboxEntries) {
     headline = "Not signed in";
     detail =
       pendingCount > 0
-        ? `Data is stored only on this device and ${pendingCount} ${plural(pendingCount, "change", "changes")} cannot sync. Sign in to back up and sync to the cloud.`
-        : "Data is stored only on this device. Sign in to back up and sync to the cloud.";
+        ? `Data is stored only on this device and ${pendingCount} ${plural(pendingCount, "change", "changes")} cannot sync. Sign in to sync to the cloud, or export a JSON backup in Settings.`
+        : "Data is stored only on this device. Sign in to sync to the cloud, or export a JSON backup in Settings.";
   } else if (!online) {
     tone = "offline";
     headline = "Offline";

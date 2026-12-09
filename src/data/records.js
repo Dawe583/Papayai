@@ -1139,7 +1139,13 @@ export function parseCashCSV(csvText) {
     return { rows: [], skipped: 0, errors: [] };
   }
 
-  const hlavicka = neprazdne[0].map((h) => orez(h).toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " "));
+  /* Diakritika se z hlavicek stripne (NFD + combining marks) - ceske bankovni
+     exporty (Fio: "Zpráva pro příjemce", "Protiúčet", "Měna") tak matchuji
+     ASCII aliasy bez vypisovani vsech variant. */
+  const stripDiakritika = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const hlavicka = neprazdne[0].map((h) =>
+    stripDiakritika(orez(h).toLowerCase()).replace(/[_-]+/g, " ").replace(/\s+/g, " ")
+  );
   const najitSloupec = (aliasy) => hlavicka.findIndex((h) => aliasy.includes(h));
 
   const idxDatum = najitSloupec([
@@ -1152,18 +1158,21 @@ export function parseCashCSV(csvText) {
     "booking date",
   ]);
   const idxCastka = najitSloupec(["amount", "castka", "value", "objem"]);
-  const idxPopis = najitSloupec([
-    "description",
-    "popis",
-    "note",
-    "title",
-    "counterparty",
-    "protiucet",
-    "nazev",
-    "zprava",
-    "memo",
-    "text",
-  ]);
+  /* Popis ma per-row fallback: bankovni exporty (Fio) maji vlastni "Popis"
+     casto prazdny a skutecny text ve "Zprava pro prijemce". Kandidati jsou
+     prioritne razeni - primarni skupina (skutecny popis platby), pak teprve
+     counterparty jako posledni zachrana. V ramci skupiny vyhrava poradi sloupcu
+     v souboru - zachovava stavajici chovani jednosloupcovych CSV. */
+  const POPIS_PRIMARNI = ["description", "popis", "zprava pro prijemce", "note", "title", "memo", "text", "zprava"];
+  const POPIS_COUNTERPARTY = ["counterparty name", "nazev protiuctu", "counterparty", "protiucet", "nazev"];
+  const idxPopisKandidati = [
+    /* Primarni skupina v poradi sloupcu v souboru (zachovava dosavadni chovani),
+       counterparty az jako posledni zachrana a v poradi alias priorit - jmeno
+       protistrany pred císlem uctu (Fio: "Název protiúčtu" pred "Protiúčet"). */
+    ...hlavicka.flatMap((h, i) => (POPIS_PRIMARNI.includes(h) ? [i] : [])),
+    ...POPIS_COUNTERPARTY.map((alias) => hlavicka.findIndex((h) => h === alias)).filter((i) => i >= 0),
+  ];
+  const idxPopis = idxPopisKandidati.length > 0 ? idxPopisKandidati[0] : -1;
   const idxDruh = najitSloupec(["type", "druh", "typ", "kind", "direction"]);
   const idxCislo = najitSloupec(["reference", "cislo", "number", "invoice", "vs"]);
   const idxCurrency = najitSloupec(["currency", "mena", "ccy"]);
@@ -1195,7 +1204,9 @@ export function parseCashCSV(csvText) {
     const rawAmount = radek[idxCastka];
     const rawCurrencies = idxMeny.map((index) => radek[index]);
     const zaplaceno = normalizovatDatumCsv(radek[idxDatum]);
-    const popis = orez(radek[idxPopis]);
+    /* Per-row fallback pres prioritizovane kandidaty - prvni neprazdny vyhrava.
+       Fio: Popis prazdny -> Zprava pro prijemce -> teprve pak Nazev protiuctu. */
+    const popis = idxPopisKandidati.map((ci) => orez(radek[ci] || "")).find((t) => t !== "") || "";
     /* Mena se resi v poradi: explicitni sloupec, potom kod zabudovany v castce.
        Kdyz chybi oboji, fallback je CZK a dialog vyzada potvrzeni uzivatelem. */
     const columnCurrencyRaw = idxCurrency >= 0
