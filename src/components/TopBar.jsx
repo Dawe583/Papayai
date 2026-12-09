@@ -63,6 +63,7 @@ export default function TopBar({
         <button
           type="button"
           className="app-search-pill"
+          aria-label="Search"
           onClick={onSearch}
         >
           <Search size={16} aria-hidden="true" />

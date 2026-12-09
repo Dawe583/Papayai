@@ -89,6 +89,7 @@ export default function Sidebar({
         <button
           type="button"
           className="app-search-pill sidebar-spread"
+          aria-label="Search"
           onClick={onSearch}
         >
           <span className="cmp-legend-item">

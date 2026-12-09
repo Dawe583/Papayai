@@ -396,7 +396,11 @@ export default function CommandPalette({
       setActiveIndex((prev) => (prev - 1 + flatItems.length) % flatItems.length);
       return;
     }
-    if (event.key === "Enter" && activeItem) {
+    const onControlBtn =
+      event.target &&
+      typeof event.target.closest === "function" &&
+      event.target.closest(".cmdk-esc, .cmdk-bar__clear");
+    if (event.key === "Enter" && activeItem && !onControlBtn) {
       event.preventDefault();
       executeItem(activeItem);
     }
@@ -422,8 +426,8 @@ export default function CommandPalette({
             role="combobox"
             aria-expanded="true"
             aria-controls="cmdk-listbox"
+            aria-autocomplete="list"
             aria-activedescendant={activeItem ? "cmdk-opt-" + activeItem.id : undefined}
-            aria-label="Search screens, actions, and records"
             className="cmdk-bar__input"
             placeholder="Search screens, actions, jobs, clients..."
             value={query}
@@ -471,9 +475,9 @@ export default function CommandPalette({
                       }}
                       type="button"
                       role="option"
+                      tabIndex={-1}
                       aria-selected={isActive}
                       className={"cmdk-item" + (isActive ? " is-active" : "")}
-                      onMouseEnter={() => setActiveIndex(idx)}
                       onClick={() => executeItem(item)}
                     >
                       <span
@@ -504,7 +508,9 @@ export default function CommandPalette({
             <span>Enter Open</span>
             <span>Esc Close</span>
           </div>
-          <span>{flatItems.length} results</span>
+          <span className="cmdk-footer__count">
+            {flatItems.length} {flatItems.length === 1 ? "result" : "results"}
+          </span>
         </footer>
       </div>
     </>

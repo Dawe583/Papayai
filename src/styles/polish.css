@@ -8,7 +8,20 @@
 .big-number-value,
 .app-big-number,
 .app-kpi-value,
-.stat-card__value {
+.stat-card__value,
+.inspector-stat__value,
+.inspector-stat__hint,
+.inspector-progress__meta,
+.inspector-row-end,
+.inspector-row-sub,
+.inspector-section__count,
+.inspector-portal-shares,
+.menu-summary__value,
+.menu-tile__badge,
+.app-sidebar__badge,
+.notif-badge,
+.notif-popover__count,
+.cmdk-footer__count {
   font-variant-numeric: tabular-nums;
 }
 
@@ -77,26 +90,38 @@
   background: var(--text-tertiary);
 }
 
-/* 5. Minimalni dotykovy cil 44px na mobilnich tlacitkach */
+/* 5. Minimalni dotykovy cil 44px (var(--touch)) na ovladacich prvcich */
+.app-icon-btn,
+.app-search-pill,
+.menu-sheet__close,
+.menu-sheet__search-clear,
+.menu-palette-dot,
+.inspector-close,
+.cmdk-bar__clear {
+  min-height: var(--touch);
+  min-width: var(--touch);
+}
+
 @media (max-width: 899px) {
-  .app-icon-btn,
-  .app-search-pill,
+  .app-tab,
   .app-nav-btn,
   .filter-pill,
   .studio-seg__btn,
   .inspector-btn,
-  .inspector-close,
-  .menu-sheet__close,
+  .inspector-phase-pill,
+  .inspector-contact-chip,
+  .crm-type-pill,
+  .vault-icon-btn,
+  .cmdk-esc,
   .calendar-nav-btn,
   .inspector-preset-pill,
   .tasks-calendar__cell {
-    min-height: 44px;
+    min-height: var(--touch);
   }
 
-  .app-icon-btn,
-  .inspector-close,
-  .menu-sheet__close {
-    min-width: 44px;
+  .vault-icon-btn,
+  .cmdk-esc {
+    min-width: var(--touch);
   }
 }
 

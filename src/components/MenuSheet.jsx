@@ -311,7 +311,8 @@ export default function MenuSheet({
                     <span
                       className="menu-palette-dot__fill"
                       style={{
-                        background: `linear-gradient(135deg, ${swatch.accent} 55%, ${swatch.bg} 55%)`,
+                        "--swatch-accent": swatch.accent,
+                        "--swatch-bg": swatch.bg,
                       }}
                       aria-hidden="true"
                     />
