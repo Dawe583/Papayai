@@ -70,6 +70,14 @@ test("flatTaxSummary: mismatch zvoleneho a povinneho pasma", () => {
   assert.equal(out.activeMonthlyCzk, 16745, "aktualne povinne pasmo ridi rezervu");
 });
 
+test("flatTaxSummary: mismatch kdyz zvolene pasmo je vyssi nez povinne", () => {
+  const low = [{ id: "p1", castka: 101000, zaplaceno: "2026-06-01" }];
+  const out = flatTaxSummary(low, { modeId: "cz_band_2", year: "2026", elapsedMonths: 11 });
+  assert.equal(out.requiredBand, 1);
+  assert.equal(out.selectedBand, 2);
+  assert.equal(out.mismatch, true);
+});
+
 test("flatTaxSummary: nad 2 miliony overLimit", () => {
   const rich = [{ id: "p1", castka: 2100000, zaplaceno: "2026-06-01" }];
   const out = flatTaxSummary(rich, { year: "2026", elapsedMonths: 11 });

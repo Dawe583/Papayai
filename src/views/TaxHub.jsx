@@ -325,7 +325,9 @@ function TaxHubForUser({ userId }) {
             </span>
             {pausalni.mismatch && (
               <span className="app-kpi-hint kpi-warning" role="alert">
-                {"Selected band " + pausalni.selectedBand + " but income already requires band " + pausalni.requiredBand + " - check your registration."}
+                {pausalni.requiredBand > pausalni.selectedBand
+                  ? "Selected band " + pausalni.selectedBand + ", but YTD income already requires band " + pausalni.requiredBand + " - check your registration."
+                  : "Selected band " + pausalni.selectedBand + ", while current YTD income fits band " + pausalni.requiredBand + " (lower band)."}
               </span>
             )}
             {pausalni.overLimit && (
@@ -576,7 +578,7 @@ function TaxHubForUser({ userId }) {
           type="button"
           className="record-action"
           disabled={khExport.rows.length === 0}
-          title="Podklad pro kontrolni hlaseni - ne hotove XML"
+          title="VAT control statement data export (CSV) - not final XML filing"
           onClick={() => {
             /* CSV podklad pro kontrolni hlaseni DPH: sekce B2 vydanych
                dokladu zaplacenych v tomto kvartalu. Ucetni dozpracuje -
@@ -596,7 +598,7 @@ function TaxHubForUser({ userId }) {
           type="button"
           className="record-action"
           disabled={khExport.rows.length === 0}
-          title="Skeleton XML kontrolniho hlaseni - overit proti XSD financni spravy"
+          title="VAT control statement XML draft - verify against tax authority XSD before filing"
           onClick={() => {
             /* D-w14: XML skeleton kontrolniho hlaseni DPH - hlavicka
                (DIC dodavatele z profilu firmy, kvartal, rok) + B2 radky.
@@ -619,7 +621,7 @@ function TaxHubForUser({ userId }) {
         <button
           type="button"
           className="record-action"
-          title="Kvartalni danovy bundle: ISDOC XML faktur, KH CSV a income/expense CSV najednou"
+          title="Quarterly tax bundle: ISDOC XML invoices, VAT control CSV, and income/expense CSV"
           onClick={async () => {
             /* Vlna 17: ctvrtletni danovy bundle pro uctni/DPH priznani.
                Vsechny soubory kvartalu najednou jako samostatne stahnuti
