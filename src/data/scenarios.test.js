@@ -276,3 +276,37 @@ test("buildAttentionFeed: unbilled aging - sessions starsi 30+ dni, cerstve ne",
   assert.ok(aging[0].detail.includes("5h unbilled"), aging[0].detail);
   assert.ok(aging[0].detail.includes("CZK\u00a05,000"), aging[0].detail);
 });
+
+test("buildAttentionFeed: VAT threshold watchdog - warning/high podle blizkosti limitu, platce vynechan", () => {
+  const mk = (id, castka, datum) => ({
+    id, castka, druh: "income", zaplaceno: datum, smazano: false,
+  });
+  /* 1.7M za poslednich 12 mesicu = 85% limitu -> warning. */
+  const payments = [
+    mk("p1", 900000, "2026-06-15"),
+    mk("p2", 800000, "2026-09-20"),
+  ];
+  const base = { deadlines: [], promises: [], invoices: [], jobs: [] };
+  const feed = buildAttentionFeed({ ...base, payments }, { today: "2026-12-10" });
+  const vat = feed.filter((it) => it.type === "vat_threshold");
+  assert.equal(vat.length, 1, "85% limitu -> polozka v feedu");
+  assert.equal(vat[0].severity, "medium");
+  assert.ok(vat[0].detail.includes("rolling 12m turnover"), vat[0].detail);
+
+  /* Platce DPH: zadna polozka - uz je registrovany. */
+  const feedPayer = buildAttentionFeed({ ...base, payments, vatPayer: true }, { today: "2026-12-10" });
+  assert.equal(feedPayer.filter((it) => it.type === "vat_threshold").length, 0, "platce vynechan");
+
+  /* 2.1M = exceeded -> high severity. */
+  const over = [mk("p3", 2100000, "2026-08-10")];
+  const feedOver = buildAttentionFeed({ ...base, payments: over }, { today: "2026-12-10" });
+  const vatOver = feedOver.filter((it) => it.type === "vat_threshold");
+  assert.equal(vatOver.length, 1);
+  assert.equal(vatOver[0].severity, "high");
+  assert.equal(vatOver[0].title, "VAT registration required");
+
+  /* Nizky obrat: zadna polozka. */
+  const low = [mk("p4", 500000, "2026-08-10")];
+  const feedLow = buildAttentionFeed({ ...base, payments: low }, { today: "2026-12-10" });
+  assert.equal(feedLow.filter((it) => it.type === "vat_threshold").length, 0);
+});

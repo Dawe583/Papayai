@@ -14,6 +14,7 @@ import { StoreProvider, useStore } from "./data/store";
 import { MarketProvider, useMarket } from "./data/marketStore";
 import { buildAttentionFeed } from "./data/scenarios";
 import { jobsReadyToAutoPaid } from "./data/finance";
+import { readCompanyProfile } from "./data/companyProfile";
 import {
   Activity as ActivityIcon,
   ArrowLeftRight,
@@ -671,9 +672,10 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
         invoices: data && data.invoices,
         payments: data && data.payments,
         jobs: data && data.jobs,
+        vatPayer: Boolean((readCompanyProfile(undefined, user && user.id) || {}).vatPayer),
         marketAlerts: market && market.alerts,
       }),
-    [data, market]
+    [data, market, user]
   );
 
   const currentMeta = ROUTES[route] || ROUTES.dashboard;

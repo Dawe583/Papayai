@@ -6,6 +6,7 @@ import { money } from "./format.js";
 import { parseUtcDate, diffCalendarDays } from "./financeCore.js";
 import { financialIntegrityReport } from "./finance.js";
 import { unbilledJobsQueue } from "./timeBilling.js";
+import { vatRegistrationWatch } from "./vatSummary.js";
 import { latePaymentInterest } from "./lateFees.js";
 
 const MONTH_NAMES = [
@@ -496,6 +497,28 @@ export function buildAttentionFeed(input = {}) {
       route: "cash",
       intent: { type: "openInvoice", invoiceId: chrono.invoiceId },
     });
+  }
+
+  /* 7. DPH registrace watchdog - prekroceni 2M rolling obratu znamena povinnou
+     registraci s penalizaci za prodleni. Time-critical compliance, v TaxHubu
+     pasivni - v feedu proaktivni. Platce DPH uz registrovany je, varovani
+     je pro nej noise - caller predava vatPayer flag. */
+  if (!opts.vatPayer) {
+    const watch = vatRegistrationWatch(aktivni(opts.payments), { today: todayStr });
+    if (watch && (watch.status === "exceeded" || watch.status === "critical" || watch.status === "warning")) {
+      const pct = Math.round(watch.percentUsed);
+      items.push({
+        id: "vat-threshold",
+        type: "vat_threshold",
+        severity: watch.status === "warning" ? "medium" : "high",
+        title: watch.status === "exceeded" ? "VAT registration required" : "VAT threshold approaching",
+        detail:
+          "rolling 12m turnover " + money(watch.rollingTurnover) + " = " + pct + "% of the " + money(watch.limitCzk) +
+          " limit" + (watch.monthsToLimit != null && watch.status !== "exceeded" ? " - ~" + watch.monthsToLimit + " months to the limit at current pace" : ""),
+        date: todayStr,
+        route: "tax",
+      });
+    }
   }
 
   items.sort((a, b) => {

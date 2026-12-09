@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Bell } from "lucide-react";
 import Card from "./Card";
 import { useStore } from "../data/store";
+import { readCompanyProfile } from "../data/companyProfile";
 import { buildAttentionFeed } from "../data/scenarios";
 import {
   buildMorningBrief,
@@ -46,7 +47,7 @@ function readBrowserBriefPreference() {
 }
 
 export function MorningBriefScheduler() {
-  const { data } = useStore();
+  const { data, user } = useStore();
   const [preference, setPreference] = useState(readBrowserBriefPreference);
   const [permission, setPermission] = useState(() =>
     notificationsSupported() ? window.Notification.permission : "unsupported"
@@ -59,6 +60,7 @@ export function MorningBriefScheduler() {
           promises: data && data.promises,
           invoices: data && data.invoices,
           jobs: data && data.jobs,
+          vatPayer: Boolean((readCompanyProfile(undefined, user && user.id) || {}).vatPayer),
           payments: data && data.payments,
         }),
       ),
@@ -171,7 +173,7 @@ export function MorningBriefScheduler() {
 
 
 export default function MorningBriefCard() {
-  const { data } = useStore();
+  const { data, user } = useStore();
   const supported = notificationsSupported();
   const [permission, setPermission] = useState(() =>
     supported ? window.Notification.permission : "unsupported"
@@ -196,6 +198,7 @@ export default function MorningBriefCard() {
           promises: data && data.promises,
           invoices: data && data.invoices,
           jobs: data && data.jobs,
+          vatPayer: Boolean((readCompanyProfile(undefined, user && user.id) || {}).vatPayer),
         }),
       ),
     [data && data.deadlines, data && data.promises, data && data.invoices]
