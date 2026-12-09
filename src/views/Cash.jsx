@@ -414,7 +414,7 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
         <div className="record-form">
           <div className="form-field">
             <label className="form-label" htmlFor="cash-csv-file">
-              Bank or payment CSV (generic format)
+              Bank or payment CSV (Fio export supported)
             </label>
             <input
               id="cash-csv-file"
@@ -424,7 +424,7 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
               onChange={vybratSoubor}
             />
             <span className="app-kpi-hint" id="cash-csv-currency-note">
-              Columns matched automatically: date, amount, description (comma or semicolon). CZK, EUR and USD rows are accepted; foreign rows keep their currency and a documented CZK rate.
+              Columns matched automatically: date, amount, description (comma or semicolon; Czech bank exports in windows-1250 are decoded correctly). CZK, EUR and USD rows are accepted; foreign rows keep their currency and a documented CZK rate.
             </span>
           </div>
 
