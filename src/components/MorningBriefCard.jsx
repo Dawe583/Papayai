@@ -58,6 +58,7 @@ export function MorningBriefScheduler() {
           deadlines: data && data.deadlines,
           promises: data && data.promises,
           invoices: data && data.invoices,
+          jobs: data && data.jobs,
           payments: data && data.payments,
         }),
       ),
@@ -194,6 +195,7 @@ export default function MorningBriefCard() {
           deadlines: data && data.deadlines,
           promises: data && data.promises,
           invoices: data && data.invoices,
+          jobs: data && data.jobs,
         }),
       ),
     [data && data.deadlines, data && data.promises, data && data.invoices]

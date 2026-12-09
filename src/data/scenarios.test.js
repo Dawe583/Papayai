@@ -252,3 +252,27 @@ test("buildAttentionFeed: invoice due soon - proaktivni okno 0-5 dni, disjunktni
   assert.ok(todayItem.detail.includes("due today"), todayItem.detail);
   assert.ok(soonItem.detail.includes("due in 3d"), soonItem.detail);
 });
+
+test("buildAttentionFeed: unbilled aging - sessions starsi 30+ dni, cerstve ne", () => {
+  const jobs = [
+    {
+      id: "j-old", nazev: "Stara zakazka", smazano: false,
+      data: { sessions: [{ id: "s1", minutes: 300, startedAt: "2026-10-15T10:00:00Z" }], hourlyRate: 1000 },
+    },
+    {
+      id: "j-fresh", nazev: "Cerstva zakazka", smazano: false,
+      data: { sessions: [{ id: "s2", minutes: 300, startedAt: "2026-12-05T10:00:00Z" }], hourlyRate: 1000 },
+    },
+    {
+      id: "j-billed", nazev: "Vyfakturovana", smazano: false,
+      data: { sessions: [{ id: "s3", minutes: 300, startedAt: "2026-10-15T10:00:00Z", billedInvoiceId: "inv-1" }], hourlyRate: 1000 },
+    },
+  ];
+  const feed = buildAttentionFeed({ deadlines: [], promises: [], invoices: [], payments: [], jobs }, { today: "2026-12-10" });
+  const aging = feed.filter((it) => it.type === "unbilled_aging");
+  assert.equal(aging.length, 1, "jen stara nefakturovana zakazka");
+  assert.equal(aging[0].intent.jobId, "j-old");
+  assert.equal(aging[0].severity, "medium", "56 dni = medium (pod 60)");
+  assert.ok(aging[0].detail.includes("5h unbilled"), aging[0].detail);
+  assert.ok(aging[0].detail.includes("CZK\u00a05,000"), aging[0].detail);
+});

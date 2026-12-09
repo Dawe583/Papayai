@@ -5,6 +5,7 @@ import { localDate } from "./records.js";
 import { money } from "./format.js";
 import { parseUtcDate, diffCalendarDays } from "./financeCore.js";
 import { financialIntegrityReport } from "./finance.js";
+import { unbilledJobsQueue } from "./timeBilling.js";
 import { latePaymentInterest } from "./lateFees.js";
 
 const MONTH_NAMES = [
@@ -417,7 +418,29 @@ export function buildAttentionFeed(input = {}) {
     });
   }
 
-  /* 5. Datova integrita (R5 invarianty, zapojeni financialIntegrityReport
+  /* 5. Starnouci nefakturovane hodiny - sessions starsi 30 dni jsou zapomenute
+     penize, ne normalni stav (freelancer typicky fakturuje mesicne). Cerstve
+     unbilled NEHLASIT - to je bezny workflow a feed by zahltil noise. */
+  for (const u of unbilledJobsQueue(aktivni(opts.jobs))) {
+    if (!u || !u.oldestAt) continue;
+    const ageDays = diffCalendarDays(String(u.oldestAt).slice(0, 10), todayStr);
+    if (ageDays === null || ageDays < 30) continue;
+    items.push({
+      id: "unbilled-" + String(u.jobId),
+      type: "unbilled_aging",
+      severity: ageDays >= 60 ? "high" : "medium",
+      title: u.nazev || "Unbilled time",
+      detail:
+        u.hours + "h unbilled for " + ageDays + "d" +
+        (u.amount != null ? " - ~" + money(u.amount) : "") +
+        " - invoice from the job panel",
+      date: String(u.oldestAt).slice(0, 10),
+      route: "jobs",
+      intent: { type: "openJob", jobId: u.jobId },
+    });
+  }
+
+  /* 6. Datova integrita (R5 invarianty, zapojeni financialIntegrityReport
      do UI): orphan platby, duplicitni cisla faktur, preplatky a chronologie.
      Orphans+duplicity jsou high severity - rozbijeji parovani plateb i
      danove reporty, preplatek/chronologie medium. */
