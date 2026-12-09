@@ -12,7 +12,7 @@ Client pipeline, time tracking, Czech invoicing (PDF + SPD QR + ISDOC), cashflow
 ![React](https://img.shields.io/badge/React-18.3-149eca?style=flat-square&logo=react&logoColor=white)
 ![Motion](https://img.shields.io/badge/Motion-14.14-0055ff?style=flat-square)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Edge%20Functions-3ecf8e?style=flat-square&logo=supabase&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-1557%20passing-38bdf8?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-1602%20passing-38bdf8?style=flat-square)
 ![Contrast](https://img.shields.io/badge/WCAG%20AA-6%20palettes%20x%20dark%2Flight-0284c7?style=flat-square)
 ![PWA](https://img.shields.io/badge/PWA-Offline--First%20%2B%20IndexedDB-111520?style=flat-square)
 
@@ -74,8 +74,8 @@ Papayai replaces fragmented spreadsheets, separate invoicing apps, static task t
 
 ### Czech Invoicing, Cashflow & Tax Hub
 - **Invoicing & Accounting** - Server-side sequential numbering (`RPC` with offline fallback), recurring invoice queue, credit notes (`DOB`), hand-rolled PDF generator (embedded Roboto Regular + Bold subsets, Czech diacritics, VAT breakdown, locked FX CZK equivalent, vector SPD QR), ISDOC 6.0.2 single XML + batch ZIP export, Accountant CSV export, and overdue `mailto:` escalation with CRM timeline logging.
-- **Cashflow & Banking** - Editable payment-to-invoice reconciliation, 13-week multi-currency cash forecast (`CZK / EUR / USD`) with what-if scenarios and baseline comparisons, duplicate expense detection, Fio banka API sync (vault-stored token via Edge Function), and **AI Receipt Scanning** (client-side image compression + OpenRouter vision Edge Function -> prefilled `PaymentForm` + vault attachment proof).
-- **Tax Hub & Insights** - 15% / 20% / 25% reserve or Czech flat-tax bands (`Flat 1-3`), statutory VZP/OSSZ/FU deadline shifting to next business day, 12-Month Runway Simulator, Yearly Revenue by Client, Invoice Aging CSV, Client Profitability margins, and printable Monthly Executive Report (`Markdown` / `PDF`).
+- **Cashflow & Banking** - Collections queue (`CollectionsQueue`) prioritizing overdue/due-soon receivables with one-tap `Remind` / `Mark paid` / `QR / PDF`, editable payment-to-invoice reconciliation, 13-week multi-currency cash forecast (`CZK / EUR / USD`) with what-if scenarios and baseline comparisons, duplicate expense detection, Fio banka API sync (vault-stored token via Edge Function), and **AI Receipt Scanning** (client-side image compression + OpenRouter vision Edge Function -> prefilled `PaymentForm` + vault attachment proof).
+- **Tax Hub & Insights** - 15% / 20% / 25% reserve or Czech flat-tax bands (`Flat 1-3`), **Expenses & Receipt Proof Audit** (`ExpensesProofPanel` matching tax deductibility with IndexedDB vault proof coverage and direct receipt upload), statutory VZP/OSSZ/FU deadline shifting to next business day, 12-Month Runway Simulator, Yearly Revenue by Client, Invoice Aging CSV, Client Profitability margins, and printable Monthly Executive Report (`Markdown` / `PDF`).
 
 ### Document Vault, Sync & Client Portals
 - **IndexedDB Document Vault** - Offline blob storage (`papayai-blobs-v1`) attached to payments, jobs, clients, and invoices, with a centralized **Document Vault** browser in Settings (entity filters, PNG/PDF modal preview with `URL.revokeObjectURL` cleanup, download, orphan detection & cleanup, and full base64 JSON backup/restore).
@@ -181,7 +181,7 @@ Running `npm test` executes the full multi-layer pipeline:
 
 ```bash
 # 1. Precompile JSX components -> test-compiled/
-# 2. Run 1,557 unit, DOM smoke (happy-dom), and Edge Function tests
+# 2. Run 1,602 unit, DOM smoke (happy-dom), and Edge Function tests
 # 3. Execute structural migration/security gates (supabase/tests/*.cjs)
 # 4. Run WCAG AA contrast gate
 npm test
@@ -203,7 +203,7 @@ Papayai/
 ├── public/                    # PWA manifest, app icons, service worker template
 ├── src/
 │   ├── App.jsx                # Hash router, MotionConfig, Spotlight & shell layout
-│   ├── components/            # 83 React components + accessible ui/ primitives
+│   ├── components/            # 85 React components + accessible ui/ primitives
 │   ├── views/                 # 21 lazy-loaded route & public portal views
 │   ├── data/                  # Pure domain logic, sync engine, vault, PDF/ISDOC & tests
 │   └── styles/                # Design tokens, 6 palettes, Liquid Glass & Skeuo CSS
