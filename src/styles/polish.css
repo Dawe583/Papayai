@@ -1016,3 +1016,30 @@
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
+
+/* D115: ciste zalamovani stitku splatnosti + kompaktni urok z prodleni,
+   aby se castka uroku nikdy neusekla v pulce cifry. */
+.record-row__grid > .record-row__due {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.record-badge-interest {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  color: var(--danger);
+  white-space: nowrap;
+}
+
+@media (max-width: 599px) {
+  .record-row__grid > .record-row__due {
+    justify-content: flex-end;
+  }
+}

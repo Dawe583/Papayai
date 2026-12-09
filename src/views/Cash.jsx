@@ -2661,12 +2661,19 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                             Paid{f.zaplaceno ? " " + String(f.zaplaceno).slice(0, 10) : ""}
                           </span>
                         ) : poSplatnosti ? (
-                          <span className="record-badge record-badge--overdue">
-                            Overdue {due}
+                          <>
+                            <span className="record-badge record-badge--overdue">
+                              Overdue {due}
+                            </span>
                             {interest && interest.interestCzk > 0 ? (
-                              <span className="app-kpi-hint" title={"Late interest accrued: +" + money(interest.interestCzk, "CZK") + " - statutory interest on overdue payment"}>{" - +"}{money(interest.interestCzk, "CZK")} late interest accrued</span>
+                              <span
+                                className="record-badge-interest"
+                                title={"Late interest accrued: +" + money(interest.interestCzk, "CZK") + " - statutory interest on overdue payment"}
+                              >
+                                +{money(interest.interestCzk, "CZK")} interest
+                              </span>
                             ) : null}
-                          </span>
+                          </>
                         ) : due ? (
                           "Due " + due
                         ) : (

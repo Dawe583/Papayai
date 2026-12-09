@@ -15,7 +15,7 @@ import {
 } from "../data/qr";
 import { money } from "../data/format";
 import { buildInvoicePdf } from "../data/invoicePdf";
-import { COMPANY_PROFILE_EVENT, readCompanyProfile } from "../data/companyProfile";
+import { COMPANY_PROFILE_EVENT, readCompanyProfile, writeCompanyProfile } from "../data/companyProfile";
 import { getSupabase } from "../data/client";
 import { buildShareSnapshot, buildShareLink, pickActiveShare } from "../data/invoiceShares";
 import { useStore } from "../data/store";
@@ -133,11 +133,28 @@ function InvoiceQrModalForUser({ invoice, client, onClose, onNotify, userId }) {
 
   const handleSaveBankProfile = () => {
     const cleanIban = normalizeIban(iban);
+    const cleanName = supplierName.trim();
+    const cleanIco = supplierIco.trim();
+    const cleanAddress = supplierAddress.trim();
     setIban(cleanIban);
     writePref(IBAN_KEY, cleanIban, userId);
-    writePref(SUPPLIER_NAME_KEY, supplierName.trim(), userId);
-    writePref(SUPPLIER_ICO_KEY, supplierIco.trim(), userId);
-    writePref(SUPPLIER_ADDRESS_KEY, supplierAddress.trim(), userId);
+    writePref(SUPPLIER_NAME_KEY, cleanName, userId);
+    writePref(SUPPLIER_ICO_KEY, cleanIco, userId);
+    writePref(SUPPLIER_ADDRESS_KEY, cleanAddress, userId);
+    const existing = readCompanyProfile(undefined, userId);
+    const nextProfile = writeCompanyProfile(
+      {
+        ...existing,
+        iban: cleanIban,
+        companyName: cleanName,
+        ico: cleanIco,
+        address: cleanAddress,
+      },
+      undefined,
+      undefined,
+      userId
+    );
+    setCompanyProfile(nextProfile);
     if (typeof onNotify === "function") {
       onNotify("Bank details saved locally", "success");
     }
