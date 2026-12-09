@@ -25,6 +25,7 @@ import { downloadText } from "../data/export";
 import Card from "../components/Card";
 import EmptyState from "../components/EmptyState";
 import Segmented from "../components/Segmented";
+import ExpensesProofPanel from "../components/ExpensesProofPanel";
 
 const TAX_MODE_KEY = "papayai-tax-mode-v1";
 const TAX_MODE_OPTIONS = TAX_RESERVE_MODES.map((m) => ({ value: m.id, label: m.label }));
@@ -374,6 +375,8 @@ function TaxHubForUser({ userId }) {
       </div>
     </Card>
   </section>
+
+  <ExpensesProofPanel payments={platby} userId={userId} notify={notify} />
 
   <section className="app-section" aria-labelledby="taxhub-deadlines-title">
     <div className="app-section-head">

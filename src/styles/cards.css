@@ -1702,3 +1702,116 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   M1 - Expenses proof audit panel v TaxHub
+   ========================================================================== */
+.expense-proof__categories {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.expense-proof__cat-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.expense-proof__cat-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.expense-proof__cat-name {
+  font-weight: 600;
+  color: var(--text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.expense-proof__cat-meta {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.expense-proof__missing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding-top: var(--s1);
+  border-top: 1px solid var(--border, var(--separator));
+}
+
+.expense-proof__missing-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1);
+}
+
+.expense-proof__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1) var(--s2);
+  padding: var(--s1) 0;
+  border-bottom: 1px solid var(--border, var(--separator));
+  min-width: 0;
+}
+
+.expense-proof__item:last-child {
+  border-bottom: 0;
+}
+
+.expense-proof__item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.expense-proof__item-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.expense-proof__item-name {
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.expense-proof__item-meta {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.expense-proof__amount {
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.expense-proof__item-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.ui-btn.expense-proof__btn {
+  min-height: var(--touch);
+}
