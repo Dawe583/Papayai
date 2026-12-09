@@ -72,3 +72,15 @@ export function jeVydaj(record) {
   if (["income", "in", "prijem", "credit"].includes(typ)) return false;
   return castkaZaznamu(record) < 0;
 }
+
+
+/* Kanonicky zdroj odhadu hodin zakazky: DB sloupec odhad (jobFields/JobForm
+   ho zapisuje). data.estimatedHours/estimatedHours jsou legacy/import varianty.
+   Centralizovano - capacity, completionForecast a deadlineRisk mely tri
+   privatni kopie, ktere odhad necetly (disconnect opraveny 2026-12-09). */
+export function jobEstimatedHours(job) {
+  if (!job || typeof job !== "object") return null;
+  const raw = (job.data && job.data.estimatedHours) || job.estimatedHours || job.odhad;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}

@@ -5,12 +5,10 @@
 
 const MS_PER_DAY = 86400000;
 
-/* Schema envelope: data.estimatedHours ma prednost, legacy muze byt top-level. */
-function estimatedHoursOf(job) {
-  const raw = job && ((job.data && job.data.estimatedHours) || job.estimatedHours);
-  const n = Number(raw);
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
+import { jobEstimatedHours } from "./financeCore.js";
+/* Schema envelope: centralizovany reader jobEstimatedHours ctouci i DB
+   sloupec odhad (kanonicky zapis z JobFormu). */
+const estimatedHoursOf = jobEstimatedHours;
 
 function sessionsOf(job, sessions) {
   if (Array.isArray(sessions)) return sessions;

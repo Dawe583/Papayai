@@ -177,3 +177,26 @@ test("worstRisk null pri prazdnem reportu", () => {
   assert.equal(report.worstRisk, null);
   assert.deepEqual(report.counts, { critical: 0, atRisk: 0, tight: 0, onTrack: 0 });
 });
+
+test("deadlineRisk: cte odhad z DB sloupce (kanonicky zapis JobFormu)", () => {
+  /* Treti instance disconnectu - bez centralniho helperu bral risk estimate
+     jako null a job vypadal jako bez objemu. */
+  const jobs = [{
+    id: "j-dr",
+    odhad: 40,
+    faze: 2,
+    data: { sessions: [] },
+  }];
+  const deadlines = [{
+    id: "d-dr",
+    text: "Odevzdani",
+    deadline: "2026-12-20",
+    hotovo: false,
+    zakazka: "j-dr",
+  }];
+  const report = deadlineRiskReport(deadlines, jobs, { today: "2026-12-09" });
+  const row = report.items ? report.items[0] : report[0];
+  assert.ok(row, "report ma radek");
+  assert.equal(row.remainingHours, 40, "estimate z odhad sloupce se propise do remainingHours");
+  assert.equal(row.risk, "at-risk", "40h za 8 pracovnich dni = 5h/den = at-risk");
+});

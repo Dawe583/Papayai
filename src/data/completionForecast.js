@@ -33,13 +33,13 @@ function parseIsoDay(raw) {
   return Number.isFinite(d.getTime()) ? d : null;
 }
 
+import { jobEstimatedHours } from "./financeCore.js";
+
 export function completionForecast(job, options = {}) {
   const env = (job && job.data) || job || {};
-  /* Kanonicky zdroj odhadu je DB sloupec odhad (jobFields/JobForm ho zapisuje).
-     data.estimatedHours/estimatedHours jsou legacy/import varianty - bez
-       fallbacku na odhad byl forecast vzdy no-estimate (disconnect 2026-12-09). */
-  const estimatedRaw = env.estimatedHours ?? job.estimatedHours ?? job.odhad;
-  const estimated = Number(estimatedRaw);
+  /* Centralizovany reader jobEstimatedHours: DB sloupec odhad (kanonicky),
+     legacy estimatedHours varianty. Bez nej byl forecast no-estimate. */
+  const estimated = jobEstimatedHours(job) || NaN;
   const todayRaw = options.today || new Date();
   const today = todayRaw instanceof Date ? todayRaw : parseIsoDay(todayRaw) || new Date();
   const deadlineRaw = options.deadline || null;
