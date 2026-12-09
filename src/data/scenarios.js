@@ -338,6 +338,38 @@ export function buildAttentionFeed(input = {}) {
     });
   }
 
+  /* 2b. Faktury pred splatnosti - proaktivni okno. Ex-post upominka je slabsi
+     disciplina nez pratelsky reminder pred due date; feed ukazuje 0-5 dni
+     dopredu, aby stihl uzivatel poslat quick nudge. Disjunktni s overdue
+     (daysOverdue > 0), zadny overlap. */
+  for (const inv of aktivni(opts.invoices)) {
+    if (jeZaplacenaFaktura(inv)) continue;
+    const due = datumSplatnosti(inv);
+    if (!due || !parseUtcDate(due)) continue;
+
+    const daysUntil = -diffCalendarDays(due, todayStr);
+    if (daysUntil === null || daysUntil < 0 || daysUntil > 5) continue;
+
+    const title =
+      text(pole(inv, "cislo", "number")).trim() ||
+      text((inv.data && inv.data.popis) || pole(inv, "popis", "description")) ||
+      "Unpaid invoice";
+    const amt = Math.abs(castka(inv));
+
+    items.push({
+      id: "invoice-due-" + String(inv.id || title + due),
+      type: "invoice_due_soon",
+      severity: daysUntil === 0 ? "high" : "medium",
+      title: "Invoice " + title,
+      detail:
+        (daysUntil === 0 ? "due today" : "due in " + daysUntil + "d") + " - " + money(amt),
+      date: due,
+      daysUntil,
+      route: "cash",
+      intent: { type: "openInvoice", invoiceId: inv.id },
+    });
+  }
+
   /* 3. Otevrene sliby po terminu */
   for (const p of aktivni(opts.promises)) {
     if (p.splneno) continue;

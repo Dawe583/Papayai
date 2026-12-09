@@ -225,3 +225,30 @@ test("buildAttentionFeed: cista data nepridaji zadne integrity polozky", () => {
   });
   assert.equal(feed.filter((it) => String(it.type).startsWith("integrity_")).length, 0);
 });
+
+test("buildAttentionFeed: invoice due soon - proaktivni okno 0-5 dni, disjunktni s overdue", () => {
+  const base = { deadlines: [], promises: [], payments: [] };
+  const mk = (id, due, extra = {}) => ({
+    id, cislo: "FA-" + id, castka: 5000, splatnost: due, zaplaceno: null, vystaveno: "2026-12-01", ...extra,
+  });
+  const feed = buildAttentionFeed({
+    ...base,
+    invoices: [
+      mk("today", "2026-12-10"),       // due today -> high
+      mk("soon", "2026-12-13"),        // 3d -> medium
+      mk("far", "2026-12-20"),         // 10d -> mimo okno
+      mk("overdue", "2026-12-05"),     // overdue -> jiny typ
+      mk("paid", "2026-12-11", { zaplaceno: "2026-12-08" }), // zaplacena -> nic
+    ],
+  }, { today: "2026-12-10" });
+  const dueSoon = feed.filter((it) => it.type === "invoice_due_soon");
+  const overdue = feed.filter((it) => it.type === "invoice_overdue");
+  assert.equal(dueSoon.length, 2, "today + soon, ne far/paid");
+  assert.equal(overdue.length, 1, "overdue zustava v overdue typu");
+  const todayItem = dueSoon.find((it) => String(it.id).includes("today"));
+  const soonItem = dueSoon.find((it) => String(it.id).includes("soon") && !String(it.id).includes("overdue"));
+  assert.equal(todayItem.severity, "high", "due today je high");
+  assert.equal(soonItem.severity, "medium", "due in 3d je medium");
+  assert.ok(todayItem.detail.includes("due today"), todayItem.detail);
+  assert.ok(soonItem.detail.includes("due in 3d"), soonItem.detail);
+});

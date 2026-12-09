@@ -2,6 +2,7 @@
    Skleneny Apple popover, zavira se Escape i klikem mimo, jen ASCII a bez zelene. */
 import { useEffect, useRef, useState } from "react";
 import {
+  AlertTriangle,
   Bell,
   CalendarClock,
   CheckCircle2,
@@ -12,9 +13,11 @@ import {
 } from "lucide-react";
 
 function iconForType(type) {
-  if (type === "invoice_overdue") return FileText;
-  if (type === "promise_overdue") return Clock;
-  if (type === "market_alert") return TrendingUp;
+  const t = String(type || "");
+  if (t.startsWith("invoice_")) return FileText;
+  if (t === "promise_overdue") return Clock;
+  if (t === "market_alert") return TrendingUp;
+  if (t.startsWith("integrity_")) return AlertTriangle;
   return CalendarClock;
 }
 
