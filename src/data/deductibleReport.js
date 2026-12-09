@@ -108,3 +108,65 @@ export function deductibleAnnualReport(payments, options) {
     topNonDeductible: candidates.sort((a, b) => b.nonDeductiblePart - a.nonDeductiblePart).slice(0, 5),
   };
 }
+
+/* Sloupce CSV exportu rocni uznatelnosti. Jedna tabulka pro ucetni -
+   sekce se rozlisi sloupcem Section (category/total/month/non-deductible
+   item), protoze CSV vice tabulek neumi. */
+export const DEDUCTIBLE_REPORT_COLUMNS = Object.freeze([
+  { key: "section", label: "Section" },
+  { key: "key", label: "Category or month" },
+  { key: "count", label: "Expenses" },
+  { key: "grossCzk", label: "Gross CZK" },
+  { key: "deductibleCzk", label: "Deductible CZK" },
+  { key: "nonDeductibleCzk", label: "Non-deductible CZK" },
+]);
+
+/* deductibleReportCsvRows(report): stejna struktura jako render v TaxHub -
+   per kategorie, total radek, mesicni rozpad a top neuznatelne polozky.
+   Vstupem je vysledek deductibleAnnualReport (ne platby), at se export
+   nikdy nerozmine s tim, co uzivatel vidi na obrazovce. */
+export function deductibleReportCsvRows(report) {
+  if (!report || typeof report !== "object") return [];
+  const rows = [];
+  for (const cat of report.byCategory || []) {
+    rows.push({
+      section: "category",
+      key: cat.category,
+      count: cat.count,
+      grossCzk: cat.gross,
+      deductibleCzk: cat.deductible,
+      nonDeductibleCzk: cat.nonDeductible,
+    });
+  }
+  if ((report.byCategory || []).length > 0) {
+    rows.push({
+      section: "total",
+      key: "Total",
+      count: "",
+      grossCzk: report.totalGross,
+      deductibleCzk: report.totalDeductible,
+      nonDeductibleCzk: report.totalNonDeductible,
+    });
+  }
+  for (const m of report.byMonth || []) {
+    rows.push({
+      section: "month",
+      key: m.month,
+      count: "",
+      grossCzk: m.gross,
+      deductibleCzk: m.deductible,
+      nonDeductibleCzk: Math.round((m.gross - m.deductible) * 100) / 100,
+    });
+  }
+  for (const item of report.topNonDeductible || []) {
+    rows.push({
+      section: "non-deductible item",
+      key: item.popis,
+      count: "",
+      grossCzk: item.castka,
+      deductibleCzk: "",
+      nonDeductibleCzk: item.nonDeductiblePart,
+    });
+  }
+  return rows;
+}

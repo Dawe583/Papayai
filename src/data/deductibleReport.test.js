@@ -97,3 +97,38 @@ test("default year is current year", () => {
   const r = deductibleAnnualReport([]);
   assert.equal(r.year, new Date().getFullYear());
 });
+
+test("deductibleReportCsvRows: stejna struktura jako report - kategorie, total, mesice, top polozky", async () => {
+  const { deductibleReportCsvRows, DEDUCTIBLE_REPORT_COLUMNS } = await import("./deductibleReport.js");
+  const payments = [
+    exp({ castka: 1000, kategorie: "software", zaplaceno: "2026-01-05" }),
+    exp({ castka: 1000, kategorie: "meals", zaplaceno: "2026-02-10", popis: "Obed s klientem" }),
+  ];
+  const report = deductibleAnnualReport(payments, { year: 2026 });
+  const rows = deductibleReportCsvRows(report);
+  const sections = rows.map((r) => r.section);
+  assert.ok(sections.includes("category"), "radky per kategorie");
+  assert.ok(sections.includes("total"), "souctovy radek");
+  assert.ok(sections.includes("month"), "mesicni rozpad");
+  assert.ok(sections.includes("non-deductible item"), "top neuznatelne polozky");
+  const total = rows.find((r) => r.section === "total");
+  assert.equal(total.grossCzk, 2000);
+  assert.equal(total.deductibleCzk, 1500);
+  assert.equal(total.nonDeductibleCzk, 500);
+  const meals = rows.find((r) => r.section === "category" && r.key === "meals");
+  assert.equal(meals.count, 1);
+  assert.equal(meals.deductibleCzk, 500);
+  const feb = rows.find((r) => r.section === "month" && r.key === "2026-02");
+  assert.equal(feb.grossCzk, 1000);
+  assert.equal(feb.nonDeductibleCzk, 500);
+  const item = rows.find((r) => r.section === "non-deductible item");
+  assert.equal(item.key, "Obed s klientem");
+  assert.equal(item.nonDeductibleCzk, 500);
+  assert.ok(DEDUCTIBLE_REPORT_COLUMNS.some((c) => c.key === "nonDeductibleCzk"), "sloupec neuznatelne casti");
+});
+
+test("deductibleReportCsvRows: prazdny/null report vraci prazdne pole", async () => {
+  const { deductibleReportCsvRows } = await import("./deductibleReport.js");
+  assert.deepEqual(deductibleReportCsvRows(null), []);
+  assert.deepEqual(deductibleReportCsvRows(deductibleAnnualReport([], { year: 2026 })), []);
+});

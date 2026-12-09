@@ -7,7 +7,7 @@ import { CalendarClock, FileText, Landmark } from "lucide-react";
 import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
 import { TAX_RESERVE_MODES, expenseRatioComparison, taxReserveSummary } from "../data/finance";
-import { deductibleAnnualReport } from "../data/deductibleReport";
+import { deductibleAnnualReport, deductibleReportCsvRows, DEDUCTIBLE_REPORT_COLUMNS } from "../data/deductibleReport";
 import { flatTaxSummary } from "../data/flatTax";
 import { flatVsActualComparison } from "../data/flatVsActual";
 import { insuranceAdvanceEstimate } from "../data/socialHealth";
@@ -21,7 +21,7 @@ import { czechTaxDeadlines } from "../data/taxCalendar";
 import { fxGainLossRows } from "../data/fxGainLoss";
 import { money } from "../data/format";
 import { localDate } from "../data/records";
-import { downloadText } from "../data/export";
+import { toCSV, downloadText } from "../data/export";
 import Card from "../components/Card";
 import EmptyState from "../components/EmptyState";
 import Segmented from "../components/Segmented";
@@ -138,6 +138,23 @@ function TaxHubForUser({ userId }) {
     () => deductibleAnnualReport(platby, { year: Number(localDate().slice(0, 4)) }),
     [platby]
   );
+  /* GAP7: CSV export rocni uznatelnosti pro ucetni - stejna struktura
+     jako renderovany report (per kategorie, total, per mesic, top
+     neuznatelne polozky), radky primo z report objektu, at se export
+     nikdy nerozmine s obrazovkou. */
+  const exportovatRocniUznatelnost = () => {
+    const rows = deductibleReportCsvRows(rocniUznatelnost);
+    if (rows.length === 0) {
+      notify("Nothing to export - no expenses in " + rocniUznatelnost.year + ".");
+      return;
+    }
+    downloadText(
+      toCSV(rows, DEDUCTIBLE_REPORT_COLUMNS),
+      "papayai-deductible-report-" + rocniUznatelnost.year + ".csv",
+      "text/csv;charset=utf-8"
+    );
+    notify("Deductible report for " + rocniUznatelnost.year + " downloaded.", "success");
+  };
   /* Vlna 11 R5#3: orientacni zalohy OSSZ/VZP z rocneho zisku. */
   const zalohyPojisteni = useMemo(() => {
     const rok = localDate().slice(0, 4);
@@ -510,6 +527,17 @@ function TaxHubForUser({ userId }) {
           " - non-deductible " + money(rocniUznatelnost.totalNonDeductible)
         }
       >
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+          <button
+            type="button"
+            className="record-action"
+            title="Download the annual deductible report as CSV for your accountant"
+            onClick={exportovatRocniUznatelnost}
+          >
+            Export CSV
+          </button>
+        </div>
+
         <div className="app-list" aria-label="Deductible expenses by category">
           {rocniUznatelnost.byCategory.map((row) => (
             <div className="app-list-item" key={row.category}>
