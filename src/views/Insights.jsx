@@ -4,7 +4,7 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import Button from "../components/ui/Button";
 import { Dialog, DialogActions, DialogContent, DialogTitle } from "../components/ui/Dialog";
-import { AlertTriangle, BarChart3, Clock, Compass, FileText, Landmark, TrendingUp } from "lucide-react";
+import { AlertTriangle, BarChart3, CalendarClock, Clock, Compass, FileText, Landmark, TrendingUp } from "lucide-react";
 import { useStore } from "../data/store";
 import { vendorSpendAnalysis } from "../data/vendorIntel.js";
 import { mrrAnalysis } from "../data/mrr.js";
@@ -18,6 +18,7 @@ import { clientMargins, deductibleExpenseSummary } from "../data/costMargins";
 import { budgetStatus, readBudgets, BUDGETS_EVENT } from "../data/budgets";
 import { amountInCzk } from "../data/invoiceCurrency";
 import { jobsRoiSummary } from "../data/timeRoi";
+import { completionForecastReport } from "../data/completionForecast";
 import { phaseProfitAnalysis } from "../data/phaseProfit";
 import { receiptCoverageAudit } from "../data/receiptCoverage";
 import { listAllAttachments } from "../data/vault";
@@ -233,6 +234,17 @@ function InsightsForUser({ userId }) {
 
   const platby = aktivni(data && data.payments);
   const jobs = aktivni(data && data.jobs);
+  const deadlines = aktivni(data && data.deadlines);
+  /* Delivery forecast: completionForecastReport uz je implementovany a testovany
+     (predikce data dokonceni z tempa sessions) - dosud nesurfaceny dead export. */
+  const deliveryForecast = useMemo(
+    () => (data ? completionForecastReport(jobs, deadlines, {}) : { items: [], counts: {} }),
+    [data, jobs, deadlines]
+  );
+  const deliveryItems = useMemo(() => {
+    const items = Array.isArray(deliveryForecast.items) ? deliveryForecast.items : [];
+    return items.filter((it) => it && it.status !== "no-estimate").slice(0, 6);
+  }, [deliveryForecast]);
   const faktury = aktivni(data && data.invoices);
   const klienti = aktivni(data && data.clients);
 
@@ -679,6 +691,62 @@ function InsightsForUser({ userId }) {
             })() : null}
             <span className="app-kpi-hint">
               Slowest payers first - consider shorter payment terms or deposits for the top rows. Trend shows payment behavior change over time.
+            </span>
+          </div>
+        </section>
+      ) : null}
+
+      {deliveryItems.length > 0 ? (
+        <section className="app-section" aria-labelledby="insights-delivery-title">
+          <div className="app-section-head">
+            <h2 id="insights-delivery-title">
+              <CalendarClock size={20} aria-hidden="true" /> Delivery forecast
+            </h2>
+          </div>
+          <div className="app-card">
+            {deliveryItems.map((it) => {
+              const job = jobs.find((j) => j && String(j.id) === String(it.jobId));
+              const name = (job && (job.nazev || job.title)) || it.deadlineText || "Job";
+              const color =
+                it.status === "late"
+                  ? "var(--danger)"
+                  : it.status === "stalled" || it.status === "tight"
+                    ? "var(--warning)"
+                    : "var(--accent)";
+              const statusLabel =
+                it.status === "late"
+                  ? it.daysLate != null && it.daysLate > 0
+                    ? it.daysLate + "d late"
+                    : "late"
+                  : it.status === "stalled"
+                    ? "stalled"
+                    : it.status === "tight"
+                      ? "tight"
+                      : "on track";
+              return (
+                <div className="expense-row" key={String(it.jobId) + "-" + (it.deadline || "")}>
+                  <span className="expense-row__name">
+                    {name}
+                    {it.deadlineText ? (
+                      <span className="app-kpi-hint" style={{ marginLeft: 6 }}>{it.deadlineText}</span>
+                    ) : null}
+                  </span>
+                  <span className="expense-row__amount" style={{ color, fontWeight: 600 }}>
+                    {statusLabel}
+                  </span>
+                  <span className="expense-row__share app-kpi-hint">
+                    {it.predictedDate
+                      ? "done ~" + it.predictedDate + (it.deadline ? " · deadline " + it.deadline : "")
+                      : it.status === "stalled"
+                        ? "no recent sessions"
+                        : ""}
+                  </span>
+                </div>
+              );
+            })}
+            <span className="app-kpi-hint">
+              Predicted completion dates from the last 14 days of tracked time. Late predictions mean the job
+              will miss its deadline at the current pace - more hours or a scope talk needed.
             </span>
           </div>
         </section>
