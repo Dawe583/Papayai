@@ -106,12 +106,55 @@ export function strainScore(data) {
   return Math.round((100 * expense) / total);
 }
 
+/* Mesicni vypal pro runway: trailing okno max 90 dni, normalizovane na mesic
+   podle realneho pokryti daty. Month-to-date vydaje jako mesicni burn systematicky
+   nadhodnocuji runway zacatkem mesice (9. den jsou vydaje jen 9 dni, ale delilo
+   se jimi jako plnym mesicem - runway 3x vyssin nez realita, QA 2026-12-09).
+   Pokryti = dny od nejstarsiho zaznamu, clamp 7..90: pod 7 dny je extrapolace
+   sum, nad 90 staci okno. Freelance vydaje jsou prevazne mesicni recurring,
+   trailing prumer je pro ne presny a jednorazovky vyhladi. */
+function mesicniVypal(payments, dnesOverride) {
+  const dnes = dnesOverride instanceof Date ? dnesOverride : new Date();
+  const dnesStr =
+    dnes.getFullYear() + "-" + String(dnes.getMonth() + 1).padStart(2, "0") + "-" + String(dnes.getDate()).padStart(2, "0");
+  const msDne = Date.parse(dnesStr + "T00:00:00");
+  if (!Number.isFinite(msDne)) return 0;
+  const msOknoStart = msDne - 89 * 86400000;
+  let total = 0;
+  let nejstarsi = null;
+  for (const p of payments) {
+    const converted = castkaCzk(p);
+    if (converted === null) continue;
+    const d = datum(p);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+    if (!nejstarsi || d < nejstarsi) nejstarsi = d;
+    /* Vydaje pocitame jen uvnitr trailing okna - starsi jsou mimo aktualni
+       burn rate a nafoukavaly by ho (2 roky historie vs clamp 90 dni). */
+    const msRow = Date.parse(d + "T00:00:00");
+    if (jeVydaj(p) && Number.isFinite(msRow) && msRow >= msOknoStart) total += Math.abs(converted);
+  }
+  if (total <= 0 || !nejstarsi) return 0;
+  const msStart = Date.parse(nejstarsi + "T00:00:00");
+  if (!Number.isFinite(msStart)) return 0;
+  const dnyRealne = Math.round((msDne - msStart) / 86400000) + 1;
+  /* Pod tyden dat zadny odhad: burn z jednoho dne je fikce v libovolnem
+     smeru a runway ring by ukazoval vymyslenou presnost - radsi No data,
+     stejny princip jako focusScore (vlna metrics QA 2026-12-09). */
+  if (dnyRealne < 7) return 0;
+  const dnyPokryti = Math.min(90, dnyRealne);
+  return (total / dnyPokryti) * 30.44;
+}
+
 /* Runway: mesice pokryti z zustatku a mesicniho vypalu, prevedene na ring
    0 az 100 (12 mesicu = plny ring). Bez vypalu nebo bez kladneho zustatku
    vraci null, vysledek je vzdy omezen na 100. */
-export function runwayScore(data) {
+export function runwayScore(data, options = {}) {
   const payments = aktivni(data && data.payments);
-  const { balance, expense: burn } = penizniTok(payments);
+  const { balance } = penizniTok(payments);
+  const dnesOverride = typeof options.today === "string" && /^\d{4}-\d{2}-\d{2}$/.test(options.today)
+    ? new Date(options.today + "T12:00:00")
+    : null;
+  const burn = mesicniVypal(payments, dnesOverride);
   if (burn <= 0 || balance <= 0) return null;
   const months = balance / burn;
   return Math.min(100, Math.round((months / PLNE_MESICU) * 100));
@@ -147,10 +190,10 @@ function metric(label, value, band) {
 }
 
 /* Verejny vstup pro ScoreHero: tri hotove objekty bez dalsiho vypoctu ve view. */
-export function deriveMetrics(data) {
+export function deriveMetrics(data, options = {}) {
   return {
     focus: metric("Focus", focusScore(data), focusBand),
     strain: metric("Strain", strainScore(data), strainBand),
-    runway: metric("Runway", runwayScore(data), runwayBand),
+    runway: metric("Runway", runwayScore(data, options), runwayBand),
   };
 }

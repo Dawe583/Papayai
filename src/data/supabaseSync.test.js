@@ -194,7 +194,14 @@ test("payments: round-trip popis/kategorie/typ/datum a kompatibilita s metrics.j
   );
   const outThisMonth = { ...uiOut, datum: nowMonth + "-06", zaplaceno: nowMonth + "-06" };
   assert.equal(strainScore({ payments: [inUi, outThisMonth] }), 19);
-  assert.equal(runwayScore({ payments: [inUi, outThisMonth] }) > 0, true);
+  /* runway: round-trip zaznamy musi stacit metrics bez dalsi upravy.
+     Minuly mesic + tento mesic = pokryti 7+ dni vzdy (flaky MTD model
+     nahrazen trailing oknem, metrics QA 2026-12-09). */
+  const runwayScore2 = runwayScore(
+    { payments: [inUi, { ...outThisMonth, datum: "2026-11-06", zaplaceno: "2026-11-06" }] },
+    { today: "2026-12-09" }
+  );
+  assert.ok(typeof runwayScore2 === "number" && runwayScore2 > 0, "round-trip zaznamy funguji v runwayScore");
 });
 
 test("deadlines (ukoly): boolean hotovo <-> date hotovo + boolean splneno", () => {

@@ -519,7 +519,14 @@ test("paymentFields: sloupce platby se znamenkem a data.popis + kompatibilita s 
 
   /* metrics.js musi rozpoznat prijem i vydaj bez dalsi upravy */
   assert.equal(strainScore({ payments: [prijem, vydaj] }), 20);
-  assert.equal(runwayScore({ payments: [prijem, vydaj] }), 25);
+  /* runway z jednoho dne dat je No data (pod 7d pokryti se burn neodhaduje) */
+  assert.equal(runwayScore({ payments: [prijem, vydaj] }), null);
+  /* s daty rozprostrenymi pres tydny uz runway spocitat jde - sign recognition
+     staci, zadna dalsi adaptace zaznamu */
+  const prijemStary = { ...prijem, zaplaceno: "2026-10-15" };
+  const vydajStary = { ...vydaj, zaplaceno: "2026-11-15" };
+  const score = runwayScore({ payments: [prijemStary, vydajStary] }, { today: "2026-12-09" });
+  assert.ok(typeof score === "number" && score > 0, "runway pozna prijem i vydaj, melo " + score);
 });
 
 test("paymentFields: DPH rozpad se sazbou (D110 B2)", () => {

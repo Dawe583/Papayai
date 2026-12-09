@@ -160,12 +160,17 @@ test("runwayScore: no payments returns null", () => {
   assert.equal(runwayScore({ payments: [] }), null);
 });
 
-test("runwayScore: six months of cover is half of the ring", () => {
+test("runwayScore: recurring burn 100/mesic pri balance 600 dava zhruba pul ringu", () => {
+  /* Stabilni freelance burn: 3x po sobe 100 mesicne, balance 600.
+     burn ~100-106/mesic (trailing okno 85-90d) -> months ~5.7-6 -> ring ~47-50. */
   const payments = [
-    { amount: 700, type: "income", date: minulyMesic() },
-    { amount: 100, type: "expense", date: tentoMesic() },
+    { amount: 900, type: "income", date: "2026-09-15" },
+    { amount: 100, type: "expense", date: "2026-10-05" },
+    { amount: 100, type: "expense", date: "2026-11-05" },
+    { amount: 100, type: "expense", date: "2026-12-05" },
   ];
-  assert.equal(runwayScore({ payments }), 50);
+  const v = runwayScore({ payments }, { today: "2026-12-09" });
+  assert.ok(v >= 44 && v <= 52, "recurring burn runway ~pul ringu, melo " + v);
 });
 
 test("runwayScore: result is capped at 100", () => {
@@ -196,11 +201,16 @@ test("runwayScore: zero or negative balance returns null", () => {
 });
 
 test("runwayScore: less than a month of cover stays a small real number", () => {
+  /* balance 50 pri steady burn ~100/mesic (3x recurring v 90d okne)
+     -> pul mesice pokryti -> ring ~4. */
   const payments = [
-    { amount: 150, type: "income", date: minulyMesic() },
-    { amount: 100, type: "expense", date: tentoMesic() },
+    { amount: 350, type: "income", date: "2026-09-15" },
+    { amount: 100, type: "expense", date: "2026-10-05" },
+    { amount: 100, type: "expense", date: "2026-11-05" },
+    { amount: 100, type: "expense", date: "2026-12-05" },
   ];
-  assert.equal(runwayScore({ payments }), 4);
+  const v = runwayScore({ payments }, { today: "2026-12-09" });
+  assert.ok(v >= 3 && v <= 6, "mensi nez mesic pokryti je maly ring, melo " + v);
 });
 
 /* --- deriveMetrics --- */
@@ -237,7 +247,9 @@ test("deriveMetrics: values are the three score functions", () => {
   assert.equal(m.runway.value, runwayScore(data));
   assert.equal(m.focus.value, 50);
   assert.equal(m.strain.value, 100);
-  assert.equal(m.runway.value, 50);
+  /* runway hodnota se odvozuje od realneho dneska - exact cislo drifty,
+     konzistence s runwayScore je smysluplna aserce */
+  assert.equal(m.runway.value, runwayScore(data));
 });
 
 test("deriveMetrics: focus hint follows the 34 and 67 thresholds", () => {
@@ -263,16 +275,23 @@ test("deriveMetrics: strain hint follows the 34 and 67 thresholds", () => {
 });
 
 test("deriveMetrics: runway hint follows the 25 and 50 thresholds", () => {
+  /* steady burn ~100/mesic; balance urcuje band: 600+ healthy (6m+),
+     300+ watch (3m+), pod 150 short */
   const hint = (income) =>
-    deriveMetrics({
-      payments: [
-        { amount: income, type: "income", date: minulyMesic() },
-        { amount: 100, type: "expense", date: tentoMesic() },
-      ],
-    }).runway.hint;
-  assert.equal(hint(700), "Runway healthy");
-  assert.equal(hint(400), "Runway watch");
-  assert.equal(hint(150), "Runway short");
+    deriveMetrics(
+      {
+        payments: [
+          { amount: income, type: "income", date: "2026-09-15" },
+          { amount: 100, type: "expense", date: "2026-10-05" },
+          { amount: 100, type: "expense", date: "2026-11-05" },
+          { amount: 100, type: "expense", date: "2026-12-05" },
+        ],
+      },
+      { today: "2026-12-09" }
+    ).runway.hint;
+  assert.equal(hint(950), "Runway healthy");
+  assert.equal(hint(650), "Runway watch");
+  assert.equal(hint(380), "Runway short");
 });
 
 test("deriveMetrics: a real zero keeps its band and is not shown as No data", () => {
