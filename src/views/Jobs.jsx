@@ -573,6 +573,7 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
           onUpdateJob={(id, patch) => updateRecord("jobs", id, patch)}
           onInvoiceDeposit={invoiceDeposit}
           onInvoiceFinal={invoiceFinal}
+          onBillTime={invoiceTime}
           onOpenClient={(clientId) => {
             setInspectedJobId(null);
             if (typeof onNavigate === "function") {

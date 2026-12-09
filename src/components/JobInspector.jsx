@@ -41,6 +41,7 @@ import {
   updateSession,
   timesheetRows,
   TIMESHEET_COLUMNS,
+  unbilledTimeSummary,
 } from "../data/timeBilling";
 import { toCSV, downloadText } from "../data/export";
 import { jobMarginDetail } from "../data/costMargins";
@@ -178,6 +179,7 @@ export default function JobInspector({
   clients = [],
   onInvoiceDeposit,
   onInvoiceFinal,
+  onBillTime,
   deadlines = [],
   invoices = [],
   payments = [],
@@ -456,6 +458,16 @@ export default function JobInspector({
     (sum, sess) => (!sess.billedInvoiceId && Number(sess.minutes) > 0 ? sum + Number(sess.minutes) : sum),
     0
   );
+
+  /* Timer -> faktura primo z inspectoru: uzivatel trackuje cas tady, takze
+     i vyfakturovani patri sem. Bezni pres stejny pipeline jako unbilled
+     queue v Jobs view (cislo faktury, DPH, markSessionsBilled). */
+  const handleBillTime = () => {
+    if (typeof onBillTime !== "function") return;
+    const summary = unbilledTimeSummary(job);
+    if (!summary) return;
+    onBillTime(summary);
+  };
 
   const savedNextStep = text(job.dalsiKrok).trim();
   const nextStepDirty = nextStepDraft.trim() !== savedNextStep;
@@ -982,6 +994,16 @@ export default function JobInspector({
                 <span className="inspector-section__count">
                   {Math.round((unbilledMinutes / 60) * 10) / 10}h unbilled
                 </span>
+                {unbilledMinutes > 0 && typeof onBillTime === "function" ? (
+                  <button
+                    type="button"
+                    className="inspector-btn inspector-btn--primary"
+                    onClick={handleBillTime}
+                    aria-label="Invoice unbilled time"
+                  >
+                    Invoice time
+                  </button>
+                ) : null}
                 {sessions.length > 0 ? (
                   <button
                     type="button"
