@@ -1187,8 +1187,9 @@ h1,
 .ji-row-wrap { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .ji-break-all { word-break: break-all; }
 .ji-muted { opacity: 0.65; }
-.inspector-btn--danger-text { color: var(--danger); }
-.inspector-btn--danger { background: var(--danger); border-color: var(--danger); color: var(--on-danger); }
+/* danger modifiery inspector-btn presunuty do inspector.css za zakladni
+   pravidla - jinak je pri stejne specificite prebijel pozdeji importovany
+   .inspector-btn a Delete confirm se renderoval jako normalni tlacitko. */
 .inspector-stats-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .inspector-progress__meta--mt { margin-top: 8px; }
 .ji-icon-accent { color: var(--accent-blue); flex-shrink: 0; }

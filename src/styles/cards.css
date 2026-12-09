@@ -1834,7 +1834,6 @@
 }
 
 /* Merge dialog: vyber keep klienta - dva radky s radio, aktivni zvyraznen,
-
    fate znacka (kept/removed) je na prave strane. */
 .merge-pick {
   display: flex;

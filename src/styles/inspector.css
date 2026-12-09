@@ -232,6 +232,28 @@
   color: var(--accent);
 }
 
+/* Danger modifiery MUSI byt v tomto souboru za zakladnim .inspector-btn -
+   puvodne byly v app.css, ktery se importuje driv, a zakladni pravidlo je
+   pri stejne specificite prebijelo (QA sweep 2026-12-09: Delete confirm byl
+   vizualne nerozlisitelny od Keep). Poradi za --subtle zarucuje, ze combo
+   'inspector-btn--subtle inspector-btn--danger-text' dostane danger barvu. */
+.inspector-btn--danger-text {
+  color: var(--danger);
+}
+
+.inspector-btn--danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-danger);
+}
+
+.inspector-btn--danger:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-danger);
+  filter: brightness(1.08);
+}
+
 .inspector-close {
   width: var(--touch);
   height: var(--touch);

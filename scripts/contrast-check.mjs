@@ -163,6 +163,12 @@ const MATRIX_TEXT_PAIRS = [
   ["--text-meta", "--surface"], ["--text-meta", "--surface-2"], ["--text-meta", "--surface-3"],
   ["--on-accent", "--accent"], ["--on-danger", "--danger"],
   ["--accent-text", "--surface"], ["--accent-text", "--surface-2"], ["--accent-text", "--surface-3"],
+  /* Semanticke stavy jako TEXT (badges, pills, record stitky) - od vlny
+     2026-12-09 light palety nesou ztmavene hodnoty, ktere drzi 4.5:1 i na
+     surface-3. UI pouziti (ikony, grafy) tim splnuje 3:1 automaticky. */
+  ["--danger", "--surface"], ["--danger", "--surface-2"], ["--danger", "--surface-3"],
+  ["--warning", "--surface"], ["--warning", "--surface-2"], ["--warning", "--surface-3"],
+  ["--success", "--surface"], ["--success", "--surface-2"], ["--success", "--surface-3"],
 ];
 const MATRIX_UI_PAIRS = [
   ["--accent", "--surface"], ["--accent", "--surface-3"], ["--accent", "--bg"],

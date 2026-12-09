@@ -40,7 +40,7 @@
   /* Semanticke stavy zcela bez zelene. */
   --success: #38bdf8;
   --warning: #fbbf24;
-  --danger: #ff453a;
+  --danger: #ff6257;
   --error: var(--danger); /* alias: app pouziva --error i --danger */
   --focus: #38bdf8;
   --on-positive: #090b10;
@@ -193,9 +193,9 @@ summary:focus-visible {
   --accent-violet: #6d28d9;
   --accent-amber: #b45309;
 
-  --success: #0284c7;
-  --warning: #b45309;
-  --danger: #dc2626;
+  --success: #075985;
+  --warning: #92400e;
+  --danger: #b91c1c;
   --focus: #0071e3;
   --on-positive: #ffffff;
   --on-danger: #ffffff;
