@@ -5,6 +5,7 @@ import { localDate } from "./records.js";
 import { money } from "./format.js";
 import { parseUtcDate, diffCalendarDays } from "./financeCore.js";
 import { financialIntegrityReport } from "./finance.js";
+import { latePaymentInterest } from "./lateFees.js";
 
 const MONTH_NAMES = [
   "Jan",
@@ -317,12 +318,19 @@ export function buildAttentionFeed(input = {}) {
       "Overdue invoice";
     const amt = Math.abs(castka(inv));
 
+    /* Urok z prodleni (repo+8pp, cca 12% p.a.) jako motivacni kontext -
+       dead-code lateFees zapojene do UI. Orientacni, ne pravni narok. */
+    const interest = latePaymentInterest(inv, { today: todayStr });
+    const interestNote = interest && interest.interestCzk >= 1
+      ? " + " + money(interest.interestCzk) + " late interest"
+      : "";
+
     items.push({
       id: "invoice-" + String(inv.id || title + due),
       type: "invoice_overdue",
       severity: "high",
       title: "Invoice " + title,
-      detail: daysOverdue + "d overdue - " + money(amt),
+      detail: daysOverdue + "d overdue - " + money(amt) + interestNote,
       date: due,
       daysOverdue,
       route: "cash",
