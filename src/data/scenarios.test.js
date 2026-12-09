@@ -375,3 +375,23 @@ test("buildAttentionFeed: cash crunch - projektovany zaporny zustatek je high se
   const noInput = buildAttentionFeed({ ...base, subscriptions }, { today: "2026-12-10" });
   assert.equal(noInput.filter((it) => it.type === "cash_crunch").length, 0);
 });
+
+test("buildAttentionFeed: budget over - jen 100%+ utracene kategorie, warning pasmo ne", () => {
+  const month = "2026-12";
+  const base = { deadlines: [], promises: [], invoices: [], jobs: [] };
+  const payments = [
+    { id: "e1", castka: 2500, druh: "expense", zaplaceno: month + "-05", data: { typ: "expense", kategorie: "software" }, smazano: false },
+    { id: "e2", castka: 2500, druh: "expense", zaplaceno: month + "-06", data: { typ: "expense", kategorie: "meals" }, smazano: false },
+  ];
+  const budgets = { software: 2000, meals: 3000 };
+  const feed = buildAttentionFeed({ ...base, payments, budgets }, { today: "2026-12-10" });
+  const over = feed.filter((it) => it.type === "budget_over");
+  assert.equal(over.length, 1, "jen software (125%), meals 83% je warning pasmo - v feedu ne");
+  assert.equal(over[0].severity, "medium");
+  assert.equal(over[0].route, "insights");
+  assert.ok(over[0].title.includes("Software"), over[0].title);
+
+  /* Bez budgets inputu zadna polozka. */
+  const noBudgets = buildAttentionFeed({ ...base, payments }, { today: "2026-12-10" });
+  assert.equal(noBudgets.filter((it) => it.type === "budget_over").length, 0);
+});

@@ -8,6 +8,7 @@ import Card from "./Card";
 import { useStore } from "../data/store";
 import { readCompanyProfile } from "../data/companyProfile";
 import { readCashForecastState } from "../data/cashForecastStorage";
+import { readBudgets } from "../data/budgets";
 import { buildAttentionFeed } from "../data/scenarios";
 import {
   buildMorningBrief,
@@ -64,6 +65,7 @@ export function MorningBriefScheduler() {
           subscriptions: data && data.subscriptions,
           contracts: data && data.contracts,
           cashForecast: readCashForecastState(user && user.id),
+          budgets: readBudgets(user && user.id),
           vatPayer: Boolean((readCompanyProfile(undefined, user && user.id) || {}).vatPayer),
           payments: data && data.payments,
         }),
@@ -205,6 +207,7 @@ export default function MorningBriefCard() {
           subscriptions: data && data.subscriptions,
           contracts: data && data.contracts,
           cashForecast: readCashForecastState(user && user.id),
+          budgets: readBudgets(user && user.id),
           vatPayer: Boolean((readCompanyProfile(undefined, user && user.id) || {}).vatPayer),
         }),
       ),

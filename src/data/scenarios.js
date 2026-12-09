@@ -8,6 +8,7 @@ import { financialIntegrityReport } from "./finance.js";
 import { unbilledJobsQueue } from "./timeBilling.js";
 import { vatRegistrationWatch } from "./vatSummary.js";
 import { buildCashForecast } from "./cashForecast.js";
+import { budgetStatus } from "./budgets.js";
 import { latePaymentInterest } from "./lateFees.js";
 
 const MONTH_NAMES = [
@@ -607,6 +608,28 @@ export function buildAttentionFeed(input = {}) {
           detail: hit.currency + " balance " + money(hit.balance) + " in the week of " + hit.weekStart + " - check the cash forecast",
           date: hit.weekStart,
           route: "cash",
+        });
+      }
+    }
+  }
+
+  /* 9. Prekrocene rozpocty - jen stav "over" (100%+ utraceno): warning pasmo
+     80-100% je timing-dependent noise (na zacatku mesice zavanyi jinak nez
+     na konci), over je fakt bez ohledu na datum. Caller predava budgets
+     z readBudgets - vlastni limity z localStorage. */
+  if (opts.budgets && typeof opts.budgets === "object") {
+    const status = budgetStatus(aktivni(opts.payments), { budgets: opts.budgets, today: new Date(todayStr + "T00:00:00") });
+    if (status && status.byCategory) {
+      for (const [cat, row] of Object.entries(status.byCategory)) {
+        if (!row || row.status !== "over") continue;
+        items.push({
+          id: "budget-over-" + cat,
+          type: "budget_over",
+          severity: "medium",
+          title: cat.charAt(0).toUpperCase() + cat.slice(1) + " budget exceeded",
+          detail: money(row.spent) + " of " + money(row.budget) + " spent this month (" + row.utilization + "%)",
+          date: todayStr,
+          route: "insights",
         });
       }
     }

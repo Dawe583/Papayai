@@ -16,6 +16,7 @@ import { buildAttentionFeed } from "./data/scenarios";
 import { jobsReadyToAutoPaid } from "./data/finance";
 import { readCompanyProfile } from "./data/companyProfile";
 import { readCashForecastState } from "./data/cashForecastStorage";
+import { readBudgets, BUDGETS_EVENT } from "./data/budgets";
 import {
   Activity as ActivityIcon,
   ArrowLeftRight,
@@ -665,6 +666,19 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
     };
   }, [data, market]);
 
+  /* readBudgets/readCashForecastState ctou localStorage mimo React - event
+     bump invaliduje memo pri zmene rozpoctu v Settings bez reloadu. */
+  const [budgetsVer, setBudgetsVer] = useState(0);
+  useEffect(() => {
+    const bump = () => setBudgetsVer((v) => v + 1);
+    window.addEventListener(BUDGETS_EVENT, bump);
+    window.addEventListener("storage", bump);
+    return () => {
+      window.removeEventListener(BUDGETS_EVENT, bump);
+      window.removeEventListener("storage", bump);
+    };
+  }, []);
+
   const notifications = useMemo(
     () =>
       buildAttentionFeed({
@@ -676,10 +690,12 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
         subscriptions: data && data.subscriptions,
         contracts: data && data.contracts,
         cashForecast: readCashForecastState(user && user.id),
+        budgets: readBudgets(user && user.id),
         vatPayer: Boolean((readCompanyProfile(undefined, user && user.id) || {}).vatPayer),
         marketAlerts: market && market.alerts,
       }),
-    [data, market, user]
+    // budgetsVer schvalne v deps - localStorage cteni mimo React
+    [data, market, user, budgetsVer]
   );
 
   const currentMeta = ROUTES[route] || ROUTES.dashboard;
