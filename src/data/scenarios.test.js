@@ -179,3 +179,49 @@ test("buildAttentionFeed: sestavi a seradi upozorneni podle nalhavosti vcetne tr
   assert.equal(marketItem.route, "watchlist");
   assert.deepEqual(marketItem.intent, { type: "openAlert", alertId: "a1", coinId: "bitcoin" });
 });
+
+test("buildAttentionFeed: integrity findings - orphan platba a duplicitni cislo jsou high severity", () => {
+  const feed = buildAttentionFeed({
+    invoices: [
+      { id: "i1", cislo: "2026-01", castka: 5000, vystaveno: "2026-11-01", splatnost: "2026-12-01", zaplaceno: null },
+      { id: "i2", cislo: "2026-01", castka: 5000, vystaveno: "2026-11-02", splatnost: "2026-12-02", zaplaceno: null },
+    ],
+    payments: [
+      { id: "p1", castka: 1200, druh: "income", zaplaceno: "2026-12-01", faktura: "i-deleted" },
+    ],
+  });
+  const orphan = feed.find((it) => it.type === "integrity_orphan_payment");
+  assert.ok(orphan, "orphan platba je v feedu");
+  assert.equal(orphan.severity, "high");
+  const dup = feed.find((it) => it.type === "integrity_duplicate_invoice");
+  assert.ok(dup, "duplicitni cislo je v feedu");
+  assert.equal(dup.severity, "high");
+  assert.ok(dup.title.includes("2026-01"));
+});
+
+test("buildAttentionFeed: preplatek a paid-before-issued jsou medium s openInvoice intent", () => {
+  const feed = buildAttentionFeed({
+    invoices: [
+      { id: "i1", cislo: "2026-07", castka: 5000, vystaveno: "2026-11-01", zaplaceno: null },
+      { id: "i2", cislo: "2026-08", castka: 3000, vystaveno: "2026-12-05", zaplaceno: "2026-12-01", stav: "paid" },
+    ],
+    payments: [
+      { id: "p1", castka: 6000, druh: "income", zaplaceno: "2026-12-01", data: { faktura: "i1" } },
+    ],
+  });
+  const over = feed.find((it) => it.type === "integrity_overpaid_invoice");
+  assert.ok(over, "preplatek je v feedu");
+  assert.equal(over.severity, "medium");
+  assert.deepEqual(over.intent, { type: "openInvoice", invoiceId: "i1" });
+  const chrono = feed.find((it) => it.type === "integrity_paid_before_issued");
+  assert.ok(chrono, "chronologie je v feedu");
+  assert.equal(chrono.severity, "medium");
+});
+
+test("buildAttentionFeed: cista data nepridaji zadne integrity polozky", () => {
+  const feed = buildAttentionFeed({
+    invoices: [{ id: "i1", cislo: "2026-01", castka: 5000, vystaveno: "2026-11-01", zaplaceno: "2026-11-20", stav: "paid" }],
+    payments: [{ id: "p1", castka: 5000, druh: "income", zaplaceno: "2026-11-20", data: { faktura: "i1" } }],
+  });
+  assert.equal(feed.filter((it) => String(it.type).startsWith("integrity_")).length, 0);
+});

@@ -58,9 +58,10 @@ export function MorningBriefScheduler() {
           deadlines: data && data.deadlines,
           promises: data && data.promises,
           invoices: data && data.invoices,
+          payments: data && data.payments,
         }),
       ),
-    [data && data.deadlines, data && data.promises, data && data.invoices]
+    [data && data.deadlines, data && data.promises, data && data.invoices, data && data.payments]
   );
   const briefRef = useRef(brief);
   briefRef.current = brief;

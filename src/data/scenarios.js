@@ -4,6 +4,7 @@
 import { localDate } from "./records.js";
 import { money } from "./format.js";
 import { parseUtcDate, diffCalendarDays } from "./financeCore.js";
+import { financialIntegrityReport } from "./finance.js";
 
 const MONTH_NAMES = [
   "Jan",
@@ -373,6 +374,64 @@ export function buildAttentionFeed(input = {}) {
       daysOverdue: 0,
       route: "watchlist",
       intent: { type: "openAlert", alertId: alert.id, coinId: alert.coinId },
+    });
+  }
+
+  /* 5. Datova integrita (R5 invarianty, zapojeni financialIntegrityReport
+     do UI): orphan platby, duplicitni cisla faktur, preplatky a chronologie.
+     Orphans+duplicity jsou high severity - rozbijeji parovani plateb i
+     danove reporty, preplatek/chronologie medium. */
+  const integrity = financialIntegrityReport(opts.invoices, opts.payments);
+  for (const orphan of integrity.orphanPayments) {
+    items.push({
+      id: "integrity-orphan-" + String(orphan.paymentId || orphan.invoiceRef),
+      type: "integrity_orphan_payment",
+      severity: "high",
+      title: "Payment references a missing invoice",
+      detail: money(Math.abs(Number(orphan.castka) || 0)) + " linked to deleted or unknown invoice " + String(orphan.invoiceRef || "?"),
+      date: "",
+      daysOverdue: 0,
+      route: "cash",
+      intent: null,
+    });
+  }
+  for (const dup of integrity.duplicateNumbers) {
+    items.push({
+      id: "integrity-dup-" + String(dup.cislo).toUpperCase(),
+      type: "integrity_duplicate_invoice",
+      severity: "high",
+      title: "Duplicate invoice number " + dup.cislo,
+      detail: dup.ids.length + " invoices share the same number - numbering or import collision",
+      date: "",
+      daysOverdue: 0,
+      route: "cash",
+      intent: null,
+    });
+  }
+  for (const over of integrity.overpaid) {
+    items.push({
+      id: "integrity-overpaid-" + String(over.invoiceId),
+      type: "integrity_overpaid_invoice",
+      severity: "medium",
+      title: "Invoice " + (over.cislo || over.invoiceId) + " overpaid",
+      detail: "Paid " + money(over.paid) + " of " + money(over.total) + " (+" + money(over.excess) + ") - consider a credit note",
+      date: "",
+      daysOverdue: 0,
+      route: "cash",
+      intent: { type: "openInvoice", invoiceId: over.invoiceId },
+    });
+  }
+  for (const chrono of integrity.paidBeforeIssued) {
+    items.push({
+      id: "integrity-chrono-" + String(chrono.invoiceId),
+      type: "integrity_paid_before_issued",
+      severity: "medium",
+      title: "Invoice " + (chrono.cislo || chrono.invoiceId) + " paid before its issue date",
+      detail: "Issued " + chrono.vystaveno + " but marked paid " + chrono.zaplaceno + " - likely a date typo",
+      date: chrono.zaplaceno,
+      daysOverdue: 0,
+      route: "cash",
+      intent: { type: "openInvoice", invoiceId: chrono.invoiceId },
     });
   }
 

@@ -1105,7 +1105,13 @@ export function financialIntegrityReport(invoices = [], payments = []) {
   const paidByInvoice = new Map();
   for (const p of payments || []) {
     if (!p || p.smazano || jeVydaj(p)) continue;
-    const ref = p.data && p.data.faktura != null && p.data.faktura !== "" ? String(p.data.faktura) : null;
+    /* Vazba zije primarne v data.faktura (paymentFields normalizace), ale
+       integrity report existuje prave pro nenormalizovana data - legacy/import
+       zaznamy mohou mit top-level faktura, cteme oboji. */
+    const rawRef = p.data && p.data.faktura != null && p.data.faktura !== "" ? p.data.faktura
+      : p.faktura != null && p.faktura !== "" ? p.faktura
+      : null;
+    const ref = rawRef != null ? String(rawRef) : null;
     if (!ref) continue;
     if (!liveInvoices.has(ref)) {
       orphanPayments.push({ paymentId: p.id != null ? String(p.id) : null, invoiceRef: ref, castka: castka(p) });

@@ -669,6 +669,7 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
         deadlines: data && data.deadlines,
         promises: data && data.promises,
         invoices: data && data.invoices,
+        payments: data && data.payments,
         marketAlerts: market && market.alerts,
       }),
     [data, market]
