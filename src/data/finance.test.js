@@ -1986,3 +1986,28 @@ test("clientLinkCounts: pocita vazby per kolekce bez dvojiteho zapocteni", () =>
   assert.equal(m.clientLinkCounts("cX", collections).total, 0);
   assert.equal(m.clientLinkCounts("", collections).total, 0);
 });
+
+test("clientLifetimeValue: jedna faktura neda projekci - run-rate bez recurrence dukazu je fikce", () => {
+  /* QA sweep 2026-12-09: klient s jedinou zaplacenou fakturou 24k dostal
+     predikci 288k (24k x 12 mesicu). Jednorazova platba neni mesicni prijem
+     a nafouknuty odhad klamal prioritizaci klientu. */
+  const invoices = [
+    { id: "i1", klient: "c1", castka: 24000, vystaveno: "2026-11-20", zaplaceno: "2026-11-28" },
+  ];
+  const out = clientLifetimeValue(invoices, [{ id: "c1", jmeno: "Jednorazovy" }], { today: "2026-12-09" });
+  assert.equal(out.length, 1);
+  assert.equal(out[0].status, "active");
+  assert.equal(out[0].invoiceCount, 1);
+  assert.equal(out[0].predictedClv, out[0].historicalRevenue);
+  assert.equal(out[0].predictedClv, 24000);
+});
+
+test("clientLifetimeValue: dve faktury aktivniho klienta projekci povoluji", () => {
+  const invoices = [
+    { id: "i1", klient: "c1", castka: 24000, vystaveno: "2026-09-20", zaplaceno: "2026-09-28" },
+    { id: "i2", klient: "c1", castka: 24000, vystaveno: "2026-11-20", zaplaceno: "2026-11-28" },
+  ];
+  const out = clientLifetimeValue(invoices, [{ id: "c1", jmeno: "Opakovany" }], { today: "2026-12-09" });
+  assert.equal(out[0].invoiceCount, 2);
+  assert.ok(out[0].predictedClv > out[0].historicalRevenue, "recurrence dukaz povoluje projekci nad historii");
+});

@@ -363,8 +363,10 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
                         <span
                           className={"ltv-chip " + (clvHigh ? "ltv-chip--clv" : "ltv-chip--clv-dormant")}
                           title={
-                            "Predicted lifetime value: avg " + money(clv.avgMonthlyRevenue) +
-                            "/month over " + clv.lifespanMonths + " months, status " + clv.status
+                            clv.invoiceCount >= 2
+                              ? "Predicted lifetime value: avg " + money(clv.avgMonthlyRevenue) +
+                                "/month over " + clv.lifespanMonths + " months, status " + clv.status
+                              : "Lifetime value so far - projection needs at least 2 paid invoices"
                           }
                         >
                           Est. lifetime value {money(clv.predictedClv)}

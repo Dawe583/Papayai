@@ -1528,7 +1528,11 @@ export function clientLifetimeValue(invoices = [], clients = [], options = {}) {
     if (daysSinceLast !== null && daysSinceLast <= 92) status = "active";
     else if (daysSinceLast !== null && daysSinceLast >= 183) status = "churned";
     let predictedClv;
-    if (status === "active") {
+    if (status === "active" && list.length >= 2) {
+      /* Projekce jen s dukazem recurrence: 2+ zaplacene faktury. Klient s jedinou
+         fakturou nema zadny run-rate dukaz - jednorazovy web za 24k neni mesicni
+         prijem a predikce 288k by klamala prioritizaci (nalezeno QA sweepem
+         2026-12-09). Single-invoice active klient dostane historickou hodnotu. */
       predictedClv = Math.round(avgMonthlyRevenue * (lifespanMonths + 12) * 100) / 100;
     } else {
       /* churned i dormant klient dostane jen historickou hodnotu - predikce
