@@ -53,6 +53,7 @@ import InvoiceQrModal from "../components/InvoiceQrModal";
 import SubscriptionForm from "../components/SubscriptionForm";
 import ExecutiveReportModal from "../components/ExecutiveReportModal";
 import CashForecastPanel from "../components/CashForecastPanel";
+import CollectionsQueue from "../components/CollectionsQueue";
 import { resolveNextInvoiceNumber, parseInvoiceNumberSeries } from "../data/invoiceNumbering";
 import {
   invoiceAging, buildCreditNote, partialCreditNote, invoiceEffectiveAmount, applyDepositDeduction, recurringExpenseForecast, cashFlowStressTest, expenseDuplicates } from "../data/finance";
@@ -757,11 +758,12 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     () => invoiceAging(invoices, undefined, payments),
     [invoices, payments]
   );
+  const activities = useMemo(() => seznam(data && data.activities).filter(jeZivy), [data]);
   /* Automation eskalace: faktury 14+/30+ dni overdue ktere potrebuji novy
      reminder - freelancer prokrastinuje vymahani, banner nabidne batch. */
   const pendingEscalationList = useMemo(
-    () => pendingEscalations(invoices, seznam(data && data.activities).filter(jeZivy), { today: localDate(), clients: seznam(data && data.clients) }),
-    [invoices, data]
+    () => pendingEscalations(invoices, activities, { today: localDate(), clients: seznam(data && data.clients) }),
+    [invoices, activities, data]
   );
   const subscriptions = useMemo(() => seznam(data && data.subscriptions).filter(jeZivy), [data]);
   const jobs = useMemo(() => seznam(data && data.jobs), [data]);
@@ -1337,7 +1339,6 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     /* Eskalacni serie: level z historie reminder aktivit (1 gentle, 2 firm
        po 14+ dnech, 3 final po 30+ dnech nebo 2 odeslanych). Toast ukazuje
        cislo upominky a ton, at uzivatel vi co posila. */
-    const activities = seznam(data && data.activities).filter(jeZivy);
     const esc = reminderEscalationLevel(invoice, activities, { today: dnes });
     const href = escalatedReminderMailto(invoice, {
       clientEmail: email,
@@ -2461,6 +2462,19 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           </button>
         ) : null}
       </section>
+
+      <CollectionsQueue
+        invoices={invoices}
+        payments={payments}
+        clients={clients}
+        contacts={contacts}
+        activities={activities}
+        today={dnes}
+        onRemind={pripomenoutFakturu}
+        onMarkPaid={oznacitZaplaceno}
+        onOpenQr={(inv) => setQrInvoice(inv)}
+        onOpenInvoice={(inv) => setInvoiceForm({ invoice: inv })}
+      />
 
       {/* Sekce faktur s filtrem All / Unpaid / Overdue / Paid a 1-tap uhrazenim. */}
       <section className="app-section" aria-labelledby="invoices-heading">
