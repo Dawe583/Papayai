@@ -29,7 +29,9 @@ function jeAktivni(job) {
 /* Odhad zbyvajicich hodin zakazky. Schema envelope: data.estimatedHours
    ma prednost, legacy/importovana data mohou mit top-level estimatedHours. */
 function estimatedHoursOf(job) {
-  const raw = (job.data && job.data.estimatedHours) || job.estimatedHours;
+  /* Kanonicky zdroj je DB sloupec odhad (jobFields ho zapisuje z JobFormu),
+     data.estimatedHours/estimatedHours jsou legacy/import varianty. */
+  const raw = (job.data && job.data.estimatedHours) || job.estimatedHours || job.odhad;
   const n = Number(raw);
   return Number.isFinite(n) && n > 0 ? n : 0;
 }

@@ -135,3 +135,27 @@ test("envelope fallback: top-level estimatedHours a sessions", () => {
   assert.equal(f.remainingHours, 4);
   assert.notEqual(f.status, "no-estimate");
 });
+
+test("completionForecast: cte odhad z DB sloupce (jobFields kanonicky tvar)", () => {
+  /* JobForm zapisuje top-level odhad - bez tohoto fallbacku byl forecast
+     pro realne zakazky vzdy no-estimate (disconnect opraveny 2026-12-09). */
+  const j = {
+    id: "j-odhad",
+    odhad: 20,
+    faze: 2,
+    data: { sessions: [session(1, 240), session(2, 240)] },
+  };
+  const f = completionForecast(j);
+  assert.notEqual(f.status, "no-estimate");
+  assert.equal(f.remainingHours, 12);
+});
+
+test("completionForecast: data.estimatedHours ma prednost pred sloupcem odhad", () => {
+  const j = {
+    id: "j-precedence",
+    odhad: 99,
+    data: { sessions: [], estimatedHours: 10 },
+  };
+  const f = completionForecast(j);
+  assert.equal(f.remainingHours, 10, "estimatedHours z envelope prebiji odhad");
+});

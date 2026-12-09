@@ -81,3 +81,11 @@ test("trend rising kdyz posledni 4 tydny vyrazne presahuji predchozi", () => {
   );
   assert.equal(flat.trend, "flat");
 });
+
+test("capacity: estimatedHours fallback cte DB sloupec odhad", () => {
+  /* Stejny disconnect jako completionForecast - JobForm zapisuje odhad,
+     ne estimatedHours. */
+  const jobs = [{ id: "j1", faze: 2, odhad: 30, data: { sessions: [] } }];
+  const out = weeklyCapacityAnalysis(jobs, { now: NOW });
+  assert.equal(out.currentCommitment, 30, "odhad se pocita do zavazku");
+});

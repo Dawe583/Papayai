@@ -35,7 +35,10 @@ function parseIsoDay(raw) {
 
 export function completionForecast(job, options = {}) {
   const env = (job && job.data) || job || {};
-  const estimatedRaw = env.estimatedHours ?? job.estimatedHours;
+  /* Kanonicky zdroj odhadu je DB sloupec odhad (jobFields/JobForm ho zapisuje).
+     data.estimatedHours/estimatedHours jsou legacy/import varianty - bez
+       fallbacku na odhad byl forecast vzdy no-estimate (disconnect 2026-12-09). */
+  const estimatedRaw = env.estimatedHours ?? job.estimatedHours ?? job.odhad;
   const estimated = Number(estimatedRaw);
   const todayRaw = options.today || new Date();
   const today = todayRaw instanceof Date ? todayRaw : parseIsoDay(todayRaw) || new Date();
