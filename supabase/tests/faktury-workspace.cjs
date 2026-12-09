@@ -33,6 +33,15 @@ const workspaceMigration = fs.readFileSync(path.resolve(__dirname, '../migration
 for (const table of syncedTables) {
   if (table === 'faktury') {
     assert.ok(migration.includes('owner_user_id') && migration.includes('workspace_id'), 'faktury has owner/workspace fields');
+  } else if (table === 'leady') {
+    /* leady je nova tabulka z 20261209120000 - vznikla az po workspace retrofitu,
+       takze nemuze byt ve starych loops; jeji machinery je inline ve vlastni
+       migraci a live RLS overuje supabase/tests/leady-workspace.cjs. */
+    const leadyMigration = fs.readFileSync(path.resolve(__dirname, '../migrations/20261209120000_leady_sync.sql'), 'utf8');
+    for (const marker of ['workspace_id uuid references public.workspace(id)', 'create trigger workspace_leady',
+        'create policy cte_workspace_leady', 'create policy pis_workspace_leady']) {
+      assert.ok(leadyMigration.toLowerCase().includes(marker.toLowerCase()), `leady migration marker: ${marker}`);
+    }
   } else {
     assert.equal((workspaceMigration.match(new RegExp("'" + table + "'", 'g')) || []).length, 4,
       `${table} appears in all four workspace migration loops`);
