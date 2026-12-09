@@ -51,6 +51,18 @@ export default function SyncHealthDialog({
     onClose?.();
     if (typeof window !== "undefined") {
       window.location.hash = "#settings";
+      /* Settings je dlouha stranka a cloud panel je uprostred - bez scrollu
+         by user pristal na vrcholu a hledal. Retry protoze hash navigace
+         meni view asynchronne (React render). */
+      const scrollToCloud = (attempts) => {
+        const el = document.getElementById("cloud-sync-heading");
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        if (attempts > 0) window.setTimeout(() => scrollToCloud(attempts - 1), 100);
+      };
+      window.setTimeout(() => scrollToCloud(10), 50);
     }
   };
 
@@ -154,20 +166,39 @@ export default function SyncHealthDialog({
       </DialogContent>
 
       <DialogActions className="ui-dialog__actions sync-health-actions">
-        <Button variant="text" onClick={handleCloudSettings} className="sync-health-actions__settings">
-          Cloud settings
-        </Button>
-        <Button variant="outlined" onClick={onClose}>
-          Close
-        </Button>
-        <Button
-          variant="contained"
-          startIcon={<RefreshCw size={15} aria-hidden="true" />}
-          disabled={!online || syncing || !canSync}
-          onClick={handleSyncNow}
-        >
-          {syncing ? "Syncing..." : "Sync now"}
-        </Button>
+        {summary.tone === "signed-out" ? (
+          /* Signed-out: sync je bez prihlaseni k nicemu - primarni akci je
+             cesta k prihlaseni, Sync now schovame aby netakitl. */
+          <>
+            <Button variant="outlined" onClick={onClose}>
+              Close
+            </Button>
+            <Button
+              variant="contained"
+              onClick={handleCloudSettings}
+              className="sync-health-actions__settings"
+            >
+              Sign in to sync
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button variant="text" onClick={handleCloudSettings} className="sync-health-actions__settings">
+              Cloud settings
+            </Button>
+            <Button variant="outlined" onClick={onClose}>
+              Close
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<RefreshCw size={15} aria-hidden="true" />}
+              disabled={!online || syncing || !canSync}
+              onClick={handleSyncNow}
+            >
+              {syncing ? "Syncing..." : "Sync now"}
+            </Button>
+          </>
+        )}
       </DialogActions>
     </Dialog>
   );
