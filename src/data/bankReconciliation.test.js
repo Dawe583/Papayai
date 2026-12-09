@@ -301,3 +301,55 @@ test("batchSuggestMatches: zaplacena faktura se nenavrhuje", async () => {
   assert.equal(result.confidence, "none");
   assert.equal(result.suggestion, null);
 });
+
+test("matchImportedPayments: digit-only VS najde fakturu s pomlckami v cisle", () => {
+  /* Ceska praxe: faktura "2026-04", platce zada VS "202604". Bez digit
+     normalizace shoda nikdy nevyjde a auto-suggest zustava prazdny. */
+  const invoices = [invoice("i1", "2026-04", 15000)];
+  const row = payment("p1", 15000, "");
+  row.druh = "income";
+  row.data.importReference = "202604";
+  const [res] = matchImportedPayments([row], invoices, []);
+  assert.equal(res.suggestedInvoiceId, "i1");
+});
+
+test("matchImportedPayments: leading zeros v VS se ignoruji", () => {
+  const invoices = [invoice("i1", "2026/101", 500)];
+  const row = payment("p1", 500, "");
+  row.druh = "income";
+  row.data.importReference = "2026101";
+  const [res] = matchImportedPayments([row], invoices, []);
+  assert.equal(res.suggestedInvoiceId, "i1");
+});
+
+test("matchImportedPayments: nejednoznacna digit shoda se nenavrhuje", () => {
+  /* Dve faktury se stejnymi cislicemi v jinem formatu - radeji nic nez
+     automaticky spatne. */
+  const invoices = [invoice("i1", "2026-04", 15000), invoice("i2", "2026/04", 15000)];
+  const row = payment("p1", 15000, "");
+  row.druh = "income";
+  row.data.importReference = "202604";
+  const [res] = matchImportedPayments([row], invoices, []);
+  assert.equal(res.suggestedInvoiceId, null);
+});
+
+test("matchImportedPayments: presna reference ma prednost pred digit vrstvou", () => {
+  const invoices = [invoice("i1", "202604", 15000), invoice("i2", "2026-04", 15000)];
+  const row = payment("p1", 15000, "");
+  row.druh = "income";
+  row.data.importReference = "202604";
+  const [res] = matchImportedPayments([row], invoices, []);
+  /* Exact match na i1 vylucuje digit vrstvu - i kdyz obe faktury maji
+     stejne cislice, presna shoda je jednoznacna. */
+  assert.equal(res.suggestedInvoiceId, "i1");
+});
+
+test("matchImportedPayments: digit shoda se nevztahuje na zaplacene faktury", () => {
+  const paid = { ...invoice("i1", "2026-04", 15000), stav: "paid" };
+  const row = payment("p1", 15000, "");
+  row.druh = "income";
+  row.data.importReference = "202604";
+  const [res] = matchImportedPayments([row], [paid], []);
+  assert.equal(res.suggestedInvoiceId, null);
+  assert.equal(res.candidateInvoiceIds.length, 0);
+});

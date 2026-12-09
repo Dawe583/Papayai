@@ -22,6 +22,16 @@ function reference(record) {
   return String((imported || manual) || "").trim().toLowerCase();
 }
 
+function referenceDigits(record) {
+  /* Ceske VS je ciste ciselne (max 10 cislic), zatimco cisla faktur typicky
+     obsahuji pomlcky/lomitka ("2026-04"). Plati platce pise VS bez formatovani
+     ("202604") - digit-only normalizace obou stran je jedina cesta jak je
+     sparovat. Leading zeros se stripnou - banky je v VS ignoruji. Prazdny
+     vysledek = zadne cislice = nelze pouzit. */
+  const digits = reference(record).replace(/\D/g, "").replace(/^0+/, "");
+  return digits;
+}
+
 function isIncome(record) {
   const kind = String(
     record && (record.druh || record.typ || record.type || (record.data && record.data.typ)) || ""
@@ -188,21 +198,35 @@ export function matchImportedPayments(rows, invoices, existingPayments) {
     }
 
     const rowReference = reference(row);
+    const rowRefDigits = referenceDigits(row);
     for (const candidate of candidates) {
       candidate.referenceMatch = Boolean(rowReference) && reference(candidate.invoice) === rowReference;
     }
     const byReference = candidates.filter((candidate) => candidate.referenceMatch);
-    /* Auto-suggest zustava konzervativni: jen presna reference, nikdy sama
-       cross-currency ani amount-only shoda. */
+    /* Digit-normalized vrstva: ceske VS je digits-only, faktury maji pomlcky.
+       "202604" musi najit fakturu "2026-04". Porovnani obou stran na cislice;
+       auto-suggest jen pri jednoznacnosti - stejny konzervativni princip jako
+       presna shoda. Exact match ma vzdy prednost. */
+    const byDigits =
+      byReference.length === 0 && rowRefDigits
+        ? candidates.filter((candidate) => {
+            const invoiceDigits = referenceDigits(candidate.invoice);
+            return invoiceDigits && invoiceDigits === rowRefDigits;
+          })
+        : [];
+    /* Auto-suggest zustava konzervativni: jen reference (presna ci digit-only),
+       nikdy sama cross-currency ani amount-only shoda. */
     const suggested =
       byReference.length === 1
         ? byReference[0].invoice
-        : rowReference
-          ? null
-          : candidates.filter((candidate) => !candidate.crossCurrency).length === 1 &&
-              candidates.length === 1
-            ? candidates[0].invoice
-            : null;
+        : byDigits.length === 1
+          ? byDigits[0].invoice
+          : rowReference
+            ? null
+            : candidates.filter((candidate) => !candidate.crossCurrency).length === 1 &&
+                candidates.length === 1
+              ? candidates[0].invoice
+              : null;
     return {
       ...row,
       candidateInvoiceIds: candidates.map((candidate) => String(candidate.invoice.id)),
