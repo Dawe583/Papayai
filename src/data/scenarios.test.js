@@ -331,3 +331,24 @@ test("buildAttentionFeed: deadline due-soon okno 1-7 dni, severity 2d prah", () 
   assert.equal(week.severity, "medium", "7 dni = medium");
   assert.deepEqual(tight.intent, { type: "openTask", taskId: "d-tight" });
 });
+
+test("buildAttentionFeed: promise due-soon okno 0-3 dni vcetne due today", () => {
+  const feed = buildAttentionFeed({
+    deadlines: [], invoices: [], payments: [], jobs: [],
+    promises: [
+      { id: "p-today", text: "Dnes", komu: "Eva", termin: "2026-12-10", splneno: null },
+      { id: "p-soon", text: "Za 2 dny", termin: "2026-12-12", splneno: null },
+      { id: "p-far", text: "Za 10 dni", termin: "2026-12-20", splneno: null },
+      { id: "p-overdue", text: "Po terminu", termin: "2026-12-08", splneno: null },
+      { id: "p-done", text: "Splneny", termin: "2026-12-10", splneno: "2026-12-09" },
+    ],
+  }, { today: "2026-12-10" });
+  const soon = feed.filter((it) => it.type === "promise_due_soon");
+  const overdue = feed.filter((it) => it.type === "promise_overdue");
+  assert.equal(soon.length, 2, "today + 2d, ne 10d/done");
+  assert.equal(overdue.length, 1, "overdue zustava zvlast");
+  const todayItem = soon.find((it) => it.title === "Dnes");
+  assert.equal(todayItem.severity, "high");
+  assert.ok(todayItem.detail.includes("To Eva"), todayItem.detail);
+  assert.ok(todayItem.detail.includes("due today"), todayItem.detail);
+});

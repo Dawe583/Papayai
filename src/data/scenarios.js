@@ -391,17 +391,48 @@ export function buildAttentionFeed(input = {}) {
     });
   }
 
-  /* 3. Otevrene sliby po terminu */
+  /* 3. Otevrene sliby po terminu + due-soon okno 3 dni. Slib dany klientovi
+     je vaznejsi nez interni deadline - nesplneny v termin poskozuje duveru,
+     takze okno je uzsi (3d), aby signal zustal akcny a ne noise. */
   for (const p of aktivni(opts.promises)) {
     if (p.splneno) continue;
     const due = text(pole(p, "termin", "deadline")).slice(0, 10);
     if (!due || !parseUtcDate(due)) continue;
 
     const daysOverdue = diffCalendarDays(due, todayStr);
-    if (daysOverdue === null || daysOverdue <= 0) continue;
+    if (daysOverdue === null) continue;
 
     const title = text(pole(p, "text", "nazev")).trim() || "Open promise";
     const who = text(p.komu).trim();
+
+    if (daysOverdue < 0) {
+      const daysUntil = -daysOverdue;
+      if (daysUntil > 3) continue;
+      items.push({
+        id: "promise-soon-" + String(p.id || title + due),
+        type: "promise_due_soon",
+        severity: daysUntil === 0 ? "high" : "medium",
+        title,
+        detail: (who ? "To " + who + " - " : "") + (daysUntil === 0 ? "due today" : "due in " + daysUntil + "d"),
+        date: due,
+        route: "tasks",
+        intent: { type: "openPromise", promiseId: p.id },
+      });
+      continue;
+    }
+    if (daysOverdue === 0) {
+      items.push({
+        id: "promise-soon-" + String(p.id || title + due),
+        type: "promise_due_soon",
+        severity: "high",
+        title,
+        detail: (who ? "To " + who + " - " : "") + "due today",
+        date: due,
+        route: "tasks",
+        intent: { type: "openPromise", promiseId: p.id },
+      });
+      continue;
+    }
     items.push({
       id: "promise-" + String(p.id || title + due),
       type: "promise_overdue",
