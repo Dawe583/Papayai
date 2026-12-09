@@ -664,6 +664,75 @@ test("cleanupOrphanAttachments: neznamy entityType se netyka - zustava zachovan"
   assert.equal(res.removed, 0, "invoice entityType neni v cleanup mape - konzervativne zustava");
 });
 
+/* GAP #3: prilohy u proposals/contracts v Growth - entityType "proposal" a
+   "contract" jsou v generickem vaultu bez whitelistu, kryti roundtripu a
+   orphan cleanupu pro klice "proposal:<id>" a "contract:<id>". */
+test("vault roundtrip for proposal and contract documents", async () => {
+  const fakeIdb = createFakeVaultIDB();
+  const blobPdf = new Blob(["%PDF-1.4 signed contract"], { type: "application/pdf" });
+
+  assert.equal(makeEntityKey("Contract", "ct-7"), "contract:ct-7");
+  assert.equal(makeEntityKey("Proposal", "pr-3"), "proposal:pr-3");
+
+  const savedContract = await saveAttachment(
+    { entityType: "contract", entityId: "ct-7", file: blobPdf, name: "signed-contract.pdf" },
+    { idbFactory: fakeIdb, now: new Date("2026-12-09T10:00:00.000Z") }
+  );
+  assert.equal(savedContract.ok, true);
+  assert.equal(savedContract.item.entityKey, "contract:ct-7");
+
+  const savedProposal = await saveAttachment(
+    { entityType: "proposal", entityId: "pr-3", file: blobPdf, name: "proposal-draft.pdf" },
+    { idbFactory: fakeIdb, now: new Date("2026-12-09T11:00:00.000Z") }
+  );
+  assert.equal(savedProposal.ok, true);
+
+  /* Izolace: priloha smlouvy nesmi byt videt u nabidky se stejnym id. */
+  await saveAttachment(
+    { entityType: "proposal", entityId: "ct-7", file: blobPdf, name: "other.pdf" },
+    { idbFactory: fakeIdb, now: new Date("2026-12-09T12:00:00.000Z") }
+  );
+
+  const contractList = await listAttachments("contract", "ct-7", { idbFactory: fakeIdb });
+  assert.equal(contractList.length, 1);
+  assert.equal(contractList[0].name, "signed-contract.pdf");
+
+  const proposalList = await listAttachments("proposal", "pr-3", { idbFactory: fakeIdb });
+  assert.equal(proposalList.length, 1);
+  assert.equal(proposalList[0].name, "proposal-draft.pdf");
+
+  const deleted = await deleteAttachment(savedContract.item.id, { idbFactory: fakeIdb });
+  assert.equal(deleted, true);
+  assert.equal((await listAttachments("contract", "ct-7", { idbFactory: fakeIdb })).length, 0);
+});
+
+test("cleanupOrphanAttachments zna proposal/contract - maze osirele, zive necha", async () => {
+  const fakeIdb = createFakeVaultIDB();
+  const blob = new Blob(["x"], { type: "image/png" });
+  const liveContract = await saveAttachment({ entityType: "contract", entityId: "ct-live", file: blob, name: "live.png" }, { idbFactory: fakeIdb });
+  const liveProposal = await saveAttachment({ entityType: "proposal", entityId: "pr-live", file: blob, name: "live-p.png" }, { idbFactory: fakeIdb });
+  await saveAttachment({ entityType: "contract", entityId: "ct-dead", file: blob, name: "orphan-c.png" }, { idbFactory: fakeIdb });
+  await saveAttachment({ entityType: "proposal", entityId: "pr-dead", file: blob, name: "orphan-p.png" }, { idbFactory: fakeIdb });
+  await saveAttachment({ entityType: "contract", entityId: "ct-soft", file: blob, name: "orphan-soft.png" }, { idbFactory: fakeIdb });
+
+  const data = {
+    jobs: [],
+    payments: [],
+    clients: [],
+    contracts: [{ id: "ct-live", smazano: false }, { id: "ct-soft", smazano: true }],
+    proposals: [{ id: "pr-live", smazano: false }],
+  };
+  const res = await cleanupOrphanAttachments(data, { idbFactory: fakeIdb });
+  assert.equal(res.scanned, 5);
+  assert.equal(res.removed, 3, "ct-dead, pr-dead i soft-smazany ct-soft jsou orphans");
+  assert.deepEqual(res.errors, []);
+
+  const after = await listAllAttachments({ idbFactory: fakeIdb });
+  assert.equal(after.length, 2);
+  const ids = after.map((r) => r.id).sort();
+  assert.deepEqual(ids, [liveContract.item.id, liveProposal.item.id].sort());
+});
+
 /* --- backup export/import priloh (review misc medium) --- */
 
 test("export/import vault priloh round-trip: blob prezije jako base64", async () => {

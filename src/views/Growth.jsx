@@ -28,6 +28,7 @@ import BigNumber from "../components/BigNumber";
 import LiControlPanel from "../components/LiControlPanel";
 import EmptyState from "../components/EmptyState";
 import Segmented from "../components/Segmented";
+import AttachmentTray from "../components/AttachmentTray";
 
 const TAB_OPTIONS = [
   { value: "leads", label: "Leads" },
@@ -259,7 +260,7 @@ function LeadDialog({ lead, onSave, onDelete, onClose }) {
   );
 }
 
-function ProposalDialog({ proposal, clients, onSave, onDelete, onClose, userId }) {
+function ProposalDialog({ proposal, clients, onSave, onDelete, onClose, userId, onNotify }) {
   const [values, setValues] = useState(() => ({
     nazev: (proposal && proposal.nazev) || "",
     klient: (proposal && proposal.klient) || "",
@@ -420,6 +421,16 @@ function ProposalDialog({ proposal, clients, onSave, onDelete, onClose, userId }
             onChange={set("nextContactNote")}
           />
         </div>
+        {/* Podepsana nabidka / korespondence jako priloha. Uloziste je offline
+            vault klicovany "proposal:<id>"; pri vytvareni nabidka jeste nema
+            id, proto se tray ukaze az pri editaci (pattern z PaymentForm). */}
+        {proposal && proposal.id != null ? (
+          <AttachmentTray entityType="proposal" entityId={proposal.id} onNotify={onNotify} />
+        ) : (
+          <p style={{ margin: "8px 0 0", fontSize: "0.8rem", opacity: 0.7 }}>
+            Save the proposal first to attach files.
+          </p>
+        )}
       </DialogContent>
       <DialogActions className="record-form__actions">
         {confirming ? (
@@ -450,7 +461,7 @@ function ProposalDialog({ proposal, clients, onSave, onDelete, onClose, userId }
   );
 }
 
-function ContractDialog({ contract, clients, onSave, onDelete, onClose }) {
+function ContractDialog({ contract, clients, onSave, onDelete, onClose, onNotify }) {
   const [values, setValues] = useState(() => ({
     nazev: (contract && contract.nazev) || "",
     klient: (contract && contract.klient) || "",
@@ -595,6 +606,16 @@ function ContractDialog({ contract, clients, onSave, onDelete, onClose }) {
             onChange={set("poznamka")}
           />
         </div>
+        {/* Podepsana smlouva je klicovy dokument - offline vault klicovany
+            "contract:<id>"; pri vytvareni smlouva jeste nema id, proto se
+            tray ukaze az pri editaci (pattern z PaymentForm). */}
+        {contract && contract.id != null ? (
+          <AttachmentTray entityType="contract" entityId={contract.id} onNotify={onNotify} />
+        ) : (
+          <p style={{ margin: "8px 0 0", fontSize: "0.8rem", opacity: 0.7 }}>
+            Save the contract first to attach files.
+          </p>
+        )}
       </DialogContent>
       <DialogActions className="record-form__actions">
         {confirming ? (
@@ -1438,6 +1459,7 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
           onDelete={deleteProposal}
           onClose={() => setProposalForm(null)}
           userId={user && user.id ? user.id : null}
+          onNotify={notify}
         />
       ) : null}
 
@@ -1448,6 +1470,7 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
           onSave={saveContract}
           onDelete={deleteContract}
           onClose={() => setContractForm(null)}
+          onNotify={notify}
         />
       ) : null}
     </div>

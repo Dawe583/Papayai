@@ -502,14 +502,17 @@ export async function listAllAttachments(options = {}) {
   return sortAttachmentsDesc(Array.from(byId.values()));
 }
 
-/* Zpetna uklid orphan priloh: entita typu job/payment/client uz neexistuje
-   (nebo je soft-smazena), priloha v IDB ale zustava a zere kvotu. Entitytype
-   mimo tyto tri kolekce (invoice apod.) se konzervativne preskoci - bez
-   zname kolekce nelze bezpecne rozhodnout. Vraci pocitadla pro UI report. */
+/* Zpetna uklid orphan priloh: entita typu job/payment/client/proposal/contract
+   uz neexistuje (nebo je soft-smazena), priloha v IDB ale zustava a zere
+   kvotu. Entitytype mimo tyto kolekce (invoice apod.) se konzervativne
+   preskoci - bez zname kolekce nelze bezpecne rozhodnout. Vraci pocitadla
+   pro UI report. */
 const ORPHAN_COLLECTIONS = {
   job: "jobs",
   payment: "payments",
   client: "clients",
+  proposal: "proposals",
+  contract: "contracts",
 };
 
 export async function cleanupOrphanAttachments(data, options = {}) {
