@@ -87,3 +87,11 @@ test("validateInvoicesForIsdoc: summary pres davku faktur", () => {
   assert.equal(out.perInvoice[0].valid, true);
   assert.equal(out.perInvoice[2].valid, false);
 });
+
+test("dobropis: zaporna castka projde validaci, nula ne", () => {
+  const credit = { cislo: "DOB-1", vystaveno: "2026-12-05", splatnost: "2026-12-19", castka: -2000, popis: "vraceni", data: { duzp: "2026-12-05" } };
+  const ok = validateInvoiceForIsdoc(credit, { companyName: "F", ico: "12345678" }, { jmeno: "K" });
+  assert.equal(ok.valid, true, "dobropis je legitimni doklad: " + JSON.stringify(ok.errors));
+  const zero = validateInvoiceForIsdoc({ cislo: "X", vystaveno: "2026-12-05", castka: 0, popis: "x", data: { duzp: "2026-12-05" } }, { companyName: "F", ico: "1" }, null);
+  assert.equal(zero.valid, false, "nulovy doklad zustava blokovany");
+});

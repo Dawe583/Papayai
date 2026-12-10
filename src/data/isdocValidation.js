@@ -49,8 +49,10 @@ export function validateInvoiceForIsdoc(invoice, profile = {}, client = null) {
   }
 
   const castka = Number(invoice.castka);
-  if (!(castka > 0)) {
-    errors.push("Invoice amount must be greater than zero.");
+  /* Dobropisy: zaporna castka je legitimni danovy doklad (isdoc.js ji od
+     M4 exportuje jako zapornou fakturu). Nula/NaN zustavaji blokujici. */
+  if (!Number.isFinite(castka) || castka === 0) {
+    errors.push("Invoice amount is zero or missing.");
   }
 
   if (!validDate(invoice.vystaveno)) {
