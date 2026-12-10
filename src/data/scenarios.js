@@ -635,6 +635,33 @@ export function buildAttentionFeed(input = {}) {
     }
   }
 
+  /* 10. Zaloha - local-first app zije v prohlizeci: bez exportu zalohy je
+     workspace jeden browser wipe od ztraty vseho. never = high, stale =
+     medium. Viditelne v Settings/SyncHealthDialogu, ale pasivne - data
+     safety musi proaktivne. Caller predava verdikt z backupStaleness(). */
+  const backup = opts.backupVerdikt;
+  if (backup && backup.state === "never") {
+    items.push({
+      id: "backup-never",
+      type: "backup_risk",
+      severity: "high",
+      title: "No backup has ever been exported",
+      detail: "your data exists only in this browser - export a backup in Settings",
+      date: todayStr,
+      route: "settings",
+    });
+  } else if (backup && backup.state === "stale") {
+    items.push({
+      id: "backup-stale",
+      type: "backup_risk",
+      severity: "medium",
+      title: "Backup is " + backup.daysSince + " days old",
+      detail: "export a fresh backup in Settings",
+      date: todayStr,
+      route: "settings",
+    });
+  }
+
   items.sort((a, b) => {
     const rankA = a.severity === "high" ? 0 : 1;
     const rankB = b.severity === "high" ? 0 : 1;

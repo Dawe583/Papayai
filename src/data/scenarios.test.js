@@ -395,3 +395,28 @@ test("buildAttentionFeed: budget over - jen 100%+ utracene kategorie, warning pa
   const noBudgets = buildAttentionFeed({ ...base, payments }, { today: "2026-12-10" });
   assert.equal(noBudgets.filter((it) => it.type === "budget_over").length, 0);
 });
+
+test("buildAttentionFeed: backup risk - never high, stale medium, fresh/no-data nic", () => {
+  const base = { deadlines: [], promises: [], invoices: [], jobs: [], payments: [] };
+
+  const never = buildAttentionFeed({ ...base, backupVerdikt: { state: "never", daysSince: null } }, { today: "2026-12-10" });
+  const riskNever = never.filter((it) => it.type === "backup_risk");
+  assert.equal(riskNever.length, 1);
+  assert.equal(riskNever[0].severity, "high");
+  assert.equal(riskNever[0].route, "settings");
+
+  const stale = buildAttentionFeed({ ...base, backupVerdikt: { state: "stale", daysSince: 20 } }, { today: "2026-12-10" });
+  const riskStale = stale.filter((it) => it.type === "backup_risk");
+  assert.equal(riskStale.length, 1);
+  assert.equal(riskStale[0].severity, "medium");
+  assert.ok(riskStale[0].title.includes("20"), riskStale[0].title);
+
+  const fresh = buildAttentionFeed({ ...base, backupVerdikt: { state: "fresh", daysSince: 1 } }, { today: "2026-12-10" });
+  assert.equal(fresh.filter((it) => it.type === "backup_risk").length, 0);
+
+  const noData = buildAttentionFeed({ ...base, backupVerdikt: { state: "no-data", daysSince: null } }, { today: "2026-12-10" });
+  assert.equal(noData.filter((it) => it.type === "backup_risk").length, 0);
+
+  const missing = buildAttentionFeed(base, { today: "2026-12-10" });
+  assert.equal(missing.filter((it) => it.type === "backup_risk").length, 0);
+});

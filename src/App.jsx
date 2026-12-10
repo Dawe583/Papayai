@@ -17,6 +17,7 @@ import { jobsReadyToAutoPaid } from "./data/finance";
 import { readCompanyProfile } from "./data/companyProfile";
 import { readCashForecastState } from "./data/cashForecastStorage";
 import { readBudgets, BUDGETS_EVENT } from "./data/budgets";
+import { readLastBackupAt, backupStaleness, BACKUP_EVENT } from "./data/backupMeta";
 import {
   Activity as ActivityIcon,
   ArrowLeftRight,
@@ -672,9 +673,11 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
   useEffect(() => {
     const bump = () => setBudgetsVer((v) => v + 1);
     window.addEventListener(BUDGETS_EVENT, bump);
+    window.addEventListener(BACKUP_EVENT, bump);
     window.addEventListener("storage", bump);
     return () => {
       window.removeEventListener(BUDGETS_EVENT, bump);
+      window.removeEventListener(BACKUP_EVENT, bump);
       window.removeEventListener("storage", bump);
     };
   }, []);
@@ -691,6 +694,11 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
         contracts: data && data.contracts,
         cashForecast: readCashForecastState(user && user.id),
         budgets: readBudgets(user && user.id),
+        backupVerdikt: backupStaleness(
+          readLastBackupAt(),
+          ["jobs", "invoices", "payments", "deadlines", "clients", "leads", "promises", "proposals", "contracts", "subscriptions", "notes", "contacts"]
+            .reduce((sum, key) => sum + (data && Array.isArray(data[key]) ? data[key].length : 0), 0)
+        ),
         vatPayer: Boolean((readCompanyProfile(undefined, user && user.id) || {}).vatPayer),
         marketAlerts: market && market.alerts,
       }),

@@ -9,6 +9,7 @@ import { useStore } from "../data/store";
 import { readCompanyProfile } from "../data/companyProfile";
 import { readCashForecastState } from "../data/cashForecastStorage";
 import { readBudgets } from "../data/budgets";
+import { readLastBackupAt, backupStaleness } from "../data/backupMeta";
 import { buildAttentionFeed } from "../data/scenarios";
 import {
   buildMorningBrief,
@@ -66,6 +67,11 @@ export function MorningBriefScheduler() {
           contracts: data && data.contracts,
           cashForecast: readCashForecastState(user && user.id),
           budgets: readBudgets(user && user.id),
+          backupVerdikt: backupStaleness(
+            readLastBackupAt(),
+            ["jobs", "invoices", "payments", "deadlines", "clients", "leads", "promises", "proposals", "contracts", "subscriptions", "notes", "contacts"]
+              .reduce((sum, key) => sum + (data && Array.isArray(data[key]) ? data[key].length : 0), 0)
+          ),
           vatPayer: Boolean((readCompanyProfile(undefined, user && user.id) || {}).vatPayer),
           payments: data && data.payments,
         }),
@@ -208,6 +214,11 @@ export default function MorningBriefCard() {
           contracts: data && data.contracts,
           cashForecast: readCashForecastState(user && user.id),
           budgets: readBudgets(user && user.id),
+          backupVerdikt: backupStaleness(
+            readLastBackupAt(),
+            ["jobs", "invoices", "payments", "deadlines", "clients", "leads", "promises", "proposals", "contracts", "subscriptions", "notes", "contacts"]
+              .reduce((sum, key) => sum + (data && Array.isArray(data[key]) ? data[key].length : 0), 0)
+          ),
           vatPayer: Boolean((readCompanyProfile(undefined, user && user.id) || {}).vatPayer),
         }),
       ),

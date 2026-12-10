@@ -40,6 +40,13 @@ export function writeLastBackupAt(now = new Date()) {
   } catch {
     /* ignore */
   }
+  try {
+    if (typeof window !== "undefined" && typeof CustomEvent === "function") {
+      window.dispatchEvent(new CustomEvent(BACKUP_EVENT));
+    }
+  } catch {
+    /* prostredi bez Event konstruktoru - persist probehl i tak */
+  }
 }
 
 /* Staleness verdikt. Vstupy: lastBackupAt ISO string|null, rowCount = pocet
@@ -49,6 +56,11 @@ export function writeLastBackupAt(now = new Date()) {
    - never: data jsou a zaloha nikdy nebyla -> nejvetsi riziko
    - stale: zaloha starsi nez BACKUP_STALE_DAYS dni
    - fresh: zaloha ok */
+/* Event pro invalidaci memoizovanych verdiktu v listenerech (App attention
+   feed): export zalohy zapise lastBackupAt do localStorage mimo React, bez
+   eventu by feed ukazoval zastarale riziko az do dalsi zmeny dat. */
+export const BACKUP_EVENT = "papayai-backup-change";
+
 export function backupStaleness(lastBackupAt, rowCount, now = new Date()) {
   const rows = Number.isFinite(rowCount) ? rowCount : 0;
   if (rows <= 0) return { state: "no-data", daysSince: null };
