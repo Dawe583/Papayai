@@ -10,6 +10,7 @@ import {
   File,
   FileText,
   FolderOpen,
+  Search,
   Image as ImageIcon,
   Trash2,
 } from "lucide-react";
@@ -27,7 +28,7 @@ import {
   isPreviewableMime,
   listAllAttachments,
 } from "../data/vault";
-import { buildVaultItems, filterVaultItems } from "../data/vaultSummary";
+import { buildVaultItems, filterVaultItems, searchVaultItems } from "../data/vaultSummary";
 import { dateLabel } from "../data/format";
 
 function shortTypeLabel(mime, name) {
@@ -129,9 +130,10 @@ export default function VaultCenter({ data, userId, notify }) {
     }
   }, [filter, counts]);
 
+  const [search, setSearch] = useState("");
   const visibleItems = useMemo(
-    () => filterVaultItems(items, filter),
-    [items, filter]
+    () => searchVaultItems(filterVaultItems(items, filter), search),
+    [items, filter, search]
   );
 
   /* Hlavni kategorie + nenulove doplnkove (Invoices, Orphaned). */
@@ -272,6 +274,21 @@ export default function VaultCenter({ data, userId, notify }) {
           </Button>
         ) : null}
       </div>
+
+      {counts.all > 0 ? (
+        <div className="vault-center__toolbar">
+          <label className="app-nav-btn app-search-field vault-center__search">
+            <Search size={16} aria-hidden="true" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              aria-label="Search documents"
+              placeholder="Search documents"
+            />
+          </label>
+        </div>
+      ) : null}
 
       {counts.all > 0 ? (
         <div

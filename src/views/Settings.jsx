@@ -35,7 +35,6 @@ import MorningBriefCard from "../components/MorningBriefCard";
 import TeamPanel from "../components/TeamPanel";
 import FioBankPanel from "../components/FioBankPanel";
 import AiScannerPanel from "../components/AiScannerPanel";
-import VaultCenter from "../components/VaultCenter";
 import { exportVaultAttachments, importVaultAttachments } from "../data/vault";
 
 const PORTFOLIO_KEY = "papayai-portfolio-v1";
@@ -60,7 +59,7 @@ function aktivniPocet(list) {
   return Array.isArray(list) ? list.filter((r) => r && !r.smazano).length : 0;
 }
 
-export default function Settings() {
+export default function Settings({ onNavigate }) {
   const {
     data,
     attentionCount,
@@ -390,7 +389,25 @@ export default function Settings() {
             <FolderArchive size={20} aria-hidden="true" /> Document Vault
           </h2>
         </div>
-        <VaultCenter data={data} userId={userId} notify={notify} />
+        {/* M1-VAULT: trezor ma vlastni view (#documents) - Settings drzi jen
+            navigacni kartu, at neni dvojity render celeho centra. */}
+        <Card>
+          <p className="app-kpi-hint">
+            Every receipt, contract and attachment lives in the Documents view - with filters,
+            full-text search, previews, downloads and orphan cleanup.
+          </p>
+          <div className="form-actions">
+            <Button
+              variant="outlined"
+              onClick={() => {
+                if (typeof onNavigate === "function") onNavigate("documents");
+                else window.location.hash = "#documents";
+              }}
+            >
+              Open Documents
+            </Button>
+          </div>
+        </Card>
       </section>
 
       <section className="app-section" aria-labelledby="pwa-runtime-heading">

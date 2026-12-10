@@ -158,3 +158,18 @@ export function filterVaultItems(items, filter) {
   if (key === "orphaned") return items.filter((item) => Boolean(item && item.orphaned));
   return items.filter((item) => Boolean(item && item.entityType === key));
 }
+
+/* Textove hledani v prilohach: nazev souboru, nadrazena entita (faktura,
+   zakazka, klient), typ. Pri desitkach dokladu za rok nejrychlejsi cesta
+   ke konkretni uctence (M1-VAULT). */
+export function searchVaultItems(items, query) {
+  if (!Array.isArray(items)) return [];
+  const q = cleanStr(query).toLowerCase();
+  if (!q) return items.slice();
+  return items.filter((item) => {
+    if (!item) return false;
+    return [item.name, item.parentLabel, item.entityLabel]
+      .filter(Boolean)
+      .some((s) => String(s).toLowerCase().includes(q));
+  });
+}

@@ -2,7 +2,7 @@
    Jen node:test a node:assert/strict, zadne externi zavislosti, pouze ASCII. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildVaultItems, filterVaultItems } from "./vaultSummary.js";
+import { buildVaultItems, filterVaultItems, searchVaultItems } from "./vaultSummary.js";
 
 const SAMPLE_STORE = {
   payments: [
@@ -257,4 +257,20 @@ test("buildVaultItems falls back to blob.size when size field is missing or inva
   const summary = buildVaultItems(attachments, SAMPLE_STORE);
   assert.equal(summary.items[0].size, 777);
   assert.equal(summary.totalBytes, 777);
+});
+
+test("searchVaultItems: hleda v nazvu, parent label a typu, case-insensitive", () => {
+  const items = [
+    { id: "1", name: "uctenka-alza.pdf", parentLabel: "Invoice 2026-01", entityLabel: "Payment" },
+    { id: "2", name: "smlouva.pdf", parentLabel: "Web redesign", entityLabel: "Job" },
+    { id: "3", name: "foto.png", parentLabel: "Alpha Studio", entityLabel: "Client" },
+  ];
+  assert.equal(searchVaultItems(items, "uctenka").length, 1);
+  assert.equal(searchVaultItems(items, "ALZA").length, 1);
+  assert.equal(searchVaultItems(items, "web").length, 1);
+  assert.equal(searchVaultItems(items, "alpha").length, 1);
+  assert.equal(searchVaultItems(items, "invoice").length, 1, "entity label match");
+  assert.equal(searchVaultItems(items, "nic").length, 0);
+  assert.equal(searchVaultItems(items, "").length, 3, "prazdny dotaz vraci vse");
+  assert.deepEqual(searchVaultItems(null, "x"), []);
 });
