@@ -10,12 +10,12 @@ let workerReady = false;
 /* Worker se konfiguruje jednou - vite ?url ho zkopiruje jako asset a pdfjs
    si ho nacte sam, hlavni vlakno zustava volne. */
 async function loadPdfjs() {
-  const [pdfjs, workerMod] = await Promise.all([
-    import("pdfjs-dist"),
-    import("pdfjs-dist/build/pdf.worker.min.mjs?url"),
-  ]);
+  const pdfjs = await import("pdfjs-dist");
   if (!workerReady) {
-    pdfjs.GlobalWorkerOptions.workerSrc = workerMod.default;
+    /* Worker je staticky asset v rootu distu - build.mjs ho kopiruje z
+       node_modules. esbuild nema vite ?url importy; bundle-only pristup
+       dal workerSrc undefined a scan spadl jeste pred ctenim PDF. */
+    pdfjs.GlobalWorkerOptions.workerSrc = "pdf.worker.min.mjs";
     workerReady = true;
   }
   return pdfjs;
@@ -41,8 +41,10 @@ export async function extractPdfText(file) {
   /* pdfjs v6: destroy zije na loadingTask, ne na document - drivejsi
      doc.destroy() hodil TypeError a worker zustal viset. */
   const loadingTask = pdfjs.getDocument({ data: bytes });
-  const doc = await loadingTask.promise;
+  /* Await promise musi byt uvnitr try - corrupted/encrypted PDF zamitne
+     a bez toho by finally nikdy nespustilo destroy (worker leak). */
   try {
+    const doc = await loadingTask.promise;
     const pages = Math.min(doc.numPages, MAX_PAGES);
     const parts = [];
     for (let i = 1; i <= pages; i++) {

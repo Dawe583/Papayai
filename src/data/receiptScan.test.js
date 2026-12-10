@@ -305,8 +305,9 @@ test("M4: scanDirect posila documentType do buildScanMessages pres fetch body", 
     };
   };
   await scanDirect({ base64Image: "AAAA", mimeType: "image/jpeg", apiKey: "test-key", fetchImpl: fakeFetch, documentType: "invoice" });
-  const prompt = capturedBody.messages[0].content[0].text;
-  assert.ok(prompt.includes("dodavatelskych"), "invoice prompt v request body");
+  /* System role nese prompt jako plaintext (injection hardening). */
+  const prompt = capturedBody.messages[0].content;
+  assert.ok(typeof prompt === "string" && prompt.includes("dodavatelskych"), "invoice prompt v request body");
 });
 
 test("M4: scannerSpdParams z ceskeho uctu posklada SPD parametry", () => {

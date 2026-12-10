@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import Button from "./ui/Button";
 import TextField from "./ui/TextField";
 import { Dialog, DialogActions, DialogContent, DialogTitle } from "./ui/Dialog";
-import { localDate, validatePayment, paymentFields } from "../data/records";
+import { localDate, validatePayment, paymentFields, parseCzechAmount } from "../data/records";
 import { suggestInvoiceMatch } from "../data/bankReconciliation";
 import { suggestCategory } from "../data/costMargins";
 import AttachmentTray from "./AttachmentTray";
@@ -124,14 +124,18 @@ export default function PaymentForm({ payment, jobs, invoices, payments, onSave,
       ? normalizeIban(scan.bankAccount)
       : czechAccountToIban(scan.bankAccount);
     if (!acc) return null;
-    const castkaNum = Number(String(values.castka).replace(",", "."));
+    /* Sdileny czech parser - shodny s validaci formulare. Naivni Number()
+       by "1 500" odmitl (QR zmizi na validni castce) a "1e3" prijal. */
+    const castkaNum = parseCzechAmount(values.castka);
     if (!Number.isFinite(castkaNum) || castkaNum <= 0) return null;
     try {
       const spd = buildSpdString({
         acc,
         amount: castkaNum,
         currency: scan.currency || "CZK",
-        vs: scan.variableSymbol || values.cislo,
+        /* Editovatelny VS vyhrava - scan prefill ho naplni, ale uzivatel ho
+           muze zmenit a QR musi sledovat formular, ne scan metadata. */
+        vs: values.vs || scan.variableSymbol || values.cislo,
         msg: values.popis || "invoice",
         dt: scan.dueDate || undefined,
       });
@@ -140,7 +144,7 @@ export default function PaymentForm({ payment, jobs, invoices, payments, onSave,
       /* Neplatna kombinace (mena, VS) - QR se proste nenabidne, formular zustane. */
       return null;
     }
-  }, [payment, values.castka, values.cislo, values.popis]);
+  }, [payment, values.castka, values.vs, values.cislo, values.popis]);
 
   const navrzenaFaktura = useMemo(() => {
     if (values.faktura) return null;

@@ -94,3 +94,23 @@ test("buildIsdocInvoice: FX faktura exportuje CZK hodnotu", () => {
   const out = buildIsdocInvoice(fx, PROFILE, BUYER);
   assert.match(out.xml, /<PayableAmount>12450\.00<\/PayableAmount>/);
 });
+
+test("dobropis: zaporna castka produkuje validni ISDOC s referenci", () => {
+  const credit = {
+    cislo: "DOB-2026-001",
+    vystaveno: "2026-11-20",
+    splatnost: "2026-12-04",
+    castka: -5000,
+    popis: "vraceni zalohy",
+    data: { creditNoteFor: "FA-2026-042" },
+  };
+  const res = buildIsdocInvoice(credit, { companyName: "Test sro", vatPayer: false }, { name: "Klient" });
+  assert.equal(res.ok, true, res.error || "dobropis musi projit");
+  assert.ok(res.xml.includes("-5000"), "zaporna castka v XML");
+  assert.ok(res.xml.includes("Credit note for FA-2026-042"), "reference na puvodni fakturu");
+});
+
+test("isdoc: nulova castka se poradi zamitne", () => {
+  const res = buildIsdocInvoice({ cislo: "X-1", vystaveno: "2026-11-20", castka: 0 }, { companyName: "T" }, null);
+  assert.equal(res.ok, false, "nulovy doklad je nesmysl");
+});

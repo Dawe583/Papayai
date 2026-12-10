@@ -71,7 +71,7 @@ async function handler(req: Request): Promise<Response> {
     return fail('unauthorized', 'Session verification unavailable.', 401);
   }
 
-  let body: { image?: unknown; mimeType?: unknown; documentType?: unknown };
+  let body: { image?: unknown; mimeType?: unknown; documentType?: unknown; documentText?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -83,11 +83,18 @@ async function handler(req: Request): Promise<Response> {
      posilaji textovou vrstvu, vision model cte plaintext. Validace je XOR:
      presne jeden ze dvou vstupu musi byt validni. */
   const documentText = body?.documentText;
-  const hasText = typeof documentText === 'string' && documentText.length > 0 && documentText.length <= 20000;
+  /* trim: whitespace-only text neni dokument - bez trimu by prosel hasText
+     a v buildScanMessages spadl do malformed vetve. */
+  const hasText = typeof documentText === 'string' && documentText.trim().length > 0 && documentText.length <= 20000;
   const hasImage =
     typeof image === 'string' && image.length > 0 && image.length <= MAX_IMAGE_CHARS &&
     BASE64_RE.test(image) &&
     typeof mimeType === 'string' && MIME_RE.test(mimeType);
+  /* Skutecny XOR: oba vstupy najednou jsou konflikt - text by tise vyhral
+     a obrazek by se zahodil, coz je neprehlednutelny stav pro klienta. */
+  if (hasImage && hasText) {
+    return fail('bad-image', 'Send either an image or documentText, not both.', 400);
+  }
   if (!hasImage && !hasText) {
     return fail('bad-image', 'Expected base64 image up to ~4MB as image/jpeg, image/png, image/webp or image/heic, or documentText up to 20k chars.', 400);
   }

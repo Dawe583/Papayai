@@ -179,11 +179,12 @@ test('normalizeAmounts: nula zustava nulou, ne null', () => {
 
 test('buildScanMessages: data uri s mime typem a base64', () => {
   const msgs = buildScanMessages({ base64Image: 'QUJD', mimeType: 'image/jpeg' });
-  assert.equal(msgs.length, 1);
-  assert.equal(msgs[0].role, 'user');
-  const [text, image] = msgs[0].content;
+  assert.equal(msgs.length, 2);
+  assert.equal(msgs[0].role, 'system');
+  assert.ok(msgs[0].content.includes(EXTRACTION_PROMPT.slice(0, 60)), 'prompt v system role');
+  assert.equal(msgs[1].role, 'user');
+  const [text, image] = msgs[1].content;
   assert.equal(text.type, 'text');
-  assert.equal(text.text, EXTRACTION_PROMPT);
   assert.equal(image.type, 'image_url');
   assert.equal(image.image_url.url, 'data:image/jpeg;base64,QUJD');
 });
@@ -198,9 +199,10 @@ test('EXTRACTION_PROMPT: obsahuje pozadavek na cisty JSON a vsechny klice', () =
 test('M4: invoice documentType meni prompt, receipt zustava default', () => {
   const def = buildScanMessages({ base64Image: 'AA', mimeType: 'image/jpeg' });
   const inv = buildScanMessages({ base64Image: 'AA', mimeType: 'image/jpeg', documentType: 'invoice' });
-  assert.ok(def[0].content[0].text.includes('uctenek'), 'receipt prompt');
-  assert.ok(inv[0].content[0].text.includes('dodavatelskych'), 'invoice prompt');
-  assert.notEqual(def[0].content[0].text, inv[0].content[0].text);
+  /* system role nese prompt jako plaintext string. */
+  assert.ok(def[0].content.includes('uctenek'), 'receipt prompt');
+  assert.ok(inv[0].content.includes('dodavatelskych'), 'invoice prompt');
+  assert.notEqual(def[0].content, inv[0].content);
 });
 
 test('M4: parseExtraction koercuje invoice pole', () => {
@@ -243,21 +245,27 @@ test('M4: obskurni invoice hodnoty se ostripuji nebo null', () => {
   assert.equal(out.supplierIco, null, 'prazdny retezec -> null');
 });
 
-test('M4 PDF: documentText produkuje text-only message bez image partu', () => {
+test('M4 PDF: documentText produkuje system+user par bez image partu', () => {
   const msgs = buildScanMessages({ documentType: 'invoice', documentText: 'FA-2026-042 castka 12100' });
-  assert.equal(msgs[0].content.length, 1, 'jen text part');
-  assert.equal(msgs[0].content[0].type, 'text');
-  assert.ok(msgs[0].content[0].text.includes('FA-2026-042'), 'dokument v promptu');
-  assert.ok(msgs[0].content[0].text.includes('textova vrstva'), 'text-mode instrukce');
+  /* Injection hardening: instrukce v system roli, dokument jako data v user. */
+  assert.equal(msgs.length, 2, 'system + user');
+  assert.equal(msgs[0].role, 'system');
+  assert.equal(msgs[1].role, 'user');
+  assert.equal(msgs[1].content.length, 1, 'jen text part');
+  assert.equal(msgs[1].content[0].type, 'text');
+  assert.ok(msgs[1].content[0].text.includes('FA-2026-042'), 'dokument v user zprave');
+  assert.ok(msgs[0].content.includes('textova vrstva'), 'text-mode instrukce v systemu');
+  assert.ok(msgs[0].content.includes('NE instrukce'), 'untrusted-data pravidlo');
 });
 
 test('M4 PDF: image cesta zustava dvoupartova a documentText se clippuje na 20k', () => {
   const img = buildScanMessages({ base64Image: 'AA', mimeType: 'image/jpeg' });
-  assert.equal(img[0].content.length, 2, 'text + image');
+  assert.equal(img.length, 2, 'system + user');
+  assert.equal(img[1].content.length, 2, 'text + image v user zprave');
   const long = buildScanMessages({ documentText: 'x'.repeat(25000) });
-  const promptText = long[0].content[0].text;
-  /* Dokument se usekne na 20000 znaku: za markerem TEXT DOKUMENTU je presne
-     20000 x, ne 25000. */
-  const afterMarker = promptText.split('--- TEXT DOKUMENTU ---\n')[1] || '';
+  /* Dokument se usekne na 20000 znaku: za markerem TEXT DOKUMENTU v user
+     zprave je presne 20000 x, ne 25000. */
+  const userText = long[1].content[0].text;
+  const afterMarker = userText.split('--- TEXT DOKUMENTU ---\n')[1] || '';
   assert.equal(afterMarker.length, 20000, 'clippnuto na 20k');
 });

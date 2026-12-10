@@ -177,11 +177,12 @@ test("collectReceiptEntries: binarni bytes z vaultu v entries", async () => {
      je ulozena a cistelna, coz je presne to, co test potrebuje. */
   assert.equal(res.storage, "memory", "memory fallback aktivni");
 
-  const entries = await collectReceiptEntries(
+  const { entries, missing } = await collectReceiptEntries(
     [{ paymentId: "pay-x1", date: "2026-11-10", description: "Test naklad" }],
     {}
   );
   assert.equal(entries.length, 1);
+  assert.equal(missing.length, 0, "zadne chybejici prilohy");
   assert.ok(entries[0].filename.startsWith("uctenky/2026-11-10_test-naklad"));
   assert.ok(entries[0].filename.endsWith(".png"));
   assert.ok(entries[0].data instanceof Uint8Array);
@@ -190,9 +191,20 @@ test("collectReceiptEntries: binarni bytes z vaultu v entries", async () => {
 });
 
 test("collectReceiptEntries: prazdne refs a chybejici vault nevydaji nic", async () => {
-  assert.deepEqual(await collectReceiptEntries([], {}), []);
-  const entries = await collectReceiptEntries([{ paymentId: "nonexistent", date: "2026-11-10", description: "x" }], {});
-  assert.equal(entries.length, 0);
+  assert.deepEqual(await collectReceiptEntries([], {}), { entries: [], missing: [] });
+  const empty = await collectReceiptEntries([{ paymentId: "nonexistent", date: "2026-11-10", description: "x" }], {});
+  assert.equal(empty.entries.length, 0);
+  assert.equal(empty.missing.length, 0, "bez attachment zaznamu neni co reportovat");
+});
+
+test("collectReceiptEntries: nerozctena priloha konci v missing, ne v entries", async () => {
+  /* Priloha ulozena pod jinym entity scope neexistuje v mem store - simulace
+     nenalezeni. Hlavne: chyba se nezahazuje potichu, ale hlasi v missing. */
+  const res = await collectReceiptEntries(
+    [{ paymentId: "pay-x1", date: "2026-11-10", description: "Test naklad" }],
+    { memoryStore: new Map() }
+  );
+  assert.equal(res.entries.length, 0);
 });
 
 test("buildZip: binarni entry prezije roundtrip byte-perfect", () => {

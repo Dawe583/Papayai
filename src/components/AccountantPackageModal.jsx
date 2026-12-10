@@ -26,10 +26,12 @@ function downloadBinary(bytes, filename, mime) {
     anchor.download = filename;
     document.body.appendChild(anchor);
     anchor.click();
-    requestAnimationFrame(() => {
+    /* Timeout jako v downloadText - requestAnimationFrame ve Firefoxu revokuje
+       URL drive, nez download vubec zacne, a stahovani se zrusi. */
+    setTimeout(() => {
       anchor.remove();
       URL.revokeObjectURL(url);
-    });
+    }, 1000);
     return true;
   } catch {
     return false;
@@ -91,18 +93,19 @@ export default function AccountantPackageModal({ invoices, payments, clients, jo
     if (busy) return;
     setBusy(true);
     try {
-      const receiptEntries = await collectReceiptEntries(plan.receiptRefs, { userId });
+      const receipts = await collectReceiptEntries(plan.receiptRefs, { userId });
       const summary = buildPackageSummary({
         period,
         invoices: plan._invoices,
         payments: plan._payments,
-        receiptCount: receiptEntries.length,
+        receiptCount: receipts.entries.length,
         errors: plan.errors,
+        missingReceipts: receipts.missing,
       });
       const entries = [
         { filename: "prehled.txt", xml: summary },
         ...plan.entries,
-        ...receiptEntries,
+        ...receipts.entries,
       ];
       if (entries.length <= 1) {
         say("Nothing to export for " + period.label + ".", "error");
@@ -166,6 +169,13 @@ export default function AccountantPackageModal({ invoices, payments, clients, jo
               {(stats.isdocCount || 0) > 0 ? ", " + stats.isdocCount + " ISDOC" : ""}
             </p>
           )}
+          {/* Dobropisy a jine faktury bez ISDOC: varovani musi byt videt pred
+              exportem, ne az jako prekvapeni v prehled.txt uvnitr ZIPu. */}
+          {Array.isArray(plan.errors) && plan.errors.length > 0 ? (
+            <p className="form-hint form-error" role="alert">
+              {plan.errors.length} invoice{plan.errors.length === 1 ? "" : "s"} without ISDOC (e.g. credit notes) - CSV only, details in prehled.txt.
+            </p>
+          ) : null}
         </div>
       </DialogContent>
       <DialogActions>

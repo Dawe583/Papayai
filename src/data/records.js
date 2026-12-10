@@ -647,7 +647,7 @@ const KOLEKCE_ZALOHY = [
    desetinna (anglicke zadani). Kombinace "1 500,50" funguje; nejednoznacne
    vstupy jako "1,500" cteme jako desetinne (1500.5 je vzdy spatne pro
    tisicinny zapis v CR - carkou se tisice nedeluji). */
-function parseCzechAmount(value) {
+export function parseCzechAmount(value) {
   const s = orez(value);
   if (s === "") return null;
   const cleaned = s.replace(/[\s  ]/g, "").replace(",", ".");

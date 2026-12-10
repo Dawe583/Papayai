@@ -149,6 +149,13 @@ for (const entry of readdirSync(dist)) {
 /* D94 - staticka PWA: manifest, ikona a service worker z public/ do dist/. */
 const publicDir = resolve(root, "public");
 if (existsSync(publicDir)) cpSync(publicDir, dist, { recursive: true });
+/* M4 PDF scan: pdfjs worker musi byt skutecny staticky asset - esbuild nema
+   vite ?url importy, takze worker zkopirujeme z node_modules primo. Verze
+   je vzdy parovana s knihovnou, protoze pochazi z tehoz balicku. */
+const pdfWorkerSrc = resolve(root, "node_modules/pdfjs-dist/build/pdf.worker.min.mjs");
+if (existsSync(pdfWorkerSrc)) {
+  cpSync(pdfWorkerSrc, resolve(dist, "pdf.worker.min.mjs"));
+}
 
 /* Build metadata pro provozni sondu (deploy-hook-retry): Vercel poskytuje
    VERCEL_GIT_COMMIT_SHA, lokalne fallback na git rev-parse. Meta tag v

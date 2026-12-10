@@ -79,7 +79,9 @@ function variableSymbol(cislo) {
 /* CZK castka faktury: FX faktura se zamcenym kurzem pouzije castkaCzk. */
 export function invoiceAmountCzk(invoice) {
   const data = invoice && invoice.data;
-  if (data && typeof data.castkaCzk === "number" && Number.isFinite(data.castkaCzk) && data.castkaCzk > 0) {
+  /* Zaporne castky jsou legitimni - dobropisy. Zero check je az ve validaci,
+     tady projde jakakoli konecna nenulova hodnota se znamenkem. */
+  if (data && typeof data.castkaCzk === "number" && Number.isFinite(data.castkaCzk) && data.castkaCzk !== 0) {
     return Math.round(data.castkaCzk * 100) / 100;
   }
   const n = Number(invoice && invoice.castka);
@@ -100,10 +102,19 @@ export function buildIsdocInvoice(invoice, profile = {}, buyer = null) {
     return { ok: false, error: "Invoice issue date is missing." };
   }
   const amount = invoiceAmountCzk(invoice);
-  if (!(amount > 0)) return { ok: false, error: "Invoice amount must be positive for ISDOC export." };
+  /* ISDOC zapornou fakturu povoluje - cesky dobropis se exportuje jako
+     faktura se zapornymi castkami (Money/Pohoda konvence). Nulova castka
+     je porad nesmyslny doklad. */
+  if (!Number.isFinite(amount) || amount === 0) return { ok: false, error: "Invoice amount is zero or missing - ISDOC needs a non-zero amount." };
 
   const splatnost = date10(invoice.splatnost) || vystaveno;
-  const popis = text((invoice.data && invoice.data.popis) || invoice.popis) || "Invoice " + cislo;
+  let popis = text((invoice.data && invoice.data.popis) || invoice.popis) || "Invoice " + cislo;
+  /* Dobropis: reference na puvodni fakturu v popisu, aby ji ucetni system
+     i clovek spojil - ISDOC basic nema strukturovane pole pro vazbu. */
+  const creditFor = text((invoice.data && invoice.data.creditNoteFor) || invoice.creditNoteFor);
+  if (amount < 0 && creditFor && !popis.includes(creditFor)) {
+    popis = "Credit note for " + creditFor + " - " + popis;
+  }
   const vatPayer = Boolean(profile && profile.vatPayer);
   /* Neplatce: 0% vsude. Platce: Papayai zatim neeviduje sazby na fakturach,
      proto exportujeme 21% jen kdyz to profil explicitne rika pres

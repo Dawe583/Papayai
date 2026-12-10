@@ -1025,6 +1025,8 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       paymentForm.payment &&
       paymentForm.payment === scanPhoto.forPayment
     ) {
+      /* userId scope je kriticky - bez nej vault ulozi prilohu pod "guest"
+         a accountant package pro prihlaseneho ji nenajde (user:<id> scope). */
       saveAttachment({
         entityType: "payment",
         entityId: vytvorenaPlatba.id,
@@ -1035,7 +1037,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           const ext = scanPhoto.blob && scanPhoto.blob.type === "application/pdf" ? ".pdf" : ".jpg";
           return (scanPhoto.docType === "invoice" ? "invoice-scan" : "receipt-scan") + ext;
         })(),
-      }).then((res) => {
+      }, { userId }).then((res) => {
         if (!res || res.ok !== true) {
           notify("Payment saved, but the receipt photo could not be attached.", "error");
         }

@@ -44,8 +44,10 @@ function monthEnd(year, monthIndex) {
    s inkluzivnimi ISO hranicemi (string compare staci, ISO je lexicograficke). */
 export function resolvePeriod(preset, { today } = {}) {
   const now = today ? new Date(today) : new Date();
-  const year = now.getUTCFullYear();
-  const month = now.getUTCMonth(); // 0-based
+  /* Lokalni kalendari, ne UTC - pro ceskeho uzivatele kolem pulnoci se UTC
+     posune o den zpatky a preset this-month/last-month vrati spatny mesic. */
+  const year = now.getFullYear();
+  const month = now.getMonth(); // 0-based
   const quarter = Math.floor(month / 3); // 0-based
   switch (preset) {
     case "this-month":
@@ -110,7 +112,7 @@ function amountCzk(row) {
 
 /* Textovy souhrn balicku - ucetni vidi na prvni strance, co v ZIPu je.
    Anglicky jako zbytek exportu (CSV sloupce uz jsou anglicke). */
-export function buildPackageSummary({ period, invoices, payments, receiptCount, errors } = {}) {
+export function buildPackageSummary({ period, invoices, payments, receiptCount, errors, missingReceipts } = {}) {
   const p = period || {};
   const invTotal = round2((invoices || []).reduce((sum, f) => sum + amountCzk(f), 0));
   const income = (payments || []).filter((row) => !isExpensePayment(row));
@@ -132,6 +134,14 @@ export function buildPackageSummary({ period, invoices, payments, receiptCount, 
     lines.push("ISDOC export warnings (" + err.length + "):");
     for (const e of err) {
       lines.push("- " + text(e && e.filename) + ": " + text(e && e.error));
+    }
+  }
+  const miss = Array.isArray(missingReceipts) ? missingReceipts : [];
+  if (miss.length > 0) {
+    lines.push("");
+    lines.push("MISSING receipt attachments (" + miss.length + ") - these could not be read and are NOT in the ZIP:");
+    for (const m of miss) {
+      lines.push("- payment " + text(m && m.paymentId) + " / " + text(m && m.name) + ": " + text(m && m.reason));
     }
   }
   lines.push("");
@@ -194,11 +204,15 @@ export function planAccountantPackage({
     }
   }
 
-  /* CSV: row buildery filtruji interne rokem, proto jim predame uz
-     periodou orezane seznamy - rok periody pak nic neovreze. */
-  const yearKey = p.from.slice(0, 4);
-  const invRows = accountantInvoiceRows(invList, yearKey, { clientName });
-  const payRows = accountantPaymentRows(payList, yearKey, { jobName });
+  /* CSV: row buildery filtruji interne jeden rok. Custom span pres silvestra
+     by s jednim rokem zahodil pozdejsi data, proto skladame radky po vsech
+     rocich periody - objekty se proste spoji, hlavicku prida az toCSV. */
+  const invRows = [];
+  const payRows = [];
+  for (const y of years) {
+    invRows.push(...accountantInvoiceRows(invList, y, { clientName }));
+    payRows.push(...accountantPaymentRows(payList, y, { jobName }));
+  }
 
   const entries = [];
   if (invRows.length > 0) {
@@ -254,7 +268,7 @@ export function receiptEntryName(ref, attName, index) {
    Chybejici blob se preskoci, nezhodit cely export kvuli jedne priloze. */
 export async function collectReceiptEntries(refs, vaultOpts = {}) {
   const list = Array.isArray(refs) ? refs : [];
-  if (list.length === 0) return [];
+  if (list.length === 0) return { entries: [], missing: [] };
   const attachments = await listAllAttachments(vaultOpts);
   const byPayment = new Map();
   for (const att of Array.isArray(attachments) ? attachments : []) {
@@ -264,6 +278,10 @@ export async function collectReceiptEntries(refs, vaultOpts = {}) {
     byPayment.get(key).push(att);
   }
   const entries = [];
+  /* Error channel: nectene/prazdne prilohy se nezahazuji potichu - zaznam
+     skonci v prehled.txt a warningu modalu, jinak ucetni dostane nekompletni
+     ZIP a nikdo se to nedozvi. */
+  const missing = [];
   const usedNames = new Set();
   for (const ref of list) {
     const group = byPayment.get(String(ref.paymentId)) || [];
@@ -272,7 +290,10 @@ export async function collectReceiptEntries(refs, vaultOpts = {}) {
       try {
         const full = await getAttachment(att.id, vaultOpts);
         const blob = full && full.blob;
-        if (!blob || typeof blob.arrayBuffer !== "function") continue;
+        if (!blob || typeof blob.arrayBuffer !== "function") {
+          missing.push({ paymentId: ref.paymentId, name: att.name || "attachment", reason: "empty or unreadable data" });
+          continue;
+        }
         const bytes = new Uint8Array(await blob.arrayBuffer());
         let name = receiptEntryName(ref, att.name, i);
         /* Kolize napric platbami se stejnym datem/popisem - suffixuj. */
@@ -283,10 +304,11 @@ export async function collectReceiptEntries(refs, vaultOpts = {}) {
         }
         usedNames.add(name);
         entries.push({ filename: name, data: bytes });
-      } catch {
-        /* Jedna vadna priloha neshodi export ostatnich. */
+      } catch (err) {
+        /* Jedna vadna priloha neshodi export ostatnich, ale zaznamename ji. */
+        missing.push({ paymentId: ref.paymentId, name: att.name || "attachment", reason: String((err && err.message) || "read error") });
       }
     }
   }
-  return entries;
+  return { entries, missing };
 }
