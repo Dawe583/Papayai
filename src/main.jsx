@@ -1,5 +1,6 @@
 /* D95 - vstupni bod s chybovou hranici a kompletni sadou stylu vcetne menu.css. */
 import React from "react";
+import { requestPersistentStorage } from "./data/idb.js";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import { formatErrorReport, logBoundaryError } from "./data/errorLog";
@@ -83,6 +84,14 @@ class ErrorBoundary extends React.Component {
     return this.props.children;
   }
 }
+
+/* Local-first data safety: pozadame prohlizec o trvale uloziste hned pri
+   bootu. Bez persist() muze browser IndexedDB + localStorage pri nedostatku
+   mista promazat - pro finance app ztrata vsech dat. Chrome povoluje
+   automaticky pro instalovane PWA, jinak podle engagement heuristik;
+   zamitnuti nicemu nevadi (best-effort zustane), pokus je jednorazovy
+   a neblokujici. */
+requestPersistentStorage().catch(() => {});
 
 const host = document.getElementById("root");
 if (host) {
