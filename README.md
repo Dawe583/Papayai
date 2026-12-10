@@ -74,7 +74,7 @@ Papayai replaces fragmented spreadsheets, separate invoicing apps, static task t
 
 ### Czech Invoicing, Cashflow & Tax Hub
 - **Invoicing & Accounting** - Server-side sequential numbering (`RPC` with offline fallback), recurring invoice queue, credit notes (`DOB`), hand-rolled PDF generator (embedded Roboto Regular + Bold subsets, Czech diacritics, VAT breakdown, locked FX CZK equivalent, vector SPD QR), ISDOC 6.0.2 single XML + batch ZIP export, Accountant CSV export, and overdue `mailto:` escalation with CRM timeline logging.
-- **Cashflow & Banking** - Collections queue (`CollectionsQueue`) prioritizing overdue/due-soon receivables with one-tap `Remind` / `Mark paid` / `QR / PDF`, editable payment-to-invoice reconciliation, 13-week multi-currency cash forecast (`CZK / EUR / USD`) with what-if scenarios and baseline comparisons, duplicate expense detection, Fio banka API sync (vault-stored token via Edge Function), and **AI Receipt Scanning** (client-side image compression + OpenRouter vision Edge Function -> prefilled `PaymentForm` + vault attachment proof).
+- **Cashflow & Banking** - Collections queue (`CollectionsQueue`) prioritizing overdue/due-soon receivables with one-tap `Remind` / `Mark paid` / `QR / PDF`, editable payment-to-invoice reconciliation, 13-week multi-currency cash forecast (`CZK / EUR / USD`) with what-if scenarios and baseline comparisons, duplicate expense detection, Fio banka API sync (vault-stored token via Edge Function), and **AI Document Scanning** (photos + born-digital PDFs via lazy-loaded `pdfjs-dist`; receipts and supplier invoices with Czech account -> IBAN conversion, variable symbol and due date prefill, inline live SPD QR preview in `PaymentForm`, prompt-injection hardened Edge Function + vault attachment proof).
 - **Tax Hub & Insights** - 15% / 20% / 25% reserve or Czech flat-tax bands (`Flat 1-3`), **Expenses & Receipt Proof Audit** (`ExpensesProofPanel` matching tax deductibility with IndexedDB vault proof coverage and direct receipt upload), statutory VZP/OSSZ/FU deadline shifting to next business day, 12-Month Runway Simulator, Yearly Revenue by Client, Invoice Aging CSV, Client Profitability margins, and printable Monthly Executive Report (`Markdown` / `PDF`).
 
 ### Document Vault, Sync & Client Portals
@@ -169,7 +169,7 @@ Database schema lives in `supabase/migrations/` (`95` incremental SQL migrations
 
 Edge functions in `supabase/functions/`:
 - `fio-import` - Fio banka transaction sync with 3-day window and idempotent deduplication
-- `receipt-scan` - OpenRouter vision receipt extraction (amount, currency, VAT rate, date, merchant)
+- `receipt-scan` - OpenRouter vision extraction for photos AND born-digital PDFs (receipts + supplier invoices: amount, currency, VAT rate, date, merchant, bank account, variable symbol, due date; prompt-injection hardened system/user split)
 - `morning-brief` - Scheduled Web Push morning briefing
 - `li-discovery` / `lovec-hunt` - Frozen/optional lead discovery backend functions
 
