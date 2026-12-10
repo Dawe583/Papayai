@@ -74,6 +74,7 @@ import { isReminderCandidate, reminderMailto, buildReminderActivity, buildDigest
 import { latePaymentInterest } from "../data/lateFees";
 import { buildShareSnapshot, buildShareLink, pickActiveShare } from "../data/invoiceShares";
 import { activityFields } from "../data/records";
+import { createInvoiceActions } from "../data/invoiceActions";
 
 const PAYMENT_FILTERS = ["All", "Income", "Expenses"];
 /* Overdue filter: po splatnosti a nezaplacene - nejkritictejsi pohled pro
@@ -796,19 +797,33 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     return (client && (client.jmeno || client.name)) || String(id);
   };
 
-  const maPropojenouPlatbu = (invoice) => {
-    if (!invoice) return false;
-    /* String() normalizace obou stran - numericke/cizi id z importu by se
-       strict === nikdy nespadlo (review live). */
-    return payments.some(
-      (p) =>
-        (p.data && p.data.faktura != null && invoice.id != null &&
-          String(p.data.faktura) === String(invoice.id)) ||
-        (invoice.cislo &&
-          (String((p.data && p.data.importReference) || "") === String(invoice.cislo) ||
-            (p.cislo && String(p.cislo) === String(invoice.cislo))))
-    );
-  };
+  /* M2: sdilene akce nad fakturami extrahovane do data/invoiceActions.
+     Destructuring pod stejnymi jmeny - callsites se nemeni. Guard Set
+     sdili batch flow; fresh instance po zmene dat = clear semantika. */
+  const {
+    paidInFlightSet,
+    maPropojenouPlatbu,
+    zaznamenatPlatbuZFaktury,
+    resolveShareLink,
+    posunoutZakazkyDoPaid,
+    oznacitZaplaceno,
+    pripomenoutFakturu,
+  } = useMemo(
+    () =>
+      createInvoiceActions({
+        invoices,
+        payments,
+        jobs,
+        clients,
+        contacts,
+        activities,
+        userId,
+        addRecord,
+        updateRecord,
+        notify,
+      }),
+    [invoices, payments, jobs, clients, contacts, activities, userId, addRecord, updateRecord, notify]
+  );
 
   const kpi = useMemo(() => {
     let balance = 0;
@@ -1087,40 +1102,6 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     setPaymentForm({ payment: pick });
   };
 
-  const zaznamenatPlatbuZFaktury = (invoiceId, fields) => {
-    /* Bez Math.abs: zaporna castka faktury (credit note z importu) by se
-       tise obratila na prijmovou platbu. Zaporna ci nevalidni castka =
-       zadna platba (review views low). */
-    const castkaNum = Number(fields.castka);
-    if (!Number.isFinite(castkaNum) || castkaNum <= 0) return;
-    const popis = fields.cislo
-      ? "Invoice " + fields.cislo + (fields.popis ? " - " + fields.popis : "")
-      : fields.popis || "Invoice payment";
-    const sourceData = fields.data || {};
-    const paymentData = { faktura: invoiceId };
-    if (sourceData.mena && sourceData.mena !== "CZK") {
-      paymentData.mena = sourceData.mena;
-      paymentData.kurzDatum = sourceData.kurzDatum;
-      paymentData.kurzProDatum = sourceData.kurzProDatum;
-      paymentData.kurzCzk = sourceData.kurzCzk;
-      paymentData.castkaCzk = sourceData.castkaCzk;
-    }
-    addRecord(
-      "payments",
-      paymentFields(
-        {
-          popis,
-          castka: String(castkaNum),
-          druh: "income",
-          zaplaceno: fields.zaplaceno || dnes,
-          zakazka: fields.zakazka || "",
-          cislo: fields.cislo || "",
-        },
-        paymentData
-      )
-    );
-  };
-
   /* D110 A1: recurring fronta z retainer smluv. Potvrzovaci flow - uzivatel
      vidi due periody a explicitne vytvori fakturu jednim kliknutim; nic se
      negeneruje automaticky. Po vytvoreni se smlouve zapise posledniFakturace
@@ -1322,72 +1303,10 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
      share (RLS select povoluje je_nas), jinak vytvori novy se snapshotem
      firemniho profilu. Offline/neprihlaseny uzivatel dostane null a mailto
      se slozí bez linku - odeslani nikdy neblokujeme siti. */
-  const resolveShareLink = async (invoice, profile) => {
-    const sb = userId ? getSupabase() : null;
-    if (!sb || !invoice || !invoice.id) return null;
-    try {
-      const existing = await sb
-        .from("invoice_shares")
-        .select("id, token, created_at, expires_at, revoked_at")
-        .eq("faktura", invoice.id)
-        .is("revoked_at", null)
-        .order("created_at", { ascending: false })
-        .limit(5);
-      if (!existing.error) {
-        const active = pickActiveShare(existing.data, new Date());
-        if (active) return buildShareLink(active.token);
-      }
-      const snapshot = buildShareSnapshot(profile || {});
-      const created = await sb.rpc("invoice_create_share", {
-        invoice_id: invoice.id,
-        share_snapshot: snapshot,
-      });
-      if (created.error || !created.data || !created.data.token) return null;
-      return buildShareLink(created.data.token);
-    } catch {
-      return null;
-    }
-  };
 
   /* D110 B5: upominka overdue faktury. Otevře mailto sablonu v mail klientu
      (zadna automatika - uzivatel posila sam) a zapise aktivitu typu Email do
      CRM timeline. Loop faktura -> aging -> akce je uzavreny. */
-  const pripomenoutFakturu = async (invoice) => {
-    if (!invoice) return;
-    const client = invoice.klient ? clients.find((c) => c && c.id === invoice.klient) : null;
-    const email = client ? resolveClientEmail(client, contacts) : null;
-    if (!email) {
-      notify("Client has no email in contact details.", "error");
-      return;
-    }
-    const profile = readCompanyProfile(undefined, userId);
-    const issuerName = profile && (profile.ownerName || profile.companyName);
-    const shareLink = await resolveShareLink(invoice, profile);
-    /* Eskalacni serie: level z historie reminder aktivit (1 gentle, 2 firm
-       po 14+ dnech, 3 final po 30+ dnech nebo 2 odeslanych). Toast ukazuje
-       cislo upominky a ton, at uzivatel vi co posila. */
-    const esc = reminderEscalationLevel(invoice, activities, { today: dnes });
-    const href = escalatedReminderMailto(invoice, {
-      clientEmail: email,
-      clientName: client ? client.jmeno || client.name : "",
-      issuerName,
-      today: dnes,
-      level: esc.level,
-      shareLink,
-    });
-    if (!href) {
-      notify("Reminder could not be prepared.", "error");
-      return;
-    }
-    const fields = activityFields(
-      buildReminderActivity(invoice, { clientId: client && client.id, today: new Date() }),
-      new Date()
-    );
-    if (fields) addRecord("activities", fields);
-    const tone = esc.level === 3 ? "final" : esc.level === 2 ? "firm" : "gentle";
-    notify("Reminder #" + (esc.remindersSent + 1) + " prepared (" + tone + ").", "success");
-    window.open(href, "_self");
-  };
 
   /* Digest upominky per klient: jeden email se vsemi overdue fakturami misto
      N mailto oken. Klient dostane prehled s celkovou castkou - profesnejsi
@@ -1703,13 +1622,6 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     setInvoiceForm(null);
   };
 
-  /* Dvojklik behem jednoho render cyklu by vytvoril duplicitni platby:
-     maPropojenouPlatbu cte store snapshot, ktery prvni zapis jeste nevi.
-     Pending ref blokujeme az do dalsiho renderu (review views medium). */
-  const paidInFlight = useRef(new Set());
-  /* Guard se cisti az po renderu, ve kterem store uz prvni zapis zna -
-     nechat ho naplneny naporad by zablokovalo opakovane oznaceni po
-     zruseni zaplacenosti (review views medium). */
   /* Click mimo overflow menu ho zavre - jinak by zustalo viset pri kliku jinam. */
   useEffect(() => {
     if (!otevreneAkcniMenu) return undefined;
@@ -1722,65 +1634,11 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     return () => document.removeEventListener("click", zavri);
   }, [otevreneAkcniMenu]);
 
-  useEffect(() => {
-    paidInFlight.current.clear();
-  }, [payments, invoices]);
   /* Auto-advance zakazky do faze Paid po uhrazeni faktur: kdyz jsou vsechny
      faktury zakazky zaplacene, zakazka v kanbanu prejde do Paid, jinak by
      visela v In delivery a data by si protirecila. Store snapshot invoices
      je z predchoziho renderu, proto patches {id: {stav, zaplaceno}} aplikujeme
      na snapshot pred vyhodnocenim. */
-  const posunoutZakazkyDoPaid = (patches) => {
-    if (!patches || Object.keys(patches).length === 0) return 0;
-    const patched = invoices.map((inv) => {
-      const patch = inv && patches[String(inv.id)];
-      return patch ? { ...inv, ...patch } : inv;
-    });
-    let posunuto = 0;
-    for (const job of jobs) {
-      if (!job || !job.id) continue;
-      const patch = jobAutoAdvancePatch(job, patched);
-      if (patch) {
-        updateRecord("jobs", job.id, patch);
-        posunuto += 1;
-      }
-    }
-    if (posunuto > 0) {
-      notify(
-        posunuto === 1 ? "Job moved to Paid." : posunuto + " jobs moved to Paid.",
-        "success"
-      );
-    }
-    return posunuto;
-  };
-  const oznacitZaplaceno = (invoice) => {
-    if (!invoice || paidInFlight.current.has(String(invoice.id))) return;
-    paidInFlight.current.add(String(invoice.id));
-    const dnesni = localDate();
-    updateRecord("invoices", invoice.id, { stav: "paid", zaplaceno: dnesni });
-    /* Faktura se zapornou castkou (credit note z importu) nesmi vytvorit
-       prijmovou platbu v absolutni hodnote - to by castku zdanlive obratilo
-       na prijem (review views low). Zaplatbu zapisujeme jen pro kladne castky. */
-    if (!maPropojenouPlatbu(invoice) && castka(invoice) > 0) {
-      zaznamenatPlatbuZFaktury(invoice.id, {
-        cislo: invoice.cislo || "",
-        popis: (invoice.data && invoice.data.popis) || invoice.popis || "",
-        castka: castka(invoice),
-        zaplaceno: dnesni,
-        zakazka: invoice.zakazka || "",
-      });
-    }
-    posunoutZakazkyDoPaid({ [String(invoice.id)]: { stav: "paid", zaplaceno: dnesni } });
-    /* QA copy fix: primarni feedback musi mluvit o entite, nad kterou
-       uzivatel akci provedl - faktura, ne zakazka. Toast store ma jeden
-       slot a posledni notify v ticku vyhraje, takze invoice copy prebije
-       pripadny "Job moved to Paid." z auto-advance (job toast zustava
-       jedinym feedbackem ve flow ulozitPlatbu, kde je na miste). */
-    notify(
-      "Invoice" + (invoice.cislo ? " " + invoice.cislo : "") + " marked paid.",
-      "success"
-    );
-  };
 
   /* Hromadne oznaceni zaplacenych: projde vybrane faktury a pouzije
      stejny jednotlivy flow (paidInFlight guard + platba z faktury).
@@ -1793,8 +1651,8 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     for (const f of invoices) {
       if (!f || !f.id || !vybraneFaktury.has(String(f.id))) continue;
       if (jeZaplacenaFaktura(f)) continue;
-      if (paidInFlight.current.has(String(f.id))) continue;
-      paidInFlight.current.add(String(f.id));
+      if (paidInFlightSet.has(String(f.id))) continue;
+      paidInFlightSet.add(String(f.id));
       updateRecord("invoices", f.id, { stav: "paid", zaplaceno: dnesni });
       if (!maPropojenouPlatbu(f) && castka(f) > 0) {
         zaznamenatPlatbuZFaktury(f.id, {

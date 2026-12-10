@@ -1718,3 +1718,118 @@ select { color-scheme: dark; }
   min-width: 40px;
   padding: 0;
 }
+
+/* M2 Collections workbench: aging strip a client grouping (2026-12-10). */
+.aging-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--s2);
+}
+
+.aging-strip__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: var(--s2);
+  border: 1px solid var(--border, var(--separator));
+  border-radius: var(--radius-card, var(--radius-control));
+  background: var(--surface, var(--n-1));
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.aging-strip__card:hover {
+  border-color: var(--accent);
+}
+
+.aging-strip__card.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.aging-strip__label {
+  font-size: calc(var(--font-root, 16px) * 0.78);
+  color: var(--text-secondary, var(--n-7));
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.aging-strip__amount {
+  font-size: calc(var(--font-root, 16px) * 1.2);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.aging-strip__card--d1_30 .aging-strip__amount {
+  color: var(--warning, var(--yellow));
+}
+
+.aging-strip__card--d31_60 .aging-strip__amount,
+.aging-strip__card--d60plus .aging-strip__amount {
+  color: var(--error, var(--red));
+}
+
+.aging-strip__count {
+  font-size: calc(var(--font-root, 16px) * 0.8);
+  color: var(--text-meta);
+}
+
+.aging-view-toggle {
+  display: inline-flex;
+  gap: var(--s1);
+}
+
+.collections-group {
+  border-bottom: 1px solid var(--separator);
+}
+
+.collections-group:last-child {
+  border-bottom: 0;
+}
+
+.collections-group__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s2);
+  padding: 12px var(--s2);
+  background: var(--surface-2, transparent);
+}
+
+.collections-group__toggle {
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.collections-group__name {
+  font-weight: 650;
+}
+
+.collections-group__total {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: auto;
+}
+
+.collections-queue__row--nested {
+  padding-inline-start: calc(var(--s2) + 22px);
+}
+
+.collections-empty-hint {
+  padding: var(--s2);
+}

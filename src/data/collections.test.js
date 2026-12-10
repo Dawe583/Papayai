@@ -5,7 +5,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildCollectionsQueue } from "./collections.js";
+import { agingBucketKey, buildCollectionsQueue, groupQueueByClient } from "./collections.js";
 
 const TODAY = "2026-12-09";
 
@@ -342,4 +342,55 @@ test("buildCollectionsQueue: eskalace z reminder aktivit a prednost contacts pre
 
   assert.equal(byId.get("inv-l3").escalation.level, 3);
   assert.equal(byId.get("inv-l3").escalation.recommendedAction, "final");
+});
+
+test("agingBucketKey: mapuje overdue dny na buckety shodne s invoiceAging", () => {
+  assert.equal(agingBucketKey({ status: "dueSoon", daysOverdue: 0 }), "current");
+  assert.equal(agingBucketKey({ status: "overdue", daysOverdue: 1 }), "d1_30");
+  assert.equal(agingBucketKey({ status: "overdue", daysOverdue: 30 }), "d1_30");
+  assert.equal(agingBucketKey({ status: "overdue", daysOverdue: 31 }), "d31_60");
+  assert.equal(agingBucketKey({ status: "overdue", daysOverdue: 60 }), "d31_60");
+  assert.equal(agingBucketKey({ status: "overdue", daysOverdue: 61 }), "d60plus");
+  assert.equal(agingBucketKey({ status: "overdue", daysOverdue: 300 }), "d60plus");
+  assert.equal(agingBucketKey(null), "current");
+});
+
+test("groupQueueByClient: seskupi polozky podle klienta se soucty a nejvyssi eskalaci", () => {
+  const items = [
+    { id: "a", clientId: "c1", clientName: "Alpha", remaining: 1000, remainingCzk: 1000, currency: "CZK", daysOverdue: 40, escalation: { level: 2 } },
+    { id: "b", clientId: "c1", clientName: "Alpha", remaining: 500, remainingCzk: 500, currency: "CZK", daysOverdue: 10, escalation: { level: 1 } },
+    { id: "c", clientId: "c2", clientName: "Beta", remaining: 2000, remainingCzk: 2000, currency: "CZK", daysOverdue: 70, escalation: { level: 3 } },
+  ];
+  const groups = groupQueueByClient(items);
+  assert.equal(groups.length, 2);
+  /* Razeni: nejvyssi open CZK nejdrive. */
+  assert.equal(groups[0].clientId, "c2");
+  assert.equal(groups[0].totalCzk, 2000);
+  assert.equal(groups[1].clientId, "c1");
+  assert.equal(groups[1].totalCzk, 1500);
+  assert.equal(groups[1].items.length, 2);
+  /* Nejvyssi eskalace a nejdelsi prodleni v skupine. */
+  assert.equal(groups[1].maxEscalationLevel, 2);
+  assert.equal(groups[1].maxDaysOverdue, 40);
+  assert.equal(groups[0].maxEscalationLevel, 3);
+});
+
+test("groupQueueByClient: faktury bez klienta padaji do vlastni skupiny a neocenitelne se nepocitaji do CZK", () => {
+  const items = [
+    { id: "x", clientId: null, clientName: "", remaining: 100, remainingCzk: 100, currency: "CZK", daysOverdue: 5, escalation: { level: 1 } },
+    { id: "y", clientId: "c1", clientName: "Alpha", remaining: 50, remainingCzk: null, currency: "EUR", daysOverdue: 5, escalation: { level: 1 } },
+  ];
+  const groups = groupQueueByClient(items);
+  assert.equal(groups.length, 2);
+  const noClient = groups.find((g) => g.clientId === null);
+  assert.ok(noClient, "skupina bez klienta existuje");
+  assert.equal(noClient.clientName, "");
+  const alpha = groups.find((g) => g.clientId === "c1");
+  assert.equal(alpha.totalCzk, 0, "neocenitelna FX faktura neprispiva do CZK souctu");
+  assert.equal(alpha.unpricedCount, 1);
+});
+
+test("groupQueueByClient: prazdny vstup vraci prazdne pole", () => {
+  assert.deepEqual(groupQueueByClient([]), []);
+  assert.deepEqual(groupQueueByClient(null), []);
 });

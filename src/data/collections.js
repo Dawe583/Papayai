@@ -245,3 +245,67 @@ export function buildCollectionsQueue(
     today,
   };
 }
+
+/* Aging bucket klice zarovnane s invoiceAging z finance.js: current (jeste
+   nesplatne / dueSoon), d1_30, d31_60, d60plus. Slouzi pro click-to-filter
+   ve Collections workbenchi - bucket vizual a fronta musi souhlasit. */
+export function agingBucketKey(entry) {
+  if (!entry || entry.status !== "overdue") return "current";
+  const days = Number(entry.daysOverdue);
+  if (!Number.isFinite(days) || days <= 0) return "current";
+  if (days <= 30) return "d1_30";
+  if (days <= 60) return "d31_60";
+  return "d60plus";
+}
+
+/* Seskupi polozky inkasni fronty podle klienta: klient s N overdue fakturami
+   dostane jednu digest upominku misto N emailu. Skupina nese CZK soucet
+   (neocenitelne FX polozky se nepocitaji, hlasi se zvlast), nejvyssi
+   eskalacni level a nejdelsi prodleni pro razeni priority. */
+export function groupQueueByClient(items) {
+  const list = Array.isArray(items) ? items : [];
+  const byClient = new Map();
+  for (const item of list) {
+    if (!item) continue;
+    const key = item.clientId !== null && item.clientId !== undefined ? String(item.clientId) : null;
+    if (!byClient.has(key)) byClient.set(key, []);
+    byClient.get(key).push(item);
+  }
+  const groups = [];
+  for (const [key, rows] of byClient) {
+    let totalCzk = 0;
+    let unpricedCount = 0;
+    let maxEscalationLevel = 0;
+    let maxDaysOverdue = 0;
+    let totalRemaining = 0;
+    for (const row of rows) {
+      if (row.remainingCzk === null || row.remainingCzk === undefined) {
+        unpricedCount += 1;
+      } else {
+        totalCzk += Number(row.remainingCzk) || 0;
+      }
+      totalRemaining += Number(row.remaining) || 0;
+      const level = row.escalation && Number(row.escalation.level);
+      if (Number.isFinite(level) && level > maxEscalationLevel) maxEscalationLevel = level;
+      const days = Number(row.daysOverdue);
+      if (Number.isFinite(days) && days > maxDaysOverdue) maxDaysOverdue = days;
+    }
+    const first = rows[0];
+    groups.push({
+      clientId: first.clientId !== null && first.clientId !== undefined ? first.clientId : null,
+      clientName: first.clientName || "",
+      client: first.client || null,
+      clientEmail: first.clientEmail || null,
+      items: rows,
+      count: rows.length,
+      totalCzk: round2(totalCzk),
+      totalRemaining: round2(totalRemaining),
+      unpricedCount,
+      maxEscalationLevel,
+      maxDaysOverdue,
+    });
+  }
+  /* Razeni: nejvetsi otevrena CZK castka nejdrive - tam je nejvetsi cash impact. */
+  groups.sort((a, b) => b.totalCzk - a.totalCzk || b.maxDaysOverdue - a.maxDaysOverdue);
+  return groups;
+}

@@ -26,6 +26,7 @@ import {
   CheckSquare,
   Flame,
   Landmark,
+  HandCoins,
   GitCompareArrows,
   LayoutDashboard,
   PieChart,
@@ -84,6 +85,7 @@ const Jobs = lazyWithReload(() => import("./views/Jobs"));
 const Tasks = lazyWithReload(() => import("./views/Tasks"));
 const Cash = lazyWithReload(() => import("./views/Cash"));
 const Expenses = lazyWithReload(() => import("./views/Expenses"));
+const Collections = lazyWithReload(() => import("./views/Collections"));
 const Clients = lazyWithReload(() => import("./views/Clients"));
 const SearchView = lazyWithReload(() => import("./views/Search"));
 const SettingsView = lazyWithReload(() => import("./views/Settings"));
@@ -226,6 +228,14 @@ const ROUTES = {
     icon: ReceiptText,
     view: Expenses,
   },
+  collections: {
+    title: "Collections",
+    subtitle: "Receivables workbench",
+    group: "Finance & Markets",
+    tone: "amber",
+    icon: HandCoins,
+    view: Collections,
+  },
   portfolio: {
     title: "Portfolio",
     subtitle: "Holdings & P&L",
@@ -320,6 +330,7 @@ const SECTION_KEYS = [
     keys: [
       "cash",
       "expenses",
+      "collections",
       "portfolio",
       "markets",
       "trends",
@@ -409,6 +420,7 @@ const G_NAV_MAP = {
   c: "clients",
   f: "cash",
   e: "expenses",
+  l: "collections",
   i: "insights",
   m: "markets",
   s: "settings",
