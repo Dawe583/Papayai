@@ -743,6 +743,30 @@ export function writeOutbox(outbox, storage = defaultStorage()) {
      record se ve fronte drzi jen pro audit/debug, flush posila jen tombstone
    - queuedAt se pri re-enqueue stejne polozky zachova (snapshot verze fronty
      tak zustava porovnatelna napric in-flight flushem) */
+/* Jedinecny token operace pro freshness rozhodovani po flushi. queuedAt
+   (milisekundy) jako identita cerstvosti stacit nemusi - dve mutace tehoz
+   radku v jednom ticku sdilely timestamp a druha se po ack flushe tise
+   zahodila (core review medium #8). randomUUID je kolizne bezpecne; fallback
+   counter+random pro prostredi bez crypto. */
+let opIdCounter = 0;
+function newOpId() {
+  try {
+    if (typeof globalThis.crypto === "object" && typeof globalThis.crypto.randomUUID === "function") {
+      return globalThis.crypto.randomUUID();
+    }
+  } catch {
+    /* crypto nedostupne - fallback nize */
+  }
+  opIdCounter += 1;
+  return "op-" + Date.now().toString(36) + "-" + opIdCounter.toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+}
+
+/* Identita polozky pro ack/freshness porovnani: opId ma prednost, legacy
+   polozky bez nej padají zpet na queuedAt (zpetna kompatibilita fronty). */
+function opIdentity(item) {
+  return (item && item.opId) || (item && item.queuedAt) || "";
+}
+
 export function enqueueOutbox(outbox, entry, now = new Date()) {
   const list = Array.isArray(outbox) ? [...outbox] : [];
   if (!entry || !entry.collection || !entry.id || !SYNC_TABLES[entry.collection]) {
@@ -790,7 +814,11 @@ export function enqueueOutbox(outbox, entry, now = new Date()) {
 
   /* Extra pole (attempts poison tracking) se prenaseji pres re-enqueue v
      coalesce; normalizovana pole prepisuji puvodni hodnoty. */
-  const item = { ...entry, key, collection, id, op, record, queuedAt };
+  /* opId: fresh user mutace ho nenese -> vygeneruje se novy. Re-enqueue
+     (coalesce/merge) ho uz ma a zachova se - je to TA SAMA logicka operace.
+     Diky tomu po flushi pozname, zda polozka ve fronte je stale ta, kterou
+     flush zpracovaval, nebo nova mutace tehoz radku. */
+  const item = { ...entry, key, collection, id, op, record, queuedAt, opId: entry.opId || newOpId() };
 
   if (idx >= 0) {
     list[idx] = item;
@@ -1098,8 +1126,8 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
      (review 2026-11, issue #54). */
   const ackKeys = new Set();
   for (const item of queue) {
-    if (!remaining.some((r) => r.key === item.key && r.queuedAt === item.queuedAt)) {
-      ackKeys.add(item.key + "@" + item.queuedAt);
+    if (!remaining.some((r) => r.key === item.key && opIdentity(r) === opIdentity(item))) {
+      ackKeys.add(item.key + "@" + opIdentity(item));
     }
   }
   const reconcile = (currentOutbox) => {
@@ -1121,9 +1149,11 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
       }
       const rem = remainingByKey.get(x.key);
       if (rem) {
-        /* Stejny key ve fronte: fresh user mutace se pozna podle zmeneneho
-           queuedAt oproti verzi, kterou flush zpracovaval. */
-        if (x.queuedAt !== rem.queuedAt) {
+        /* Stejny key ve fronte: fresh user mutace se pozna podle ODLISNEHO
+           opId oproti verzi, kterou flush zpracovaval. Porovnani pres
+           milisekundove queuedAt mohlo dve mutace v jednom ticku ztotoznit
+           a novejsi zahodit (core review medium #8). */
+        if (opIdentity(x) !== opIdentity(rem)) {
           kept.push(x);
         } else {
           kept.push(rem);
@@ -1131,7 +1161,7 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
         remainingByKey.delete(x.key);
         continue;
       }
-      if (ackKeys.has(x.key + "@" + x.queuedAt)) continue;
+      if (ackKeys.has(x.key + "@" + opIdentity(x))) continue;
       kept.push(x);
     }
     return coalesceOutbox(kept);

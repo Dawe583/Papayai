@@ -1424,3 +1424,53 @@ test("outbox: li_leads mirror se nikdy nezafrontuje (issue #66)", () => {
   const box2 = enqueueOutbox([], { collection: "leads", id: "u-1", op: "create", record: userLead });
   assert.equal(box2.length, 1, "uzivatelsky lead projde");
 });
+
+test("flushOutbox: mutace behem flushe se stejnym queuedAt se nezahodi (opId)", async () => {
+  /* Core review medium #8: dve mutace tehoz radku ve stejne millisekunde
+     sdilely queuedAt - po ack flushe reconcile ztotoznil fresh mutaci s
+     in-flight verzi a zahodil ji. opId je unikatni bez ohledu na cas. */
+  const storage = memoryStorage();
+  const sharedNow = new Date("2026-12-01T10:00:00.000Z");
+
+  /* M1: prvni mutace, ta pujde do flushe. */
+  let box = enqueueOutbox([], {
+    collection: "payments", id: "p-1", op: "update",
+    record: { id: "p-1", castka: 100 },
+  }, sharedNow);
+  writeOutbox(box, storage);
+  const snapshot = readOutbox(storage);
+
+  let resolveUpsert;
+  const gate = new Promise((resolve) => { resolveUpsert = resolve; });
+  const mockSupabase = {
+    auth: {
+      getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }),
+    },
+    from: () => ({
+      upsert: async () => {
+        await gate;
+        return { error: null };
+      },
+    }),
+  };
+
+  const flushPromise = flushOutbox(mockSupabase, snapshot, { storage, expectedUserId: "u-1" });
+
+  /* M2: mutace BEHEM flushe, VE STEJNE milisekunde jako M1. */
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  const currentBox = readOutbox(storage);
+  const nextBox = enqueueOutbox(currentBox, {
+    collection: "payments", id: "p-1", op: "update",
+    record: { id: "p-1", castka: 200 },
+  }, sharedNow);
+  writeOutbox(nextBox, storage);
+
+  resolveUpsert();
+  const res = await flushPromise;
+  assert.equal(res.ok, true);
+  const after = readOutbox(storage);
+  /* M2 musi zustat ve fronte k dalsimu flushi - je to nova logicka operace. */
+  assert.equal(after.length, 1);
+  assert.equal(after[0].record.castka, 200);
+  assert.notEqual(after[0].opId, snapshot[0].opId);
+});
