@@ -37,6 +37,7 @@ import {
   TrendingUp,
   Users,
   Wallet,
+  ReceiptText,
 } from "lucide-react";
 
 import CommandPalette from "./components/CommandPalette";
@@ -82,6 +83,7 @@ const Growth = lazyWithReload(() => import("./views/Growth"));
 const Jobs = lazyWithReload(() => import("./views/Jobs"));
 const Tasks = lazyWithReload(() => import("./views/Tasks"));
 const Cash = lazyWithReload(() => import("./views/Cash"));
+const Expenses = lazyWithReload(() => import("./views/Expenses"));
 const Clients = lazyWithReload(() => import("./views/Clients"));
 const SearchView = lazyWithReload(() => import("./views/Search"));
 const SettingsView = lazyWithReload(() => import("./views/Settings"));
@@ -216,6 +218,14 @@ const ROUTES = {
     icon: Wallet,
     view: Cash,
   },
+  expenses: {
+    title: "Expenses",
+    subtitle: "Costs & margins",
+    group: "Finance & Markets",
+    tone: "amber",
+    icon: ReceiptText,
+    view: Expenses,
+  },
   portfolio: {
     title: "Portfolio",
     subtitle: "Holdings & P&L",
@@ -309,6 +319,7 @@ const SECTION_KEYS = [
     group: "Finance & Markets",
     keys: [
       "cash",
+      "expenses",
       "portfolio",
       "markets",
       "trends",
@@ -397,6 +408,7 @@ const G_NAV_MAP = {
   t: "tasks",
   c: "clients",
   f: "cash",
+  e: "expenses",
   i: "insights",
   m: "markets",
   s: "settings",
@@ -773,10 +785,13 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
           notifications={notifications}
           onNavigate={go}
         />
-        {/* key={route}: remount pri zmene trasy spusti anim-rise vstup (drive
-            mrtva animace). Zaroven resetuje RouteBoundary po selhani chunku. */}
+        {/* key={route}: resetuje RouteBoundary po selhani chunku - uzivatel se
+            muze vratit a chunk se zkusi znovu. Zadna vstupni animace na main:
+            transform/opacity na celem view subtree vytvori ve WebKitu obri
+            compositing layer, ktery pri rychlem unmount prezije jako stale
+            pixely pres nasledujici view (Safari/iOS reprodukce 2026-12-10). */}
         <main
-          className="app-content anim-rise"
+          className="app-content"
           data-view={route}
           key={route}
           id="main-content"

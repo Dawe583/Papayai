@@ -350,7 +350,7 @@ export default function PaymentForm({ payment, jobs, invoices, payments, onSave,
           </>
         ) : (
           <>
-            {payment ? (
+            {payment && payment.id != null ? (
               <Button color="error" onClick={() => setConfirming(true)} sx={{ marginRight: "auto" }}>
                 Delete
               </Button>

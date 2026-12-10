@@ -43,22 +43,17 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), var(--shadow-1);
 }
 
-/* 3. Decentni ambientni radialni zare v horni casti stranky z var(--accent) (0.06 opacity) */
+/* 3. Decentni ambientni radialni zare v horni casti stranky z var(--accent).
+   POZOR: nesmi byt jako position:fixed pseudo-element - fixni kompositni
+   vrstva pod celou aplikaci zpusobuje ve WebKitu/Safari, ze pri unmountu
+   velkeho view subtree zustanou viset stale pixely pres nasledujici view
+   (vizualni mixing views, reprodukce 2026-12-10). Pozadovana vrstva je
+   proto soucasti pozadi shellu - paint-only, zadny kompositni layer. */
 .app-shell {
   position: relative;
-}
-
-.app-shell::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 320px;
-  pointer-events: none;
-  z-index: 0;
-  background: radial-gradient(ellipse 72% 65% at 50% -12%, var(--accent), transparent 74%);
-  opacity: 0.06;
+  background:
+    radial-gradient(ellipse 72% 65% at 50% -12%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 74%) no-repeat fixed,
+    var(--bg);
 }
 
 .app-main {
