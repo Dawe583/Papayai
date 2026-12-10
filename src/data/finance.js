@@ -3,7 +3,7 @@
    Komentare cesky bez diakritiky, pouze ASCII znaky. */
 
 import { localDate } from "./records.js";
-import { amountInCzk, normalizeInvoiceCurrency } from "./invoiceCurrency.js";
+import { amountInCzk, normalizeInvoiceCurrency, isCreditNote } from "./invoiceCurrency.js";
 import { linkedToInvoice, invoiceRemainingInOwnCurrency } from "./bankReconciliation.js";
 
 import { jeKalendarniDatum, parseUtcDate, diffCalendarDays, jeVydaj, cisloFaze } from "./financeCore.js";
@@ -853,12 +853,34 @@ export function agingReportRows(invoices = [], todayStr = localDate(), payments 
   const rows = [];
   for (const inv of aktivni(invoices)) {
     if (jeZaplacenaFaktura(inv)) continue;
+    /* Dobropis neni pohledavka - efekt se promitta do effective castky navazane
+       faktury (stejne jako invoiceAging). Bez preskoceni export hlasi dobropis
+       jako KLADNOU pohledavku a fakturu navic v hrube castce - po plnem
+       dobropisu export 2000 misto nuly (core review high #2). */
+    if (isCreditNote(inv)) continue;
     const grossRaw = amountInCzk(inv);
-    if (grossRaw === null) continue;
-    const remaining = invoiceRemainingInOwnCurrency(inv, aktivni(payments));
-    const castkaCzk = remaining != null && remaining < Math.abs(castka(inv))
-      ? Math.round((remaining / Math.abs(castka(inv))) * Math.abs(grossRaw) * 100) / 100
-      : Math.abs(grossRaw);
+    /* Zbytek v mene faktury: effective (po dobropisech) minus znamenkove
+       zapoctene platby - sdilena implementace s matcherem a forecastem. */
+    const remaining = invoiceRemainingInOwnCurrency(inv, aktivni(payments), aktivni(invoices));
+    let castkaCzk;
+    let note = "";
+    if (grossRaw === null) {
+      /* FX faktura bez kurzu: z exportu drive tise vypadla a ucetni export
+         podhodnotil pohledavky (core review high #3). Radi zahrneme s null
+         castkou, puvodni menou a explicitni poznamkou - ucetni ji dohleda
+         podle cisla dokladu. */
+      if (remaining === null || remaining <= 0.009) continue;
+      castkaCzk = null;
+      note = "missing FX rate";
+    } else {
+      if (remaining === null || remaining <= 0.009) continue;
+      const grossOwn = Math.abs(castka(inv));
+      /* Implied rate gross/own - pro CZK presne 1, pro FX zamceny kurz.
+         Zbytek v mene faktury prepocitany stejnym kurzem jako gross. */
+      const rate = grossOwn > 0.009 ? Math.abs(grossRaw) / grossOwn : 1;
+      castkaCzk = Math.round(remaining * rate * 100) / 100;
+      if (!(castkaCzk > 0.009)) continue;
+    }
     const due = datumSplatnosti(inv);
     let daysOverdue = 0;
     let bucket = "current";
@@ -880,10 +902,11 @@ export function agingReportRows(invoices = [], todayStr = localDate(), payments 
       klient,
       vystaveno: text(pole(inv, "vystaveno", "issued", "issueDate")),
       splatnost: due || "",
-      castkaCzk: Math.round(castkaCzk * 100) / 100,
-      mena: text(pole(inv, "mena", "currency")) || "CZK",
+      castkaCzk,
+      mena: text((inv.data && (inv.data.mena || inv.data.currency)) || pole(inv, "mena", "currency")) || "CZK",
       daysOverdue,
       bucket,
+      note,
     });
   }
   rows.sort((a, b) => b.daysOverdue - a.daysOverdue);
@@ -901,6 +924,10 @@ export const AGING_EXPORT_COLUMNS = [
   { key: "mena", label: "Currency" },
   { key: "daysOverdue", label: "Days overdue" },
   { key: "bucket", label: "Bucket" },
+  /* Poznamka na konec - pridany sloupec meni jen trailing hodnotu radku,
+     sloupcove/indexove parsery ucetnich zustanou funkcne. Prazdna u vetviny
+     dokladu; "missing FX rate" u neocenitelne FX faktury. */
+  { key: "note", label: "Note" },
 ];
 
 /* Cely aging export jako CSV text: hlavicka plus radek na fakturu.

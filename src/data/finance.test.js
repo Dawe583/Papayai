@@ -618,10 +618,10 @@ test("agingExportCSV: hlavicka z labelu a hodnoty v bunkach, ne prazdne carky", 
   assert.equal(lines.length, 3);
   assert.equal(
     lines[0],
-    "Invoice number,Client,Issued,Due date,Amount CZK,Currency,Days overdue,Bucket"
+    "Invoice number,Client,Issued,Due date,Amount CZK,Currency,Days overdue,Bucket,Note"
   );
-  assert.equal(lines[1], "2026/001,c1,2026-11-01,2026-11-15,30000,CZK,16,1-30");
-  assert.equal(lines[2], "2026/002,c2,2026-11-20,2026-12-05,15000,CZK,0,current");
+  assert.equal(lines[1], "2026/001,c1,2026-11-01,2026-11-15,30000,CZK,16,1-30,");
+  assert.equal(lines[2], "2026/002,c2,2026-11-20,2026-12-05,15000,CZK,0,current,");
   assert.equal(agingExportCSV([]), "");
 });
 
@@ -637,9 +637,9 @@ test("agingExportCSV: kdyz jsou predani clients, pouzije citelne jmeno klienta m
   ], "2026-12-01", [], clients);
   const lines = csv.split("\r\n");
   assert.equal(lines.length, 4);
-  assert.equal(lines[1], "2026/001,Acme s.r.o.,2026-11-01,2026-11-15,30000,CZK,16,1-30");
-  assert.equal(lines[2], "2026/002,Beta Studio,2026-11-20,2026-12-05,15000,CZK,0,current");
-  assert.equal(lines[3], "2026/003,unknown-id,2026-11-21,2026-12-06,5000,CZK,0,current");
+  assert.equal(lines[1], "2026/001,Acme s.r.o.,2026-11-01,2026-11-15,30000,CZK,16,1-30,");
+  assert.equal(lines[2], "2026/002,Beta Studio,2026-11-20,2026-12-05,15000,CZK,0,current,");
+  assert.equal(lines[3], "2026/003,unknown-id,2026-11-21,2026-12-06,5000,CZK,0,current,");
 });
 
 
@@ -2058,4 +2058,30 @@ test("jobsReadyToAutoPaid: smazana faktura se jako uhrazena nepocita", () => {
   const job = { id: "j1", cena: 10000, faze: 5, data: {} };
   const invoices = [{ id: "i1", zakazka: "j1", cislo: "2026-01", castka: 10000, stav: "paid", zaplaceno: "2026-12-01", smazano: true }];
   assert.equal(jobsReadyToAutoPaid([job], invoices).length, 0);
+});
+
+test("agingReportRows: dobropisy preskoceny a effective castka puvodni faktury", () => {
+  /* Core review high #2: faktura 1000 s dobropisem 400 exportuje 600,
+     ne 1000 + kladnych 400. Plny dobropis = zadny radek vubec. */
+  const inv = { id: "i1", cislo: "FA-1", klient: "c1", castka: 1000, splatnost: "2026-11-01", mena: "CZK" };
+  const cn = { id: "cn1", cislo: "DOB-1", castka: -400, data: { creditNoteFor: "i1" }, splatnost: "2026-11-01" };
+  const rows = agingReportRows([inv, cn], "2026-12-01");
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].cislo, "FA-1");
+  assert.equal(rows[0].castkaCzk, 600);
+  const cnFull = { id: "cn2", castka: -1000, data: { creditNoteFor: "i1" } };
+  assert.equal(agingReportRows([inv, cnFull], "2026-12-01").length, 0);
+});
+
+test("agingReportRows: FX faktura bez kurzu v exportu s poznamkou, ne tise zahozena", () => {
+  /* Core review high #3: neocenitelna FX faktura se hlasi s null castkou,
+     puvodni menou a explicitnim priznakem - ucetni ji dohleda. */
+  const fx = { id: "i2", cislo: "FA-EUR", klient: "c2", castka: 100, splatnost: "2026-11-01", data: { mena: "EUR" } };
+  const rows = agingReportRows([fx], "2026-12-01");
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].castkaCzk, null);
+  assert.equal(rows[0].mena, "EUR");
+  assert.equal(rows[0].note, "missing FX rate");
+  const csv = agingExportCSV([fx], "2026-12-01");
+  assert.ok(csv.includes("missing FX rate"), "CSV obsahuje poznamku");
 });
