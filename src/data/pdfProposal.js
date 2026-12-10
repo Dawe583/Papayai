@@ -29,6 +29,12 @@ function buildContentStream({ proposal, profile, client, issued }) {
   const supplierEmail = cleanText(profile.email);
 
   const clientName = cleanText(client && (client.jmeno || client.name)) || cleanText(proposal.klient);
+  /* B2B nabidka bez identifikace klienta je formalne slabo uctenka - ICO/DIC
+     a adresa stejne jako faktura (parity fix, invoicePdf je vzor). */
+  const clientIco = cleanText(client && client.data && client.data.ico) || cleanText(client && client.ico);
+  const clientDic = cleanText(client && client.data && client.data.dic) || cleanText(client && client.dic);
+  const clientAddress = cleanText(client && client.data && client.data.adresa) || cleanText(client && client.adresa);
+  const clientCity = cleanText(client && client.mesto);
 
   const ops = [];
   const { line, lineRight, hline } = makeContentHelpers(ops);
@@ -70,7 +76,13 @@ function buildContentStream({ proposal, profile, client, issued }) {
     supplierAddress,
     supplierEmail ? "E-mail: " + supplierEmail : "",
   ]);
-  const clientEnd = party(col2x, "Klient", [clientName]);
+  const clientEnd = party(col2x, "Klient", [
+    clientName,
+    clientIco ? "IČO: " + clientIco : "",
+    clientDic ? "DIČ: " + clientDic : "",
+    clientAddress || clientCity,
+    clientAddress && clientCity ? clientCity : "",
+  ]);
   y = Math.min(supplierEnd, clientEnd) - 12;
 
   setAccent();

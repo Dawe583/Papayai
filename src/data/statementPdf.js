@@ -61,6 +61,7 @@ function buildContentStream({ client, rows, profile }) {
   const clientIco = cleanText(client && client.data && client.data.ico) || cleanText(client && client.ico);
   const clientDic = cleanText(client && client.data && client.data.dic) || cleanText(client && client.dic);
   const clientCity = cleanText(client && client.mesto);
+  const clientAddress = cleanText(client && client.data && client.data.adresa) || cleanText(client && client.adresa);
 
   const movements = buildMovements(rows);
   const allDates = movements.map((m) => m.datum);
@@ -116,7 +117,8 @@ function buildContentStream({ client, rows, profile }) {
     clientName || "Klient",
     clientIco ? "IČO: " + clientIco : "",
     clientDic ? "DIČ: " + clientDic : "",
-    clientCity,
+    clientAddress || clientCity,
+    clientAddress && clientCity ? clientCity : "",
   ]);
   y = Math.min(supplierEnd, clientEnd) - 12;
 
