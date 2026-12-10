@@ -34,6 +34,7 @@ test("deduplicateImportedPayments skips only stable bank import keys", () => {
   assert.deepEqual(deduplicateImportedPayments([first, second, manual], existing), {
     rows: [second, manual],
     duplicateCount: 1,
+    collisionCount: 0,
   });
 });
 
@@ -426,4 +427,22 @@ test("suggestInvoiceMatch: dobropis neni kandidat, castka proti effective zbytku
   const hit = suggestInvoiceMatch({ castka: 600, data: {} }, [inv, cn]);
   assert.ok(hit && hit.invoiceId === "a");
   assert.equal(suggestInvoiceMatch({ castka: 1000, data: {} }, [inv, cn]), null);
+});
+
+test("deduplicateImportedPayments: sdilene transaction ID u ruznych plateb nic nezahodi", () => {
+  /* Core review medium #10: dve ruzne platby se stejnym Transaction ID -
+     drive druha tise zmizela uz pri prvnim importu a v review nejde zapnout. */
+  const rowA = { castka: 100, zaplaceno: "2026-11-01", data: { importKey: "bank:tx-shared", popis: "Platba A" } };
+  const rowB = { castka: 200, zaplaceno: "2026-11-02", data: { importKey: "bank:tx-shared", popis: "Platba B" } };
+  const first = deduplicateImportedPayments([rowA, rowB], []);
+  assert.equal(first.rows.length, 2);
+  assert.equal(first.collisionCount, 1);
+  assert.equal(first.rows[1].data.importKey, "bank:tx-shared#c2");
+  /* Reimport tehoz souboru je idempotentni - obe radky zahozeny jako duplicity. */
+  const reimport = deduplicateImportedPayments([rowA, rowB], first.rows);
+  assert.equal(reimport.duplicateCount, 2);
+  assert.equal(reimport.rows.length, 0);
+  /* Skutecna duplicita (stejny obsah) se zahodi i bez sdilene kolize. */
+  const dupe = deduplicateImportedPayments([rowA], first.rows);
+  assert.equal(dupe.duplicateCount, 1);
 });

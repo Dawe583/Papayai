@@ -309,7 +309,7 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
       }
       const parsed = parseCashCSV(content);
       const deduped = deduplicateImportedPayments(parsed.rows, existingPayments);
-      const nextPreview = { ...parsed, rows: deduped.rows, duplicateCount: deduped.duplicateCount };
+      const nextPreview = { ...parsed, rows: deduped.rows, duplicateCount: deduped.duplicateCount, collisionCount: deduped.collisionCount || 0 };
       setPreview(nextPreview);
       const reviewed = matchImportedPayments(nextPreview.rows, invoices, existingPayments);
       setMatches(Object.fromEntries(reviewed.map((row, index) => [index, row.suggestedInvoiceId || ""])));
@@ -444,6 +444,9 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
                 Ready to import: <strong>{rowsToImport.length}</strong> of {preview.rows.length} valid
                 payments. Parser skipped: <strong>{preview.skipped}</strong> | Already imported:{" "}
                 <strong>{preview.duplicateCount || 0}</strong>.
+                {(preview.collisionCount || 0) > 0 ? (
+                  <> Shared bank transaction IDs kept as separate payments: <strong>{preview.collisionCount}</strong> - review them below.</>
+                ) : null}
                 {skippedDuplicates.size > 0 ? (
                   <> Possible duplicates skipped: <strong>{skippedDuplicates.size}</strong>.</>
                 ) : null}

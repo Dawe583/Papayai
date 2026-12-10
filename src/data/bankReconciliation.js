@@ -47,20 +47,90 @@ function key(record) {
   return typeof value === "string" && value !== "" ? value : null;
 }
 
+/* Obsahovy podpis platby pro kolizni rozhodovani: stejne transaction ID u
+   dvou RUZNYCH plateb (banka recykluje/CSV regeneruje id) nesmi zahodit
+   platbu (core review medium #10). Shodny podpis = opravdova duplicita
+   pri reimportu; rozdilny = kolize klice, platba se zachova. */
+function contentSignature(row) {
+  if (!row || typeof row !== "object") return "";
+  const data = row.data && typeof row.data === "object" ? row.data : {};
+  const date = String(row.zaplaceno || row.datum || data.datum || "").slice(0, 10);
+  const amountValue = Number(row.castka ?? row.amount);
+  const amountText = Number.isFinite(amountValue) ? amountValue.toFixed(2) : "";
+  const desc = String(data.popis || row.popis || "").trim().toLowerCase();
+  const curr = currency(row);
+  return [date, amountText, curr, desc].join("|");
+}
+
+/* Kolizni suffix #cN se prohledavani stripne - cela rodina klicu sdili
+   jednu mnozinu podpisu, jinak by reimport kolizniho radku vzdy vypadal
+   jako nova kolize a platba se duplikovala pri kazdem importu. */
+function baseImportKey(importKey) {
+  return String(importKey || "").replace(/#c\d+$/, "");
+}
+
 export function deduplicateImportedPayments(rows, existingPayments) {
-  const seen = new Set(list(existingPayments).map(key).filter(Boolean));
+  /* base key -> podpis(y); jedna bankovni reference muze pokryvat vice obsahu. */
+  const seen = new Map();
+  const register = (importKey, signature) => {
+    const base = baseImportKey(importKey);
+    if (!seen.has(base)) seen.set(base, new Set());
+    seen.get(base).add(signature);
+  };
+  for (const payment of list(existingPayments)) {
+    const importKey = key(payment);
+    if (!importKey) continue;
+    register(importKey, contentSignature(payment));
+  }
   const unique = [];
   let duplicateCount = 0;
+  let collisionCount = 0;
   for (const row of list(rows)) {
     const importKey = key(row);
-    if (importKey && seen.has(importKey)) {
+    if (!importKey) {
+      unique.push(row);
+      continue;
+    }
+    const base = baseImportKey(importKey);
+    const signatures = seen.get(base);
+    const signature = contentSignature(row);
+    if (signatures && signatures.has(signature)) {
+      /* Skutecna duplicita - reimport tehoz radku (i pres kolizni suffix). */
       duplicateCount += 1;
       continue;
     }
-    if (importKey) seen.add(importKey);
+    if (signatures) {
+      /* Kolize: stejne transaction ID, jiny obsah. Platbu zachovame pod
+         suffixovym klicem - jinak by tise zmizela uz pri prvnim importu
+         a v review kroku nejde znovu zapnout. */
+      collisionCount += 1;
+      let suffix = 2;
+      let collisionKey = base + "#c" + suffix;
+      while (keyInUse(collisionKey, existingPayments, unique)) {
+        suffix += 1;
+        collisionKey = base + "#c" + suffix;
+      }
+      const cloned = { ...row, data: { ...(row.data || {}), importKey: collisionKey } };
+      register(collisionKey, signature);
+      unique.push(cloned);
+      continue;
+    }
+    register(importKey, signature);
     unique.push(row);
   }
-  return { rows: unique, duplicateCount };
+  return { rows: unique, duplicateCount, collisionCount };
+}
+
+/* Kolizni suffix musi byt unikatni napric DB i aktualni davkou - jinak by
+   dva ruzne collision radky dostaly stejny klic a sync LWW by je zloucil. */
+function keyInUse(importKey, existingPayments, batchRows) {
+  for (const payment of list(existingPayments)) {
+    if (key(payment) === importKey) return true;
+  }
+  for (const row of batchRows) {
+    if (key(row) === importKey) return true;
+  }
+  return false;
 }
 
 function lockedFxRate(invoice) {
