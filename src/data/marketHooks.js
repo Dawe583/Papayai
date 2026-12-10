@@ -6,12 +6,12 @@ import { createKeyedCache, createResource } from "./marketCache.js";
 import { fetchChart, fetchCoin, fetchCrypto, fetchGlobal, fetchMarkets } from "./crypto.js";
 
 /* Zdroje existuji na urovni modulu - jedna instance pro celou stranku. */
-const marketsResource = createResource({ fetcher: () => fetchMarkets(), intervalMs: 60000 });
-const globalResource = createResource({ fetcher: () => fetchGlobal(), intervalMs: 120000 });
+const marketsResource = createResource({ fetcher: () => fetchMarkets(), intervalMs: 60000, persistKey: "markets" });
+const globalResource = createResource({ fetcher: () => fetchGlobal(), intervalMs: 120000, persistKey: "global" });
 /* Zakladni kurzy BTC/ETH/SOL pro Dashboard. Drive Dashboard volal fetchCrypto
    primo s vlastnim intervalem - paralelne k tomuto polleru, takze se
    simple/price posilal dvojnasob (produkcni QA 2026-11-30). */
-const ratesResource = createResource({ fetcher: () => fetchCrypto(), intervalMs: 60000 });
+const ratesResource = createResource({ fetcher: () => fetchCrypto(), intervalMs: 60000, persistKey: "rates" });
 
 const chartCache = createKeyedCache((key) => {
   const [coinId, days] = key.split(":");

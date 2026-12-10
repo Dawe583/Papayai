@@ -11,7 +11,7 @@
    dependency injection - produkce pouziva window/document, testy vlastni.
    Inflight slib zabrani prekryvajicim se tickum, kdyz je fetcher pomalejsi
    nez interval (stejna chyba, jaka byla u mrtveho usePolling). */
-export function createResource({ fetcher, intervalMs = 60000, setIntervalFn, clearIntervalFn, isHidden, addVisibilityListener } = {}) {
+export function createResource({ fetcher, intervalMs = 60000, setIntervalFn, clearIntervalFn, isHidden, addVisibilityListener, persistKey } = {}) {
   if (typeof fetcher !== "function") throw new TypeError("createResource needs a fetcher");
   const iv = setIntervalFn || ((fn, ms) => window.setInterval(fn, ms));
   const cv = clearIntervalFn || ((id) => window.clearInterval(id));
@@ -31,6 +31,26 @@ export function createResource({ fetcher, intervalMs = 60000, setIntervalFn, cle
   /* Immutable snapshot objekt - meni identitu jen pri zmene dat, coz je
      kontrakt useSyncExternalStore.getSnapshot. */
   let state = { data: null, error: null, loading: false, updatedAt: null };
+  /* Offline cold start (local-first PWA): posledni uspesna data se persistuji
+     do localStorage a nactou hned pri bootu - portfolio tak offline ukazuje
+     posledni zname ceny misto prazdneho erroru. Stalost je videt pres
+     updatedAt, ktere views zobrazuji. Parse/write je obalen try/catch -
+     korumpovany zaznam ani plna kvota nesmi shodit boot. Node testy bez
+     localStorage hydrataci preskoci. */
+  const storeKey = persistKey ? "papayai-marketcache:" + persistKey : null;
+  if (storeKey && typeof localStorage !== "undefined") {
+    try {
+      const raw = localStorage.getItem(storeKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.data != null) {
+          state = { data: parsed.data, error: null, loading: false, updatedAt: parsed.updatedAt || null };
+        }
+      }
+    } catch {
+      /* korumpovany zaznam se ignoruje, zdroj startuje cisty */
+    }
+  }
   const listeners = new Set();
   let timer = null;
   let inflight = null;
@@ -54,7 +74,15 @@ export function createResource({ fetcher, intervalMs = 60000, setIntervalFn, cle
           failures = 0;
           restartTimer();
         }
-        patch({ data: value, error: null, loading: false, updatedAt: Date.now() });
+        const now = Date.now();
+        patch({ data: value, error: null, loading: false, updatedAt: now });
+        if (storeKey && typeof localStorage !== "undefined") {
+          try {
+            localStorage.setItem(storeKey, JSON.stringify({ data: value, updatedAt: now }));
+          } catch {
+            /* plna kvota nesmi prerusit tick - data zustavaji v pameti */
+          }
+        }
       } catch (err) {
         failures += 1;
         restartTimer();

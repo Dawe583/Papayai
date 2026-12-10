@@ -238,3 +238,78 @@ test("createKeyedCache: keys for different coins stay isolated", () => {
   assert.equal(cache.get("bitcoin:30").key, "bitcoin:30");
   assert.equal(cache.size(), 2);
 });
+
+test("createResource: persistKey hydratuje posledni data z localStorage pri cold startu", async () => {
+  const saved = globalThis.localStorage;
+  const mem = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k),
+  };
+  try {
+    mem.set("papayai-marketcache:test-hydrate", JSON.stringify({ data: [{ id: "btc" }], updatedAt: 12345 }));
+    const res = createResource({
+      fetcher: async () => [{ id: "eth" }],
+      intervalMs: 0,
+      persistKey: "test-hydrate",
+    });
+    /* Boot stav: data z localStorage jeste pred prvnim fetche. */
+    assert.deepEqual(res.snapshot().data, [{ id: "btc" }]);
+    assert.equal(res.snapshot().updatedAt, 12345);
+  } finally {
+    if (saved === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = saved;
+  }
+});
+
+test("createResource: uspesny fetch persistuje data i updatedAt", async () => {
+  const saved = globalThis.localStorage;
+  const mem = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k),
+  };
+  try {
+    const res = createResource({
+      fetcher: async () => ({ price: 42 }),
+      intervalMs: 0,
+      persistKey: "test-write",
+    });
+    const stop = res.subscribe(() => {});
+    await res.refresh();
+    stop();
+    const raw = mem.get("papayai-marketcache:test-write");
+    assert.ok(raw, "persistovany zaznam existuje");
+    const parsed = JSON.parse(raw);
+    assert.deepEqual(parsed.data, { price: 42 });
+    assert.ok(Number.isFinite(parsed.updatedAt), "updatedAt je cislo");
+  } finally {
+    if (saved === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = saved;
+  }
+});
+
+test("createResource: korumpovany persistovany zaznam neshodi boot", async () => {
+  const saved = globalThis.localStorage;
+  const mem = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k),
+  };
+  try {
+    mem.set("papayai-marketcache:test-corrupt", "{{{not json");
+    const res = createResource({
+      fetcher: async () => null,
+      intervalMs: 0,
+      persistKey: "test-corrupt",
+    });
+    /* Zadna vyjimka, zdroj startuje cisty. */
+    assert.equal(res.snapshot().data, null);
+  } finally {
+    if (saved === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = saved;
+  }
+});
