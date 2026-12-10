@@ -23,6 +23,43 @@ Pravidla:
 - confidence: high = vsechny hodnoty jasne citelne, medium = cast nejista, low = spatna kvalita fotky a hodnoty odhadovane.
 - Cokoliv necitelne: null. Castky nikdy nehadej.`;
 
+/* M4 - dodavatelske faktury: bohatsi schema nez uctenka. Faktura ma splatnost,
+   variabilni symbol a bankovni ucet dodavatele - vse potrebne pro zaplaceni.
+   Stejny strict-JSON kontrakt jako uctenka. */
+export const INVOICE_EXTRACTION_PROMPT = `Jsi precizni extraktor dat z dodavatelskych faktur a nakladovych dokladu. Analyzuj obrazek a vrat POUZE jeden validni JSON objekt. Zadny markdown, zadne odradkovani, zadne uvodni ci zaverecne texty, zadne komentare - jen cisty JSON.
+
+Struktura (vsechny klice povinne, hodnota null kdyz je hodnota necitelna nebo chybi):
+{
+  "merchant": "nazev dodavatele nebo firmy, ktera fakturu vystavila",
+  "date": "datum vystaveni faktury ve formatu YYYY-MM-DD",
+  "amount": celkova castka k zaplaceni vcetne DPH jako cislo,
+  "currency": "trojmistny ISO 4217 kod meny, napr. CZK",
+  "vatRate": hlavni sazba DPH v procentech jako cislo, napr. 21,
+  "vatAmount": celkova castka DPH jako cislo,
+  "invoiceNumber": "cislo faktury nebo dokladu jako retezec",
+  "dueDate": "datum splatnosti ve formatu YYYY-MM-DD",
+  "variableSymbol": "variabilni symbol jako retezec",
+  "bankAccount": "bankovni ucet dodavatele jako retezec, muze byt IBAN nebo cesky format",
+  "supplierIco": "ICO dodavatele jako retezec",
+  "confidence": "high"
+}
+
+Pravidla:
+- amount je vzdy celkova castka vcetne DPH, tedy to co se ma zaplatit.
+- vatRate: pokud je na fakture vice sazeb DPH, uved sazbu s nejvyssi castkou DPH; vatAmount je pak celkova suma DPH pres vsechny sazby. Pokud DPH neni rozpisane, vatRate i vatAmount null.
+- date a dueDate preved vzdy do ISO formatu YYYY-MM-DD, i kdyz je na fakture cesky zapis (napr. 7.12.2026 -> 2026-12-07).
+- currency: Kc -> CZK, euro -> EUR, trojmistny kod velkymi pismeny.
+- variableSymbol: jen cislice nebo retezec jak je vytisten, bez prefixu VS.
+- supplierIco: presne 8 cislic; pokud je hodnota nejista, null.
+- confidence: high = vsechny hodnoty jasne citelne, medium = cast nejista, low = spatna kvalita snimku a hodnoty odhadovane.
+- Cokoliv necitelne: null. Castky nikdy nehadej.`;
+
+export const SCAN_DOCUMENT_TYPES = ['receipt', 'invoice'];
+
+function promptForType(documentType) {
+  return documentType === 'invoice' ? INVOICE_EXTRACTION_PROMPT : EXTRACTION_PROMPT;
+}
+
 /* OpenAI-compatible endpoint defaults - sdilene edge fn i browser-direct
    klientem (receiptScan.js), aby se nerozchazely. Free-tier vision model:
    uctenky jsou jednoduche dokumenty, staci. */
@@ -38,12 +75,12 @@ export class ScanParseError extends Error {
 
 /* OpenAI-compatible vision messages: jeden user message s textem promptu
    a image_url jako data uri. */
-export function buildScanMessages({ base64Image, mimeType }) {
+export function buildScanMessages({ base64Image, mimeType, documentType }) {
   return [
     {
       role: 'user',
       content: [
-        { type: 'text', text: EXTRACTION_PROMPT },
+        { type: 'text', text: promptForType(documentType) },
         { type: 'image_url', image_url: { url: `data:${mimeType};base64,${base64Image}` } },
       ],
     },
@@ -134,6 +171,14 @@ function coerceMerchant(value) {
   return s === '' ? null : s;
 }
 
+/* Volitelny retezec pro invoice-only pole: trim, prazdne -> null.
+   Max 128 znaku proti obskurnim vystupum modelu. */
+function coerceOptionalText(value) {
+  if (value === null || value === undefined) return null;
+  const s = String(value).trim().slice(0, 128);
+  return s === '' ? null : s;
+}
+
 function coerceConfidence(value) {
   if (typeof value !== 'string') return 'medium';
   const s = value.trim().toLowerCase();
@@ -183,6 +228,14 @@ export function parseExtraction(rawText) {
     vatRate: coerceNumber(parsed.vatRate),
     vatAmount: coerceNumber(parsed.vatAmount),
     confidence: coerceConfidence(parsed.confidence),
+    /* M4 invoice pole: u uctenky zustanou null, parse je sdileny. Klice se
+       necoercuji agresivne - jen trim na retezec, ciselne hodnoty uzivatel
+       vzdy kontroluje ve formulari. */
+    invoiceNumber: coerceOptionalText(parsed.invoiceNumber),
+    dueDate: coerceDate(parsed.dueDate),
+    variableSymbol: coerceOptionalText(parsed.variableSymbol),
+    bankAccount: coerceOptionalText(parsed.bankAccount),
+    supplierIco: coerceOptionalText(parsed.supplierIco),
   };
   return normalizeAmounts(extraction);
 }

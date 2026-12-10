@@ -714,6 +714,11 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
      danovy dukaz. forPayment identity zarucuje, ze se prilozi jen k platbe
      z vlastniho scanu, ne k rucne zadane (uzivatel muze formular zavrit). */
   const scanPhotoRef = useRef(null);
+  /* M4: typ dokladu pro scan (receipt/invoice) - uzivatel vybere v menu
+     pred file pickerem, ref protoze file input onChange je async a state
+     by nemusel byt vite aktualni. */
+  const scanDocTypeRef = useRef("receipt");
+  const [scanMenuAnchor, setScanMenuAnchor] = useState(null);
   const [mileageForm, setMileageForm] = useState(null);
   const [invoiceForm, setInvoiceForm] = useState(null);
   /* Batch vyber faktur pro hromadne oznaceni zaplaceni: klient zaplati vic
@@ -982,13 +987,13 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     if (!file) return;
     setScanning(true);
     try {
-      const { extraction, blob } = await scanReceipt(getSupabase(), file);
+      const { extraction, blob } = await scanReceipt(getSupabase(), file, { documentType: scanDocTypeRef.current });
       const prefill = extractionToPaymentPrefill(extraction);
       if (!prefill) {
         notify("The receipt could not be read - enter it manually.", "error");
         return;
       }
-      scanPhotoRef.current = { blob, forPayment: prefill };
+      scanPhotoRef.current = { blob, forPayment: prefill, docType: scanDocTypeRef.current };
       setPaymentForm({ payment: prefill });
       if ((extraction.confidence || "medium") === "low") {
         notify("Receipt scanned with low confidence - double-check the amounts.", "info");
@@ -1024,7 +1029,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         entityType: "payment",
         entityId: vytvorenaPlatba.id,
         file: scanPhoto.blob,
-        name: "receipt-scan.jpg",
+        name: scanPhoto.docType === "invoice" ? "invoice-scan.jpg" : "receipt-scan.jpg",
       }).then((res) => {
         if (!res || res.ok !== true) {
           notify("Payment saved, but the receipt photo could not be attached.", "error");
@@ -2035,18 +2040,51 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
             variant="outlined"
             startIcon={<ScanLine size={18} aria-hidden="true" />}
             disabled={scanning}
-            onClick={() => {
+            onClick={(event) => {
               /* Guest muze skenovat s lokalnim klicem (browser-direct); bez nej
                  a bez prihlaseni navigujeme do nastaveni. */
               if (!userId && !readLocalAiKey()) {
                 notify("Add your OpenRouter key in Settings > AI receipt scanning first.", "info");
                 return;
               }
-              if (scanInputRef.current) scanInputRef.current.click();
+              /* M4: menu s typem dokladu - uctenka (zaplaceny naklad) vs
+                 dodavatelska faktura (splatnost, VS, ucet). */
+              setScanMenuAnchor(event.currentTarget);
             }}
+            endIcon={<ChevronDown size={16} aria-hidden="true" />}
           >
-            {scanning ? "Scanning…" : "Scan receipt"}
+            {scanning ? "Scanning…" : "Scan document"}
           </Button>
+          <Menu
+            anchorEl={scanMenuAnchor}
+            open={Boolean(scanMenuAnchor)}
+            onClose={() => setScanMenuAnchor(null)}
+          >
+            <MenuItem
+              onClick={() => {
+                setScanMenuAnchor(null);
+                scanDocTypeRef.current = "receipt";
+                if (scanInputRef.current) scanInputRef.current.click();
+              }}
+            >
+              <ListItemIcon>
+                <ScanLine size={18} aria-hidden="true" />
+              </ListItemIcon>
+              <ListItemText>Receipt</ListItemText>
+            </MenuItem>
+            <MenuItem
+              onClick={() => {
+                setScanMenuAnchor(null);
+                scanDocTypeRef.current = "invoice";
+                if (scanInputRef.current) scanInputRef.current.click();
+              }}
+            >
+              <ListItemIcon>
+                <FileText size={18} aria-hidden="true" />
+              </ListItemIcon>
+              <ListItemText>Supplier invoice</ListItemText>
+            </MenuItem>
+          </Menu>
           <input
             ref={scanInputRef}
             type="file"

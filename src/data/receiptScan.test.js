@@ -240,3 +240,70 @@ test("lokalni klic: write/read/clear roundtrip pres localStorage mock", async ()
     else globalThis.localStorage = original;
   }
 });
+
+test("M4: extractionToPaymentPrefill mapuje invoice pole do cislo a scanner metadat", () => {
+  const prefill = extractionToPaymentPrefill({
+    merchant: "Dodavatel sro",
+    amount: 12100,
+    currency: "CZK",
+    date: "2026-12-01",
+    invoiceNumber: "FA-2026-042",
+    dueDate: "2026-12-24",
+    variableSymbol: "2026042",
+    bankAccount: "CZ6508000000192000145399",
+    supplierIco: "12345678",
+    confidence: "high",
+  });
+  assert.equal(prefill.cislo, "FA-2026-042");
+  assert.equal(prefill.data.scanner.dueDate, "2026-12-24");
+  assert.equal(prefill.data.scanner.variableSymbol, "2026042");
+  assert.equal(prefill.data.scanner.bankAccount, "CZ6508000000192000145399");
+  assert.equal(prefill.data.scanner.supplierIco, "12345678");
+  assert.equal(prefill.druh, "expense");
+  assert.equal(prefill.castka, 12100);
+});
+
+test("M4: receipt prefill ma invoice metadata null a cislo null", () => {
+  const prefill = extractionToPaymentPrefill({
+    merchant: "Alza",
+    amount: 500,
+    confidence: "medium",
+  });
+  assert.equal(prefill.cislo, null);
+  assert.equal(prefill.data.scanner.dueDate, null);
+  assert.equal(prefill.data.scanner.variableSymbol, null);
+});
+
+test("M4: scanReceipt posila documentType do invokeScan payloadu", async () => {
+  /* Fake supabase client zachyti payload edge fn volani. Kompresi obrazku
+     mockneme pres minimalni file - compressReceiptImage v node pada, proto
+     testujeme jen signaturu pres scanDirect variantu. */
+  let captured = null;
+  const fakeClient = {
+    functions: {
+      invoke: async (name, opts) => {
+        captured = { name, body: opts && opts.body };
+        return { data: { ok: true, extraction: { merchant: "X", amount: 1 } }, error: null };
+      },
+    },
+  };
+  const ex = await invokeScan(fakeClient, { image: "AAAA", mimeType: "image/jpeg", documentType: "invoice" });
+  assert.equal(captured.body.documentType, "invoice");
+  assert.equal(ex.merchant, "X");
+});
+
+test("M4: scanDirect posila documentType do buildScanMessages pres fetch body", async () => {
+  let capturedBody = null;
+  const fakeFetch = async (url, opts) => {
+    capturedBody = JSON.parse(opts.body);
+    return {
+      ok: true,
+      json: async () => ({
+        choices: [{ message: { content: JSON.stringify({ merchant: "Y", amount: 2 }) } }],
+      }),
+    };
+  };
+  await scanDirect({ base64Image: "AAAA", mimeType: "image/jpeg", apiKey: "test-key", fetchImpl: fakeFetch, documentType: "invoice" });
+  const prompt = capturedBody.messages[0].content[0].text;
+  assert.ok(prompt.includes("dodavatelskych"), "invoice prompt v request body");
+});

@@ -71,7 +71,7 @@ async function handler(req: Request): Promise<Response> {
     return fail('unauthorized', 'Session verification unavailable.', 401);
   }
 
-  let body: { image?: unknown; mimeType?: unknown };
+  let body: { image?: unknown; mimeType?: unknown; documentType?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -85,6 +85,13 @@ async function handler(req: Request): Promise<Response> {
     typeof mimeType !== 'string' || !MIME_RE.test(mimeType)
   ) {
     return fail('bad-image', 'Expected base64 image up to ~4MB as image/jpeg, image/png, image/webp or image/heic.', 400);
+  }
+
+  /* M4: documentType je volitelny enum receipt|invoice, default receipt.
+     Neznamy typ odmitneme hned - tichy fallback by maskoval client bug. */
+  const documentType = body?.documentType === undefined ? 'receipt' : body.documentType;
+  if (documentType !== 'receipt' && documentType !== 'invoice') {
+    return fail('bad-image', 'documentType must be receipt or invoice.', 400);
   }
 
   let config: Record<string, string>;
@@ -110,7 +117,7 @@ async function handler(req: Request): Promise<Response> {
       headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model,
-        messages: buildScanMessages({ base64Image: cleanImage, mimeType }),
+        messages: buildScanMessages({ base64Image: cleanImage, mimeType, documentType }),
         max_tokens: 800,
         temperature: 0,
       }),

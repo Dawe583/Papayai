@@ -88,6 +88,8 @@ test('parseExtraction: chybejici pole degraduji na null a confidence medium', ()
   assert.deepEqual(out, {
     merchant: null, date: null, amount: null, currency: null,
     vatRate: null, vatAmount: null, confidence: 'medium',
+    invoiceNumber: null, dueDate: null, variableSymbol: null,
+    bankAccount: null, supplierIco: null,
   });
 });
 
@@ -161,7 +163,12 @@ test('parseExtraction: samotne pole bez objektu haze ScanParseError', () => {
 
 test('parseExtraction: extra klice se ignoruji, vystup ma presne kontrakt', () => {
   const out = parseExtraction(JSON.stringify({ amount: 10, confidence: 'high', extra: 'junk', deep: { a: 1 } }));
-  assert.deepEqual(Object.keys(out).sort(), ['amount', 'confidence', 'currency', 'date', 'merchant', 'vatAmount', 'vatRate']);
+  /* M4: schema rozsirene o invoice-only klice (u uctenky null) - parse je
+     sdileny pro oba typy dokladu. */
+  assert.deepEqual(Object.keys(out).sort(), [
+    'amount', 'bankAccount', 'confidence', 'currency', 'date', 'dueDate',
+    'invoiceNumber', 'merchant', 'supplierIco', 'variableSymbol', 'vatAmount', 'vatRate',
+  ]);
 });
 
 test('normalizeAmounts: nula zustava nulou, ne null', () => {
@@ -186,4 +193,52 @@ test('EXTRACTION_PROMPT: obsahuje pozadavek na cisty JSON a vsechny klice', () =
     assert.ok(EXTRACTION_PROMPT.includes(key), 'prompt mentions ' + key);
   }
   assert.ok(EXTRACTION_PROMPT.includes('YYYY-MM-DD'));
+});
+
+test('M4: invoice documentType meni prompt, receipt zustava default', () => {
+  const def = buildScanMessages({ base64Image: 'AA', mimeType: 'image/jpeg' });
+  const inv = buildScanMessages({ base64Image: 'AA', mimeType: 'image/jpeg', documentType: 'invoice' });
+  assert.ok(def[0].content[0].text.includes('uctenek'), 'receipt prompt');
+  assert.ok(inv[0].content[0].text.includes('dodavatelskych'), 'invoice prompt');
+  assert.notEqual(def[0].content[0].text, inv[0].content[0].text);
+});
+
+test('M4: parseExtraction koercuje invoice pole', () => {
+  const out = parseExtraction(JSON.stringify({
+    merchant: 'Dodavatel sro',
+    amount: 12100,
+    invoiceNumber: '  FA-2026-042 ',
+    dueDate: '2026-12-24',
+    variableSymbol: '2026042',
+    bankAccount: 'CZ6508000000192000145399',
+    supplierIco: '12345678',
+  }));
+  assert.equal(out.invoiceNumber, 'FA-2026-042');
+  assert.equal(out.dueDate, '2026-12-24');
+  assert.equal(out.variableSymbol, '2026042');
+  assert.equal(out.bankAccount, 'CZ6508000000192000145399');
+  assert.equal(out.supplierIco, '12345678');
+});
+
+test('M4: receipt parse ma invoice pole null a nezlobi', () => {
+  const out = parseExtraction(JSON.stringify({ merchant: 'Alza', amount: 100 }));
+  assert.equal(out.invoiceNumber, null);
+  assert.equal(out.dueDate, null);
+  assert.equal(out.variableSymbol, null);
+  assert.equal(out.bankAccount, null);
+  assert.equal(out.supplierIco, null);
+});
+
+test('M4: obskurni invoice hodnoty se ostripuji nebo null', () => {
+  const long = 'x'.repeat(200);
+  const out = parseExtraction(JSON.stringify({
+    merchant: 'X',
+    amount: 1,
+    invoiceNumber: long,
+    variableSymbol: 12345,
+    supplierIco: '',
+  }));
+  assert.equal(out.invoiceNumber.length, 128, 'cap na 128 znaku');
+  assert.equal(out.variableSymbol, '12345', 'cisla se prevedou na retezec');
+  assert.equal(out.supplierIco, null, 'prazdny retezec -> null');
 });

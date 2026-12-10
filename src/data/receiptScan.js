@@ -122,11 +122,20 @@ export function extractionToPaymentPrefill(extraction) {
     castka: Number.isFinite(amount) && amount > 0 ? amount : null,
     sazba: Number.isFinite(vatRate) && vatRate > 0 ? vatRate : null,
     zaplaceno: extraction.date || null,
+    /* M4 invoice: cislo faktury jako reference platby - parovani v bankovnim
+       importu pak sedne na variabilni symbol, ktery byva totozny s cislem. */
+    cislo: extraction.invoiceNumber || null,
     data: {
       scanner: {
         confidence: extraction.confidence || "medium",
         currency: extraction.currency || null,
         vatAmount: Number.isFinite(Number(extraction.vatAmount)) ? Number(extraction.vatAmount) : null,
+        /* Invoice-only metadata: splatnost a udaje pro zaplaceni. U uctenky
+           null - scanner blok je tak uniformni pro oba typy. */
+        dueDate: extraction.dueDate || null,
+        variableSymbol: extraction.variableSymbol || null,
+        bankAccount: extraction.bankAccount || null,
+        supplierIco: extraction.supplierIco || null,
       },
     },
   };
@@ -214,7 +223,7 @@ export function clearLocalAiKey() {
 
 /* Browser-direct scan: stejny OpenRouter call jako edge fn, jen bez vaultu
    a JWT. fetch je dependency-injectovany pro node testy. */
-export async function scanDirect({ base64Image, mimeType, apiKey, baseUrl, model, fetchImpl }) {
+export async function scanDirect({ base64Image, mimeType, apiKey, baseUrl, model, fetchImpl, documentType }) {
   const key = String(apiKey || "").trim();
   if (!key) throw new ScanError("not-configured", "Add your OpenRouter key in Settings first.");
   const doFetch = fetchImpl || (typeof fetch === "function" ? fetch : null);
@@ -228,7 +237,7 @@ export async function scanDirect({ base64Image, mimeType, apiKey, baseUrl, model
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: model || DEFAULT_MODEL,
-        messages: buildScanMessages({ base64Image: cleanImage, mimeType }),
+        messages: buildScanMessages({ base64Image: cleanImage, mimeType, documentType }),
         max_tokens: 800,
         temperature: 0,
       }),
@@ -276,11 +285,14 @@ export async function scanDirect({ base64Image, mimeType, apiKey, baseUrl, model
    (funguje vsude vcetne guest rezimu); jinak edge fn pres supabase klienta. */
 /* Vraci {extraction, blob} - blob je komprimovana jpeg fotka pro pripadne
    prilozeni k platbe (bez nej by obrazek po scanu zanikl). */
-export async function scanReceipt(client, file) {
+export async function scanReceipt(client, file, { documentType } = {}) {
   const { base64, mimeType, blob } = await compressReceiptImage(file);
   const localKey = readLocalAiKey();
+  /* M4: documentType 'receipt' (default) vs 'invoice' - invoice prompt bere
+     splatnost/VS/ucet dodavatele navic. Edge fn i direct scan sdili stejny
+     scan-core, takze prepnuti je jen passthrough parametru. */
   const extraction = localKey
-    ? await scanDirect({ base64Image: base64, mimeType, apiKey: localKey })
-    : await invokeScan(client, { image: base64, mimeType });
+    ? await scanDirect({ base64Image: base64, mimeType, apiKey: localKey, documentType })
+    : await invokeScan(client, { image: base64, mimeType, documentType });
   return { extraction, blob };
 }
