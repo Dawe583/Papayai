@@ -248,3 +248,23 @@ test("planAccountantPackage: ISDOC entries jsou ve faktury-isdoc/ podslozce", ()
     assert.ok(e.filename.endsWith(".xml"));
   }
 });
+
+test("collectReceiptEntries: guest-scope scan priloha je v user balicku (legacy fallback)", async () => {
+  /* Scan flow pred userId fixem ukladal prilohy pod guest scopem i prihlasenym.
+     Accountant package pro user:<id> je musi najit pres fallback, jinak ucetni
+     dostane ZIP bez uctenek. Simulace pres sdileny memoryStore. */
+  const sharedStore = new Map();
+  const bytes = new Uint8Array([0xff, 0xd8, 0xff, 0x11, 0x22]);
+  const file = new Blob([bytes], { type: "image/jpeg" });
+  file.name = "scan.jpg";
+  /* Ulozit BEZ userId = guest scope (tak se to delo pred fixem). */
+  await saveAttachment({ entityType: "payment", entityId: "pay-legacy", file }, { memoryStore: sharedStore });
+  /* Cist S userId - fallback musi najit guest zaznam a precist ho guest opts. */
+  const res = await collectReceiptEntries(
+    [{ paymentId: "pay-legacy", date: "2026-11-10", description: "Legacy scan" }],
+    { memoryStore: sharedStore, userId: "user-123" }
+  );
+  assert.equal(res.entries.length, 1, "guest priloha nalezena pres fallback");
+  assert.equal(res.missing.length, 0, "nic nechybi");
+  assert.deepEqual(Array.from(res.entries[0].data), Array.from(bytes), "bytes identicke");
+});

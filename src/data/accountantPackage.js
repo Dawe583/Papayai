@@ -269,7 +269,21 @@ export function receiptEntryName(ref, attName, index) {
 export async function collectReceiptEntries(refs, vaultOpts = {}) {
   const list = Array.isArray(refs) ? refs : [];
   if (list.length === 0) return { entries: [], missing: [] };
-  const attachments = await listAllAttachments(vaultOpts);
+  /* Legacy fallback: scan prilohy se pred userId fixem ukladaly pod guest
+     scopem i prihlasenym. Single-user appka - prilohy jsou majitelovy tak ci
+     tak, proto pri userId cteme oba scopy a guest zaznamy mergujeme. */
+  let attachments = await listAllAttachments(vaultOpts);
+  if (vaultOpts && vaultOpts.userId) {
+    const guestOpts = { ...vaultOpts };
+    delete guestOpts.userId;
+    const guestAttachments = await listAllAttachments(guestOpts);
+    const seen = new Set((Array.isArray(attachments) ? attachments : []).map((a) => a && a.id));
+    for (const att of Array.isArray(guestAttachments) ? guestAttachments : []) {
+      if (att && !seen.has(att.id)) {
+        attachments = (Array.isArray(attachments) ? attachments : []).concat(att);
+      }
+    }
+  }
   const byPayment = new Map();
   for (const att of Array.isArray(attachments) ? attachments : []) {
     if (!att || att.entityType !== "payment") continue;
@@ -288,7 +302,13 @@ export async function collectReceiptEntries(refs, vaultOpts = {}) {
     for (let i = 0; i < group.length; i++) {
       const att = group[i];
       try {
-        const full = await getAttachment(att.id, vaultOpts);
+        /* Scope prilohy se ridi jejim vlastnim accountScope zaznamem - guest
+           legacy priloha se s userId opts necetla (vault scope filtr). */
+        const attScope = att && typeof att.accountScope === "string" ? att.accountScope : "";
+        const readOpts = attScope === "guest"
+          ? (() => { const o = { ...vaultOpts }; delete o.userId; return o; })()
+          : vaultOpts;
+        const full = await getAttachment(att.id, readOpts);
         const blob = full && full.blob;
         if (!blob || typeof blob.arrayBuffer !== "function") {
           missing.push({ paymentId: ref.paymentId, name: att.name || "attachment", reason: "empty or unreadable data" });
