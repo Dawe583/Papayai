@@ -57,7 +57,10 @@ except Exception:
     print('parse_error|')
     raise SystemExit
 if 'error' in d:
-    print('error|' + str(d['error'].get('code', '?')) + '|' + str(d['error'].get('message', ''))[:80])
+    err = d['error']
+    limit = err.get('limit') or {}
+    reset_ms = limit.get('reset') or 0
+    print('error|' + str(err.get('code', '?')) + '|' + str(err.get('message', ''))[:80] + '|reset:' + str(reset_ms))
 else:
     print('ok|' + str(d.get('id', '?')) + '|' + str(d.get('url', '')))
 " 2>/dev/null)
@@ -79,7 +82,18 @@ else:
     exit 1
   fi
 
+  # API vraci limit.reset (ms epoch) - presny cas uvolneni kvoty. Spi az
+  # tam misto odhadovaneho backoffu; rolling okno se muze uvolnit i drive,
+  # proto cap na 20 minut jako kompromis.
+  reset_ms=$(printf '%s' "$rest" | sed -n 's/.*|reset:\([0-9]*\).*/\1/p')
+  now_ms=$(( $(date +%s) * 1000 ))
   wait_s=$(backoff_for "$attempt")
+  if [ -n "$reset_ms" ] && [ "$reset_ms" -gt "$now_ms" ]; then
+    until_reset=$(( (reset_ms - now_ms) / 1000 + 30 ))
+    if [ "$until_reset" -lt "$wait_s" ]; then
+      wait_s="$until_reset"
+    fi
+  fi
   echo "deploy-retry: kvota plna, cekam ${wait_s}s..."
   sleep "$wait_s"
   attempt=$((attempt + 1))
