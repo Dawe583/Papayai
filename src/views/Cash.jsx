@@ -67,7 +67,6 @@ import { fioImportNow } from "../data/fio";
 import StatementModal from "../components/StatementModal";
 import { buildIsdocInvoice } from "../data/isdoc";
 import { readCompanyProfile } from "../data/companyProfile";
-import { accountantInvoiceRows, accountantPaymentRows, ACCOUNTANT_INVOICE_COLUMNS, ACCOUNTANT_PAYMENT_COLUMNS } from "../data/accountantExport";
 import { isdocBatchRows, buildZip } from "../data/isdocBatch";
 import { validateInvoiceForIsdoc, validateInvoicesForIsdoc } from "../data/isdocValidation";
 import { isReminderCandidate, reminderMailto, buildReminderActivity, buildDigestEmail, extractEmail, groupOverdueByClient, sendInvoiceMailto, buildSendInvoiceActivity, resolveClientEmail, reminderEscalationLevel, escalatedReminderMailto, pendingEscalations } from "../data/reminders";
@@ -75,6 +74,7 @@ import { latePaymentInterest } from "../data/lateFees";
 import { buildShareSnapshot, buildShareLink, pickActiveShare } from "../data/invoiceShares";
 import { activityFields } from "../data/records";
 import { createInvoiceActions } from "../data/invoiceActions";
+import AccountantPackageModal from "../components/AccountantPackageModal";
 
 const PAYMENT_FILTERS = ["All", "Income", "Expenses"];
 /* Overdue filter: po splatnosti a nezaplacene - nejkritictejsi pohled pro
@@ -742,6 +742,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   const [statementOpen, setStatementOpen] = useState(false);
   const [csvImportUndoBatches, setCsvImportUndoBatches] = useState([]);
   const [reportOpen, setReportOpen] = useState(false);
+  const [accountantOpen, setAccountantOpen] = useState(false);
   /* Kotvy dropdown menu v action baru: import a export skupiny. */
   const [importMenuAnchor, setImportMenuAnchor] = useState(null);
   const [exportMenuAnchor, setExportMenuAnchor] = useState(null);
@@ -1688,22 +1689,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
 
   /* D110 B3: export pro ucetni - faktury a platby aktualniho roku do dvou
      CSV se sloupci v CZK (FX pres zamceny kurz). Jeden klik, dva soubory. */
-  const exportovatProUcetni = () => {
-    const rok = dnes.slice(0, 4);
-    const invRows = accountantInvoiceRows(invoices, rok, { clientName: (id) => (id ? jmenoKlienta(id) : "") });
-    const payRows = accountantPaymentRows(payments, rok, { jobName: (id) => (id ? jmenoZakazky(id) : "") });
-    if (invRows.length === 0 && payRows.length === 0) {
-      notify("Nothing to export for " + rok + ".");
-      return;
-    }
-    if (invRows.length > 0) {
-      downloadText(toCSV(invRows, ACCOUNTANT_INVOICE_COLUMNS), "papayai-invoices-" + rok + ".csv", "text/csv;charset=utf-8");
-    }
-    if (payRows.length > 0) {
-      downloadText(toCSV(payRows, ACCOUNTANT_PAYMENT_COLUMNS), "papayai-payments-" + rok + ".csv", "text/csv;charset=utf-8");
-    }
-    notify("Accountant export for " + rok + " downloaded.", "success");
-  };
+;
 
   /* Stazeni binarniho souboru (ZIP) - stejny pattern jako downloadText,
      jen Blob dostane Uint8Array. Lokalni kopie, protoze export.js je mimo
@@ -2175,13 +2161,13 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
             disabled={invoices.length === 0 && payments.length === 0}
             onClick={() => {
               setExportMenuAnchor(null);
-              exportovatProUcetni();
+              setAccountantOpen(true);
             }}
           >
             <ListItemIcon>
               <Download size={18} aria-hidden="true" />
             </ListItemIcon>
-            <ListItemText>For accountant</ListItemText>
+            <ListItemText>Accountant package</ListItemText>
           </MenuItem>
           <MenuItem
             disabled={invoices.length === 0}
@@ -2925,6 +2911,17 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           payments={payments}
           invoices={invoices}
           onClose={() => setStatementOpen(false)}
+        />
+      ) : null}
+      {accountantOpen ? (
+        <AccountantPackageModal
+          invoices={invoices}
+          payments={payments}
+          clients={clients}
+          jobs={jobs}
+          userId={userId}
+          notify={notify}
+          onClose={() => setAccountantOpen(false)}
         />
       ) : null}
     </div>

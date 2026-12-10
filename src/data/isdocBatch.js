@@ -76,7 +76,14 @@ export function buildZip(entries) {
   const encoder = new TextEncoder();
   const items = (Array.isArray(entries) ? entries : []).map((entry) => ({
     nameBytes: encoder.encode(String(entry.filename)),
-    data: encoder.encode(String(entry.xml)),
+    /* M3 accountant package: prilohy (PDF/jpg uctenky) jsou binarni -
+       entry.data jako Uint8Array ma prednost, entry.xml zustava legacy
+       textova cesta pro ISDOC. String byl by pro binarni data fatalni:
+       TextEncoder prekoduje byte hodnoty >127 na vicerbytove UTF-8 sekvence
+       a obrazek/PDF se poskodi. */
+    data: entry && entry.data instanceof Uint8Array
+      ? entry.data
+      : encoder.encode(String((entry && entry.xml) || "")),
   }));
   const crcs = items.map((item) => crc32(item.data));
 
