@@ -724,6 +724,12 @@ export function buildCreditNote(original, { cislo, today, reason } = {}) {
       creditNoteFor: original.id,
       creditReason: typeof reason === "string" && reason.trim() ? reason.trim() : null,
       deposit: undefined,
+      /* FX: zkopirovana data obsahuji KLADNE castkaCzk puvodni faktury, ktere
+         ma v accountantExport prednost pred zapornou castka - dobropis by se
+         exportoval jako prijem (core review high #4). Prepnuti znamenka. */
+      castkaCzk: typeof (original.data || {}).castkaCzk === "number" && Number.isFinite(original.data.castkaCzk)
+        ? -Math.abs(original.data.castkaCzk)
+        : (original.data || {}).castkaCzk,
       popis: "Credit note for " + (original.cislo || "invoice") + ((original.data && original.data.popis) ? " - " + original.data.popis : ""),
     },
   };
@@ -1774,7 +1780,7 @@ export function partialCreditNote(invoice, amount, { cislo, today, reason } = {}
      rady by si rozbily audit trail a statistiky. */
   if (amt >= castkaFaktury) return null;
   const rounded = Math.round(amt * 100) / 100;
-  return {
+  return withNegativeCzk({
     klient: invoice.klient || (invoice.data && invoice.data.klient) || "",
     zakazka: invoice.zakazka || (invoice.data && invoice.data.zakazka) || "",
     cislo,
@@ -1785,7 +1791,10 @@ export function partialCreditNote(invoice, amount, { cislo, today, reason } = {}
     zaplaceno: null,
     data: {
       ...(invoice.data && typeof invoice.data === "object"
-        ? Object.fromEntries(Object.entries(invoice.data).filter(([k]) => ["mena", "kurz", "dic", "ic", "duzp", "misto"].includes(k)))
+        /* FX retezec (kurzCzk/kurzDatum/kurzProDatum) musi prezit - bez nej
+           accountantExport nema cim prevest dobropis do CZK a 40 EUR pri
+           kurzu 25 exportuje jako -40 CZK misto -1000 (core review high #4). */
+        ? Object.fromEntries(Object.entries(invoice.data).filter(([k]) => ["mena", "kurz", "kurzCzk", "kurzDatum", "kurzProDatum", "dic", "ic", "duzp", "misto"].includes(k)))
         : {}),
       creditNoteFor: invoice.id,
       creditReason: typeof reason === "string" && reason.trim() ? reason.trim() : null,
@@ -1793,7 +1802,20 @@ export function partialCreditNote(invoice, amount, { cislo, today, reason } = {}
       partialCreditPercent: Math.round((rounded / castkaFaktury) * 1000) / 10,
       popis: "Partial credit note for " + (invoice.cislo || "invoice"),
     },
-  };
+  });
+}
+
+/* Dopocet zaporne castkaCzk pro partial credit FX faktury - zamceny kurz
+   puvodniho dokladu, znamenko vzdy zaporne. CZK faktury castkaCzk nemaji
+   (fallback na zapornou castka staci). */
+function withNegativeCzk(creditNote) {
+  if (!creditNote || !creditNote.data) return creditNote;
+  const rate = Number(creditNote.data.kurzCzk);
+  if (!Number.isFinite(rate) || rate <= 0) return creditNote;
+  const own = Math.abs(Number(creditNote.castka) || 0);
+  if (!(own > 0)) return creditNote;
+  creditNote.data.castkaCzk = -Math.round((own * rate + Number.EPSILON) * 100) / 100;
+  return creditNote;
 }
 
 /* Skutecna splatna castka faktury = puvodni castka minus suma partial

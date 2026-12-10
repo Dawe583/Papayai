@@ -2085,3 +2085,31 @@ test("agingReportRows: FX faktura bez kurzu v exportu s poznamkou, ne tise zahoz
   const csv = agingExportCSV([fx], "2026-12-01");
   assert.ok(csv.includes("missing FX rate"), "CSV obsahuje poznamku");
 });
+
+test("buildCreditNote: FX dobropis exportuje zapornou castkaCzk, ne kladnou z originalu", () => {
+  /* Core review high #4: zkopirovana data obsahuji kladne castkaCzk, ktere
+     ma v accountantExport prednost - dobropis by se exportoval jako prijem. */
+  const fxInv = {
+    id: "i1", cislo: "FA-EUR", castka: 100, klient: "c1",
+    data: { mena: "EUR", kurzCzk: 25, kurzDatum: "2026-11-01", castkaCzk: 2500 },
+  };
+  const full = buildCreditNote(fxInv, { cislo: "DOB-1", today: "2026-12-01" });
+  assert.equal(full.data.castkaCzk, -2500);
+  assert.equal(full.castka, -100);
+});
+
+test("partialCreditNote: FX kurz prezije a castkaCzk je zaporne prepocitana", () => {
+  /* Core review high #4: partial 40 EUR pri kurzu 25 = -1000 CZK, ne -40. */
+  const fxInv = {
+    id: "i1", cislo: "FA-EUR", castka: 100, klient: "c1",
+    data: { mena: "EUR", kurzCzk: 25, kurzDatum: "2026-11-01", castkaCzk: 2500 },
+  };
+  const partial = partialCreditNote(fxInv, 40, { cislo: "DOB-2", today: "2026-12-01" });
+  assert.equal(partial.data.kurzCzk, 25);
+  assert.equal(partial.data.castkaCzk, -1000);
+  /* CZK faktura bez kurzu: zadne castkaCzk, fallback na zapornou castka. */
+  const czkInv = { id: "i2", cislo: "FA-CZK", castka: 1000, klient: "c1" };
+  const partialCzk = partialCreditNote(czkInv, 300, { cislo: "DOB-3", today: "2026-12-01" });
+  assert.equal(partialCzk.data.castkaCzk, undefined);
+  assert.equal(partialCzk.castka, -300);
+});
