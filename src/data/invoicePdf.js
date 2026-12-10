@@ -43,17 +43,28 @@ function buildContentStream({ invoice, profile, client, qrMatrix }) {
   const clientIco = cleanText(client && client.data && client.data.ico) || cleanText(client && client.ico);
   const clientDic = cleanText(client && client.data && client.data.dic) || cleanText(client && client.dic);
   const clientCity = cleanText(client && client.mesto);
+  /* Adresa klienta: faktura bez adresy odberatele je formalne nekompletni.
+     cte se z data.adresa nebo top-level adresa, mesto doplni zvlast. */
+  const clientAddress = cleanText(client && client.data && client.data.adresa) || cleanText(client && client.adresa);
 
   const ops = [];
   /* pozice se pocitaji odspodu stranky; y roste nahoru. */
   const { line, lineRight, hline } = makeContentHelpers(ops);
+  /* Akcentova paleta: tmavy slate navy pro hlavicky a pruvodci linky -
+     premium tiskovy standard misto ciste cerno-bileho Word looku.
+     rg = fill (text), RG = stroke (linkovani). */
+  const NAVY = "0.122 0.227 0.376";
+  const setAccent = () => ops.push(NAVY + " rg " + NAVY + " RG");
+  const setBody = () => ops.push("0 0 0 rg 0 0 0 RG");
 
   let y = PAGE_H - MARGIN;
 
   /* Hlavicka. */
+  setAccent();
   line(MARGIN, y, 20, "FAKTURA" + (cislo ? " " + cislo : ""), "F2");
   y -= 16;
   line(MARGIN, y, 9, "Daňový doklad - vystaveno podle českého práva");
+  setBody();
   y -= 24;
 
   /* Dodavatel / odberatel ve dvou sloupcich. */
@@ -61,7 +72,9 @@ function buildContentStream({ invoice, profile, client, qrMatrix }) {
   const blockStart = y;
   const party = (x, label, lines) => {
     let yy = blockStart;
+    setAccent();
     line(x, yy, 9, label, "F2");
+    setBody();
     yy -= 14;
     for (const l of lines) {
       if (!l) continue;
@@ -80,11 +93,14 @@ function buildContentStream({ invoice, profile, client, qrMatrix }) {
     clientName || "Klient",
     clientIco ? "IČO: " + clientIco : "",
     clientDic ? "DIČ: " + clientDic : "",
-    clientCity,
+    clientAddress || clientCity,
+    clientAddress && clientCity ? clientCity : "",
   ]);
   y = Math.min(supplierEnd, clientEnd) - 12;
 
+  setAccent();
   hline(MARGIN, PAGE_W - MARGIN, y);
+  setBody();
   y -= 20;
 
   /* Data faktury. */
@@ -154,10 +170,16 @@ function buildContentStream({ invoice, profile, client, qrMatrix }) {
     y -= 16;
   }
 
-  /* Celkem. */
-  line(MARGIN, y, 11, "Celkem", "F2");
-  lineRight(PAGE_W - MARGIN, y, 11, formatPdfAmount(amount) + " " + currency, "F2");
-  y -= 26;
+  /* Celkem - dominantni radek faktury: accent cara + vetsi sazba. Klient
+     hleda castku jako prvni, vizualne ji proto zvedneme ze zbytku. */
+  y += 4;
+  setAccent();
+  hline(MARGIN, PAGE_W - MARGIN, y);
+  setBody();
+  y -= 16;
+  line(MARGIN, y, 13, "Celkem", "F2");
+  lineRight(PAGE_W - MARGIN, y, 13, formatPdfAmount(amount) + " " + currency, "F2");
+  y -= 28;
 
   /* Cizomenova faktura: ceska uctarnice potrebuje CZK ekvivalent se zamcenym
      kurzem (lockInvoiceFx persistuje data.castkaCzk/kurzCzk/kurzProDatum). */
