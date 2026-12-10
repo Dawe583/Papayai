@@ -85,7 +85,6 @@ export default function Sparkline({ values, color = "var(--accent-cyan)", height
 
   return (
     <>
-    <p className="sr-only">{souhrn}</p>
     <svg
       className="sparkline"
       viewBox={viewBox}

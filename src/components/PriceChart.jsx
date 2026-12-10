@@ -145,7 +145,6 @@ export default function PriceChart({ chart, height = 300 }) {
 
   return (
     <>
-      <p className="sr-only">{souhrn}</p>
       <svg
         ref={svgRef}
         className="price-chart"

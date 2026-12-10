@@ -144,6 +144,23 @@ async function makeUaKeys() {
 // --- Testy --------------------------------------------------------------
 
 
+/* Zmrazeni casu pro casove zavisle scenare: handler cte new Date()/Date.now()
+   interne bez injekce, tak test prepise globalni Date na dobu behu. Bezpecne
+   v ramci souboru - node runner izoluje soubory do vlastnich procesu. */
+function freezeTime(iso) {
+  const RealDate = Date;
+  const fixed = new RealDate(iso).getTime();
+  class MockDate extends RealDate {
+    constructor(...args) {
+      if (args.length === 0) super(fixed);
+      else super(...args);
+    }
+    static now() { return fixed; }
+  }
+  globalThis.Date = MockDate;
+  return () => { globalThis.Date = RealDate; };
+}
+
 test('e2e: due subscription dostane zasifrovany push a PATCH last_sent', async () => {
   const state = makeRestState();
   state.subscriptions.push({
@@ -206,14 +223,16 @@ test('e2e: dedupe - druhy beh tentyz den nic neposle', async () => {
 
 test('e2e: budouci cas neni due', async () => {
   const state = makeRestState();
-  /* Cas se pocita jako "za 2 minuty UTC" - pevne 23:59 by jednu minutu denne
-     flaklo (test bezel presne v te minute a subskripce byla due). */
-  const future = new Date(Date.now() + 2 * 60 * 1000);
+  /* Deterministicky fixni cas: drive test pocital "za 2 minuty od ted", coz
+     pres pulnoc UTC wraplo na ranni hodiny - a ty jsou podle catch-up semantiky
+     (dnesni neposlany brief se dobehne) legitimne due. Flaky ~2 min denne
+     plus cele wrap okno. Zmrazeno na pevne UTC poledne, subskripce 12:02. */
+  const unfreeze = freezeTime('2026-06-15T12:00:00Z');
   state.subscriptions.push({
     id: 'sub-3', owner_user_id: 'user-a', enabled: true,
     endpoint: 'https://push.example.test/live-3',
     p256dh: 'x', auth: 'y',
-    hour: future.getUTCHours(), minute: future.getUTCMinutes(), timezone: 'UTC',
+    hour: 12, minute: 2, timezone: 'UTC',
     last_sent_local_date: null,
   });
   const restore = installFetchMock(state);
@@ -223,6 +242,7 @@ test('e2e: budouci cas neni due', async () => {
     assert.equal(report.due, 0);
   } finally {
     restore();
+    unfreeze();
   }
 });
 

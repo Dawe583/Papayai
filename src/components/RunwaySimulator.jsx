@@ -339,8 +339,6 @@ export default function RunwaySimulator({ payments = [], jobs = [], invoices = [
             })}
           </svg>
         </div>
-
-        <p className="sr-only">{souhrn}</p>
         <table className="sr-only">
           <caption>12-month runway scenario data</caption>
           <thead>

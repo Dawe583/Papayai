@@ -64,7 +64,6 @@ export default function TrendLine({ prices, height = 300 }) {
 
   return (
     <>
-    <p className="sr-only">{souhrn}</p>
     <svg
       viewBox={`0 0 ${SIRKA} ${h}`}
       width="100%"

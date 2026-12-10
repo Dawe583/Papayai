@@ -121,7 +121,6 @@ export default function CoinSparkline({
 
   return (
     <>
-    <p className="sr-only">{souhrn}</p>
     <svg
       className="coin-sparkline"
       viewBox={viewBox}

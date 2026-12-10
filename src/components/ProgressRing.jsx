@@ -15,14 +15,11 @@ export default function ProgressRing({ value, max = 100, color, children, size =
   const ratio = ratioOf(value, max);
   const offset = CIRCUMFERENCE * (1 - ratio);
   const fillColor = color || "var(--accent)";
+  /* Jedina accessibility encoding: scalar se vejde cely do aria-label
+     (drivejsi sr-only odstavec+tabulka byly trojite opakovani pro ctecku). */
   const label = value === null || value === undefined
     ? "Progress not recorded"
-    : `Progress ${value} of ${max}`;
-
-  const souhrn =
-    value === null || value === undefined
-      ? "Progress not recorded."
-      : `${label}, ${(ratio * 100).toFixed(0)}% complete.`;
+    : `Progress ${value} of ${max}, ${(ratio * 100).toFixed(0)}% complete`;
 
   /* .gauge ma v CSS fixni box z --gauge-size (240px pro velky Fear and
      Greed gauge). Maly ProgressRing si velikost ridi propem size, takze
@@ -52,18 +49,6 @@ export default function ProgressRing({ value, max = 100, color, children, size =
       <div className="gauge-center">{children}</div>
       </div>
     </div>
-    <p className="sr-only">{souhrn}</p>
-    <table className="sr-only">
-      <caption>Progress values</caption>
-      <thead>
-        <tr><th scope="col">Metric</th><th scope="col">Value</th></tr>
-      </thead>
-      <tbody>
-        <tr><th scope="row">Current</th><td>{value === null || value === undefined ? "Not recorded" : value}</td></tr>
-        <tr><th scope="row">Maximum</th><td>{max}</td></tr>
-        <tr><th scope="row">Progress</th><td>{(ratio * 100).toFixed(0)}%</td></tr>
-      </tbody>
-    </table>
     </>
   );
 }
