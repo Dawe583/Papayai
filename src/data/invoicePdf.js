@@ -5,6 +5,7 @@
    QR platba se kresli jako vektorove ctverce ze SPD matice. */
 
 import {
+  PDF_ACCENT_RGB,
   PAGE_W,
   PAGE_H,
   assembleSinglePagePdf,
@@ -53,8 +54,7 @@ function buildContentStream({ invoice, profile, client, qrMatrix }) {
   /* Akcentova paleta: tmavy slate navy pro hlavicky a pruvodci linky -
      premium tiskovy standard misto ciste cerno-bileho Word looku.
      rg = fill (text), RG = stroke (linkovani). */
-  const NAVY = "0.122 0.227 0.376";
-  const setAccent = () => ops.push(NAVY + " rg " + NAVY + " RG");
+  const setAccent = () => ops.push(PDF_ACCENT_RGB + " rg " + PDF_ACCENT_RGB + " RG");
   const setBody = () => ops.push("0 0 0 rg 0 0 0 RG");
 
   let y = PAGE_H - MARGIN;

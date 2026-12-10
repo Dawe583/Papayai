@@ -97,6 +97,11 @@ export function measurePdfText(str, size, fontKey) {
 
 /* Tovarna na content stream helpers: ops je mutable pole op stringu,
    pozice se pocitaji odspodu stranky (y roste nahoru). */
+/* Akcentova paleta pro client-facing dokumenty: tmavy slate navy misto ciste
+   cerni - tiskovy premium standard. PDF operatory: rg = fill (text), RG =
+   stroke (cary). Pouziva se pres push ops v jednotlivych builderech. */
+export const PDF_ACCENT_RGB = "0.122 0.227 0.376";
+
 export function makeContentHelpers(ops) {
   const line = (x, y, size, str, fontKey) => {
     const font = fontKey === "F2" ? "F2" : "F1";

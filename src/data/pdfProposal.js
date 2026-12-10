@@ -4,6 +4,7 @@
    Zadne QR - nabidka se neplati. Komentare cesky bez diakritiky, ASCII. */
 
 import {
+  PDF_ACCENT_RGB,
   PAGE_W,
   PAGE_H,
   assembleSinglePagePdf,
@@ -31,12 +32,16 @@ function buildContentStream({ proposal, profile, client, issued }) {
 
   const ops = [];
   const { line, lineRight, hline } = makeContentHelpers(ops);
+  const setAccent = () => ops.push(PDF_ACCENT_RGB + " rg " + PDF_ACCENT_RGB + " RG");
+  const setBody = () => ops.push("0 0 0 rg 0 0 0 RG");
 
   let y = PAGE_H - MARGIN;
 
   /* Hlavicka: anglicky dokumentni titulek (klient-facing export), nazev
      nabidky primo pod nim. */
+  setAccent();
   line(MARGIN, y, 20, "Price quote", "F2");
+  setBody();
   y -= 18;
   const maxTitleChars = 60;
   const shortTitle = title.length > maxTitleChars ? title.slice(0, maxTitleChars - 1) + "." : title;
@@ -48,7 +53,9 @@ function buildContentStream({ proposal, profile, client, issued }) {
   const blockStart = y;
   const party = (x, label, lines) => {
     let yy = blockStart;
+    setAccent();
     line(x, yy, 9, label, "F2");
+    setBody();
     yy -= 14;
     for (const l of lines) {
       if (!l) continue;
@@ -66,7 +73,9 @@ function buildContentStream({ proposal, profile, client, issued }) {
   const clientEnd = party(col2x, "Klient", [clientName]);
   y = Math.min(supplierEnd, clientEnd) - 12;
 
+  setAccent();
   hline(MARGIN, PAGE_W - MARGIN, y);
+  setBody();
   y -= 20;
 
   /* Meta data nabidky. */
@@ -96,9 +105,14 @@ function buildContentStream({ proposal, profile, client, issued }) {
   hline(MARGIN, PAGE_W - MARGIN, y);
   y -= 20;
 
-  line(MARGIN, y, 11, "Celkem", "F2");
-  lineRight(PAGE_W - MARGIN, y, 11, formatPdfAmount(amount) + " CZK", "F2");
-  y -= 24;
+  y += 4;
+  setAccent();
+  hline(MARGIN, PAGE_W - MARGIN, y);
+  setBody();
+  y -= 16;
+  line(MARGIN, y, 13, "Celkem", "F2");
+  lineRight(PAGE_W - MARGIN, y, 13, formatPdfAmount(amount) + " CZK", "F2");
+  y -= 26;
 
   /* Poznamka: jednoduchy zalomeny odstavec, max 6 radku aby se vesla
      na jednu stranku. Zalamovani po slovech na sirku textu. */
