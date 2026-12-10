@@ -1,4 +1,5 @@
 /* D109 - ciste, konzervativni navrhy shod bankovni platby s fakturami. */
+import { creditNotesTotalFor, isCreditNote } from "./invoiceCurrency.js";
 
 function list(value) {
   return Array.isArray(value) ? value : [];
@@ -138,11 +139,16 @@ export function paymentInInvoiceCurrency(payment, invoice) {
 
 /* Zbytek faktury v jeji vlastni mene. Platby ve mene faktury se scitaji
    primo, CZK platby pres zamceny kurz faktury. Bez kurzu se nic nedopocita. */
-export function invoiceRemainingInOwnCurrency(invoice, existingPayments) {
+export function invoiceRemainingInOwnCurrency(invoice, existingPayments, allInvoices) {
   const invoiceCurrency = currency(invoice);
-  const total = amount(invoice);
-  if (total <= 0) return null;
-  const rate = invoiceCurrency === "CZK" ? 1 : lockedFxRate(invoice);
+  const gross = amount(invoice);
+  if (gross <= 0) return null;
+  /* Effective total: gross minus suma dobropisu navazanych na fakturu. Bez
+     toho matcher/aging/forecast pocitaji z hrube castky a castecne dobrepsana
+     faktura se tvari jako splatna cela (core review high #6). allInvoices
+     je optional - bez nej zustava hruba castka (zpetna kompatibilita). */
+  const credited = Array.isArray(allInvoices) ? creditNotesTotalFor(invoice, allInvoices) : 0;
+  const total = Math.max(0, Math.round((gross - credited) * 10000) / 10000);
   const payments = (Array.isArray(existingPayments) ? existingPayments : []).filter(
     (payment) => payment && !payment.smazano && linkedToInvoice(invoice)(payment)
   );
@@ -151,7 +157,13 @@ export function invoiceRemainingInOwnCurrency(invoice, existingPayments) {
     const converted = paymentInInvoiceCurrency(payment, invoice);
     /* Platby bez dokladu kurzu se nepocitaji; zbytek zustava konzervativne
        vetsi, nikdy mensi. */
-    if (converted !== null) paid += converted;
+    if (converted === null) continue;
+    /* Refund/vratka navazana na fakturu JE expense platba - zmensuje uhrazenost,
+       nepricita se jako prijem. Bez znamenka refund 400 po uhrade 1000 vynuluje
+       zbytek misto neuhrazenych 400 (core review high #7); stejne pravidlo ma
+       uhrazenoFaktury ve finance.js. */
+    const direction = isIncome(payment) ? 1 : -1;
+    paid += direction * converted;
   }
   const remaining = Math.round((total - paid + Number.EPSILON) * 10000) / 10000;
   return Math.max(0, remaining);
@@ -172,6 +184,10 @@ export function matchImportedPayments(rows, invoices, existingPayments) {
     const candidates = [];
     for (const invoice of liveInvoices) {
       if (isPaidState(invoice)) continue;
+      /* Dobropis neni pohledavka - navazana faktura ji uz ma zapoctenou
+         v effective zbytku. Bez vylouceni matcher nabidne i zaporny doklad
+         po plnem dobropisu (core review high #6). */
+      if (isCreditNote(invoice)) continue;
       const invoiceCurrency = currency(invoice);
       const sameCurrency = invoiceCurrency === rowCurrency;
       const rate = invoiceCurrency === "CZK" ? 1 : lockedFxRate(invoice);
@@ -179,7 +195,7 @@ export function matchImportedPayments(rows, invoices, existingPayments) {
          faktury; jine dvojice nemaji spolehlivou konverzi a vypadavaji. */
       if (!sameCurrency && !(rowCurrency === "CZK" && Number.isFinite(rate) && rate > 0)) continue;
 
-      const remaining = invoiceRemainingInOwnCurrency(invoice, livePayments);
+      const remaining = invoiceRemainingInOwnCurrency(invoice, livePayments, liveInvoices);
       if (remaining === null || remaining <= 0.009) continue;
 
       const paymentInInvoiceCurrency = sameCurrency

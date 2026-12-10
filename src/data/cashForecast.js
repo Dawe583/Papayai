@@ -1,3 +1,4 @@
+import { isCreditNote } from "./invoiceCurrency.js";
 import { advanceSubscriptionDate } from "./records.js";
 import { invoiceRemainingInOwnCurrency } from "./bankReconciliation.js";
 import { clientPaymentPattern, predictedPaymentDate } from "./paymentPrediction.js";
@@ -135,6 +136,10 @@ export function buildCashForecast({
 
   for (const invoice of Array.isArray(invoices) ? invoices : []) {
     if (!invoice || invoice.smazano || !isUnpaidInvoice(invoice)) continue;
+    /* Dobropis neni pohledavka - jeho efekt je zapocitany v effective zbytku
+       navazane faktury. Bez preskoceni by se zaporna castka forecastovala
+       jako kladny prijem (abs v amount()). */
+    if (isCreditNote(invoice)) continue;
     const date = dateOnly(invoice.splatnost || invoice.dueDate || invoice.due);
     if (!date) {
       warn("invoice-missing-due-date", invoice);
@@ -168,7 +173,7 @@ export function buildCashForecast({
        nikdy nepocitaji dvakrat (issue #57). invoiceRemainingInOwnCurrency
        dedukuje v mene faktury; null (nevalidni vstup) znamena konzervativne
        cely gross. */
-    const remaining = invoiceRemainingInOwnCurrency(invoice, payments);
+    const remaining = invoiceRemainingInOwnCurrency(invoice, payments, invoices);
     const scheduled = remaining === null ? Math.abs(amount) : remaining;
     if (scheduled <= 0) continue;
     addItem({

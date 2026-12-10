@@ -4,6 +4,7 @@ import {
   suggestInvoiceMatch,
   deduplicateImportedPayments,
   matchImportedPayments,
+  invoiceRemainingInOwnCurrency,
 } from "./bankReconciliation.js";
 
 const invoice = (id, number, amount, currency = "CZK") => ({
@@ -352,4 +353,41 @@ test("matchImportedPayments: digit shoda se nevztahuje na zaplacene faktury", ()
   const [res] = matchImportedPayments([row], [paid], []);
   assert.equal(res.suggestedInvoiceId, null);
   assert.equal(res.candidateInvoiceIds.length, 0);
+});
+
+test("invoiceRemainingInOwnCurrency: refund navazany na fakturu zmensuje uhrazenost", () => {
+  /* Core review high #7: prijem 1000 + refund -400 na fakture 1000
+     musi dat zbytek 400, ne 0. */
+  const inv = { id: "inv1", cislo: "FA-1", castka: 1000, mena: "CZK" };
+  const payments = [
+    { id: "p1", castka: 1000, druh: "income", data: { faktura: "inv1" } },
+    { id: "p2", castka: -400, druh: "expense", data: { faktura: "inv1" } },
+  ];
+  assert.equal(invoiceRemainingInOwnCurrency(inv, payments, [inv]), 400);
+});
+
+test("matchImportedPayments: dobropisy vylouceny, zbytek z effective castky", () => {
+  /* Core review high #6: faktura 1000 s dobropisem 400 = splatnych 600.
+     Platba 1000 nesmi byt kandidat; dobropis sam neni pohledavka. */
+  const inv = { id: "inv1", cislo: "FA-1", castka: 1000, mena: "CZK" };
+  const cn = { id: "cn1", castka: -400, data: { creditNoteFor: "inv1" } };
+  const invoices = [inv, cn];
+  const [over] = matchImportedPayments(
+    [{ id: "r1", castka: 1000, druh: "income", data: {} }], invoices, []
+  );
+  assert.equal(over.candidates.length, 0);
+  const [exact] = matchImportedPayments(
+    [{ id: "r2", castka: 600, druh: "income", data: {} }], invoices, []
+  );
+  assert.equal(exact.candidates.length, 1);
+  assert.equal(exact.candidates[0].invoiceId, "inv1");
+});
+
+test("matchImportedPayments: plny dobropis - zadny kandidat ani na zaporny doklad", () => {
+  const inv = { id: "inv1", cislo: "FA-1", castka: 1000, mena: "CZK" };
+  const cnFull = { id: "cn2", castka: -1000, data: { creditNoteFor: "inv1" } };
+  const [res] = matchImportedPayments(
+    [{ id: "r1", castka: 1000, druh: "income", data: {} }], [inv, cnFull], []
+  );
+  assert.equal(res.candidates.length, 0);
 });

@@ -75,3 +75,28 @@ export function outstandingInvoiceInCzk(invoice, payments = []) {
   }, 0);
   return Math.max(0, Math.round((gross - Math.min(gross, linked) + Number.EPSILON) * 100) / 100);
 }
+
+/* Suma aktivnich dobropisu navazanych na fakturu (data.creditNoteFor).
+   Leaf implementace sdilena bankReconciliation i finance - finance.js
+   importuje bankReconciliation, zpetna hrana by vytvorila cyklus.
+   Znamenko creditu se ignoruje: odecita se absolutni hodnota, protoze
+   legacy/import data nemaji zapornou castku konzistentne. */
+export function creditNotesTotalFor(invoice, invoices = []) {
+  if (!invoice || invoice.id === undefined || invoice.id === null) return 0;
+  let credited = 0;
+  for (const cn of Array.isArray(invoices) ? invoices : []) {
+    if (!cn || cn.smazano) continue;
+    const link = (cn.data && cn.data.creditNoteFor) || cn.creditNoteFor;
+    if (link !== invoice.id) continue;
+    const value = Math.abs(Number((cn.data && (cn.data.castka ?? cn.data.amount)) ?? (cn.castka ?? cn.amount)) || 0);
+    if (Number.isFinite(value)) credited += value;
+  }
+  return Math.round(credited * 100) / 100;
+}
+
+/* Faktura je dobropis (credit note) navazany na jinou fakturu. */
+export function isCreditNote(record) {
+  if (!record || typeof record !== "object") return false;
+  const link = (record.data && record.data.creditNoteFor) || record.creditNoteFor;
+  return link !== undefined && link !== null && link !== "";
+}
