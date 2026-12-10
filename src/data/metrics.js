@@ -188,7 +188,10 @@ function focusBand(value) {
   if (value === null) return { hint: "No data", color: "var(--track)" };
   if (value >= 67) return { hint: "Mostly delivered", color: "var(--accent-lime)" };
   if (value >= 34) return { hint: "In progress", color: "var(--warning)" };
-  return { hint: "Loading", color: "var(--danger)" };
+  /* "Loading" znelo jako systemovy stav (data se nacitaji), ne jako stav
+     prace - uzivatel cetl Focus 0 + Loading jako broken app. Just started
+     je workload copy konzistentni s Mostly delivered / In progress. */
+  return { hint: "Just started", color: "var(--danger)" };
 }
 
 function strainBand(value) {
