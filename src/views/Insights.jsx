@@ -24,6 +24,7 @@ import { receiptCoverageAudit } from "../data/receiptCoverage";
 import { listAllAttachments } from "../data/vault";
 import { money } from "../data/format";
 import { localDate } from "../data/records";
+import { useDemoData } from "../data/useDemoData";
 import Card from "../components/Card";
 import Gauge from "../components/Gauge";
 import RunwaySimulator from "../components/RunwaySimulator";
@@ -202,6 +203,7 @@ export default function Insights() {
 
 function InsightsForUser({ userId }) {
   const { data, notify, updateRecord, removeRecord } = useStore();
+  const { loadDemo } = useDemoData();
   const [taxMode, setTaxMode] = useState(() => nactenyDanovyRezim(userId));
   const [reportOpen, setReportOpen] = useState(false);
   /* Merge duplicitnich klientu: kandidat z duplicateClientCandidates, pro
@@ -517,6 +519,7 @@ function InsightsForUser({ userId }) {
           <EmptyState
             title="Start recording workspace data."
             detail="Add payments, invoices, or jobs to populate live trends, or explore the 12-Month Runway Simulator below, or open the Tax hub for reserve and VAT."
+            action={{ label: "Try demo data", onClick: loadDemo }}
           />
         </section>
       ) : (
