@@ -1029,7 +1029,12 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         entityType: "payment",
         entityId: vytvorenaPlatba.id,
         file: scanPhoto.blob,
-        name: scanPhoto.docType === "invoice" ? "invoice-scan.jpg" : "receipt-scan.jpg",
+        /* PDF scan se uklada jako .pdf (born-digital faktura je sama dukaz),
+           obrazky jako .jpg - hardcoded jpg pripona by PDF rozbila. */
+        name: (() => {
+          const ext = scanPhoto.blob && scanPhoto.blob.type === "application/pdf" ? ".pdf" : ".jpg";
+          return (scanPhoto.docType === "invoice" ? "invoice-scan" : "receipt-scan") + ext;
+        })(),
       }).then((res) => {
         if (!res || res.ok !== true) {
           notify("Payment saved, but the receipt photo could not be attached.", "error");
