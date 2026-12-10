@@ -78,11 +78,37 @@ export function unbilledSessions(job) {
 
 /* Souhrn nevyfakturovane prace jedne zakazky. Vraci null kdyz neni co
    fakturovat (zadne sessions) - sazba chybi zvlast, to hlida UI. */
+/* Fakturacni zaokrouhleni: opt-in per-job (job.data.zaokrouhleni minut).
+   Standardni praxe freelancru - sessions se zaokrouhli NAHORU na increment
+   pri fakturaci, raw minuty zustavaji v zaznamech netknute (zaokrouhleni je
+   fakturacni rozhodnuti, ne prepis reality). 0/null/neplatne = exact. */
+export function billingIncrementForJob(job) {
+  const raw = job && job.data && Number(job.data.zaokrouhleni);
+  if (!Number.isFinite(raw) || raw <= 1) return null;
+  const step = Math.floor(raw);
+  return step >= 2 && step <= 480 ? step : null;
+}
+
+/* Zaokrouhli minuty jedne session nahoru na nasobek incrementu. */
+export function roundSessionMinutes(minutes, increment) {
+  const m = Number.isFinite(minutes) ? minutes : 0;
+  if (!Number.isFinite(increment) || increment <= 1) return m;
+  if (m <= 0) return m;
+  return Math.ceil(m / increment) * increment;
+}
+
 export function unbilledTimeSummary(job) {
   if (!job || !job.id) return null;
   const items = unbilledSessions(job);
   if (items.length === 0) return null;
-  const minutes = items.reduce((sum, s) => sum + s.minutes, 0);
+  const increment = billingIncrementForJob(job);
+  /* Rounding per-session, ne na sumu: kazdy performance blok se fakturuje
+     zvlast zaokrouhleny - standardni freelancerska praxe. billableMinutes
+     je fakturacni zaklad, minutes zustava raw pro transparentnost. */
+  const rawMinutes = items.reduce((sum, s) => sum + s.minutes, 0);
+  const minutes = increment
+    ? items.reduce((sum, s) => sum + roundSessionMinutes(s.minutes, increment), 0)
+    : rawMinutes;
   const rate = hourlyRateForJob(job);
   const amount = rate === null ? null : Math.round((minutes / 60) * rate);
   return {
@@ -90,6 +116,8 @@ export function unbilledTimeSummary(job) {
     nazev: job.nazev || job.title || job.name || "Job",
     klient: job.klient || null,
     minutes,
+    rawMinutes,
+    billingIncrement: increment,
     hours: Math.round((minutes / 60) * 10) / 10,
     hourlyRate: rate,
     amount,
@@ -142,6 +170,9 @@ export function buildSessionInvoice(job, summary, { cislo = null, today, splatno
     data: {
       fromTimeTracking: true,
       hours: summary.hours,
+      /* Transparentnost zaokrouhleni pro PDF/exporty: raw vs billable. */
+      rawHours: summary.billingIncrement ? Math.round((summary.rawMinutes / 60) * 10) / 10 : undefined,
+      billingIncrementMinutes: summary.billingIncrement || undefined,
       hourlyRate: summary.hourlyRate,
       sessionCount: summary.sessionCount,
       /* Rozpis jednotlivych sessions pro viceradkovy popis na PDF. Hlavni
@@ -149,7 +180,10 @@ export function buildSessionInvoice(job, summary, { cislo = null, today, splatno
          detail pro klienta - co presne se za hodiny delo. Poznamka chybi =
          null, ne prazdny retezec, at render pozna, ze nema co tisknout. */
       timeLines: (Array.isArray(summary.items) ? summary.items : []).map((s) => ({
-        hours: Math.round((s.minutes / 60) * 10) / 10,
+        /* Per-line minuty musi byt konzistentni s fakturovanou sumou: pri
+           aktivnim incrementu se tiskne zaokrouhlena hodnota, jinak by radky
+           na PDF nesedely na celkovou castku. */
+        hours: Math.round((roundSessionMinutes(s.minutes, summary.billingIncrement) / 60) * 10) / 10,
         note: typeof s.note === "string" && s.note.trim() ? s.note.trim() : null,
       })),
     },

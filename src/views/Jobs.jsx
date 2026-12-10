@@ -440,6 +440,9 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
                           vypada jako chyba dat. Od hodiny desetinna hodnota. */}
                       {(item.minutes < 60 ? item.minutes + " min" : item.hours + "h")} x {item.hourlyRate === null ? "no rate" : money(item.hourlyRate, "CZK") + "/h"}
                       {" - "}{item.sessionCount} session{item.sessionCount === 1 ? "" : "s"}
+                      {/* Transparentnost zaokrouhleni: billable minuty jsou zaokrouhlene,
+                          raw ukazeme jako kontext at nedorozumeni "proc 1.3h za 55 minut" */}
+                      {item.billingIncrement ? " - rounded up to " + item.billingIncrement + " min (" + item.rawMinutes + " min tracked)" : ""}
                     </span>
                     <span className="app-list-value record-row__price record-row__end">
                       {item.amount === null ? "-" : money(item.amount, "CZK")}

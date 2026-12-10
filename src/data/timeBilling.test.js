@@ -6,6 +6,8 @@ import {
   timerStartPatch,
   timerStopPayload,
   hourlyRateForJob,
+  billingIncrementForJob,
+  roundSessionMinutes,
   unbilledSessions,
   unbilledTimeSummary,
   unbilledJobsQueue,
@@ -261,4 +263,62 @@ test("timerStopPayload: zaokrouhleni na cele minuty, minimum 1", () => {
 test("timerStopPayload: bez beziciho timeru vraci null", () => {
   assert.equal(timerStopPayload({ id: "jt", data: {} }, "x"), null);
   assert.equal(timerStopPayload(null, "x"), null);
+});
+
+test("billingIncrementForJob: validni rozsah 2-480, jinak exact", () => {
+  assert.equal(billingIncrementForJob(null), null);
+  assert.equal(billingIncrementForJob({}), null);
+  assert.equal(billingIncrementForJob({ data: {} }), null);
+  assert.equal(billingIncrementForJob({ data: { zaokrouhleni: 0 } }), null);
+  assert.equal(billingIncrementForJob({ data: { zaokrouhleni: 1 } }), null);
+  assert.equal(billingIncrementForJob({ data: { zaokrouhleni: 15 } }), 15);
+  assert.equal(billingIncrementForJob({ data: { zaokrouhleni: 481 } }), null);
+});
+
+test("roundSessionMinutes: nahoru na nasobek, exact bez incrementu", () => {
+  assert.equal(roundSessionMinutes(47, 15), 60);
+  assert.equal(roundSessionMinutes(45, 15), 45);
+  assert.equal(roundSessionMinutes(1, 15), 15);
+  assert.equal(roundSessionMinutes(47, null), 47);
+  assert.equal(roundSessionMinutes(0, 15), 0);
+});
+
+test("unbilledTimeSummary: per-session rounding nahoru, raw zachovane", () => {
+  const job = {
+    id: "j1",
+    nazev: "Rounding job",
+    data: {
+      hourlyRate: 1000,
+      zaokrouhleni: 15,
+      sessions: [
+        { id: "s1", minutes: 47, startedAt: "2026-12-01T10:00:00Z" },
+        { id: "s2", minutes: 8, startedAt: "2026-12-02T10:00:00Z" },
+      ],
+    },
+  };
+  const summary = unbilledTimeSummary(job);
+  /* 47 -> 60, 8 -> 15 = 75 minut billable za sazbu 1000/h = 1250. */
+  assert.equal(summary.rawMinutes, 55);
+  assert.equal(summary.minutes, 75);
+  assert.equal(summary.billingIncrement, 15);
+  assert.equal(summary.amount, 1250);
+  assert.equal(summary.hours, 1.3);
+});
+
+test("buildSessionInvoice: timeLines zaokrouhlene konzistentne s totalou", () => {
+  const job = {
+    id: "j1",
+    nazev: "Rounding job",
+    data: {
+      hourlyRate: 1000,
+      zaokrouhleni: 15,
+      sessions: [{ id: "s1", minutes: 47, startedAt: "2026-12-01T10:00:00Z" }],
+    },
+  };
+  const summary = unbilledTimeSummary(job);
+  const invoice = buildSessionInvoice(job, summary, { today: "2026-12-10" });
+  /* 47 min -> 60 min = 1.0h na radce, ne raw 0.8h - jinak radek nesedi na total. */
+  assert.equal(invoice.data.timeLines[0].hours, 1);
+  assert.equal(invoice.data.billingIncrementMinutes, 15);
+  assert.equal(invoice.data.rawHours, 0.8);
 });

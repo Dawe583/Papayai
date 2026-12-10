@@ -10,7 +10,7 @@ import { useStore } from "../data/store";
 import ClientForm from "./ClientForm";
 
 /* Poradi poli ve formulari, podle nej se hleda prvni chybne pole. */
-const FIELDS = ["nazev", "klient", "faze", "cenatyp", "cena", "hourlyRate", "odhad", "termin"];
+const FIELDS = ["nazev", "klient", "faze", "cenatyp", "cena", "hourlyRate", "zaokrouhleni", "odhad", "termin"];
 
 function text(value) {
   return value === null || value === undefined ? "" : String(value);
@@ -83,6 +83,7 @@ export default function JobForm({
       faze: String(Number.isInteger(faze) && faze >= 0 && faze < phases.length ? faze : 0),
       cena: text(job && job.cena),
       hourlyRate: text(job && job.data && job.data.hourlyRate),
+      zaokrouhleni: text(job && job.data && job.data.zaokrouhleni),
       cenatyp: text((job && (job.cenatyp || job.cenaTyp))) ,
       odhad: text(job && job.odhad),
       termin: text(job && job.termin).slice(0, 10),
@@ -275,6 +276,23 @@ export default function JobForm({
             helperText={errors.hourlyRate || "Optional - enables time invoicing"}
             slotProps={{ htmlInput: { inputMode: "decimal" } }}
           />
+          <TextField
+            select
+            name="zaokrouhleni"
+            label="Billing rounding"
+            value={values.zaokrouhleni}
+            onChange={set("zaokrouhleni")}
+            error={Boolean(errors.zaokrouhleni)}
+            helperText={errors.zaokrouhleni || "Round each session up when invoicing time"}
+            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
+          >
+            <option value="">Exact minutes</option>
+            <option value="5">Round up to 5 min</option>
+            <option value="10">Round up to 10 min</option>
+            <option value="15">Round up to 15 min</option>
+            <option value="30">Round up to 30 min</option>
+            <option value="60">Round up to full hours</option>
+          </TextField>
           <TextField
             name="odhad"
             label={values.cenatyp === "hourly" ? "Estimate (hours)" : "Estimate (CZK)"}

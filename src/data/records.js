@@ -298,6 +298,17 @@ export function validateJob(input) {
     if (!Number.isFinite(hr) || hr < 0) errors.hourlyRate = "Hourly rate must be a number, 0 or more.";
   }
 
+  /* Fakturacni zaokrouhleni: jen povolene incrementy v minutach, prazdne =
+     exact billing. Obecne cislo ne - neznamena to nic standardniho a v UI
+     je select, takze sem validne dorazi jen hodnoty z nabidky nebo importu. */
+  const zaokr = orez(v.zaokrouhleni);
+  if (zaokr !== "") {
+    const z = Number(zaokr);
+    if (![5, 10, 15, 30, 60].includes(z)) {
+      errors.zaokrouhleni = "Rounding must be one of 5, 10, 15, 30 or 60 minutes.";
+    }
+  }
+
   const termin = orez(v.termin);
   if (termin !== "" && !jeDatum(termin)) {
     errors.termin = "Deadline must be a valid date in the format YYYY-MM-DD.";
@@ -490,6 +501,14 @@ export function jobFields(input, existingJob) {
     data.hourlyRate = Math.round(Number(hourlyRaw));
   } else if (v.hourlyRate !== undefined) {
     delete data.hourlyRate;
+  }
+  /* Fakturacni increment: opt-in rounding nahoru pri fakturaci casu. Prazdne/
+     vymazane = exact. Ulozeno v data.zaokrouhleni, raw sessions netknute. */
+  const zaokrRaw = orez(v.zaokrouhleni);
+  if (zaokrRaw !== "" && Number.isFinite(Number(zaokrRaw)) && Number(zaokrRaw) >= 2) {
+    data.zaokrouhleni = Math.floor(Number(zaokrRaw));
+  } else if (v.zaokrouhleni !== undefined) {
+    delete data.zaokrouhleni;
   }
   return {
     nazev: orez(v.nazev),
