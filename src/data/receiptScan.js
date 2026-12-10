@@ -21,6 +21,7 @@ import {
   DEFAULT_MODEL,
 } from "../../supabase/functions/receipt-scan/scan-core.mjs";
 import { czechAccountToIban, normalizeIban, validateIban } from "./qr.js";
+import { isPdfFile, extractPdfText } from "./pdfText.js";
 
 export class ScanError extends Error {
   constructor(code, message) {
@@ -252,7 +253,7 @@ export function clearLocalAiKey() {
 
 /* Browser-direct scan: stejny OpenRouter call jako edge fn, jen bez vaultu
    a JWT. fetch je dependency-injectovany pro node testy. */
-export async function scanDirect({ base64Image, mimeType, apiKey, baseUrl, model, fetchImpl, documentType }) {
+export async function scanDirect({ base64Image, mimeType, apiKey, baseUrl, model, fetchImpl, documentType, documentText }) {
   const key = String(apiKey || "").trim();
   if (!key) throw new ScanError("not-configured", "Add your OpenRouter key in Settings first.");
   const doFetch = fetchImpl || (typeof fetch === "function" ? fetch : null);
@@ -266,7 +267,7 @@ export async function scanDirect({ base64Image, mimeType, apiKey, baseUrl, model
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: model || DEFAULT_MODEL,
-        messages: buildScanMessages({ base64Image: cleanImage, mimeType, documentType }),
+        messages: buildScanMessages({ base64Image: cleanImage, mimeType, documentType, documentText }),
         max_tokens: 800,
         temperature: 0,
       }),
@@ -315,8 +316,29 @@ export async function scanDirect({ base64Image, mimeType, apiKey, baseUrl, model
 /* Vraci {extraction, blob} - blob je komprimovana jpeg fotka pro pripadne
    prilozeni k platbe (bez nej by obrazek po scanu zanikl). */
 export async function scanReceipt(client, file, { documentType } = {}) {
-  const { base64, mimeType, blob } = await compressReceiptImage(file);
   const localKey = readLocalAiKey();
+  /* M4 PDF: born-digital faktury maji textovou vrstvu - vytahneme ji primo,
+     zadna rasterizace. Skenovane PDF bez vrstvy spadne na navod k fotce. */
+  if (isPdfFile(file)) {
+    let extracted;
+    try {
+      extracted = await extractPdfText(file);
+    } catch (err) {
+      if (err && err.message === "no-text") {
+        throw new ScanError(
+          "bad-image",
+          "This PDF has no text layer (it is a scan) - photograph it or export a page as an image instead."
+        );
+      }
+      throw new ScanError("bad-image", "The PDF could not be read - try exporting it as an image.");
+    }
+    const extraction = localKey
+      ? await scanDirect({ documentText: extracted.text, apiKey: localKey, documentType })
+      : await invokeScan(client, { documentText: extracted.text, documentType });
+    /* PDF jako takove je samo danovy dukaz - prilozime ho beze zmeny. */
+    return { extraction, blob: file };
+  }
+  const { base64, mimeType, blob } = await compressReceiptImage(file);
   /* M4: documentType 'receipt' (default) vs 'invoice' - invoice prompt bere
      splatnost/VS/ucet dodavatele navic. Edge fn i direct scan sdili stejny
      scan-core, takze prepnuti je jen passthrough parametru. */

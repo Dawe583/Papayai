@@ -79,12 +79,17 @@ async function handler(req: Request): Promise<Response> {
   }
   const image = body?.image;
   const mimeType = body?.mimeType;
-  if (
-    typeof image !== 'string' || image.length === 0 || image.length > MAX_IMAGE_CHARS ||
-    !BASE64_RE.test(image) ||
-    typeof mimeType !== 'string' || !MIME_RE.test(mimeType)
-  ) {
-    return fail('bad-image', 'Expected base64 image up to ~4MB as image/jpeg, image/png, image/webp or image/heic.', 400);
+  /* M4 PDF: documentText je alternativa k image - born-digital faktury
+     posilaji textovou vrstvu, vision model cte plaintext. Validace je XOR:
+     presne jeden ze dvou vstupu musi byt validni. */
+  const documentText = body?.documentText;
+  const hasText = typeof documentText === 'string' && documentText.length > 0 && documentText.length <= 20000;
+  const hasImage =
+    typeof image === 'string' && image.length > 0 && image.length <= MAX_IMAGE_CHARS &&
+    BASE64_RE.test(image) &&
+    typeof mimeType === 'string' && MIME_RE.test(mimeType);
+  if (!hasImage && !hasText) {
+    return fail('bad-image', 'Expected base64 image up to ~4MB as image/jpeg, image/png, image/webp or image/heic, or documentText up to 20k chars.', 400);
   }
 
   /* M4: documentType je volitelny enum receipt|invoice, default receipt.
@@ -109,7 +114,8 @@ async function handler(req: Request): Promise<Response> {
 
   /* Base64 muze teoreticky prijit s line breaky (mime wrapping) - data uri
      by pak nekteri provideri odmitli, strip je levny. */
-  const cleanImage = image.replace(/[\r\n]/g, '');
+  /* image muze chybet v textovem rezimu (PDF) - replace jen kdyz existuje. */
+  const cleanImage = typeof image === 'string' ? image.replace(/[\r\n]/g, '') : undefined;
   let aiRes: Response;
   try {
     aiRes = await fetch(baseUrl + '/chat/completions', {
@@ -117,7 +123,7 @@ async function handler(req: Request): Promise<Response> {
       headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model,
-        messages: buildScanMessages({ base64Image: cleanImage, mimeType, documentType }),
+        messages: buildScanMessages({ base64Image: cleanImage, mimeType, documentType, documentText: hasText ? documentText : undefined }),
         max_tokens: 800,
         temperature: 0,
       }),

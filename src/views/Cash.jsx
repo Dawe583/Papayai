@@ -2088,7 +2088,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           <input
             ref={scanInputRef}
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/heic"
+            accept="image/jpeg,image/png,image/webp,image/heic,application/pdf,.pdf"
             style={{ display: "none" }}
             onChange={(e) => {
               const file = e.target.files && e.target.files[0];

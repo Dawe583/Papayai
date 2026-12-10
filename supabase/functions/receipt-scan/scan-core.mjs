@@ -56,6 +56,18 @@ Pravidla:
 
 export const SCAN_DOCUMENT_TYPES = ['receipt', 'invoice'];
 
+/* M4 PDF: born-digital faktury maji perfektni textovou vrstvu - posilat text
+   je levnejsi a presnejsi nez rasterizovat na obrazek. Prompt je varianta
+   invoice promptu pro plaintext vstup misto vizualniho dokumentu. */
+export const TEXT_EXTRACTION_SUFFIX = `
+
+Dulezite: vstupem neni obrazek, ale textova vrstva vytazena z PDF dokumentu. Poradi radku muze byt promichane kvuli layoutu - hodnoty si spoj podle vyznamu, ne podle pozice. Vrat opet POUZE jeden validni JSON objekt se stejnou strukturou.`;
+
+function promptForInput(documentType, hasText) {
+  const base = promptForType(documentType);
+  return hasText ? base + TEXT_EXTRACTION_SUFFIX : base;
+}
+
 function promptForType(documentType) {
   return documentType === 'invoice' ? INVOICE_EXTRACTION_PROMPT : EXTRACTION_PROMPT;
 }
@@ -75,7 +87,20 @@ export class ScanParseError extends Error {
 
 /* OpenAI-compatible vision messages: jeden user message s textem promptu
    a image_url jako data uri. */
-export function buildScanMessages({ base64Image, mimeType, documentType }) {
+export function buildScanMessages({ base64Image, mimeType, documentType, documentText }) {
+  /* Textova cesta (PDF s textovou vrstvou): dokument je v promptu samotnem,
+     zadny image content part - vision model cte text jako plaintext. */
+  if (typeof documentText === 'string' && documentText.trim() !== '') {
+    const clipped = documentText.slice(0, 20000);
+    return [
+      {
+        role: 'user',
+        content: [
+          { type: 'text', text: promptForInput(documentType, true) + '\n\n--- TEXT DOKUMENTU ---\n' + clipped },
+        ],
+      },
+    ];
+  }
   return [
     {
       role: 'user',

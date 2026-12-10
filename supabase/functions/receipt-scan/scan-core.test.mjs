@@ -242,3 +242,22 @@ test('M4: obskurni invoice hodnoty se ostripuji nebo null', () => {
   assert.equal(out.variableSymbol, '12345', 'cisla se prevedou na retezec');
   assert.equal(out.supplierIco, null, 'prazdny retezec -> null');
 });
+
+test('M4 PDF: documentText produkuje text-only message bez image partu', () => {
+  const msgs = buildScanMessages({ documentType: 'invoice', documentText: 'FA-2026-042 castka 12100' });
+  assert.equal(msgs[0].content.length, 1, 'jen text part');
+  assert.equal(msgs[0].content[0].type, 'text');
+  assert.ok(msgs[0].content[0].text.includes('FA-2026-042'), 'dokument v promptu');
+  assert.ok(msgs[0].content[0].text.includes('textova vrstva'), 'text-mode instrukce');
+});
+
+test('M4 PDF: image cesta zustava dvoupartova a documentText se clippuje na 20k', () => {
+  const img = buildScanMessages({ base64Image: 'AA', mimeType: 'image/jpeg' });
+  assert.equal(img[0].content.length, 2, 'text + image');
+  const long = buildScanMessages({ documentText: 'x'.repeat(25000) });
+  const promptText = long[0].content[0].text;
+  /* Dokument se usekne na 20000 znaku: za markerem TEXT DOKUMENTU je presne
+     20000 x, ne 25000. */
+  const afterMarker = promptText.split('--- TEXT DOKUMENTU ---\n')[1] || '';
+  assert.equal(afterMarker.length, 20000, 'clippnuto na 20k');
+});
