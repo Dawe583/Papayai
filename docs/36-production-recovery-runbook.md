@@ -1,3 +1,15 @@
+## Resolution 2026-12-10 - git integration je zpet, retry hook vyrazen
+
+Stav vyresen: GitHub-Vercel integrace znovu funguje (deploys source:git
+potvrzeny 21:08/22:40/00:02 UTC, instantni po pushi). CLI retry loop
+byl vypnut a plist presunut do papayai-deploy/archive/ - bez nej by
+po rebootu znovu bezel a palil free kvotu, kterou git deploys potrebuji.
+
+**Pravidlo do budoucna: deploys = git push na main, nic vic.** Zadne
+retry loopy - free tier 100 deployu/den je sdileny pro git i cli deploys
+a loop umel vycerpat kvotu za 2 hodiny. Produktce overena: build-commit
+meta sedi s main (b505e7d8).
+
 # Production recovery runbook
 
 > Napsáno 2026-11-26 po ztrátě produkčního projektu `Quant` (bsjzzrrdnyrltjoobqdv,

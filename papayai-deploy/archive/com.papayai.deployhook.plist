@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.papayai.deployhook</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/bash</string><string>/Users/dawe/Developer/Claude-Projects/Papayai/papayai-deploy/deploy-hook-retry.sh</string></array>
+  <key>StartInterval</key><integer>7200</integer>
+  <key>RunAtLoad</key><false/>
+  <key>StandardOutPath</key><string>/tmp/papayai-deploy-hook.stdout.log</string>
+  <key>StandardErrorPath</key><string>/tmp/papayai-deploy-hook.stderr.log</string>
+</dict>
+</plist>
