@@ -420,3 +420,28 @@ test("buildAttentionFeed: backup risk - never high, stale medium, fresh/no-data 
   const missing = buildAttentionFeed(base, { today: "2026-12-10" });
   assert.equal(missing.filter((it) => it.type === "backup_risk").length, 0);
 });
+
+test("buildAttentionFeed: zapomenuty timer 8h+ medium, 24h+ high, cerstvy nic", () => {
+  const mkJob = (id, hoursAgo) => ({
+    id, nazev: "Job " + id, smazano: false,
+    data: { timerStartedAt: new Date(Date.now() - hoursAgo * 3600000).toISOString() },
+  });
+  const base = { deadlines: [], promises: [], invoices: [], payments: [] };
+  const feed = buildAttentionFeed({
+    ...base,
+    jobs: [
+      mkJob("fresh", 2),
+      mkJob("long", 10),
+      mkJob("overnight", 30),
+      { id: "notimer", nazev: "Bez timeru", smazano: false, data: {} },
+    ],
+  }, { today: "2026-12-10" });
+  const timers = feed.filter((it) => it.type === "timer_forgotten");
+  assert.equal(timers.length, 2, "jen 10h a 30h, ne 2h/bez timeru");
+  const long = timers.find((it) => it.intent.jobId === "long");
+  const overnight = timers.find((it) => it.intent.jobId === "overnight");
+  assert.equal(long.severity, "medium");
+  assert.equal(overnight.severity, "high");
+  assert.deepEqual(long.intent, { type: "openJob", jobId: "long" });
+  assert.ok(long.detail.includes("forgotten"), long.detail);
+});

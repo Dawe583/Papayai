@@ -662,6 +662,35 @@ export function buildAttentionFeed(input = {}) {
     });
   }
 
+  /* 11. Zapomenuty timer: bezici 8h+ je temer jiste zapomenuty (nobody bills
+     legitime 8h+ v kuse bez zastaveni). Nezastaveny timer nafukuje billable
+     cas - preplatkovane faktury nicí duveru klienta. Medium severity -
+     informace, ne katastrofa. */
+  for (const job of aktivni(opts.jobs)) {
+    const timerRaw = job && job.data ? job.data.timerStartedAt : null;
+    if (!timerRaw) continue;
+    const startMs = Date.parse(timerRaw);
+    if (!Number.isFinite(startMs)) continue;
+    /* Timer je vterinova zalezitost - todayStr (datum) k vypoctu nestaci,
+       proto realny Date.now. Testy proto vytvari timerStartedAt vzhledem
+       k aktualnimu casu, ne k fixnimu today. */
+    const realElapsed = (Date.now() - startMs) / 3600000;
+    if (realElapsed < 8) continue;
+    const hoursText = realElapsed < 24
+      ? Math.round(realElapsed * 10) / 10 + "h"
+      : Math.floor(realElapsed / 24) + "d " + Math.round(realElapsed % 24) + "h";
+    items.push({
+      id: "timer-forgotten-" + String(job.id),
+      type: "timer_forgotten",
+      severity: realElapsed >= 24 ? "high" : "medium",
+      title: (job.nazev || "Job") + " - timer still running",
+      detail: "running for " + hoursText + " - forgotten? stop it or the billed time inflates",
+      date: todayStr,
+      route: "jobs",
+      intent: { type: "openJob", jobId: job.id },
+    });
+  }
+
   items.sort((a, b) => {
     const rankA = a.severity === "high" ? 0 : 1;
     const rankB = b.severity === "high" ? 0 : 1;

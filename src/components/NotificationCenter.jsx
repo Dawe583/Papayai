@@ -8,6 +8,7 @@ import {
   Hourglass,
   Receipt,
   ShieldAlert,
+  TimerOff,
   TrendingDown,
   Wallet,
   CheckCircle2,
@@ -30,6 +31,7 @@ function iconForType(type) {
   if (t === "vat_threshold") return Receipt;
   if (t === "budget_over") return Wallet;
   if (t === "backup_risk") return ShieldAlert;
+  if (t === "timer_forgotten") return TimerOff;
   return CalendarClock;
 }
 
