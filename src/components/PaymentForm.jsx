@@ -10,6 +10,16 @@ import { suggestInvoiceMatch } from "../data/bankReconciliation";
 import { suggestCategory } from "../data/costMargins";
 import AttachmentTray from "./AttachmentTray";
 import { ScanLine } from "lucide-react";
+import {
+  buildSpdString,
+  czechAccountToIban,
+  formatIbanPretty,
+  generateQrMatrix,
+  normalizeIban,
+  qrMatrixToSvgPath,
+  validateIban,
+} from "../data/qr";
+import { money } from "../data/format";
 
 const FIELDS = ["popis", "druh", "castka", "sazba", "zaplaceno", "zakazka", "cislo"];
 
@@ -103,6 +113,35 @@ export default function PaymentForm({ payment, jobs, invoices, payments, onSave,
      porovnaji s nezaplacenymi fakturami. amount+vs je silna shoda - freelancer
      klikne a vazba je hotova misto scrollu selectem. Zobrazi se jen kdyz
      zatim zadna faktura neni vybrana. */
+  /* M4 QR-pay: scan dodavatelske faktury nese bankovni ucet, VS a splatnost.
+     Kdyz jsou kompletni, vyrenderujeme SPD QR primo ve formulari - uzivatel
+     zaplati mobilem bez opsani udaju. Castka a popis se ctou zive z values,
+     takze QR sedi i po uzivatelovych upravach pred ulozenim. */
+  const qrSpd = useMemo(() => {
+    const scan = payment && payment.data && payment.data.scanner;
+    if (!scan || !scan.bankAccount) return null;
+    const acc = validateIban(scan.bankAccount)
+      ? normalizeIban(scan.bankAccount)
+      : czechAccountToIban(scan.bankAccount);
+    if (!acc) return null;
+    const castkaNum = Number(String(values.castka).replace(",", "."));
+    if (!Number.isFinite(castkaNum) || castkaNum <= 0) return null;
+    try {
+      const spd = buildSpdString({
+        acc,
+        amount: castkaNum,
+        currency: scan.currency || "CZK",
+        vs: scan.variableSymbol || values.cislo,
+        msg: values.popis || "invoice",
+        dt: scan.dueDate || undefined,
+      });
+      return { spd, svg: qrMatrixToSvgPath(generateQrMatrix(spd), 4), acc, dueDate: scan.dueDate || null };
+    } catch {
+      /* Neplatna kombinace (mena, VS) - QR se proste nenabidne, formular zustane. */
+      return null;
+    }
+  }, [payment, values.castka, values.cislo, values.popis]);
+
   const navrzenaFaktura = useMemo(() => {
     if (values.faktura) return null;
     const castkaNum = Number(String(values.castka).replace(",", "."));
@@ -163,6 +202,26 @@ export default function PaymentForm({ payment, jobs, invoices, payments, onSave,
                 : "Pre-filled from an AI receipt scan - check and save."}
             </p>
           )}
+          {qrSpd && qrSpd.svg ? (
+            <div className="qr-center scanner-qr" data-testid="payment-qr">
+              <svg
+                viewBox={qrSpd.svg.viewBox}
+                width="150"
+                height="150"
+                role="img"
+                aria-label={"QR payment code for " + money(Number(String(values.castka).replace(",", ".")), "CZK")}
+              >
+                <rect width="100%" height="100%" fill="#fff" />
+                <path d={qrSpd.svg.path} fill="#000" />
+              </svg>
+              <div className="qr-iban">{formatIbanPretty(qrSpd.acc)}</div>
+              {qrSpd.dueDate ? (
+                <div className="app-kpi-hint">Due {qrSpd.dueDate} - scan with your banking app to pay</div>
+              ) : (
+                <div className="app-kpi-hint">Scan with your banking app to pay</div>
+              )}
+            </div>
+          ) : null}
           <TextField
             name="popis"
             label="Description"

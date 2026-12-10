@@ -24,6 +24,33 @@ export function validateIban(input) {
   return remainder === 1;
 }
 
+/* Cesky format uctu [predcisli-]cislo/kodbanky -> IBAN CZ. Scanner vytahuje
+   z faktur typicky cesky zapis (19-2000145399/0800), zatimco SPD vyzaduje
+   IBAN. Prevod je deterministicky: BBAN = kod banky (4) + predcisli dopl-
+   nene na 6 + cislo doplnene na 10, kontrolni cislice pres mod-97 jako u
+   kazdeho IBANu. Nevalidni vstup -> null, nic nehazime. */
+export function czechAccountToIban(input) {
+  const s = String(input || "").replace(/\s+/g, "");
+  const m = s.match(/^(?:(\d{1,6})-)?(\d{1,10})\/(\d{4})$/);
+  if (!m) return null;
+  const prefix = (m[1] || "0").padStart(6, "0");
+  const account = m[2].padStart(10, "0");
+  const bank = m[3];
+  const bban = bank + prefix + account;
+  /* Kontrolni cislice: rearranged = BBAN + zemak ciselne + 00, mod 97,
+     check = 98 - zbytek. C=12, Z=35. */
+  const rearranged = bban + "123500";
+  let remainder = 0;
+  for (let i = 0; i < rearranged.length; i++) {
+    remainder = (remainder * 10 + Number(rearranged[i])) % 97;
+  }
+  const check = String(98 - remainder).padStart(2, "0");
+  const iban = "CZ" + check + bban;
+  /* Paranoia: self-validace pres existujici mod-97 kontrolu - kdyby se
+     algoritmus nekdy rozbil, radsi null nez neplatny IBAN v QR. */
+  return validateIban(iban) ? iban : null;
+}
+
 export function formatIbanPretty(input) {
   const iban = normalizeIban(input);
   return iban.replace(/(.{4})/g, "$1 ").trim();

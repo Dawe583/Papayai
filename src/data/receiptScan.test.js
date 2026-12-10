@@ -2,7 +2,7 @@
    browser-only (canvas) - pokryva ji browser QA, tady se netestuje. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeScanError, extractionToPaymentPrefill, scanReceipt, invokeScan, scanDirect } from "./receiptScan.js";
+import { normalizeScanError, extractionToPaymentPrefill, scanReceipt, invokeScan, scanDirect, scannerSpdParams } from "./receiptScan.js";
 
 test("normalizeScanError: not-configured propaguje navod do Settings", () => {
   const err = normalizeScanError(200, { ok: false, error: "not-configured" });
@@ -255,6 +255,7 @@ test("M4: extractionToPaymentPrefill mapuje invoice pole do cislo a scanner meta
     confidence: "high",
   });
   assert.equal(prefill.cislo, "FA-2026-042");
+  assert.equal(prefill.data.vs, "2026042", "VS se propisuje do data.vs pro bankovni parovani");
   assert.equal(prefill.data.scanner.dueDate, "2026-12-24");
   assert.equal(prefill.data.scanner.variableSymbol, "2026042");
   assert.equal(prefill.data.scanner.bankAccount, "CZ6508000000192000145399");
@@ -306,4 +307,44 @@ test("M4: scanDirect posila documentType do buildScanMessages pres fetch body", 
   await scanDirect({ base64Image: "AAAA", mimeType: "image/jpeg", apiKey: "test-key", fetchImpl: fakeFetch, documentType: "invoice" });
   const prompt = capturedBody.messages[0].content[0].text;
   assert.ok(prompt.includes("dodavatelskych"), "invoice prompt v request body");
+});
+
+test("M4: scannerSpdParams z ceskeho uctu posklada SPD parametry", () => {
+  const params = scannerSpdParams({
+    castka: -12100,
+    popis: "Dodavatel sro",
+    cislo: "FA-2026-042",
+    data: {
+      scanner: {
+        bankAccount: "19-2000145399/0800",
+        variableSymbol: "2026042",
+        dueDate: "2026-12-24",
+        currency: "CZK",
+      },
+    },
+  });
+  assert.equal(params.acc, "CZ6508000000192000145399");
+  assert.equal(params.amount, 12100, "expense zaporna castka -> kladna pro QR");
+  assert.equal(params.vs, "2026042");
+  assert.equal(params.dt, "2026-12-24");
+});
+
+test("M4: scannerSpdParams IBAN primo projde, bez scanneru nebo uctu null", () => {
+  const ibanParams = scannerSpdParams({
+    castka: -100,
+    data: { scanner: { bankAccount: "CZ65 0800 0000 1920 0014 5399" } },
+  });
+  assert.equal(ibanParams.acc, "CZ6508000000192000145399");
+  assert.equal(scannerSpdParams({ castka: -100 }), null);
+  assert.equal(scannerSpdParams({ castka: -100, data: { scanner: {} } }), null);
+  assert.equal(scannerSpdParams({ castka: -100, data: { scanner: { bankAccount: "neplatny" } } }), null);
+});
+
+test("M4: scannerSpdParams VS fallback na cislo platby", () => {
+  const params = scannerSpdParams({
+    castka: -50,
+    cislo: "2026042",
+    data: { scanner: { bankAccount: "19-2000145399/0800" } },
+  });
+  assert.equal(params.vs, "2026042");
 });

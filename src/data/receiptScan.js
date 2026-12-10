@@ -20,6 +20,7 @@ import {
   DEFAULT_BASE_URL,
   DEFAULT_MODEL,
 } from "../../supabase/functions/receipt-scan/scan-core.mjs";
+import { czechAccountToIban, normalizeIban, validateIban } from "./qr.js";
 
 export class ScanError extends Error {
   constructor(code, message) {
@@ -126,6 +127,9 @@ export function extractionToPaymentPrefill(extraction) {
        importu pak sedne na variabilni symbol, ktery byva totozny s cislem. */
     cislo: extraction.invoiceNumber || null,
     data: {
+      /* M4: VS z faktury patri i do data.vs - bankovni parovani (Fio import)
+         cte prave odtud, scanner blok je jen provenience. U uctenky null. */
+      vs: extraction.variableSymbol || null,
       scanner: {
         confidence: extraction.confidence || "medium",
         currency: extraction.currency || null,
@@ -140,6 +144,31 @@ export function extractionToPaymentPrefill(extraction) {
     },
   };
   return prefill;
+}
+
+/* M4 QR-pay: z platby obohacene scanem dodavatelske faktury posklada parametry
+   pro SPD QR kod - uzivatel zaplati fakturu bez opsani udaju. Vraci null,
+   kdyz data nejsou kompletni (bez uctu nebo castky QR nedava smysl).
+   amount je vzdy kladna castka - expense platby jsou zaporne, proto abs.
+   Poznamka: cislo/castku voli modal zive z formulare, tahle funkce resi jen
+   bankovni trojici (ucet/VS/splatnost) a fallback castky z platby. */
+export function scannerSpdParams(payment) {
+  const scan = payment && payment.data && payment.data.scanner;
+  if (!scan || typeof scan !== "object") return null;
+  const rawAcc = scan.bankAccount;
+  if (!rawAcc) return null;
+  const acc = validateIban(rawAcc) ? normalizeIban(rawAcc) : czechAccountToIban(rawAcc);
+  if (!acc) return null;
+  const rawAmount = Number(payment.castka != null ? payment.castka : payment.amount);
+  const amount = Number.isFinite(rawAmount) ? Math.abs(rawAmount) : 0;
+  return {
+    acc,
+    amount: amount > 0 ? amount : null,
+    currency: scan.currency || "CZK",
+    vs: scan.variableSymbol || String(payment.cislo || "").replace(/\D/g, "") || null,
+    msg: payment.popis || (payment.data && payment.data.popis) || "invoice",
+    dt: scan.dueDate || null,
+  };
 }
 
 /* Invoke + normalizace odpovedi - oddeleno od komprese, aby se dalo testovat

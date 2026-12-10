@@ -9,6 +9,7 @@ import {
   generateQrMatrix,
   penaltyScore,
   qrMatrixToSvgPath,
+  czechAccountToIban,
 } from "./qr.js";
 
 test("validateIban: overi cesky IBAN s mezerami i bez mezer a odmitne neplatny", () => {
@@ -128,4 +129,30 @@ test("penaltyScore: pravidlo 3 prida 40 za finder-like vzor 1011101 se 4 svetlym
     edgePattern[0][col] = 1;
   }
   assert.equal(penaltyScore(edgePattern), 40, "u hrany doplni quiet zone do 4 svetlych");
+});
+
+test("M4: czechAccountToIban dokumentacni vektor 19-2000145399/0800", () => {
+  assert.equal(czechAccountToIban("19-2000145399/0800"), "CZ6508000000192000145399");
+});
+
+test("M4: czechAccountToIban bez predcisli doplni nuly", () => {
+  const iban = czechAccountToIban("2000145399/0800");
+  assert.ok(iban && iban.startsWith("CZ"), "IBAN vznikne");
+  assert.equal(iban.length, 24, "cesky IBAN ma 24 znaku");
+  assert.equal(iban.slice(4, 8), "0800", "kod banky v BBAN");
+});
+
+test("M4: czechAccountToIban toleruje mezery a nevalidni vstup vraci null", () => {
+  assert.equal(czechAccountToIban("19-2000145399 / 0800".replace(/ /g, "")), "CZ6508000000192000145399");
+  assert.equal(czechAccountToIban("abc"), null);
+  assert.equal(czechAccountToIban(""), null);
+  assert.equal(czechAccountToIban(null), null);
+  assert.equal(czechAccountToIban("123/456"), null, "kratke cislo bez spravneho formatu");
+});
+
+test("M4: czechAccountToIban kazdy vystup je validni IBAN", () => {
+  for (const acc of ["19-2000145399/0800", "1-1/0100", "999999-9999999999/9999"]) {
+    const iban = czechAccountToIban(acc);
+    if (iban) assert.ok(validateIban(iban), acc + " -> validni IBAN " + iban);
+  }
 });
