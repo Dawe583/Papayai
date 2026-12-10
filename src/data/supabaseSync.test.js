@@ -280,6 +280,30 @@ test("subscriptions (predplatne): cyklus, mena, kategorie v data + round-trip", 
   assert.equal(ui.kategorie, "infra");
 });
 
+
+/* Mock chainable query builderu pro CAS cestu (update().eq().lt().select()).
+   behavior: { updateWins: bool } - true = podmineny update trefi radek. */
+function casChain(table, captured, behavior = {}) {
+  const state = { filtered: false };
+  const makeQuery = () => ({
+    eq: (col, val) => {
+      captured.push({ table, phase: "eq", col, val });
+      return makeQuery();
+    },
+    lt: (col, val) => {
+      captured.push({ table, phase: "lt", col, val });
+      return makeQuery();
+    },
+    select: async () => {
+      captured.push({ table, phase: "select" });
+      if (behavior.probeRows) return { data: behavior.probeRows, error: null };
+      return { data: behavior.updateWins === false ? [] : [{ id: "x" }], error: null };
+    },
+    then: undefined,
+  });
+  return makeQuery();
+}
+
 test("enqueueOutbox: slouceni opakovanych mutaci stejneho collection + id", () => {
   const storage = memoryStorage();
   let box = readOutbox(storage);
@@ -685,12 +709,22 @@ test("flushOutbox: remove se posila jako tombstone-only UPDATE, nikdy upsert cel
     auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
     from: (table) => ({
       upsert: async (rows) => { upsertCalls.push({ table, rows }); return { error: null }; },
-      update: (row) => ({
-        eq: async (col, val) => {
-          updateCalls.push({ table, row, col, val });
-          return { error: null };
-        },
-      }),
+      update: (row) => {
+        const entry = { table, row, col: null, val: null };
+        updateCalls.push(entry);
+        const query = {
+          eq: (col, val) => {
+            entry.col = col;
+            entry.val = val;
+            return query;
+          },
+          lt: () => query,
+          select: async () => ({ data: [{ id: "n-1" }], error: null }),
+        };
+        return query;
+      },
+      insert: async () => ({ error: null }),
+      select: () => ({ eq: async () => ({ data: [], error: null }) }),
     }),
   };
   let box = [];
@@ -783,7 +817,15 @@ test("flushOutbox: remove+update mix v jedne kolekci - remove update, create ups
     auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
     from: () => ({
       upsert: async (rows) => { upsertCalls.push(rows); return { error: null }; },
-      update: (row) => ({ eq: async () => { updateCalls.push(row); return { error: null }; } }),
+      update: (row) => {
+        updateCalls.push(row);
+        const query = {
+          eq: () => query,
+          lt: () => query,
+          select: async () => ({ data: [{ id: "n-del" }], error: null }),
+        };
+        return query;
+      },
     }),
   };
   let box = [];
@@ -1473,4 +1515,99 @@ test("flushOutbox: mutace behem flushe se stejnym queuedAt se nezahodi (opId)", 
   assert.equal(after.length, 1);
   assert.equal(after[0].record.castka, 200);
   assert.notEqual(after[0].opId, snapshot[0].opId);
+});
+
+/* Stateful mock serveru s LWW semantikou zmeneno pro CAS testy. */
+function lwwMockServer(initialRows) {
+  const db = new Map(Object.entries(initialRows));
+  return {
+    db,
+    client: {
+      auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
+      from: () => ({
+        update: (row) => {
+          let ltVal = null, idVal = null;
+          const query = {
+            eq: (c, v) => { idVal = v; return query; },
+            lt: (c, v) => { ltVal = v; return query; },
+            select: async () => {
+              const existing = db.get(String(idVal));
+              if (!existing) return { data: [], error: null };
+              if (ltVal && existing.zmeneno && String(existing.zmeneno) >= String(ltVal)) {
+                return { data: [], error: null };
+              }
+              db.set(String(idVal), { ...existing, ...row });
+              return { data: [{ id: idVal }], error: null };
+            },
+          };
+          return query;
+        },
+        insert: async (row) => {
+          if (db.has(String(row.id))) return { error: { code: "23505", message: "duplicate" } };
+          db.set(String(row.id), { ...row });
+          return { error: null };
+        },
+        upsert: async (rows) => {
+          for (const row of rows) db.set(String(row.id), { ...(db.get(String(row.id)) || {}), ...row });
+          return { error: null };
+        },
+        select: () => ({
+          eq: async (c, v) => {
+            const row = db.get(String(v));
+            return { data: row ? [{ id: row.id, zmeneno: row.zmeneno }] : [], error: null };
+          },
+        }),
+      }),
+    },
+  };
+}
+
+test("flushOutbox LWW: zpozdeny update prohraje proti novejsimu serverovemu tombstonu", async () => {
+  /* Core review critical #1: server tombstone 01-02, offline update 01-01 -
+     po flushi server zustane tombstone a fronta se korektne vyprazdni. */
+  const srv = lwwMockServer({ "n-1": { id: "n-1", smazano: true, zmeneno: "2026-01-02T10:00:00.000Z", text: "orig" } });
+  const box = enqueueOutbox([], {
+    collection: "notes", id: "n-1", op: "update",
+    record: { id: "n-1", text: "offline edit", zmeneno: "2026-01-01T10:00:00.000Z", smazano: false },
+  });
+  const storage = memoryStorage();
+  writeOutbox(box, storage);
+  const res = await flushOutbox(srv.client, box, { storage, expectedUserId: "u-1" });
+  const row = srv.db.get("n-1");
+  assert.equal(row.smazano, true, "tombstone prezil");
+  assert.ok(String(row.zmeneno).startsWith("2026-01-02"), "zmeneno neprepsano");
+  assert.equal(res.ok, true, "drop je korektni vysledek, ne chyba");
+  assert.equal(readOutbox(storage).length, 0, "fronta se vyprazdni");
+});
+
+test("flushOutbox LWW: zpozdeny tombstone nepreppise novejsi zivou editaci", async () => {
+  const srv = lwwMockServer({ "n-2": { id: "n-2", smazano: false, zmeneno: "2026-01-02T10:00:00.000Z", text: "live" } });
+  const box = enqueueOutbox([], {
+    collection: "notes", id: "n-2", op: "remove",
+    record: { id: "n-2", smazano: true, zmeneno: "2026-01-01T10:00:00.000Z" },
+  });
+  const storage = memoryStorage();
+  writeOutbox(box, storage);
+  await flushOutbox(srv.client, box, { storage, expectedUserId: "u-1" });
+  assert.equal(srv.db.get("n-2").smazano, false, "ziva radka prezila");
+});
+
+test("flushOutbox LWW: novejsi update vyhraje pres podmineny update a backfill insertuje", async () => {
+  const srv = lwwMockServer({ "n-3": { id: "n-3", smazano: false, zmeneno: "2026-01-01T10:00:00.000Z", text: "old" } });
+  const box = enqueueOutbox([], {
+    collection: "notes", id: "n-3", op: "update",
+    record: { id: "n-3", text: "newer", zmeneno: "2026-01-03T10:00:00.000Z", smazano: false },
+  });
+  const storage = memoryStorage();
+  writeOutbox(box, storage);
+  await flushOutbox(srv.client, box, { storage, expectedUserId: "u-1" });
+  assert.equal(srv.db.get("n-3").text, "newer");
+  /* Backfill: update neexistujici radky skonci insertem. */
+  const box2 = enqueueOutbox([], {
+    collection: "notes", id: "n-4", op: "update",
+    record: { id: "n-4", text: "backfill", zmeneno: "2026-01-01T10:00:00.000Z", smazano: false },
+  });
+  writeOutbox(box2, storage);
+  await flushOutbox(srv.client, box2, { storage, expectedUserId: "u-1" });
+  assert.equal(srv.db.get("n-4") && srv.db.get("n-4").text, "backfill");
 });

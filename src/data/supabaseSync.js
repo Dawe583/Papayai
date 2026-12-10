@@ -1055,15 +1055,44 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
         zmeneno: isoOrNull(item.record && item.record.zmeneno),
       };
       try {
-        const { error } = await supabaseClient.from(table).update(tombstone).eq("id", item.id);
+        /* LWW arbitrace tombstonu (core review critical #1): bez podminky
+           zmeneno prestempluje starsi pozde doruceny tombstone novejsi
+           editaci z jineho zarizeni. Podmineny update vyhraje jen nad
+           starsi serverovou verzi; 0 radku znamena bud neexistujici radek
+           (tombstone efektivne splnen) nebo novejsi server (LWW server
+           vyhrava - drop je korektni). Obe vetve jsou semanticky hotove,
+           takze se ackuje bez dalsich dotazu. Radek se zmeneno NULL je
+           legacy pre-migracni - pro nej zkusime rozhodnout selectem. */
+        let query = supabaseClient.from(table).update(tombstone).eq("id", item.id);
+        if (tombstone.zmeneno) {
+          query = query.lt("zmeneno", tombstone.zmeneno);
+        }
+        const { data: updated, error } = await query.select("id");
         if (error) {
           errors.push(table + ": " + (error.message || "remove failed"));
           /* Stejny poison cap jako writes: trvale vadny remove (napr. FK
              restrict) by se jinak retryoval donekonecna (review high #4). */
           remaining.push(markAttemptFailure(item, nowMs));
-        } else {
-          flushedCount += 1;
+          continue;
         }
+        if (tombstone.zmeneno && Array.isArray(updated) && updated.length === 0) {
+          /* Mozna legacy radek s NULL zmeneno - ten podmineny update nikdy
+             netrefi. Overit selectem; NULL zmeneno = nejstarsi mozna verze,
+             tombstone vyhrava unconditional updatem. */
+          const probe = await supabaseClient.from(table).select("id,zmeneno").eq("id", item.id);
+          const rows = probe && Array.isArray(probe.data) ? probe.data : [];
+          if (!probe.error && rows.length > 0 && !rows[0].zmeneno) {
+            const force = await supabaseClient.from(table).update(tombstone).eq("id", item.id);
+            if (force.error) {
+              errors.push(table + ": " + (force.error.message || "remove failed"));
+              remaining.push(markAttemptFailure(item, nowMs));
+              continue;
+            }
+          }
+          /* Jinak: radek neexistuje (tombstone splnen) nebo server novejsi
+             (LWW drop) - obe korektni bez dalsi prace. */
+        }
+        flushedCount += 1;
       } catch (err) {
         errors.push(table + ": " + ((err && err.message) || "network error"));
         remaining.push(markAttemptFailure(item, nowMs));
@@ -1071,49 +1100,130 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
     }
 
     if (writes.length > 0) {
-      /* Upserty se chunkuji po 50 radcich: jedna obri davka muze prekrocit
-         payload limit API a pri padu se ztrati cely postup; chunk-wise flush
-         necha potvrdene kusy ackovat (review sync low). */
-      const CHUNK = 50;
-      const itemChunks = [];
-      for (let i = 0; i < writes.length; i += CHUNK) itemChunks.push(writes.slice(i, i + CHUNK));
-      const flushChunk = async (chunk) => {
-        const rows = chunk.map((item) => toDbRow(col, item.record, { knownIds: augmentedKnown }));
-        const { error } = await supabaseClient.from(table).upsert(rows, { onConflict: "id" });
-        if (!error) {
-          flushedCount += chunk.length;
-          return true;
+      /* LWW serverova arbitrace (core review critical #1): nepodmineny upsert
+         prepisal novejsi serverovy stav starsi pozde dorucenou zpravou -
+         typicky offline editace na dvou zarizenich, kde pozdejsi flush prohral
+         bez ohledu na zmeneno. Protokol per-row pro op!=create:
+         1. podmineny UPDATE ... WHERE id AND zmeneno < nase - atomicka
+            arbitrace na serveru; trefi jen kdyz vyhravame (1 roundtrip,
+            bezny happy path pro editace);
+         2. 0 radku = neexistuje nebo server novejsi. INSERT primo - pokud
+            radek neexistuje, vyhravame bez dalsich dotazu;
+         3. insert konflikt (23505) = radek existuje: SELECT zmeneno a
+            rozhodnuti - server novejsi/shodny DROP (korektni LWW, ack),
+            starsi nebo NULL (legacy pre-migracni) unconditional update.
+         op=create zustava davkovy: UUID kolize mezi zarizenimi je vyloucena,
+         zadna cizí verze nemuze existovat - arbitrace neni potreba. Retry
+         tehoz create po castecnem uspechu je upsert identickych dat.
+         Zapis bez zmeneno (legacy fronta) arbitraci nejde - unconditional
+         fallback se zachova. */
+      const creates = writes.filter((item) => item.op === "create");
+      const updates = writes.filter((item) => item.op !== "create");
+
+      /* Per-row CAS zapis pro updates. Vraci true = vyreseno (written/drop),
+         false = chyba, polozka zustava ve fronte. */
+      const writeRowCas = async (item) => {
+        const row = toDbRow(col, item.record, { knownIds: augmentedKnown });
+        const z = row && row.zmeneno;
+        if (!z) {
+          const legacy = await supabaseClient.from(table).upsert([row], { onConflict: "id" });
+          return legacy.error ? { error: legacy.error } : { ok: true };
         }
-        if (chunk.length === 1) {
-          errors.push(table + ": " + (error.message || "upsert failed"));
-          remaining.push(markAttemptFailure(chunk[0], nowMs));
-          return false;
+        const cond = await supabaseClient
+          .from(table).update(row).eq("id", item.id).lt("zmeneno", z).select("id");
+        if (cond.error) return { error: cond.error };
+        if (Array.isArray(cond.data) && cond.data.length > 0) return { ok: true };
+        /* 0 radku: zkus insert - neexistujici radek vyhravame primo. */
+        const ins = await supabaseClient.from(table).insert(row);
+        if (!ins.error) return { ok: true };
+        if (ins.error && String(ins.error.code || "") !== "23505") return { error: ins.error };
+        /* Konflikt: server radku ma. Arbitrace podle zmeneno. */
+        const probe = await supabaseClient.from(table).select("id,zmeneno").eq("id", item.id);
+        if (probe.error) return { error: probe.error };
+        const probeRows = probe && Array.isArray(probe.data) ? probe.data : [];
+        if (probeRows.length === 0) {
+          /* Radek mezitim zmizel (zavod) - insert zkusime znovu pri pristim
+             flushi; aktualne neresitelne bez ztraty casu. */
+          return { error: { message: "row vanished during arbitration" } };
         }
-        /* Chunk selhal - rozpadnout na single-row upserty, aby jedna poison
-           row neblokovala zbytek (stejna logika jako drive pro celou davku). */
-        for (const item of chunk) {
-          try {
-            const singleRow = toDbRow(col, item.record, { knownIds: augmentedKnown });
-            const { error: singleErr } = await supabaseClient.from(table).upsert([singleRow], { onConflict: "id" });
-            if (singleErr) {
-              errors.push(table + "/" + item.id + ": " + (singleErr.message || "upsert failed"));
-              remaining.push(markAttemptFailure(item, nowMs));
-            } else {
-              flushedCount += 1;
-            }
-          } catch (singleThrown) {
-            errors.push(table + "/" + item.id + ": " + (singleThrown && singleThrown.message || "upsert failed"));
+        const serverZ = probeRows[0] && probeRows[0].zmeneno;
+        /* Numericke porovnani timestampu, NE stringove: PostgREST vraci
+           timestamptz jako ISO s +00:00 a variabilni presnosti, klient nese
+           .000Z - lexicke porovnani by na hranici formatu mohlo rozhodnout
+           spatne. Nevalidni serverZ (null/legacy) = nejstarsi mozna verze,
+           vyhravame unconditional updatem. */
+        const serverMs = serverZ ? Date.parse(serverZ) : NaN;
+        const ourMs = Date.parse(z);
+        if (Number.isFinite(serverMs) && Number.isFinite(ourMs) && serverMs >= ourMs) {
+          /* Server novejsi nebo shodny: LWW drop - korektni vysledek, ack.
+             Shodne zmeneno = retry tehoz zapisu, server uz data ma. */
+          return { ok: true, dropped: true };
+        }
+        /* Server starsi nebo NULL (legacy): unconditional update. Race
+           reziduum mezi probem a zapisem je mikrosekundove a LWW-konformni
+           ve prospech novejsiho zmeneno. */
+        const force = await supabaseClient.from(table).update(row).eq("id", item.id);
+        return force.error ? { error: force.error } : { ok: true };
+      };
+
+      for (const item of updates) {
+        try {
+          const res = await writeRowCas(item);
+          if (res && res.ok) {
+            flushedCount += 1;
+          } else {
+            errors.push(table + "/" + item.id + ": " + ((res && res.error && res.error.message) || "upsert failed"));
             remaining.push(markAttemptFailure(item, nowMs));
           }
+        } catch (casThrown) {
+          errors.push(table + "/" + item.id + ": " + ((casThrown && casThrown.message) || "upsert failed"));
+          remaining.push(markAttemptFailure(item, nowMs));
         }
-        return false;
-      };
-      for (const chunk of itemChunks) {
-        try {
-          await flushChunk(chunk);
-        } catch (err) {
-          errors.push(table + ": " + (err && err.message || "upsert failed"));
-          remaining.push(...chunk.map((item) => markAttemptFailure(item, nowMs)));
+      }
+
+      /* Creates: davkove chunkovane upserty jako drive. */
+      if (creates.length > 0) {
+        const CHUNK = 50;
+        const itemChunks = [];
+        for (let i = 0; i < creates.length; i += CHUNK) itemChunks.push(creates.slice(i, i + CHUNK));
+        const flushChunk = async (chunk) => {
+          const rows = chunk.map((item) => toDbRow(col, item.record, { knownIds: augmentedKnown }));
+          const { error } = await supabaseClient.from(table).upsert(rows, { onConflict: "id" });
+          if (!error) {
+            flushedCount += chunk.length;
+            return true;
+          }
+          if (chunk.length === 1) {
+            errors.push(table + ": " + (error.message || "upsert failed"));
+            remaining.push(markAttemptFailure(chunk[0], nowMs));
+            return false;
+          }
+          /* Chunk selhal - rozpadnout na single-row upserty, aby jedna poison
+             row neblokovala zbytek (stejna logika jako drive pro celou davku). */
+          for (const item of chunk) {
+            try {
+              const singleRow = toDbRow(col, item.record, { knownIds: augmentedKnown });
+              const { error: singleErr } = await supabaseClient.from(table).upsert([singleRow], { onConflict: "id" });
+              if (singleErr) {
+                errors.push(table + "/" + item.id + ": " + (singleErr.message || "upsert failed"));
+                remaining.push(markAttemptFailure(item, nowMs));
+              } else {
+                flushedCount += 1;
+              }
+            } catch (singleThrown) {
+              errors.push(table + "/" + item.id + ": " + (singleThrown && singleThrown.message || "upsert failed"));
+              remaining.push(markAttemptFailure(item, nowMs));
+            }
+          }
+          return false;
+        };
+        for (const chunk of itemChunks) {
+          try {
+            await flushChunk(chunk);
+          } catch (err) {
+            errors.push(table + ": " + (err && err.message || "upsert failed"));
+            remaining.push(...chunk.map((item) => markAttemptFailure(item, nowMs)));
+          }
         }
       }
     }

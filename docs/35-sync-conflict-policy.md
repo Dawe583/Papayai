@@ -38,6 +38,14 @@ Současné chování se **ratifikuje jako cílové**, s explicitně zdokumentova
 
 - Outbox coalescuje pending zápisy per `collection`+`id`: poslední lokální stav vyhrává ještě před odesláním, duplicitní flush nevytváří nové verze.
 - Server upsert je přirozeně idempotentní vůči opakovanému odeslání téhož řádku.
+
+### 2.4 Serverová arbitrace při flushi (2026-12-11, core review critical #1)
+
+- Klientem stampované `zmeneno` samo o sobě nestačilo: flush posílal upsert/remove bez podmínky, takže zpožděný starší zápis přepsal novější serverový stav a příští pull rozšířil ztrátu i na původně vítězné zařízení.
+- Oprava v `supabaseSync.js`: updates i tombstones jedou přes podmíněný `UPDATE ... WHERE id AND zmeneno < náše` — atomická arbitrace přímo v Postgres. 0 řádků znamená neexistenci (insert cesta) nebo novější server (LWW drop, korektní ack). `op=create` zůstává dávkový — UUID kolize mezi zařízeními je vyloučená, arbitrace není potřeba.
+- Shodné `zmeneno` = retry téhož zápisu nebo tie — drop ve prospěch serveru, konzistentní s §2.2.
+- Reziduum: clock skew mezi zařízeními zůstává ratifikované omezení (§2.2); race mezi probe-selectem a finálním zápisem je mikrosekundové a LWW-konformní ve prospěch novějšího.
+
 - Push subscriptions (D108b) a attachments jsou mimo tento model: registrace zařízení se deduplikuje per endpoint, binární přílohy jsou append-only s vlastním vault cyklem.
 
 ## 3. Validační hranice (povinná před změnou modelu)
