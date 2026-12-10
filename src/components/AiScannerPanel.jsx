@@ -60,7 +60,7 @@ export default function AiScannerPanel({ online, notify }) {
   return (
     <div className="form-stack" data-testid="ai-scanner-panel">
       <p className="app-kpi-hint">
-        Photograph a receipt in Cash and AI pre-fills the expense for you. Uses a free vision
+        Photograph a receipt or a supplier invoice in Cash and AI pre-fills the expense for you. Uses a free vision
         model via OpenRouter - create a key at{" "}
         <a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">
           openrouter.ai/keys
