@@ -5,6 +5,11 @@ import {
   AlertTriangle,
   Bell,
   CalendarClock,
+  Hourglass,
+  Receipt,
+  ShieldAlert,
+  TrendingDown,
+  Wallet,
   CheckCircle2,
   ChevronRight,
   Clock,
@@ -12,12 +17,19 @@ import {
   TrendingUp,
 } from "lucide-react";
 
+/* Semanticke ikony podle typu: feed ma 10+ typu polozek a vizualni rozliseni
+   zrychluje scanovani. Fallback CalendarClock jen pro deadline typy. */
 function iconForType(type) {
   const t = String(type || "");
   if (t.startsWith("invoice_")) return FileText;
-  if (t === "promise_overdue") return Clock;
+  if (t.startsWith("promise_")) return Clock;
   if (t === "market_alert") return TrendingUp;
   if (t.startsWith("integrity_")) return AlertTriangle;
+  if (t === "cash_crunch") return TrendingDown;
+  if (t === "unbilled_aging") return Hourglass;
+  if (t === "vat_threshold") return Receipt;
+  if (t === "budget_over") return Wallet;
+  if (t === "backup_risk") return ShieldAlert;
   return CalendarClock;
 }
 
