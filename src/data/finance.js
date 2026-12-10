@@ -3,7 +3,7 @@
    Komentare cesky bez diakritiky, pouze ASCII znaky. */
 
 import { localDate } from "./records.js";
-import { amountInCzk, normalizeInvoiceCurrency, isCreditNote } from "./invoiceCurrency.js";
+import { amountInCzk, normalizeInvoiceCurrency, isCreditNote, creditNotesTotalFor } from "./invoiceCurrency.js";
 import { linkedToInvoice, invoiceRemainingInOwnCurrency } from "./bankReconciliation.js";
 
 import { jeKalendarniDatum, parseUtcDate, diffCalendarDays, jeVydaj, cisloFaze } from "./financeCore.js";
@@ -1769,7 +1769,7 @@ export function mergeClients(keepId, dropId, collections = {}) {
    Plny dobropis ma vlastni workflow (buildCreditNote), proto se plna
    castka tady zamita. Bez partial creditu aging a revenue report ukazuji
    puvodni castku, kterou klient nikdy nezaplati. */
-export function partialCreditNote(invoice, amount, { cislo, today, reason } = {}) {
+export function partialCreditNote(invoice, amount, { cislo, today, reason, invoices } = {}) {
   if (!invoice || !invoice.id || invoice.smazano) return null;
   if (!cislo || !today) return null;
   const castkaFaktury = Math.abs(Number((invoice.data && (invoice.data.castka ?? invoice.data.amount)) || castka(invoice)) || 0);
@@ -1779,6 +1779,16 @@ export function partialCreditNote(invoice, amount, { cislo, today, reason } = {}
   /* Plna castka patri do full-credit workflow (buildCreditNote) - dve
      rady by si rozbily audit trail a statistiky. */
   if (amt >= castkaFaktury) return null;
+  /* Invariant: soucet vsech aktivnich dobropisu k fakture nesmi prekrocit
+     jeji hrubou castku. Dva partialy po 800 na fakture 1000 = kredit 1600,
+     prebytek 600 aging tise vynuluje a nikdo se nedozvi (core review #9).
+     invoices je optional - bez nej se validace preskoci (zpetna kompatibilita
+     calleru), UI ji vzdy predava. */
+  if (Array.isArray(invoices)) {
+    const credited = creditNotesTotalFor(invoice, invoices);
+    const creditable = Math.round((castkaFaktury - credited) * 100) / 100;
+    if (amt > creditable + 0.009) return null;
+  }
   const rounded = Math.round(amt * 100) / 100;
   return withNegativeCzk({
     klient: invoice.klient || (invoice.data && invoice.data.klient) || "",

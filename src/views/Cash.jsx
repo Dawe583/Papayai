@@ -1456,6 +1456,16 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   const vytvoritDobropis = async (invoice) => {
     if (!invoice || !invoice.id) return;
     const nazev = popisFaktury(invoice);
+    /* Full credit = zaporna kopie HRUBE castky. Kdyz uz existuji castecne
+       dobropisy, soucet by presahl fakturu (partial 400 + full 1000 na
+       fakture 1000 = 1400) - stejny invariant jako u partial retezce.
+       Zbytek se ma dobrypec pres partial workflow. */
+    const grossF = Math.abs(castka(invoice));
+    const alreadyCredited = Math.round((grossF - invoiceEffectiveAmount(invoice, invoices)) * 100) / 100;
+    if (alreadyCredited > 0.009) {
+      notify("This invoice already has partial credit notes (" + alreadyCredited + "). Use a partial credit for the remaining balance instead.", "error");
+      return;
+    }
     const ok = typeof window !== "undefined" && typeof window.confirm === "function"
       ? window.confirm("Create a credit note for " + nazev + "? A negative copy will be issued with a DOB number.")
       : true;
@@ -1493,13 +1503,22 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     if (!invoice || !invoice.id) return;
     const nazev = popisFaktury(invoice);
     const max = Math.abs(castka(invoice));
+    /* Zbyvajici kreditovatelná castka: hruba minus existujici dobropisy.
+       Validace jen proti hrube castce umoznila retez partialu presahnout
+       fakturu - 2x 800 na 1000 = kredit 1600, prebytek tise zmizel
+       (core review #9). */
+    const creditable = Math.round(invoiceEffectiveAmount(invoice, invoices) * 100) / 100;
     const input = typeof window !== "undefined" && typeof window.prompt === "function"
-      ? window.prompt("Credit amount for " + nazev + " (less than " + max + "):", "")
+      ? window.prompt("Credit amount for " + nazev + " (up to " + creditable + " remaining):", "")
       : null;
     if (input === null || input === false) return;
     const amount = Number(String(input).replace(/\s/g, "").replace(",", "."));
     if (!Number.isFinite(amount) || amount <= 0 || amount >= max) {
       notify("Amount must be greater than 0 and less than the invoice total. Use credit note for a full credit.", "error");
+      return;
+    }
+    if (amount > creditable + 0.009) {
+      notify("Amount exceeds the remaining creditable balance of " + creditable + " - existing credit notes already cover the rest.", "error");
       return;
     }
     const sb = userId ? getSupabase() : null;
@@ -1515,6 +1534,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       cislo,
       today: localDate(),
       reason: "Partial credit issued from Cash view",
+      invoices,
     });
     if (!payload) {
       notify("Partial credit could not be created for this invoice.", "error");

@@ -2113,3 +2113,18 @@ test("partialCreditNote: FX kurz prezije a castkaCzk je zaporne prepocitana", ()
   assert.equal(partialCzk.data.castkaCzk, undefined);
   assert.equal(partialCzk.castka, -300);
 });
+
+test("partialCreditNote: retezec partialu nesmi prekrocit efektivni castku faktury", () => {
+  /* Core review #9: faktura 1000, partial 800 + dalsi partial 800 = kredit
+     1600, prebytek 600 aging tise vynuluje. Druhy musi byt zamitnut. */
+  const inv = { id: "i1", cislo: "FA-1", castka: 1000, klient: "c1" };
+  const cn1 = { id: "cn1", castka: -800, data: { creditNoteFor: "i1", partialCredit: true } };
+  const second = partialCreditNote(inv, 800, { cislo: "DOB-2", today: "2026-12-01", invoices: [inv, cn1] });
+  assert.equal(second, null);
+  /* Zbyvajici kredit 200 projde. */
+  const fits = partialCreditNote(inv, 200, { cislo: "DOB-2", today: "2026-12-01", invoices: [inv, cn1] });
+  assert.ok(fits && fits.castka === -200);
+  /* Bez invoices parametru zpetna kompatibilita - validace se preskoci. */
+  const legacy = partialCreditNote(inv, 800, { cislo: "DOB-2", today: "2026-12-01" });
+  assert.ok(legacy && legacy.castka === -800);
+});
