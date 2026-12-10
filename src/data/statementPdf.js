@@ -4,6 +4,7 @@
    proto bez QR platby. Jedna stranka A4, rows se pri preteceni zkrati. */
 
 import {
+  PDF_ACCENT_RGB,
   PAGE_W,
   PAGE_H,
   assembleSinglePagePdf,
@@ -77,13 +78,17 @@ function buildContentStream({ client, rows, profile }) {
   const ops = [];
   /* pozice se pocitaji odspodu stranky; y roste nahoru. */
   const { line, lineRight, hline } = makeContentHelpers(ops);
+  const setAccent = () => ops.push(PDF_ACCENT_RGB + " rg " + PDF_ACCENT_RGB + " RG");
+  const setBody = () => ops.push("0 0 0 rg 0 0 0 RG");
 
   let y = PAGE_H - MARGIN;
 
   /* Hlavicka. */
+  setAccent();
   line(MARGIN, y, 20, "Výpis pohybů / Statement", "F2");
   y -= 16;
   line(MARGIN, y, 9, "Evidence faktur a uhrad klienta - není platební ani daňový doklad");
+  setBody();
   y -= 24;
 
   /* Dodavatel / klient ve dvou sloupcich. */
@@ -91,7 +96,9 @@ function buildContentStream({ client, rows, profile }) {
   const blockStart = y;
   const party = (x, label, lines) => {
     let yy = blockStart;
+    setAccent();
     line(x, yy, 9, label, "F2");
+    setBody();
     yy -= 14;
     for (const l of lines) {
       if (!l) continue;
@@ -113,7 +120,9 @@ function buildContentStream({ client, rows, profile }) {
   ]);
   y = Math.min(supplierEnd, clientEnd) - 12;
 
+  setAccent();
   hline(MARGIN, PAGE_W - MARGIN, y);
+  setBody();
   y -= 18;
 
   /* Obdobi vypisu z min/max data pohybu. */
@@ -176,9 +185,14 @@ function buildContentStream({ client, rows, profile }) {
   y -= 14;
   line(MARGIN, y, 10, "Úhrady celkem");
   lineRight(xBalance, y, 10, formatPdfAmount(paymentSum) + " CZK");
-  y -= 18;
-  line(MARGIN, y, 11, "Konečný zůstatek", "F2");
-  lineRight(xBalance, y, 11, formatPdfAmount(balance) + " CZK", "F2");
+  /* Accent cara nad zustatkem: 22pt mezera, cara 13pt nad baseline zustatku
+     - musi vycist descenders radku uhrad i cap-height zustatku. */
+  y -= 22;
+  setAccent();
+  hline(MARGIN, xBalance, y + 13);
+  setBody();
+  line(MARGIN, y, 13, "Konečný zůstatek", "F2");
+  lineRight(xBalance, y, 13, formatPdfAmount(balance) + " CZK", "F2");
 
   /* Paticka. */
   line(MARGIN, 72, 8, "Vygenerováno aplikací Papayai");
