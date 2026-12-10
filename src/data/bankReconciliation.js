@@ -267,20 +267,46 @@ export function suggestInvoiceMatch(payment, invoices = []) {
   if (!payment || payment.smazano) return null;
   const castkaNum = Math.abs(Number(payment.castka) || 0);
   if (!castkaNum) return null;
-  const vs = String((payment.data && (payment.data.vs || payment.data.variabilniSymbol)) || "").replace(/\D/g, "");
-  let amountHit = null;
-  for (const inv of invoices || []) {
+  /* VS normalizace: jen cislice, leading zeros stripnuty - banka v VS ignoruje
+     formatovani i nuly zleva. Prazdny vysledek = VS nepouzitelny. */
+  const vs = String((payment.data && (payment.data.vs || payment.data.variabilniSymbol)) || "")
+    .replace(/\D/g, "").replace(/^0+/, "");
+  /* Konzervativni pravidla (core review high #5):
+     - VS shoda jen EXACT digit-normalized rovnost. Suffix/prefix endsWith delal
+       z VS "1" silnou shodu na fakturu "2026/101" - false positive se pak
+       automaticky aplikoval v importu.
+     - Vice kandidatu se stejnou normalizovanou hodnotou ("2026/001" vs
+       "2026-001") = nejednoznacnost, zadny navrh - drive se vratil prvni
+       jako strong a import ho auto-aplikoval.
+     - Amount-only navrh jen pri JEDINEM kandidatovi; dve faktury se stejnou
+       castkou jsou nerozlisitelne a nahoda je beznejsi nez shoda.
+     - Dobropisy se vynechavaji - nejsou pohledavka; castka se porovnava
+       proti effective zbytku po dobropisech. */
+  const allInvoices = Array.isArray(invoices) ? invoices : [];
+  const amountCandidates = [];
+  const vsCandidates = [];
+  for (const inv of allInvoices) {
     if (!inv || inv.smazano || inv.zaplaceno) continue;
-    const invAmount = Math.abs(Number(inv.castka) || 0);
-    if (!invAmount || Math.abs(invAmount - castkaNum) > 0.01) continue;
-    /* VS shoda: cislo faktury bez lomitek/pomlcek oproti bankovnimu VS. */
-    const cisloVs = String(inv.cislo || "").replace(/\D/g, "");
-    if (vs && cisloVs && (vs === cisloVs || vs.endsWith(cisloVs) || cisloVs.endsWith(vs))) {
-      return { invoiceId: inv.id, reason: "amount+vs" };
+    if (isCreditNote(inv)) continue;
+    const gross = Math.abs(Number(inv.castka) || 0);
+    if (!gross) continue;
+    const effective = Math.max(0, Math.round((gross - creditNotesTotalFor(inv, allInvoices)) * 100) / 100);
+    if (!(effective > 0.009)) continue;
+    if (Math.abs(effective - castkaNum) > 0.01) continue;
+    amountCandidates.push(inv);
+    const cisloVs = String(inv.cislo || "").replace(/\D/g, "").replace(/^0+/, "");
+    if (vs && cisloVs && vs === cisloVs) {
+      vsCandidates.push(inv);
     }
-    if (!amountHit) amountHit = { invoiceId: inv.id, reason: "amount" };
   }
-  return amountHit;
+  if (vsCandidates.length === 1) {
+    return { invoiceId: vsCandidates[0].id, reason: "amount+vs" };
+  }
+  /* Vice VS kandidatu = nejednoznacnost; amount-only jen jediny kandidat. */
+  if (vsCandidates.length === 0 && amountCandidates.length === 1) {
+    return { invoiceId: amountCandidates[0].id, reason: "amount" };
+  }
+  return null;
 }
 
 

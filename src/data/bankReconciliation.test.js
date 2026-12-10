@@ -391,3 +391,39 @@ test("matchImportedPayments: plny dobropis - zadny kandidat ani na zaporny dokla
   );
   assert.equal(res.candidates.length, 0);
 });
+
+test("suggestInvoiceMatch: nejednoznacny VS (2026/001 vs 2026-001) nenavrhuje nic", () => {
+  /* Core review high #5: dve faktury normalizujici na stejne cislice -
+     drive se vratil prvni jako strong a import ho automaticky aplikoval. */
+  const inv1 = { id: "a", cislo: "2026/001", castka: 1000 };
+  const inv2 = { id: "b", cislo: "2026-001", castka: 1000 };
+  const hit = suggestInvoiceMatch({ castka: 1000, data: { vs: "2026001" } }, [inv1, inv2]);
+  assert.equal(hit, null);
+});
+
+test("suggestInvoiceMatch: suffix VS nejsou silna shoda, exact ano", () => {
+  /* VS "1" drive pres endsWith silne sedel na 2026/101 - false positive
+     s auto-aplikaci. Exact digit-normalized unikatni shoda zustava strong. */
+  const inv = { id: "c", cislo: "2026/101", castka: 500 };
+  const weak = suggestInvoiceMatch({ castka: 500, data: { vs: "1" } }, [inv]);
+  assert.ok(!weak || weak.reason !== "amount+vs", "suffix VS nesmi byt strong");
+  const exact = suggestInvoiceMatch({ castka: 500, data: { vs: "2026101" } }, [inv]);
+  assert.equal(exact && exact.reason, "amount+vs");
+});
+
+test("suggestInvoiceMatch: amount-only jen pri jedinem kandidatovi", () => {
+  const inv1 = { id: "a", cislo: "FA-1", castka: 1000 };
+  const inv2 = { id: "b", cislo: "FA-2", castka: 1000 };
+  assert.equal(suggestInvoiceMatch({ castka: 1000, data: {} }, [inv1, inv2]), null);
+  const single = suggestInvoiceMatch({ castka: 1000, data: {} }, [inv1]);
+  assert.equal(single && single.reason, "amount");
+});
+
+test("suggestInvoiceMatch: dobropis neni kandidat, castka proti effective zbytku", () => {
+  const inv = { id: "a", cislo: "FA-1", castka: 1000 };
+  const cn = { id: "cn", castka: -400, data: { creditNoteFor: "a" } };
+  /* Po dobropisu 400 je splatnych 600 - platba 600 sedi, 1000 ne. */
+  const hit = suggestInvoiceMatch({ castka: 600, data: {} }, [inv, cn]);
+  assert.ok(hit && hit.invoiceId === "a");
+  assert.equal(suggestInvoiceMatch({ castka: 1000, data: {} }, [inv, cn]), null);
+});
