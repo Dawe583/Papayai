@@ -264,10 +264,13 @@ export function simulateRunwayScenarios(options = {}) {
   };
 }
 
-/* Sestavi serazeny seznam akcnich upozorneni ze zivych dat aplikace. */
-export function buildAttentionFeed(input = {}) {
+/* Sestavi serazeny seznam akcnich upozorneni ze zivych dat aplikace.
+   Volitelny druhy argument options - zatim jen { today } pro deterministicke
+   testy; ma prednost pred input.today. Produkcni volani bez nej bezi dal. */
+export function buildAttentionFeed(input = {}, options = {}) {
   const opts = input && typeof input === "object" ? input : {};
-  const todayStr = parseUtcDate(opts.today) ? String(opts.today).slice(0, 10) : localDate();
+  const todayRaw = (options && typeof options === "object" && options.today) || opts.today;
+  const todayStr = parseUtcDate(todayRaw) ? String(todayRaw).slice(0, 10) : localDate();
   const items = [];
 
   /* 1. Prosle terminy, terminy dnes a blizici se terminy (okno 7 dni -

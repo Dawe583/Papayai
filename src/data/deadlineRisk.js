@@ -71,7 +71,7 @@ export function deadlineRiskScore(deadline, job, sessions, options = {}) {
 
   const worked = hoursOf(sessionsOf(job, sessions));
   const remainingHours = Math.max(0, Math.round((estimated - worked) * 100) / 100);
-  const today = options.today instanceof Date ? options.today : new Date();
+  const today = options.today instanceof Date ? options.today : parseDay(options.today) || new Date();
   const days = workdaysUntil(dueRaw, today);
   /* Konzervativni default 4h/den - freelancer ma vedlejsi aktivity
      (administrativa, akvizice), celych 8h billable nikdy neudrzi. */

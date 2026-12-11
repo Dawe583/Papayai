@@ -105,9 +105,17 @@ export function focusScore(data) {
    options.today umoznuje injekci data pro deterministicke testy. */
 export function strainScore(data, options = {}) {
   const payments = aktivni(data && data.payments);
-  const dnesRaw = options.today instanceof Date ? options.today : new Date();
+  /* String ISO "YYYY-MM-DD" se bere primo - new Date(str) je UTC ponoc
+     a lokalni komponenty by v zapornych offsetech posunuly den zpet. */
   const dnesStr =
-    dnesRaw.getFullYear() + "-" + String(dnesRaw.getMonth() + 1).padStart(2, "0") + "-" + String(dnesRaw.getDate()).padStart(2, "0");
+    typeof options.today === "string" && Number.isFinite(Date.parse(String(options.today).slice(0, 10) + "T00:00:00"))
+      ? String(options.today).slice(0, 10)
+      : (() => {
+          const dnesRaw = options.today instanceof Date ? options.today : new Date();
+          return (
+            dnesRaw.getFullYear() + "-" + String(dnesRaw.getMonth() + 1).padStart(2, "0") + "-" + String(dnesRaw.getDate()).padStart(2, "0")
+          );
+        })();
   const msDne = Date.parse(dnesStr + "T00:00:00");
   if (!Number.isFinite(msDne)) return null;
   const msOknoStart = msDne - 29 * 86400000;

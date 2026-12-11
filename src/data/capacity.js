@@ -41,7 +41,7 @@ function estimatedHoursOf(job) {
    starsi poloviny osmitydenniho okna s 10% prahem). */
 export function weeklyCapacityAnalysis(jobs, options = {}) {
   const list = Array.isArray(jobs) ? jobs : [];
-  const now = options.now instanceof Date ? options.now : new Date();
+  const now = options.now instanceof Date ? options.now : (typeof options.now === "string" && Number.isFinite(Date.parse(options.now)) ? new Date(options.now) : new Date());
   const nowMs = now.getTime();
   const windowStart = nowMs - WINDOW_WEEKS * MS_PER_WEEK;
 
