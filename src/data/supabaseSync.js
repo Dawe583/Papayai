@@ -1055,42 +1055,59 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
         zmeneno: isoOrNull(item.record && item.record.zmeneno),
       };
       try {
-        /* LWW arbitrace tombstonu (core review critical #1): bez podminky
-           zmeneno prestempluje starsi pozde doruceny tombstone novejsi
-           editaci z jineho zarizeni. Podmineny update vyhraje jen nad
-           starsi serverovou verzi; 0 radku znamena bud neexistujici radek
-           (tombstone efektivne splnen) nebo novejsi server (LWW server
-           vyhrava - drop je korektni). Obe vetve jsou semanticky hotove,
-           takze se ackuje bez dalsich dotazu. Radek se zmeneno NULL je
-           legacy pre-migracni - pro nej zkusime rozhodnout selectem. */
-        let query = supabaseClient.from(table).update(tombstone).eq("id", item.id);
-        if (tombstone.zmeneno) {
-          query = query.lt("zmeneno", tombstone.zmeneno);
-        }
-        const { data: updated, error } = await query.select("id");
-        if (error) {
-          errors.push(table + ": " + (error.message || "remove failed"));
-          /* Stejny poison cap jako writes: trvale vadny remove (napr. FK
-             restrict) by se jinak retryoval donekonecna (review high #4). */
-          remaining.push(markAttemptFailure(item, nowMs));
-          continue;
-        }
-        if (tombstone.zmeneno && Array.isArray(updated) && updated.length === 0) {
-          /* Mozna legacy radek s NULL zmeneno - ten podmineny update nikdy
-             netrefi. Overit selectem; NULL zmeneno = nejstarsi mozna verze,
-             tombstone vyhrava unconditional updatem. */
+        /* LWW arbitrace tombstonu - atomicka bez probe-race (review H2/M3):
+           podmineny update nese vzdy predikat zmeneno < nase, takze vyhraje
+           jen nad serverovou verzi, ktera je pri zapisu stale starsi. Probe
+           slouzi jen k rozhodnuti, ne k unconditional overwrite: winnable
+           stav se zapise zase podminenym updatem v dalsi runde. Probe error
+           je neznamy stav - polozka zustava ve fronte, NIKDY se neackuje
+           (tichy ack by ztratil delete navzdy). */
+        const z = tombstone.zmeneno;
+        if (!z) {
+          /* Legacy tombstone bez zmeneno (fronta pred era univerzalniho
+             stampovani): kauzalita je neznama, konzervativne vyhrava server.
+             Radek neexistuje -> tombstone splnen; existuje -> drop a radek
+             se stahne zpet pri pullu (uzivatel muze smazat znovu). Nikdy
+             nepodmineny zapis - prestemploval by novejsi serverovou verzi. */
           const probe = await supabaseClient.from(table).select("id,zmeneno").eq("id", item.id);
-          const rows = probe && Array.isArray(probe.data) ? probe.data : [];
-          if (!probe.error && rows.length > 0 && !rows[0].zmeneno) {
-            const force = await supabaseClient.from(table).update(tombstone).eq("id", item.id);
-            if (force.error) {
-              errors.push(table + ": " + (force.error.message || "remove failed"));
-              remaining.push(markAttemptFailure(item, nowMs));
-              continue;
-            }
+          if (probe.error) {
+            errors.push(table + ": " + (probe.error.message || "probe failed"));
+            remaining.push(markAttemptFailure(item, nowMs));
+            continue;
           }
-          /* Jinak: radek neexistuje (tombstone splnen) nebo server novejsi
-             (LWW drop) - obe korektni bez dalsi prace. */
+          /* absent i present jsou semanticky hotove (splnen / konzervativni drop) */
+        } else {
+          let resolved = false;
+          let lastError = null;
+          for (let round = 0; round < 3 && !resolved; round += 1) {
+            const cond = await supabaseClient
+              .from(table).update(tombstone).eq("id", item.id).lt("zmeneno", z).select("id");
+            if (cond.error) { lastError = cond.error; break; }
+            if (Array.isArray(cond.data) && cond.data.length > 0) { resolved = true; break; }
+            /* 0 radku: neexistuje (splneno), server novejsi (drop) nebo NULL
+               legacy / probe-race. Probe rozhodne - ale zapis je vzdy zase
+               jen podmineny, takze zadny race nemuze prepsat novejsi stav. */
+            const probe = await supabaseClient.from(table).select("id,zmeneno").eq("id", item.id);
+            if (probe.error) { lastError = probe.error; break; }
+            const rows = probe && Array.isArray(probe.data) ? probe.data : [];
+            if (rows.length === 0) { resolved = true; break; } /* radek pryc - tombstone splnen */
+            const serverMs = rows[0] && rows[0].zmeneno ? Date.parse(rows[0].zmeneno) : NaN;
+            const ourMs = Date.parse(z);
+            if (!Number.isFinite(serverMs) || !Number.isFinite(ourMs) || serverMs >= ourMs) {
+              /* Server novejsi/shodny nebo NULL-neparsovatelny: LWW drop
+                 (shoda = retry tehoz zapisu). NULL zmeneno je jen pre-migracni
+                 relikt - pro nej konzervativne server vitezi take. */
+              resolved = true;
+              break;
+            }
+            /* Server prokazatelne starsi: dalsi runda zkusí podmineny update
+               znovu - atomicky guard prepsany soubeznym zapisem nikdy nevyhraje. */
+          }
+          if (!resolved) {
+            errors.push(table + ": " + ((lastError && lastError.message) || "tombstone arbitration unstable"));
+            remaining.push(markAttemptFailure(item, nowMs));
+            continue;
+          }
         }
         flushedCount += 1;
       } catch (err) {
@@ -1117,53 +1134,98 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
          tehoz create po castecnem uspechu je upsert identickych dat.
          Zapis bez zmeneno (legacy fronta) arbitraci nejde - unconditional
          fallback se zachova. */
-      const creates = writes.filter((item) => item.op === "create");
-      const updates = writes.filter((item) => item.op !== "create");
+      /* H1 (review): retry create (attempts > 0) NESMI zustat davkovy upsert -
+         prvni pokus se mohl na serveru commitnout navzdory klientovi vracene
+         chybe a mezitim ho jine zarizeni legitimne upravilo; nepodmineny retry
+         by novou verzi prepsal starym snapshotem. Retried creates proto jedou
+         stejnou CAS arbitraci jako updates. */
+      const creates = writes.filter((item) => item.op === "create" && !(Number(item.attempts) > 0));
+      const updates = writes.filter((item) => item.op !== "create" || Number(item.attempts) > 0);
 
-      /* Per-row CAS zapis pro updates. Vraci true = vyreseno (written/drop),
-         false = chyba, polozka zustava ve fronte. */
+      /* Per-row CAS zapis. Protokol atomicky bez probe-race (review H2):
+         podmineny update nese VZDY predikat zmeneno < nase - probe slouzi jen
+         k rozhodovani, zapis po nem je zase podmineny, takze soubezna novejsi
+         zmena nemuze byt nikdy prepsana. Insert-first fast path pro polozky
+         s expectAbsent hintem (backfill absent radky - 1 roundtrip, M7). */
       const writeRowCas = async (item) => {
         const row = toDbRow(col, item.record, { knownIds: augmentedKnown });
         const z = row && row.zmeneno;
+        const idstr = String(item.id);
+
+        const tryInsert = async () => {
+          const ins = await supabaseClient.from(table).insert(row);
+          if (!ins.error) return { ok: true };
+          if (String((ins.error && ins.error.code) || "") !== "23505") return { error: ins.error };
+          return null; /* konflikt - radek existuje, arbitrovat */
+        };
+        const tryCond = async () => {
+          const cond = await supabaseClient
+            .from(table).update(row).eq("id", item.id).lt("zmeneno", z).select("id");
+          if (cond.error) return { error: cond.error };
+          if (Array.isArray(cond.data) && cond.data.length > 0) return { ok: true };
+          return null; /* miss */
+        };
+        const probeRow = async () => {
+          const probe = await supabaseClient.from(table).select("id,zmeneno").eq("id", item.id);
+          if (probe.error) return { error: probe.error };
+          const rows = probe && Array.isArray(probe.data) ? probe.data : [];
+          if (rows.length === 0) return { absent: true };
+          const sz = rows[0] && rows[0].zmeneno;
+          return { serverMs: sz ? Date.parse(sz) : NaN };
+        };
+
         if (!z) {
-          const legacy = await supabaseClient.from(table).upsert([row], { onConflict: "id" });
-          return legacy.error ? { error: legacy.error } : { ok: true };
-        }
-        const cond = await supabaseClient
-          .from(table).update(row).eq("id", item.id).lt("zmeneno", z).select("id");
-        if (cond.error) return { error: cond.error };
-        if (Array.isArray(cond.data) && cond.data.length > 0) return { ok: true };
-        /* 0 radku: zkus insert - neexistujici radek vyhravame primo. */
-        const ins = await supabaseClient.from(table).insert(row);
-        if (!ins.error) return { ok: true };
-        if (ins.error && String(ins.error.code || "") !== "23505") return { error: ins.error };
-        /* Konflikt: server radku ma. Arbitrace podle zmeneno. */
-        const probe = await supabaseClient.from(table).select("id,zmeneno").eq("id", item.id);
-        if (probe.error) return { error: probe.error };
-        const probeRows = probe && Array.isArray(probe.data) ? probe.data : [];
-        if (probeRows.length === 0) {
-          /* Radek mezitim zmizel (zavod) - insert zkusime znovu pri pristim
-             flushi; aktualne neresitelne bez ztraty casu. */
-          return { error: { message: "row vanished during arbitration" } };
-        }
-        const serverZ = probeRows[0] && probeRows[0].zmeneno;
-        /* Numericke porovnani timestampu, NE stringove: PostgREST vraci
-           timestamptz jako ISO s +00:00 a variabilni presnosti, klient nese
-           .000Z - lexicke porovnani by na hranici formatu mohlo rozhodnout
-           spatne. Nevalidni serverZ (null/legacy) = nejstarsi mozna verze,
-           vyhravame unconditional updatem. */
-        const serverMs = serverZ ? Date.parse(serverZ) : NaN;
-        const ourMs = Date.parse(z);
-        if (Number.isFinite(serverMs) && Number.isFinite(ourMs) && serverMs >= ourMs) {
-          /* Server novejsi nebo shodny: LWW drop - korektni vysledek, ack.
-             Shodne zmeneno = retry tehoz zapisu, server uz data ma. */
+          /* Legacy write bez zmeneno (fronta pred era stampovani): kauzalita
+             neznama, konzervativne vyhrava server - absent insertujeme,
+             existujici radek dropujeme a serverova verze se stahne pri pullu.
+             Nikdy nepodmineny zapis (review M4). */
+          const p = await probeRow();
+          if (p.error) return { error: p.error };
+          if (p.absent) {
+            const ins = await supabaseClient.from(table).insert(row);
+            return ins.error ? { error: ins.error } : { ok: true };
+          }
           return { ok: true, dropped: true };
         }
-        /* Server starsi nebo NULL (legacy): unconditional update. Race
-           reziduum mezi probem a zapisem je mikrosekundove a LWW-konformni
-           ve prospech novejsiho zmeneno. */
-        const force = await supabaseClient.from(table).update(row).eq("id", item.id);
-        return force.error ? { error: force.error } : { ok: true };
+
+        const ourMs = Date.parse(z);
+        let insertTried = false;
+
+        /* M7 fast path: backfill absent radky (expectAbsent hint z
+           planBackfillEntries) zkusi insert rovnou - happy path 1 roundtrip
+           misto 2-3. Spatny hint je bezpecny: konflikt padne do arbitrace. */
+        if (item.expectAbsent === true) {
+          const first = await tryInsert();
+          if (first) return first;
+          insertTried = true;
+        }
+
+        for (let round = 0; round < 3; round += 1) {
+          const c = await tryCond();
+          if (c) return c;
+          if (!insertTried) {
+            const i = await tryInsert();
+            if (i) return i;
+            insertTried = true;
+          }
+          /* Radek existuje se zmeneno >= nase nebo NULL - probe rozhodne. */
+          const p = await probeRow();
+          if (p.error) return { error: p.error };
+          if (p.absent) {
+            /* Zavod: radek mezitim zmizel - insert zopakujeme v dalsi runde. */
+            insertTried = false;
+            continue;
+          }
+          if (!Number.isFinite(p.serverMs) || !Number.isFinite(ourMs) || p.serverMs >= ourMs) {
+            /* Server novejsi/shodny: LWW drop - korektni vysledek, ack.
+               NULL/neparsovatelny server zmeneno = pre-migracni relikt,
+               konzervativne server vitezi (drop). */
+            return { ok: true, dropped: true };
+          }
+          /* Server prokazatelne starsi: dalsi runda - podmineny update znovu,
+             atomicky guard nicim neskodi ani pri soubeznem zapisu. */
+        }
+        return { error: { message: "write arbitration unstable" } };
       };
 
       for (const item of updates) {
@@ -1446,7 +1508,11 @@ export function planBackfillEntries(mergedState, pulledCollections, outboxEntrie
       const rowKey = key + ":" + rowId;
       if (serverIds.has(rowId) || queuedKeys.has(rowKey)) continue;
       queuedKeys.add(rowKey);
-      entries.push({ collection: key, id: rowId, op: "update", record: row });
+      /* expectAbsent: radek je v pull-snapshotu serveru prokazatelne absent,
+         takze flush zkusí insert rovnou (1 roundtrip misto 2-3, review M7).
+         Hint je jen optimalizace - zastaraly/spatny hint skonci v insert
+           konfliktu a bezpecne padne do CAS arbitrace. */
+      entries.push({ collection: key, id: rowId, op: "update", record: row, expectAbsent: true });
     }
   }
   return entries;

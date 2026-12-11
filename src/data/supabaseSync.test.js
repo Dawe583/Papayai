@@ -826,11 +826,16 @@ test("flushOutbox: remove+update mix v jedne kolekci - remove update, create ups
         };
         return query;
       },
+      /* Probe pro legacy tombstone cestu: server radky nema (prazdny stav). */
+      select: () => ({ eq: async () => ({ data: [], error: null }) }),
     }),
   };
   let box = [];
+  /* Moderni removes vzdy nesou zmeneno (records.js stampuje pri kazde
+     mutaci) - fixture bez zmeneno by sla legacy konzervativni cestou,
+     ktera probe-only nikdy nepise tombstone primo. */
   box = enqueueOutbox(box, {
-    collection: "notes", id: "n-del", op: "remove", record: { id: "n-del", smazano: true },
+    collection: "notes", id: "n-del", op: "remove", record: { id: "n-del", smazano: true, zmeneno: "2026-01-01T10:00:00.000Z" },
   });
   box = enqueueOutbox(box, {
     collection: "notes", id: "n-new", op: "create", record: { id: "n-new", text: "nova" },
@@ -1236,10 +1241,24 @@ test("withOutboxLock: bez Web Locks spusti task primo a vrati jeho vysledek", as
 
 test("flushOutbox: polozka v backoffu se neodesle, zustane ve fronte a vraci reason backoff", async () => {
   const storage = memoryStorage();
-  let upserts = 0;
+  let writes = 0;
+  /* Retried create (attempts > 0) jde CAS cestou, ne davkovym upsertem
+     (review H1) - mock proto pokryva update/insert/select chain. */
   const client = {
     auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
-    from: () => ({ upsert: async () => { upserts += 1; return { error: null }; } }),
+    from: () => ({
+      upsert: async () => { writes += 1; return { error: null }; },
+      insert: async () => { writes += 1; return { error: null }; },
+      update: () => {
+        const query = {
+          eq: () => query,
+          lt: () => query,
+          select: async () => { writes += 1; return { data: [{ id: "n-1" }], error: null }; },
+        };
+        return query;
+      },
+      select: () => ({ eq: async () => ({ data: [], error: null }) }),
+    }),
   };
   const queue = enqueueOutbox([], {
     collection: "notes", id: "n-1", op: "create", record: { id: "n-1", text: "x" },
@@ -1253,14 +1272,14 @@ test("flushOutbox: polozka v backoffu se neodesle, zustane ve fronte a vraci rea
   assert.equal(res.reason, "backoff");
   assert.equal(res.flushedCount, 0);
   assert.equal(res.remaining.length, 1);
-  assert.equal(upserts, 0);
+  assert.equal(writes, 0);
   assert.equal(readOutbox(storage).length, 1, "backoff polozka se z fronty neodstrani");
 
   const forced = await flushOutbox(client, queue, {
     storage, expectedUserId: "u-1", now: new Date("2026-01-01T00:00:00Z"), force: true,
   });
   assert.equal(forced.ok, true, "manualni sync backoff obchazi");
-  assert.equal(upserts, 1);
+  assert.equal(writes, 1);
   assert.deepEqual(readOutbox(storage), []);
 });
 
@@ -1475,24 +1494,38 @@ test("flushOutbox: mutace behem flushe se stejnym queuedAt se nezahodi (opId)", 
   const sharedNow = new Date("2026-12-01T10:00:00.000Z");
 
   /* M1: prvni mutace, ta pujde do flushe. */
+  /* zmeneno v recordu - moderni mutace ho maji vzdy; bez nej by sla
+     legacy probe-only cestou a test by netestoval ack mechaniku. */
   let box = enqueueOutbox([], {
     collection: "payments", id: "p-1", op: "update",
-    record: { id: "p-1", castka: 100 },
+    record: { id: "p-1", castka: 100, zmeneno: "2026-12-01T09:00:00.000Z" },
   }, sharedNow);
   writeOutbox(box, storage);
   const snapshot = readOutbox(storage);
 
   let resolveUpsert;
   const gate = new Promise((resolve) => { resolveUpsert = resolve; });
+  /* CAS chain: gate blokuje podmineny update - v te chvili flush spi
+     uvnitr zapisu a mutace M2 se zapise do fronty za nim. */
   const mockSupabase = {
     auth: {
       getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }),
     },
     from: () => ({
-      upsert: async () => {
-        await gate;
-        return { error: null };
+      upsert: async () => ({ error: null }),
+      insert: async () => ({ error: null }),
+      update: () => {
+        const query = {
+          eq: () => query,
+          lt: () => query,
+          select: async () => {
+            await gate;
+            return { data: [{ id: "p-1" }], error: null };
+          },
+        };
+        return query;
       },
+      select: () => ({ eq: async () => ({ data: [], error: null }) }),
     }),
   };
 
@@ -1503,7 +1536,7 @@ test("flushOutbox: mutace behem flushe se stejnym queuedAt se nezahodi (opId)", 
   const currentBox = readOutbox(storage);
   const nextBox = enqueueOutbox(currentBox, {
     collection: "payments", id: "p-1", op: "update",
-    record: { id: "p-1", castka: 200 },
+    record: { id: "p-1", castka: 200, zmeneno: "2026-12-01T09:30:00.000Z" },
   }, sharedNow);
   writeOutbox(nextBox, storage);
 

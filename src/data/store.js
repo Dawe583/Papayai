@@ -327,8 +327,9 @@ export function StoreProvider({ children }) {
          unauthenticated bail na puvodnich mistech. */
       const preflightUser = await currentUser();
       if (!preflightUser && !configured) return { ok: false, reason: "unconfigured" };
-      const client = preflightUser ? await getSupabaseAsync() : null;
-      if (preflightUser && !client) return { ok: false, reason: "unconfigured" };
+      /* Klient se resolvuje az v tele z authoritative user objektu - preflight
+         je jen levny bail pro guesty. Sign-in mezi preflightem a telem by jinak
+         bezel s null klientem (review low #8). */
       if (syncInFlight.current) {
         if ((scopeUserId.current ?? null) !== syncUserId.current) syncRequested.current = true;
         return { ok: false, reason: "busy" };
@@ -366,6 +367,9 @@ export function StoreProvider({ children }) {
           if (!silent) notify("Sign in to sync with Supabase.", "info");
           return { ok: false, reason: "unauthenticated" };
         }
+
+        const client = await getSupabaseAsync();
+        if (!client) return { ok: false, reason: "unconfigured" };
 
         /* Cross-tab lock: dva taby nesmi flushovat stejnou frontu soubezne
            (create commit az po tombstone by vzkrisil smazany radek).
@@ -638,11 +642,29 @@ export function StoreProvider({ children }) {
     };
     const onOffline = () => setOnline(false);
 
+    /* Cross-tab sign-in: supabase persistuje session do localStorage pod
+       klicem sb-<ref>-auth-token. storage event striela jen v ostatnich
+       tabech, takze guest tab pozna prihlaseni z jineho tabu bez reloadu
+       (review medium #5). Resset se resolvuje pres standardni evidence gate
+       - zadny zapis, jen cteni. */
+    const onStorage = (event) => {
+      if (!active || !event.key) return;
+      if (!/-auth-token$/.test(event.key) || !event.newValue) return;
+      currentUser().then((u) => {
+        if (!active || !u) return;
+        activateScope(u).then(() => {
+          if (active) syncNow({ silent: true });
+        });
+      });
+    };
+
     window.addEventListener("online", onOnline);
     window.addEventListener("offline", onOffline);
+    window.addEventListener("storage", onStorage);
     return () => {
       active = false;
       unsubAuth();
+      window.removeEventListener("storage", onStorage);
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
     };

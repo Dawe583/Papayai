@@ -137,6 +137,16 @@ function resolveClientPromise() {
     }
     return client;
   });
+  /* Rejected promise se z cache vyhazuje - jinak by jeden offline import
+     zavrtal klienta az do reloadu (review medium #6). Zachyceni je vedlejsi
+     subscription: calleri porad dostavaji puvodni rejection. */
+  const cached = clientCachePromise;
+  cached.catch(() => {
+    if (clientCachePromise === cached) {
+      clientCacheKey = null;
+      clientCachePromise = null;
+    }
+  });
   return clientCachePromise;
 }
 
