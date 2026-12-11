@@ -2128,3 +2128,23 @@ test("partialCreditNote: retezec partialu nesmi prekrocit efektivni castku faktu
   const legacy = partialCreditNote(inv, 800, { cislo: "DOB-2", today: "2026-12-01" });
   assert.ok(legacy && legacy.castka === -800);
 });
+
+test("jobDepositInvoice: pozna zalohu pres data.deposit i ZAL radu, ignoruje smazane a cizi", () => {
+  const invoices = [
+    { id: "i1", zakazka: "j1", cislo: "2026/001", castka: 5000 },
+    { id: "i2", zakazka: "j1", cislo: "ZAL 2026/001", castka: 3000 },
+    { id: "i3", zakazka: "j2", cislo: "ZAL 2026/002", castka: 1000 },
+    { id: "i4", zakazka: "j1", cislo: "2026/003", castka: 2000, smazano: true, data: { deposit: true } },
+  ];
+  const hit = m.jobDepositInvoice("j1", invoices);
+  assert.equal(hit && hit.id, "i2");
+  assert.equal(m.jobDepositInvoice("j3", invoices), null);
+  assert.equal(m.jobDepositInvoice(null, invoices), null);
+  assert.equal(m.jobDepositInvoice("j1", []), null);
+  /* data.deposit priznak bez ZAL prefixu */
+  const flagged = [{ id: "i9", zakazka: "j9", cislo: "2026/010", data: { deposit: true } }];
+  assert.equal(m.jobDepositInvoice("j9", flagged).id, "i9");
+  /* smazana zaloha se nepočítá - reissue je legitimni */
+  const deleted = [{ id: "i5", zakazka: "j5", cislo: "ZAL 2026/005", smazano: true }];
+  assert.equal(m.jobDepositInvoice("j5", deleted), null);
+});

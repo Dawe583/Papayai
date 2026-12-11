@@ -701,6 +701,23 @@ export function finalInvoiceStatus(job, invoices = []) {
 }
 
 
+/* Zalohova faktura zakazky, ktera uz existuje a neni smazana. Poznavame ji
+   podle data.deposit priznaku nebo ZAL ciselne rady - stejne jako
+   finalInvoiceStatus. Slouzi jako gating proti duplicitam: dva nezaplacene
+   zalohove faktury k jedne zakazce nemaji legitimitni use case. */
+export function jobDepositInvoice(jobId, invoices = []) {
+  if (!jobId) return null;
+  for (const inv of Array.isArray(invoices) ? invoices : []) {
+    if (!inv || inv.smazano) continue;
+    if (inv.zakazka !== jobId) continue;
+    const isDeposit =
+      Boolean(inv.data && inv.data.deposit) ||
+      String(inv.cislo || "").startsWith("ZAL ");
+    if (isDeposit) return inv;
+  }
+  return null;
+}
+
 /* Dobropis (credit note): zaporna kopie faktury pro vraceni penez nebo
    snizeni rozsahu. Cesky pravni standard - dobropis ma vlastni ciselnou radu
    (DOB), zapornou castku a vazbu na puvodni fakturu. Bez nej freelancer
