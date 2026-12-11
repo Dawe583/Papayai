@@ -1644,3 +1644,212 @@ test("flushOutbox LWW: novejsi update vyhraje pres podmineny update a backfill i
   await flushOutbox(srv.client, box2, { storage, expectedUserId: "u-1" });
   assert.equal(srv.db.get("n-4") && srv.db.get("n-4").text, "backfill");
 });
+
+test("flushOutbox LWW H1: retry create po nejednoznacnem commitu nepreppise novejsi serverovou edici", async () => {
+  /* Scenar: create commitoval na serveru (nebo ne), ale klient nevidi odpoved
+     (network error po commitu). Mezitim jine zarizeni edituje. Retry create
+     s puvodnim snapshotem NESMI prepsat novejsi verzi - retried creates
+     proto jdou CAS cestou, ne davkovym upsertem. */
+  const srv = lwwMockServer({ "c-h1": { id: "c-h1", jmeno: "ServerEdit", zmeneno: "2026-12-10T10:00:00.000Z" } });
+  let box = enqueueOutbox([], {
+    collection: "clients", id: "c-h1", op: "create",
+    record: { id: "c-h1", jmeno: "Klient", zmeneno: "2026-12-01T10:00:00.000Z" },
+  });
+  box = box.map((x) => ({ ...x, attempts: 1 })); // retry - batch upsert cesta je zamitnuta
+  const storage = memoryStorage();
+  writeOutbox(box, storage);
+  await flushOutbox(srv.client, box, { storage, expectedUserId: "u-1" });
+  const row = srv.db.get("c-h1");
+  assert.equal(row.jmeno, "ServerEdit", "novejsi serverova edice prezila");
+  assert.ok(String(row.zmeneno).startsWith("2026-12-10"), "server timestamp nezmenen");
+  assert.equal(readOutbox(storage).length, 0, "drop je korektni ack");
+});
+
+test("flushOutbox LWW H1b: retry shodneho commitu je idempotentni ack", async () => {
+  /* Server ma presne nas commit (create probehl, klient to nevi). Retry
+     dostane insert-conflict, probe ukaze shodny/novy stav -> drop bez zmeny. */
+  const srv = lwwMockServer({ "c-h1b": { id: "c-h1b", jmeno: "Klient", zmeneno: "2026-12-01T10:00:00.000Z" } });
+  let box = enqueueOutbox([], {
+    collection: "clients", id: "c-h1b", op: "create",
+    record: { id: "c-h1b", jmeno: "Klient", zmeneno: "2026-12-01T10:00:00.000Z" },
+  });
+  box = box.map((x) => ({ ...x, attempts: 1 }));
+  const storage = memoryStorage();
+  writeOutbox(box, storage);
+  const res = await flushOutbox(srv.client, box, { storage, expectedUserId: "u-1" });
+  assert.equal(res.ok, true);
+  assert.equal(srv.db.get("c-h1b").jmeno, "Klient");
+  assert.equal(readOutbox(storage).length, 0);
+});
+
+test("flushOutbox LWW H2: probe->write race - soubezna novejsi editace prezije", async () => {
+  /* Konflikt cte starsi server v probe, ale jeste pred nasim zapisem pristane
+     atomicka novejsi editace z jineho zarizeni. Force zapis MUSI byt podmineny
+     re-write se stejnym predicatem - jinak bychom 10.12 verzi ztraceli. */
+  const db = new Map(Object.entries({ "n-h2": { id: "n-h2", text: "serverova 27.11", zmeneno: "2026-11-27T10:00:00.000Z" } }));
+  let condAttempts = 0;
+  let probedOnce = false;
+  const client = {
+    auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
+    from: () => ({
+      update: (row) => {
+        let ltVal = null, idVal = null;
+        const query = {
+          eq: (c, v) => { idVal = v; return query; },
+          lt: (c, v) => { ltVal = v; return query; },
+          select: async () => {
+            condAttempts += 1;
+            if (condAttempts === 1) return { data: [], error: null }; // race entry
+            const existing = db.get(String(idVal));
+            if (!existing) return { data: [], error: null };
+            if (ltVal && existing.zmeneno && String(existing.zmeneno) >= String(ltVal)) {
+              return { data: [], error: null };
+            }
+            db.set(String(idVal), { ...existing, ...row });
+            return { data: [{ id: idVal }], error: null };
+          },
+        };
+        return query;
+      },
+      insert: async () => ({ error: { code: "23505", message: "duplicate" } }),
+      select: () => ({
+        eq: async (c, v) => {
+          if (!probedOnce) {
+            probedOnce = true;
+            // probe cte starsi snapshot 27.11 a BEZPROSTREDNE pote soubezne
+            // jine zarizeni atomicky zapise 10.12 - drive nez nas force write
+            db.set(String(v), { ...db.get(String(v)), text: "soubezna 10.12", zmeneno: "2026-12-10T10:00:00.000Z" });
+            return { data: [{ id: v, zmeneno: "2026-11-27T10:00:00.000Z" }], error: null };
+          }
+          const row = db.get(String(v));
+          return { data: row ? [{ id: row.id, zmeneno: row.zmeneno }] : [], error: null };
+        },
+      }),
+    }),
+  };
+  const box = enqueueOutbox([], {
+    collection: "notes", id: "n-h2", op: "update",
+    record: { id: "n-h2", text: "nase 1.12", zmeneno: "2026-12-01T10:00:00.000Z" },
+  });
+  const storage = memoryStorage();
+  writeOutbox(box, storage);
+  await flushOutbox(client, box, { storage, expectedUserId: "u-1" });
+  const row = db.get("n-h2");
+  assert.equal(row.text, "soubezna 10.12", "soubezna novejsi editace NEprepsana");
+  assert.ok(String(row.zmeneno).startsWith("2026-12-10"), "novejsi timestamp zachovan");
+  assert.ok(condAttempts >= 2, "re-arbitrace probehla atomicky (loop)");
+});
+
+test("flushOutbox LWW M3: tombstone probe error zustava ve fronte, nesmi byt ack", async () => {
+  /* Probe po cond missu selze (network). Puvodni implementace to brala jako
+     neexistujici radku a tombstone dropovala - delete by se nikdy nezapsal.
+     Probe error je nedoznan stav = retry, ne ack. */
+  const storage = memoryStorage();
+  const client = {
+    auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
+    from: () => ({
+      update: () => {
+        const query = {
+          eq: () => query, lt: () => query,
+          select: async () => ({ data: [], error: null }),
+        };
+        return query;
+      },
+      select: () => ({ eq: async () => ({ data: null, error: { message: "probe network down" } }) }),
+    }),
+  };
+  const box = enqueueOutbox([], {
+    collection: "notes", id: "n-m3", op: "remove",
+    record: { id: "n-m3", smazano: true, zmeneno: "2026-12-01T10:00:00.000Z" },
+  });
+  writeOutbox(box, storage);
+  const res = await flushOutbox(client, box, { storage, expectedUserId: "u-1" });
+  assert.equal(res.flushedCount, 0, "nic se neflushlo");
+  assert.equal(readOutbox(storage).length, 1, "tombstone zustal ve fronte k retry");
+});
+
+test("flushOutbox LWW M4: legacy write bez zmeneno se dropuje konzervativne, absent insertuje", async () => {
+  /* Pre-migracni fronta (pred 2026-11) mohla mit radky bez zmeneno. Kausalita
+     je neznama - konzervativni drop chrani serverova data, dokumentovany
+     kompromis pro temer mrtvy legacy stav. */
+  const srv = lwwMockServer({ "n-m4": { id: "n-m4", text: "serverovy", zmeneno: "2026-11-27T10:00:00.000Z" } });
+  const box = enqueueOutbox([], {
+    collection: "notes", id: "n-m4", op: "update",
+    record: { id: "n-m4", text: "legacy edit" }, // BEZ zmeneno
+  });
+  const storage = memoryStorage();
+  writeOutbox(box, storage);
+  const res = await flushOutbox(srv.client, box, { storage, expectedUserId: "u-1" });
+  assert.equal(srv.db.get("n-m4").text, "serverovy", "server neprepsan");
+  assert.equal(res.ok, true, "drop je definitivni ack");
+  /* Absent varianta: legacy write na neexistujici radek insertne. */
+  const box2 = enqueueOutbox([], {
+    collection: "notes", id: "n-m4b", op: "update",
+    record: { id: "n-m4b", text: "legacy insert" },
+  });
+  writeOutbox(box2, storage);
+  await flushOutbox(srv.client, box2, { storage, expectedUserId: "u-1" });
+  assert.equal(srv.db.get("n-m4b") && srv.db.get("n-m4b").text, "legacy insert");
+});
+
+test("flushOutbox M7: backfill expectAbsent jde insert-first jedinym roundtripem", async () => {
+  /* planBackfillEntries vi z pull snapshotu, ze radek server nema - insert
+     rovnou, bez zbytecneho cond update + conflict + probe cyklu. Spatny hint
+     (radek mezitim vznikl) bezpecne padne do CAS arbitrace. */
+  let inserts = 0, condUpdates = 0, probes = 0;
+  const db = new Map();
+  const client = {
+    auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
+    from: () => ({
+      update: (row) => {
+        let idVal = null, ltVal = null;
+        const query = {
+          eq: (c, v) => { idVal = v; return query; },
+          lt: (c, v) => { ltVal = v; return query; },
+          select: async () => {
+            condUpdates += 1;
+            const ex = db.get(String(idVal));
+            if (!ex) return { data: [], error: null };
+            if (ltVal && ex.zmeneno && String(ex.zmeneno) >= String(ltVal)) return { data: [], error: null };
+            db.set(String(idVal), { ...ex, ...row });
+            return { data: [{ id: idVal }], error: null };
+          },
+        };
+        return query;
+      },
+      insert: async (row) => {
+        inserts += 1;
+        if (db.has(String(row.id))) return { error: { code: "23505", message: "duplicate" } };
+        db.set(String(row.id), { ...row });
+        return { error: null };
+      },
+      select: () => ({
+        eq: async (c, v) => {
+          probes += 1;
+          const row = db.get(String(v));
+          return { data: row ? [{ id: row.id, zmeneno: row.zmeneno }] : [], error: null };
+        },
+      }),
+    }),
+  };
+  const box = enqueueOutbox([], {
+    collection: "clients", id: "c-m7", op: "update",
+    record: { id: "c-m7", jmeno: "Backfill", zmeneno: "2026-12-01T10:00:00.000Z" },
+    expectAbsent: true,
+  });
+  const storage = memoryStorage();
+  writeOutbox(box, storage);
+  await flushOutbox(client, box, { storage, expectedUserId: "u-1" });
+  const total = inserts + condUpdates + probes;
+  assert.equal(total, 1, "jediný roundtrip, byl " + total);
+  assert.equal(inserts, 1, "insert-first");
+  assert.ok(db.get("c-m7"), "radek insertovan");
+});
+
+test("planBackfillEntries: absent radky nesou expectAbsent hint", () => {
+  const state = { clients: [{ id: "c-1", jmeno: "X" }] };
+  const pulled = { clients: [] }; // server prazdny => absent
+  const entries = planBackfillEntries(state, pulled, []);
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].expectAbsent, true, "hint pritomen");
+});
