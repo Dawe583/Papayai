@@ -23,6 +23,18 @@ Modul `client.js` navíc volá `createActiveClient()` eager při loadu, takže
 ani bundler nemá šanci chunk oddálit. Pro offline-first PWA, kde většina
 sessionů běží guest/local-only, je to zbytečných 60 KB gzip v critical path.
 
+### Stav po opravě (2026-12-11, commit 61910b9e28)
+
+**Odstraněno z critical path i z guest bootu kompletně.** `client.js`:
+lazy `import()` memoized, klient cached per url+key; `configured` zůstává
+sync live binding (je funkce url+klíče, knihovnu nepotřebuje). Session
+evidence gate — persistovaný auth-token nebo auth redirect hash — bez něj
+je `currentUser` definitoricky null a knihovna se nestahuje. Auth
+subscriptions pending+drain při konstrukci klienta, sign-in event nemůže
+uniknout. Migrace 15 souborů na `await getSupabaseAsync()` (všechny cally
+byly v async kontextech). Browser smoke: guest boot bez dist chunku;
+on-demand konstrukce ověřena unit testy. 1763/1763 zelených.
+
 ### Proč zatím neopraveno (2026-12-10)
 
 Blast radius lazy refactoru:
@@ -35,7 +47,7 @@ Sync API nemůže čekat na async import — refactor znamená async/await
 migraci napříč store.js, supabaseSync.js a komponentami. Binární cutover,
 ne inkrementální.
 
-### Navržený postup (až bude kapacita na careful migraci)
+### Navržený postup — realizován 2026-12-11 (viz výše)
 
 1. `client.js`: `import()` supabase-js memoized do promise; interní funkce
    (`currentUser`, `signInWith*`, `signOut`) jsou už async — interně await.
