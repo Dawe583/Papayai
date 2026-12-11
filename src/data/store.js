@@ -8,7 +8,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { configured, currentUser, getSupabase, onAuthStateChange } from "./client";
+import { configured, currentUser, getSupabaseAsync, onAuthStateChange } from "./client";
 import {
   buildRestoreOutboxPlan,
   appendFocusSession,
@@ -320,8 +320,15 @@ export function StoreProvider({ children }) {
 
   const syncNow = useCallback(
     async ({ silent = false } = {}) => {
-      const client = getSupabase();
-      if (!client) return { ok: false, reason: "unconfigured" };
+      /* Evidence gate: currentUser je pro guesta fast-null bez stahovani
+         knihovny (persistovana session neexistuje). Klient se lazy resolvuje
+         jen kdyz evidence session existuje - offline guest neplati 232 KB.
+         Zbytek flow zustava identicky: scope activate, outbox count a
+         unauthenticated bail na puvodnich mistech. */
+      const preflightUser = await currentUser();
+      if (!preflightUser && !configured) return { ok: false, reason: "unconfigured" };
+      const client = preflightUser ? await getSupabaseAsync() : null;
+      if (preflightUser && !client) return { ok: false, reason: "unconfigured" };
       if (syncInFlight.current) {
         if ((scopeUserId.current ?? null) !== syncUserId.current) syncRequested.current = true;
         return { ok: false, reason: "busy" };
@@ -547,9 +554,11 @@ export function StoreProvider({ children }) {
 
   /* Tichy flush outboxu na pozadi pri online mutaci. */
   const scheduleBackgroundFlush = useCallback(() => {
-    const client = getSupabase();
+    /* configured je sync flag dostupny bez lazy knihovny - klient samotny
+       se resolvuje az uvnitr async timeoutu, takze offline guest nikdy
+       neplati stahovani supabase-js. */
     const userId = scopeUserId.current;
-    if (!client || !userId || !scopeReady.current) return;
+    if (!configured || !userId || !scopeReady.current) return;
     if (typeof navigator !== "undefined" && navigator.onLine === false) return;
 
     window.setTimeout(async () => {
@@ -558,6 +567,10 @@ export function StoreProvider({ children }) {
         syncRequested.current = true;
         return;
       }
+      const preflightUser = await currentUser();
+      if (!preflightUser) return;
+      const client = await getSupabaseAsync();
+      if (!client) return;
       syncInFlight.current = true;
       syncUserId.current = userId;
       try {

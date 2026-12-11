@@ -1,6 +1,15 @@
 /* D100 - Supabase client s vychozim zivym projektem Papayai a volitelnym
    lokalnim prekrytim konfigurace. Pouze verejny publishable klic, zadny secret. */
-import { createClient } from "@supabase/supabase-js";
+/* Lazy dynamic import: supabase-js (226 KB raw / ~60 KB gzip) je mimo
+   critical path - offline guest sessions ho nikdy nestahuji. Modul se
+   nacte az pri prvnim async pouziti klienta (perf audit docs/43). */
+let libPromise = null;
+function importSupabaseLib() {
+  if (!libPromise) {
+    libPromise = import("@supabase/supabase-js");
+  }
+  return libPromise;
+}
 
 export const DEFAULT_SUPABASE_URL = "https://joibquoxyefqvhfiywem.supabase.co";
 export const DEFAULT_SUPABASE_KEY = "sb_publishable_2SiG6ENpSljxxxaOmVj1Iw_y17deAtr";
@@ -92,25 +101,52 @@ export function getSupabaseConfig() {
   };
 }
 
-function createActiveClient(cfg) {
-  if (!cfg.url || !cfg.anonKey) return null;
-  /* Test seam: DOM smoke testy komponent (src/testDomHarness.js) importuji
-     store -> client, ale supabase autoRefreshToken timer by drzel node
-     --test runner 30 s po dobehnuti. Produkce vzdy chce refresh. */
-  const authRefresh = typeof globalThis.__PAPAYAI_TEST_NO_AUTH_REFRESH__ === "undefined";
-  return createClient(cfg.url, cfg.anonKey, {
-    auth: authRefresh
-      ? { persistSession: true, autoRefreshToken: true }
-      : { persistSession: false, autoRefreshToken: false },
+/* Klient se vytvari az za behu - createClient vyzaduje knihovnu, ktera se
+   lazy importuje. Cache je klicovana na url+anonKey: zmena konfigurace
+   klic prirozene invaliduje a zahybe promise se nikdy nepouzije. */
+let clientCacheKey = null;
+let clientCachePromise = null;
+
+function resolveClientPromise() {
+  const cfg = activeConfig;
+  if (!cfg.url || !cfg.anonKey) return Promise.resolve(null);
+  const key = cfg.url + "\n" + cfg.anonKey;
+  if (clientCacheKey === key && clientCachePromise) return clientCachePromise;
+  clientCacheKey = key;
+  clientCachePromise = importSupabaseLib().then((lib) => {
+    /* Test seam: DOM smoke testy komponent (src/testDomHarness.js) importuji
+       store -> client, ale supabase autoRefreshToken timer by drzel node
+       --test runner 30 s po dobehnuti. Produkce vzdy chce refresh. */
+    const authRefresh = typeof globalThis.__PAPAYAI_TEST_NO_AUTH_REFRESH__ === "undefined";
+    const client = lib.createClient(cfg.url, cfg.anonKey, {
+      auth: authRefresh
+        ? { persistSession: true, autoRefreshToken: true }
+        : { persistSession: false, autoRefreshToken: false },
+    });
+    /* Pending auth subscriptions se pripoji synchronne s konstrukci, DRIVE
+       nez promise rezolvuje callerovi - auth udalost (sign-in completion)
+       tak nemuze uniknout mezi konstrukci a attach. */
+    for (const entry of pendingAuthSubscriptions) {
+      /* Config zmena vytvari noveho klienta - stara subscription se nejdriv
+         odpoji, jinak by entry poslouchala na mrtvem klientovi dvojce. */
+      if (entry.subscription && typeof entry.subscription.unsubscribe === "function") {
+        entry.subscription.unsubscribe();
+        entry.subscription = null;
+      }
+      attachAuthEntry(client, entry);
+    }
+    return client;
   });
+  return clientCachePromise;
 }
 
 let activeConfig = getSupabaseConfig();
-let supabase = createActiveClient(activeConfig);
-export let configured = Boolean(supabase);
+/* configured je ciste funkce pritomnosti url+klice - knihovna k tomu neni
+   potreba, takze sync live binding zustava zachovan beze zmeny semantiky. */
+export let configured = Boolean(activeConfig.url && activeConfig.anonKey);
 
-export function getSupabase() {
-  return supabase;
+export async function getSupabaseAsync() {
+  return resolveClientPromise();
 }
 
 export function saveSupabaseConfig(input) {
@@ -135,8 +171,7 @@ export function saveSupabaseConfig(input) {
     store.setItem(SUPABASE_CONFIG_KEY, JSON.stringify({ url, anonKey }));
   }
   activeConfig = getSupabaseConfig();
-  supabase = createActiveClient(activeConfig);
-  configured = Boolean(supabase);
+  configured = Boolean(activeConfig.url && activeConfig.anonKey);
   return { ok: true, config: activeConfig };
 }
 
@@ -146,15 +181,21 @@ export function clearSupabaseConfig() {
     store.removeItem(SUPABASE_CONFIG_KEY);
   }
   activeConfig = getSupabaseConfig();
-  supabase = createActiveClient(activeConfig);
-  configured = Boolean(supabase);
+  configured = Boolean(activeConfig.url && activeConfig.anonKey);
   return activeConfig;
 }
 
 /* D95 - chyba vraci null, ne []. Prazdna tabulka a neuspesne nacteni se
    musi lisit, jinak by slouceni ve store prepsalo mistni data. */
+function libAlreadyResolved() {
+  /* Knihovna uz se nacla (nejaky sign-in flow/bezici sync) - evidence gate
+     neplati, in-memory session muze existovat i bez storage klice. */
+  return Boolean(clientCachePromise);
+}
+
 async function getSession() {
-  const client = getSupabase();
+  if (!libAlreadyResolved() && !hasSessionEvidence()) return null;
+  const client = await resolveClientPromise();
   if (!client) return null;
   const { data, error } = await client.auth.getSession();
   if (error) return null;
@@ -162,7 +203,8 @@ async function getSession() {
 }
 
 export async function currentUser() {
-  const client = getSupabase();
+  if (!libAlreadyResolved() && !hasSessionEvidence()) return null;
+  const client = await resolveClientPromise();
   if (!client) return null;
   const session = await getSession();
   if (session?.user) return session.user;
@@ -171,14 +213,14 @@ export async function currentUser() {
 }
 
 export async function signInWithPassword(email, password) {
-  const client = getSupabase();
+  const client = await resolveClientPromise();
   if (!client) return { error: new Error("Supabase is not configured.") };
   return client.auth.signInWithPassword({ email, password });
 }
 
 
 export async function signInWithOtp(email, options = {}) {
-  const client = getSupabase();
+  const client = await resolveClientPromise();
   if (!client) return { error: new Error("Supabase is not configured.") };
   const redirectTo =
     options.emailRedirectTo ||
@@ -193,20 +235,70 @@ export async function signInWithOtp(email, options = {}) {
 }
 
 export async function signOut() {
-  const client = getSupabase();
+  const client = await resolveClientPromise();
   if (!client) return { error: null };
   return client.auth.signOut();
 }
 
-export function onAuthStateChange(callback) {
-  const client = getSupabase();
-  if (!client || typeof callback !== "function") return () => {};
+/* Registry pending subscriptions - entry se attachne pri konstrukci
+   klienta (drain v resolveClientPromise). Zavod unsubscribe-pred-attach
+   resi cancelled priznak: attach na cancelnuty entry se hned zrusi. */
+const pendingAuthSubscriptions = new Set();
+
+function attachAuthEntry(client, entry) {
   const { data } = client.auth.onAuthStateChange((event, session) => {
-    callback(event, session);
+    if (!entry.cancelled) entry.callback(event, session);
   });
+  entry.subscription = data?.subscription || null;
+  if (entry.cancelled && entry.subscription && typeof entry.subscription.unsubscribe === "function") {
+    entry.subscription.unsubscribe();
+  }
+}
+
+/* Ma smysl nacitat knihovnu pro auth hned pri bootu? Jen se skutecnou
+   evidenci session: perzistentni auth-token v localStorage (vracejici se
+   uzivatel) nebo auth redirect v URL hash (magic link / recovery navrat).
+   Guest bez session zadny auth event vyprodukovat nemuze - subscription
+   se pripoji az knihovnu nezavisle zazada sign-in flow. */
+/* Evidence perzistovane session. Invariant: prihlasena session existuje JEN
+   pres persistovany storage klic nebo in-memory po sign-in v teto session
+   (coz implikuje nactenou knihovnu). Bez evidence a bez nactene knihovny
+   je currentUser DEFINICTORICKY null - fast path bez 232 KB downloadu. */
+function hasSessionEvidence() {
+  try {
+    const ref = extractProjectRef(activeConfig.url || "");
+    const store = bezpecnyStorage();
+    if (ref && store && store.getItem("sb-" + ref + "-auth-token")) return true;
+  } catch {
+    /* storage nedostupne - fallback defer */
+  }
+  try {
+    const hash = typeof globalThis.window !== "undefined" ? String(globalThis.window.location.hash || "") : "";
+    return hash.includes("access_token") || hash.includes("refresh_token") || hash.includes("error_description");
+  } catch {
+    return false;
+  }
+}
+
+export function onAuthStateChange(callback) {
+  if (typeof callback !== "function") return () => {};
+  const entry = { callback, cancelled: false, subscription: null };
+  pendingAuthSubscriptions.add(entry);
+  /* Evidence session pri bootu -> hned zkus klienta vybudovat, drain
+     prichyti subscription. Bez evidence zustava pending - nestahujeme
+     232 KB knihovnu pro offline guesta, ktery se nikdy neprihlasi. */
+  if (hasSessionEvidence()) {
+    resolveClientPromise().then((client) => {
+      /* Drain v konstrukci uz entry mohl prichytit; tady jen pojistka pro
+         klienta zkonstruovaneho pred registraci entry. */
+      if (client && !entry.subscription && !entry.cancelled) attachAuthEntry(client, entry);
+    });
+  }
   return () => {
-    if (data?.subscription && typeof data.subscription.unsubscribe === "function") {
-      data.subscription.unsubscribe();
+    entry.cancelled = true;
+    pendingAuthSubscriptions.delete(entry);
+    if (entry.subscription && typeof entry.subscription.unsubscribe === "function") {
+      entry.subscription.unsubscribe();
     }
   };
 }

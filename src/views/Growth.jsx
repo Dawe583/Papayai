@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { resolveNextInvoiceNumber } from "../data/invoiceNumbering";
-import { getSupabase } from "../data/client";
+import { getSupabaseAsync } from "../data/client";
 import { dateLabel, money, percent } from "../data/format";
 import { localDate } from "../data/records";
 import { readCompanyProfile } from "../data/companyProfile";
@@ -1311,7 +1311,7 @@ export default function Growth({ intent, onConsumeIntent, onNavigate }) {
                             /* D110: zalohova faktura dostane cislo ze serverove
                                sekvence (RPC dalsi_cislo_zalohy), offline
                                fallback scanuje existujici faktury. */
-                            const sb = user && user.id ? getSupabase() : null;
+                            const sb = user && user.id ? await getSupabaseAsync() : null;
                             const fetchServer = sb
                               ? async () => {
                                   const { data: rpcData, error } = await sb.rpc("dalsi_cislo_zalohy");

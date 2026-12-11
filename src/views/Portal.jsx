@@ -6,7 +6,7 @@
    dokument pro klienta. */
 import { useEffect, useState } from "react";
 import { CalendarDays, CheckCircle2, Circle, FileText, Sprout } from "lucide-react";
-import { getSupabase } from "../data/client";
+import { getSupabaseAsync } from "../data/client";
 import { money } from "../data/format";
 
 const PHASES = [
@@ -132,7 +132,7 @@ export default function Portal({ token }) {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const sb = getSupabase();
+      const sb = await getSupabaseAsync();
       if (!sb || !token) {
         if (alive) setState({ loading: false, data: null, error: "This link is not valid." });
         return;

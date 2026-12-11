@@ -7,7 +7,7 @@
    pro klienta, ne interni nastroj. */
 import { useEffect, useMemo, useState } from "react";
 import { FileDown, FileText, QrCode, Sprout } from "lucide-react";
-import { getSupabase } from "../data/client";
+import { getSupabaseAsync } from "../data/client";
 import { money } from "../data/format";
 import { buildInvoicePdf } from "../data/invoicePdf";
 import { buildSpdString, formatIbanPretty, generateQrMatrix, qrMatrixToSvgPath, validateIban } from "../data/qr";
@@ -116,7 +116,7 @@ export default function InvoiceShare({ token }) {
     /* Retry reset se deje v onRetry handleru, ne synchronne v tele efektu
        (render-loop antipattern). */
     (async () => {
-      const sb = getSupabase();
+      const sb = await getSupabaseAsync();
       if (!sb || !token) {
         if (alive) setState({ loading: false, data: null, error: "This link is not valid." });
         return;

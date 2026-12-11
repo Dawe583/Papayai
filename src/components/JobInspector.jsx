@@ -45,7 +45,7 @@ import {
 } from "../data/timeBilling";
 import { toCSV, downloadText } from "../data/export";
 import { jobMarginDetail } from "../data/costMargins";
-import { getSupabase } from "../data/client";
+import { getSupabaseAsync } from "../data/client";
 import { money } from "../data/format";
 import { portalShareLink, summarizePortalShares } from "../data/portalShares";
 import AttachmentTray from "./AttachmentTray";
@@ -306,13 +306,16 @@ export default function JobInspector({
      portalRefresh vynuti reload po create/revoke. */
   useEffect(() => {
     let alive = true;
-    const sb = user && user.id ? getSupabase() : null;
-    if (!sb || !job || !job.id) {
+    if (!user || !user.id || !job || !job.id) {
       setPortalShares([]);
       return () => { alive = false; };
     }
     (async () => {
       try {
+        /* Klient se lazy resolvuje az uvnitr async efektu - offline guest
+           nikdy neplati stahovani supabase-js. */
+        const sb = await getSupabaseAsync();
+        if (!sb || !alive) return;
         const { data, error } = await sb
           .from("portal_shares")
           .select("id,token,expires_at,revoked_at,views,last_viewed_at,created_at")
@@ -339,7 +342,7 @@ export default function JobInspector({
   };
 
   const revokePortalShare = async (shareId) => {
-    const sb = user && user.id ? getSupabase() : null;
+    const sb = user && user.id ? await getSupabaseAsync() : null;
     if (!sb || !shareId) {
       if (typeof onNotify === "function") onNotify("Sign in to manage client portal links.", "warning");
       return;
@@ -594,7 +597,7 @@ export default function JobInspector({
                 onClick={async () => {
                   /* D110 C1: client portal share link. Server RPC vytvori
                      token; klient vidi jen allowlistovana data. */
-                  const sb = user && user.id ? getSupabase() : null;
+                  const sb = user && user.id ? await getSupabaseAsync() : null;
                   if (!sb) {
                     if (typeof onNotify === "function") onNotify("Sign in to share a client portal link.", "warning");
                     return;

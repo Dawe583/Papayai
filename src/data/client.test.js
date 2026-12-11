@@ -124,3 +124,28 @@ test("extractProjectRef pres config: subdomain prvni cast", () => {
   client.saveSupabaseConfig({ url: "https://xyz-123-test.supabase.co", anonKey: "sb_publishable_k" });
   assert.equal(client.getSupabaseConfig().projectRef, "xyz-123-test");
 });
+
+test("lazy client: currentUser bez evidence je fast-null, getSupabaseAsync zkonstruuje klienta", async () => {
+  /* Perf audit docs/43: guest bez session nesmi zaplatit download supabase-js.
+     Fast-path currentUser rezolvuje null bez lazy importu; getSupabaseAsync
+     naopak klienta skutecne zkonstruuje (wiring dynamickeho importu). */
+  const store = window.localStorage;
+  store.clear();
+  const user = await client.currentUser();
+  assert.equal(user, null, "bez evidence session je null");
+
+  const sb = await client.getSupabaseAsync();
+  assert.ok(sb, "klient se zkonstruuje z default konfigurace");
+  assert.equal(typeof sb.auth.signInWithPassword, "function", "auth API kompletni");
+  assert.equal(typeof sb.from, "function", "postgrest API kompletni");
+  assert.equal(typeof sb.rpc, "function", "rpc API kompletni");
+});
+
+test("lazy client: evidence session klice aktivuje auth subscription path", async () => {
+  /* Boot gating: ulozeny sb-<ref>-auth-token = vracejici se uzivatel -
+     subscription se attachne hned. Bez nej zustane pending. Test overi
+     jen mechaniku unsubscriberu (vraci callable a nehaze). */
+  const unsub = client.onAuthStateChange(() => {});
+  assert.equal(typeof unsub, "function");
+  unsub();
+});

@@ -60,7 +60,7 @@ import {
 import { recurringInvoiceQueue, buildRecurringInvoice, processRecurringQueue, autoIssueDueInvoices } from "../data/recurringInvoices";
 import { detectRecurringExpenses } from "../data/recurringDetection";
 import { jobAutoAdvancePatch } from "../data/kanban";
-import { getSupabase } from "../data/client";
+import { getSupabaseAsync } from "../data/client";
 import { scanReceipt, extractionToPaymentPrefill, readLocalAiKey } from "../data/receiptScan";
 import { saveAttachment } from "../data/vault";
 import { fioImportNow } from "../data/fio";
@@ -990,7 +990,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     if (!file) return;
     setScanning(true);
     try {
-      const { extraction, blob } = await scanReceipt(getSupabase(), file, { documentType: scanDocTypeRef.current });
+      const { extraction, blob } = await scanReceipt(await getSupabaseAsync(), file, { documentType: scanDocTypeRef.current });
       const prefill = extractionToPaymentPrefill(extraction);
       if (!prefill) {
         notify("The receipt could not be read - enter it manually.", "error");
@@ -1189,7 +1189,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
      guest rezim vraci undefined a resolver spadne na lokalni scan. */
   const fetchServerCislo = userId
     ? async () => {
-        const sb = getSupabase();
+        const sb = await getSupabaseAsync();
         if (!sb) return null;
         const { data: rpcData, error } = await sb.rpc("dalsi_cislo_faktury");
         if (error) return null;
@@ -1203,7 +1203,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     if (recurringInFlight.current.has(key)) return;
     recurringInFlight.current.add(key);
     try {
-      const sb = userId ? getSupabase() : null;
+      const sb = userId ? await getSupabaseAsync() : null;
       const fetchServer = sb
         ? async () => {
             const { data: rpcData, error } = await sb.rpc("dalsi_cislo_faktury");
@@ -1473,7 +1473,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       ? window.confirm("Create a credit note for " + nazev + "? A negative copy will be issued with a DOB number.")
       : true;
     if (!ok) return;
-    const sb = userId ? getSupabase() : null;
+    const sb = userId ? await getSupabaseAsync() : null;
     const fetchServer = sb
       ? async () => {
           const { data: rpcData, error } = await sb.rpc("dalsi_cislo_faktury_dobropisu");
@@ -1524,7 +1524,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       notify("Amount exceeds the remaining creditable balance of " + creditable + " - existing credit notes already cover the rest.", "error");
       return;
     }
-    const sb = userId ? getSupabase() : null;
+    const sb = userId ? await getSupabaseAsync() : null;
     const fetchServer = sb
       ? async () => {
           const { data: rpcData, error } = await sb.rpc("dalsi_cislo_faktury_dobropisu");
@@ -1619,7 +1619,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     const isCreate = !formContext || !formContext.invoice || formContext.duplicate;
     if (isCreate) {
       if (!fields.cislo || String(fields.cislo).trim() === "") {
-        const sb = userId ? getSupabase() : null;
+        const sb = userId ? await getSupabaseAsync() : null;
         const fetchServer = sb
           ? async () => {
               const { data: rpcData, error } = await sb.rpc("dalsi_cislo_faktury");
@@ -1805,7 +1805,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     if (fioBusy || !userId) return;
     setFioBusy(true);
     try {
-      await fioImportNow(getSupabase());
+      await fioImportNow(await getSupabaseAsync());
       notify(
         "Fio import is running on the server - new payments will appear after sync.",
         "success"

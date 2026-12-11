@@ -4,7 +4,7 @@
    neresi sam - jen vola RPC a zobrazuje stav. */
 import { useCallback, useEffect, useState } from "react";
 import { Copy, UserPlus, Users } from "lucide-react";
-import { getSupabase } from "../data/client";
+import { getSupabaseAsync } from "../data/client";
 import { buildInviteLink, parseInviteToken } from "../data/teamWorkspace";
 
 function text(value) {
@@ -23,7 +23,7 @@ export default function TeamPanel({ userId, notify }) {
   const say = typeof notify === "function" ? notify : () => {};
 
   const reload = useCallback(async () => {
-    const sb = userId ? getSupabase() : null;
+    const sb = userId ? await getSupabaseAsync() : null;
     if (!sb) return;
     try {
       const { data, error: selError } = await sb.rpc("workspace_members_list");
@@ -55,7 +55,7 @@ export default function TeamPanel({ userId, notify }) {
     setBusy(true);
     setError("");
     try {
-      const { error: rpcError } = await getSupabase().rpc("workspace_bootstrap");
+      const { error: rpcError } = await (await getSupabaseAsync()).rpc("workspace_bootstrap");
       if (rpcError) {
         setError(rpcError.message || "Bootstrap failed.");
       } else {
@@ -74,7 +74,7 @@ export default function TeamPanel({ userId, notify }) {
     setBusy(true);
     setError("");
     try {
-      const { data, error: rpcError } = await getSupabase().rpc("workspace_invite", {
+      const { data, error: rpcError } = await (await getSupabaseAsync()).rpc("workspace_invite", {
         invite_email: inviteEmail.trim(),
         invite_role: "member",
       });
@@ -99,7 +99,7 @@ export default function TeamPanel({ userId, notify }) {
     setBusy(true);
     setError("");
     try {
-      const { error: rpcError } = await getSupabase().rpc("workspace_accept_invite", {
+      const { error: rpcError } = await (await getSupabaseAsync()).rpc("workspace_accept_invite", {
         invite_token: token,
       });
       if (rpcError) {
@@ -121,7 +121,7 @@ export default function TeamPanel({ userId, notify }) {
     setBusy(true);
     setError("");
     try {
-      const { error: rpcError } = await getSupabase().rpc("workspace_remove_member", {
+      const { error: rpcError } = await (await getSupabaseAsync()).rpc("workspace_remove_member", {
         member_user_id: memberUserId,
       });
       if (rpcError) {

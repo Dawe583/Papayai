@@ -24,7 +24,7 @@ import { scopedStorage } from "../data/storageScope";
 import { downloadText, toJSON } from "../data/export";
 import { readLastBackupAt, writeLastBackupAt, backupStaleness, backupStalenessLabel } from "../data/backupMeta";
 import { localDate, validateWorkspaceBackup } from "../data/records";
-import { getSupabase } from "../data/client";
+import { getSupabaseAsync } from "../data/client";
 import { fetchServerIds } from "../data/supabaseSync";
 import AppearanceStudio from "../components/AppearanceStudio";
 import BudgetsPanel from "../components/BudgetsPanel";
@@ -241,7 +241,7 @@ export default function Settings({ onNavigate }) {
        zarizeni po poslednim syncu) a po pushu by zily dal. Best-effort:
        offline nebo bez klienta restore probehne jen z lokalniho snapshotu. */
     let serverIds = null;
-    const supa = getSupabase();
+    const supa = await getSupabaseAsync();
     if (supa) {
       const idsRes = await fetchServerIds(supa).catch(() => null);
       if (idsRes && idsRes.ids) {

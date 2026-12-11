@@ -30,7 +30,7 @@ import {
   serializePushSubscription,
   vapidPublicKeyToBytes,
 } from "../data/pushSubscription";
-import { getSupabase } from "../data/client";
+import { getSupabaseAsync } from "../data/client";
 
 const PREFERENCE_EVENT = "papayai:brief-preference-change";
 function browserLocalStorage() {
@@ -288,21 +288,26 @@ export default function MorningBriefCard() {
      reloadu nebo toggle znovu sjednoti stav. */
   useEffect(() => {
     if (serverState.status !== "subscribed" || !serverState.endpoint) return undefined;
-    const client = getSupabase();
-    if (!client) return undefined;
     const handle = setTimeout(() => {
-      client
-        .from("push_subscriptions")
-        .update({ hour: preference.hour, minute: preference.minute })
-        .eq("endpoint", serverState.endpoint)
-        .then(() => {});
+      /* Lazy klient az v timeoutu - effect zustava sync, knihovna se
+         stahuje jen kdyz je skutecne push subscription k aktualizaci. */
+      getSupabaseAsync()
+        .then((client) => {
+          if (!client) return null;
+          return client
+            .from("push_subscriptions")
+            .update({ hour: preference.hour, minute: preference.minute })
+            .eq("endpoint", serverState.endpoint);
+        })
+        .then(() => {})
+        .catch(() => {});
     }, 400);
     return () => clearTimeout(handle);
   }, [preference.hour, preference.minute, serverState.status, serverState.endpoint]);
 
   async function toggleServerDelivery() {
     if (!serverCapable) return;
-    const client = getSupabase();
+    const client = await getSupabaseAsync();
     if (!client) {
       setServerState((previous) => ({ ...previous, status: "no-client" }));
       return;

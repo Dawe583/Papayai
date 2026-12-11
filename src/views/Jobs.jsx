@@ -11,7 +11,7 @@ import EmptyState from "../components/EmptyState";
 import JobForm from "../components/JobForm";
 import { unbilledJobsQueue, buildSessionInvoice, markSessionsBilled } from "../data/timeBilling";
 import { resolveNextInvoiceNumber } from "../data/invoiceNumbering";
-import { getSupabase } from "../data/client";
+import { getSupabaseAsync } from "../data/client";
 import { readCompanyProfile } from "../data/companyProfile";
 import JobInspector from "../components/JobInspector";
 import FocusTimerBar from "../components/FocusTimerBar";
@@ -199,7 +199,7 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
       const job = jobsNow.find((j) => j && j.id === summary.jobId);
       if (!job) return;
       const userId = user && user.id ? user.id : null;
-      const sb = userId ? getSupabase() : null;
+      const sb = userId ? await getSupabaseAsync() : null;
       const fetchServer = sb
         ? async () => {
             const { data: rpcData, error } = await sb.rpc("dalsi_cislo_faktury");
@@ -249,7 +249,7 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
       return;
     }
     const userId = user && user.id ? user.id : null;
-    const sb = userId ? getSupabase() : null;
+    const sb = userId ? await getSupabaseAsync() : null;
     const fetchServer = sb
       ? async () => {
           const { data: rpcData, error } = await sb.rpc("dalsi_cislo_faktury_zalohy");
@@ -301,7 +301,7 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
       return;
     }
     const userId = user && user.id ? user.id : null;
-    const sb = userId ? getSupabase() : null;
+    const sb = userId ? await getSupabaseAsync() : null;
     const fetchServer = sb
       ? async () => {
           const { data: rpcData, error } = await sb.rpc("dalsi_cislo_faktury");

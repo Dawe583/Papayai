@@ -4,7 +4,7 @@
    neexistuje - misto smazani nabizime jen prepsani novym tokenem. */
 import { useCallback, useEffect, useState } from "react";
 import { RefreshCw, Landmark } from "lucide-react";
-import { getSupabase } from "../data/client";
+import { getSupabaseAsync } from "../data/client";
 import { fioStatus, fioConfigure, fioImportNow, fioRemove } from "../data/fio";
 import { useStore } from "../data/store";
 import StatementModal from "./StatementModal";
@@ -23,7 +23,7 @@ export default function FioBankPanel({ userId, online, notify }) {
   const say = typeof notify === "function" ? notify : () => {};
 
   const reload = useCallback(async () => {
-    const sb = userId && online !== false ? getSupabase() : null;
+    const sb = userId && online !== false ? await getSupabaseAsync() : null;
     if (!sb) return;
     try {
       const status = await fioStatus(sb);
@@ -82,7 +82,7 @@ export default function FioBankPanel({ userId, online, notify }) {
     setBusy(true);
     setError("");
     try {
-      const status = await fioConfigure(getSupabase(), tokenInput);
+      const status = await fioConfigure(await getSupabaseAsync(), tokenInput);
       setConfigured(Boolean(status && status.FIO_TOKEN));
       /* Write-only: input se po ulozeni vycisti, token se nikdy nezobrazuje. */
       setTokenInput("");
@@ -99,7 +99,7 @@ export default function FioBankPanel({ userId, online, notify }) {
     setImportBusy(true);
     setError("");
     try {
-      await fioImportNow(getSupabase());
+      await fioImportNow(await getSupabaseAsync());
       say(
         "Import started on the server - new payments appear in Cash after the next sync.",
         "success"
@@ -119,7 +119,7 @@ export default function FioBankPanel({ userId, online, notify }) {
     setBusy(true);
     setError("");
     try {
-      const status = await fioRemove(getSupabase());
+      const status = await fioRemove(await getSupabaseAsync());
       setConfigured(Boolean(status && status.FIO_TOKEN));
       say("Fio token removed. Scheduled imports are stopped.", "success");
     } catch (err) {

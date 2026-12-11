@@ -16,7 +16,7 @@ import {
 import { money } from "../data/format";
 import { buildInvoicePdf } from "../data/invoicePdf";
 import { COMPANY_PROFILE_EVENT, readCompanyProfile, writeCompanyProfile } from "../data/companyProfile";
-import { getSupabase } from "../data/client";
+import { getSupabaseAsync } from "../data/client";
 import { buildShareSnapshot, buildShareLink, pickActiveShare } from "../data/invoiceShares";
 import { useStore } from "../data/store";
 import { scopedStorage } from "../data/storageScope";
@@ -178,7 +178,7 @@ function InvoiceQrModalForUser({ invoice, client, onClose, onNotify, userId }) {
      jen chybovou hlasku, nic se nesklada lokalne. */
   const handleShareLink = async () => {
     if (shareBusy) return;
-    const sb = userId ? getSupabase() : null;
+    const sb = userId ? await getSupabaseAsync() : null;
     if (!sb) {
       if (typeof onNotify === "function") onNotify("Sign in to share an invoice link.", "error");
       return;

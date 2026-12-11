@@ -5,7 +5,7 @@
    neukaze vubec. */
 import { useCallback, useEffect, useState } from "react";
 import { Ban, Check, Pause, Play, RefreshCw, ShieldAlert } from "lucide-react";
-import { getSupabase } from "../data/client";
+import { getSupabaseAsync } from "../data/client";
 import {
   LI_BUDGET_KINDS,
   approvableMessageJobs,
@@ -36,7 +36,7 @@ export default function LiControlPanel({ userId, notify }) {
   const say = typeof notify === "function" ? notify : () => {};
 
   const reload = useCallback(async () => {
-    const sb = userId ? getSupabase() : null;
+    const sb = userId ? await getSupabaseAsync() : null;
     if (!sb) return;
     try {
       const { data, error: rpcError } = await sb.rpc("li_control_state");
@@ -134,7 +134,7 @@ export default function LiControlPanel({ userId, notify }) {
     setBusy(true);
     setError("");
     try {
-      const sb = getSupabase();
+      const sb = await getSupabaseAsync();
       const { error: rpcError } = await sb.rpc("li_set_toggle", { toggle_key: key, enabled });
       if (rpcError) {
         setError(rpcError.message || "Toggle failed.");
@@ -155,7 +155,7 @@ export default function LiControlPanel({ userId, notify }) {
     setBusy(true);
     setError("");
     try {
-      const sb = getSupabase();
+      const sb = await getSupabaseAsync();
       const { error: rpcError } = await sb.rpc("li_approve_message", {
         lead_key: job.lead_key,
         expected_text: job.expected_text,
@@ -178,7 +178,7 @@ export default function LiControlPanel({ userId, notify }) {
     setBusy(true);
     setError("");
     try {
-      const sb = getSupabase();
+      const sb = await getSupabaseAsync();
       /* Server znovu overi vlastnika i stav - cancel je bezpecny jen pro
          navrh/pending, running se nedotkne. */
       const { error: rpcError } = await sb.rpc("li_cancel_job", { job_key: jobId });

@@ -7,7 +7,7 @@
 import { localDate, paymentFields, activityFields } from "./records.js";
 import { jobAutoAdvancePatch } from "./kanban.js";
 import { buildShareLink, buildShareSnapshot, pickActiveShare } from "./invoiceShares.js";
-import { getSupabase } from "./client.js";
+import { getSupabaseAsync } from "./client.js";
 import { readCompanyProfile } from "./companyProfile.js";
 import {
   buildReminderActivity,
@@ -100,7 +100,7 @@ export function createInvoiceActions({
   };
 
   const resolveShareLink = async (invoice, profile) => {
-    const sb = userId ? getSupabase() : null;
+    const sb = userId ? await getSupabaseAsync() : null;
     if (!sb || !invoice || !invoice.id) return null;
     try {
       const existing = await sb
