@@ -212,7 +212,18 @@ export function mergeCollection(local, server, options = {}) {
    se po pushu znovu objevil na serveru i na ostatnich zarizenich. Fronta se
    buduje od nuly, stare pending mutace se zahazuji (review store medium).
    Cista funkce: vraci pole {collection, id, op, record} veci k enqueue. */
-export function buildRestoreOutboxPlan(previous, restored, collections, serverIds) {
+export function buildRestoreOutboxPlan(previous, restored, collections, serverIds, now) {
+  /* Tombstony musi nest cerstve zmeneno (final review high #1): bez nej je
+     sync povazuje za legacy bez kauzality, probe na zivem serverovem radku
+     je konzervativne dropne a pritom je ackne - delete se na server nikdy
+     nepropsal a radek se po pullu vzkrisil. Rozhodnuti smazat pada v okamzik
+     restore, proto cas restore (stejny jako re-stamp obnovenych radku). */
+  const stamp =
+    now instanceof Date
+      ? now.toISOString()
+      : typeof now === "string" && now
+        ? now
+        : new Date().toISOString();
   const plan = [];
   const keys = Array.isArray(collections) ? collections : [];
   for (const collection of keys) {
@@ -237,7 +248,7 @@ export function buildRestoreOutboxPlan(previous, restored, collections, serverId
         collection,
         id: row.id,
         op: "remove",
-        record: { id: row.id, smazano: true },
+        record: { id: row.id, smazano: true, zmeneno: stamp },
       });
     }
     /* Server-only radky (review store medium reziduum): radek vznikly na
@@ -253,7 +264,7 @@ export function buildRestoreOutboxPlan(previous, restored, collections, serverId
           collection,
           id: String(id),
           op: "remove",
-          record: { id: String(id), smazano: true },
+          record: { id: String(id), smazano: true, zmeneno: stamp },
         });
       }
     }

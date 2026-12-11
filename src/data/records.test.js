@@ -1943,3 +1943,23 @@ test("recurringDeadlineSpawn monthly z normalniho data je nezmenen", () => {
   const spawn = recurringDeadlineSpawn({ text: "VAT", deadline: "2026-11-25", hotovo: false, data: { repeat: "monthly" } });
   assert.equal(spawn.deadline, "2026-12-25");
 });
+
+test("buildRestoreOutboxPlan: tombstony nesou cerstve zmeneno - restore delete se musi propsat (final review H1)", () => {
+  /* Bez zmeneno sync tombstone povazuje za legacy bez kauzality, probe na
+     zivem serverovem radku ho konzervativne dropne a pritom ackne - delete
+     se na server nikdy nepropsal a radek se po pullu vzkrisil. */
+  const previous = { clients: [{ id: "c-gone", jmeno: "Zmizi" }] };
+  const restored = { clients: [] };
+  const now = new Date("2026-12-11T10:00:00.000Z");
+  const plan = buildRestoreOutboxPlan(previous, restored, ["clients"], null, now);
+  const tombstone = plan.find((p) => p.id === "c-gone");
+  assert.equal(tombstone.op, "remove");
+  assert.equal(tombstone.record.smazano, true);
+  assert.equal(tombstone.record.zmeneno, "2026-12-11T10:00:00.000Z", "tombstone nese cas restore");
+  /* Server-only tombstones stejne. */
+  const plan2 = buildRestoreOutboxPlan({ clients: [] }, { clients: [] }, ["clients"], { clients: new Set(["c-cloud"]) }, now);
+  assert.equal(plan2[0].record.zmeneno, "2026-12-11T10:00:00.000Z");
+  /* Bez now parametru se stampne aktualni cas - ne NaN/undefined. */
+  const plan3 = buildRestoreOutboxPlan(previous, restored, ["clients"]);
+  assert.ok(Number.isFinite(Date.parse(plan3[0].record.zmeneno)), "fallback stamp je validni ISO");
+});

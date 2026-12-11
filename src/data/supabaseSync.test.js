@@ -334,20 +334,7 @@ test("enqueueOutbox: slouceni opakovanych mutaci stejneho collection + id", () =
 
 test("flushOutbox: odesila v striktnim topologickem poradi FK a cisti outbox", async () => {
   const storage = memoryStorage();
-  const callOrder = [];
-  const payloads = {};
-  const mockSupabase = {
-    auth: {
-      getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }),
-    },
-    from: (table) => ({
-      upsert: async (rows) => {
-        callOrder.push(table);
-        payloads[table] = rows;
-        return { error: null };
-      },
-    }),
-  };
+  const srv = lwwMockServer({});
 
   let outbox = [];
   for (const col of [...SYNC_ORDER].reverse()) {
@@ -360,10 +347,17 @@ test("flushOutbox: odesila v striktnim topologickem poradi FK a cisti outbox", a
   }
   writeOutbox(outbox, storage);
 
-  const res = await flushOutbox(mockSupabase, outbox, { storage, expectedUserId: "u-1" });
+  const res = await flushOutbox(srv.client, outbox, { storage, expectedUserId: "u-1" });
   assert.equal(res.ok, true);
   assert.equal(res.flushedCount, SYNC_ORDER.length);
-  assert.deepEqual(callOrder, SYNC_ORDER.map((c) => SYNC_TABLES[c]));
+  /* Topologicke poradi: prvni zapis kazde tabulky musi jit v poradi SYNC_ORDER
+     (kolekce se zpracovavaji cele za sebou, per-row CAS dela vice callu na
+     tabulku - komprimujeme opakovane). */
+  const compressed = [];
+  for (const call of srv.calls) {
+    if (compressed[compressed.length - 1] !== call.table) compressed.push(call.table);
+  }
+  assert.deepEqual(compressed, SYNC_ORDER.map((c) => SYNC_TABLES[c]));
   assert.deepEqual(readOutbox(storage), []);
 });
 
@@ -619,7 +613,6 @@ test("flushOutbox stops before later table writes if the active UID changes", as
   const userA = scopedStorage(storage, "user-a");
   const guest = scopedStorage(storage, null);
   let sessionChecks = 0;
-  const callOrder = [];
   let queue = [];
   queue = enqueueOutbox(queue, {
     collection: "clients", id: "client-a", op: "create", record: { id: "client-a", jmeno: "A" },
@@ -628,20 +621,20 @@ test("flushOutbox stops before later table writes if the active UID changes", as
     collection: "jobs", id: "job-a", op: "create", record: { id: "job-a", nazev: "A job" },
   });
   writeOutbox(queue, userA);
-  const client = {
+  const srv = lwwMockServer({}, {
     auth: {
       getSession: async () => ({
         data: { session: { user: { id: sessionChecks++ < 2 ? "user-a" : "user-b" } } },
         error: null,
       }),
     },
-    from: (table) => ({ upsert: async () => { callOrder.push(table); return { error: null }; } }),
-  };
+  });
 
-  const result = await flushOutbox(client, queue, { storage: userA, expectedUserId: "user-a" });
+  const result = await flushOutbox(srv.client, queue, { storage: userA, expectedUserId: "user-a" });
   assert.equal(result.ok, false);
   assert.equal(result.reason, "user-mismatch");
-  assert.deepEqual(callOrder, [SYNC_TABLES.clients]);
+  const writtenTables = [...new Set(srv.calls.map((c) => c.table))];
+  assert.deepEqual(writtenTables, [SYNC_TABLES.clients]);
   assert.deepEqual(result.remaining.map((item) => item.id), ["job-a"]);
   assert.deepEqual(readOutbox(userA).map((item) => item.id), ["job-a"]);
   assert.deepEqual(readOutbox(guest), []);
@@ -753,21 +746,20 @@ test("flushOutbox: ack reconciliace - mutace enqueueuta behem flush prezije", as
   }, new Date("2026-01-01T10:00:00Z"));
   writeOutbox(box, storage);
 
-  const client = {
-    auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
-    from: () => ({
-      upsert: async () => {
-        // Behem in-flight upsertu uzivatel prida novou mutaci do storage
-        const current = readOutbox(storage);
-        const next = enqueueOutbox(current, {
-          collection: "notes", id: "n-2", op: "create",
-          record: { id: "n-2", text: "behem flush" },
-        });
-        writeOutbox(next, storage);
-        return { error: null };
-      },
-    }),
-  };
+  const srv = lwwMockServer({}, {
+    onInsert: () => {
+      // Behem in-flight zapisu uzivatel prida novou mutaci do storage
+      const current = readOutbox(storage);
+      if (current.some((x) => x.id === "n-2")) return null;
+      const next = enqueueOutbox(current, {
+        collection: "notes", id: "n-2", op: "create",
+        record: { id: "n-2", text: "behem flush" },
+      });
+      writeOutbox(next, storage);
+      return null;
+    },
+  });
+  const client = srv.client;
 
   const res = await flushOutbox(client, box, { storage, expectedUserId: "u-1" });
   assert.equal(res.ok, true);
@@ -776,21 +768,13 @@ test("flushOutbox: ack reconciliace - mutace enqueueuta behem flush prezije", as
   assert.equal(finalBox[0].id, "n-2");
 });
 
-test("flushOutbox: poison row neblokuje zbytek davky - fallback na single upserty", async () => {
+test("flushOutbox: poison row neblokuje zbytek davky - per-row CAS izoluje chyby", async () => {
+  /* Davkovy upsert je zrusen (final review H1): kazdy radek se pise per-row
+     CAS arbitraci, takze poison row z principu nemuze zablokovat ostatni. */
   const storage = memoryStorage();
-  let attempts = 0;
-  const client = {
-    auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
-    from: () => ({
-      upsert: async (rows) => {
-        attempts += 1;
-        // batch s 2 radky selze, single bad row selze, single good row projde
-        if (rows.length > 1) return { error: new Error("batch constraint violation") };
-        if (rows[0] && rows[0].text === "bad") return { error: new Error("row violates check") };
-        return { error: null };
-      },
-    }),
-  };
+  const srv = lwwMockServer({}, {
+    onInsert: (row) => (row.text === "bad" ? { message: "row violates check" } : null),
+  });
   let box = [];
   box = enqueueOutbox(box, {
     collection: "notes", id: "n-bad", op: "create", record: { id: "n-bad", text: "bad" },
@@ -800,36 +784,23 @@ test("flushOutbox: poison row neblokuje zbytek davky - fallback na single upsert
   });
   writeOutbox(box, storage);
 
-  const res = await flushOutbox(client, box, { storage, expectedUserId: "u-1" });
+  const res = await flushOutbox(srv.client, box, { storage, expectedUserId: "u-1" });
   assert.equal(res.ok, false);
   assert.equal(res.flushedCount, 1, "dobra radka se flushne");
+  assert.ok(srv.db.has("n-good"), "dobra radka je na serveru");
+  assert.ok(!srv.db.has("n-bad"), "poison row se nezapsala");
   const finalBox = readOutbox(storage);
   assert.equal(finalBox.length, 1);
   assert.equal(finalBox[0].id, "n-bad", "jen poison row zustane");
-  assert.ok(attempts >= 3, "batch + 2 single pokusy");
 });
 
-test("flushOutbox: remove+update mix v jedne kolekci - remove update, create upsert", async () => {
+test("flushOutbox: remove+update mix v jedne kolekci - tombstone update, create insert", async () => {
   const storage = memoryStorage();
-  const updateCalls = [];
-  const upsertCalls = [];
-  const client = {
-    auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
-    from: () => ({
-      upsert: async (rows) => { upsertCalls.push(rows); return { error: null }; },
-      update: (row) => {
-        updateCalls.push(row);
-        const query = {
-          eq: () => query,
-          lt: () => query,
-          select: async () => ({ data: [{ id: "n-del" }], error: null }),
-        };
-        return query;
-      },
-      /* Probe pro legacy tombstone cestu: server radky nema (prazdny stav). */
-      select: () => ({ eq: async () => ({ data: [], error: null }) }),
-    }),
-  };
+  /* Server ma zivy radek n-del se starsim zmeneno - tombstone podmineny
+     update musi vyhrat; create n-new se insertne. */
+  const srv = lwwMockServer({
+    "n-del": { id: "n-del", text: "stary", smazano: false, zmeneno: "2025-12-31T10:00:00.000Z" },
+  });
   let box = [];
   /* Moderni removes vzdy nesou zmeneno (records.js stampuje pri kazde
      mutaci) - fixture bez zmeneno by sla legacy konzervativni cestou,
@@ -838,15 +809,14 @@ test("flushOutbox: remove+update mix v jedne kolekci - remove update, create ups
     collection: "notes", id: "n-del", op: "remove", record: { id: "n-del", smazano: true, zmeneno: "2026-01-01T10:00:00.000Z" },
   });
   box = enqueueOutbox(box, {
-    collection: "notes", id: "n-new", op: "create", record: { id: "n-new", text: "nova" },
+    collection: "notes", id: "n-new", op: "create", record: { id: "n-new", text: "nova", zmeneno: "2026-01-01T10:00:00.000Z" },
   });
   writeOutbox(box, storage);
 
-  const res = await flushOutbox(client, box, { storage, expectedUserId: "u-1" });
+  const res = await flushOutbox(srv.client, box, { storage, expectedUserId: "u-1" });
   assert.equal(res.ok, true);
-  assert.equal(updateCalls.length, 1);
-  assert.equal(upsertCalls.length, 1);
-  assert.equal(upsertCalls[0].length, 1);
+  assert.equal(srv.db.get("n-del").smazano, true, "tombstone aplikovan na serveru");
+  assert.equal(srv.db.get("n-new").text, "nova", "create insertnuta");
   assert.equal(readOutbox(storage).length, 0);
 });
 
@@ -892,10 +862,8 @@ test("toDbRow: activities kdy se nefabricuje na dnes - null pro bezdatovou aktiv
 
 test("flushOutbox: dead-letter polozka se preskoci, zustane ve fronte a zbytek se flushne (issue #54)", async () => {
   const storage = memoryStorage();
-  const client = {
-    auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
-    from: () => ({ upsert: async () => ({ error: null }) }),
-  };
+  const srv = lwwMockServer({});
+  const client = srv.client;
   let box = [];
   box = enqueueOutbox(box, {
     collection: "notes", id: "n-dead", op: "create", record: { id: "n-dead", text: "bad" },
@@ -1285,11 +1253,8 @@ test("flushOutbox: polozka v backoffu se neodesle, zustane ve fronte a vraci rea
 
 test("flushOutbox: ready polozka se flushne i kdyz jina ceka v backoffu", async () => {
   const storage = memoryStorage();
-  const sent = [];
-  const client = {
-    auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
-    from: () => ({ upsert: async (rows) => { sent.push(...rows.map((r) => r.id)); return { error: null }; } }),
-  };
+  const srv = lwwMockServer({});
+  const client = srv.client;
   let queue = enqueueOutbox([], {
     collection: "notes", id: "ready", op: "create", record: { id: "ready", text: "a" },
   });
@@ -1301,7 +1266,7 @@ test("flushOutbox: ready polozka se flushne i kdyz jina ceka v backoffu", async 
   const res = await flushOutbox(client, queue, {
     storage, expectedUserId: "u-1", now: new Date("2026-01-01T00:00:00Z"),
   });
-  assert.deepEqual(sent, ["ready"]);
+  assert.deepEqual(srv.calls.filter((c) => c.op === "insert").map((c) => c.id), ["ready"]);
   assert.equal(res.flushedCount, 1);
   assert.equal(res.remaining.length, 1);
   assert.equal(res.remaining[0].id, "waiting");
@@ -1551,19 +1516,23 @@ test("flushOutbox: mutace behem flushe se stejnym queuedAt se nezahodi (opId)", 
 });
 
 /* Stateful mock serveru s LWW semantikou zmeneno pro CAS testy. */
-function lwwMockServer(initialRows) {
+function lwwMockServer(initialRows, options = {}) {
   const db = new Map(Object.entries(initialRows));
+  const calls = [];
+  const auth = options.auth || { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) };
   return {
     db,
+    calls,
     client: {
-      auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
-      from: () => ({
+      auth,
+      from: (table) => ({
         update: (row) => {
           let ltVal = null, idVal = null;
           const query = {
             eq: (c, v) => { idVal = v; return query; },
             lt: (c, v) => { ltVal = v; return query; },
             select: async () => {
+              calls.push({ op: "update", table, id: String(idVal) });
               const existing = db.get(String(idVal));
               if (!existing) return { data: [], error: null };
               if (ltVal && existing.zmeneno && String(existing.zmeneno) >= String(ltVal)) {
@@ -1576,6 +1545,11 @@ function lwwMockServer(initialRows) {
           return query;
         },
         insert: async (row) => {
+          calls.push({ op: "insert", table, id: String(row.id) });
+          if (typeof options.onInsert === "function") {
+            const injected = options.onInsert(row, table);
+            if (injected) return { error: injected };
+          }
           if (db.has(String(row.id))) return { error: { code: "23505", message: "duplicate" } };
           db.set(String(row.id), { ...row });
           return { error: null };
@@ -1852,4 +1826,113 @@ test("planBackfillEntries: absent radky nesou expectAbsent hint", () => {
   const entries = planBackfillEntries(state, pulled, []);
   assert.equal(entries.length, 1);
   assert.equal(entries[0].expectAbsent, true, "hint pritomen");
+});
+
+test("flushOutbox R1: restore tombstone se zmeneno zapise smazano na zivy serverovy radek", async () => {
+  /* Final review high #1: restore tombstone proti existujicimu serverovemu
+     radku musi skoncit smazano=true na serveru, ne konzervativnim dropem. */
+  const srv = lwwMockServer({
+    "c-1": { id: "c-1", jmeno: "Zivy", smazano: false, zmeneno: "2026-12-10T10:00:00.000Z" },
+  });
+  const box = enqueueOutbox([], {
+    collection: "clients", id: "c-1", op: "remove",
+    record: { id: "c-1", smazano: true, zmeneno: "2026-12-11T10:00:00.000Z" },
+  });
+  const storage = memoryStorage();
+  writeOutbox(box, storage);
+  const res = await flushOutbox(srv.client, box, { storage, expectedUserId: "u-1" });
+  assert.equal(res.ok, true);
+  assert.equal(srv.db.get("c-1").smazano, true, "delete se propsal na server");
+  assert.equal(readOutbox(storage).length, 0, "fronta se vyprazdni");
+});
+
+test("flushOutbox R2: retry commitnuteho create neprepise novejsi serverovou verzi", async () => {
+  /* Final review high #2 (H1 uzavreni): create se commitl na serveru, klient
+     ale zaznamenal chybu/pad. Mezitim jine zarizeni radek noveji editovalo.
+     Retry create (davkovy upsert by prepsal) musi prohrat CAS arbitraci. */
+  const srv = lwwMockServer({
+    /* Serverova verze je NOVEJSI nez create snapshot - editace z jineho
+       zarizeni po commitu puvodniho create. */
+    "n-1": { id: "n-1", text: "novejsi edit z jineho zarizeni", zmeneno: "2026-12-11T12:00:00.000Z", smazano: false },
+  });
+  const box = enqueueOutbox([], {
+    collection: "notes", id: "n-1", op: "create",
+    record: { id: "n-1", text: "puvodni create snapshot", zmeneno: "2026-12-11T10:00:00.000Z", smazano: false },
+  });
+  const storage = memoryStorage();
+  writeOutbox(box, storage);
+  const res = await flushOutbox(srv.client, box, { storage, expectedUserId: "u-1" });
+  assert.equal(res.ok, true, "drop je korektni LWW vysledek");
+  assert.equal(srv.db.get("n-1").text, "novejsi edit z jineho zarizeni", "novejsi serverova verze prezila");
+  assert.ok(String(srv.db.get("n-1").zmeneno).startsWith("2026-12-11T12"), "zmeneno neprepsano");
+});
+
+test("flushOutbox R2b: create pro opravdu novy radek je 1-roundtrip insert-first", async () => {
+  const srv = lwwMockServer({});
+  const box = enqueueOutbox([], {
+    collection: "notes", id: "n-1", op: "create",
+    record: { id: "n-1", text: "novy", zmeneno: "2026-12-11T10:00:00.000Z", smazano: false },
+  });
+  const storage = memoryStorage();
+  writeOutbox(box, storage);
+  const res = await flushOutbox(srv.client, box, { storage, expectedUserId: "u-1" });
+  assert.equal(res.ok, true);
+  assert.equal(srv.db.get("n-1").text, "novy");
+  const writes = srv.calls.filter((c) => c.op === "insert" || c.op === "update");
+  assert.equal(writes.length, 1, "happy path insert-first = jeden zapis");
+  assert.equal(writes[0].op, "insert");
+});
+
+test("flushOutbox R3: absent tombstone zapise trvaly tombstone insertem", async () => {
+  /* Final review #3: delete radku, ktery na serveru nikdy neexistoval, musi
+     zanechat trvaly tombstone - jinak by pozde doruceny create/backfill tehoz
+     id (restore stejne zalohy na jinem zarizeni) radek vzkrisil. */
+  const srv = lwwMockServer({});
+  const box = enqueueOutbox([], {
+    collection: "notes", id: "n-x", op: "remove",
+    record: { id: "n-x", smazano: true, zmeneno: "2026-12-11T10:00:00.000Z" },
+  });
+  const storage = memoryStorage();
+  writeOutbox(box, storage);
+  const res = await flushOutbox(srv.client, box, { storage, expectedUserId: "u-1" });
+  assert.equal(res.ok, true);
+  const tomb = srv.db.get("n-x");
+  assert.ok(tomb, "trvaly tombstone existuje na serveru");
+  assert.equal(tomb.smazano, true);
+  /* A starsi backfill tehoz id proti nemu prohraje. */
+  const box2 = enqueueOutbox([], {
+    collection: "notes", id: "n-x", op: "create",
+    record: { id: "n-x", text: "starsi backfill", zmeneno: "2026-12-10T10:00:00.000Z", smazano: false },
+  });
+  const res2 = await flushOutbox(srv.client, box2, { storage, expectedUserId: "u-1" });
+  assert.equal(res2.ok, true);
+  assert.equal(srv.db.get("n-x").smazano, true, "resurrection zabraneno");
+  assert.notEqual(srv.db.get("n-x").text, "starsi backfill");
+});
+
+test("flushOutbox R5: dead-letter-only flush hlasi chybu, ne prazdny uspech", async () => {
+  /* Final review #5: fronta jen s dead-letter polozkami nesmi vratit ok=true -
+     UI by smazalo sync error a pending spadl na 0, pritom data nedorazi. */
+  const srv = lwwMockServer({});
+  let box = enqueueOutbox([], {
+    collection: "notes", id: "n-dead", op: "create", record: { id: "n-dead", text: "x" },
+  });
+  box = box.map((x) => ({ ...x, attempts: 25 }));
+  const storage = memoryStorage();
+  writeOutbox(box, storage);
+  const res = await flushOutbox(srv.client, box, { storage, expectedUserId: "u-1" });
+  assert.equal(res.ok, false, "dead-letter-only flush neni uspech");
+  assert.equal(res.deadLetterCount, 1);
+  assert.ok(res.errors.length > 0, "errors nesou dead-letter zpravu");
+  assert.ok(/permanently failing/.test(res.errors[0]));
+  assert.equal(readOutbox(storage).length, 1, "dead-letter zustava ve fronte");
+});
+
+test("flushOutbox R5b: cista prazdna fronta hlasi ok empty bez dead-letter sumu", async () => {
+  const srv = lwwMockServer({});
+  const storage = memoryStorage();
+  const res = await flushOutbox(srv.client, [], { storage, expectedUserId: "u-1" });
+  assert.equal(res.ok, true);
+  assert.equal(res.reason, "empty");
+  assert.equal(res.deadLetterCount, 0);
 });

@@ -649,7 +649,15 @@ export function StoreProvider({ children }) {
        - zadny zapis, jen cteni. */
     const onStorage = (event) => {
       if (!active || !event.key) return;
-      if (!/-auth-token$/.test(event.key) || !event.newValue) return;
+      if (!/-auth-token$/.test(event.key)) return;
+      if (!event.newValue) {
+        /* Cross-tab sign-out (final review #7): odhlaseni v jinem tabu token
+           maze (newValue null). Bez obsluhy by tento tab zustal ve scope
+           odhlaseneho uzivatele az do reloadu - sync by psal pod cizi
+           identitou. Stejna reakce jako same-tab sign-out: guest scope. */
+        activateScope(null);
+        return;
+      }
       currentUser().then((u) => {
         if (!active || !u) return;
         activateScope(u).then(() => {
@@ -1206,7 +1214,7 @@ export function StoreProvider({ children }) {
        uplny snapshot: radky, ktere lokalne existovaly, ale v zaloze chybi,
        se maji smazat - jinak by se po pushu objevily zpet na serveru i na
        ostatnich zarizenich. Generujeme pro ne tombstones. */
-    const plan = buildRestoreOutboxPlan(previous, next, Object.keys(SYNC_TABLES), options.serverIds);
+    const plan = buildRestoreOutboxPlan(previous, next, Object.keys(SYNC_TABLES), options.serverIds, now);
     let box = [];
     for (const entry of plan) {
       box = enqueueOutbox(box, entry, now);
@@ -1265,8 +1273,12 @@ export function StoreProvider({ children }) {
     const userId = scopeUserId.current ?? null;
     const storage = scopedLocalStorage(userId);
     const box = readOutbox(storage);
+    /* R6 (final review): retry musi smazat i nextAttemptAt - jinak backoff
+       brana polozku znovu preskoci a manualni retry je fakticky no-op.
+       Bezpecnostni invariant z H1 zde nehrozi: creates uz nezavisi na
+       citaci attempts, vsechny zapisy jedou CAS arbitraci. */
     const next = box.map((item) =>
-      item && item.key === key ? { ...item, attempts: 0 } : item
+      item && item.key === key ? { ...item, attempts: 0, nextAttemptAt: null } : item
     );
     if (next.some((item, i) => item !== box[i])) {
       persistOutbox(next, storage, { merge: false });

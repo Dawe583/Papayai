@@ -946,10 +946,20 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
   }
   const pending = [...backedOff, ...queue];
   if (queue.length === 0) {
+    /* Dead-letter-only flush NESMI hlasit ok/prazdny sync (final review #5):
+       polozky lezi ve fronte trvale, ale nic se neodeslalo - ok=true by v UI
+       smazalo sync error a pending spadl na 0, pritom data nikdy nedorazi. */
+    const dlErrors = deadLetters.length > 0
+      ? [deadLetters.length + " entr(y) permanently failing after " + DEAD_LETTER_ATTEMPT_CAP +
+         " attempts - fix or delete them in the app to clear the queue"]
+      : [];
     if (backedOff.length > 0) {
-      return { ok: false, reason: "backoff", flushedCount: 0, remaining: backedOff, errors: [] };
+      return { ok: false, reason: "backoff", flushedCount: 0, remaining: backedOff, errors: dlErrors, deadLetterCount: deadLetters.length };
     }
-    return { ok: true, reason: "empty", flushedCount: 0, remaining: [], errors: [] };
+    if (deadLetters.length > 0) {
+      return { ok: false, reason: "dead_letters", flushedCount: 0, remaining: [], errors: dlErrors, deadLetterCount: deadLetters.length };
+    }
+    return { ok: true, reason: "empty", flushedCount: 0, remaining: [], errors: [], deadLetterCount: 0 };
   }
   if (!supabaseClient || typeof supabaseClient.from !== "function") {
     return {
@@ -958,6 +968,7 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
       flushedCount: 0,
       remaining: pending,
       errors: ["Supabase is not configured."],
+      deadLetterCount: deadLetters.length,
     };
   }
 
@@ -970,6 +981,7 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
       flushedCount: 0,
       remaining: pending,
       errors: [],
+      deadLetterCount: deadLetters.length,
     };
   }
 
@@ -992,6 +1004,7 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
       flushedCount: 0,
       remaining: pending,
       errors: [],
+      deadLetterCount: deadLetters.length,
     };
   }
 
@@ -1090,7 +1103,25 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
             const probe = await supabaseClient.from(table).select("id,zmeneno").eq("id", item.id);
             if (probe.error) { lastError = probe.error; break; }
             const rows = probe && Array.isArray(probe.data) ? probe.data : [];
-            if (rows.length === 0) { resolved = true; break; } /* radek pryc - tombstone splnen */
+            if (rows.length === 0) {
+              /* Radek na serveru neexistuje - zkusime trvale zapsat tombstone
+                 insertem (final review #3). Bez nej by pozde doruceny create/
+                 backfill tehoz id (napr. restore stejne zalohy na druhem
+                 zarizeni) radek vzkrisil, prestoze delete je kauzalne novejsi.
+                 Schema defaulty doplni domenove sloupce; tombstone nese jen
+                 id/smazano/zmeneno, zadna data se nemusi nicit. Konflikt
+                 23505 = soubezny insert radku - dalsi runda probe znovu
+                 arbitruje. Overeno proti migracim: vsechny sync tabulky maji
+                 na domenovych sloupcich defaulty - jina chyba je neocekavana
+                 (sit/RLS) a polozka se retryuje, tichy ack by znovu otevrel
+                 resurrection cestu. */
+              const tins = await supabaseClient
+                .from(table).insert({ id: String(item.id), smazano: true, zmeneno: z });
+              if (!tins.error) { resolved = true; break; }
+              if (String((tins.error && tins.error.code) || "") === "23505") continue;
+              lastError = tins.error;
+              break;
+            }
             const serverMs = rows[0] && rows[0].zmeneno ? Date.parse(rows[0].zmeneno) : NaN;
             const ourMs = Date.parse(z);
             if (!Number.isFinite(serverMs) || !Number.isFinite(ourMs) || serverMs >= ourMs) {
@@ -1134,13 +1165,15 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
          tehoz create po castecnem uspechu je upsert identickych dat.
          Zapis bez zmeneno (legacy fronta) arbitraci nejde - unconditional
          fallback se zachova. */
-      /* H1 (review): retry create (attempts > 0) NESMI zustat davkovy upsert -
-         prvni pokus se mohl na serveru commitnout navzdory klientovi vracene
-         chybe a mezitim ho jine zarizeni legitimne upravilo; nepodmineny retry
-         by novou verzi prepsal starym snapshotem. Retried creates proto jedou
-         stejnou CAS arbitraci jako updates. */
-      const creates = writes.filter((item) => item.op === "create" && !(Number(item.attempts) > 0));
-      const updates = writes.filter((item) => item.op !== "create" || Number(item.attempts) > 0);
+      /* H1 (final review high #2): creates NESMI pouzivat nepodmineny davkovy
+         upsert podle resetovatelneho citace attempts - attempts se zvysuje az
+         po zjistenem selhani, takze create commitnuty pred padem procesu ma
+         porad attempts=0 a retryDeadLetter ho dokonce vrati na 0. Davkova
+         cesta je proto zrusena UPLNE: vsechny zapisy (create i update) jedou
+         per-row CAS arbitraci. Create ma insert-first fast path - opravdu
+         novy radek je 1 roundtrip, konflikt 23505 padne do arbitrace, ktera
+         novejsi serverovou verzi nikdy neprepise. */
+      const updates = writes;
 
       /* Per-row CAS zapis. Protokol atomicky bez probe-race (review H2):
          podmineny update nese VZDY predikat zmeneno < nase - probe slouzi jen
@@ -1191,10 +1224,11 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
         const ourMs = Date.parse(z);
         let insertTried = false;
 
-        /* M7 fast path: backfill absent radky (expectAbsent hint z
-           planBackfillEntries) zkusi insert rovnou - happy path 1 roundtrip
-           misto 2-3. Spatny hint je bezpecny: konflikt padne do arbitrace. */
-        if (item.expectAbsent === true) {
+        /* Insert-first fast path: backfill absent radky (expectAbsent hint z
+           planBackfillEntries) a creates - happy path 1 roundtrip misto 2-3.
+           Spatny hint nebo retry commitnuteho create je bezpecny: konflikt
+           23505 padne do CAS arbitrace, nic se neprepisuje nepodminene. */
+        if (item.expectAbsent === true || item.op === "create") {
           const first = await tryInsert();
           if (first) return first;
           insertTried = true;
@@ -1243,51 +1277,6 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
         }
       }
 
-      /* Creates: davkove chunkovane upserty jako drive. */
-      if (creates.length > 0) {
-        const CHUNK = 50;
-        const itemChunks = [];
-        for (let i = 0; i < creates.length; i += CHUNK) itemChunks.push(creates.slice(i, i + CHUNK));
-        const flushChunk = async (chunk) => {
-          const rows = chunk.map((item) => toDbRow(col, item.record, { knownIds: augmentedKnown }));
-          const { error } = await supabaseClient.from(table).upsert(rows, { onConflict: "id" });
-          if (!error) {
-            flushedCount += chunk.length;
-            return true;
-          }
-          if (chunk.length === 1) {
-            errors.push(table + ": " + (error.message || "upsert failed"));
-            remaining.push(markAttemptFailure(chunk[0], nowMs));
-            return false;
-          }
-          /* Chunk selhal - rozpadnout na single-row upserty, aby jedna poison
-             row neblokovala zbytek (stejna logika jako drive pro celou davku). */
-          for (const item of chunk) {
-            try {
-              const singleRow = toDbRow(col, item.record, { knownIds: augmentedKnown });
-              const { error: singleErr } = await supabaseClient.from(table).upsert([singleRow], { onConflict: "id" });
-              if (singleErr) {
-                errors.push(table + "/" + item.id + ": " + (singleErr.message || "upsert failed"));
-                remaining.push(markAttemptFailure(item, nowMs));
-              } else {
-                flushedCount += 1;
-              }
-            } catch (singleThrown) {
-              errors.push(table + "/" + item.id + ": " + (singleThrown && singleThrown.message || "upsert failed"));
-              remaining.push(markAttemptFailure(item, nowMs));
-            }
-          }
-          return false;
-        };
-        for (const chunk of itemChunks) {
-          try {
-            await flushChunk(chunk);
-          } catch (err) {
-            errors.push(table + ": " + (err && err.message || "upsert failed"));
-            remaining.push(...chunk.map((item) => markAttemptFailure(item, nowMs)));
-          }
-        }
-      }
     }
   }
 

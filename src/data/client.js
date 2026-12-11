@@ -6,7 +6,16 @@
 let libPromise = null;
 function importSupabaseLib() {
   if (!libPromise) {
-    libPromise = import("@supabase/supabase-js");
+    /* Rejected import se nesmi cachovat navzdy (final review #4): offline
+       prvni sign-in nebo vypadek chunku by jinak zavrtal auth i sync az do
+       reloadu stranky. Zachyceni je vedlejsi subscription - calleri porad
+       dostanou puvodni rejection. Identity guard resetuje jen vlastni
+       instanci, cizi novejsi pokus se nikdy neshodi. */
+    const p = import("@supabase/supabase-js");
+    libPromise = p;
+    p.catch(() => {
+      if (libPromise === p) libPromise = null;
+    });
   }
   return libPromise;
 }
