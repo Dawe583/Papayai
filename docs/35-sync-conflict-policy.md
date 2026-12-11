@@ -49,6 +49,21 @@ Současné chování se **ratifikuje jako cílové**, s explicitně zdokumentova
   - Probe error je neznámý stav — položka zůstává ve frontě (retry), nikdy silent ack. Dřív se tombstone po probe erroru zahodil a delete se nikdy nezapsal.
   - Legacy fronta bez `zmeneno` (před-migrační reziduum): konzervativní drop pro existující serverové řádky (kausalita neznámá), insert pro absent. Dokumentovaný kompromis pro téměř mrtvý stav — moderní mutace `zmeneno` nesou vždy (`records.js`).
   - Backfill optimalizace: `planBackfillEntries` zná z pull snapshotu absent řádky a nese `expectAbsent` hint — insert-first 1 roundtrip místo cond-miss→conflict→probe (3 roundtrips). Zastaralý hint bezpečně padne do CAS arbitrace.
+- **Finalizace 2026-12-11 noc (final review round-2 R7b/R3b, commit `6ff3479588`):**
+  - Flush pinnuje `workspace_id` z membership do každého zápisu — check-then-act
+    mezera mezi identity verify a fetch je zacelená serverově: RLS `with check`
+    požaduje `workspace_role(workspace_id)` pro aktuální token, zápis pod
+    rotovanou session (odhlášení A + přihlášení B v jiném tabu) se hlasitě
+    odmítne a položka zůstane ve frontě. Trigger `dopln_workspace()` plní jen
+    NULL, takže klientské pinned id přežije.
+  - Per-row `verifyActiveUser` v remove i write loop — rotace uprostřed kolekce
+    zastaví flush, zbytek zůstává neackovaný ve frontě. Per-collection verify
+    zrušen jako redundantní.
+  - `faktury.stav` default sjednocen na `unpaid` (migrace 20261211120000) —
+    předtím `open` odporoval enum checku a durable tombstone insert faktur by
+    skončil check_violation. Scan: žádná další broken dvojice default vs check
+    v sync tabulkách.
+
 - **Finalizace 2026-12-11 večer (final review R1-R7, commit f2654347):**
   - Dávková upsert cesta pro creates zrušena ÚPLNĚ: `attempts` se zvyšuje až po zjištěném selhání, takže create commitnutý před pádem procesu měl pořád `attempts=0` a `retryDeadLetter` ho dokonce vracel na 0 — H1 ochrana byla děravá. Všechny zápisy (create i update) jedou per-row CAS arbitrací; create má insert-first fast path (opravdu nový řádek = 1 roundtrip, konflikt 23505 padne do arbitrace).
   - Restore tombstony nesou čerstvé `zmeneno` z okamžiku restore (`buildRestoreOutboxPlan` + `now`): bez něj je sync považoval za legacy bez kauzality, probe je na živém řádku konzervativně dropoval a přitom ackoval — smazaný řádek se po pullu vzkřísil.
