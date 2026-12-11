@@ -42,9 +42,16 @@ Současné chování se **ratifikuje jako cílové**, s explicitně zdokumentova
 ### 2.4 Serverová arbitrace při flushi (2026-12-11, core review critical #1)
 
 - Klientem stampované `zmeneno` samo o sobě nestačilo: flush posílal upsert/remove bez podmínky, takže zpožděný starší zápis přepsal novější serverový stav a příští pull rozšířil ztrátu i na původně vítězné zařízení.
-- Oprava v `supabaseSync.js`: updates i tombstones jedou přes podmíněný `UPDATE ... WHERE id AND zmeneno < náše` — atomická arbitrace přímo v Postgres. 0 řádků znamená neexistenci (insert cesta) nebo novější server (LWW drop, korektní ack). `op=create` zůstává dávkový — UUID kolize mezi zařízeními je vyloučená, arbitrace není potřeba.
+- Oprava v `supabaseSync.js`: updates i tombstones jedou přes podmíněný `UPDATE ... WHERE id AND zmeneno < náše` — atomická arbitrace přímo v Postgres. 0 řádků znamená neexistenci (insert cesta) nebo novější server (LWW drop, korektní ack).
+- **Finalizace 2026-12-11 (review H1/H2/M3/M4/M7, commit 74ead6fd48):**
+  - Retried creates (`attempts > 0`) NEdou dávkovým upsertem: nejednoznačný commit (network error při/na commitu) znamená, že řádek už na serveru může být — a mezitím ho jiné zařízení mohlo editovat. Retry proto jde CAS cestou jako update; čerstvý create (attempts=0) zůstává dávkový, protože UUID kolize je vyloučená a žádná serverová verze neexistuje.
+  - Probe→write race uzavřen atomicky: po probe čtení se nikdy nepíše unconditional. Finální zápis je podmíněný re-write se stejným predikátem; při miss se celá arbitrace re-probeuje (loop max 3 iterace, potom zůstane ve frontě k retry). Souběžná novější editace přistálá mezi probe a zápisem tak přežije.
+  - Probe error je neznámý stav — položka zůstává ve frontě (retry), nikdy silent ack. Dřív se tombstone po probe erroru zahodil a delete se nikdy nezapsal.
+  - Legacy fronta bez `zmeneno` (před-migrační reziduum): konzervativní drop pro existující serverové řádky (kausalita neznámá), insert pro absent. Dokumentovaný kompromis pro téměř mrtvý stav — moderní mutace `zmeneno` nesou vždy (`records.js`).
+  - Backfill optimalizace: `planBackfillEntries` zná z pull snapshotu absent řádky a nese `expectAbsent` hint — insert-first 1 roundtrip místo cond-miss→conflict→probe (3 roundtrips). Zastaralý hint bezpečně padne do CAS arbitrace.
 - Shodné `zmeneno` = retry téhož zápisu nebo tie — drop ve prospěch serveru, konzistentní s §2.2.
-- Reziduum: clock skew mezi zařízeními zůstává ratifikované omezení (§2.2); race mezi probe-selectem a finálním zápisem je mikrosekundové a LWW-konformní ve prospěch novějšího.
+- Reziduum: clock skew mezi zařízeními zůstává ratifikované omezení (§2.2). Probe-write race je atomicky uzavřený; zbývající neatomické okno neexistuje, protože každý pokus o zápis nese predikát.
+- Regresní matrix: `supabaseSync.test.js` pokrývá H1 (retry create vs novější editace), H1b (idempotentní retry), H2 (probe→write race se souběžnou 10.12 editací), M3 (probe error zůstává ve frontě), M4 (legacy konzervativní drop + absent insert), M7 (expectAbsent 1 roundtrip) proti stateful LWW mock serveru.
 
 - Push subscriptions (D108b) a attachments jsou mimo tento model: registrace zařízení se deduplikuje per endpoint, binární přílohy jsou append-only s vlastním vault cyklem.
 

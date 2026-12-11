@@ -56,6 +56,22 @@ vizuální tvrzení musí potvrdit browser acceptance.
 3. Print/report styl sjednotit s PDF fakturou a Executive reportem.
 4. Accessibility audit (axe + ruční klávesnicový průchod).
 
+## Stav části A (aktualizace 2026-12-11)
+
+Všechny body části A **uzavřené**:
+1. Přechody/motion - realizováno ve vlnách AppleUIPrimitivesMotion/UXPolish.
+2. Mobilní dock/tabbar - ověřeno interakčním QA na 390px: 5 tabů naviguje,
+   aktivní stav trackuje, menu sheet otevírá, žádný overflow ani clipped text.
+3. Print/report sjednocení - jednotná tisková smlouva v `responsive.css`
+   (commit 914b49012e): tmavé komponenty se v printu přebíjejí na černou,
+   inputy se tisknou jako podtržené plain hodnoty, interaktivní chrome
+   (buttony/segmented/search) se skryje, body pozadí bílé. Ověřeno vizuální
+   simulací print pravidel na živém DOM přes cash/jobs views.
+4. Accessibility audit - axe-core 4.10.2 wcag2a+2aa: **0 violations** na 8
+   datově bohatých views (dashboard/jobs/cash/collections/clients/documents/
+   growth/insights), canary kontrola potvrdila funkčnost axe. Klávesová
+   navigace: 12/12 vzorku tab stops má viditelný focus, 78 tab stops na jobs.
+
 ## Část B - Další moduly, funkce a obrazovky
 
 ### B.1 Kritéria
