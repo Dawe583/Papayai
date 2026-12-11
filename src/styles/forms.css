@@ -647,10 +647,58 @@ select { color-scheme: dark; }
   .app-toast {
     display: none !important;
   }
+
+  /* Print dialogu se sheetem (invoice/report): fixed panel s internim
+     overflow scroll by vytiskl jen prvni screenful a zbytek orezal.
+     V printu se layout zstatici: scrim pryc, panel bez max-height,
+     content bez scrollu - cely dokument se vysklada za sebe. Aplikace
+     za modalem se netiskne, print je o sheetu (docs/42 bod 3). */
+  body:has(.ui-dialog .invoice-print-sheet) .app-shell,
+  body:has(.ui-dialog .report-print-sheet) .app-shell {
+    display: none !important;
+  }
+  .ui-dialog:has(.invoice-print-sheet),
+  .ui-dialog:has(.report-print-sheet) {
+    position: static !important;
+    display: block !important;
+  }
+  .ui-dialog:has(.invoice-print-sheet) .ui-dialog__scrim,
+  .ui-dialog:has(.report-print-sheet) .ui-dialog__scrim {
+    display: none !important;
+  }
+  .ui-dialog:has(.invoice-print-sheet) .ui-dialog__panel,
+  .ui-dialog:has(.report-print-sheet) .ui-dialog__panel {
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    animation: none !important;
+    background: #fff !important;
+  }
+  .ui-dialog:has(.invoice-print-sheet) .ui-dialog__content,
+  .ui-dialog:has(.report-print-sheet) .ui-dialog__content {
+    overflow: visible !important;
+    max-height: none !important;
+    padding: 0 !important;
+  }
+
+  /* Svetly kontrakt pro sheet i jeho obsah - sheet je v portalu mimo
+     .app-main, takze ho globalni print smlouva z responsive.css nezasahuje.
+     TMave komponentni barvy se prebiji stejne jako u views. */
   .invoice-print-sheet,
   .report-print-sheet {
     color: #090b10 !important;
     background: #ffffff !important;
+  }
+  .invoice-print-sheet *,
+  .report-print-sheet * {
+    color: #090b10 !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    border-color: #bbb !important;
   }
 }
 
