@@ -1008,6 +1008,26 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
     };
   }
 
+  /* Workspace pinning (final review round-2 high): check-then-act mezeru mezi
+     identity verify a fetch nelze na klientovi zacelit - ale schema uz ji
+     zaceluje samo, kdyz radek nese explicitni workspace_id. Trigger
+     dopln_workspace() plni jen NULL, takze klientske pinned id prezije; RLS
+     with check pozaduje workspace_role(workspace_id) pro aktualni token,
+     takze zapis pod rotovanou session (odhlaseni A + prihlaseni B v jinem
+     tabu) se hlasite odmitne misto ticheho zapisu do workspace B. Polozka
+     zustane ve fronte a po spravnem re-auth se zapise kam patri. Membership
+     se fetchuje jednou za flush - trigger vybira stejne prvni clenstvi. */
+  let pinnedWorkspaceId = null;
+  try {
+    const ws = await supabaseClient
+      .from("workspace_clen").select("workspace_id").eq("uzivatel_id", expectedUserId).limit(1);
+    const wsRow = ws && Array.isArray(ws.data) ? ws.data[0] : null;
+    if (wsRow && wsRow.workspace_id) pinnedWorkspaceId = String(wsRow.workspace_id);
+  } catch {
+    /* Lookup selhal (sit) - fallback bez pinnuti, per-row identity check
+       zuzuje expozici. Bez clenstvi by zapisy stejne neprosly RLS. */
+  }
+
   /* Sloucime zname id z aktualniho store i z aktualni fronty, aby nove vytvoreny
      rodic ve stejne davce prosel FK kontrolou. */
   const known = resolveKnownIds(options);
@@ -1037,19 +1057,29 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
   const remaining = [...backedOff];
   const errors = [];
 
+  /* Per-row identity verifikace (final review round-2 high): supabase klient
+     ctu token znovu pro KAZDY request a insert trigger plni workspace_id
+     podle aktualniho auth.uid(). Kontrola jen per-collection by nechala
+     zbytek kolekce dobehnout pod rotovanou session - v jinem tabu odhlaseni
+     A + prihlaseni B by zapsalo frontu A do workspace B a flush by jeste
+     polozky z fronty A acknul (tichá ztrata). Kontrola pred kazdym radkem
+     zuzuje expozici na mikrosekundove okno mezi lokanim ctenim session a
+     odeslanim fetch - getSession je levne lokalni cteni, zadny network. */
+  const abortIdentity = (fromIndex, pendingItems) => {
+    remaining.push(...pendingItems);
+    for (const pendingCol of SYNC_ORDER.slice(fromIndex + 1)) {
+      remaining.push(...(byCollection.get(pendingCol) || []));
+    }
+  };
+
+  collectionLoop:
   for (let index = 0; index < SYNC_ORDER.length; index += 1) {
     const col = SYNC_ORDER[index];
     const items = byCollection.get(col) || [];
     if (items.length === 0) continue;
 
-    const identityError = await verifyActiveUser();
-    if (identityError) {
-      stopReason = identityError;
-      for (const pendingCol of SYNC_ORDER.slice(index)) {
-        remaining.push(...(byCollection.get(pendingCol) || []));
-      }
-      break;
-    }
+    /* Per-collection verify zrusen - per-row kontroly nize ho pokryvaji
+       (prvni radek kolekce dela stejny check), zbytecny double-read. */
 
     const table = SYNC_TABLES[col];
 
@@ -1061,7 +1091,16 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
     const removes = items.filter((item) => item.op === "remove");
     const writes = items.filter((item) => item.op !== "remove");
 
-    for (const item of removes) {
+    for (let ri = 0; ri < removes.length; ri += 1) {
+      const item = removes[ri];
+      const rowIdentityError = await verifyActiveUser();
+      if (rowIdentityError) {
+        /* Rotace session uprostred kolekce - zbytek removes, vsechny writes
+           a pozdejsi kolekce zustavaji ve fronte (nic se neackovalo). */
+        stopReason = rowIdentityError;
+        abortIdentity(index, [...removes.slice(ri), ...writes]);
+        break collectionLoop;
+      }
       const tombstone = {
         id: item.id,
         smazano: true,
@@ -1116,7 +1155,10 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
                  (sit/RLS) a polozka se retryuje, tichy ack by znovu otevrel
                  resurrection cestu. */
               const tins = await supabaseClient
-                .from(table).insert({ id: String(item.id), smazano: true, zmeneno: z });
+                .from(table).insert({
+                  id: String(item.id), smazano: true, zmeneno: z,
+                  ...(pinnedWorkspaceId ? { workspace_id: pinnedWorkspaceId } : {}),
+                });
               if (!tins.error) { resolved = true; break; }
               if (String((tins.error && tins.error.code) || "") === "23505") continue;
               lastError = tins.error;
@@ -1181,7 +1223,8 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
          zmena nemuze byt nikdy prepsana. Insert-first fast path pro polozky
          s expectAbsent hintem (backfill absent radky - 1 roundtrip, M7). */
       const writeRowCas = async (item) => {
-        const row = toDbRow(col, item.record, { knownIds: augmentedKnown });
+        const row = { ...toDbRow(col, item.record, { knownIds: augmentedKnown }) };
+        if (pinnedWorkspaceId) row.workspace_id = pinnedWorkspaceId;
         const z = row && row.zmeneno;
         const idstr = String(item.id);
 
@@ -1262,7 +1305,14 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
         return { error: { message: "write arbitration unstable" } };
       };
 
-      for (const item of updates) {
+      for (let wi = 0; wi < updates.length; wi += 1) {
+        const item = updates[wi];
+        const rowIdentityError = await verifyActiveUser();
+        if (rowIdentityError) {
+          stopReason = rowIdentityError;
+          abortIdentity(index, updates.slice(wi));
+          break collectionLoop;
+        }
         try {
           const res = await writeRowCas(item);
           if (res && res.ok) {

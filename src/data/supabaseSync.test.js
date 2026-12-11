@@ -397,20 +397,22 @@ test("flushOutbox: neautentizovany uzivatel nebo chyba serveru zachova outbox", 
 });
 
 test("flushOutbox: rejects a queue from another user before any upsert", async () => {
-  let upserts = 0;
+  /* Plny CAS mock: zadny insert/update/upsert nesmi probehnout - ne jen
+     upsert, kterej CAS cesta vubec nepouziva. */
   const queue = enqueueOutbox([], {
     collection: "notes", id: "guest-note", op: "create",
     record: { id: "guest-note", text: "Guest data" },
   });
-  const client = {
+  const srv = lwwMockServer({}, {
     auth: { getSession: async () => ({ data: { session: { user: { id: "user-b" } } }, error: null }) },
-    from: () => ({ upsert: async () => { upserts += 1; return { error: null }; } }),
-  };
-  const result = await flushOutbox(client, queue, { expectedUserId: "user-a" });
+  });
+  const result = await flushOutbox(srv.client, queue, { expectedUserId: "user-a" });
   assert.equal(result.ok, false);
   assert.equal(result.reason, "user-mismatch");
   assert.deepEqual(result.remaining, queue);
-  assert.equal(upserts, 0);
+  const writes = srv.calls.filter((c) => c.op === "insert" || c.op === "update");
+  assert.deepEqual(writes, [], "zadny write call na server");
+  assert.equal(srv.db.has("guest-note"), false, "data se nezapsala");
 });
 
 test("flushOutbox: does not flush an account-scoped queue when session identity cannot be checked", async () => {
@@ -419,13 +421,17 @@ test("flushOutbox: does not flush an account-scoped queue when session identity 
     collection: "notes", id: "account-note", op: "create",
     record: { id: "account-note", text: "Private" },
   });
-  const result = await flushOutbox({
-    from: () => ({ upsert: async () => { upserts += 1; return { error: null }; } }),
-  }, queue, { expectedUserId: "user-a" });
+  const bare = {
+    from: () => ({
+      insert: async () => { upserts += 1; return { error: null }; },
+      upsert: async () => { upserts += 1; return { error: null }; },
+    }),
+  };
+  const result = await flushOutbox(bare, queue, { expectedUserId: "user-a" });
   assert.equal(result.ok, false);
   assert.equal(result.reason, "user-unverified");
   assert.deepEqual(result.remaining, queue);
-  assert.equal(upserts, 0);
+  assert.equal(upserts, 0, "ani insert cestou CAS");
 });
 
 test("pullAllCollections: stahne vsechny synchronizovane tabulky a chyby vrati jako null", async () => {
@@ -599,7 +605,10 @@ test("flushOutbox refuses to send unless the caller binds a user identity", asyn
   });
   const client = {
     auth: { getSession: async () => ({ data: { session: { user: { id: "user-a" } } }, error: null }) },
-    from: () => ({ upsert: async () => { upserts += 1; return { error: null }; } }),
+    from: () => ({
+      insert: async () => { upserts += 1; return { error: null }; },
+      upsert: async () => { upserts += 1; return { error: null }; },
+    }),
   };
   const result = await flushOutbox(client, queue);
   assert.equal(result.ok, false);
@@ -1276,10 +1285,12 @@ test("flushOutbox: ready polozka se flushne i kdyz jina ceka v backoffu", async 
 test("flushOutbox: selhani nastavi nextAttemptAt a dalsi pokus ma vetsi backoff", async () => {
   const storage = memoryStorage();
   const now = new Date("2026-01-01T00:00:00Z");
-  const failing = {
-    auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
-    from: () => ({ upsert: async () => ({ error: new Error("down") }) }),
-  };
+  /* Realisticky insert failure pres CAS cestu - upsert-only mock by nic
+     netestoval, protoze CAS upsert vubec nevolá. */
+  const srvFail = lwwMockServer({}, {
+    onInsert: () => ({ message: "down" }),
+  });
+  const failing = srvFail.client;
   const queue = enqueueOutbox([], {
     collection: "notes", id: "n-1", op: "create", record: { id: "n-1", text: "x" },
   });
@@ -1558,12 +1569,25 @@ function lwwMockServer(initialRows, options = {}) {
           for (const row of rows) db.set(String(row.id), { ...(db.get(String(row.id)) || {}), ...row });
           return { error: null };
         },
-        select: () => ({
-          eq: async (c, v) => {
-            const row = db.get(String(v));
-            return { data: row ? [{ id: row.id, zmeneno: row.zmeneno }] : [], error: null };
-          },
-        }),
+        select: () => {
+          /* Chainable + thenable query: probe cte pres await eq, workspace
+             lookup pres eq().limit(1). */
+          const state = { rows: [] };
+          const query = {
+            eq: (c, v) => {
+              if (table === "workspace_clen") {
+                state.rows = (options.workspaceRows || []).filter((r) => r.uzivatel_id === v);
+              } else {
+                const row = db.get(String(v));
+                state.rows = row ? [{ id: row.id, zmeneno: row.zmeneno }] : [];
+              }
+              return query;
+            },
+            limit: async (n) => ({ data: state.rows.slice(0, n), error: null }),
+            then: (resolve, reject) => Promise.resolve({ data: state.rows, error: null }).then(resolve, reject),
+          };
+          return query;
+        },
       }),
     },
   };
@@ -1688,6 +1712,7 @@ test("flushOutbox LWW H2: probe->write race - soubezna novejsi editace prezije",
       insert: async () => ({ error: { code: "23505", message: "duplicate" } }),
       select: () => ({
         eq: async (c, v) => {
+          if (c === "uzivatel_id") return { data: [], error: null };
           if (!probedOnce) {
             probedOnce = true;
             // probe cte starsi snapshot 27.11 a BEZPROSTREDNE pote soubezne
@@ -1799,7 +1824,7 @@ test("flushOutbox M7: backfill expectAbsent jde insert-first jedinym roundtripem
       },
       select: () => ({
         eq: async (c, v) => {
-          probes += 1;
+          if (c !== "uzivatel_id") probes += 1;
           const row = db.get(String(v));
           return { data: row ? [{ id: row.id, zmeneno: row.zmeneno }] : [], error: null };
         },
@@ -1935,4 +1960,88 @@ test("flushOutbox R5b: cista prazdna fronta hlasi ok empty bez dead-letter sumu"
   assert.equal(res.ok, true);
   assert.equal(res.reason, "empty");
   assert.equal(res.deadLetterCount, 0);
+});
+
+test("flushOutbox R7b: rotace session uprostred kolekce zastavi flush, zbytek zustane ve fronte", async () => {
+  /* Final review round-2 high: user A odhlasen + user B prihlasen v jinem tabu
+     behem flushe. Per-row verifyActiveUser zastavi flush pred zapisem do
+     workspace B - zbyvajici polozky zustanou ve fronte, nic se neackuje. */
+  const storage = memoryStorage();
+  let userReads = 0;
+  const srv = lwwMockServer({}, {
+    auth: {
+      getSession: async () => {
+        userReads += 1;
+        /* Prvni 2 cteni (verify + workspace lookup faze) jako u-a, pak rotace na u-b. */
+        const uid = userReads <= 2 ? "u-a" : "u-b";
+        return { data: { session: { user: { id: uid } } }, error: null };
+      },
+    },
+    workspaceRows: [{ uzivatel_id: "u-a", workspace_id: "w-a" }],
+  });
+  const box = enqueueOutbox([], {
+    collection: "notes", id: "n-1", op: "create",
+    record: { id: "n-1", text: "prvni", zmeneno: "2026-01-01T10:00:00.000Z" },
+  });
+  box.push({ collection: "notes", id: "n-2", op: "create", key: "notes:n-2:create",
+    record: { id: "n-2", text: "druhy", zmeneno: "2026-01-01T10:00:01.000Z" } });
+  writeOutbox(box, storage);
+  const res = await flushOutbox(srv.client, box, { storage, expectedUserId: "u-a" });
+  assert.equal(res.ok, false, "flush se nepovedl cely");
+  assert.equal(res.reason, "user-mismatch");
+  const left = readOutbox(storage).map((it) => it.id);
+  assert.ok(left.includes("n-2"), "druha polozka zustala ve fronte, dostala: " + JSON.stringify(left));
+  assert.equal(srv.db.has("n-2"), false, "n-2 se nesmela zapsat");
+});
+
+test("flushOutbox R7c: radky nesou pinned workspace_id z membership", async () => {
+  /* Server-side closure check-then-act mezery: explicitni workspace_id v rade
+     + RLS with check odmitne zapis pod cizim tokenem hlasite. */
+  const storage = memoryStorage();
+  const srv = lwwMockServer({}, {
+    workspaceRows: [{ uzivatel_id: "u-1", workspace_id: "w-1" }],
+  });
+  const box = enqueueOutbox([], {
+    collection: "notes", id: "n-9", op: "create",
+    record: { id: "n-9", text: "pinned", zmeneno: "2026-01-01T10:00:00.000Z" },
+  });
+  writeOutbox(box, storage);
+  const res = await flushOutbox(srv.client, box, { storage, expectedUserId: "u-1" });
+  assert.equal(res.ok, true);
+  assert.equal(srv.db.get("n-9").workspace_id, "w-1", "radek nese pinned workspace");
+});
+
+test("flushOutbox R7d: bez membership radky pinning nemaji ale flush projde", async () => {
+  /* Fallback: lookup workspace selze/prazdny (novy user bez clenstvi) - sync
+     se nesmi zablokovat; RLS by stejne vsechno odmitl. */
+  const storage = memoryStorage();
+  const srv = lwwMockServer({}, { workspaceRows: [] });
+  const box = enqueueOutbox([], {
+    collection: "notes", id: "n-10", op: "create",
+    record: { id: "n-10", text: "unpinned", zmeneno: "2026-01-01T10:00:00.000Z" },
+  });
+  writeOutbox(box, storage);
+  const res = await flushOutbox(srv.client, box, { storage, expectedUserId: "u-1" });
+  assert.equal(res.ok, true, "flush projde i bez membership");
+  assert.equal(srv.db.get("n-10").workspace_id, undefined, "bez pinnuti");
+});
+
+test("flushOutbox R3 schema-aware: durable tombstone insert radky nesou jen id/smazano/zmeneno/workspace", async () => {
+  /* Tombstone insert nesmi obsahovat domenova data - schema defaulty je doplni. */
+  const storage = memoryStorage();
+  const srv = lwwMockServer({}, {
+    workspaceRows: [{ uzivatel_id: "u-1", workspace_id: "w-1" }],
+  });
+  const box = enqueueOutbox([], {
+    collection: "notes", id: "n-del", op: "remove",
+    record: { id: "n-del", zmeneno: "2026-01-01T10:00:00.000Z" },
+  });
+  writeOutbox(box, storage);
+  const res = await flushOutbox(srv.client, box, { storage, expectedUserId: "u-1" });
+  assert.equal(res.ok, true);
+  const row = srv.db.get("n-del");
+  assert.ok(row, "durable tombstone insertnut");
+  assert.equal(row.smazano, true);
+  assert.deepEqual(Object.keys(row).sort(), ["id", "smazano", "workspace_id", "zmeneno"],
+    "tombstone nese jen minimalni sloupce");
 });

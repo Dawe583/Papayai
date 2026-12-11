@@ -11,7 +11,7 @@ import { createRoot } from "react-dom/client";
 import { act } from "react";
 import { installDom, renderInto, cleanupDom } from "../testDomHarness.js";
 import { accountStorageKey, scopedStorage } from "./storageScope.js";
-import { readOutbox } from "./supabaseSync.js";
+import { readOutbox, enqueueOutbox, writeOutbox } from "./supabaseSync.js";
 import {
   buildDemoDataset,
   DEMO_LOAD_WAVES,
@@ -333,4 +333,31 @@ test("cross-tab storage event: aktualizuje aktivni scope a ignoruje cizi ucty", 
   });
   assert.equal(getStore().data.clients.length, 1);
   assert.equal(getStore().data.clients[0].jmeno, "From Tab 2");
+});
+
+test("retryDeadLetter R6: retry maze nextAttemptAt, backoff brana ho znovu nepreskoci", async () => {
+  /* Final review medium #6: retry bez smazani nextAttemptAt je no-op - backoff
+     brana v supabaseSync polozku vzdy znovu preskoci. */
+  const getStore = await mountStore();
+  const guestStorage = scopedStorage(win.localStorage, null);
+  let box = [];
+  box = enqueueOutbox(box, {
+    collection: "notes", id: "n-dead", op: "create",
+    record: { id: "n-dead", text: "dead" },
+  });
+  /* Dead-letter stav: attempts na capu, nextAttemptAt v budoucnosti. */
+  box = box.map((it) => ({ ...it, attempts: 5, nextAttemptAt: "2027-01-01T00:00:00.000Z" }));
+  writeOutbox(box, guestStorage);
+
+  const key = box[0].key;
+  let res;
+  await act(async () => {
+    res = getStore().retryDeadLetter(key);
+  });
+  assert.equal(res.ok, true);
+  const after = readOutbox(guestStorage);
+  const item = after.find((it) => it && it.key === key);
+  assert.ok(item, "polozka zustala ve fronte");
+  assert.equal(item.attempts, 0, "attempts vynulovany");
+  assert.ok(!item.nextAttemptAt, "nextAttemptAt smazan - backoff brana propusti");
 });
