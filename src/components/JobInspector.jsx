@@ -32,7 +32,7 @@ import {
   toggleChecklistItem,
   validateDeadline,
 } from "../data/records";
-import { checklistStats, finalInvoiceStatus, jobDepositCoverage, jobFinancials } from "../data/finance";
+import { checklistStats, finalInvoiceStatus, jobDepositCoverage, jobDepositInvoice, jobFinancials } from "../data/finance";
 import { completionForecast } from "../data/completionForecast.js";
 import {
   removeSession,
@@ -432,6 +432,22 @@ export default function JobInspector({
     [job, invoices]
   );
 
+  /* Zalohova faktura: duplicitni gating. Nezaplacena zaloha uz existuje,
+     nebo je zakazka plne pokryta zaplacenymi fakturami - tlacitko se
+     disabluje s vysvetlenim misto ticheho dvojiho vystaveni (E2E 2026-12). */
+  const depositGate = useMemo(() => {
+    if (!job) return { blocked: false, reason: "" };
+    if (!(Number(job.zaloha) > 0)) return { blocked: true, reason: "Set a deposit amount on the job first" };
+    const existing = jobDepositInvoice(job.id, invoices);
+    if (existing && existing.stav !== "paid" && !existing.zaplaceno) {
+      return { blocked: true, reason: "An unpaid deposit invoice already exists for this job" };
+    }
+    if (finalInvoiceState.price > 0 && finalInvoiceState.remaining <= 0) {
+      return { blocked: true, reason: "This job is already fully covered by paid invoices" };
+    }
+    return { blocked: false, reason: "Issue deposit invoice (ZAL series) for this job" };
+  }, [job, invoices, finalInvoiceState]);
+
 
   /* D110 B7: marze zakazky - prijmy minus naklady, vuci hodinam (A2). */
   const margin = useMemo(
@@ -632,8 +648,8 @@ export default function JobInspector({
                 type="button"
                 className="inspector-btn"
                 onClick={() => { if (typeof onInvoiceDeposit === "function") onInvoiceDeposit(job); }}
-                disabled={!(Number(job.zaloha) > 0)}
-                title={Number(job.zaloha) > 0 ? "Issue deposit invoice (ZAL series) for this job" : "Set a deposit amount on the job first"}
+                disabled={depositGate.blocked}
+                title={depositGate.reason}
               >
                 Deposit invoice
               </button>
