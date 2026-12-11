@@ -17,7 +17,7 @@ import JobInspector from "../components/JobInspector";
 import FocusTimerBar from "../components/FocusTimerBar";
 import JobsKanban from "../components/JobsKanban";
 import { useStore } from "../data/store";
-import { checklistStats, finalInvoiceStatus } from "../data/finance";
+import { checklistStats, finalInvoiceStatus, jobDepositInvoice } from "../data/finance";
 import { money } from "../data/format";
 import { jobEffectiveHourlyRate, jobFocusMinutes, localDate } from "../data/records";
 import {
@@ -258,6 +258,19 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
         }
       : undefined;
     const invoicesNow = data && data.invoices ? data.invoices : [];
+    /* Gating duplicit: nezaplacena zalohova faktura uz existuje, nebo je
+       zakazka plne pokryta zaplacenymi fakturami - dalsi zaloha je vzdy
+       chyba (review E2E 2026-12: tlacitko sla klikat opakovane). */
+    const existujiciZaloha = jobDepositInvoice(job.id, invoicesNow);
+    if (existujiciZaloha && existujiciZaloha.stav !== "paid" && !existujiciZaloha.zaplaceno) {
+      notify("An unpaid deposit invoice already exists for this job.", "error");
+      return;
+    }
+    const kryti = finalInvoiceStatus(job, invoicesNow);
+    if (kryti.price > 0 && kryti.remaining <= 0) {
+      notify("This job is already fully covered by paid invoices.", "error");
+      return;
+    }
     const cislo = await resolveNextInvoiceNumber(invoicesNow, { deposit: true, fetchServer });
     const dnes = localDate();
     const splatnostDate = new Date();
