@@ -12,11 +12,11 @@ Client pipeline, time tracking, Czech invoicing (PDF + SPD QR + ISDOC), cashflow
 ![React](https://img.shields.io/badge/React-18.3-149eca?style=flat-square&logo=react&logoColor=white)
 ![Motion](https://img.shields.io/badge/Motion-14.14-0055ff?style=flat-square)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Edge%20Functions-3ecf8e?style=flat-square&logo=supabase&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-1602%20passing-38bdf8?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-1786%20passing-38bdf8?style=flat-square)
 ![Contrast](https://img.shields.io/badge/WCAG%20AA-6%20palettes%20x%20dark%2Flight-0284c7?style=flat-square)
 ![PWA](https://img.shields.io/badge/PWA-Offline--First%20%2B%20IndexedDB-111520?style=flat-square)
 
-[Features](#-core-features) · [Screenshots](#-screenshots) · [Design System](#-apple-hig-design-system) · [Architecture](#-offline-first-architecture) · [Routes](#-routes-21-views) · [Quick Start](#-quick-start) · [Quality Gates](#-testing--quality-gates)
+[Features](#-core-features) · [Screenshots](#-screenshots) · [Design System](#-apple-hig-design-system) · [Architecture](#-offline-first-architecture) · [Routes](#-routes-22-views) · [Quick Start](#-quick-start) · [Quality Gates](#-testing--quality-gates)
 
 </div>
 
@@ -73,7 +73,7 @@ Papayai replaces fragmented spreadsheets, separate invoicing apps, static task t
 - **Tasks, Promises & Clients** - Quick-add bar, List & Calendar views, Promises tracking with client lookup, Notes, Client health & LTV badges, Contacts panel, and Activity timeline with 14-day sparkline.
 
 ### Czech Invoicing, Cashflow & Tax Hub
-- **Invoicing & Accounting** - Server-side sequential numbering (`RPC` with offline fallback), recurring invoice queue, credit notes (`DOB`), hand-rolled PDF generator (embedded Roboto Regular + Bold subsets, Czech diacritics, VAT breakdown, locked FX CZK equivalent, vector SPD QR), ISDOC 6.0.2 single XML + batch ZIP export, Accountant CSV export, and overdue `mailto:` escalation with CRM timeline logging.
+- **Invoicing & Accounting** - Server-side sequential numbering (`RPC` with offline fallback), deposit invoices (`ZAL` series with duplicate & fully-covered gating, automatic deduction on final invoices), recurring invoice queue, credit notes (`DOB`), hand-rolled PDF generator (embedded Roboto Regular + Bold subsets, Czech diacritics, VAT breakdown, locked FX CZK equivalent, vector SPD QR), ISDOC 6.0.2 single XML + batch ZIP export, Accountant CSV export, and overdue `mailto:` escalation with CRM timeline logging.
 - **Cashflow & Banking** - Collections queue (`CollectionsQueue`) prioritizing overdue/due-soon receivables with one-tap `Remind` / `Mark paid` / `QR / PDF`, editable payment-to-invoice reconciliation, 13-week multi-currency cash forecast (`CZK / EUR / USD`) with what-if scenarios and baseline comparisons, duplicate expense detection, Fio banka API sync (vault-stored token via Edge Function), and **AI Document Scanning** (photos + born-digital PDFs via lazy-loaded `pdfjs-dist`; receipts and supplier invoices with Czech account -> IBAN conversion, variable symbol and due date prefill, inline live SPD QR preview in `PaymentForm`, prompt-injection hardened Edge Function + vault attachment proof).
 - **Tax Hub & Insights** - 15% / 20% / 25% reserve or Czech flat-tax bands (`Flat 1-3`), **Expenses & Receipt Proof Audit** (`ExpensesProofPanel` matching tax deductibility with IndexedDB vault proof coverage and direct receipt upload), statutory VZP/OSSZ/FU deadline shifting to next business day, 12-Month Runway Simulator, Yearly Revenue by Client, Invoice Aging CSV, Client Profitability margins, and printable Monthly Executive Report (`Markdown` / `PDF`).
 
@@ -116,12 +116,12 @@ flowchart LR
 
 ---
 
-## Routes (21 Views)
+## Routes (22 Views)
 
 | Group | Hash Routes |
 |---|---|
-| **Workspace** | `#dashboard`, `#growth`, `#jobs`, `#tasks`, `#clients`, `#activity`, `#insights`, `#tax` |
-| **Finance & Markets** | `#cash`, `#portfolio`, `#markets`, `#trends`, `#screener`, `#compare`, `#watchlist`, `#converter`, `#coin/<id>` |
+| **Workspace** | `#dashboard`, `#growth`, `#jobs`, `#tasks`, `#clients`, `#activity`, `#documents`, `#insights`, `#tax` |
+| **Finance & Markets** | `#cash`, `#expenses`, `#collections`, `#portfolio`, `#markets`, `#trends`, `#screener`, `#compare`, `#watchlist`, `#converter`, `#coin/<id>` |
 | **System & Search** | `#search`, `#settings` |
 | **Public Token Portals** | `#portal/<token>`, `#invoice/<token>` |
 
