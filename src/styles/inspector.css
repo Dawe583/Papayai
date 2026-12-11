@@ -181,7 +181,14 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  flex-shrink: 0;
+  /* Mobile fix 2026-12-11: inline-flex s flex-shrink: 0 melo width = obsah
+     (~516px pro 4 akce) - na 390px viewport radka pretekala mimo obrazovku
+     a Edit byl nedostupny, pritom parent wrap nespravil nic, protoze item
+     se nikdy nezmensil. max-width capne item na sirku panelu a interni
+     flex-wrap rozlozi buttony do vice radku. Desktop beze zmeny. */
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 100%;
   flex-wrap: wrap;
   margin-left: auto;
 }

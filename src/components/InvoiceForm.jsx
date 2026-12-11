@@ -63,7 +63,12 @@ export default function InvoiceForm({
       dphSazba: text(invoice && invoice.data && invoice.data.dphSazba != null ? invoice.data.dphSazba : ""),
       stav,
       vystaveno: invoice ? text(invoice.vystaveno).slice(0, 10) : localDate(),
-      splatnost: text(invoice && (invoice.splatnost || invoice.dueDate || invoice.due)).slice(0, 10),
+      splatnost: text(invoice && (invoice.splatnost || invoice.dueDate || invoice.due)).slice(0, 10)
+        /* Nova faktura: predvyplnit vystaveno + 14 dni (default payment terms)
+           hned, ne az po vyberu klienta - prazdne pole znamena zbytecny klik
+           navic pri kazdem vystaveni. splatnostDirty zustava false, takze
+           vyber klienta/zmena data ji porad prepocita. */
+        || (!invoice ? (suggestedDueDate({ vystaveno: localDate() }, null) || "") : ""),
       /* U editovane zaplacene faktury bez data zaplaceni nedoplnujeme dnesek -
          to by pri ulozeni tise vymyslelo datum uhrady (review views). Prazdne
          pole zustane prazdne a validace paid-stavu vyzada explicitni datum. */
