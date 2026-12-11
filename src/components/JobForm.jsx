@@ -10,7 +10,7 @@ import { useStore } from "../data/store";
 import ClientForm from "./ClientForm";
 
 /* Poradi poli ve formulari, podle nej se hleda prvni chybne pole. */
-const FIELDS = ["nazev", "klient", "faze", "cenatyp", "cena", "hourlyRate", "zaokrouhleni", "odhad", "termin"];
+const FIELDS = ["nazev", "klient", "faze", "cenatyp", "cena", "hourlyRate", "zaokrouhleni", "odhad", "termin", "zaloha"];
 
 function text(value) {
   return value === null || value === undefined ? "" : String(value);
@@ -87,6 +87,7 @@ export default function JobForm({
       cenatyp: text((job && (job.cenatyp || job.cenaTyp))) ,
       odhad: text(job && job.odhad),
       termin: text(job && job.termin).slice(0, 10),
+      zaloha: text(job && job.zaloha),
     };
   });
   const [submitted, setSubmitted] = useState(false);
@@ -266,6 +267,16 @@ export default function JobForm({
               slotProps={{ inputLabel: { shrink: true } }}
             />
           </div>
+          <TextField
+            name="zaloha"
+            label="Deposit (CZK)"
+            autoComplete="off"
+            value={values.zaloha}
+            onChange={set("zaloha")}
+            error={Boolean(errors.zaloha)}
+            helperText={errors.zaloha || "Optional - enables deposit invoices (ZAL series)"}
+            slotProps={{ htmlInput: { inputMode: "decimal" } }}
+          />
           <TextField
             name="hourlyRate"
             label="Hourly rate (CZK/h)"

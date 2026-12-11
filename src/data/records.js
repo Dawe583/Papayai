@@ -521,6 +521,19 @@ export function jobFields(input, existingJob) {
   } else if (v.zaokrouhleni !== undefined) {
     delete data.zaokrouhleni;
   }
+  /* zaloha je DB sloupec stejne jako odhad - bez normalizace by se hodnota
+     z formulare zahodila a deposit invoicing zustal nedostupny i po zadani
+     castky (E2E 2026-12: feature byla pul-hotova, form ani jobFields zalohu
+     neznaly). Prazdne = null, validaci cisla dela validateJob. */
+  const zalohaRaw = orez(v.zaloha);
+  const zaloha =
+    v.zaloha === undefined
+      ? existingJob && existingJob.zaloha != null && Number.isFinite(Number(existingJob.zaloha))
+        ? Number(existingJob.zaloha)
+        : null
+      : zalohaRaw === "" || !Number.isFinite(Number(zalohaRaw))
+        ? null
+        : Number(zalohaRaw);
   return {
     nazev: orez(v.nazev),
     klient: textNeboNull(v.klient),
@@ -531,6 +544,7 @@ export function jobFields(input, existingJob) {
     checklist,
     cenatyp,
     odhad,
+    zaloha,
     data,
   };
 }

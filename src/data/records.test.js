@@ -339,6 +339,7 @@ test("jobFields: jen sloupce tabulky zakazky, typy jako v databazi", () => {
     checklist: [],
     cenatyp: null,
     odhad: null,
+    zaloha: null,
     data: { vytvoreno: localDate(new Date()) },
   });
 });
@@ -355,6 +356,7 @@ test("jobFields: prazdne volitelne hodnoty jsou null", () => {
     checklist: [],
     cenatyp: null,
     odhad: null,
+    zaloha: null,
     data: { vytvoreno: localDate(new Date()) },
   });
 });
@@ -1401,6 +1403,22 @@ test("jobFields: cenatyp fixed/hourly a odhad jako cislo", () => {
   /* neznamy cenatyp se nezapise - sync kontrakt zna jen fixed/hourly */
   const bad = jobFields({ nazev: "Web", faze: "3", cenatyp: "nonsense" });
   assert.equal(bad.cenatyp, null);
+});
+
+test("jobFields: zaloha se normalizuje a persistuje, editace zachova pri undefined", () => {
+  /* E2E 2026-12: form zalohu zahazoval, protoze jobFields ji neznal - deposit
+     invoicing byl pro realne zakazky nedostupny. */
+  const out = jobFields({ nazev: "Web", faze: "1", zaloha: " 5000 " });
+  assert.equal(out.zaloha, 5000);
+  const empty = jobFields({ nazev: "Web", faze: "1", zaloha: "" });
+  assert.equal(empty.zaloha, null);
+  const bad = jobFields({ nazev: "Web", faze: "1", zaloha: "abc" });
+  assert.equal(bad.zaloha, null);
+  const existing = { zaloha: 9000, checklist: [], data: {} };
+  const kept = jobFields({ nazev: "Web", faze: "1" }, existing);
+  assert.equal(kept.zaloha, 9000, "undefined pri editaci zachova existujici zalohu");
+  const cleared = jobFields({ nazev: "Web", faze: "1", zaloha: "" }, existing);
+  assert.equal(cleared.zaloha, null, "explicitni smazani vrati null");
 });
 
 test("jobFields: editace zachova odhad i cenatyp z existingJob pri undefined", () => {
