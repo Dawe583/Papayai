@@ -121,7 +121,19 @@ html {
   .app-card--glow:hover { box-shadow: none; }
 }
 
-/* Tisk: skryt navigaci, zachovat cteny obsah. */
+/* Tisk: jednotna smlouva pro cely .app-main (docs/42 bod 3).
+   Diagnoza 2026-12-11: stary blok pokryval jen .app-card vetve - obsah
+   mimo karty zustaval tmavy (white-on-white nadpisy), inputy tiskly cerne
+   bloby a interaktivni buttony zustavaly viditelne. Nova smlouva:
+   1. chrome a VSECHNY interaktivni kontroly se skryji - vytistene tlacitko
+      nikdy nic nedela, print je read-only medium;
+   2. text je vsude cerny, pozadi transparentni - semanticka hierarchie
+      zustava ve velikosti/vaze fontu, ne v barve;
+   3. inputy/selecty se tisknou jako podtrzene plain hodnoty (data neztratime,
+      cerny box zmizi);
+   4. karty/panely si drzi strukturu tenkym borderem a break-inside avoid.
+   Print sheets (invoice/report) touto smlouvou jen ziskavaji - jejich
+   vlastni print styly z forms.css zustavaji v platnosti a jsou kompatibilni. */
 @media print {
   .app-topbar,
   .app-sidebar,
@@ -130,38 +142,81 @@ html {
   .menu-sheet,
   .app-toast,
   .app-icon-btn,
-  .app-controls { display: none !important; }
-  .app-shell,
-  .app-main { min-height: 0; background: #fff; color: #000; }
-  .app-content { max-width: none; padding: 0; }
-  .app-card {
-    break-inside: avoid;
-    box-shadow: none;
-    border: 1px solid #ccc;
+  .app-controls,
+  .app-main button,
+  .app-main [role="button"],
+  .app-main .segmented,
+  .app-main .app-search-field,
+  .app-main input[type="search"] {
+    display: none !important;
   }
-  /* Karty a panely si v aplikaci drzi tmavy --surface; pri tisku se zapnutym
-     tiskem pozadi by vznikl cerny text na tmave karte. Pro tisk je vynutime
-     svetle - stejna smlouva jako .app-shell/.app-main vyse. */
+  html,
+  body,
+  .app-shell,
+  .app-main { min-height: 0; background: #fff !important; color: #000 !important; }
+  .app-content { max-width: none; padding: 0; }
+
+  /* Svetly kontrakt pro cely obsah - konkretni tmave barvy komponent
+     se prebiji bez ohledu na jejich specificitu (vse ma !important). */
+  .app-main,
+  .app-main * {
+    color: #000 !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    border-color: #bbb !important;
+  }
+
+  /* Karty a panely: struktura zustava cistla tenkym borderem. */
   .app-card,
   .stat-card,
   .app-panel,
   .bento-card,
   .crypto-card,
-  .app-section {
+  .app-section,
+  .cash-forecast__lane,
+  .cash-forecast__estimate-form {
     background: #fff !important;
+    border: 1px solid #ccc !important;
+    break-inside: avoid;
+  }
+
+  /* Formularove prvky: data v nich jsou obsah, ne chrome - plain podtrzene
+     hodnoty misto cernych boxu. Number spinny/select sipky se skryji. */
+  .app-main input,
+  .app-main select,
+  .app-main textarea {
+    border: 0 !important;
+    border-bottom: 1px solid #888 !important;
+    border-radius: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    min-height: 0 !important;
+  }
+  .app-main input::-webkit-inner-spin-button,
+  .app-main input::-webkit-calendar-picker-indicator {
+    display: none !important;
+  }
+  /* Checkbox/radio nesmi zmizet - nesou ano/ne informaci. */
+  .app-main input[type="checkbox"],
+  .app-main input[type="radio"] {
+    appearance: auto !important;
+    -webkit-appearance: auto !important;
+    border: 1px solid #000 !important;
+  }
+
+  /* Svg ikony zdedi cernou - dekorativni ikony v obsahu nepomahaji,
+     ale skryt je nemuzeme bez rozbiti layoutu tabulek. */
+  .app-main svg {
     color: #000 !important;
   }
-  .app-card *,
-  .stat-card *,
-  .app-panel *,
-  .bento-card * {
-    color: #000 !important;
-    border-color: #ccc !important;
-    box-shadow: none !important;
-  }
-  .app-card svg,
-  .stat-card svg {
-    color: #000 !important;
+
+  /* Linky v obsahu: tisknutelna affiliace pres underline. */
+  .app-main a {
+    text-decoration: underline !important;
   }
 }
 
