@@ -53,6 +53,7 @@ const LOCAL_COLLECTIONS = [
   { key: "contracts", label: "Contracts" },
   { key: "contacts", label: "Contacts" },
   { key: "activities", label: "Activities" },
+  { key: "assets", label: "Assets" },
 ];
 
 function aktivniPocet(list) {
