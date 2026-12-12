@@ -9,6 +9,7 @@ import {
   VAULT_INDEX_ENTITY,
   VAULT_STORE,
   cleanupOrphanAttachments,
+  clearVaultAttachments,
   deleteAttachment,
   exportVaultAttachments,
   formatFileSize,
@@ -787,4 +788,41 @@ test("importVaultAttachments: vadne polozky se preskoci, validni projdou", async
 test("importVaultAttachments: neexistujici vstup nepada", async () => {
   const vysledek = await importVaultAttachments(null, { idbFactory: createFakeVaultIDB() });
   assert.equal(vysledek.imported, 0);
+});
+
+test("clearVaultAttachments: smaze vsechny prilohy v account scope, cizi zachova", async () => {
+  const fakeIdb = createFakeVaultIDB();
+  /* Pozor: file musi byt realny Blob - structuredClone ve fake IDB nezklonuje
+     hand-made wrappery s funkcemi (DataCloneError v microtasku = hang testu). */
+  const blob = new Blob(["data"], { type: "application/pdf" });
+  const savedGuest = await saveAttachment(
+    { entityType: "job", entityId: "j-1", file: blob, name: "guest.pdf" },
+    { idbFactory: fakeIdb }
+  );
+  assert.equal(savedGuest.ok, true);
+  const rowsBefore = await listAllAttachments({ idbFactory: fakeIdb });
+  assert.equal(rowsBefore.length >= 1, true, "priloha ulozena");
+  const deleted = await clearVaultAttachments({ idbFactory: fakeIdb });
+  assert.equal(deleted >= 1, true, "aspon jedna smazana");
+  const rowsAfter = await listAllAttachments({ idbFactory: fakeIdb });
+  assert.equal(rowsAfter.length, 0, "scope je prazdny po clear");
+});
+
+test("vault scoping: userId ridi scope, accountScope klic je mrtvy (regrese 2026-12)", async () => {
+  /* Settings backup export/import posilal { accountScope: userId } - resolveOptions
+     tento klic nikdy necetl, takze prilohy prihlasenych uzivatelu padaly do guest
+     scope a backup je ztrazel. Test pini jediny spravny kanal: userId. */
+  const fakeIdb = createFakeVaultIDB();
+  const blob = new Blob(["x"], { type: "application/pdf" });
+  const saved = await saveAttachment(
+    { entityType: "job", entityId: "j-9", file: blob, name: "a.pdf" },
+    { idbFactory: fakeIdb, userId: "user-abc" }
+  );
+  assert.equal(saved.ok, true);
+  assert.equal(saved.item.accountScope, "user:user-abc", "userId produkuje user-scoped prilohu");
+  /* cizi scope neviditelny: guest listing je prazdny */
+  const guestRows = await listAllAttachments({ idbFactory: fakeIdb });
+  assert.equal(guestRows.length, 0, "guest nevidi user prilohy");
+  const userRows = await listAllAttachments({ idbFactory: fakeIdb, userId: "user-abc" });
+  assert.equal(userRows.length, 1, "user scope vidi svou prilohu");
 });

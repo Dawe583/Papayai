@@ -455,6 +455,20 @@ export async function deleteAttachment(id, options = {}) {
   return deletedIdb || hadMem;
 }
 
+/* Smazani VSECH priloh v account scope - pro "Clear local data" wipe.
+   Bez teto funkce zustaly uctenky a doklady v IndexedDB i po vymazani
+   workspace (privacy bug 2026-12: user prodavajici zarizeni nebo predavajici
+   ucet nemel jak se dat zbavit). Vraci pocet smazanych; chyby jsou tiche,
+   wipe je best-effort stejne jako zbytek vault vrstvy. */
+export async function clearVaultAttachments(options = {}) {
+  const rows = await listAllAttachments(options);
+  let deleted = 0;
+  for (const row of rows) {
+    if (row && row.id && (await deleteAttachment(row.id, options))) deleted += 1;
+  }
+  return deleted;
+}
+
 /* Vsechny prilohy v aktualnim account scope - potreba pro cleanup a
    diagnostiku. Slouci IndexedDB i memory fallback, IDB ma prednost. */
 export async function listAllAttachments(options = {}) {
