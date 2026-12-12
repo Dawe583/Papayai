@@ -38,7 +38,30 @@
 /* Assets view - registr majetku s odpisovym planem (modul 2026-12). */
 .asset-row {
   position: relative;
+  flex-direction: column;
+  align-items: stretch;
 }
+
+.asset-row__line {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  width: 100%;
+  min-width: 0;
+}
+
+.asset-row__grid {
+  /* Explicitni areas misto auto-placementu: v kombinaci se sdilenou
+     .record-row__grid implicitni placement zkresloval sloupce (E2E 2026-12). */
+  grid-template-columns: minmax(86px, 0.5fr) minmax(0, 1.3fr) minmax(0, 1.2fr) auto auto;
+  grid-template-areas: "date name meta book chevron";
+}
+
+.asset-row__grid .record-row__date { grid-area: date; }
+.asset-row__grid .record-row__name { grid-area: name; }
+.asset-row__grid .record-row__meta { grid-area: meta; }
+.asset-row__grid .asset-row__book { grid-area: book; }
+.asset-row__grid .asset-row__chevron { grid-area: chevron; }
 
 .asset-row__main {
   cursor: pointer;
@@ -90,11 +113,11 @@
 .asset-row__actions {
   display: flex;
   gap: 6px;
-  padding: 0 12px 8px;
+  flex-shrink: 0;
 }
 
 .asset-row__detail {
-  padding: 10px 16px 16px;
+  padding: 10px 4px 14px;
   border-top: 1px solid color-mix(in srgb, var(--border, #ddd) 60%, transparent);
 }
 
@@ -164,4 +187,16 @@
 
 .asset-schedule__past td {
   color: inherit;
+}
+
+@media (max-width: 599px) {
+  /* Mobil: nazev a castka v prvnim radku, meta pod tim. Datum se schova -
+     je zbytecne vedle ceny. Areas drzi poradi bez ohledu na auto-placement. */
+  .asset-row__grid {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "name book chevron" "meta meta chevron";
+  }
+  .asset-row__grid .record-row__date {
+    display: none;
+  }
 }
