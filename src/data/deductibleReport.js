@@ -4,6 +4,7 @@
 
 import { deductibleExpenseAmount, DEDUCTIBILITY_RULES } from "./costMargins.js";
 import { localDate } from "./records.js";
+import { depreciationForYear } from "./assets.js";
 
 function num(v) {
   const n = Number(v);
@@ -84,6 +85,23 @@ export function deductibleAnnualReport(payments, options) {
         kategorie: cat,
         nonDeductiblePart: nonDed,
       });
+    }
+  }
+
+  /* Odpisy majetku: danove uznatelny naklad, ktery nikdy neprojde platbou -
+     bez teto polozky report podhodnocuje odpocty kazdemu, kdo odepisuje
+     notebook nebo fototechniku (integrace modulu Assets, 2026-12). */
+  const assets = Array.isArray(opts.assets) ? opts.assets : null;
+  if (assets && assets.length > 0) {
+    const odpisy = depreciationForYear(assets, year);
+    if (odpisy && typeof odpisy.total === "number" && odpisy.total > 0) {
+      catBuckets.set("Depreciation (assets)", {
+        gross: odpisy.total,
+        deductible: odpisy.total,
+        count: odpisy.items.length,
+      });
+      totalGross += odpisy.total;
+      totalDeductible += odpisy.total;
     }
   }
 

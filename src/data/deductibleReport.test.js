@@ -132,3 +132,25 @@ test("deductibleReportCsvRows: prazdny/null report vraci prazdne pole", async ()
   assert.deepEqual(deductibleReportCsvRows(null), []);
   assert.deepEqual(deductibleReportCsvRows(deductibleAnnualReport([], { year: 2026 })), []);
 });
+
+test("deductibleAnnualReport: assets odpisy pridaji syntetickou kategorii a navysi total", () => {
+  const payments = [
+    { castka: 10000, zaplaceno: "2026-03-10", data: { typ: "out", kategorie: "Software" } },
+  ];
+  const assets = [
+    { nazev: "MacBook", cena: 90000, porizeno: "2025-01-01", let: 3, data: {} },
+  ];
+  const bez = deductibleAnnualReport(payments, { year: 2026 });
+  const sAssets = deductibleAnnualReport(payments, { year: 2026, assets });
+  /* bez assets: jen software 10000 */
+  assert.equal(bez.totalDeductible, 10000);
+  /* s assets: + 30000 rocni odpis macbooku (90000/3, rok 2026 je rok 2) */
+  assert.equal(sAssets.totalDeductible, 40000);
+  const cat = sAssets.byCategory.find((c) => c.category === "Depreciation (assets)");
+  assert.ok(cat, "kategorie v reportu");
+  assert.equal(cat.deductible, 30000);
+  assert.equal(cat.count, 1);
+  /* rok mimo plan - zadna synteticka kategorie */
+  const r2030 = deductibleAnnualReport(payments, { year: 2030, assets });
+  assert.equal(r2030.byCategory.some((c) => c.category === "Depreciation (assets)"), false);
+});
