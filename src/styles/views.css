@@ -34,3 +34,134 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Assets view - registr majetku s odpisovym planem (modul 2026-12). */
+.asset-row {
+  position: relative;
+}
+
+.asset-row__main {
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: inherit;
+  font: inherit;
+  color: inherit;
+}
+
+.asset-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+}
+
+.asset-badge--disposed {
+  background: color-mix(in srgb, var(--muted, #888) 18%, transparent);
+  color: var(--muted, #888);
+}
+
+.asset-badge--done {
+  background: color-mix(in srgb, var(--success, #34c759) 16%, transparent);
+  color: var(--success, #34c759);
+}
+
+.asset-row__book {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.asset-row__chevron {
+  display: inline-flex;
+  transition: transform 0.18s ease;
+  color: var(--muted, #888);
+}
+
+.asset-row__chevron--open {
+  transform: rotate(180deg);
+}
+
+.asset-row__actions {
+  display: flex;
+  gap: 6px;
+  padding: 0 12px 8px;
+}
+
+.asset-row__detail {
+  padding: 10px 16px 16px;
+  border-top: 1px solid color-mix(in srgb, var(--border, #ddd) 60%, transparent);
+}
+
+.asset-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--muted, #888) 15%, transparent);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.asset-progress__bar {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent, #0a84ff);
+  transition: width 0.3s ease;
+}
+
+.asset-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 0 0 10px;
+}
+
+.asset-facts dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted, #888);
+  margin-bottom: 2px;
+}
+
+.asset-facts dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.asset-note {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+
+.asset-schedule {
+  width: 100%;
+  max-width: 420px;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.asset-schedule th {
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted, #888);
+  font-weight: 600;
+  padding: 4px 8px 4px 0;
+}
+
+.asset-schedule td {
+  padding: 3px 8px 3px 0;
+  color: var(--muted, #888);
+}
+
+.asset-schedule__past td {
+  color: inherit;
+}
