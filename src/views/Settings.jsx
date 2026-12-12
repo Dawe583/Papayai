@@ -35,7 +35,7 @@ import MorningBriefCard from "../components/MorningBriefCard";
 import TeamPanel from "../components/TeamPanel";
 import FioBankPanel from "../components/FioBankPanel";
 import AiScannerPanel from "../components/AiScannerPanel";
-import { exportVaultAttachments, importVaultAttachments } from "../data/vault";
+import { exportVaultAttachments, importVaultAttachments, clearVaultAttachments } from "../data/vault";
 
 const PORTFOLIO_KEY = "papayai-portfolio-v1";
 
@@ -155,7 +155,7 @@ export default function Settings({ onNavigate }) {
     setBackupError("");
     /* Vault prilohy jdou do zalohy jako base64 (review misc medium) - bez nich
        by obnova na novem zarizeni ztratila vsechny doklady a uctenky. */
-    const vault = await exportVaultAttachments({ accountScope: userId });
+    const vault = await exportVaultAttachments({ userId });
     const snapshot = {
       version: 1,
       exportedAt: new Date().toISOString(),
@@ -277,7 +277,7 @@ export default function Settings({ onNavigate }) {
        cleanupOrphanAttachments. Import bezi asynchronne, restore store
        je hotovy okamzite. */
     if (Array.isArray(overeno.vaultAttachments) && overeno.vaultAttachments.length > 0) {
-      importVaultAttachments(overeno.vaultAttachments, { accountScope: userId })
+      importVaultAttachments(overeno.vaultAttachments, { userId })
         .then((vysledek) => {
           if (vysledek.errors.length > 0) {
             notify(
@@ -302,6 +302,10 @@ export default function Settings({ onNavigate }) {
     } catch {
       /* soukromy rezim */
     }
+    /* Vault prilohy (uctenky, doklady) ziji v separatni IndexedDB - bez explicitniho
+       clear by na zarizeni zustaly i po "vymazani vsech dat" (privacy bug 2026-12).
+       Best-effort async: wipe store je synchronni, prilohy domazeji na pozadi. */
+    clearVaultAttachments({ userId }).catch(() => {});
     clearAllData();
     setClearDialogOpen(false);
     setBackupError("");
