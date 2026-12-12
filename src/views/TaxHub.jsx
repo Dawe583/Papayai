@@ -133,10 +133,16 @@ function TaxHubForUser({ userId }) {
     () => expenseRatioComparison(platby, { year: localDate().slice(0, 4), ratio: 0.6 }),
     [platby]
   );
-  /* Rocni uznatelnost vydaju: rozpad per kategorie pro ucetni. */
+  /* Rocni uznatelnost vydaju: rozpad per kategorie pro ucetni. Odpisy
+     majetku se pridavaji jako synteticka kategorie - danovy naklad,
+     ktery nikdy neprojde platbou (integrace modulu Assets, 2026-12). */
   const rocniUznatelnost = useMemo(
-    () => deductibleAnnualReport(platby, { year: Number(localDate().slice(0, 4)) }),
-    [platby]
+    () =>
+      deductibleAnnualReport(platby, {
+        year: Number(localDate().slice(0, 4)),
+        assets: data && Array.isArray(data.assets) ? data.assets : undefined,
+      }),
+    [platby, data]
   );
   /* GAP7: CSV export rocni uznatelnosti pro ucetni - stejna struktura
      jako renderovany report (per kategorie, total, per mesic, top
