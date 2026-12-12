@@ -17,7 +17,7 @@ import JobInspector from "../components/JobInspector";
 import FocusTimerBar from "../components/FocusTimerBar";
 import JobsKanban from "../components/JobsKanban";
 import { useStore } from "../data/store";
-import { checklistStats, finalInvoiceStatus, jobDepositInvoice } from "../data/finance";
+import { checklistStats, finalInvoiceStatus, jobDepositInvoice, jobFinalInvoice } from "../data/finance";
 import { money } from "../data/format";
 import { jobEffectiveHourlyRate, jobFocusMinutes, localDate } from "../data/records";
 import {
@@ -311,6 +311,15 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
     const stav = finalInvoiceStatus(job, invoicesNow);
     if (!stav.canIssue) {
       notify("This job is either fully paid or has no fixed price.", "error");
+      return;
+    }
+    /* Duplicitni gating finalnich faktur: nezaplacena final uz existuje.
+       canIssue pocita jen zaplacene, takze bez teto kontroly jde vystavit
+       dvoji finalni fakturu (E2E 2026-12). Zaplatí-li se castecne, remaining
+       klesne a reissue po smazani/zaplaceni originalu zustane mozny. */
+    const existujiciFinal = jobFinalInvoice(job.id, invoicesNow);
+    if (existujiciFinal && existujiciFinal.stav !== "paid" && !existujiciFinal.zaplaceno) {
+      notify("An unpaid final invoice already exists for this job.", "error");
       return;
     }
     const userId = user && user.id ? user.id : null;
