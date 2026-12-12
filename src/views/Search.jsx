@@ -19,6 +19,7 @@ const GROUPS = [
   { key: "invoices", label: "Invoices", fields: ["title", "text", "name", "cislo"] },
   { key: "promises", label: "Promises", fields: ["text", "title", "name", "komu"] },
   { key: "deadlines", label: "Deadlines", fields: ["title", "text", "name", "nazev"] },
+  { key: "assets", label: "Assets", fields: ["nazev", "name", "title"] },
 ];
 
 function textOf(row, fields) {
