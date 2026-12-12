@@ -609,11 +609,11 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
               type="button"
               className="record-action"
               onClick={() => {
-                const ics = deadlinesToICS(deadlines);
+                const ics = deadlinesToICS(deadlines, { invoices });
                 downloadText(ics, "papayai-deadlines.ics", "text/calendar;charset=utf-8");
                 notify("Calendar file exported - import it into Google or Apple Calendar.", "success");
               }}
-              aria-label="Export deadlines to calendar (ICS)"
+              aria-label="Export deadlines and invoice due dates to calendar (ICS)"
             >
               Export to calendar
             </button>
