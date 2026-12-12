@@ -31,9 +31,10 @@ function AssetRow({ asset, status, onEdit }) {
 
   return (
     <li className="app-list-item record-row asset-row">
+      <div className="asset-row__line">
       <button
         type="button"
-        className="app-list-main record-row__grid asset-row__main"
+        className="app-list-main record-row__grid asset-row__grid asset-row__main"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
       >
@@ -58,6 +59,7 @@ function AssetRow({ asset, status, onEdit }) {
         <button type="button" className="app-nav-btn" onClick={() => onEdit(asset)}>
           Edit
         </button>
+      </div>
       </div>
       {open ? (
         <div className="asset-row__detail">
@@ -174,11 +176,7 @@ export default function Assets() {
           icon={HardDrive}
           title="No assets in the register yet"
           detail="Track equipment over CZK 80,000 - laptops, cameras, machines - and see exactly how much you can deduct each year."
-          action={
-            <button type="button" className="app-cta-btn app-cta-btn--primary" onClick={() => setForm("new")}>
-              Add first asset
-            </button>
-          }
+          action={{ onClick: () => setForm("new"), label: "Add first asset" }}
         />
       ) : (
         <>
