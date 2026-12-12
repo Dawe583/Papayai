@@ -768,6 +768,54 @@ export function buildCreditNote(original, { cislo, today, reason } = {}) {
   };
 }
 
+/* Jednorazova kopie faktury ("Duplicate"): freelancer casto fakturuje podobne
+   castky temuz klientovi bez formalni retainer smlouvy - prepisovat rucne je
+   zbytecna prace. NENI to recurring system (ten je contract-based, D110):
+   kopie je plain jednorazovka bez vazeb. Proto se z data stripuji vsechny
+   vazebni/stavove znacky - seriesOf/recurringFromContract by zanesly kopii
+   do cizi serie, creditNoteFor by zretezilo dobropis. */
+export function duplicateInvoice(original, { cislo, today } = {}) {
+  if (!original || !original.id) return null;
+  if (!cislo || !today) return null;
+  const castka = Number(original.castka);
+  if (!Number.isFinite(castka) || castka === 0) return null;
+  const data = { ...(original.data && typeof original.data === "object" ? original.data : {}) };
+  delete data.seriesOf;
+  delete data.recurrence;
+  delete data.recurringFromContract;
+  delete data.recurringPeriod;
+  delete data.creditNoteFor;
+  delete data.creditReason;
+  delete data.zaplaceno;
+  delete data.reminderSentAt;
+  delete data.reminderSent;
+  delete data.sentAt;
+  delete data.paidAt;
+  delete data.deposit;
+  delete data.depositInvoiceId;
+  delete data.depositDeducted;
+  /* Splatnost z offsetu kopirky (vystaveno->splatnost), fallback 14 dni. */
+  let splatnost = null;
+  const srcV = typeof original.vystaveno === "string" ? original.vystaveno.slice(0, 10) : null;
+  const srcS = typeof original.splatnost === "string" ? original.splatnost.slice(0, 10) : null;
+  const offsetMs = srcV && srcS ? Date.parse(srcS + "T00:00:00Z") - Date.parse(srcV + "T00:00:00Z") : NaN;
+  const dny = Number.isFinite(offsetMs) ? Math.round(offsetMs / 86400000) : 14;
+  const offset = dny > 0 && dny < 370 ? dny : 14;
+  splatnost = new Date(Date.parse(today + "T00:00:00Z") + offset * 86400000).toISOString().slice(0, 10);
+  return {
+    klient: original.klient || "",
+    zakazka: original.zakazka || "",
+    cislo,
+    castka,
+    mena: typeof original.mena === "string" && original.mena ? original.mena : "CZK",
+    vystaveno: today,
+    splatnost,
+    stav: "unpaid",
+    zaplaceno: null,
+    data,
+  };
+}
+
 /* Dedukce zaplacene zalohy z finalni faktury: castka se snizi o zaplacenou
    cast zalohy a data nanesou odkaz na zalohovou fakturu. Bez teto funkce
    klient zaplati zalohu dvakrat - jednou predem a podruhe v plne finalni

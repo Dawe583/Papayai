@@ -2,7 +2,7 @@
    Cisty node:test + node:assert/strict, zadne externi zavislosti, pouze ASCII. */
 import * as m from "./finance.js";
 import * as fin from "./finance.js";
-import { partialCreditNote, invoiceEffectiveAmount, clientEngagementDecay, suggestedPaymentTerms, clientOnboardingAudit, jobsReadyToAutoPaid } from "./finance.js";
+import { partialCreditNote, invoiceEffectiveAmount, clientEngagementDecay, suggestedPaymentTerms, clientOnboardingAudit, jobsReadyToAutoPaid, duplicateInvoice } from "./finance.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { flatBandMonthlyCzk } from "./flatTax.js";
@@ -2164,4 +2164,55 @@ test("jobFinalInvoice: pozna finalni fakturu pres data.finalInvoice, ignoruje sm
   /* bez finalInvoice priznaku se nenajde - bezna faktura neni final */
   const plain = [{ id: "p1", zakazka: "j9", cislo: "2026/010" }];
   assert.equal(m.jobFinalInvoice("j9", plain), null);
+});
+
+test("duplicateInvoice: kopiruje obsah s novym cislem a cistym stavem", () => {
+  const original = {
+    id: "inv-1",
+    klient: "cli-1",
+    zakazka: "job-1",
+    cislo: "2026/004",
+    castka: 18500,
+    mena: "CZK",
+    vystaveno: "2026-01-05",
+    splatnost: "2026-01-26",
+    stav: "paid",
+    zaplaceno: "2026-01-20",
+    data: { popis: "Správa webu", reminderSentAt: "2026-01-30", seriesOf: "abc" },
+  };
+  const copy = duplicateInvoice(original, { cislo: "2026/009", today: "2026-06-10" });
+  assert.equal(copy.cislo, "2026/009");
+  assert.equal(copy.castka, 18500);
+  assert.equal(copy.mena, "CZK");
+  assert.equal(copy.klient, "cli-1");
+  assert.equal(copy.zakazka, "job-1");
+  assert.equal(copy.vystaveno, "2026-06-10");
+  assert.equal(copy.splatnost, "2026-07-01", "offset 21 dni z kopirky");
+  assert.equal(copy.stav, "unpaid");
+  assert.equal(copy.zaplaceno, null);
+  assert.equal(copy.data.popis, "Správa webu");
+  assert.equal(copy.data.seriesOf, undefined, "kopie nepatri do serie");
+  assert.equal(copy.data.reminderSentAt, undefined);
+});
+
+test("duplicateInvoice: stripne recurring a credit vazby", () => {
+  const original = {
+    id: "inv-2",
+    castka: 9000,
+    vystaveno: "2026-01-01",
+    splatnost: null,
+    data: { recurringFromContract: "con-1", recurringPeriod: "2026-01-01", creditNoteFor: "x", deposit: true },
+  };
+  const copy = duplicateInvoice(original, { cislo: "2026/010", today: "2026-06-10" });
+  assert.equal(copy.data.recurringFromContract, undefined);
+  assert.equal(copy.data.recurringPeriod, undefined);
+  assert.equal(copy.data.creditNoteFor, undefined);
+  assert.equal(copy.data.deposit, undefined);
+  assert.equal(copy.splatnost, "2026-06-24", "bez offsetu kopirky fallback 14 dni");
+});
+
+test("duplicateInvoice: neplatne vstupy vraci null", () => {
+  assert.equal(duplicateInvoice(null, { cislo: "x", today: "2026-01-01" }), null);
+  assert.equal(duplicateInvoice({ id: "a", castka: 100 }, {}), null, "bez cisla/today");
+  assert.equal(duplicateInvoice({ id: "a", castka: 0 }, { cislo: "x", today: "2026-01-01" }), null, "nulova castka");
 });
