@@ -56,7 +56,7 @@ import CashForecastPanel from "../components/CashForecastPanel";
 import CollectionsQueue from "../components/CollectionsQueue";
 import { resolveNextInvoiceNumber, parseInvoiceNumberSeries } from "../data/invoiceNumbering";
 import {
-  invoiceAging, buildCreditNote, partialCreditNote, invoiceEffectiveAmount, applyDepositDeduction, recurringExpenseForecast, cashFlowStressTest, expenseDuplicates } from "../data/finance";
+  invoiceAging, buildCreditNote, partialCreditNote, invoiceEffectiveAmount, applyDepositDeduction, recurringExpenseForecast, cashFlowStressTest, expenseDuplicates, duplicateInvoice } from "../data/finance";
 import { recurringInvoiceQueue, buildRecurringInvoice, processRecurringQueue, autoIssueDueInvoices } from "../data/recurringInvoices";
 import { detectRecurringExpenses } from "../data/recurringDetection";
 import { jobAutoAdvancePatch } from "../data/kanban";
@@ -1422,6 +1422,34 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
      cislem, castkou, splatnosti a VS) a zapis aktivity typu Email do CRM
      timeline, stejny pattern jako pripomenoutFakturu. PDF prilohu uzivatel
      pripoji z mail klienta (mailto prilohy nepodporuje). */
+  const duplikujFakturu = async (invoice) => {
+    if (!invoice || !invoice.id) return;
+    try {
+      const sb = userId ? await getSupabaseAsync() : null;
+      const fetchServer = sb
+        ? async () => {
+            const { data: rpcData, error } = await sb.rpc("dalsi_cislo_faktury");
+            if (error) return null;
+            return typeof rpcData === "string" ? rpcData : null;
+          }
+        : undefined;
+      const cislo = await resolveNextInvoiceNumber(invoices, { fetchServer });
+      const payload = duplicateInvoice(invoice, { cislo, today: dnesniDatum });
+      if (!payload) {
+        notify("Invoice could not be duplicated.", "error");
+        return;
+      }
+      const created = addRecord("invoices", payload);
+      if (!created || !created.id) {
+        notify("Invoice could not be duplicated.", "error");
+        return;
+      }
+      notify("Invoice " + cislo + " created as a copy of " + (invoice.cislo || "invoice") + ".", "success");
+    } catch (err) {
+      notify("Invoice could not be duplicated.", "error");
+    }
+  };
+
   const odeslatFakturu = async (invoice) => {
     if (!invoice) return;
     const client = invoice.klient ? clients.find((c) => c && c.id === invoice.klient) : null;
@@ -2661,6 +2689,14 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                     aria-label={"Send invoice by e-mail: " + nazev}
                   >
                     Send invoice
+                  </button>
+                  <button
+                    type="button"
+                    className="record-action"
+                    onClick={() => duplikujFakturu(f)}
+                    aria-label={"Duplicate invoice: " + nazev}
+                  >
+                    Duplicate
                   </button>
                   {isReminderCandidate(f, dnes) ? (
                     <button
