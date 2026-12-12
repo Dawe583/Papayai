@@ -161,6 +161,10 @@ export function depreciationStatus(asset, today) {
     yearsIn,
     rocnikOdpis,
     vyrazeno,
+    /* progress 0..1 pro progress bar, rok1 = rocni odpis (prvni radek planu,
+       u rovnomernych odpisu konstantni az na posledni dobyvajici rok). */
+    progress: cena > 0 ? Math.min(1, odepsano / cena) : 0,
+    rok1: schedule[0].odpis,
   };
 }
 
