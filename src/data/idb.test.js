@@ -401,3 +401,19 @@ test("reconcileWorkspace: prijme zaznam z IDB i bez data obalky (raw object)", (
   assert.equal(mergedEnv.jobs.length, 1);
   assert.equal(mergedEnv.jobs[0].id, "j-env");
 });
+
+test("reconcileWorkspace: nove kolekce (assets) se nezahazuji pri merge lokal+idb", () => {
+  /* Regrese 2026-12: hardcoded WORKSPACE_COLLECTIONS bez assets znamenal,
+     ze reconcile pri kazdem startu vymazal uzivateluv majetek - data-loss
+     bug celeho modulu Assets. Test pini, ze kazda kolekce prezije merge. */
+  const asset = { id: "a1", nazev: "MacBook", cena: 65000, porizeno: "2025-01-01", let: 3, zmeneno: "2026-01-01T00:00:00Z" };
+  const local = { assets: [asset] };
+  const idbRecord = { data: { assets: [] } };
+  const merged = reconcileWorkspace(local, idbRecord);
+  assert.ok(Array.isArray(merged.assets), "assets klice v merge vysledku");
+  assert.equal(merged.assets.length, 1, "asset prezil merge");
+  assert.equal(merged.assets[0].nazev, "MacBook");
+  /* a obracene - asset v IDB bez lokalniho zaznamu taky prezije */
+  const merged2 = reconcileWorkspace({ assets: [] }, { data: { assets: [asset] } });
+  assert.equal(merged2.assets.length, 1, "asset z IDB prezije");
+});
