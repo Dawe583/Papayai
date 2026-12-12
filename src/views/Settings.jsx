@@ -74,6 +74,7 @@ export default function Settings({ onNavigate }) {
   const [backupError, setBackupError] = useState("");
   const [backupAt, setBackupAt] = useState(() => readLastBackupAt());
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
+  const [restoringBackup, setRestoringBackup] = useState(false);
   /* Validovana zaloha cekajici na potvrzeni - nahrazeni vsech dat je
      nevratna operace a nesmi probehnout jen vyberem souboru (issue #58). */
   const [pendingBackup, setPendingBackup] = useState(null);
@@ -227,6 +228,10 @@ export default function Settings({ onNavigate }) {
     const overeno = pendingBackup;
     setPendingBackup(null);
     if (!overeno) return;
+    /* Progress + completion feedback: cekani na serverIds a vault muze trvat
+       vteriny, bez indikace uzivatel netusi, ze restore bezi, a mute rejim
+       po dokonceni nechal pochybovat, jestli vubec probehl (2026-12 E2E audit). */
+    setRestoringBackup(true);
     try {
       if (overeno.marketData !== null) {
         writeMarketState(overeno.marketData, userId);
@@ -254,8 +259,18 @@ export default function Settings({ onNavigate }) {
         notify("Server unreachable - rows existing only in the cloud will not be removed by this restore.", "warning");
       }
     }
-    replaceAllData(overeno.storeData, { serverIds });
-    window.dispatchEvent(new Event("storage"));
+    try {
+      replaceAllData(overeno.storeData, { serverIds });
+      window.dispatchEvent(new Event("storage"));
+      const restoredCount = Object.values(overeno.storeData || {}).reduce(
+        (sum, rows) => sum + (Array.isArray(rows) ? rows.length : 0),
+        0
+      );
+      notify("Backup restored: " + restoredCount + " records.", "success");
+    } catch {
+      notify("Backup restore failed partway - check your data and retry from the backup file.", "error");
+    }
+    setRestoringBackup(false);
     /* Vault prilohy z backupu (review misc medium). Nasazujeme additive -
        mazat prilohy, ktere v zaloze nejsou, by pri restore ze stareho
        souboru ireversibilne zabilo novejsi doklady; orphans resi
@@ -344,6 +359,10 @@ export default function Settings({ onNavigate }) {
               Backups include records, settings and vault attachments (receipts, documents) serialized as base64 - expect larger files with many scans.
             </p>
 
+            {restoringBackup ? (
+              <p className="app-kpi-hint" role="status">Restore in progress - keep this tab open until the confirmation appears.</p>
+            ) : null}
+
             <div className="form-actions-bar">
               <Button
                 variant="contained"
@@ -356,8 +375,9 @@ export default function Settings({ onNavigate }) {
                 component="label"
                 variant="outlined"
                 startIcon={<Upload size={18} aria-hidden="true" />}
+                disabled={restoringBackup}
               >
-                Import backup (.json)
+                {restoringBackup ? "Restoring backup…" : "Import backup (.json)"}
                 <input
                   type="file"
                   accept=".json,application/json"
@@ -517,8 +537,8 @@ export default function Settings({ onNavigate }) {
             <Button autoFocus onClick={() => setPendingBackup(null)}>
               Cancel
             </Button>
-            <Button color="error" variant="contained" onClick={potvrditObnovu}>
-              Replace data
+            <Button color="error" variant="contained" onClick={potvrditObnovu} disabled={restoringBackup}>
+              {restoringBackup ? "Restoring…" : "Replace data"}
             </Button>
           </DialogActions>
         </Dialog>
