@@ -3,47 +3,19 @@
    Vsechny funkce bezpecne degraduji v Node testech i v soukromem rezimu
    prohlizece a nikdy nevyhazuji vyjimku. Komentare cesky bez diakritiky. */
 
-import { localDate, mergeCollection } from "./records.js";
+import { localDate, mergeCollection, COLLECTION_KEYS } from "./records.js";
 
 export const IDB_NAME = "papayai-db-v1";
 export const IDB_VERSION = 1;
 export const IDB_STORE = "kv";
 export const WORKSPACE_KEY = "workspace";
 
-const WORKSPACE_COLLECTIONS = [
-  "jobs",
-  "invoices",
-  "clients",
-  "notes",
-  "promises",
-  "deadlines",
-  "payments",
-  "subscriptions",
-  "activities",
-  "proposals",
-  "contracts",
-  "leads",
-  "contacts",
-  "assets",
-];
+export const WORKSPACE_COLLECTIONS = COLLECTION_KEYS;
 
 function prazdnyProstor() {
-  return {
-    jobs: [],
-    invoices: [],
-    clients: [],
-    notes: [],
-    promises: [],
-    deadlines: [],
-    payments: [],
-    subscriptions: [],
-    activities: [],
-    proposals: [],
-    contracts: [],
-    leads: [],
-    contacts: [],
-    assets: [],
-  };
+  /* Odvozeno z kanonickeho COLLECTION_KEYS - stejny zdroj jako store EMPTY,
+     zadna rucne udrzovana kopie seznamu (invariant 2026-12). */
+  return Object.fromEntries(COLLECTION_KEYS.map((key) => [key, []]));
 }
 
 function jeDatumText(value) {

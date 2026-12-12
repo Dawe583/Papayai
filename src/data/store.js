@@ -19,7 +19,7 @@ import {
   mergeCollectionWipeAware,
   softDeleteRecord,
   softDeleteRecords,
-  updateRecord as patchRecord,
+  updateRecord as patchRecord,  COLLECTION_KEYS,
 } from "./records";
 import {
   clearWorkspaceIDB,
@@ -62,22 +62,10 @@ export { StoreContext };
    ma bezet jednou bez ohledu na remounty provideru. */
 let vaultSweepDone = false;
 
-const EMPTY = {
-  jobs: [],
-  invoices: [],
-  clients: [],
-  notes: [],
-  promises: [],
-  deadlines: [],
-  payments: [],
-  subscriptions: [],
-  activities: [],
-  proposals: [],
-  contracts: [],
-  leads: [],
-  contacts: [],
-  assets: [],
-};
+/* EMPTY je odvozen z kanonickeho COLLECTION_KEYS v records.js - jediny
+   zdroj pravdy pro vsechny vrstvy (2026-12 invariant). */
+const EMPTY = Object.fromEntries(COLLECTION_KEYS.map((key) => [key, []]));
+
 
 const CACHE_KEY = "papayai-cache-v2";
 const WIPE_KEY = "papayai-cache-wipe-v1";

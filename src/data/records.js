@@ -649,7 +649,11 @@ const MENY_PREDPLATNE = ["CZK", "EUR", "USD"];
    je pri restore TISE zahazoval, takze obnova zalohy mazala CRM pipeline
    (backup data-loss bug, prosinec 2026). Musi odpovidat klicum EMPTY v store.js
    - regresni test v records.test.js to hlida behavioralne. */
-const KOLEKCE_ZALOHY = [
+/* Kanonicky seznam workspace kolekci - jediny zdroj pravdy pro vsechny
+   vrstvy (store EMPTY, sync, idb reconcile, zalohy). Pridavas-li kolekci,
+   pridavas ji SEM; invariant test hlida, ze se registry nerozjezdily
+   (2026-12: assets v idb reconcile dokazal, ze rozjezd = tichy data-loss). */
+export const COLLECTION_KEYS = Object.freeze([
   "jobs",
   "invoices",
   "clients",
@@ -664,7 +668,9 @@ const KOLEKCE_ZALOHY = [
   "leads",
   "contacts",
   "assets",
-];
+]);
+
+export const KOLEKCE_ZALOHY = COLLECTION_KEYS;
 
 /* Vlna 36 audit fix: cesky ciselny vstup. Number() odmita "1500,50" i "15 000",
    pritom to jsou pro ceskou OSVC bezne formaty - uzivatel opisuje castku
