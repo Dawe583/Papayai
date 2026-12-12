@@ -429,7 +429,27 @@ export function buildDemoDataset(today) {
     },
   ];
 
-  return { clients, jobs, invoices, payments, deadlines, promises, subscriptions, contracts, activities, leads, proposals };
+  /* Majetek pro showcase modulu Assets: notebook v polovine odpisu -
+     registr rovnou ukaze progress bar, zustatkovou cenu a letosni odpoctat. */
+  const assets = [
+    {
+      key: "asset-mbp",
+      nazev: "MacBook Pro 14",
+      cena: 64990,
+      porizeno: d(-400),
+      let: 3,
+      data: { demo: true, skupina: 1, poznamka: "Hlavni pracovni stroj" },
+    },
+    {
+      key: "asset-sony",
+      nazev: "Fotak Sony A7 IV",
+      cena: 62000,
+      porizeno: d(-700),
+      let: 3,
+      data: { demo: true, skupina: 1, poznamka: "Produktove foceni pro klienty" },
+    },
+  ];
+  return { clients, jobs, invoices, payments, deadlines, promises, subscriptions, contracts, activities, leads, proposals, assets };
 }
 
 /* Poradi vln vkladani: nezavisle kolekce napred, pak jobs (potrebuji client
@@ -438,6 +458,7 @@ export function buildDemoDataset(today) {
    z vysledku addRecords (vraci vytvorene zaznamy ve stejnem poradi). */
 export const DEMO_LOAD_WAVES = [
   { collection: "clients", key: "clients" },
+  { collection: "assets", key: "assets" },
   { collection: "deadlines", key: "deadlines" },
   { collection: "promises", key: "promises", refs: { klient: "clientKey" } },
   { collection: "activities", key: "activities", refs: { klient: "clientKey" } },
