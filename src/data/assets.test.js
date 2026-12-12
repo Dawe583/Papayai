@@ -4,6 +4,7 @@ import {
   validateAsset,
   assetFields,
   depreciationSchedule,
+  depreciationForYear,
   depreciationStatus,
   assetRegisterSummary,
   assetRegisterRows,
@@ -129,4 +130,22 @@ test("assetRegisterRows: CSV export s hlavickovym poradim a stavem", () => {
   assert.equal(rows[0][0], "NB");
   assert.equal(rows[0][7], "aktivni");
   assert.equal(rows[1][7], "odepsan", "pet let uz uplynulo - plne odepsan");
+});
+
+test("depreciationForYear: suma odpisu za zdanovaci rok, vyrazeni se pocita vcetne sveho roku", () => {
+  const assets = [
+    { nazev: "A", cena: 90000, porizeno: "2025-01-01", let: 3, data: {} },
+    { nazev: "B", cena: 30000, porizeno: "2024-06-01", let: 3, data: { vyrazeno: "2025-09-01" } },
+    { nazev: "C", cena: 50000, porizeno: "2020-01-01", let: 3, data: {}, smazano: true },
+  ];
+  const r2025 = depreciationForYear(assets, 2025);
+  /* A: 30000 (rok 1), B: 10000 (vyrazen 2025 - jeste se pocita) = 40000 */
+  assert.equal(r2025.total, 40000);
+  assert.equal(r2025.items.length, 2);
+  const r2026 = depreciationForYear(assets, 2026);
+  /* A: 30000, B: vyrazen pred 2026 - uz ne */
+  assert.equal(r2026.total, 30000);
+  const r2028 = depreciationForYear(assets, 2028);
+  /* A skoncila 2027 - nic */
+  assert.equal(r2028.total, 0);
 });

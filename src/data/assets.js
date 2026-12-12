@@ -205,6 +205,26 @@ export function assetRegisterSummary(assets, today) {
 
 /* Podprahovy majetek: cena pod 80k - podle zakona nemusi do odpisu, muze
    rovnou do nakladu. Vraci pocet a hint flag pro UI. */
+/* Rocni danovy odpis pro konkretni zdanovaci rok: suma odpisu vsech aktivnich
+   majetku v danem roce. Vyrazeny majetek se pocita vcetne roku vyrazeni,
+   pozdeji uz ne. Vraci { year, total, items: [{asset, odpis}] }. */
+export function depreciationForYear(assets, year) {
+  const y = Number(year);
+  const items = [];
+  if (!Number.isInteger(y)) return { year, total: 0, items };
+  const list = Array.isArray(assets) ? assets : [];
+  for (const asset of list) {
+    if (!asset || asset.smazano) continue;
+    const vyrazeno = asset.data && asset.data.vyrazeno ? Number(String(asset.data.vyrazeno).slice(0, 4)) : null;
+    if (vyrazeno !== null && vyrazeno < y) continue;
+    const row = depreciationSchedule(asset).find((r) => r.rok === y);
+    if (!row || row.odpis <= 0) continue;
+    items.push({ asset, odpis: row.odpis });
+  }
+  const total = Math.round(items.reduce((sum, it) => sum + it.odpis, 0) * 100) / 100;
+  return { year: y, total, items };
+}
+
 export function isBelowThreshold(asset) {
   const cena = cisloNeboNull(asset && asset.cena);
   return cena !== null && cena > 0 && cena < IMMEDIATE_EXPENSE_THRESHOLD;
