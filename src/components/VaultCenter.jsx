@@ -63,7 +63,7 @@ export default function VaultCenter({ data, userId, notify }) {
 
   /* vault.js cte opts.userId pro accountScope; predavame oba klice pro shodu. */
   const vaultOpts = useMemo(
-    () => ({ userId, accountScope: userId }),
+    () => ({ userId }),
     [userId]
   );
 

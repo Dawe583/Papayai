@@ -26,7 +26,7 @@ export default function ExpensesProofPanel({ payments, userId, notify }) {
   }, []);
 
   const vaultOpts = useMemo(
-    () => ({ userId, accountScope: userId }),
+    () => ({ userId }),
     [userId]
   );
 
