@@ -5,6 +5,7 @@ import {
   assetFields,
   depreciationSchedule,
   depreciationForYear,
+  doubleDeductionRisk,
   depreciationStatus,
   assetRegisterSummary,
   assetRegisterRows,
@@ -148,4 +149,21 @@ test("depreciationForYear: suma odpisu za zdanovaci rok, vyrazeni se pocita vcet
   const r2028 = depreciationForYear(assets, 2028);
   /* A skoncila 2027 - nic */
   assert.equal(r2028.total, 0);
+});
+
+test("doubleDeductionRisk: zachyti vydajovou platbu odpovidajici cene majetku v roce porizeni", () => {
+  const asset = { cena: 65000, porizeno: "2025-03-15", let: 3, data: {} };
+  const payments = [
+    { id: "p1", castka: 64990, zaplaceno: "2025-03-14", data: { typ: "out" } },
+    { id: "p2", castka: 3000, zaplaceno: "2025-03-14", data: { typ: "out" } },
+    { id: "p3", castka: 65000, zaplaceno: "2026-01-10", data: { typ: "out" } },
+    { id: "p4", castka: 65000, zaplaceno: "2025-03-14", data: { typ: "in" } },
+    { id: "p5", castka: 64990, zaplaceno: "2025-03-14", data: { typ: "out" }, smazano: true },
+  ];
+  const risk = doubleDeductionRisk(asset, payments);
+  /* jen p1: p2 moc mala castka, p3 jiny rok, p4 prijem, p5 smazana */
+  assert.equal(risk.length, 1);
+  assert.equal(risk[0].paymentId, "p1");
+  /* bez ceny nebo porizeni zadne riziko */
+  assert.equal(doubleDeductionRisk({ cena: 0, porizeno: "2025-01-01" }, payments).length, 0);
 });

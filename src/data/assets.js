@@ -205,6 +205,34 @@ export function assetRegisterSummary(assets, today) {
 
 /* Podprahovy majetek: cena pod 80k - podle zakona nemusi do odpisu, muze
    rovnou do nakladu. Vraci pocet a hint flag pro UI. */
+/* Detekce dvojiho odpoctu: nákup majetku zadaný zaroven jako nakladova
+   platba i jako odpisovany majetek znamena dvoji danove uznaní tehoz vydaje -
+   pri kontrole zavadis problem. Heuristika: vydajova platba v roce porizeni
+   s castkou v pasme +-5 % ceny majetku. Vraci podezrele platby. */
+export function doubleDeductionRisk(asset, payments) {
+  if (!asset || !Array.isArray(payments)) return [];
+  const cena = cisloNeboNull(asset.cena);
+  const rok = String(asset.porizeno || "").slice(0, 4);
+  if (!cena || cena <= 0 || !/^\d{4}$/.test(rok)) return [];
+  const out = [];
+  for (const p of payments) {
+    if (!p || p.smazano) continue;
+    const typ = String((p.data && p.data.typ) || p.typ || "").toLowerCase();
+    const jeVydaj = typ === "out" || typ === "expense" || typ === "vydaj" || typ === "naklad";
+    if (!jeVydaj) continue;
+    const datum = String((p.data && p.data.datum) || p.zaplaceno || p.datum || "").slice(0, 10);
+    if (!datum.startsWith(rok)) continue;
+    const castka = Math.abs(Number(p.castka) || 0);
+    if (castka <= 0) continue;
+    /* +-5 % pasmo: DPH a drobne rozdily v zaokrouhleni nechtejme pod radarem,
+       ale skutecny nakup tehoz majetku zachyti. */
+    if (Math.abs(castka - cena) / cena <= 0.05) {
+      out.push({ paymentId: p.id != null ? String(p.id) : null, castka, datum });
+    }
+  }
+  return out;
+}
+
 /* Rocni danovy odpis pro konkretni zdanovaci rok: suma odpisu vsech aktivnich
    majetku v danem roce. Vyrazeny majetek se pocita vcetne roku vyrazeni,
    pozdeji uz ne. Vraci { year, total, items: [{asset, odpis}] }. */
