@@ -7,6 +7,7 @@ import {
     clientNoteFields,
   clientTimelineWithNotes,
   deadlinesToICS,
+  foldIcsLine,
   postponeDeadlinePatch,
   bulkDeadlinePatch,
   jobTemplatePayload,
@@ -1980,4 +1981,47 @@ test("buildRestoreOutboxPlan: tombstony nesou cerstve zmeneno - restore delete s
   /* Bez now parametru se stampne aktualni cas - ne NaN/undefined. */
   const plan3 = buildRestoreOutboxPlan(previous, restored, ["clients"]);
   assert.ok(Number.isFinite(Date.parse(plan3[0].record.zmeneno)), "fallback stamp je validni ISO");
+});
+
+test("deadlinesToICS: invoices option prida splatnosti nezaplacenych faktur", () => {
+  const ics = deadlinesToICS([], {
+    invoices: [
+      { id: "i1", cislo: "2026/015", castka: 20000, mena: "CZK", splatnost: "2026-12-30", zaplaceno: null, stav: "sent" },
+      { id: "i2", cislo: "2026/014", splatnost: "2026-12-28", zaplaceno: "2026-12-01" },
+      { id: "i3", cislo: "2026/013", splatnost: null },
+      { id: "i4", cislo: "2026/012", splatnost: "2026-12-29", smazano: true },
+    ],
+  });
+  assert.ok(ics.includes("SUMMARY:Invoice due: 2026/015"));
+  assert.ok(ics.includes("DTSTART;VALUE=DATE:20261230"));
+  assert.ok(ics.includes("UID:invoice-i1@papayai"), "prefixove UID nekoliduje s ukoly");
+  assert.ok(ics.includes("DESCRIPTION:Amount: 20000 CZK"));
+  assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 1, "zaplacene/smazane/bez splatnosti se preskoci");
+});
+
+test("deadlinesToICS: zpetna kompatibilita bez options - same jako drive", () => {
+  const ics = deadlinesToICS([{ id: "d1", text: "Ukol", deadline: "2026-12-31" }]);
+  assert.ok(!ics.includes("Invoice due"), "bez invoices zadne fakturove udalosti");
+});
+
+test("foldIcsLine: dlouhe radky se lomi na 75 oktetu, multibyte se netrhne", () => {
+  assert.equal(foldIcsLine("SUMMARY:short"), "SUMMARY:short");
+  const prefix = "SUMMARY:" + "x".repeat(66);
+  const line = prefix + "ěščřžýáíé" + "y".repeat(90);
+  const folded = foldIcsLine(line);
+  const parts = folded.split("\r\n");
+  assert.ok(parts.length > 1, "lomi se");
+  for (const p of parts) {
+    assert.ok(new TextEncoder().encode(p).length <= 75, "kazda radka do 75 oktetu");
+    assert.ok(!p.includes("�"), "zadny broken replacement char");
+  }
+  assert.equal(parts[1].startsWith(" "), true, "pokracovaci radka mezerou");
+  assert.equal(folded.replace(/\r\n /g, ""), line, "slepeni je identicke");
+});
+
+test("deadlinesToICS: dlouhy cesky nazev ukolu produkuje validni folding", () => {
+  const ics = deadlinesToICS([
+    { id: "d1", text: "Příprava podkladů pro účetní včetně vyúčtování všech meziročních položek a dodatečného přiznání", deadline: "2026-12-31" },
+  ]);
+  assert.ok(ics.includes("\r\n "), "obsahuje folded pokracovaci radku");
 });

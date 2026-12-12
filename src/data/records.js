@@ -2013,7 +2013,7 @@ export function jobTemplatePayload(template, klientNazev) {
    Freelancer planuje kapacitu v kalendari, ne v task listu - deadlines musi
    byt videt vedle callu. All-day events, hotovo se preskakuje (nesmi zdilt
    hotove veci), bez terminu nema smysl exportovat. CRLF radky jsou povinne. */
-export function deadlinesToICS(deadlines = []) {
+export function deadlinesToICS(deadlines = [], { invoices } = {}) {
   const escape = (value) =>
     String(value == null ? "" : value)
       .replace(/\\/g, "\\\\")
@@ -2047,8 +2047,53 @@ export function deadlinesToICS(deadlines = []) {
       "END:VEVENT"
     );
   }
+  /* Nezaplacene faktury se splatnosti - freelancer chce due dates v kalendari
+     vedle ukolu (2026-12 rozsireni). Volitelny druhy parametr, zpetne kompatibilni. */
+  for (const inv of Array.isArray(invoices) ? invoices : []) {
+    if (!inv || inv.smazano || inv.zaplaceno) continue;
+    if ((inv.stav || "").toLowerCase() === "paid") continue;
+    const due = String(inv.splatnost || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) continue;
+    const dtstart = due.replace(/-/g, "");
+    const end = new Date(due + "T00:00:00Z");
+    end.setUTCDate(end.getUTCDate() + 1);
+    const dtend = end.toISOString().slice(0, 10).replace(/-/g, "");
+    const castka = Number(inv.castka);
+    const detail = Number.isFinite(castka) && castka !== 0
+      ? "Amount: " + castka + " " + (inv.mena || "CZK")
+      : null;
+    lines.push(
+      "BEGIN:VEVENT",
+      "UID:invoice-" + String(inv.id || dtstart) + "@papayai",
+      "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z",
+      "DTSTART;VALUE=DATE:" + dtstart,
+      "DTEND;VALUE=DATE:" + dtend,
+      "SUMMARY:" + escape("Invoice due: " + (inv.cislo || "invoice")),
+      ...(detail ? ["DESCRIPTION:" + escape(detail)] : []),
+      "END:VEVENT"
+    );
+  }
   lines.push("END:VCALENDAR");
-  return lines.join("\r\n");
+  return lines.map(foldIcsLine).join("\r\n");
+}
+
+/* RFC 5545 folding na 75 oktetu: dlouhe ceske nazvy ukolu by jinak produkovaly
+   nevalidni radky pro striktni parsery. Pokracovaci radka zacina mezerou;
+   multibyte znak se nikdy netrhne uprostred (UTF-8 continuation 10xxxxxx). */
+export function foldIcsLine(line) {
+  const bytes = new TextEncoder().encode(line);
+  if (bytes.length <= 75) return line;
+  const parts = [];
+  let start = 0;
+  let budget = 75;
+  while (start < bytes.length) {
+    let end = Math.min(start + budget, bytes.length);
+    while (end > start && end < bytes.length && (bytes[end] & 0xc0) === 0x80) end -= 1;
+    parts.push((parts.length === 0 ? "" : " ") + new TextDecoder().decode(bytes.slice(start, end)));
+    start = end;
+    budget = 74;
+  }
+  return parts.join("\r\n");
 }
 
 
