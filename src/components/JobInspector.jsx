@@ -32,7 +32,7 @@ import {
   toggleChecklistItem,
   validateDeadline,
 } from "../data/records";
-import { checklistStats, finalInvoiceStatus, jobDepositCoverage, jobDepositInvoice, jobFinancials } from "../data/finance";
+import { checklistStats, finalInvoiceStatus, jobDepositCoverage, jobDepositInvoice, jobFinalInvoice, jobFinancials } from "../data/finance";
 import { completionForecast } from "../data/completionForecast.js";
 import {
   removeSession,
@@ -448,6 +448,19 @@ export default function JobInspector({
     return { blocked: false, reason: "Issue deposit invoice (ZAL series) for this job" };
   }, [job, invoices, finalInvoiceState]);
 
+  /* Finalni faktura duplicitni gating: nezaplacena final uz existuje -
+     tlacitko zustane viditelne (remaining je porad > 0, protoze canIssue
+     cte jen zaplacene), ale disabluje se s vysvetlenim. Stejny pattern
+     jako depositGate. */
+  const unpaidFinalInvoice = useMemo(
+    () => {
+      if (!job) return null;
+      const found = jobFinalInvoice(job.id, invoices);
+      return found && found.stav !== "paid" && !found.zaplaceno ? found : null;
+    },
+    [job, invoices]
+  );
+
 
   /* D110 B7: marze zakazky - prijmy minus naklady, vuci hodinam (A2). */
   const margin = useMemo(
@@ -657,13 +670,16 @@ export default function JobInspector({
                 <button
                   type="button"
                   className="inspector-btn"
-                  onClick={() => onInvoiceFinal(job)}
+                  onClick={() => { if (!unpaidFinalInvoice) onInvoiceFinal(job); }}
+                  disabled={Boolean(unpaidFinalInvoice)}
                   title={
-                    "Issue final invoice for the remaining " +
-                    money(finalInvoiceState.remaining) +
-                    (finalInvoiceState.paidDeposits > 0
-                      ? " (paid deposit deducted)"
-                      : "")
+                    unpaidFinalInvoice
+                      ? "An unpaid final invoice already exists for this job"
+                      : "Issue final invoice for the remaining " +
+                        money(finalInvoiceState.remaining) +
+                        (finalInvoiceState.paidDeposits > 0
+                          ? " (paid deposit deducted)"
+                          : "")
                   }
                 >
                   Issue final invoice
