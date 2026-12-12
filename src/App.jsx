@@ -28,6 +28,7 @@ import {
   Landmark,
   FolderArchive,
   HandCoins,
+  HardDrive,
   GitCompareArrows,
   LayoutDashboard,
   PieChart,
@@ -87,6 +88,7 @@ const Tasks = lazyWithReload(() => import("./views/Tasks"));
 const Cash = lazyWithReload(() => import("./views/Cash"));
 const Expenses = lazyWithReload(() => import("./views/Expenses"));
 const Collections = lazyWithReload(() => import("./views/Collections"));
+const AssetsView = lazyWithReload(() => import("./views/Assets"));
 const Documents = lazyWithReload(() => import("./views/Documents"));
 const Clients = lazyWithReload(() => import("./views/Clients"));
 const SearchView = lazyWithReload(() => import("./views/Search"));
@@ -246,6 +248,14 @@ const ROUTES = {
     icon: HandCoins,
     view: Collections,
   },
+  assets: {
+    title: "Assets",
+    subtitle: "Depreciation register",
+    group: "Finance & Markets",
+    tone: "amber",
+    icon: HardDrive,
+    view: AssetsView,
+  },
   portfolio: {
     title: "Portfolio",
     subtitle: "Holdings & P&L",
@@ -341,6 +351,7 @@ const SECTION_KEYS = [
       "cash",
       "expenses",
       "collections",
+      "assets",
       "portfolio",
       "markets",
       "trends",
