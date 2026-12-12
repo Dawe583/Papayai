@@ -663,6 +663,7 @@ const KOLEKCE_ZALOHY = [
   "contracts",
   "leads",
   "contacts",
+  "assets",
 ];
 
 /* Vlna 36 audit fix: cesky ciselny vstup. Number() odmita "1500,50" i "15 000",

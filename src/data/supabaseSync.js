@@ -20,6 +20,7 @@ export const SYNC_TABLES = {
   contracts: "smlouvy",
   contacts: "kontakty",
   leads: "leady",
+  assets: "majetek",
 };
 
 export const SYNC_ORDER = [
@@ -36,6 +37,7 @@ export const SYNC_ORDER = [
   "contracts",
   "contacts",
   "leads",
+  "assets",
 ];
 
 function str(value) {
@@ -467,6 +469,19 @@ export function toDbRow(collection, record, options = {}) {
       role: textOrNull(r.role ?? baseData.role),
       mail: textOrNull(r.mail ?? baseData.mail),
       tel: textOrNull(r.tel ?? baseData.tel),
+      data: baseData,
+    };
+  }
+
+  if (collection === "assets") {
+    /* Majetek: zadne FK vazby - schema ma jen nazev/cena/porizeno/let + data.
+       Meta klice (skupina, vyrazeni, poznamka) ziji v data (review modul). */
+    return {
+      ...baseMeta,
+      nazev: str(r.nazev ?? baseData.nazev),
+      cena: numOrZero(r.cena),
+      porizeno: dateOrNull(r.porizeno),
+      let: intOrNull(r.let),
       data: baseData,
     };
   }
