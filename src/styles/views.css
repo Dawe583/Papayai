@@ -200,3 +200,14 @@
     display: none;
   }
 }
+
+.asset-warning {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--warning, #ff9f0a);
+  background: color-mix(in srgb, var(--warning, #ff9f0a) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warning, #ff9f0a) 25%, transparent);
+}

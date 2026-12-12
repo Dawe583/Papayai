@@ -13,6 +13,7 @@ import EmptyState from "../components/EmptyState";
 import AssetForm from "../components/AssetForm";
 import {
   depreciationSchedule,
+  doubleDeductionRisk,
   depreciationStatus,
   assetRegisterSummary,
   assetRegisterRows,
@@ -22,9 +23,10 @@ import {
 
 /* Jedna polozka registru: hlavni radek s klicovymi cisly + rozepsany
    odpisovy plan po letech po kliknuti. Editace pres detailni tlacitko. */
-function AssetRow({ asset, status, onEdit }) {
+function AssetRow({ asset, status, payments, onEdit }) {
   const [open, setOpen] = useState(false);
   const schedule = useMemo(() => depreciationSchedule(asset), [asset]);
+  const dedupRisk = useMemo(() => doubleDeductionRisk(asset, payments), [asset, payments]);
   const d = asset.data || {};
   const pct = Math.round((status.progress || 0) * 100);
   const disposed = Boolean(status.vyrazeno);
@@ -66,6 +68,13 @@ function AssetRow({ asset, status, onEdit }) {
           <div className="asset-progress" role="img" aria-label={"Depreciated " + pct + " percent"}>
             <div className="asset-progress__bar" style={{ width: pct + "%" }} />
           </div>
+          {dedupRisk.length > 0 ? (
+            <p className="asset-warning" role="alert">
+              Possible double deduction: an expense payment of{" "}
+              {dedupRisk.map((r) => money(r.castka)).join(", ")} in {String(asset.porizeno || "").slice(0, 4)}{" "}
+              matches this asset's cost. If you depreciate this asset, delete the expense - deducting both is a tax error.
+            </p>
+          ) : null}
           <dl className="asset-facts">
             <div>
               <dt>Book value</dt>
@@ -115,6 +124,11 @@ export default function Assets() {
 
   const assets = useMemo(
     () => (data && Array.isArray(data.assets) ? data.assets : []).filter((a) => a && !a.smazano),
+    [data]
+  );
+
+  const payments = useMemo(
+    () => (data && Array.isArray(data.payments) ? data.payments : []),
     [data]
   );
 
@@ -225,7 +239,7 @@ export default function Assets() {
             <h2 id="assets-list-heading">Asset register</h2>
             <ul className="app-list">
               {rows.map(({ asset, status }) => (
-                <AssetRow key={asset.id} asset={asset} status={status} onEdit={(a) => setForm(a)} />
+                <AssetRow key={asset.id} asset={asset} status={status} payments={payments} onEdit={(a) => setForm(a)} />
               ))}
             </ul>
           </section>
