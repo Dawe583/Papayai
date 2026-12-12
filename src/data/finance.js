@@ -718,6 +718,22 @@ export function jobDepositInvoice(jobId, invoices = []) {
   return null;
 }
 
+
+/* Finalni faktura zakazky, ktera uz existuje a neni smazana. Poznavame ji
+   podle data.finalInvoice priznaku, ktery invoiceFinal zapisuje. Stejny
+   duplicitni pattern jako zalohy: nezaplacena finalni faktura existuje,
+   ale canIssue pocita jen zaplacene - bez gate jde vystavit duplicita
+   (E2E 2026-12: po vystaveni final zustalo tlacitko aktivni). */
+export function jobFinalInvoice(jobId, invoices = []) {
+  if (!jobId) return null;
+  for (const inv of Array.isArray(invoices) ? invoices : []) {
+    if (!inv || inv.smazano) continue;
+    if (inv.zakazka !== jobId) continue;
+    if (inv.data && inv.data.finalInvoice === true) return inv;
+  }
+  return null;
+}
+
 /* Dobropis (credit note): zaporna kopie faktury pro vraceni penez nebo
    snizeni rozsahu. Cesky pravni standard - dobropis ma vlastni ciselnou radu
    (DOB), zapornou castku a vazbu na puvodni fakturu. Bez nej freelancer

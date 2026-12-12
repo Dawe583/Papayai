@@ -2148,3 +2148,20 @@ test("jobDepositInvoice: pozna zalohu pres data.deposit i ZAL radu, ignoruje sma
   const deleted = [{ id: "i5", zakazka: "j5", cislo: "ZAL 2026/005", smazano: true }];
   assert.equal(m.jobDepositInvoice("j5", deleted), null);
 });
+
+test("jobFinalInvoice: pozna finalni fakturu pres data.finalInvoice, ignoruje smazane a cizi", () => {
+  const invoices = [
+    { id: "f1", zakazka: "j1", cislo: "2026/001", data: { finalInvoice: true } },
+    { id: "f2", zakazka: "j1", cislo: "2026/002" },
+    { id: "f3", zakazka: "j2", cislo: "2026/003", data: { finalInvoice: true } },
+    { id: "f4", zakazka: "j4", cislo: "2026/004", smazano: true, data: { finalInvoice: true } },
+  ];
+  assert.equal(m.jobFinalInvoice("j1", invoices).id, "f1");
+  assert.equal(m.jobFinalInvoice("j5", invoices), null);
+  assert.equal(m.jobFinalInvoice("j4", invoices), null, "smazana se nepocita - reissue legitimni");
+  assert.equal(m.jobFinalInvoice(null, invoices), null);
+  assert.equal(m.jobFinalInvoice("j1", []), null);
+  /* bez finalInvoice priznaku se nenajde - bezna faktura neni final */
+  const plain = [{ id: "p1", zakazka: "j9", cislo: "2026/010" }];
+  assert.equal(m.jobFinalInvoice("j9", plain), null);
+});
