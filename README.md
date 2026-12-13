@@ -75,6 +75,7 @@ Papayai replaces fragmented spreadsheets, separate invoicing apps, static task t
 ### Czech Invoicing, Cashflow & Tax Hub
 - **Invoicing & Accounting** - Server-side sequential numbering (`RPC` with offline fallback), deposit invoices (`ZAL` series with duplicate & fully-covered gating, automatic deduction on final invoices), recurring invoice queue, credit notes (`DOB`), hand-rolled PDF generator (embedded Roboto Regular + Bold subsets, Czech diacritics, VAT breakdown, locked FX CZK equivalent, vector SPD QR), ISDOC 6.0.2 single XML + batch ZIP export, Accountant CSV export, and overdue `mailto:` escalation with CRM timeline logging.
 - **Cashflow & Banking** - Collections queue (`CollectionsQueue`) prioritizing overdue/due-soon receivables with one-tap `Remind` / `Mark paid` / `QR / PDF`, editable payment-to-invoice reconciliation, 13-week multi-currency cash forecast (`CZK / EUR / USD`) with what-if scenarios and baseline comparisons, duplicate expense detection, Fio banka API sync (vault-stored token via Edge Function), and **AI Document Scanning** (photos + born-digital PDFs via lazy-loaded `pdfjs-dist`; receipts and supplier invoices with Czech account -> IBAN conversion, variable symbol and due date prefill, inline live SPD QR preview in `PaymentForm`, prompt-injection hardened Edge Function + vault attachment proof).
+- **Mileage log** - In Cash, review trips by year or across all years, expand the monthly breakdown and export the selected trips with their original rates. The accountant ZIP includes `kniha-jizd.csv` when its selected period contains trips. These reimbursements are already in the payments CSV.
 - **Tax Hub & Insights** - 15% / 20% / 25% reserve or Czech flat-tax bands (`Flat 1-3`), **Expenses & Receipt Proof Audit** (`ExpensesProofPanel` matching tax deductibility with IndexedDB vault proof coverage and direct receipt upload), statutory VZP/OSSZ/FU deadline shifting to next business day, 12-Month Runway Simulator, Yearly Revenue by Client, Invoice Aging CSV, Client Profitability margins, and printable Monthly Executive Report (`Markdown` / `PDF`).
 
 ### Document Vault, Sync & Client Portals
@@ -93,10 +94,10 @@ Papayai replaces fragmented spreadsheets, separate invoicing apps, static task t
 | Axis | Options | Implementation |
 |---|---|---|
 | **Palettes (6 x Dark / Light)** | `Cupertino Blue` (default), `Natural Titanium`, `Cosmic Indigo`, `Solaris Ember`, `Glacier Frost`, `Editorial Mono` | CSS custom properties in `tokens.css` & `themes.css`, verified via deterministic WCAG AA matrix (`4.5:1` text, `3:1` UI) |
-| **Surface Materials (4)** | `Skeuomorphic` (default), `Liquid Glass`, `Matte Studio`, `True OLED` | Translucent specular chrome (`blur(14px) saturate(180%)`) strictly on floating navigation layers; solid tactile cards; `prefers-reduced-transparency` fallback |
+| **Surface Materials (5)** | `Skeuomorphic` (default), `Prism`, `Liquid Glass`, `Matte Studio`, `True OLED` | Preview materials in Settings or type a name in Spotlight (`Cmd/Ctrl+K`). Prism uses satin panels and palette-colored edges in both light and dark mode. |
 | **Corner Geometry (3)** | `Apple Rounded` (default), `Sharp Studio`, `Soft Tactile` | Concentric inner radii (`--radius-inner-card`, `--radius-inner-sheet`) + `@supports (corner-shape: squircle)` progressive enhancement |
 | **Motion & Physics** | `MotionConfig reducedMotion="user"` | `motion/react` `layoutId` spring tabs (`460 / 36`), Apple sheet curve (`cubic-bezier(0.32, 0.72, 0, 1)`), `AnimatePresence` toasts, `AnimatedNumber` spring count-up |
-| **Typography & Controls** | `Apple Sans`, `Editorial`, `Terminal` + `Comfortable` / `Compact Pro` | SF Pro tracking tokens, `tabular-nums`, sticky dialog headers/footers with mobile grabber pills, `44px` minimum touch targets, customizable 5-slot mobile dock |
+| **Typography & Controls** | `Apple Sans`, `Editorial`, `Terminal` + `Comfortable` / `Compact Pro` | Tabular numbers and sticky dialog actions. Pin any four of the 22 screens around Menu in the mobile dock. |
 
 ---
 
