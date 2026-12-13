@@ -1090,12 +1090,17 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       notify("No mileage trips to export.");
       return;
     }
+    const { totalKm, totalAmountCzk, count } = mileageSummary;
+    rows.push({
+      date: "", from: "", to: "", purpose: "TOTAL", km: totalKm,
+      vehicle: "", rateCzkPerKm: "", amountCzk: totalAmountCzk,
+    });
     downloadText(
-      toCSV(rows, MILEAGE_LOG_COLUMNS),
+      toCSV(rows, MILEAGE_LOG_COLUMNS, { delimiter: ";" }),
       "papayai-mileage-log-" + dnes + ".csv",
       "text/csv;charset=utf-8"
     );
-    notify("Mileage log exported - " + rows.length + (rows.length === 1 ? " trip." : " trips."), "success");
+    notify("Mileage log exported - " + count + (count === 1 ? " trip." : " trips."), "success");
   };
 
   /* GAP6: klik na duplicitu otevre PaymentForm s pozdeji datovanou platbou

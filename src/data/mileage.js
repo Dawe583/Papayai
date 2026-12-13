@@ -1,23 +1,35 @@
 /* Mileage tracking - cestovne nahrady kilometricke pro ceske freelancery.
 
-   POZOR na sazby: zakladni amortizacni sazba za km se meni vyhlaskou
-   Ministerstva prace a socialnich veci (v roce 2025 zmena pres novelu
-   vyhlasky c. 398/2024 Sb.). Hodnoty nize jsou ORIENTACNI pro rok 2026
-   a je na uzivateli, aby si aktualni sazbu overil u sveho ucetniho nebo
-   v aktualni vyhlasce - Papayai negarantuje danovou spravnost.
+   Zakladni amortizacni sazba za km se meni vyhlaskou Ministerstva
+   prace a socialnich veci; tabulka nize je overena proti e-Sbirce pro
+   roky 2024-2026 (vyhlasky c. 398/2023, 475/2024 a 573/2025 Sb.). Pri
+   zmene vyhlasky pro dalsi rok je potreba tabulku doplnit - Papayai
+   negarantuje danovou spravnost, uzivatel si sazbu overi u ucetniho.
 
    OSVČ: kilometricke je danove uznatelny vydaj pri pouziti vlastniho
    auta k pracovni ceste (par. 24 ZDP), jizdy je nutne evidovat
    (kniha jizd: datum, odkud, kam, ucel, km). */
 
-export const MILEAGE_RATES = Object.freeze({
-  /* Osobni automobil: 5.60 Kc/km - orientacne pro 2026, sazba se meni
-     vyhlaskou, uzivatel musi overit. */
-  car_personal: 5.6,
-  /* Motocykl: historicky ctvrtinova sazba oproti autu - opet orientacni,
-     overit v aktualni vyhlasce. */
-  motorcycle: 1.4,
+/* Sazby prokazatelne overene proti e-Sbirce (audit 2026-12):
+   2024: vyhlaska c. 398/2023 Sb. - auto 5.60, moto 1.50
+   2025: vyhlaska c. 475/2024 Sb. - auto 5.80, moto 1.60
+   2026: vyhlaska c. 573/2025 Sb. - auto 5.90, moto 1.60
+   Sazba se vybira podle ROKU JIZDY, ne podle data zadani - jizda z prosince
+   2025 zadana v lednu 2026 patri do sazby 2025. Rok mimo tabulku se primkne
+   k nejblizsi zname hranici. */
+export const MILEAGE_RATES_BY_YEAR = Object.freeze({
+  2024: Object.freeze({ car_personal: 5.6, motorcycle: 1.5 }),
+  2025: Object.freeze({ car_personal: 5.8, motorcycle: 1.6 }),
+  2026: Object.freeze({ car_personal: 5.9, motorcycle: 1.6 }),
 });
+const MILEAGE_YEARS = Object.keys(MILEAGE_RATES_BY_YEAR).map(Number);
+
+export function mileageRatesFor(isoDate) {
+  const year = Number(String(isoDate || "").slice(0, 4));
+  const latest = MILEAGE_YEARS.at(-1);
+  const selected = year ? Math.max(MILEAGE_YEARS[0], Math.min(year, latest)) : latest;
+  return MILEAGE_RATES_BY_YEAR[selected];
+}
 
 export const DEFAULT_VEHICLE = "car_personal";
 
@@ -33,10 +45,13 @@ function validniKm(km) {
 /* mileageClaim(km, vehicleType): cista kalkulace nahrady za jednu jizdu.
    Nevalidni km (nula, zaporne, NaN) vraci null - zadna nahrada z nulove
    jizdy nevznikne. */
-export function mileageClaim(km, vehicleType = DEFAULT_VEHICLE) {
+export function mileageClaim(km, vehicleType = DEFAULT_VEHICLE, isoDate = "", storedRate = null) {
   const n = validniKm(km);
   if (n === null) return null;
-  const rate = MILEAGE_RATES[vehicleType] || MILEAGE_RATES[DEFAULT_VEHICLE];
+  const saved = Number(storedRate);
+  const rate = Number.isFinite(saved) && saved > 0
+    ? saved
+    : mileageRatesFor(isoDate)[vehicleType === "motorcycle" ? vehicleType : DEFAULT_VEHICLE];
   /* Zaokrouhleni na 2 desetina - ceske danove priznani pracuje s halere,
      zaokrouhleni na cele koruny az v souhrnu je na uzivateli. */
   const amountCzk = Math.round(n * rate * 100) / 100;
@@ -54,15 +69,16 @@ export function mileageLogSummary(entries) {
   let count = 0;
   for (const entry of entries || []) {
     if (!entry) continue;
-    const claim = mileageClaim(entry.km, entry.vehicleType || DEFAULT_VEHICLE);
+    const claim = mileageClaim(entry.km, entry.vehicleType, entry.date, entry.rate);
     if (!claim) continue;
+    const { amountCzk } = claim;
     const month = orez(entry.date).slice(0, 7) || "unknown";
     if (!months[month]) months[month] = { km: 0, amountCzk: 0, count: 0 };
     months[month].km += claim.km;
-    months[month].amountCzk += claim.amountCzk;
+    months[month].amountCzk += amountCzk;
     months[month].count += 1;
     totalKm += claim.km;
-    totalAmountCzk += claim.amountCzk;
+    totalAmountCzk += amountCzk;
     count += 1;
   }
   /* Zahalime mesice do frozen kopie se zaokrouhlenim - sumace floatu
@@ -89,7 +105,7 @@ export function mileageLogSummary(entries) {
    v data bucketu (schema envelope: business data v record.data.*). */
 export function paymentFromMileage(entry) {
   if (!entry) return null;
-  const claim = mileageClaim(entry.km, entry.vehicleType || DEFAULT_VEHICLE);
+  const claim = mileageClaim(entry.km, entry.vehicleType || DEFAULT_VEHICLE, entry.date);
   if (!claim) return null;
   const from = orez(entry.from);
   const to = orez(entry.to);
@@ -106,6 +122,7 @@ export function paymentFromMileage(entry) {
       km: claim.km,
       rate: claim.rate,
       vehicleType: claim.vehicleType,
+      vehicle: orez(entry.vehicle),
       from,
       to,
       purpose: orez(entry.purpose),
@@ -130,6 +147,7 @@ export function mileageEntries(payments) {
       to: orez(m.to),
       purpose: orez(m.purpose),
       vehicleType: m.vehicleType || DEFAULT_VEHICLE,
+      vehicle: orez(m.vehicle),
       rate: Number(m.rate) > 0 ? Number(m.rate) : null,
     });
   }
@@ -157,18 +175,19 @@ export const MILEAGE_LOG_COLUMNS = Object.freeze([
 export function mileageLogRows(payments) {
   const rows = [];
   for (const entry of mileageEntries(payments)) {
-    const claim = mileageClaim(entry.km, entry.vehicleType);
+    const claim = mileageClaim(entry.km, entry.vehicleType, entry.date, entry.rate);
     if (!claim) continue;
-    const rate = entry.rate || claim.rate;
     rows.push({
       date: entry.date,
       from: entry.from,
       to: entry.to,
       purpose: entry.purpose,
       km: claim.km,
-      vehicle: entry.vehicleType,
-      rateCzkPerKm: rate,
-      amountCzk: Math.round(claim.km * rate * 100) / 100,
+      /* Identifikace vozidla (SPZ/znacka) pro prokazatelnou evidenci par. 24
+         ZDP; bez uzivatelskeho oznaceni aspon interni typ. */
+      vehicle: entry.vehicle || entry.vehicleType,
+      rateCzkPerKm: claim.rate,
+      amountCzk: claim.amountCzk,
     });
   }
   rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));

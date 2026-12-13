@@ -7,7 +7,7 @@ import Button from "./ui/Button";
 import TextField from "./ui/TextField";
 import { Dialog, DialogActions, DialogContent, DialogTitle } from "./ui/Dialog";
 import { localDate } from "../data/records";
-import { mileageClaim, paymentFromMileage, MILEAGE_RATES, DEFAULT_VEHICLE } from "../data/mileage";
+import { mileageClaim, mileageRatesFor, paymentFromMileage, DEFAULT_VEHICLE } from "../data/mileage";
 
 function orez(value) {
   return String(value == null ? "" : value).trim();
@@ -21,13 +21,15 @@ export default function MileageForm({ onSave, onClose }) {
     to: "",
     purpose: "",
     vehicleType: DEFAULT_VEHICLE,
+    vehicle: "",
   }));
   const [submitted, setSubmitted] = useState(false);
   const set = (key) => (event) => setValues((prev) => ({ ...prev, [key]: event.target.value }));
 
   /* Ziva kalkulace: freelancer vidi castku nahrady jeste pred ulozenim,
      jako u DPH rozkladu v payment formulari. */
-  const claim = useMemo(() => mileageClaim(values.km, values.vehicleType), [values.km, values.vehicleType]);
+  const rates = mileageRatesFor(values.date);
+  const claim = useMemo(() => mileageClaim(values.km, values.vehicleType, values.date), [values.km, values.vehicleType, values.date]);
 
   const errors = {};
   if (submitted) {
@@ -122,13 +124,22 @@ export default function MileageForm({ onSave, onClose }) {
             onChange={set("vehicleType")}
             slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
           >
-            <option value="car_personal">Personal car ({MILEAGE_RATES.car_personal} CZK/km)</option>
-            <option value="motorcycle">Motorcycle ({MILEAGE_RATES.motorcycle} CZK/km)</option>
+            <option value="car_personal">Personal car ({rates.car_personal} CZK/km)</option>
+            <option value="motorcycle">Motorcycle ({rates.motorcycle} CZK/km)</option>
           </TextField>
+          <TextField
+            name="vehicle"
+            label="Vehicle plate / label"
+            autoComplete="off"
+            placeholder="e.g. 1AB 2345 - Skoda Octavia"
+            value={values.vehicle}
+            onChange={set("vehicle")}
+            helperText="Optional. Shown in the mileage log instead of the vehicle type."
+          />
           {claim ? (
-            <p className="app-kpi-hint" style={{ margin: 0 }}>
-              Reimbursement: {claim.amountCzk} CZK ({claim.km} km x {claim.rate} CZK/km). Rate is
-              indicative — verify the current decree rate for your tax records.
+            <p className="app-kpi-hint mt-0" role="status">
+              <strong>{claim.amountCzk} CZK</strong> for {claim.km} km at {claim.rate} CZK/km.
+              {" "}Check the rate for the trip year before filing.
             </p>
           ) : null}
         </div>

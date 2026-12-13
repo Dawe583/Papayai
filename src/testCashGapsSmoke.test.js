@@ -211,7 +211,7 @@ test("Export mileage CSV stahne knihu jizd s hlavickou a radky jizd", async () =
       mileage: { km: 100, rate: 5.6, vehicleType: "car_personal", from: "Praha", to: "Brno", purpose: "klient A" },
     },
   };
-  const { container } = await renderCash(baseData({ payments: [mileagePayment] }));
+  const { container, calls } = await renderCash(baseData({ payments: [mileagePayment] }));
   const btn = [...container.querySelectorAll("button")].find((b) =>
     /export mileage csv/i.test((b.textContent || "").trim())
   );
@@ -226,10 +226,12 @@ test("Export mileage CSV stahne knihu jizd s hlavickou a radky jizd", async () =
     const lines = csv.split("\r\n");
     assert.equal(
       lines[0],
-      "Date,From,To,Purpose,Km,Vehicle,Rate CZK/km,Amount CZK",
+      "Date;From;To;Purpose;Km;Vehicle;Rate CZK/km;Amount CZK",
       "hlavicka knihy jizd dle par. 24 ZDP"
     );
-    assert.equal(lines[1], "2026-03-01,Praha,Brno,klient A,100,car_personal,5.6,560", "radek jizdy");
+    assert.equal(lines[1], "2026-03-01;Praha;Brno;klient A;100;car_personal;5.6;560", "radek jizdy");
+    assert.equal(lines[2], ";;;TOTAL;100;;;560", "souhrn pouzije ulozenou sazbu");
+    assert.match(calls.notifications.at(-1).msg, /\b1 trip\./, "souhrn neni dalsi jizda");
     const anchor = document.querySelector("a[download]");
     assert.ok(anchor, "download anchor v DOM");
     assert.match(anchor.getAttribute("download"), /^papayai-mileage-log-\d{4}-\d{2}-\d{2}\.csv$/);

@@ -154,9 +154,14 @@ test("MileageForm: km + from + to + save -> onSave zavolan", async () => {
   await fillField(panel, "from", "Praha", act);
   await fillField(panel, "to", "Brno", act);
   await fillField(panel, "purpose", "Klient - konzultace", act);
-  await fillField(panel, "date", "2026-12-04", act);
+  await fillField(panel, "vehicle", "1AB 2345", act);
+  await fillField(panel, "date", "2024-12-04", act);
+  assert.match(panel.querySelector('option[value="car_personal"]').textContent, /5\.6 CZK\/km/);
+  assert.match(panel.querySelector('option[value="motorcycle"]').textContent, /1\.5 CZK\/km/);
   await clickButton(panel, /save|add/i, act);
-  assert.ok(saved, "onSave was called");
+  assert.equal(saved.mileage.vehicle, "1AB 2345");
+  assert.equal(saved.mileage.rate, 5.6);
+  assert.equal(saved.castka, "235.2");
 });
 
 test("PromiseForm: text + save -> onSave zavolan", async () => {
