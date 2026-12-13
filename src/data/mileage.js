@@ -9,7 +9,8 @@
    OSVČ: kilometricke je danove uznatelny vydaj pri pouziti vlastniho
    auta k pracovni ceste (par. 24 ZDP), jizdy je nutne evidovat
    (kniha jizd: datum, odkud, kam, ucel, km). */
-import { paymentDate } from "./accountantExport.js";
+import { czkAmount, paymentDate } from "./accountantExport.js";
+import { jeVydaj } from "./financeCore.js";
 import { toCSV } from "./export.js";
 
 /* Sazby prokazatelne overene proti e-Sbirce (audit 2026-12):
@@ -60,6 +61,17 @@ export function mileageClaim(km, vehicleType = DEFAULT_VEHICLE, isoDate = "", st
   return { km: n, rate, amountCzk, vehicleType };
 }
 
+/* U historickych editaci zachovame skutecnou platbu i vypoctenou nahradu.
+   Vydaj je pro porovnani kladny, prijem zaporny. */
+export function paymentMileageClaim(payment) {
+  const m = payment?.data?.mileage;
+  if (!m) return null;
+  const claim = mileageClaim(m.km, m.vehicleType, paymentDate(payment), m.rate);
+  if (!claim) return null;
+  const booked = Math.abs(czkAmount(payment)) * (jeVydaj(payment) ? 1 : -1);
+  return { ...claim, bookedExpenseCzk: Number(booked.toFixed(2)) };
+}
+
 /* mileageLogSummary(entries): agregace knihy jizd pro danovou evidenci.
    entries: [{ date, km, from, to, purpose, vehicleType }] - date je ISO
    "YYYY-MM-DD" (nebo cokoliv s prefixem YYYY-MM). Vystup seskupeny per
@@ -69,11 +81,16 @@ export function mileageLogSummary(entries) {
   let totalKm = 0;
   let totalAmountCzk = 0;
   let count = 0;
+  let mismatchCount = 0;
+  let totalBookedCzk = 0;
   for (const entry of entries || []) {
     if (!entry) continue;
     const claim = mileageClaim(entry.km, entry.vehicleType, entry.date, entry.rate);
     if (!claim) continue;
     const { amountCzk } = claim;
+    const booked = entry.bookedExpenseCzk ?? amountCzk;
+    if (booked !== amountCzk) mismatchCount++;
+    totalBookedCzk += booked;
     const month = orez(entry.date).slice(0, 7) || "unknown";
     if (!months[month]) months[month] = { km: 0, amountCzk: 0, count: 0 };
     months[month].km += claim.km;
@@ -97,6 +114,8 @@ export function mileageLogSummary(entries) {
     byMonth,
     totalKm: Math.round(totalKm * 100) / 100,
     totalAmountCzk: Math.round(totalAmountCzk * 100) / 100,
+    mismatchCount,
+    totalBookedCzk: Math.round(totalBookedCzk * 100) / 100,
     count,
   };
 }
@@ -137,19 +156,19 @@ export function mileageEntries(payments) {
   const out = [];
   for (const p of payments || []) {
     if (!p || p.smazano) continue;
-    const m = p.data && p.data.mileage;
-    if (!m) continue;
-    const km = validniKm(m.km);
-    if (km === null) continue;
+    const claim = paymentMileageClaim(p);
+    if (!claim) continue;
+    const m = p.data.mileage;
     out.push({
       date: paymentDate(p),
-      km,
+      km: claim.km,
+      bookedExpenseCzk: claim.bookedExpenseCzk,
       from: orez(m.from),
       to: orez(m.to),
       purpose: orez(m.purpose),
       vehicleType: m.vehicleType || DEFAULT_VEHICLE,
       vehicle: orez(m.vehicle),
-      rate: Number(m.rate) > 0 ? Number(m.rate) : null,
+      rate: claim.rate,
     });
   }
   return out;
@@ -185,6 +204,7 @@ export function mileageLogRows(entries) {
       vehicle: entry.vehicle || entry.vehicleType,
       rateCzkPerKm: claim.rate,
       amountCzk: claim.amountCzk,
+      bookedExpenseCzk: entry.bookedExpenseCzk ?? claim.amountCzk,
     });
   }
   rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
@@ -195,6 +215,9 @@ export function mileageLogRows(entries) {
 export function mileageLogCsv(entries, summary = mileageLogSummary(entries)) {
   if (!summary.count) return "";
   const rows = mileageLogRows(entries);
-  rows.push({ purpose: "TOTAL", km: summary.totalKm, amountCzk: summary.totalAmountCzk });
-  return toCSV(rows, MILEAGE_LOG_COLUMNS, { delimiter: ";" });
+  rows.push({ purpose: "TOTAL", km: summary.totalKm, amountCzk: summary.totalAmountCzk, bookedExpenseCzk: summary.totalBookedCzk });
+  const columns = summary.mismatchCount
+    ? [...MILEAGE_LOG_COLUMNS, { key: "bookedExpenseCzk", label: "Booked expense CZK" }]
+    : MILEAGE_LOG_COLUMNS;
+  return toCSV(rows, columns, { delimiter: ";" });
 }

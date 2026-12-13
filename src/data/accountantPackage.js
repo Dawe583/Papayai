@@ -7,15 +7,18 @@
    a testovatelne pres dependency volti. UI anglicky, komentare cesky. */
 
 import { isdocBatchRows } from "./isdocBatch.js";
+import { jeVydaj } from "./financeCore.js";
+import { paymentAmountCzk } from "./invoiceCurrency.js";
 import {
   accountantInvoiceRows,
   accountantPaymentRows,
+  czkAmount,
   paymentDate,
   ACCOUNTANT_INVOICE_COLUMNS,
   ACCOUNTANT_PAYMENT_COLUMNS,
 } from "./accountantExport.js";
 import { toCSV } from "./export.js";
-import { mileageEntries, mileageLogCsv } from "./mileage.js";
+import { mileageEntries, mileageLogCsv, mileageLogSummary } from "./mileage.js";
 import { listAllAttachments, getAttachment } from "./vault.js";
 
 function text(value) {
@@ -95,38 +98,42 @@ function invoiceDate(f) {
   return text(f && f.vystaveno).slice(0, 10);
 }
 
-function isExpensePayment(p) {
-  const typ = text(p && (p.druh || p.typ || (p.data && p.data.typ))).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
-  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
-  return Number(p && (p.castka != null ? p.castka : p.amount)) < 0;
-}
-
-function amountCzk(row) {
-  if (row && row.data && Number.isFinite(row.data.castkaCzk)) return row.data.castkaCzk;
-  const n = Number(row && (row.castka != null ? row.castka : row.amount));
-  return Number.isFinite(n) ? n : 0;
-}
-
 /* Textovy souhrn balicku - ucetni vidi na prvni strance, co v ZIPu je.
    Anglicky jako zbytek exportu (CSV sloupce uz jsou anglicke). */
-export function buildPackageSummary({ period, invoices, payments, receiptCount, mileageCount, isdocCount, errors, missingReceipts } = {}) {
+export function buildPackageSummary({ period, invoices, payments, receiptCount, mileageCount, mileageMismatchCount, isdocCount, errors, missingReceipts } = {}) {
   const p = period || {};
-  const invTotal = round2((invoices || []).reduce((sum, f) => sum + amountCzk(f), 0));
-  const income = (payments || []).filter((row) => !isExpensePayment(row));
-  const expenses = (payments || []).filter(isExpensePayment);
-  const incomeTotal = round2(income.reduce((sum, row) => sum + Math.abs(amountCzk(row)), 0));
-  const expenseTotal = round2(expenses.reduce((sum, row) => sum + Math.abs(amountCzk(row)), 0));
+  let unpriced = 0;
+  let invTotal = 0;
+  for (const invoice of invoices || []) {
+    const amount = czkAmount(invoice);
+    if (amount === null) unpriced++;
+    else invTotal += amount;
+  }
+  let incomeCount = 0, expenseCount = 0, incomeTotal = 0, expenseTotal = 0;
+  for (const row of payments || []) {
+    const amount = paymentAmountCzk(row);
+    if (amount === null) unpriced++;
+    if (jeVydaj(row)) {
+      expenseCount++;
+      expenseTotal += amount ?? 0;
+    } else {
+      incomeCount++;
+      incomeTotal += amount ?? 0;
+    }
+  }
   const lines = [
     "Papayai accountant package",
     "Period: " + (p.label || "") + " (" + (p.from || "") + " to " + (p.to || "") + ")",
     "",
-    "Invoices issued: " + (invoices || []).length + " (total CZK " + invTotal.toFixed(2) + ")",
-    "Payments income: " + income.length + " (total CZK " + incomeTotal.toFixed(2) + ")",
-    "Payments expenses: " + expenses.length + " (total CZK " + expenseTotal.toFixed(2) + ")",
+    "Invoices issued: " + (invoices || []).length + " (total CZK " + round2(invTotal).toFixed(2) + ")",
+    "Payments income: " + incomeCount + " (total CZK " + round2(incomeTotal).toFixed(2) + ")",
+    "Payments expenses: " + expenseCount + " (total CZK " + round2(expenseTotal).toFixed(2) + ")",
     "Receipt attachments: " + (receiptCount || 0),
   ];
+  if (unpriced) lines.push("Warning: " + unpriced + " record(s) without a CZK equivalent excluded from totals. See blank amounts in the CSV files.");
   if (mileageCount) lines.push("Mileage trips: " + mileageCount + " (included in payments)");
+  if (mileageMismatchCount) lines.push("Mileage discrepancies: " + mileageMismatchCount +
+    ". Compare Amount CZK with Booked expense CZK in kniha-jizd.csv. Totals use recorded payments.");
   const err = Array.isArray(errors) ? errors : [];
   if (err.length > 0) {
     lines.push("");
@@ -230,14 +237,15 @@ export function planAccountantPackage({
     entries.push({ filename: "platby.csv", xml: toCSV(payRows, ACCOUNTANT_PAYMENT_COLUMNS, { delimiter: ";" }) });
   }
   const trips = mileageEntries(payList);
+  const mileage = mileageLogSummary(trips);
   if (trips.length) {
-    entries.push({ filename: "kniha-jizd.csv", xml: mileageLogCsv(trips) });
+    entries.push({ filename: "kniha-jizd.csv", xml: mileageLogCsv(trips, mileage) });
   }
   entries.push(...isdocEntries);
 
   /* Uctenky: jen expense platby - prijmove doklady ucetni z banky nepotrebuje,
      fyzicka evidence se vaze k nakladum. */
-  const receiptRefs = payList.filter(isExpensePayment).map((row) => ({
+  const receiptRefs = payList.filter(jeVydaj).map((row) => ({
     paymentId: row.id,
     date: paymentDate(row),
     description: text(row.popis || (row.data && row.data.popis)),
@@ -251,6 +259,7 @@ export function planAccountantPackage({
       invoiceCount: invList.length,
       paymentCount: payList.length,
       mileageCount: trips.length,
+      mileageMismatchCount: mileage.mismatchCount,
       isdocCount: isdocEntries.length,
       receiptCount: receiptRefs.length,
     },

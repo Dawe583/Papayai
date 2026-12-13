@@ -91,6 +91,21 @@ function payment(over = {}) {
   };
 }
 
+test("souhrn vylouci nedolozeny prepocet a upozorni ucetni na neuplny soucet", () => {
+  const summary = buildPackageSummary({
+    payments: [payment({ castka: -100, mena: "EUR" }), payment({ castka: -10, mena: "EUR", kurzCzk: 25 })],
+  });
+  assert.match(summary, /Payments expenses: 2 \(total CZK 250\.00\)/);
+  assert.match(summary, /1 record.*excluded/i);
+});
+
+test("balicek pres silvestra neopakuje prosincovou fakturu se splatnosti v lednu", () => {
+  const invoices = [invoice({ cislo: "DEC-01", vystaveno: "2025-12-22", splatnost: "2026-01-04" })];
+  const plan = planAccountantPackage({ invoices, period: { from: "2025-12-01", to: "2026-01-31" } });
+  const csv = plan.entries.find((entry) => entry.filename === "faktury.csv").xml;
+  assert.equal(csv.match(/DEC-01/g).length, 1);
+});
+
 test("planAccountantPackage: period orezava faktury i platby", () => {
   const period = resolvePeriod("last-month", { today: TODAY });
   const invoices = [
@@ -133,6 +148,38 @@ test("kniha jizd v ZIPu: oba kraje obdobi, ulozena sazba, bez dvojiteho vydaje",
   assert.match(summary, /Payments expenses: 2 \(total CZK 137\.50\)/);
   assert.match(summary, /Mileage trips: 2/);
   assert.match(summary, /Contents: platby\.csv, kniha-jizd\.csv, prehled\.txt\n$/);
+});
+
+test("smer z importu plati v CSV, souhrnu i pri vyberu uctenek", () => {
+  const period = resolvePeriod("last-month", { today: TODAY });
+  const payments = [
+    { id: "demo", date: period.from, type: "expense", castka: 600 },
+    { id: "legacy", date: period.from, amount: -40 },
+    { id: "bank", date: period.to, direction: "credit", amount: -50 },
+    { id: "nested", date: period.to, data: { typ: "expense" }, castka: 100 },
+  ];
+  const plan = planAccountantPackage({ period, payments });
+  const csv = plan.entries.find((e) => e.filename === "platby.csv").xml;
+  assert.deepEqual(csv.split("\r\n").slice(1).map((line) => line.split(";")[3]),
+    ["expense", "expense", "income", "expense"]);
+  assert.deepEqual(plan.receiptRefs.map((r) => r.paymentId), ["demo", "legacy", "nested"]);
+  const summary = buildPackageSummary({ period, payments: plan._payments });
+  assert.match(summary, /Payments income: 1 \(total CZK 50\.00\)/);
+  assert.match(summary, /Payments expenses: 3 \(total CZK 740\.00\)/);
+});
+
+test("starsim jizdam ponecha skutecnou platbu a oznaci rozdil proti nahrade", () => {
+  const period = resolvePeriod("last-month", { today: TODAY });
+  const data = { mileage: { km: 100, rate: 5.9 } };
+  const payments = [payment({ data, castka: -600 }), payment({ data, castka: -590, id: "ok" })];
+  const plan = planAccountantPackage({ period, payments });
+  assert.equal(plan.stats.mileageMismatchCount, 1);
+  const log = plan.entries.find((e) => e.filename === "kniha-jizd.csv").xml;
+  assert.match(log, /Booked expense CZK/);
+  assert.match(log, /;5\.9;590;600\r\n/);
+  const summary = buildPackageSummary({ period, payments: plan._payments, ...plan.stats });
+  assert.match(summary, /Mileage discrepancies: 1/);
+  assert.match(summary, /Payments expenses: 2 \(total CZK 1190\.00\)/);
 });
 
 test("planAccountantPackage: receiptRefs jen z expense plateb", () => {

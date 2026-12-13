@@ -101,6 +101,7 @@ export default function AccountantPackageModal({ invoices, payments, clients, jo
         payments: plan._payments,
         receiptCount: receipts.entries.length,
         mileageCount: stats.mileageCount,
+        mileageMismatchCount: stats.mileageMismatchCount,
         isdocCount: stats.isdocCount,
         errors: plan.errors,
         missingReceipts: receipts.missing,
@@ -171,6 +172,11 @@ export default function AccountantPackageModal({ invoices, payments, clients, jo
               {stats.receiptCount || 0} expense{(stats.receiptCount || 0) === 1 ? "" : "s"} with possible receipts
               {stats.mileageCount > 0 ? `, ${stats.mileageCount} mileage trip${stats.mileageCount === 1 ? "" : "s"} (CSV)` : ""}
               {(stats.isdocCount || 0) > 0 ? ", " + stats.isdocCount + " ISDOC" : ""}
+            </p>
+          )}
+          {stats.mileageMismatchCount > 0 && (
+            <p className="form-hint form-error" role="alert">
+              Mileage discrepancies: {stats.mileageMismatchCount}. Totals use recorded payments. Check both amounts in kniha-jizd.csv.
             </p>
           )}
           {/* Dobropisy a jine faktury bez ISDOC: varovani musi byt videt pred

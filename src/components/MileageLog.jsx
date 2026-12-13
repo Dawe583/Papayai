@@ -46,6 +46,11 @@ export default function MileageLog({ payments, today, notify }) {
         <span>{summary.totalKm} km</span>
         <span className="money-value">{czk.format(summary.totalAmountCzk)}</span>
       </div>
+      {summary.mismatchCount > 0 && (
+        <p className="form-hint form-error" role="alert">
+          Mileage discrepancies: {summary.mismatchCount}. The CSV shows both amounts. Open the payment to review the reimbursement.
+        </p>
+      )}
       <details>
         <summary>Monthly breakdown</summary>
         {summary.byMonth.map((m) => (

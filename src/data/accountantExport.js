@@ -1,17 +1,18 @@
 /* D110 B3 - export pro ucetni: faktury a platby za zvoleny rok do CSV.
    Cesky ucetni workflow: jeden CSV soubor s doklady, jednotne sloupce,
    castky v CZK (FX pres zamceny kurz). Cista domena - zadne IO. */
+import { jeVydaj } from "./financeCore.js";
+import { amountInCzk, paymentAmountCzk } from "./invoiceCurrency.js";
 
 function text(value) {
   return value === null || value === undefined ? "" : String(value).trim();
 }
 
 function amount2(n) {
-  const num = Number(n);
-  return Number.isFinite(num) ? num.toFixed(2) : "0.00";
+  return Number.isFinite(n) ? n.toFixed(2) : "";
 }
 
-function czkAmount(row) {
+export function czkAmount(row) {
   /* Vlna 36 audit fix: znamenko se zachovava - credit note (zaporna faktura)
      se pro ucetni musi exportovat zaporne, jinak ji zapocita jako prijem
      podruhe a obrat je nadhodnoteny. Math.abs sem nepatri: zaporna castka
@@ -20,27 +21,22 @@ function czkAmount(row) {
   if (row && row.data && typeof row.data.castkaCzk === "number" && Number.isFinite(row.data.castkaCzk)) {
     return row.data.castkaCzk;
   }
-  const n = Number(row && (row.castka != null ? row.castka : row.amount));
-  return Number.isFinite(n) ? n : 0;
+  return amountInCzk(row);
 }
 
-function isExpense(row) {
-  const typ = text(row && (row.druh || row.typ || row.type) || (row && row.data && row.data.typ)).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
-  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
-  return Number(row && row.castka) < 0;
-}
-
-function yearRows(rows, year, dateKeys) {
-  const list = Array.isArray(rows) ? rows : [];
-  return list.filter((row) => {
-    if (!row || row.smazano) return false;
-    for (const key of dateKeys) {
-      const v = row[key];
-      if (v && String(v).slice(0, 4) === year) return true;
-    }
-    return false;
-  });
+/* Rozpad DPH je ulozeny v mene dokladu. V cizi mene ho odvodime ze
+   stejne korunove castky jako celkem, vcetne znamenka dobropisu. */
+function vatColumns(currency, amount, rate, base, vat) {
+  const positive = Number(rate) > 0;
+  if (positive && currency !== "CZK" && amount !== null) {
+    base = Math.round(amount / (1 + Number(rate) / 100) * 100) / 100;
+    vat = amount - base;
+  }
+  return {
+    vat_rate: positive ? String(Number(rate)) : "",
+    base_czk: positive && amount !== null && base != null ? amount2(Number(base)) : "",
+    vat_czk: positive && amount !== null && vat != null ? amount2(Number(vat)) : "",
+  };
 }
 
 export const ACCOUNTANT_INVOICE_COLUMNS = [
@@ -75,9 +71,12 @@ export const ACCOUNTANT_PAYMENT_COLUMNS = [
 
 /* Faktury za rok -> radky pro ucetni CSV. year jako string "2026". */
 export function accountantInvoiceRows(invoices, year, { clientName } = {}) {
-  const rows = yearRows(invoices, year, ["vystaveno", "splatnost", "zaplaceno"]);
+  const rows = (Array.isArray(invoices) ? invoices : []).filter((f) =>
+    f && !f.smazano && text(f.vystaveno || f.splatnost || f.zaplaceno).slice(0, 4) === String(year)
+  );
   return rows.map((f) => {
-    const currency = (f.data && f.data.mena) || "CZK";
+    const currency = text(f.data?.mena || f.mena || "CZK").toUpperCase();
+    const amount = czkAmount(f);
     return {
       type: "invoice",
       number: text(f.cislo),
@@ -90,11 +89,9 @@ export function accountantInvoiceRows(invoices, year, { clientName } = {}) {
          je autoritativni signal - export paid muze byt jinak unpaid i u
          skutecne zaplacene faktury. */
       status: text(f.stav) || (text(f.zaplaceno).slice(0, 10) ? "paid" : "unpaid"),
-      amount_czk: amount2(czkAmount(f)),
+      amount_czk: amount2(amount),
       currency,
-      vat_rate: f.data && Number(f.data.dphSazba) > 0 ? String(Number(f.data.dphSazba)) : "",
-      base_czk: f.data && Number.isFinite(Number(f.data.zakladDph)) ? amount2(Number(f.data.zakladDph)) : "",
-      vat_czk: f.data && Number.isFinite(Number(f.data.dphCastka)) ? amount2(Number(f.data.dphCastka)) : "",
+      ...vatColumns(currency, amount, f.data?.dphSazba, f.data?.zakladDph, f.data?.dphCastka),
     };
   });
 }
@@ -110,22 +107,21 @@ export function accountantPaymentRows(payments, year, { jobName } = {}) {
     (p) => p && !p.smazano && paymentDate(p).slice(0, 4) === year
   );
   return rows.map((p) => {
-    const currency = (p.data && p.data.mena) || "CZK";
+    const currency = text(p.data?.mena || p.mena || "CZK").toUpperCase();
+    const amount = paymentAmountCzk(p);
     return {
       type: "payment",
       date: paymentDate(p),
       description: text(p.popis || (p.data && p.data.popis)),
-      direction: isExpense(p) ? "expense" : "income",
+      direction: jeVydaj(p) ? "expense" : "income",
       /* Platby: direction sloupec nese znamenko, castka je absolutni - export
          income/expense/amount trojice je jednoznacna bez dvojite negace.
          Faktury naproti tomu signed zustavaji (credit note nema direction). */
-      amount_czk: amount2(Math.abs(czkAmount(p))),
+      amount_czk: amount2(amount),
       currency,
       reference: text(p.cislo),
       job: typeof jobName === "function" ? jobName(p.zakazka) : text(p.zakazka),
-      vat_rate: Number(p.sazba) > 0 ? String(Number(p.sazba)) : "",
-      base_czk: Number.isFinite(Number(p.zaklad)) && Number(p.sazba) > 0 ? amount2(Number(p.zaklad)) : "",
-      vat_czk: Number.isFinite(Number(p.dph)) && Number(p.sazba) > 0 ? amount2(Number(p.dph)) : "",
+      ...vatColumns(currency, amount, p.sazba, p.zaklad, p.dph),
     };
   });
 }

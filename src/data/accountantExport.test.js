@@ -62,6 +62,14 @@ test("accountantPaymentRows: vat sloupce se exportuji pro platby se sazbou", () 
   assert.equal(rows[1].base_czk, "");
 });
 
+test("accountantPaymentRows: cizi mena se do CZK prepocita i pro DPH, bez kurzu zustanou prazdne bunky", () => {
+  const common = { castka: -121, zaplaceno: "2026-03-05", sazba: 21, zaklad: 100, dph: 21, mena: "EUR" };
+  const [priced, missing] = accountantPaymentRows([{ ...common, kurzCzk: 25 }, common], "2026");
+  assert.equal(priced.currency, "EUR");
+  assert.deepEqual([priced.amount_czk, priced.base_czk, priced.vat_czk], ["3025.00", "2500.00", "525.00"]);
+  assert.deepEqual([missing.amount_czk, missing.base_czk, missing.vat_czk], ["", "", ""]);
+});
+
 test("accountantInvoiceRows: vat sloupce z invoice data", () => {
   const rows = accountantInvoiceRows([
     { id: "i1", cislo: "2026-1", castka: 12100, vystaveno: "2026-03-01", data: { dphSazba: 21, zakladDph: 10000, dphCastka: 2100 } },
