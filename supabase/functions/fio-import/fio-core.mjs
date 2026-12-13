@@ -12,7 +12,9 @@ export function movementToPayment(m) {
   if (!Number.isFinite(amount) || amount === 0) return null;
   const dateRaw = m.column0 && m.column0.value;
   const date = typeof dateRaw === "string" ? dateRaw.slice(0, 10) : null;
-  if (!date) return null;
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const day = new Date(date + "T00:00:00Z");
+  if (!Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== date) return null;
   const txId = m.column22 && m.column22.value != null ? String(m.column22.value) : null;
   if (!txId) return null;
   const out = Number(m.column1 && m.column1.value) < 0;

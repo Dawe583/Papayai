@@ -55,6 +55,13 @@ test("movementToPayment: chybejici datum vraci null", () => {
   assert.equal(movementToPayment(movement({ column0: { value: 42 } })), null);
 });
 
+test("pohyb s neexistujicim datem neznehodnoti celou davku", () => {
+  const rows = movementsToPaymentRows(["2026-02-29+0100", "2026-13-40", "2024-02-29+0100"].map(
+    (value, id) => movement({ column0: { value }, column22: { value: id + 1 } })
+  ));
+  assert.deepEqual(rows.map((row) => row.zaplaceno), ["2024-02-29"]);
+});
+
 test("movementToPayment: chybejici transaction id vraci null", () => {
   assert.equal(movementToPayment(movement({ column22: null })), null);
   assert.equal(movementToPayment(movement({ column22: { value: null } })), null);
