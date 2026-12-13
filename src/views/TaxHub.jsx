@@ -695,7 +695,7 @@ function TaxHubForUser({ userId }) {
     )}
     <div className="app-list-item record-item mb-3">
       <div className="record-row record-row--embedded record-row--embedded-col">
-        <span className="app-list-main record-row__grid record-row__grid--invoice">
+        <span className="app-list-main record-row__grid record-row__grid--summary">
           <span className="record-row__name">VAT registration watch</span>
           <span className="app-kpi-hint">
             Rolling 12-month turnover {money(vatWatch.rollingTurnover)} of {money(vatWatch.limitCzk)}
@@ -777,7 +777,7 @@ function TaxHubForUser({ userId }) {
       <div className="app-list">
         <div className="app-list-item record-item">
           <div className="record-row record-row--embedded">
-            <span className="app-list-main record-row__grid record-row__grid--invoice">
+            <span className="app-list-main record-row__grid record-row__grid--summary">
               <span className="record-row__name">Total Q{vatSouhrn.kvartal}</span>
               <span className="app-kpi-hint">
                 {vatSouhrn.paymentCount} payment{vatSouhrn.paymentCount === 1 ? "" : "s"} · base {money(vatSouhrn.zaklad)} · output VAT only
@@ -789,7 +789,7 @@ function TaxHubForUser({ userId }) {
         {vatSouhrn.byRate.map((row) => (
           <div className="app-list-item record-item" key={row.sazba}>
             <div className="record-row record-row--embedded">
-              <span className="app-list-main record-row__grid record-row__grid--invoice">
+              <span className="app-list-main record-row__grid record-row__grid--summary">
                 <span className="record-row__name">{row.sazba}% rate</span>
                 <span className="app-kpi-hint">base {money(row.zaklad)}</span>
                 <span className="app-list-value record-row__price record-row--end">{money(row.dph)}</span>

@@ -2075,7 +2075,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       {/* Rychle akce ve skupinach: primarni zaznamy vlevo, import a export
           sbalene do dropdownu - devet tlacitek v jedne rade nikoho nenavede. */}
       <section className="app-section" aria-label="Cash actions">
-        <div className="form-actions-bar">
+        <div className="form-actions-bar cash-actions">
           <Button
             variant="contained"
             startIcon={<Plus size={18} aria-hidden="true" />}
@@ -2888,7 +2888,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                   : "Next " + dalsi
                 : "No date";
               return (
-                <div className="app-list-item record-item" key={(sub && sub.id) || i}>
+                <div className="app-list-item record-item record-item--subscription" key={(sub && sub.id) || i}>
                   <button
                     type="button"
                     className="record-row record-row--embedded"

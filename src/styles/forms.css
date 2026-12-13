@@ -75,7 +75,8 @@
   }
   .record-row__grid--invoice {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "name price" "client due";
+    grid-template-areas: "name price" "client client" "due due";
+    row-gap: 4px;
   }
   .record-row__grid--task {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -97,12 +98,27 @@
     grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.9fr);
   }
   .record-row__grid--invoice {
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.9fr);
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(9.5rem, 1fr) auto;
   }
   .record-row__grid--task {
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.9fr);
   }
 }
+
+.record-row__grid--invoice > :is(.record-row__name, .record-row__client, .record-row__due),
+.record-row__due .record-badge,
+.record-row__grid--summary > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.record-row__grid--summary {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name price" "detail detail";
+  row-gap: 4px;
+  padding-block: var(--s1);
+}
+.record-row__grid--summary > .app-kpi-hint { grid-area: detail; }
+.record-row__grid--summary > .record-row__price { grid-area: price; }
 
 /* Slozeny radek s vlastnim zaskrtavatkem nebo 1-tap akci vedle tlacitka upravy.
    Nikdy nevnorujeme button do buttonu kvuli klavesnici a cteckam. */
@@ -246,6 +262,19 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s1);
+}
+@media (max-width: 599px) {
+  .cash-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cash-actions > .ui-btn {
+    min-height: var(--touch);
+    padding: 6px;
+    gap: 4px;
+    line-height: 1.25;
+  }
+  .cash-actions > .ui-btn--contained { grid-column: 1 / -1; }
 }
 .form-stack {
   display: flex;
@@ -941,6 +970,20 @@ select { color-scheme: dark; }
   justify-content: space-between;
   gap: 0.75rem;
   width: 100%;
+}
+
+/* Akce nesmi ubrat misto nazvu, castce ani splatnosti. */
+@media (max-width: 767px) {
+  .recurring-queue__row,
+  .unbilled-panel__row,
+  .app-list-item.record-item--subscription {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s1);
+    padding-block: var(--s1);
+  }
+  .recurring-queue__row > .ui-btn,
+  .unbilled-panel__row > .ui-btn { min-height: var(--touch); }
 }
 
 .flat-tax-widget {
