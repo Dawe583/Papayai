@@ -99,14 +99,21 @@ export function accountantInvoiceRows(invoices, year, { clientName } = {}) {
   });
 }
 
+/* Stejne datum pro vyber obdobi i CSV, vcetne starsich zaznamu. */
+export function paymentDate(p) {
+  return text(p.zaplaceno || p.data?.zaplaceno || p.datum || p.date).slice(0, 10);
+}
+
 /* Platby za rok -> radky pro ucetni CSV. */
 export function accountantPaymentRows(payments, year, { jobName } = {}) {
-  const rows = yearRows(payments, year, ["zaplaceno", "datum", "date"]);
+  const rows = (Array.isArray(payments) ? payments : []).filter(
+    (p) => p && !p.smazano && paymentDate(p).slice(0, 4) === year
+  );
   return rows.map((p) => {
     const currency = (p.data && p.data.mena) || "CZK";
     return {
       type: "payment",
-      date: text(p.zaplaceno || p.datum || p.date).slice(0, 10),
+      date: paymentDate(p),
       description: text(p.popis || (p.data && p.data.popis)),
       direction: isExpense(p) ? "expense" : "income",
       /* Platby: direction sloupec nese znamenko, castka je absolutni - export

@@ -35,6 +35,15 @@ test("accountantPaymentRows: direction a datum", () => {
   assert.equal(rows[1].amount_czk, "5000.00");
 });
 
+test("accountantPaymentRows: rozhoduje stejne datum pro filtr i vystup", () => {
+  const payments = [
+    { zaplaceno: "2025-12-31", datum: "2026-01-01", castka: -100 },
+    { data: { zaplaceno: "2026-01-02" }, castka: -200 },
+  ];
+  assert.deepEqual(accountantPaymentRows(payments, "2025").map((r) => r.date), ["2025-12-31"]);
+  assert.deepEqual(accountantPaymentRows(payments, "2026").map((r) => r.date), ["2026-01-02"]);
+});
+
 test("rows jsou prazdne pro rok bez dat", () => {
   assert.equal(accountantInvoiceRows(INVOICES, "2024").length, 0);
   assert.equal(accountantPaymentRows([], "2026").length, 0);
