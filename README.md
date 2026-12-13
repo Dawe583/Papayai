@@ -12,7 +12,6 @@ Client pipeline, time tracking, Czech invoicing (PDF + SPD QR + ISDOC), cashflow
 ![React](https://img.shields.io/badge/React-18.3-149eca?style=flat-square&logo=react&logoColor=white)
 ![Motion](https://img.shields.io/badge/Motion-14.14-0055ff?style=flat-square)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Edge%20Functions-3ecf8e?style=flat-square&logo=supabase&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-1786%20passing-38bdf8?style=flat-square)
 ![Contrast](https://img.shields.io/badge/WCAG%20AA-6%20palettes%20x%20dark%2Flight-0284c7?style=flat-square)
 ![PWA](https://img.shields.io/badge/PWA-Offline--First%20%2B%20IndexedDB-111520?style=flat-square)
 
@@ -182,10 +181,16 @@ Running `npm test` executes the full multi-layer pipeline:
 
 ```bash
 # 1. Precompile JSX components -> test-compiled/
-# 2. Run 1,602 unit, DOM smoke (happy-dom), and Edge Function tests
+# 2. Run unit, DOM smoke (happy-dom), and Edge Function tests
 # 3. Execute structural migration/security gates (supabase/tests/*.cjs)
 # 4. Run WCAG AA contrast gate
 npm test
+
+# List tests that import a module directly or transitively, including compiled JSX.
+# This only reads the import graph; it does not run the tests.
+node scripts/affected-tests.mjs src/components/PaymentForm.jsx
+# Show source modules without a static import path from tests (not runtime coverage).
+node scripts/affected-tests.mjs --gaps
 
 # Full 6 palettes x Dark/Light contrast matrix (WCAG AA 4.5:1 text / 3:1 UI)
 node scripts/contrast-check.mjs --matrix
