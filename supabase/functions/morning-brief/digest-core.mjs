@@ -64,16 +64,11 @@ export function markSentUpdate(localDate, instant) {
   };
 }
 
-function validDateString(value) {
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
-}
-
-function daysBetween(fromDate, toDate) {
-  if (!validDateString(fromDate) || !validDateString(toDate)) return null;
-  const from = Date.parse(fromDate + "T00:00:00Z");
-  const to = Date.parse(toDate + "T00:00:00Z");
-  if (!Number.isFinite(from) || !Number.isFinite(to)) return null;
-  return Math.round((to - from) / 86400000);
+function dayNumber(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const day = new Date(value + "T00:00:00Z");
+  if (!Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== value) return null;
+  return day.getTime() / 86400000;
 }
 
 function isPaid(invoice) {
@@ -84,27 +79,21 @@ function isPaid(invoice) {
   return stav === "zaplacena" || stav === "paid" || stav === "zaplaceno";
 }
 
-function amountOf(invoice) {
-  const value = Number(invoice && invoice.castka);
-  return Number.isFinite(value) ? Math.abs(value) : 0;
-}
-
 /* Obsah digestu: jen faktury s platnym datem splatnosti pred lokalnim
    datumem, ktere nejsou zaplacene. Radky se seridi od nejdele proslych,
    cap 5, aby zustalo oznameni citelne. */
 export function buildDigestContent(invoices, localDate) {
   const rows = Array.isArray(invoices) ? invoices : [];
   const overdue = [];
+  const today = dayNumber(localDate);
   for (const invoice of rows) {
     if (!invoice || typeof invoice !== "object") continue;
     if (isPaid(invoice)) continue;
-    if (!validDateString(invoice.splatnost)) continue;
-    const days = daysBetween(invoice.splatnost, localDate);
-    if (days === null || days <= 0) continue;
+    const due = dayNumber(invoice.splatnost);
+    if (due === null || today === null || due >= today) continue;
     overdue.push({
       cislo: typeof invoice.cislo === "string" && invoice.cislo ? invoice.cislo : "invoice",
-      castka: amountOf(invoice),
-      days,
+      days: today - due,
     });
   }
   overdue.sort((a, b) => b.days - a.days);

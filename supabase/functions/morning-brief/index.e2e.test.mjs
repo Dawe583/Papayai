@@ -73,8 +73,13 @@ function installFetchMock(state) {
       const owner = u.searchParams.get('owner_user_id')?.replace('eq.', '');
       const beforeDate = u.searchParams.get('splatnost')?.replace('lt.', '');
       const rows = state.invoices.filter((inv) =>
-        inv.owner_user_id === owner && (!beforeDate || inv.splatnost < beforeDate)
+        inv.owner_user_id === owner && (!beforeDate || inv.splatnost < beforeDate) &&
+        (u.searchParams.get('smazano') !== 'eq.false' || !inv.smazano) &&
+        (u.searchParams.get('castka') !== 'gt.0' || inv.castka > 0) &&
+        (u.searchParams.get('zaplaceno') !== 'is.null' || !inv.zaplaceno) &&
+        (u.searchParams.get('stav') !== 'eq.unpaid' || inv.stav === 'unpaid')
       );
+      state.fetchedInvoices = rows.map((row) => row.cislo);
       return new Response(JSON.stringify(rows), { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
     return new Response('not found', { status: 404 });
@@ -269,9 +274,7 @@ test('e2e: mrtvy endpoint 410 se smaze a nehlasi failed', async () => {
   }
 });
 
-test('e2e: digest obsahuje prehled overdue faktur v sifrovanem payloadu', async () => {
-  // Payload je zasifrovany; overujeme neprimo: push probehl a digest-core
-  // je primo pokryt unit testy. Zde kontrola, ze faktury jiného ownera se nenacitaji.
+test('e2e: pro odeslani se nactou jen zive nezaplacene pohledavky daneho uzivatele', async () => {
   const state = makeRestState();
   state.subscriptions.push({
     id: 'sub-5', owner_user_id: 'user-a', enabled: true,
@@ -279,7 +282,13 @@ test('e2e: digest obsahuje prehled overdue faktur v sifrovanem payloadu', async 
     ...(await makeUaKeys()), hour: 0, minute: 0, timezone: 'UTC',
     last_sent_local_date: null,
   });
+  const due = { owner_user_id: 'user-a', castka: 100, splatnost: '2020-01-01', stav: 'unpaid' };
   state.invoices.push(
+    { ...due, cislo: 'OPEN' },
+    { ...due, cislo: 'DELETED', smazano: true },
+    { ...due, cislo: 'CREDIT', castka: -100 },
+    { ...due, cislo: 'PAID', stav: 'paid' },
+    { ...due, cislo: 'SETTLED', zaplaceno: '2020-01-02' },
     { owner_user_id: 'user-b', cislo: 'FOREIGN', castka: 99999, splatnost: '2020-01-01', zaplaceno: null, stav: 'unpaid' },
   );
   const restore = installFetchMock(state);
@@ -287,6 +296,7 @@ test('e2e: digest obsahuje prehled overdue faktur v sifrovanem payloadu', async 
     const res = await handlerFn(post());
     const report = await res.json();
     assert.equal(report.sent, 1);
+    assert.deepEqual(state.fetchedInvoices, ['OPEN']);
     assert.equal(state.pushed.length, 1);
   } finally {
     restore();

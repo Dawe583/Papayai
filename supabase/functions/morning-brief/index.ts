@@ -141,7 +141,8 @@ Deno.serve(async (request) => {
       try {
         invoices = await rest(
           url, key,
-          'faktury?owner_user_id=eq.' + subscription.owner_user_id + '&splatnost=lt.' + localDate + '&select=cislo,castka,splatnost,zaplaceno,stav'
+          'faktury?owner_user_id=eq.' + subscription.owner_user_id + '&splatnost=lt.' + localDate +
+          '&smazano=eq.false&castka=gt.0&stav=eq.unpaid&zaplaceno=is.null&order=splatnost,id&select=cislo,splatnost'
         );
       } catch {
         report.failed += 1;

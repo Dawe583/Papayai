@@ -72,6 +72,13 @@ test("buildDigestContent counts overdue invoices and caps lines", () => {
   assert.match(digest.body, /15d/); // INV-2: 2026-11-10 -> 15 days overdue
 });
 
+test("neexistujici splatnost se nepresouva do dalsiho mesice", () => {
+  const rows = [{ cislo: "bad", splatnost: "2026-02-29" }, { cislo: "ok", splatnost: "2024-02-29" }];
+  const digest = buildDigestContent(rows, "2026-03-02");
+  assert.equal(digest.count, 1);
+  assert.match(digest.body, /ok:/);
+});
+
 test("buildDigestContent singular and empty states", () => {
   const one = buildDigestContent([{ cislo: "A", castka: 1, splatnost: "2026-11-24", zaplaceno: null }], "2026-11-25");
   assert.equal(one.title, "Papayai: 1 overdue invoice");
