@@ -351,6 +351,14 @@ test("weeklyDigest pocita zaplacene prijmy v okne a preskoci neplatne radky", ()
   assert.equal(digest.paymentCount, 5);
 });
 
+test("weeklyDigest: explicitni prijem a zamceny ekvivalent maji prednost", () => {
+  const payments = [
+    { direction: "credit", castka: -300, zaplaceno: "2026-12-01" },
+    { druh: "prijem", castka: 10, zaplaceno: "2026-12-01", data: { mena: "EUR", castkaCzk: 250 } },
+  ];
+  assert.equal(weeklyDigest({ payments }, { today: "2026-12-02" }).incomeLast7, 550);
+});
+
 test("weeklyDigest pocita hotove a zpozdene terminy", () => {
   const data = {
     deadlines: [

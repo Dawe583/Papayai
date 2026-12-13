@@ -97,6 +97,17 @@ test("income tento tyden vs predchozi s delta procenty", () => {
   assert.equal(digest.income.deltaPct, 50);
 });
 
+test("smer ma prednost pred znamenkem i u bankovni obalky", () => {
+  const payments = [
+    { direction: "credit", amount: -90, date: TODAY },
+    { data: { type: "debit", castka: 50, datum: TODAY } },
+    { data: { castka: -30, datum: TODAY } },
+  ];
+  const digest = weeklyDigest({ payments }, { today: TODAY });
+  assert.equal(digest.income.current, 90);
+  assert.equal(digest.expensesWeek, 80);
+});
+
 test("deltaPct null kdyz predchozi tyden nula", () => {
   const data = sampleData();
   data.payments = data.payments.filter((p) => p.id !== "p3");

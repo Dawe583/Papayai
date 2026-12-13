@@ -3,7 +3,7 @@
    Vsechny znaky jsou ASCII, komentare cesky bez diakritiky. */
 
 import { jeVydaj, safeText, wholeInRange } from "./financeCore.js";
-import { amountInCzk } from "./invoiceCurrency.js";
+import { paymentAmountCzk } from "./invoiceCurrency.js";
 import { localDate } from "./records.js";
 
 export const BRIEF_KEY = "papayai-morning-brief-v1";
@@ -303,8 +303,7 @@ export function weeklyDigest(data, options = {}) {
     if (!vOkne(datum)) continue;
     paymentCount += 1;
     if (jeVydaj(payment)) continue;
-    /* Platba bez zamknuteho kurzu se preskoci, nez se nahradi nulou. */
-    const castka = amountInCzk(payment);
+    const castka = paymentAmountCzk(payment);
     if (castka !== null) incomeLast7 += castka;
   }
   incomeLast7 = Math.round((incomeLast7 + Number.EPSILON) * 100) / 100;

@@ -3,10 +3,10 @@
    poslednich 7 dni vcetne today, predchozi tyden je 7 dni pred nim.
    Komentare cesky bez diakritiky, pouze ASCII znaky. */
 
-import { amountInCzk } from "./invoiceCurrency.js";
+import { paymentAmountCzk } from "./invoiceCurrency.js";
 import { invoiceAging } from "./finance.js";
 import { localDate } from "./records.js";
-import { jeKalendarniDatum, diffCalendarDays } from "./financeCore.js";
+import { jeKalendarniDatum, diffCalendarDays, jeVydaj } from "./financeCore.js";
 
 function text(hodnota) {
   return hodnota === null || hodnota === undefined ? "" : String(hodnota);
@@ -42,26 +42,6 @@ function posunDnu(isoDate, dnu) {
 
 function zaokrouhli(n) {
   return Math.round((n + Number.EPSILON) * 100) / 100;
-}
-
-/* Rozpoznani vydaje stejne jako finance.jeVydaj: typove sloupce,
-   fallback zaporna castka. */
-function jeVydaj(rad) {
-  const typ = text(field(rad, "druh", "typ", "type", "kind")).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
-  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
-  return Number(field(rad, "castka", "amount")) < 0;
-}
-
-/* Efektivni zaznam pro amountInCzk: envelope zaznamy maji castku a menu
-   v data, amountInCzk cte top-level s fallbackem do data pro menu/kurz. */
-function platbaCzk(payment) {
-  const shim = {
-    ...payment,
-    castka: payment.castka ?? (payment.data && payment.data.castka),
-    amount: payment.amount ?? payment.castka ?? (payment.data && payment.data.castka),
-  };
-  return amountInCzk(shim);
 }
 
 function emailKlienta(client) {
@@ -179,11 +159,11 @@ export function weeklyDigest(data, options = {}) {
   for (const payment of payments) {
     if (!payment || payment.smazano) continue;
     const datum = datumIso(field(payment, "zaplaceno", "datum", "date", "paidAt"));
-    const czk = platbaCzk(payment);
+    const czk = paymentAmountCzk(payment);
     if (czk === null) continue;
     const vydaj = jeVydaj(payment);
     if (vydaj) {
-      if (vOkne(datum, weekStart, weekEnd)) expensesWeek += Math.abs(czk);
+      if (vOkne(datum, weekStart, weekEnd)) expensesWeek += czk;
       continue;
     }
     if (vOkne(datum, weekStart, weekEnd)) {
