@@ -78,6 +78,14 @@ test("analyzePortfolioPro: handles empty, missing, or unpriced holdings without 
   assert.equal(unpriced.worstPerformer, null);
 });
 
+test("prazdna kotace neni ztrata 100 procent, skutecna nula ano", () => {
+  const holdings = [{ coinId: "x", amount: 5, priceBuy: 10 }];
+  for (const usd of [null, "  ", false]) {
+    assert.equal(analyzePortfolioPro(holdings, { x: { usd } }).unpricedCount, 1);
+  }
+  assert.equal(analyzePortfolioPro(holdings, { x: { usd: 0 } }).unrealizedPnl, -50);
+});
+
 test("buildPortfolioCsvRows: maps rows cleanly for CSV export", () => {
   const analysis = analyzePortfolioPro(
     [{ id: "h1", coinId: "bitcoin", symbol: "btc", amount: 1.5, priceBuy: 40000, date: "2026-01-05" }],

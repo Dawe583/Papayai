@@ -18,7 +18,9 @@ export const PORTFOLIO_CSV_COLUMNS = [
 function extractNumericPrice(entry) {
   if (Number.isFinite(entry) && entry >= 0) return entry;
   if (entry && typeof entry === "object") {
-    const p = Number(entry.current_price ?? entry.price ?? entry.usd);
+    const raw = entry.current_price ?? entry.price ?? entry.usd;
+    if (typeof raw !== "number" && !(typeof raw === "string" && raw.trim())) return null;
+    const p = Number(raw);
     if (Number.isFinite(p) && p >= 0) return p;
   }
   return null;
