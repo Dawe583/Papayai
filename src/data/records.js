@@ -796,15 +796,24 @@ export function paymentFields(input, existingData) {
 export function shouldMarkInvoicePaid(invoice, payments, paymentWithFields) {
   if (!invoice || invoice.stav === "paid" || invoice.zaplaceno) return false;
   const currency = String((invoice.data && invoice.data.mena) || "CZK").toUpperCase();
-  if (currency !== "CZK") return false;
   const invId = String(invoice.id);
   const editedId = paymentWithFields && paymentWithFields.id != null ? String(paymentWithFields.id) : null;
   const list = Array.isArray(payments) ? payments : [];
+  /* Mena platby: data.mena, default CZK. FX faktura se rucne paruje jen
+     platbami VE STEJNE mene - tam zadna konverze neni a srovnani je exaktni
+     (2026-12: drive se FX faktury rucne neparovaly vubec, i kdyz sla o
+     EUR platbu vuci EUR fakture; cross-currency manualni parovani zustava
+     konzervativne vylouceno, protoze manualni zaznam nema dokladovany kurz -
+     to resi importni matcher s locked rate). */
+  const paymentCurrency = (p) =>
+    String((p && p.data && p.data.mena) || (p && p.mena) || "CZK").trim().toUpperCase() || "CZK";
+  const countsToward = (p) => currency === "CZK" || paymentCurrency(p) === currency;
   let total = 0;
   let editedIncluded = false;
   for (const p of list) {
     if (!p || p.smazano) continue;
     if (String((p.data && p.data.faktura) || "") !== invId) continue;
+    if (!countsToward(p)) continue;
     if (editedId !== null && String(p.id) === editedId) {
       total += Math.abs(Number(paymentWithFields.castka) || 0);
       editedIncluded = true;
@@ -812,7 +821,7 @@ export function shouldMarkInvoicePaid(invoice, payments, paymentWithFields) {
       total += Math.abs(Number(p.castka) || 0);
     }
   }
-  if (!editedIncluded && paymentWithFields) {
+  if (!editedIncluded && paymentWithFields && countsToward(paymentWithFields)) {
     total += Math.abs(Number(paymentWithFields.castka) || 0);
   }
   const target = Math.abs(Number(invoice.castka != null ? invoice.castka : invoice.amount) || 0);
