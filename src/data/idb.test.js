@@ -310,6 +310,18 @@ test("computeAttentionCount: pocita jen zive nesplnene terminy a nezaplacene fak
   assert.equal(computeAttentionCount(null, today), 0);
 });
 
+test("odznak preskoci neplatna data a dobropisy, zapocita starsi termin", () => {
+  const data = {
+    deadlines: [{ deadline: "2026-02-29" }, { termin: "2026-02-28" }],
+    invoices: [
+      { stav: "unpaid", splatnost: "2026-02-30" },
+      { stav: "unpaid", splatnost: "2026-02-25", data: { creditNoteFor: "f1" } },
+    ],
+  };
+  assert.equal(computeAttentionCount(data, "2026-03-01"), 1);
+  assert.equal(computeAttentionCount(data, "2026-02-29"), 0);
+});
+
 test("syncAppBadge: nastavuje a maze odznak ikony a pohlcuje chyby", async () => {
   const calls = [];
   const mockNav = {

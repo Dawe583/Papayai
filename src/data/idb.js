@@ -4,6 +4,8 @@
    prohlizece a nikdy nevyhazuji vyjimku. Komentare cesky bez diakritiky. */
 
 import { localDate, mergeCollection, COLLECTION_KEYS } from "./records.js";
+import { jeKalendarniDatum } from "./financeCore.js";
+import { isCreditNote } from "./invoiceCurrency.js";
 
 export const IDB_NAME = "papayai-db-v1";
 export const IDB_VERSION = 1;
@@ -16,10 +18,6 @@ function prazdnyProstor() {
   /* Odvozeno z kanonickeho COLLECTION_KEYS - stejny zdroj jako store EMPTY,
      zadna rucne udrzovana kopie seznamu (invariant 2026-12). */
   return Object.fromEntries(COLLECTION_KEYS.map((key) => [key, []]));
-}
-
-function jeDatumText(value) {
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 }
 
 /* Otevre databazi papayai-db-v1. Pri chybe nebo nepritomnosti IndexedDB vrati null. */
@@ -233,29 +231,29 @@ export async function readStorageStatus(
 export function computeAttentionCount(data, todayStr = localDate()) {
   if (!data || typeof data !== "object") return 0;
   const today = String(todayStr || "").slice(0, 10);
-  if (!jeDatumText(today)) return 0;
+  if (!jeKalendarniDatum(today)) return 0;
 
   let count = 0;
 
   const deadlines = Array.isArray(data.deadlines) ? data.deadlines : [];
   for (const d of deadlines) {
-    if (!d || d.smazano || d.hotovo || !d.deadline) continue;
-    const due = String(d.deadline).slice(0, 10);
-    if (jeDatumText(due) && due < today) {
+    if (!d || d.smazano || d.hotovo) continue;
+    const due = String(d.deadline || d.termin || "").slice(0, 10);
+    if (due < today && jeKalendarniDatum(due)) {
       count += 1;
     }
   }
 
   const invoices = Array.isArray(data.invoices) ? data.invoices : [];
   for (const inv of invoices) {
-    if (!inv || inv.smazano) continue;
+    if (!inv || inv.smazano || isCreditNote(inv)) continue;
     const stav = String(inv.stav || inv.status || "").toLowerCase();
     const isUnpaid = stav === "unpaid" || stav === "nezaplaceno";
     if (!isUnpaid) continue;
     const rawDue = inv.splatnost || inv.dueDate;
     if (!rawDue) continue;
     const due = String(rawDue).slice(0, 10);
-    if (jeDatumText(due) && due < today) {
+    if (due < today && jeKalendarniDatum(due)) {
       count += 1;
     }
   }
