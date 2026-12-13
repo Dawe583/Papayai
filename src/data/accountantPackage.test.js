@@ -109,6 +109,30 @@ test("planAccountantPackage: period orezava faktury i platby", () => {
   const names = plan.entries.map((e) => e.filename);
   assert.ok(names.includes("faktury.csv"));
   assert.ok(names.includes("platby.csv"));
+  assert.ok(!names.includes("kniha-jizd.csv"));
+});
+
+test("kniha jizd v ZIPu: oba kraje obdobi, ulozena sazba, bez dvojiteho vydaje", () => {
+  const period = { from: "2025-12-31", to: "2026-01-01", label: "New Year" };
+  const data = { mileage: { km: "12,5", rate: 5.5, vehicle: "1AB 2345", purpose: "A;B" } };
+  const payments = [
+    payment({ id: "new", datum: period.to, data, castka: -68.75 }),
+    payment({ id: "old", datum: "2026-01-01", zaplaceno: period.from, data, castka: -68.75 }),
+    payment({ id: "later", datum: "2026-01-02", data }),
+    payment({ id: "deleted", datum: period.to, data, smazano: true }),
+  ];
+  const { entries, stats, _payments } = planAccountantPackage({ period, payments });
+  assert.equal(stats.mileageCount, 2);
+  assert.deepEqual(entries.find((e) => e.filename === "kniha-jizd.csv").xml.split("\r\n").slice(1), [
+    '2025-12-31;;;"A;B";12.5;1AB 2345;5.5;68.75',
+    '2026-01-01;;;"A;B";12.5;1AB 2345;5.5;68.75',
+    ";;;TOTAL;25;;;137.5",
+  ]);
+  assert.equal(entries.find((e) => e.filename === "platby.csv").xml.split("\r\n").length, 3);
+  const summary = buildPackageSummary({ period, payments: _payments, mileageCount: stats.mileageCount });
+  assert.match(summary, /Payments expenses: 2 \(total CZK 137\.50\)/);
+  assert.match(summary, /Mileage trips: 2/);
+  assert.match(summary, /Contents: platby\.csv, kniha-jizd\.csv, prehled\.txt\n$/);
 });
 
 test("planAccountantPackage: receiptRefs jen z expense plateb", () => {

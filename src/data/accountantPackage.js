@@ -10,10 +10,12 @@ import { isdocBatchRows } from "./isdocBatch.js";
 import {
   accountantInvoiceRows,
   accountantPaymentRows,
+  paymentDate,
   ACCOUNTANT_INVOICE_COLUMNS,
   ACCOUNTANT_PAYMENT_COLUMNS,
 } from "./accountantExport.js";
 import { toCSV } from "./export.js";
+import { mileageEntries, mileageLogCsv } from "./mileage.js";
 import { listAllAttachments, getAttachment } from "./vault.js";
 
 function text(value) {
@@ -93,10 +95,6 @@ function invoiceDate(f) {
   return text(f && f.vystaveno).slice(0, 10);
 }
 
-function paymentDate(p) {
-  return text(p && (p.zaplaceno || p.datum || p.date)).slice(0, 10);
-}
-
 function isExpensePayment(p) {
   const typ = text(p && (p.druh || p.typ || (p.data && p.data.typ))).toLowerCase();
   if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
@@ -112,7 +110,7 @@ function amountCzk(row) {
 
 /* Textovy souhrn balicku - ucetni vidi na prvni strance, co v ZIPu je.
    Anglicky jako zbytek exportu (CSV sloupce uz jsou anglicke). */
-export function buildPackageSummary({ period, invoices, payments, receiptCount, errors, missingReceipts } = {}) {
+export function buildPackageSummary({ period, invoices, payments, receiptCount, mileageCount, isdocCount, errors, missingReceipts } = {}) {
   const p = period || {};
   const invTotal = round2((invoices || []).reduce((sum, f) => sum + amountCzk(f), 0));
   const income = (payments || []).filter((row) => !isExpensePayment(row));
@@ -128,6 +126,7 @@ export function buildPackageSummary({ period, invoices, payments, receiptCount, 
     "Payments expenses: " + expenses.length + " (total CZK " + expenseTotal.toFixed(2) + ")",
     "Receipt attachments: " + (receiptCount || 0),
   ];
+  if (mileageCount) lines.push("Mileage trips: " + mileageCount + " (included in payments)");
   const err = Array.isArray(errors) ? errors : [];
   if (err.length > 0) {
     lines.push("");
@@ -145,7 +144,14 @@ export function buildPackageSummary({ period, invoices, payments, receiptCount, 
     }
   }
   lines.push("");
-  lines.push("Contents: faktury-isdoc/*.xml, faktury.csv, platby.csv, uctenky/*, prehled.txt");
+  const contents = [];
+  if (isdocCount) contents.push("faktury-isdoc/*.xml");
+  if (invoices?.length) contents.push("faktury.csv");
+  if (payments?.length) contents.push("platby.csv");
+  if (mileageCount) contents.push("kniha-jizd.csv");
+  if (receiptCount) contents.push("uctenky/*");
+  contents.push("prehled.txt");
+  lines.push("Contents: " + contents.join(", "));
   return lines.join("\n") + "\n";
 }
 
@@ -223,6 +229,10 @@ export function planAccountantPackage({
   if (payRows.length > 0) {
     entries.push({ filename: "platby.csv", xml: toCSV(payRows, ACCOUNTANT_PAYMENT_COLUMNS, { delimiter: ";" }) });
   }
+  const trips = mileageEntries(payList);
+  if (trips.length) {
+    entries.push({ filename: "kniha-jizd.csv", xml: mileageLogCsv(trips) });
+  }
   entries.push(...isdocEntries);
 
   /* Uctenky: jen expense platby - prijmove doklady ucetni z banky nepotrebuje,
@@ -240,6 +250,7 @@ export function planAccountantPackage({
     stats: {
       invoiceCount: invList.length,
       paymentCount: payList.length,
+      mileageCount: trips.length,
       isdocCount: isdocEntries.length,
       receiptCount: receiptRefs.length,
     },

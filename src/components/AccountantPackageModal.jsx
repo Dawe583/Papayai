@@ -100,6 +100,8 @@ export default function AccountantPackageModal({ invoices, payments, clients, jo
         invoices: plan._invoices,
         payments: plan._payments,
         receiptCount: receipts.entries.length,
+        mileageCount: stats.mileageCount,
+        isdocCount: stats.isdocCount,
         errors: plan.errors,
         missingReceipts: receipts.missing,
       });
@@ -167,6 +169,7 @@ export default function AccountantPackageModal({ invoices, payments, clients, jo
               {period.label}: {stats.invoiceCount || 0} invoice{(stats.invoiceCount || 0) === 1 ? "" : "s"},{" "}
               {stats.paymentCount || 0} payment{(stats.paymentCount || 0) === 1 ? "" : "s"},{" "}
               {stats.receiptCount || 0} expense{(stats.receiptCount || 0) === 1 ? "" : "s"} with possible receipts
+              {stats.mileageCount > 0 ? `, ${stats.mileageCount} mileage trip${stats.mileageCount === 1 ? "" : "s"} (CSV)` : ""}
               {(stats.isdocCount || 0) > 0 ? ", " + stats.isdocCount + " ISDOC" : ""}
             </p>
           )}
