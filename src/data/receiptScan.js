@@ -128,6 +128,7 @@ export function extractionToPaymentPrefill(extraction) {
        importu pak sedne na variabilni symbol, ktery byva totozny s cislem. */
     cislo: extraction.invoiceNumber || null,
     data: {
+      mena: String(extraction.currency || "CZK").trim().toUpperCase(),
       /* M4: VS z faktury patri i do data.vs - bankovni parovani (Fio import)
          cte prave odtud, scanner blok je jen provenience. U uctenky null. */
       vs: extraction.variableSymbol || null,

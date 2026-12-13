@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { ChevronRight, PieChart as PieChartIcon, Plus, Receipt } from "lucide-react";
 import EmptyState from "../components/EmptyState";
 import PaymentForm from "../components/PaymentForm";
-import { pairPaymentWithInvoice } from "../data/paymentPairing";
+import { saveAndPairPayment } from "../data/paymentPairing";
 import { useStore } from "../data/store";
 import { localDate } from "../data/records";
 import { money } from "../data/format";
@@ -121,26 +121,14 @@ export default function Expenses() {
 
   /* Prefill bez id: PaymentForm pozna novy zaznam (delete/attachment tray
      se drzi podle payment.id), druh expense predvyplnen - pointa view. */
-  const openNew = () => setPaymentForm({ payment: { druh: "expense" }, isNew: true });
-  const openEdit = (row) => setPaymentForm({ payment: row.payment, isNew: false });
+  const openNew = () => setPaymentForm({ payment: { druh: "expense" } });
+  const openEdit = (row) => setPaymentForm({ payment: row.payment });
 
   const ulozitPlatbu = (fields) => {
-    const editing = paymentForm && paymentForm.payment && paymentForm.payment.id;
-    if (editing) updateRecord("payments", paymentForm.payment.id, fields);
-    else addRecord("payments", fields);
+    const { payment } = paymentForm;
+    saveAndPairPayment({ payment, fields, addRecord, updateRecord, invoices, payments, jobs, notify });
     setPaymentForm(null);
-    notify(editing ? "Expense updated." : "Expense added.", "success");
-    /* Parovani na fakturu musi bezet i odtud - drive zilo jen v Cash view,
-       takze platba zadana pres Expenses fakturu nikdy neoznacila (2026-12). */
-    pairPaymentWithInvoice({
-      fields,
-      paymentId: editing || null,
-      invoices,
-      payments,
-      jobs,
-      updateRecord,
-      notify,
-    });
+    notify(payment.id != null ? "Expense updated." : "Expense added.", "success");
   };
 
   const smazatPlatbu = () => {
@@ -330,6 +318,7 @@ export default function Expenses() {
               <div className="app-list">
                 {group.rows.map((row) => {
                   const jobName = row.jobId ? jobNames.get(row.jobId) : null;
+                  const price = row.amountCzk === null ? "Missing FX rate" : money(row.amountCzk);
                   const deductibleShare =
                     row.amountCzk > 0 ? Math.round((row.deductibleCzk / row.amountCzk) * 100) : 100;
                   return (
@@ -340,7 +329,7 @@ export default function Expenses() {
                       onClick={() => openEdit(row)}
                       aria-label={
                         "Edit expense: " +
-                        [row.description, row.date || "undated", money(row.amountCzk)].join(", ")
+                        [row.description, row.date || "undated", price].join(", ")
                       }
                     >
                       <span className="app-list-main record-row__grid record-row__grid--payment">
@@ -352,7 +341,7 @@ export default function Expenses() {
                           {deductibleShare < 100 ? " · " + deductibleShare + "% deductible" : ""}
                         </span>
                         <span className="app-list-value record-row__price record-row__end record-amount--out">
-                          {money(row.amountCzk)}
+                          {price}
                         </span>
                       </span>
                       <ChevronRight size={16} aria-hidden="true" />

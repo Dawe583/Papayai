@@ -126,6 +126,52 @@ test("PaymentForm: popis + castka + save -> onSave zavolan", async () => {
   assert.ok(saved, "onSave was called");
 });
 
+test("PaymentForm: sken bez id je nova platba, pri oprave castky se prepocita korunova hodnota", async () => {
+  const payment = { popis: "Scan", druh: "expense", castka: 10, zaplaceno: "2026-01-02",
+    data: { mena: "EUR", kurzCzk: 25, castkaCzk: -250, scanner: { currency: "EUR" } } };
+  let saved;
+  const { panel } = await renderForm(forms.PaymentForm, { payment, onSave: (p) => { saved = p; } });
+  assert.match(panel.textContent, /Add payment/);
+  assert.match(panel.textContent, /Amount \(EUR\)/);
+  await fillField(panel, "castka", "20", act);
+  await clickButton(panel, /save payment/i, act);
+  assert.equal(saved.data.castkaCzk, -500);
+  assert.equal(payment.data.castkaCzk, -250);
+});
+
+test("PaymentForm: jizdne se neda prepsat a oprava stare platby vyzaduje souhlas", async () => {
+  const mileage = { km: 100, rate: 5.9 };
+  const payment = { popis: "Trip", castka: -600, zaplaceno: "2026-01-02", data: { mileage } };
+  const saves = [];
+  const { panel } = await renderForm(forms.PaymentForm, { payment, onSave: (p) => saves.push(p) });
+  assert.equal(panel.querySelector('[name="castka"]').readOnly, true);
+  assert.equal(panel.querySelector('[name="druh"]').disabled, true);
+  await fillField(panel, "popis", "Edited trip", act);
+  await clickButton(panel, /save payment/i, act);
+  assert.equal(saves[0].castka, -600);
+  assert.equal(saves[0].data.popis, "Edited trip");
+  await clickButton(panel, /use mileage amount/i, act);
+  assert.equal(saves.length, 1);
+  await clickButton(panel, /save payment/i, act);
+  assert.equal(saves[1].castka, -590);
+  assert.equal(saves[1].druh, "expense");
+  assert.deepEqual(saves[1].data.mileage, mileage);
+  assert.equal(payment.castka, -600);
+});
+
+test("PaymentForm: zmena popisu jizdy nezmeni historickou sazbu ani castku", async () => {
+  const payment = { popis: "Trip", castka: -550, zaplaceno: "2026-01-02", data: { mileage: { km: 100, rate: 5.5 } } };
+  let saved;
+  const { panel } = await renderForm(forms.PaymentForm, { payment, onSave: (p) => { saved = p; } });
+  assert.equal(panel.querySelector('[name="castka"]').readOnly, true);
+  assert.equal(panel.querySelector('[name="druh"]').disabled, true);
+  await fillField(panel, "popis", "Client meeting", act);
+  await clickButton(panel, /save payment/i, act);
+  assert.equal(saved.castka, -550);
+  assert.equal(saved.data.mileage.rate, 5.5);
+  assert.equal(saved.data.popis, "Client meeting");
+});
+
 test("TaskForm: text + save -> onSave zavolan", async () => {
   let saved = null;
   await renderForm(forms.TaskForm, {

@@ -5,6 +5,16 @@
 import { localDate, shouldMarkInvoicePaid } from "./records.js";
 import { jobAutoAdvancePatch } from "./kanban.js";
 
+/* Predvyplneny doklad nema id. Pouze ulozena platba se smi aktualizovat. */
+export function saveAndPairPayment({ payment, fields, addRecord, updateRecord, invoices, payments, jobs, notify }) {
+  const paymentId = payment?.id ?? null;
+  let created = null;
+  if (paymentId === null) created = addRecord("payments", fields);
+  else updateRecord("payments", paymentId, fields);
+  pairPaymentWithInvoice({ fields, paymentId, invoices, payments, jobs, updateRecord, notify });
+  return created;
+}
+
 /* Po ulozeni platby: pokud je v data.faktura vazba na fakturu a soucet
    navazanych plateb pokryva jeji castku, oznaci fakturu zaplacenou a
    posune navazane zakazky do Paid (stejne jako rucni oznaceni v Cash).
@@ -24,6 +34,8 @@ export function pairPaymentWithInvoice({
   const paymentRow = {
     id: paymentId != null ? String(paymentId) : null,
     castka: fields.castka,
+    druh: fields.druh,
+    mena: fields.mena,
     data: fields.data,
   };
   if (!invoice || !shouldMarkInvoicePaid(invoice, payments, paymentRow)) return false;

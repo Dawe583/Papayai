@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { pairPaymentWithInvoice } from "./paymentPairing.js";
+import { pairPaymentWithInvoice, saveAndPairPayment } from "./paymentPairing.js";
+import { extractionToPaymentPrefill } from "./receiptScan.js";
+import { paymentFields } from "./records.js";
 
 function fixture() {
   const store = { invoices: [], jobs: [] };
@@ -10,6 +12,36 @@ function fixture() {
   };
   return { store, updateRecord };
 }
+
+test("predvyplneny doklad vytvori novou platbu s id pro prilohu, editace nevytvori druhou", () => {
+  const payment = extractionToPaymentPrefill({ merchant: "Test", currency: "EUR", amount: 100 });
+  const fields = paymentFields(payment, payment.data);
+  const rows = [];
+  const addRecord = (col, data) => {
+    const record = { ...data, id: "p1" };
+    rows.push(record);
+    return record;
+  };
+  const updateRecord = (col, id, patch) => Object.assign(rows.find((p) => p.id === id), patch);
+  const created = saveAndPairPayment({ payment, fields, addRecord, updateRecord });
+  assert.equal(created.id, "p1");
+  assert.equal(rows[0].castka, -100);
+  assert.equal(rows[0].data.mena, "EUR");
+  saveAndPairPayment({ payment: created, fields: { ...fields, castka: -110 }, addRecord, updateRecord });
+  assert.deepEqual(rows.map((p) => p.castka), [-110]);
+});
+
+test("vratka, naklad ani nominal v cizi mene neuhradi korunovou fakturu", () => {
+  const { store, updateRecord } = fixture();
+  store.invoices.push({ id: "i", castka: 100, stav: "unpaid" });
+  const data = { faktura: "i" };
+  const apply = (fields, payments = []) => pairPaymentWithInvoice({ fields, payments, invoices: store.invoices, updateRecord });
+  assert.equal(apply({ castka: 100, druh: "vydaj", data }), false);
+  assert.equal(apply({ castka: 100, data: { ...data, mena: "EUR" } }), false);
+  assert.equal(apply({ castka: 100, data }, [{ castka: -20, data }]), false);
+  assert.equal(store.invoices[0].stav, "unpaid");
+  assert.equal(apply({ castka: 120, data }, [{ castka: -20, data }]), true);
+});
 
 test("pairPaymentWithInvoice: plna castka oznaci fakturu jako zaplacenou", () => {
   const { store, updateRecord } = fixture();

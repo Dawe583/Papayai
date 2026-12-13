@@ -25,10 +25,11 @@ import {
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { money } from "../data/format";
-import { amountInCzk } from "../data/invoiceCurrency";
+import { paymentAmountCzk } from "../data/invoiceCurrency";
+import { jeVydaj } from "../data/financeCore.js";
 import { fetchHistoricalCzkRate } from "../data/fiat";
 import { deduplicateImportedPayments, matchImportedPayments, paymentInInvoiceCurrency, batchSuggestMatches } from "../data/bankReconciliation";
-import { pairPaymentWithInvoice } from "../data/paymentPairing";
+import { saveAndPairPayment } from "../data/paymentPairing";
 import { toCSV, downloadText } from "../data/export";
 import {
   advanceSubscriptionDate,
@@ -144,20 +145,11 @@ function denniPlatby(platby) {
   for (const p of platby) {
     const klic = datum(p);
     if (soucty.has(klic)) {
-      const converted = amountInCzk(p);
-      if (converted !== null) soucty.set(klic, soucty.get(klic) + Math.abs(converted));
+      const converted = paymentAmountCzk(p);
+      if (converted !== null) soucty.set(klic, soucty.get(klic) + converted);
     }
   }
   return dny.map((k) => soucty.get(k));
-}
-
-function jeVydaj(rad) {
-  const typ = text(
-    pole(rad, "type", "typ", "kind", "druh") || (rad && rad.data && rad.data.typ)
-  ).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
-  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
-  return castka(rad) < 0;
 }
 
 function jeZaplacenaFaktura(rad) {
@@ -715,10 +707,6 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
      naklad - uctenka je vydaj, prijem se fakturuje. */
   const [scanning, setScanning] = useState(false);
   const scanInputRef = useRef(null);
-  /* Komprimovana fotka posledniho scanu - po ulozeni platby se prilozi jako
-     danovy dukaz. forPayment identity zarucuje, ze se prilozi jen k platbe
-     z vlastniho scanu, ne k rucne zadane (uzivatel muze formular zavrit). */
-  const scanPhotoRef = useRef(null);
   /* M4: typ dokladu pro scan (receipt/invoice) - uzivatel vybere v menu
      pred file pickerem, ref protoze file input onChange je async a state
      by nemusel byt vite aktualni. */
@@ -842,12 +830,11 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     let expense = 0;
     let unpriced = 0;
     for (const p of payments) {
-      const converted = amountInCzk(p);
-      if (converted === null) {
+      const n = paymentAmountCzk(p);
+      if (n === null) {
         unpriced += 1;
         continue;
       }
-      const n = Math.abs(converted);
       const vydaj = jeVydaj(p);
       balance += vydaj ? -n : n;
       if (klicMesice(datum(p)) === mesic) {
@@ -993,8 +980,8 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         notify("The receipt could not be read - enter it manually.", "error");
         return;
       }
-      scanPhotoRef.current = { blob, forPayment: prefill, docType: scanDocTypeRef.current };
-      setPaymentForm({ payment: prefill });
+      /* Priloha zije jen s rozepsanou platbou. Zavreni zahodi oboji. */
+      setPaymentForm({ payment: prefill, scanPhoto: { blob, docType: scanDocTypeRef.current } });
       if ((extraction.confidence || "medium") === "low") {
         notify("Receipt scanned with low confidence - double-check the amounts.", "info");
       } else {
@@ -1010,21 +997,9 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   };
 
   const ulozitPlatbu = (fields) => {
-    let vytvorenaPlatba = null;
-    if (paymentForm.payment) updateRecord("payments", paymentForm.payment.id, fields);
-    else vytvorenaPlatba = addRecord("payments", fields);
-    /* Scanovana uctenka se prilozi k nove platbe jako dukaz. Fire-and-forget:
-       platba je ulozena bez ohledu na prilohu, chyba prilohy ji nesmi blokovat.
-       Identity check pres forPayment - fotka patri jen sve vlastni platbe. */
-    const scanPhoto = scanPhotoRef.current;
-    scanPhotoRef.current = null;
-    if (
-      vytvorenaPlatba &&
-      scanPhoto &&
-      scanPhoto.blob &&
-      paymentForm.payment &&
-      paymentForm.payment === scanPhoto.forPayment
-    ) {
+    const { payment, scanPhoto } = paymentForm;
+    const vytvorenaPlatba = saveAndPairPayment({ payment, fields, addRecord, updateRecord, invoices, payments, jobs, notify });
+    if (vytvorenaPlatba && scanPhoto?.blob) {
       /* userId scope je kriticky - bez nej vault ulozi prilohu pod "guest"
          a accountant package pro prihlaseneho ji nenajde (user:<id> scope). */
       saveAttachment({
@@ -1044,22 +1019,6 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       });
     }
     setPaymentForm(null);
-    /* D110 A6: vazba platba -> faktura uzavira loop. Kdyz soucet navazanych
-       plateb pokryje castku faktury, oznaci se jako zaplacena. Zadne
-       automaticke odznaceni pri odebrani vazby - zaplacenost je uzivatelsky
-       fakt (stejne konzervativni jako oznacitZaplaceno). Meny: nominalni
-       soucet v mene faktury jen pro CZK; FX parovani resi importni matcher. */
-    /* Sdileny pairing helper (paymentPairing.js) - stejna logika pro Cash
-       i Expenses, vcetne posunu zakazek do Paid pres jobAutoAdvancePatch. */
-    pairPaymentWithInvoice({
-      fields,
-      paymentId: paymentForm.payment ? paymentForm.payment.id : null,
-      invoices,
-      payments,
-      jobs,
-      updateRecord,
-      notify,
-    });
   };
 
   const smazatPlatbu = () => {

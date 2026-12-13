@@ -6,6 +6,10 @@ import Button from "./ui/Button";
 import TextField from "./ui/TextField";
 import { Dialog, DialogActions, DialogContent, DialogTitle } from "./ui/Dialog";
 import { localDate, validatePayment, paymentFields, parseCzechAmount } from "../data/records";
+import { jeVydaj } from "../data/financeCore.js";
+import { amountInCzk } from "../data/invoiceCurrency.js";
+import { paymentDate } from "../data/accountantExport.js";
+import { paymentMileageClaim } from "../data/mileage.js";
 import { suggestInvoiceMatch } from "../data/bankReconciliation";
 import { suggestCategory } from "../data/costMargins";
 import AttachmentTray from "./AttachmentTray";
@@ -27,17 +31,6 @@ function text(value) {
   return value === null || value === undefined ? "" : String(value);
 }
 
-function vychoziDruh(payment) {
-  if (!payment) return "income";
-  const druh = text(
-    payment.druh || (payment.data && payment.data.typ) || payment.typ || payment.type || payment.kind
-  ).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(druh)) return "expense";
-  if (["income", "in", "prijem", "credit"].includes(druh)) return "income";
-  const raw = Number(payment.castka != null ? payment.castka : payment.amount);
-  return Number.isFinite(raw) && raw < 0 ? "expense" : "income";
-}
-
 function vychoziCastka(payment) {
   if (!payment) return "";
   const raw = Number(payment.castka != null ? payment.castka : payment.amount);
@@ -57,15 +50,18 @@ function vychoziPopis(payment) {
 
 function vychoziDatum(payment) {
   if (!payment) return localDate();
-  const d = text(payment.zaplaceno || payment.datum || payment.date || payment.vystaveno).slice(0, 10);
+  const d = paymentDate(payment) || text(payment.vystaveno).slice(0, 10);
   return d || localDate();
 }
 
 /* vatPayer: sazba pole se ukaze jen plátci DPH (neplatce rozpad neeviduje). */
 export default function PaymentForm({ payment, jobs, invoices, payments, onSave, onDelete, onClose, vatPayer }) {
+  const claim = paymentMileageClaim(payment);
+  const currency = String(payment?.data?.mena || payment?.mena || "CZK").trim().toUpperCase();
+  const [useClaim, setUseClaim] = useState(false);
   const [values, setValues] = useState(() => ({
     popis: vychoziPopis(payment),
-    druh: vychoziDruh(payment),
+    druh: jeVydaj(payment) ? "expense" : "income",
     castka: vychoziCastka(payment),
     sazba: payment && payment.sazba != null ? String(payment.sazba) : "",
     zaplaceno: vychoziDatum(payment),
@@ -148,14 +144,17 @@ export default function PaymentForm({ payment, jobs, invoices, payments, onSave,
 
   const navrzenaFaktura = useMemo(() => {
     if (values.faktura) return null;
-    const castkaNum = Number(String(values.castka).replace(",", "."));
-    if (!Number.isFinite(castkaNum) || !castkaNum) return null;
-    const hit = suggestInvoiceMatch({ castka: castkaNum, data: { vs: values.vs || "" } }, invoices || []);
+    const castkaNum = parseCzechAmount(values.castka);
+    if (!Number.isFinite(castkaNum) || castkaNum <= 0) return null;
+    const hit = suggestInvoiceMatch({
+      castka: castkaNum, druh: values.druh, mena: payment?.data?.mena || payment?.mena,
+      data: { vs: values.vs || "" },
+    }, invoices);
     if (!hit) return null;
     const inv = (invoices || []).find((f) => f && String(f.id) === String(hit.invoiceId));
     if (!inv) return null;
     return { ...hit, cislo: inv.cislo || inv.number || hit.invoiceId };
-  }, [values.faktura, values.castka, values.vs, invoices]);
+  }, [values.faktura, values.castka, values.druh, values.vs, payment, invoices]);
 
   /* Category suggest: popis vydeje se porovna s historii - Adobe/Figma/Uber
      se kategorizuji samy po prvnim rucnim oznaceni. Zobrazi se jen kdyz
@@ -180,7 +179,17 @@ export default function PaymentForm({ payment, jobs, invoices, payments, onSave,
     /* Neplatci sazbu vubec neposilat - paymentFields by ji sice ignoroval,
        ale cistejsi je ji z hodnot odebrat. */
     const fieldsInput = vatPayer ? values : { ...values, sazba: "" };
-    onSave(paymentFields(fieldsInput, payment && payment.data));
+    const fields = paymentFields(fieldsInput, payment && payment.data);
+    if (claim && !Number(fields.data.mileage.rate)) {
+      fields.data.mileage = { ...fields.data.mileage, rate: claim.rate };
+    }
+    if (currency !== "CZK") fields.data.mena = currency;
+    if (Number.isFinite(fields.data.castkaCzk) && fields.castka !== Number(payment.castka ?? payment.amount)) {
+      const converted = amountInCzk({ castka: fields.castka, data: fields.data, kurzCzk: payment.kurzCzk });
+      if (converted === null) delete fields.data.castkaCzk;
+      else fields.data.castkaCzk = converted;
+    }
+    onSave(fields);
   };
 
   return (
@@ -192,7 +201,7 @@ export default function PaymentForm({ payment, jobs, invoices, payments, onSave,
       aria-labelledby="payment-form-title"
       PaperProps={{ component: "form", onSubmit: odeslat, noValidate: true }}
     >
-      <DialogTitle id="payment-form-title">{payment ? "Edit payment" : "Add payment"}</DialogTitle>
+      <DialogTitle id="payment-form-title">{payment?.id != null ? "Edit payment" : "Add payment"}</DialogTitle>
       <DialogContent>
         <div className="record-form">
           {/* AI scan provenience: toast po scanu zmizi, ale platba si nese
@@ -252,8 +261,9 @@ export default function PaymentForm({ payment, jobs, invoices, payments, onSave,
               select
               name="druh"
               label="Type"
+              disabled={Boolean(claim)}
               value={values.druh}
-              onChange={set("druh")}
+              onChange={claim ? undefined : set("druh")}
               error={Boolean(errors.druh)}
               helperText={errors.druh}
               slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
@@ -281,17 +291,31 @@ export default function PaymentForm({ payment, jobs, invoices, payments, onSave,
             <option value="tax" />
             <option value="other" />
           </datalist>
+          {claim && (
+            <div className="form-hint">
+              Mileage: {claim.km} km at {claim.rate} CZK/km = {claim.amountCzk.toFixed(2)} CZK.
+              {claim.bookedExpenseCzk !== claim.amountCzk && !useClaim && (
+                <div role="alert" className="form-error">
+                  The recorded payment differs from the mileage amount. Save without changes to keep it, or select the calculated expense.
+                  <button type="button" className="record-action" onClick={() => {
+                    setValues((prev) => ({ ...prev, castka: String(claim.amountCzk), druh: "expense" }));
+                    setUseClaim(true);
+                  }}>Use mileage amount</button>
+                </div>
+              )}
+            </div>
+          )}
           <div className="form-row-2">
             <TextField
               name="castka"
-              label="Amount (CZK)"
+              label={"Amount (" + currency + ")"}
               required
               autoComplete="off"
               value={values.castka}
-              onChange={set("castka")}
+              onChange={claim ? undefined : set("castka")}
               error={Boolean(errors.castka)}
               helperText={errors.castka}
-              slotProps={{ htmlInput: { inputMode: "decimal" } }}
+              slotProps={{ htmlInput: { inputMode: "decimal", readOnly: Boolean(claim) } }}
             />
             <TextField
               type="date"
