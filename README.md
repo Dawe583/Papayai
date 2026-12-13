@@ -165,7 +165,7 @@ Passed at build time via `define` in `build.mjs` (never required for local/offli
 
 ### Supabase Backend & Edge Functions
 
-Database schema lives in `supabase/migrations/` (`95` incremental SQL migrations covering workspace tables, RLS policies, sequential numbering RPCs, share allowlists, and vault-backed secrets).
+Database schema lives in `supabase/migrations/` (`97` incremental SQL migrations covering workspace tables, RLS policies, sequential numbering RPCs, share allowlists, and vault-backed secrets).
 
 Edge functions in `supabase/functions/`:
 - `fio-import` - Fio banka transaction sync with 3-day window and idempotent deduplication
@@ -216,7 +216,7 @@ Papayai/
 │   ├── data/                  # Pure domain logic, sync engine, vault, PDF/ISDOC & tests
 │   └── styles/                # Design tokens, 6 palettes, Liquid Glass & Skeuo CSS
 ├── supabase/
-│   ├── migrations/            # 95 SQL migrations & RLS policies
+│   ├── migrations/            # 97 SQL migrations & RLS policies
 │   ├── functions/             # Deno Edge Functions (fio-import, receipt-scan, ...)
 │   └── tests/                 # Structural & pg-based database gates
 ├── scripts/                   # Build/test helpers, contrast matrix & scan validation
