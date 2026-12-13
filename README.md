@@ -173,7 +173,7 @@ Edge functions in `supabase/functions/`:
 - `morning-brief` - Scheduled Web Push morning briefing
 - `li-discovery` / `lovec-hunt` - Frozen/optional lead discovery backend functions
 
-`morning-brief`, `fio-import` and `receipt-scan` deploy from `main` through the `deploy-functions` job in `.github/workflows/ci.yml`, after tests and build pass. The repository secret `SUPABASE_ACCESS_TOKEN` must carry `edge_functions_write` for the production project, otherwise the job stops before uploading anything.
+`morning-brief` and `fio-import` deploy from `main` through the `deploy-functions` job in `.github/workflows/ci.yml`, after tests and build pass. The repository secret `SUPABASE_ACCESS_TOKEN` must carry `edge_functions_write` for the production project, otherwise the job stops before uploading anything. `receipt-scan` stays out of the automatic deploy until its configuration is scoped per workspace; until then the client uses the browser-direct path with the user's own key.
 
 ---
 
