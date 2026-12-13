@@ -770,6 +770,30 @@ test("export/import vault priloh round-trip: blob prezije jako base64", async ()
   assert.equal(text, obsah, "obsah blobu je identicky");
 });
 
+test("zaloha odlisuje nedostupnou databazi od prazdneho trezoru", async () => {
+  const unavailable = { open() { throw new Error("blocked"); } };
+  const result = await exportVaultAttachments({ idbFactory: unavailable, memoryStore: new Map() });
+  assert.equal(result.errors.length, 1);
+  const empty = await exportVaultAttachments({ idbFactory: createFakeVaultIDB(), memoryStore: new Map() });
+  assert.deepEqual(empty.errors, []);
+});
+
+test("obnoveni stejneho id v jinem prostoru neprepise puvodni prilohu", async () => {
+  const entry = { id: "doc", entityType: "job", entityId: "j", dataBase64: "QUJD" };
+  for (const idbFactory of [createFakeVaultIDB(), null]) {
+    const opts = { idbFactory, memoryStore: new Map(), userId: "first" };
+    await importVaultAttachments([entry], opts);
+    const changed = { ...entry, dataBase64: "REVG" };
+    const other = await importVaultAttachments([changed], { ...opts, userId: "other" });
+    assert.equal(other.imported, 0);
+    assert.equal(other.errors.length, 1);
+    assert.equal(await (await getAttachment(entry.id, opts)).blob.text(), "ABC");
+    const same = await importVaultAttachments([changed], opts);
+    assert.equal(same.imported, 1);
+    assert.equal(await (await getAttachment(entry.id, opts)).blob.text(), "DEF");
+  }
+});
+
 test("importVaultAttachments: vadne polozky se preskoci, validni projdou", async () => {
   const fakeIdb = createFakeVaultIDB();
   const vysledek = await importVaultAttachments(

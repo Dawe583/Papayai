@@ -471,7 +471,7 @@ export async function clearVaultAttachments(options = {}) {
 
 /* Vsechny prilohy v aktualnim account scope - potreba pro cleanup a
    diagnostiku. Slouci IndexedDB i memory fallback, IDB ma prednost. */
-export async function listAllAttachments(options = {}) {
+export async function listAllAttachments(options = {}, readErrors = null) {
   const { idbFactory, memoryStore, accountScope } = resolveOptions(options);
   const memRows = Array.from(memoryStore.values()).filter(
     (row) => row && row.accountScope === accountScope
@@ -479,6 +479,7 @@ export async function listAllAttachments(options = {}) {
 
   const db = await openVaultDB(idbFactory);
   if (!db) {
+    if (idbFactory) readErrors?.push({ message: "Vault unavailable" });
     return sortAttachmentsDesc(memRows);
   }
 
@@ -488,6 +489,7 @@ export async function listAllAttachments(options = {}) {
       if (done) return;
       done = true;
       closeVaultDB(db);
+      if (!rows) readErrors?.push({ message: "Vault read failed" });
       resolve(Array.isArray(rows) ? rows : []);
     };
     try {
@@ -495,18 +497,18 @@ export async function listAllAttachments(options = {}) {
       const store = tx.objectStore(VAULT_STORE);
       const req = typeof store.getAll === "function" ? store.getAll() : null;
       if (!req) {
-        finish([]);
+        finish(null);
         return;
       }
       req.onsuccess = () => {
         const res = Array.isArray(req.result) ? req.result : [];
         finish(res.filter((row) => row && row.accountScope === accountScope));
       };
-      req.onerror = () => finish([]);
-      tx.onabort = () => finish([]);
-      tx.onerror = () => finish([]);
+      req.onerror = () => finish(null);
+      tx.onabort = () => finish(null);
+      tx.onerror = () => finish(null);
     } catch {
-      finish([]);
+      finish(null);
     }
   });
 
@@ -595,9 +597,9 @@ async function blobToBase64(blob) {
    zaznamu {id, entityType, entityId, name, mime, size, createdAt, dataBase64}.
    Prilohy bez citelneho blobu se preskakuji do errors, export nezhavaruje. */
 export async function exportVaultAttachments(options = {}) {
-  const rows = await listAllAttachments(options);
   const attachments = [];
   const errors = [];
+  const rows = await listAllAttachments(options, errors);
   let totalBytes = 0;
   for (const row of rows) {
     try {
@@ -635,13 +637,23 @@ async function putRawAttachment(db, item) {
     try {
       const tx = db.transaction(VAULT_STORE, "readwrite");
       const store = tx.objectStore(VAULT_STORE);
-      const req = store.put(item);
-      if ("oncomplete" in tx) {
-        tx.oncomplete = () => finish(true);
-      } else {
-        req.onsuccess = () => finish(true);
-      }
-      req.onerror = () => finish(false);
+      /* Kontrola vlastnika a zapis musi byt v jedne transakci. */
+      const read = store.get(item.id);
+      read.onerror = () => finish(false);
+      read.onsuccess = () => {
+        if (read.result && read.result.accountScope !== item.accountScope) {
+          finish(false);
+          return;
+        }
+        try {
+          const put = store.put(item);
+          put.onerror = () => finish(false);
+          if ("oncomplete" in tx) tx.oncomplete = () => finish(true);
+          else put.onsuccess = () => finish(true);
+        } catch {
+          finish(false);
+        }
+      };
       tx.onabort = () => finish(false);
       tx.onerror = () => finish(false);
     } catch {
@@ -652,12 +664,13 @@ async function putRawAttachment(db, item) {
 
 /* Import serializovanych priloh z backupu. Zapisuje primo (zachova id a
    createdAt); scope se prevezme z options/accountScope importere - priloha
-   patri tomu, kdo zalohu obnovuje. Vrati {imported, skipped, errors}. */
+   patri tomu, kdo zalohu obnovuje. memoryOnly znamena netrvaly zapis. */
 export async function importVaultAttachments(entries, options = {}) {
   const result = { imported: 0, skipped: 0, errors: [] };
   if (!Array.isArray(entries)) return result;
   const { idbFactory, memoryStore, accountScope } = resolveOptions(options);
   const db = await openVaultDB(idbFactory);
+  result.memoryOnly = !db;
   try {
     for (const entry of entries) {
       if (!entry || typeof entry.id !== "string" || typeof entry.dataBase64 !== "string") {
@@ -666,6 +679,10 @@ export async function importVaultAttachments(entries, options = {}) {
       }
       try {
         const bytes = base64ToBytes(entry.dataBase64);
+        if (!bytes.length || bytes.length > MAX_ATTACHMENT_BYTES) {
+          result.errors.push({ id: entry.id, message: "Invalid attachment size" });
+          continue;
+        }
         const blob = new Blob([bytes], { type: cleanStr(entry.mime) || "application/octet-stream" });
         const item = {
           id: entry.id,
@@ -675,11 +692,16 @@ export async function importVaultAttachments(entries, options = {}) {
           entityId: cleanStr(entry.entityId),
           name: cleanStr(entry.name) || "attachment",
           mime: cleanStr(entry.mime) || "application/octet-stream",
-          size: Number(entry.size) || bytes.length,
+          size: bytes.length,
           createdAt: cleanStr(entry.createdAt) || new Date().toISOString(),
           blob,
         };
         if (!db) {
+          const existing = memoryStore.get(item.id);
+          if (existing && existing.accountScope !== accountScope) {
+            result.errors.push({ id: entry.id, message: "Attachment id already in use" });
+            continue;
+          }
           memoryVaultPut(memoryStore, item.id, item);
           result.imported += 1;
           continue;
