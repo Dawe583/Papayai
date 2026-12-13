@@ -116,18 +116,21 @@ export function suggestCategory(popis, payments = []) {
 }
 
 
-/* D-w16: danova uznatelnost nakladu. Reprezentace (obedy s klienty) bezne jen
-   50-70 % - zakon dan z prijmu reprezentaci jako naklad neuznava vubec, ale
-   interni pravidlo firem casto uctuje polovinu; orientacni 0.5. Osobni
-   spotreba 0 %. Software/hardware/doprava plne. Default 1.0. */
+/* D-w16: danova uznatelnost nakladu pro OSVC podle zakona c. 586/1992 Sb.
+   Reprezentace (pohosteni, zabava, darky pro klienty) je podle par. 25 odst. 1
+   pism. j) ZDP danove NEUZNATELNA CELA - drive tu bylo 0.5 podle "internich
+   pravidel firem", coz je pro danovou evidenci OSVC primo spatne a zpusobilo
+   by podceneni zakladu dane (audit 2026-12). Vlastni stravovani na sluzebnich
+   cestach se resi stravnym, ne uctenkami - kategorie meals tedy rovnez 0.
+   Osobni spotreba 0 %. Software/hardware/doprava plne. Default 1.0. */
 export const DEDUCTIBILITY_RULES = {
   software: 1.0,
   icloud: 1.0,
   hardware: 1.0,
   travel: 1.0,
   doprava: 1.0,
-  meals: 0.5,
-  reprezentace: 0.5,
+  meals: 0.0,
+  reprezentace: 0.0,
   personal: 0.0,
   osobni: 0.0,
   other: 1.0,

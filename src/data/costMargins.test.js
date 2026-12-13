@@ -83,9 +83,11 @@ test("deductibleExpenseAmount: software je plne uznatelny", () => {
   assert.equal(deductibleExpenseAmount(p), 1000);
 });
 
-test("deductibleExpenseAmount: reprezentace jen z poloviny", () => {
+test("deductibleExpenseAmount: reprezentace je danove neuznatelna cela (par. 25 odst. 1 pism. j) ZDP)", () => {
   const p = { castka: -1000, druh: "expense", data: { kategorie: "Meals" } };
-  assert.equal(deductibleExpenseAmount(p), 500);
+  assert.equal(deductibleExpenseAmount(p), 0);
+  const r = { castka: -1000, druh: "expense", data: { kategorie: "Reprezentace" } };
+  assert.equal(deductibleExpenseAmount(r), 0);
 });
 
 test("deductibleExpenseAmount: osobni spotreba neni uznatelna", () => {
@@ -104,11 +106,11 @@ test("deductibleExpenseSummary: agregace total vs deductible a rozpad", () => {
   ];
   const s = deductibleExpenseSummary(payments);
   assert.equal(s.totalExpenses, 6000);
-  assert.equal(s.deductibleExpenses, 2000, "1000 + 1000 (pulka z 2000)");
-  assert.equal(s.nonDeductible, 4000);
-  assert.equal(Math.round(s.deductiblePct * 10) / 10, 33.3);
+  assert.equal(s.deductibleExpenses, 1000, "jen software - meals jsou neuznatelne");
+  assert.equal(s.nonDeductible, 5000);
+  assert.equal(Math.round(s.deductiblePct * 10) / 10, 16.7);
   const meals = s.byCategory.find((r) => r.category === "Meals");
   assert.equal(meals.total, 2000);
-  assert.equal(meals.deductible, 1000);
+  assert.equal(meals.deductible, 0);
   assert.equal(s.byCategory.some((r) => r.category === "smazano"), false);
 });
