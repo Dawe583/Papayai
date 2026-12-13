@@ -6,24 +6,8 @@ import { deductibleExpenseAmount, DEDUCTIBILITY_RULES } from "./costMargins.js";
 import { localDate } from "./records.js";
 import { depreciationForYear } from "./assets.js";
 
-function num(v) {
-  const n = Number(v);
-  return Number.isFinite(n) ? n : 0;
-}
-
-function isExpense(row) {
-  const typ = String(
-    (row && (row.druh || row.typ || row.type)) || (row && row.data && row.data.typ) || ""
-  ).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
-  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
-  return num(row && row.castka) < 0;
-}
-
-function czkOf(row) {
-  if (row && row.data && typeof row.data.castkaCzk === "number") return row.data.castkaCzk;
-  return Math.abs(num(row && row.castka));
-}
+import { jeVydaj } from "./financeCore.js";
+import { paymentAmountCzk } from "./invoiceCurrency.js";
 
 function ratioOf(cat) {
   const key = String(cat || "").trim().toLowerCase();
@@ -36,7 +20,7 @@ function round(v) {
 }
 
 function datumOf(p) {
-  const raw = (p.data && (p.data.zaplaceno || p.data.datum)) || p.zaplaceno || p.datum || "";
+  const raw = p.zaplaceno || p.data?.zaplaceno || p.datum || p.date || p.data?.datum || p.data?.date || "";
   return String(raw).slice(0, 10);
 }
 
@@ -56,11 +40,12 @@ export function deductibleAnnualReport(payments, options) {
   let totalDeductible = 0;
 
   for (const p of list) {
-    if (!p || p.smazano || !isExpense(p)) continue;
+    if (!p || p.smazano || !jeVydaj(p)) continue;
     const datum = datumOf(p);
     if (!datum.startsWith(prefix)) continue;
     const cat = String((p.data && p.data.kategorie) || p.kategorie || "Uncategorized");
-    const gross = czkOf(p);
+    const gross = paymentAmountCzk(p);
+    if (gross === null) continue;
     const deductible = deductibleExpenseAmount(p);
     const nonDed = round(Math.max(0, gross - deductible));
     totalGross += gross;

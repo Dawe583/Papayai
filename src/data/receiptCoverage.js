@@ -4,7 +4,8 @@
    nad platebnimi daty a indexem priloh - sama nic nenacita, jen agreguje.
    ASCII-only komentare, UI texty zustavaji v pohledu. */
 
-import { amountInCzk } from "./invoiceCurrency.js";
+import { paymentAmountCzk } from "./invoiceCurrency.js";
+import { jeVydaj } from "./financeCore.js";
 
 /* Vychozi hranice pro "velky" vydaj: u maleho doklad muze chybet (blocek
    pod 500 Kc se ztrati), u velkeho ne - kontrola se pta prave na ne. */
@@ -22,18 +23,6 @@ function pole(rad, ...names) {
     if (rad[name] != null && rad[name] !== "") return rad[name];
   }
   return "";
-}
-
-function castka(rad) {
-  const n = Number(pole(rad, "castka", "amount"));
-  return Number.isFinite(n) ? n : 0;
-}
-
-function jeVydaj(rad) {
-  const typ = text(pole(rad, "druh", "typ", "type", "kind")).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
-  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
-  return castka(rad) < 0;
 }
 
 function datumPlatby(rad) {
@@ -91,10 +80,8 @@ export function receiptCoverageAudit(payments = [], attachmentsIndex = {}, optio
     if (!jeVydaj(p)) continue;
     const datum = datumPlatby(p);
     if (datum.slice(0, 4) !== year) continue;
-    const converted = amountInCzk(p);
-    if (converted === null) continue;
-    const abs = Math.abs(converted);
-    if (abs < 0.009) continue;
+    const abs = paymentAmountCzk(p);
+    if (abs === null || abs < 0.009) continue;
 
     const key = "payment:" + text(p.id);
     const hasReceipt = Boolean(text(p.id)) && indexHas(attachmentsIndex, key);

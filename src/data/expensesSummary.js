@@ -5,7 +5,7 @@
 
 import { jeVydaj } from "./financeCore.js";
 import { deductibleExpenseAmount } from "./costMargins.js";
-import { amountInCzk } from "./invoiceCurrency.js";
+import { paymentAmountCzk } from "./invoiceCurrency.js";
 import { localDate } from "./records.js";
 
 function round2(value) {
@@ -41,25 +41,6 @@ function popisPlatby(payment) {
   const raw = pole(payment, "popis", "nazev", "name", "poznamka", "note");
   const clean = String(raw || "").trim();
   return clean || "Expense";
-}
-
-/* Castka vydaje v CZK pres amountInCzk s fallbackem na Math.abs(castka) pro CZK. */
-function expenseAmountCzk(payment) {
-  const converted = amountInCzk(payment);
-  if (converted !== null) {
-    return round2(Math.abs(converted));
-  }
-  const data = payment && payment.data && typeof payment.data === "object" ? payment.data : {};
-  const rawCurrency = data.mena ?? (payment && payment.mena);
-  const currency = rawCurrency == null ? "CZK" : String(rawCurrency).trim().toUpperCase();
-  if (currency && currency !== "CZK") {
-    if (typeof data.castkaCzk === "number" && Number.isFinite(data.castkaCzk)) {
-      return round2(Math.abs(data.castkaCzk));
-    }
-    return 0;
-  }
-  const raw = Number(payment && (payment.castka ?? payment.amount));
-  return Number.isFinite(raw) ? round2(Math.abs(raw)) : 0;
 }
 
 /* Index priloh podle entityId pro entityType === "payment". */
@@ -104,14 +85,8 @@ export function summarizeExpenses(payments, attachments, options = {}) {
     const date = datumPlatby(p);
     if (!date.startsWith(yearPrefix)) continue;
 
-    const czk = expenseAmountCzk(p);
-    const dataObj = p.data && typeof p.data === "object" ? p.data : {};
-    const deductible = deductibleExpenseAmount({
-      ...p,
-      type: "expense",
-      castka: czk,
-      data: { ...dataObj, castkaCzk: czk },
-    });
+    const czk = round2(paymentAmountCzk(p) ?? 0);
+    const deductible = deductibleExpenseAmount(p);
     const category = kategoriePlatby(p);
     const paymentId = p.id != null ? String(p.id).trim() : "";
     const matched = paymentId ? (attByPaymentId.get(paymentId) || []) : [];

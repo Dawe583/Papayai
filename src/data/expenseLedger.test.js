@@ -38,6 +38,19 @@ test("expenseRows: vybere jen vydaje, normalizuje a radi od nejnovejsiho", () =>
   assert.equal(typeof rows[0].deductibleCzk, "number");
 });
 
+test("vydaje v cizi mene: zaporny zamceny ekvivalent, jen kurz a neznamy kurz", () => {
+  const rows = expenseRows([
+    platba({ id: "locked", castka: -10, data: { mena: "EUR", castkaCzk: -250, kategorie: "software" } }),
+    platba({ id: "rate", castka: 4, direction: "debit", data: { mena: "EUR", kurzCzk: 25, kategorie: "software" } }),
+    platba({ id: "unknown", castka: -500, mena: "USD" }),
+  ]);
+  assert.equal(rows.find((r) => r.id === "unknown").amountCzk, null);
+  const kpi = expenseKpis(rows, "2026-03-16");
+  assert.equal(kpi.yearTotal, 350);
+  assert.equal(kpi.deductibleYear, 350);
+  assert.equal(groupExpensesByMonth(rows)[0].total, 350);
+});
+
 test("expenseRows: uncategorized fallback a datum z data položky", () => {
   const rows = expenseRows([
     platba({ id: "x", zaplaceno: "", data: { typ: "expense", zaplaceno: "2026-05-01" } }),

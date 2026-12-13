@@ -33,6 +33,7 @@ import {
   validateDeadline,
 } from "../data/records";
 import { checklistStats, finalInvoiceStatus, jobDepositCoverage, jobDepositInvoice, jobFinalInvoice, jobFinancials } from "../data/finance";
+import { jeVydaj } from "../data/financeCore";
 import { completionForecast } from "../data/completionForecast.js";
 import {
   removeSession,
@@ -90,15 +91,6 @@ function isInvoicePaid(inv) {
   return Boolean(inv && inv.zaplaceno);
 }
 
-function isExpensePayment(p) {
-  const kind = text(
-    (p && (p.druh || (p.data && p.data.typ) || p.typ || p.type || p.kind)) || ""
-  ).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(kind)) return true;
-  if (["income", "in", "prijem", "credit"].includes(kind)) return false;
-  return safeAmount(p) < 0;
-}
-
 function invoiceLabel(inv) {
   const num = text(inv && (inv.cislo || inv.number)).trim();
   const desc = text(
@@ -150,7 +142,7 @@ function computeJobFinancials(job, invoices, payments) {
 
   let unlinkedIncomePayments = 0;
   for (const p of jobPayments) {
-    if (isExpensePayment(p)) continue;
+    if (jeVydaj(p)) continue;
     const linkedById = p.data && p.data.faktura && paidInvoiceIds.has(p.data.faktura);
     const linkedByNum = p.cislo && paidInvoiceNumbers.has(String(p.cislo));
     if (linkedById || linkedByNum) continue;
@@ -1522,7 +1514,7 @@ export default function JobInspector({
                   );
                 })}
                 {jobPayments.map((p) => {
-                  const expense = isExpensePayment(p);
+                  const expense = jeVydaj(p);
                   const paidAt = daySlice(p.zaplaceno || p.datum || p.date);
                   return (
                     <div className="inspector-list-row inspector-list-row--padded" key={"pay-" + p.id}>

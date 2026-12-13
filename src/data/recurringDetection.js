@@ -2,6 +2,7 @@
    iCloud ci coworking mesicne, ale nema je zadane jako subscriptions -
    cash forecast je pak nevidina. Cista funkce grupuje vydaje podle
    normalizovaneho popisu a odhaduje frekvenci z intervalu. */
+import { jeVydaj } from "./financeCore.js";
 
 function normalizedPopis(popis) {
   return String(popis || "")
@@ -11,15 +12,6 @@ function normalizedPopis(popis) {
     .replace(/[\s\-#_:]*\d+[\s\-#_:]*$/, "")
     .replace(/\s+/g, " ")
     .trim();
-}
-
-function jeVydajovaPlatba(p) {
-  if (!p || p.smazano) return false;
-  /* Fallback top-level druh: starsi/importovana data nemusi mit data envelope. */
-  const typ = String((p.data && p.data.typ) || p.druh || "").toLowerCase();
-  if (typ === "expense") return true;
-  if (typ === "income") return false;
-  return Number(p.castka) < 0;
 }
 
 function mesicKlice(datum) {
@@ -60,7 +52,7 @@ export function detectRecurringExpenses(payments, existingSubscriptions, options
 
   const skupiny = new Map();
   for (const p of list) {
-    if (!jeVydajovaPlatba(p)) continue;
+    if (!p || p.smazano || !jeVydaj(p)) continue;
     const popis = normalizedPopis((p.data && p.data.popis) || p.popis || "");
     if (!popis) continue;
     const castka = Math.abs(Number(p.castka));

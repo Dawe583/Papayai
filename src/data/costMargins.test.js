@@ -23,6 +23,16 @@ test("jobMarginDetail: marginPerHour z job.data.hours", () => {
   assert.equal(jobMarginDetail({ id: "empty" }, PAYMENTS), null);
 });
 
+test("importovany zaporny ekvivalent vydaje snizuje marzi", () => {
+  const job = { id: "j", klient: "k" };
+  const payments = [
+    { zakazka: "j", amount: 1000, direction: "credit" },
+    { zakazka: "j", castka: 10, direction: "debit", data: { mena: "EUR", castkaCzk: -250 } },
+  ];
+  assert.equal(jobMarginDetail(job, payments).margin, 750);
+  assert.equal(clientMargins([{ id: "k" }], [job], payments)[0].margin, 750);
+});
+
 
 test("clientMargins: agregace marginu per klient pres zakazky, serazeno", () => {
   const jobs = [

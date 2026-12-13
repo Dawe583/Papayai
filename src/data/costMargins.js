@@ -1,24 +1,12 @@
 /* D110 B7 - naklady a marze zakazek. Platby spojene se zakazkou
    (payment.zakazka) rozdelene na prijmy a naklady, marze a efektivni marze
    v % nebo vuci hodinove praci. Cista domena - zadny zapis ani sync. */
+import { jeVydaj } from "./financeCore.js";
+import { paymentAmountCzk } from "./invoiceCurrency.js";
 
 function num(v) {
   const n = Number(v);
   return Number.isFinite(n) ? n : 0;
-}
-
-function isExpense(row) {
-  const typ = String(
-    (row && (row.druh || row.typ || row.type)) || (row && row.data && row.data.typ) || ""
-  ).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
-  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
-  return num(row && row.castka) < 0;
-}
-
-function czkOf(row) {
-  if (row && row.data && typeof row.data.castkaCzk === "number") return row.data.castkaCzk;
-  return Math.abs(num(row && row.castka));
 }
 
 /* Marze jedne zakazky vcetne hodinove prace. Vraci null, kdyz zakazka nema
@@ -31,8 +19,10 @@ export function jobMarginDetail(job, payments) {
   let income = 0;
   let costs = 0;
   for (const p of list) {
-    if (isExpense(p)) costs += czkOf(p);
-    else income += czkOf(p);
+    const amount = paymentAmountCzk(p);
+    if (amount === null) continue;
+    if (jeVydaj(p)) costs += amount;
+    else income += amount;
   }
   const hours = num(job.data && job.data.hours);
   if (income === 0 && costs === 0 && hours === 0) return null;
@@ -54,7 +44,7 @@ export function clientMargins(clients, jobs, payments) {
   const jobList = Array.isArray(jobs) ? jobs : [];
   const jobClient = new Map();
   for (const j of jobList) {
-    if (!j || !j.id) continue;
+    if (!j || j.smazano || !j.id) continue;
     if (j.klient) jobClient.set(String(j.id), String(j.klient));
   }
   const buckets = new Map();
@@ -62,9 +52,11 @@ export function clientMargins(clients, jobs, payments) {
     if (!p || p.smazano) continue;
     const clientId = jobClient.get(String(p.zakazka));
     if (!clientId) continue;
+    const amount = paymentAmountCzk(p);
+    if (amount === null) continue;
     const bucket = buckets.get(clientId) || { income: 0, costs: 0 };
-    if (isExpense(p)) bucket.costs += czkOf(p);
-    else bucket.income += czkOf(p);
+    if (jeVydaj(p)) bucket.costs += amount;
+    else bucket.income += amount;
     buckets.set(clientId, bucket);
   }
   const rows = [];
@@ -146,9 +138,9 @@ function deductibilityRatio(kategorie) {
 /* Uznatelna cast jednoho vydaje: castka * ratio dle kategorie. Prijmy = 0. */
 export function deductibleExpenseAmount(payment) {
   if (!payment || payment.smazano) return 0;
-  if (!isExpense(payment)) return 0;
+  if (!jeVydaj(payment)) return 0;
   const cat = (payment.data && payment.data.kategorie) || payment.kategorie || "";
-  const amount = czkOf(payment) * deductibilityRatio(cat);
+  const amount = (paymentAmountCzk(payment) ?? 0) * deductibilityRatio(cat);
   return Math.round(amount * 100) / 100;
 }
 
@@ -160,9 +152,10 @@ export function deductibleExpenseSummary(payments, options) {
   let total = 0;
   let deductible = 0;
   for (const p of list) {
-    if (!p || p.smazano || !isExpense(p)) continue;
+    if (!p || p.smazano || !jeVydaj(p)) continue;
     const cat = String((p.data && p.data.kategorie) || p.kategorie || "Uncategorized");
-    const amount = czkOf(p);
+    const amount = paymentAmountCzk(p);
+    if (amount === null) continue;
     const ded = Math.round(amount * deductibilityRatio(cat) * 100) / 100;
     total += amount;
     deductible += ded;

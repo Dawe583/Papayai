@@ -3,6 +3,8 @@
    collapse whitespace, strip trailing tokeny ktere jsou ciste cisla nebo
    alfanumericke kody s cislici delky 4+ (faktura-id, objednavka) - ale jen
    pokud po strip zbyde aspon jeden token ("12345" zustane "12345"). */
+import { jeVydaj } from "./financeCore.js";
+import { paymentAmountCzk } from "./invoiceCurrency.js";
 
 function isNumericToken(token) {
   return /^\d+$/.test(token);
@@ -23,14 +25,6 @@ export function normalizeVendorName(input) {
     else break;
   }
   return tokens.join(" ");
-}
-
-function jeVydajZaznam(p) {
-  const env = (p && p.data) || p || {};
-  const typ = String(env.typ ?? p.druh ?? env.druh ?? env.type ?? env.kind ?? "").toLowerCase();
-  if (typ === "expense" || typ === "vydaj" || typ === "cost") return true;
-  if (typ === "income" || typ === "prijem") return false;
-  return Number(p.castka ?? env.castka) < 0;
 }
 
 function mesicKey(datum) {
@@ -55,15 +49,14 @@ export function vendorSpendAnalysis(payments, options = {}) {
   const byVendor = new Map();
   for (const p of payments) {
     if (!p || p.smazano) continue;
-    if (!jeVydajZaznam(p)) continue;
+    if (!jeVydaj(p)) continue;
     const env = p.data || {};
     const datum = String(p.datum || env.datum || p.zaplaceno || env.zaplaceno || "").slice(0, 10);
     if (!datum) continue;
     const dateObj = new Date(datum + "T12:00:00");
     if (!Number.isFinite(dateObj.getTime())) continue;
-    const castkaRaw = Number(env.castkaCzk ?? p.castka ?? env.castka) || 0;
-    const castka = Math.abs(castkaRaw);
-    if (castka <= 0) continue;
+    const castka = paymentAmountCzk(p);
+    if (castka === null || castka <= 0) continue;
     const popis = String(p.popis ?? env.popis ?? env.description ?? "");
     const vendor = normalizeVendorName(popis) || "other";
     if (!byVendor.has(vendor)) byVendor.set(vendor, { current: [], previous: [] });

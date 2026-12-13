@@ -6,6 +6,8 @@
    (jen prepsane kategorie) do per-user localStorage a pri cteni se
    merguji s defaulty. */
 import { scopedStorage } from "./storageScope.js";
+import { jeVydaj } from "./financeCore.js";
+import { paymentAmountCzk } from "./invoiceCurrency.js";
 
 /* Per-user storage klic pro sparse prepisy rozpoctu a udalost zmeny,
    na kterou reaguje nastaveni i wiring v Insights. */
@@ -31,20 +33,6 @@ function num(v) {
   return Number.isFinite(n) ? n : 0;
 }
 
-function isExpense(row) {
-  const typ = String(
-    (row && (row.druh || row.typ || row.type)) || (row && row.data && row.data.typ) || ""
-  ).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
-  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
-  return num(row && row.castka) < 0;
-}
-
-function czkOf(row) {
-  if (row && row.data && typeof row.data.castkaCzk === "number") return row.data.castkaCzk;
-  return Math.abs(num(row && row.castka));
-}
-
 /* Kategorie z obalky record.data s fallbackem na legacy top-level,
    normalizovana malymi pismeny proti klicum rozpoctu. */
 function categoryOf(row) {
@@ -53,8 +41,8 @@ function categoryOf(row) {
 }
 
 function dateOf(row) {
-  const v = row.date || row.datum || row.zaplaceno || row.paidAt ||
-    (row && row.data && (row.data.date || row.data.datum));
+  const v = row.zaplaceno || row.data?.zaplaceno || row.datum || row.date || row.paidAt ||
+    row.data?.datum || row.data?.date;
   return v ? String(v).slice(0, 10) : "";
 }
 
@@ -75,10 +63,11 @@ export function budgetStatus(payments, options) {
   const spent = new Map();
   for (const p of Array.isArray(payments) ? payments : []) {
     if (!p || p.smazano) continue;
-    if (!isExpense(p)) continue;
+    if (!jeVydaj(p)) continue;
     if (dateOf(p).slice(0, 7) !== month) continue;
     const cat = categoryOf(p);
-    spent.set(cat, (spent.get(cat) || 0) + czkOf(p));
+    const amount = paymentAmountCzk(p);
+    if (amount !== null) spent.set(cat, (spent.get(cat) || 0) + amount);
   }
 
   const byCategory = {};

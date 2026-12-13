@@ -81,6 +81,14 @@ test("vendorSpendAnalysis: envelope fallback data.popis a data.castkaCzk", () =>
   assert.equal(out.totalSpend, 1200);
 });
 
+test("vendorSpendAnalysis neoznaci nominal cizi meny za koruny", () => {
+  const payments = [
+    { druh: "expense", datum: "2026-10-01", data: { popis: "Adobe", castka: 20, mena: "EUR", kurzCzk: 25 } },
+    { druh: "expense", datum: "2026-10-01", castka: 20, data: { popis: "Adobe", mena: "USD" } },
+  ];
+  assert.equal(vendorSpendAnalysis(payments, { now: NOW }).totalSpend, 500);
+});
+
 test("vendorSpendAnalysis: platby starsi 12 mesicu se nepocitaji do totalu", () => {
   const payments = [
     expense("old", -5000, "Adobe", "2024-06-01"),

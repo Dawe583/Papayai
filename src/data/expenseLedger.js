@@ -5,7 +5,7 @@
 
 import { jeVydaj } from "./financeCore.js";
 import { deductibleExpenseAmount } from "./costMargins.js";
-import { amountInCzk } from "./invoiceCurrency.js";
+import { paymentAmountCzk } from "./invoiceCurrency.js";
 
 function text(value) {
   return value == null ? "" : String(value).trim();
@@ -33,13 +33,12 @@ export function expenseRows(payments) {
   for (const p of list) {
     if (!p || p.smazano || !jeVydaj(p)) continue;
     const date = text(pole(p, "zaplaceno", "datum", "date", "paidAt", "vystaveno")).slice(0, 10);
-    const amountCzk = amountInCzk(p);
     rows.push({
       id: p.id,
       date,
       description: text(pole(p, "popis", "description", "label")) || "Expense",
       category: text(pole(p, "kategorie", "category")) || "Uncategorized",
-      amountCzk: amountCzk == null ? Math.abs(Number(p.castka) || 0) : Math.abs(amountCzk),
+      amountCzk: paymentAmountCzk(p),
       deductibleCzk: deductibleExpenseAmount(p),
       jobId: text(pole(p, "zakazka", "job", "jobId")) || null,
       invoiceRef: text(pole(p, "cislo", "invoice")) || null,
@@ -62,7 +61,7 @@ export function expenseKpis(rows, todayStr) {
   let deductibleYear = 0;
   const byCat = new Map();
   for (const row of list) {
-    if (!row.date || !year || row.date.slice(0, 4) !== year) continue;
+    if (row.amountCzk === null || !row.date || !year || row.date.slice(0, 4) !== year) continue;
     yearTotal += row.amountCzk;
     deductibleYear += row.deductibleCzk;
     if (row.date.slice(0, 7) === month) monthTotal += row.amountCzk;
@@ -87,6 +86,7 @@ export function expenseCategoryBreakdown(rows) {
   const buckets = new Map();
   let grand = 0;
   for (const row of list) {
+    if (row.amountCzk === null) continue;
     const bucket = buckets.get(row.category) || { total: 0, count: 0 };
     bucket.total += row.amountCzk;
     bucket.count += 1;
@@ -138,6 +138,6 @@ export function groupExpensesByMonth(rows) {
     .map(([month, groupRows]) => ({
       month,
       rows: groupRows,
-      total: round2(groupRows.reduce((sum, r) => sum + r.amountCzk, 0)),
+      total: round2(groupRows.reduce((sum, r) => sum + (r.amountCzk ?? 0), 0)),
     }));
 }
