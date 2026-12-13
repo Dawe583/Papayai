@@ -89,6 +89,23 @@ test("computeUnifiedNetWorth: subtracts confirmed partial payments from open for
   assert.equal(result.openReceivables, 1500);
 });
 
+test("pohledavky: vratka zvysi zbytek, dobropis ho snizi a neni dalsi pohledavka", () => {
+  const result = computeUnifiedNetWorth({
+    invoices: [
+      { id: "i", cislo: "FA1", castka: 100, data: { mena: "EUR", kurzCzk: 25 } },
+      { id: "cn", castka: -10, data: { creditNoteFor: "i", mena: "EUR", kurzCzk: 25 } },
+      { id: "done", castka: 500 },
+    ],
+    payments: [
+      { castka: 60, data: { importReference: "FA1", mena: "EUR" } },
+      { castka: 250, direction: "debit", data: { faktura: "i" } },
+      { castka: 500, data: { faktura: "done" } },
+    ],
+  });
+  assert.equal(result.unpaidInvoiceCount, 1);
+  assert.equal(result.openReceivables, 1000);
+});
+
 test("computeUnifiedNetWorth: empty or missing inputs produce zeroes without NaN", () => {
   const empty = computeUnifiedNetWorth();
   assert.equal(empty.cash, 0);

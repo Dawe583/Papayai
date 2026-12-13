@@ -2,7 +2,8 @@
    Vsechna cisla vychazeji vyhradne ze skutecnych dat (store.data, portfolio,
    trzni ceny). Zadne vymyslene hodnoty, zadne zelene barvy, pouze ASCII. */
 
-import { amountInCzk, outstandingInvoiceInCzk } from "./invoiceCurrency.js";
+import { isCreditNote, outstandingInvoiceInCzk, paymentAmountCzk } from "./invoiceCurrency.js";
+import { jeVydaj } from "./financeCore.js";
 
 const SHORT_MONTHS = [
   "Jan",
@@ -35,34 +36,15 @@ function text(hodnota) {
   return hodnota === null || hodnota === undefined ? "" : String(hodnota);
 }
 
-function castka(rad) {
-  const n = Number(pole(rad, "amount", "castka"));
-  return Number.isFinite(n) ? n : 0;
-}
-
 function datum(rad) {
-  const hodnota = pole(rad, "date", "datum", "zaplaceno", "vystaveno", "paidAt");
+  const hodnota = pole(rad, "zaplaceno", "datum", "date", "vystaveno", "paidAt");
   if (hodnota === null || hodnota === undefined || hodnota === "") return "";
   return String(hodnota).slice(0, 10);
 }
 
-function amountCzk(rad) {
-  const value = amountInCzk(rad);
-  return value === null ? null : value;
-}
-
-function jeVydaj(rad) {
-  const typ = text(
-    pole(rad, "type", "typ", "kind", "druh") || (rad && rad.data && rad.data.typ)
-  ).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
-  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
-  return castka(rad) < 0;
-}
-
 function jeZaplacenaFaktura(inv) {
   const status = text(pole(inv, "status", "stav")).toLowerCase();
-  if (status === "paid" || status === "zaplaceno") return true;
+  if (status === "paid" || status === "zaplaceno" || status === "zaplacena") return true;
   if (status === "unpaid" || status === "nezaplaceno") return false;
   return Boolean(pole(inv, "zaplaceno"));
 }
@@ -72,10 +54,8 @@ export function computeCashBalance(payments) {
   let balance = 0;
   for (const p of seznam(payments)) {
     if (!p || p.smazano) continue;
-    const converted = amountCzk(p);
-    if (converted === null) continue;
-    const n = Math.abs(converted);
-    if (!Number.isFinite(n) || n === 0) continue;
+    const n = paymentAmountCzk(p);
+    if (!n) continue;
     balance += jeVydaj(p) ? -n : n;
   }
   return balance;
@@ -150,10 +130,11 @@ export function computeUnifiedNetWorth({
   let unpaidInvoiceCount = 0;
   for (const inv of seznam(invoices)) {
     if (!inv || inv.smazano) continue;
-    if (jeZaplacenaFaktura(inv)) continue;
+    if (jeZaplacenaFaktura(inv) || isCreditNote(inv)) continue;
+    const converted = outstandingInvoiceInCzk(inv, payments, invoices);
+    if (converted !== null && converted <= 0) continue;
     unpaidInvoiceCount += 1;
-    const converted = outstandingInvoiceInCzk(inv, payments);
-    if (converted !== null && Number.isFinite(converted) && converted > 0) {
+    if (converted !== null) {
       openReceivables += converted;
     }
   }
@@ -266,10 +247,8 @@ export function computeMonthlyCashSeries(payments, months = 6, now = new Date())
     if (!p || p.smazano) continue;
     const mKey = datum(p).slice(0, 7);
     if (!byMonth.has(mKey)) continue;
-    const converted = amountCzk(p);
-    if (converted === null) continue;
-    const amt = Math.abs(converted);
-    if (!Number.isFinite(amt) || amt === 0) continue;
+    const amt = paymentAmountCzk(p);
+    if (!amt) continue;
     const bucket = byMonth.get(mKey);
     if (jeVydaj(p)) bucket.outflow += amt;
     else bucket.inflow += amt;
