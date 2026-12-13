@@ -3,7 +3,8 @@
 
 import { localDate } from "./records.js";
 import { money } from "./format.js";
-import { parseUtcDate, diffCalendarDays } from "./financeCore.js";
+import { parseUtcDate, diffCalendarDays, jeVydaj } from "./financeCore.js";
+import { paymentAmountCzk } from "./invoiceCurrency.js";
 import { financialIntegrityReport } from "./finance.js";
 import { unbilledJobsQueue } from "./timeBilling.js";
 import { vatRegistrationWatch } from "./vatSummary.js";
@@ -63,15 +64,6 @@ function finiteNum(val, fallback = 0) {
 
 function castka(rad) {
   return finiteNum(pole(rad, "castka", "amount"), 0);
-}
-
-function jeVydaj(rad) {
-  const typ = text(
-    pole(rad, "druh", "typ", "type", "kind") || (rad && rad.data && rad.data.typ)
-  ).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
-  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
-  return castka(rad) < 0;
 }
 
 function datumPlatby(rad) {
@@ -158,7 +150,8 @@ export function deriveRunwayBaseline(payments = [], todayArg = undefined) {
   const monthExpenses = new Map();
 
   for (const p of aktivni(payments)) {
-    const amt = Math.abs(castka(p));
+    const amt = paymentAmountCzk(p);
+    if (!amt) continue;
     const expense = jeVydaj(p);
     balance += expense ? -amt : amt;
 
@@ -648,8 +641,8 @@ export function buildAttentionFeed(input = {}, options = {}) {
       id: "backup-never",
       type: "backup_risk",
       severity: "high",
-      title: "No backup has ever been exported",
-      detail: "your data exists only in this browser - export a backup in Settings",
+      title: "No backup recorded on this device",
+      detail: "Export a copy of this workspace in Settings",
       date: todayStr,
       route: "settings",
     });

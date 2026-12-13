@@ -7,6 +7,7 @@ import { useMemo } from "react";
 import { Dialog, DialogContent, DialogTitle } from "./ui/Dialog";
 import { Landmark } from "lucide-react";
 import { money } from "../data/format";
+import { jeVydaj } from "../data/financeCore";
 
 function seznam(arr) {
   return Array.isArray(arr) ? arr : [];
@@ -19,14 +20,6 @@ function datumIso(value) {
 
 function datumPlatby(p) {
   return datumIso(p && (p.zaplaceno || p.datum || p.date || (p.data && p.data.datum)));
-}
-
-function jeVydaj(p) {
-  const data = p && typeof p.data === "object" && p.data ? p.data : {};
-  const typ = String(p && (p.druh || data.typ || data.type) || "").toLowerCase();
-  if (["vydaj", "expense", "out", "naklad", "debit"].includes(typ)) return true;
-  if (["prijem", "income", "in", "credit"].includes(typ)) return false;
-  return Number(p && p.castka) < 0;
 }
 
 /* Pohyb z bankovniho importu: Fio API nebo CSV import poznane podle
@@ -59,7 +52,7 @@ export default function StatementModal({ payments, invoices, onClose }) {
         popis: String(data.popis || p.popis || ""),
         counterparty: String(data.counterparty || ""),
         vs: String(data.vs || data.importReference || ""),
-        castka: Math.abs(Number(p.castka) || 0),
+        castka: Math.abs(Number(p.castka ?? p.amount) || 0),
         vydaj: jeVydaj(p),
         zdroj: data.importSource === "fio-api" ? "Fio" : "Import",
         fakturaCislo: matchedInvoiceNumber(p, invoicesById),

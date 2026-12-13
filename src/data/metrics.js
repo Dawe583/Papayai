@@ -3,7 +3,7 @@
    textech jsou vzdy ASCII (U+002D), zakazane znaky U+2010 az U+2015 a
    U+2212 se do souboru nedostanou. */
 
-import { amountInCzk } from "./invoiceCurrency.js";
+import { paymentAmountCzk } from "./invoiceCurrency.js";
 import { cisloFaze, jeVydaj } from "./financeCore.js";
 
 const FAZE_HANDOVER = 5; // predani dila, v UI "In delivery"
@@ -33,11 +33,6 @@ function pole(rad, ...klice) {
   return "";
 }
 
-function text(hodnota) {
-  return hodnota === null || hodnota === undefined ? "" : String(hodnota);
-}
-
-
 /* Datum z db je RRRR-MM-DD nebo ISO timestamp, klic mesice je prvnich 7 znaku. */
 function datum(rad) {
   const hodnota = pole(rad, "date", "datum", "zaplaceno", "vystaveno", "paidAt");
@@ -45,39 +40,13 @@ function datum(rad) {
   return String(hodnota).slice(0, 10);
 }
 
-function klicMesice(hodnota) {
-  return text(hodnota).slice(0, 7);
-}
-
-function mesicDnes() {
-  const n = new Date();
-  return String(n.getFullYear()) + "-" + String(n.getMonth() + 1).padStart(2, "0");
-}
-
-/* Prijem versus vydaj urci explicitni typ, jinak znamenko castky. */
-function castkaCzk(rad) {
-  return amountInCzk(rad);
-}
-
-/* Penizni tok z plateb: zustatek, prijem a vydaj v aktualnim mesici.
-   Identicky s vypoctem kpi v Cash.jsx, aby se cisla nikdy nerozlisila. */
-function penizniTok(payments) {
+function zustatek(payments) {
   let balance = 0;
-  let income = 0;
-  let expense = 0;
-  const mesic = mesicDnes();
   for (const p of payments) {
-    const converted = castkaCzk(p);
-    if (converted === null) continue;
-    const n = Math.abs(converted);
-    const vydaj = jeVydaj(p);
-    balance += vydaj ? -n : n;
-    if (klicMesice(datum(p)) === mesic) {
-      if (vydaj) expense += n;
-      else income += n;
-    }
+    const n = paymentAmountCzk(p);
+    if (n !== null) balance += jeVydaj(p) ? -n : n;
   }
-  return { balance, income, expense };
+  return balance;
 }
 
 /* Focus: podil dokoncenych zakazek a terminu na vsech zivych zaznamech.
@@ -122,14 +91,14 @@ export function strainScore(data, options = {}) {
   let income = 0;
   let expense = 0;
   for (const p of payments) {
-    const converted = castkaCzk(p);
+    const converted = paymentAmountCzk(p);
     if (converted === null) continue;
     const d = datum(p);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
     const msRow = Date.parse(d + "T00:00:00");
     if (!Number.isFinite(msRow) || msRow > msDne || msRow < msOknoStart) continue;
-    if (jeVydaj(p)) expense += Math.abs(converted);
-    else income += Math.abs(converted);
+    if (jeVydaj(p)) expense += converted;
+    else income += converted;
   }
   const total = income + expense;
   if (total <= 0) return null;
@@ -153,7 +122,7 @@ function mesicniVypal(payments, dnesOverride) {
   let total = 0;
   let nejstarsi = null;
   for (const p of payments) {
-    const converted = castkaCzk(p);
+    const converted = paymentAmountCzk(p);
     if (converted === null) continue;
     const d = datum(p);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
@@ -161,7 +130,7 @@ function mesicniVypal(payments, dnesOverride) {
     /* Vydaje pocitame jen uvnitr trailing okna - starsi jsou mimo aktualni
        burn rate a nafoukavaly by ho (2 roky historie vs clamp 90 dni). */
     const msRow = Date.parse(d + "T00:00:00");
-    if (jeVydaj(p) && Number.isFinite(msRow) && msRow >= msOknoStart) total += Math.abs(converted);
+    if (jeVydaj(p) && Number.isFinite(msRow) && msRow >= msOknoStart && msRow <= msDne) total += converted;
   }
   if (total <= 0 || !nejstarsi) return 0;
   const msStart = Date.parse(nejstarsi + "T00:00:00");
@@ -180,7 +149,7 @@ function mesicniVypal(payments, dnesOverride) {
    vraci null, vysledek je vzdy omezen na 100. */
 export function runwayScore(data, options = {}) {
   const payments = aktivni(data && data.payments);
-  const { balance } = penizniTok(payments);
+  const balance = zustatek(payments);
   const dnesOverride = typeof options.today === "string" && /^\d{4}-\d{2}-\d{2}$/.test(options.today)
     ? new Date(options.today + "T12:00:00")
     : null;

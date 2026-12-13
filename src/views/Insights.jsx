@@ -10,13 +10,13 @@ import { vendorSpendAnalysis } from "../data/vendorIntel.js";
 import { mrrAnalysis } from "../data/mrr.js";
 import { scopedStorage } from "../data/storageScope";
 import { deriveMetrics } from "../data/metrics";
-import { cisloFaze } from "../data/financeCore";
+import { cisloFaze, jeVydaj } from "../data/financeCore";
 import { TAX_RESERVE_MODES, agingExportCSV, cashConversionCycle, clientAgingAcceleration, financialIntegrityReport, clientsVelocityRanking, clientConcentrationRisk, clientYearlySummary, expenseBreakdown, invoiceAging, seasonalIncomeAnalysis, currencyExposureAnalysis, duplicateClientCandidates, clientOnboardingAudit, depositReconciliationReport, mergeClients, clientLinkCounts } from "../data/finance";
 import { downloadText } from "../data/export";
 import { numberingGaps } from "../data/invoiceNumbering";
 import { clientMargins, deductibleExpenseSummary } from "../data/costMargins";
 import { budgetStatus, readBudgets, BUDGETS_EVENT } from "../data/budgets";
-import { amountInCzk } from "../data/invoiceCurrency";
+import { paymentAmountCzk } from "../data/invoiceCurrency";
 import { jobsRoiSummary } from "../data/timeRoi";
 import { completionForecastReport } from "../data/completionForecast";
 import { phaseProfitAnalysis } from "../data/phaseProfit";
@@ -67,32 +67,9 @@ function pole(rad, ...klice) {
   return "";
 }
 
-function text(hodnota) {
-  return hodnota === null || hodnota === undefined ? "" : String(hodnota);
-}
-
-/* Castka v CZK pres dolozeny kurz - raw castka je v MENE zaznamu a secist
-   ji primo jako CZK by EUR/USD platby zhodnotilo na zlomek/z nasobek realne
-   hodnoty (issue #58). amountInCzk vraci null pro nedolozeny kurz - takovy
-   zaznam se konzervativne preskoci (stejne jako v Cash.jsx), protoze jeho
-   CZK hodnotu nelze poctive urcit. */
-function castka(rad) {
-  const converted = amountInCzk(rad);
-  /* amountInCzk zachovava znamenko - jeVydaj fallback cte castka(rad) < 0,
-     proto se znamenko NESMI zahodit. */
-  if (converted !== null) return converted;
-  /* Zaznamy bez menoveho kontextu (legacy lokalni data) ctou raw castku;
-     amountInCzk null znamena bud nepodlozenou cizi menu, nebo zcela
-     chybejici castku - rozlisime podle mena. */
-  const mena = rad && rad.data && rad.data.mena;
-  if (mena && String(mena).toUpperCase() !== "CZK") return 0;
-  const n = Number(pole(rad, "amount", "castka"));
-  return Number.isFinite(n) ? n : 0;
-}
-
 /* Datum z db je RRRR-MM-DD nebo ISO timestamp, prvych 10 znaku staci. */
 function datum(rad) {
-  const hodnota = pole(rad, "date", "datum", "zaplaceno", "vystaveno", "paidAt");
+  const hodnota = pole(rad, "zaplaceno", "datum", "date", "vystaveno", "paidAt");
   if (hodnota === null || hodnota === undefined || hodnota === "") return "";
   return String(hodnota).slice(0, 10);
 }
@@ -106,17 +83,9 @@ function datumVzniku(job) {
   return String(hodnota).slice(0, 10);
 }
 
-/* Prijem versus vydaj urci explicitni typ, jinak znamenko castky. */
-function jeVydaj(rad) {
-  const typ = text(pole(rad, "type", "typ", "kind")).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
-  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
-  return castka(rad) < 0;
-}
-
 /* Podepsana castka: prijem kladne, vydaj zaporne. */
 function podepsanaCastka(rad) {
-  const n = Math.abs(castka(rad));
+  const n = paymentAmountCzk(rad) ?? 0;
   return jeVydaj(rad) ? -n : n;
 }
 

@@ -21,6 +21,15 @@ test("PIPELINE_PHASE_WEIGHTS definuje presne pravdepodobnosti fazi 0 az 6", () =
   });
 });
 
+test("runway: importovane vydaje jsou v CZK, chybejici kurz nepredstira dalsi mesic", () => {
+  const payments = [
+    { amount: 5000, direction: "credit", date: "2026-03-01" },
+    { amount: 40, direction: "debit", date: "2026-03-12", data: { mena: "EUR", kurzCzk: 25 } },
+    { castka: -400, datum: "2026-02-12", mena: "USD" },
+  ];
+  assert.deepEqual(deriveRunwayBaseline(payments, "2026-03-13"), { startingCash: 4000, monthlyBurn: 1000 });
+});
+
 test("simulateRunwayScenarios: prazdny vstup vraci 12 mesicnich bodu pro kazdy scenar", () => {
   const res = simulateRunwayScenarios({ today: "2026-11-19" });
   assert.equal(res.months, 12);

@@ -175,6 +175,17 @@ test("buildMonthlyExecutiveReport: computes accurate monthly KPIs, pipeline, inv
   assert.equal(report.topClients[2].invoiced, 45000);
 });
 
+test("mesicni vykaz, klient a danova rezerva vychazeji ze stejne korunove platby", () => {
+  const payments = [
+    { klient: "a", castka: 100, zaplaceno: "2026-04-15", data: { mena: "EUR", castkaCzk: 2500 } },
+    { druh: "vydaj", castka: 20, zaplaceno: "2026-04-15", data: { mena: "USD", castkaCzk: -500 } },
+  ];
+  const report = buildMonthlyExecutiveReport({ data: { payments }, month: "2026-04", today: "2026-04-30", taxMode: "pct_20" });
+  assert.equal(report.topClients[0].paid, 2500);
+  assert.equal(report.netProfit, 2000);
+  assert.equal(report.taxReserve, 400);
+});
+
 test("buildMonthlyExecutiveReport: platba visici jen na fakture patri klientovi faktury", () => {
   const report = buildMonthlyExecutiveReport({
     data: {

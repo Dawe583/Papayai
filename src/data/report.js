@@ -3,11 +3,11 @@
    Komentare cesky bez diakritiky, pouze ASCII a zadne zakazane pomlcky. */
 
 import { invoiceAging, taxReserveSummary } from "./finance.js";
-import { amountInCzk } from "./invoiceCurrency.js";
+import { amountInCzk, paymentAmountCzk } from "./invoiceCurrency.js";
 import { money, percent } from "./format.js";
 import { localDate } from "./records.js";
 import { normalizeCompanyProfile } from "./companyProfile.js";
-import { jeKalendarniDatum, cisloFaze } from "./financeCore.js";
+import { jeKalendarniDatum, cisloFaze, jeVydaj } from "./financeCore.js";
 
 const FAZE_HANDOVER = 5;
 const FAZE_PAID = 6;
@@ -44,25 +44,6 @@ function pole(rad, ...klice) {
 
 function text(hodnota) {
   return hodnota === null || hodnota === undefined ? "" : String(hodnota);
-}
-
-function castka(rad) {
-  const n = Number(pole(rad, "castka", "amount"));
-  return Number.isFinite(n) ? n : 0;
-}
-
-function castkaCzk(rad) {
-  const value = amountInCzk(rad);
-  return value === null ? 0 : value;
-}
-
-function jeVydaj(rad) {
-  const typ = text(
-    pole(rad, "druh", "typ", "type", "kind") || (rad && rad.data && rad.data.typ)
-  ).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
-  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
-  return castka(rad) < 0;
 }
 
 /* Platby bez platneho kalendarniho data nelze zaradit do mesice. Prazdny
@@ -194,12 +175,13 @@ export function buildMonthlyExecutiveReport({
       paymentsUpToMonth.push(p);
     }
     if (pYm === targetMonth) {
-      const amt = Math.abs(castkaCzk(p));
+      const amt = paymentAmountCzk(p);
+      if (amt === null) continue;
       if (jeVydaj(p)) {
         expenses += amt;
       } else {
         income += amt;
-        monthIncomePayments.push(p);
+        monthIncomePayments.push({ payment: p, amt });
       }
     }
   }
@@ -273,7 +255,7 @@ export function buildMonthlyExecutiveReport({
   const linkedInvoiceIds = new Set();
   const linkedInvoiceNumbers = new Set();
 
-  for (const p of monthIncomePayments) {
+  for (const { payment: p, amt } of monthIncomePayments) {
     if (p.data && p.data.faktura) linkedInvoiceIds.add(String(p.data.faktura));
     if (p.cislo) linkedInvoiceNumbers.add(String(p.cislo));
 
@@ -284,14 +266,14 @@ export function buildMonthlyExecutiveReport({
       (p.data && p.data.faktura != null && p.data.faktura !== "" && invoiceClientMap.get(String(p.data.faktura))) ||
       null;
     if (!cid) continue;
-    ensureClient(cid).paid += Math.abs(castkaCzk(p));
+    ensureClient(cid).paid += amt;
   }
 
   for (const inv of invoices) {
     const cid = inv.id != null ? invoiceClientMap.get(String(inv.id)) || null : null;
     if (!cid) continue;
 
-    const amt = Math.abs(castkaCzk(inv));
+    const amt = Math.abs(amountInCzk(inv) ?? 0);
     if (amt <= 0) continue;
 
     const paidYm = text(pole(inv, "zaplaceno", "paidAt")).slice(0, 7);

@@ -129,6 +129,16 @@ test("strainScore: converts locked foreign payments and ignores unpriced foreign
   ] }, STRAIN_TODAY), 33);
 });
 
+test("strain a runway pouziji korunovy ekvivalent z banky i bez jednotkoveho kurzu", () => {
+  const payments = [
+    { zaplaceno: "2026-12-01", castka: 100, data: { mena: "EUR", castkaCzk: 2500 } },
+    { zaplaceno: "2026-12-10", castka: 10, druh: "vydaj", data: { mena: "USD", castkaCzk: -250 } },
+  ];
+  const metrics = deriveMetrics({ payments }, { today: "2026-12-10" });
+  assert.equal(metrics.strain.value, 9);
+  assert.equal(metrics.runway.value, 25);
+});
+
 test("strainScore: without a type the sign of the amount decides", () => {
   const payments = [
     { amount: 100, date: "2026-12-05" },
