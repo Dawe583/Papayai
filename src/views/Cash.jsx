@@ -26,6 +26,7 @@ import { money } from "../data/format";
 import { amountInCzk } from "../data/invoiceCurrency";
 import { fetchHistoricalCzkRate } from "../data/fiat";
 import { deduplicateImportedPayments, matchImportedPayments, paymentInInvoiceCurrency, batchSuggestMatches } from "../data/bankReconciliation";
+import { pairPaymentWithInvoice } from "../data/paymentPairing";
 import { toCSV, downloadText } from "../data/export";
 import {
   advanceSubscriptionDate,
@@ -39,7 +40,6 @@ import {
   monthlySubscriptionBurn,
   paymentFields,
   parseCashCSV,
-  shouldMarkInvoicePaid,
 } from "../data/records";
 import BigNumber from "../components/BigNumber";
 import Sparkline from "../components/Sparkline";
@@ -1052,22 +1052,17 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
        automaticke odznaceni pri odebrani vazby - zaplacenost je uzivatelsky
        fakt (stejne konzervativni jako oznacitZaplaceno). Meny: nominalni
        soucet v mene faktury jen pro CZK; FX parovani resi importni matcher. */
-    const invId = fields && fields.data && fields.data.faktura;
-    if (invId) {
-      const invoice = invoices.find((f) => f && f.id === invId);
-      const paymentRow = {
-        id: paymentForm.payment ? paymentForm.payment.id : null,
-        castka: fields.castka,
-        data: fields.data,
-      };
-      if (invoice && shouldMarkInvoicePaid(invoice, payments, paymentRow)) {
-        updateRecord("invoices", invId, { stav: "paid", zaplaceno: localDate() }, { silent: true });
-        /* Vlna 43c: doplatek pres payment form musi posunout zakazku do Paid
-           stejne jako rucni oznaceni - jinak zustane viset v delivery, kdyz
-           klient zaplati bankou a uzivatel paruje platby rucne. */
-        posunoutZakazkyDoPaid({ [String(invId)]: { stav: "paid", zaplaceno: localDate() } });
-      }
-    }
+    /* Sdileny pairing helper (paymentPairing.js) - stejna logika pro Cash
+       i Expenses, vcetne posunu zakazek do Paid pres jobAutoAdvancePatch. */
+    pairPaymentWithInvoice({
+      fields,
+      paymentId: paymentForm.payment ? paymentForm.payment.id : null,
+      invoices,
+      payments,
+      jobs,
+      updateRecord,
+      notify,
+    });
   };
 
   const smazatPlatbu = () => {

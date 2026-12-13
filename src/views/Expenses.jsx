@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { ChevronRight, PieChart as PieChartIcon, Plus, Receipt } from "lucide-react";
 import EmptyState from "../components/EmptyState";
 import PaymentForm from "../components/PaymentForm";
+import { pairPaymentWithInvoice } from "../data/paymentPairing";
 import { useStore } from "../data/store";
 import { localDate } from "../data/records";
 import { money } from "../data/format";
@@ -129,6 +130,17 @@ export default function Expenses() {
     else addRecord("payments", fields);
     setPaymentForm(null);
     notify(editing ? "Expense updated." : "Expense added.", "success");
+    /* Parovani na fakturu musi bezet i odtud - drive zilo jen v Cash view,
+       takze platba zadana pres Expenses fakturu nikdy neoznacila (2026-12). */
+    pairPaymentWithInvoice({
+      fields,
+      paymentId: editing || null,
+      invoices,
+      payments,
+      jobs,
+      updateRecord,
+      notify,
+    });
   };
 
   const smazatPlatbu = () => {
