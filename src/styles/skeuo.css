@@ -136,8 +136,6 @@
     var(--skeuo-shadow-raised);
 }
 
-[data-surface="skeuo"] .stat-card:hover,
-[data-surface="skeuo"] .app-card:hover,
 [data-surface="skeuo"] .menu-tile:hover {
   border-color: var(--accent-border);
   box-shadow:
@@ -167,7 +165,6 @@
 [data-surface="skeuo"] .record-action,
 [data-surface="skeuo"] .app-icon-btn,
 [data-surface="skeuo"] .cash-forecast__button,
-[data-surface="skeuo"] .bento-kpi-btn,
 [data-surface="skeuo"] button[class*="action"] {
   border: 1px solid rgba(0, 0, 0, 0.45);
   background:
@@ -186,7 +183,6 @@
 [data-surface="skeuo"][data-theme="light"] .record-action,
 [data-surface="skeuo"][data-theme="light"] .app-icon-btn,
 [data-surface="skeuo"][data-theme="light"] .cash-forecast__button,
-[data-surface="skeuo"][data-theme="light"] .bento-kpi-btn,
 [data-surface="skeuo"][data-theme="light"] button[class*="action"] {
   border: 1px solid rgba(74, 54, 30, 0.28);
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
@@ -200,8 +196,7 @@
 [data-surface="skeuo"] .app-cta-btn:hover,
 [data-surface="skeuo"] .record-action:hover,
 [data-surface="skeuo"] .app-icon-btn:hover,
-[data-surface="skeuo"] .cash-forecast__button:hover,
-[data-surface="skeuo"] .bento-kpi-btn:hover {
+[data-surface="skeuo"] .cash-forecast__button:hover {
   background:
     var(--skeuo-btn-grad-hover),
     var(--surface-3);
@@ -212,8 +207,7 @@
 [data-surface="skeuo"] .app-cta-btn:active,
 [data-surface="skeuo"] .record-action:active,
 [data-surface="skeuo"] .app-icon-btn:active,
-[data-surface="skeuo"] .cash-forecast__button:active,
-[data-surface="skeuo"] .bento-kpi-btn:active {
+[data-surface="skeuo"] .cash-forecast__button:active {
   transform: translateY(1px) scale(0.99);
   box-shadow:
     var(--skeuo-shadow-pressed),
@@ -687,48 +681,6 @@
 }
 
 /* ==========================================================================
-   13. Zesileni fyzikalniho efektu - hlubsi vrstvy po vizualni kontrole
-   ========================================================================== */
-
-/* Karty: vicevrstvy zdvih - spodni kontaktni stin + hluboka ambientni cast. */
-[data-surface="skeuo"] .app-card,
-[data-surface="skeuo"] .stat-card,
-[data-surface="skeuo"] .menu-tile,
-[data-surface="skeuo"] .stat-tile,
-[data-surface="skeuo"] .app-list,
-[data-surface="skeuo"] .bento-card,
-[data-surface="skeuo"] .activity-card {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.19),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.5),
-    0 1px 2px rgba(2, 4, 12, 0.6),
-    0 8px 22px rgba(2, 4, 12, 0.5),
-    0 22px 55px rgba(2, 4, 12, 0.38);
-  background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.085) 0%,
-      rgba(255, 255, 255, 0.022) 38%,
-      rgba(0, 0, 0, 0.05) 72%,
-      rgba(0, 0, 0, 0.16) 100%),
-    var(--surface-2);
-}
-
-[data-surface="skeuo"][data-theme="light"] .app-card,
-[data-surface="skeuo"][data-theme="light"] .stat-card,
-[data-surface="skeuo"][data-theme="light"] .menu-tile,
-[data-surface="skeuo"][data-theme="light"] .stat-tile,
-[data-surface="skeuo"][data-theme="light"] .app-list,
-[data-surface="skeuo"][data-theme="light"] .bento-card,
-[data-surface="skeuo"][data-theme="light"] .activity-card {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    inset 0 -1px 0 rgba(74, 54, 30, 0.18),
-    0 1px 2px rgba(74, 54, 30, 0.2),
-    0 8px 20px rgba(74, 54, 30, 0.16),
-    0 20px 44px rgba(74, 54, 30, 0.12);
-}
-
-/* ==========================================================================
    14. Kanban sloupce - zahloubene zasobniky; karty uvnitr vystupuji
    ========================================================================== */
 
@@ -902,35 +854,6 @@
 
 [data-surface="skeuo"] button {
   transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.4);
-}
-
-/* ==========================================================================
-   21. Vysokokontrastni finalni vrstva - dramaticky svetelny model
-   ========================================================================== */
-
-/* Hlavni karty: vyrazna horni odrazova hrana + hluboka spodni vrstva. */
-[data-surface="skeuo"] .app-card,
-[data-surface="skeuo"] .stat-card,
-[data-surface="skeuo"] .menu-tile,
-[data-surface="skeuo"] .stat-tile,
-[data-surface="skeuo"] .app-list,
-[data-surface="skeuo"] .bento-card,
-[data-surface="skeuo"] .activity-card {
-  background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.13) 0%,
-      rgba(255, 255, 255, 0.035) 34%,
-      rgba(255, 255, 255, 0) 52%,
-      rgba(0, 0, 0, 0.10) 78%,
-      rgba(0, 0, 0, 0.24) 100%),
-    var(--surface-2);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 1px 1px rgba(255, 255, 255, 0.08),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
-    0 1px 2px rgba(2, 4, 12, 0.65),
-    0 10px 26px rgba(2, 4, 12, 0.55),
-    0 26px 60px rgba(2, 4, 12, 0.42);
 }
 
 /* Vnitrni panely v kartach (networth rozpad, ukazatele) - zapustene zlabky. */
@@ -1177,52 +1100,6 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
     inset 0 -1px 0 rgba(74, 54, 30, 0.14),
     0 1px 2px rgba(74, 54, 30, 0.12);
-}
-
-/* ==========================================================================
-   26. Posledni stupen svetelneho modelu - extremne citelny relief
-   ========================================================================== */
-
-[data-surface="skeuo"] .app-card,
-[data-surface="skeuo"] .stat-card,
-[data-surface="skeuo"] .menu-tile,
-[data-surface="skeuo"] .stat-tile,
-[data-surface="skeuo"] .app-list,
-[data-surface="skeuo"] .bento-card,
-[data-surface="skeuo"] .activity-card {
-  background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.16) 0%,
-      rgba(255, 255, 255, 0.05) 30%,
-      rgba(255, 255, 255, 0) 50%,
-      rgba(0, 0, 0, 0.14) 75%,
-      rgba(0, 0, 0, 0.32) 100%),
-    var(--surface-2);
-  border: 1px solid rgba(0, 0, 0, 0.6);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    inset 0 2px 3px rgba(255, 255, 255, 0.06),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.65),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.2),
-    0 1px 2px rgba(2, 4, 12, 0.7),
-    0 12px 28px rgba(2, 4, 12, 0.6),
-    0 28px 64px rgba(2, 4, 12, 0.5);
-}
-
-[data-surface="skeuo"][data-theme="light"] .app-card,
-[data-surface="skeuo"][data-theme="light"] .stat-card,
-[data-surface="skeuo"][data-theme="light"] .menu-tile,
-[data-surface="skeuo"][data-theme="light"] .stat-tile,
-[data-surface="skeuo"][data-theme="light"] .app-list,
-[data-surface="skeuo"][data-theme="light"] .bento-card,
-[data-surface="skeuo"][data-theme="light"] .activity-card {
-  border: 1px solid rgba(74, 54, 30, 0.22);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    inset 0 -1px 0 rgba(74, 54, 30, 0.22),
-    0 1px 2px rgba(74, 54, 30, 0.24),
-    0 10px 24px rgba(74, 54, 30, 0.18),
-    0 24px 50px rgba(74, 54, 30, 0.14);
 }
 
 /* Platno pozadi - hlubsi vineta pro kontrast vuci kartam */
