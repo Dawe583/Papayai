@@ -87,10 +87,10 @@ export function createResource({ fetcher, intervalMs = 60000, setIntervalFn, cle
         failures += 1;
         restartTimer();
         patch({ error: err instanceof Error ? err : new Error(String(err)), loading: false });
-      } finally {
-        inflight = null;
       }
-    })();
+    })().finally(() => {
+      inflight = null;
+    });
     return inflight;
   }
 
@@ -110,7 +110,7 @@ export function createResource({ fetcher, intervalMs = 60000, setIntervalFn, cle
       cv(timer);
       timer = null;
     }
-    if (intervalMs > 0) timer = iv(tick, effectiveInterval());
+    if (listeners.size > 0 && intervalMs > 0) timer = iv(tick, effectiveInterval());
   }
 
   function start() {

@@ -53,6 +53,38 @@ test("createResource: first subscriber starts polling, last unsubscribe stops it
   assert.equal(timers.active(), 0);
 });
 
+test("odmitnuti po poslednim odhlaseni neobnovi interval", async () => {
+  const timers = fakeTimers();
+  const pending = deferred();
+  const resource = createResource({ fetcher: () => pending.promise, ...timers });
+  const off = resource.subscribe(() => {});
+  const finished = resource.refresh();
+  off();
+  pending.reject(new Error("offline"));
+  await finished;
+  assert.equal(timers.active(), 0);
+  const again = resource.subscribe(() => {});
+  assert.equal(timers.active(), 1);
+  again();
+  await resource.refresh();
+  assert.equal(timers.active(), 0);
+});
+
+test("synchronni chyba neblokuje dalsi obnoveni", async () => {
+  let first = true;
+  const resource = createResource({ intervalMs: 0, fetcher() {
+    if (first) {
+      first = false;
+      throw new Error("offline");
+    }
+    return 42;
+  } });
+  await resource.refresh();
+  assert.equal(resource.snapshot().error.message, "offline");
+  await resource.refresh();
+  assert.equal(resource.snapshot().data, 42);
+});
+
 test("createResource: one fetch serves all subscribers, no duplicate traffic", async () => {
   const timers = fakeTimers();
   let calls = 0;
