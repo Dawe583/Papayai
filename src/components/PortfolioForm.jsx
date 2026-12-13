@@ -58,13 +58,14 @@ export default function PortfolioForm({ markets, onAdd }) {
     }
 
     const vybrana = options.find((option) => option.id === selectedId);
-    onAdd({
+    const ulozeno = onAdd({
       coinId: selectedId,
       symbol: vybrana ? vybrana.symbol : "",
       amount: mnozstvi,
       priceBuy: nakup,
       date,
     });
+    if (!ulozeno) return;
 
     /* Po úspěchu formulář vyčistíme a datum vrátíme na dnešek. */
     setError("");

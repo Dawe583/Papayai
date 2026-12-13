@@ -71,56 +71,28 @@ export function readHoldings(userId, explicitStorage) {
   }
 }
 
-/* Zapis drzeb do localStorage. Chyba v private mode se ignoruje.
-   Vlna 37 audit fix - cross-tab data loss: holdings ziji mimo central store
-   (bez merge-on-write ochramy v zapsat). Write byl plny snapshot pameti tabu,
-   takze dva otevrene taby si prepisovaly pozice (overeno e2e: holding z tabu A
-   zmizel po pridani v tabu B). Fix: pred zapisem se seznam slouci s aktualne
-   ulozenym stavem union-by-id. Radky bez id (vadne) prochazeji vzdy.
-   Omezeni: add-vs-remove konflikt tehoz id vyhraje add (holdingy nemaji
-   zmeneno ani tombstones - bez nich neni remove distinguisable od add v druhem
-   tabu); praxe je ale bezpecna, protoze add je vzdy nove id a remove konflikt
-   vyzaduje soubezne smazani a pridani teze pozice ve dvou tabech. */
-export function mergeHoldingsById(local, stored) {
-  const out = [];
-  const seen = new Set();
-  for (const row of seznam(local)) {
-    if (!row || row.id == null) {
-      out.push(row);
-      continue;
-    }
-    const key = String(row.id);
-    if (!seen.has(key)) {
-      seen.add(key);
-      out.push(row);
-    }
-  }
-  for (const row of seznam(stored)) {
-    if (!row || row.id == null) continue;
-    const key = String(row.id);
-    if (!seen.has(key)) {
-      seen.add(key);
-      out.push(row);
-    }
-  }
-  return out;
-}
+/* Obnova nahrazuje cely snimek. Bezna uprava meni jen cerstve nacteny
+   seznam, jinak by starsi panel vratil smazane pozice nebo zahodil nove. */
 export function writeHoldings(list, userId, explicitStorage) {
   try {
     const storage = scopedStorage(explicitStorage || localStorage, userId);
-    let merged = seznam(list);
-    try {
-      const raw = storage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) merged = mergeHoldingsById(merged, parsed);
-      }
-    } catch {
-      /* poskozeny storage - zapiseme aktualni stav */
-    }
-    storage.setItem(STORAGE_KEY, JSON.stringify(merged));
+    storage.setItem(STORAGE_KEY, JSON.stringify(seznam(list)));
+    return true;
   } catch {
-    /* private mode - jen v pameti */
+    return false;
+  }
+}
+
+export function updateHoldings(mutate, userId, explicitStorage) {
+  try {
+    const storage = explicitStorage || localStorage;
+    const raw = scopedStorage(storage, userId).getItem(STORAGE_KEY);
+    const current = raw == null ? [] : JSON.parse(raw);
+    if (!Array.isArray(current)) return null;
+    const next = mutate(current);
+    return writeHoldings(next, userId, storage) ? next : null;
+  } catch {
+    return null;
   }
 }
 

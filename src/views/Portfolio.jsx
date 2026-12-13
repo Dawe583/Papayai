@@ -10,7 +10,7 @@ import {
   portfolioStats,
   readHoldings,
   removeHolding,
-  writeHoldings,
+  updateHoldings,
 } from "../data/portfolio";
 import {
   PORTFOLIO_CSV_COLUMNS,
@@ -87,19 +87,17 @@ function PortfolioForUser({ userId }) {
   const pro = useMemo(() => analyzePortfolioPro(holdings, markets), [holdings, markets]);
   const rows = stats && Array.isArray(stats.rows) ? stats.rows : [];
 
-  /* Pridani: logika vrati novy seznam, ktery ulozime take do localStorage. */
-  const onAdd = (drzba) => {
-    const dalsi = addHolding(holdings, drzba);
-    setHoldings(dalsi);
-    writeHoldings(dalsi, userId);
+  const upravit = (mutate) => {
+    const next = updateHoldings(mutate, userId);
+    if (!next) {
+      notify("Portfolio could not be saved. Check browser storage and retry.", "error");
+      return false;
+    }
+    setHoldings(next);
+    return true;
   };
-
-  /* Odebrani: row.id sedi na id, ktere ocekava removeHolding. */
-  const onRemove = (id) => {
-    const dalsi = removeHolding(holdings, id);
-    setHoldings(dalsi);
-    writeHoldings(dalsi, userId);
-  };
+  const onAdd = (drzba) => upravit((current) => addHolding(current, drzba));
+  const onRemove = (id) => upravit((current) => removeHolding(current, id));
 
   const exportCsv = () => {
     if (rows.length === 0) {

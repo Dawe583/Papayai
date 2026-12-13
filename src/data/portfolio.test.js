@@ -1,10 +1,7 @@
-/* D95 - testy ciste casti portfolia: pridani, odebrani a souhrn. Cteni a
-   zapis do localStorage jsou vedlejsi ucinky a netestuji se. Jen node:test
-   a node:assert, zadne zavislosti. Vstupy jsou minimalni objekty.
-   Spusteni: node --test src/data/portfolio.test.js */
+/* Portfolio: pridani, odebrani, souhrn a izolovane uloziste uctu. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addHolding, readHoldings, removeHolding, portfolioStats, writeHoldings, isValidHoldingDate } from "./portfolio.js";
+import { addHolding, readHoldings, removeHolding, portfolioStats, writeHoldings, updateHoldings, isValidHoldingDate } from "./portfolio.js";
 import { accountStorageKey } from "./storageScope.js";
 
 function memoryStorage(initial = {}) {
@@ -244,17 +241,29 @@ test("portfolioStats: input lists are not changed", () => {
 });
 
 
-test("writeHoldings mergne se vzdalene pridanym holdingem (cross-tab)", () => {
+test("updateHoldings zachova pridani z druheho panelu a nevzkresi odebranou pozici", () => {
   const storage = memoryStorage();
   const a = { id: "h1", coinId: "btc", amount: 1, priceBuy: 50000, date: "2026-01-01" };
   writeHoldings([a], null, storage);
   const b = { id: "h2", coinId: "eth", amount: 2, priceBuy: 3000, date: "2026-01-02" };
-  /* Tab B drzi stale memory (jen b) a zapise - merge musi zachovat h1. */
-  writeHoldings([b], null, storage);
+  updateHoldings((current) => [...current, b], null, storage);
   const stored = readHoldings(null, storage);
   assert.equal(stored.length, 2);
   assert.ok(stored.some((h) => h.id === "h1"));
   assert.ok(stored.some((h) => h.id === "h2"));
+  updateHoldings((current) => removeHolding(current, "h1"), null, storage);
+  assert.deepEqual(readHoldings(null, storage), [b]);
+  updateHoldings((current) => [...current, { id: "h3" }], null, storage);
+  assert.deepEqual(readHoldings(null, storage), [b, { id: "h3" }]);
+  writeHoldings([], null, storage);
+  assert.deepEqual(readHoldings(null, storage), []);
+});
+
+test("updateHoldings neprepise necitelne pozice prazdnym seznamem", () => {
+  const key = accountStorageKey("papayai-portfolio-v1", "a");
+  const storage = memoryStorage({ [key]: "invalid" });
+  assert.equal(updateHoldings(() => [], "a", storage), null);
+  assert.equal(storage.getItem(key), "invalid");
 });
 
 test("writeHoldings nevytvori duplicity pri opakovanem zapisu tehoz id", () => {
