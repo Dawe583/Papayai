@@ -18,6 +18,7 @@ import {
   OUTBOX_BACKOFF_MAX_MS,
   OUTBOX_LOCK_NAME,
   pullAllCollections,
+  fetchServerIds,
   pullReadOnlyLeads,
 } from "./supabaseSync.js";
 import { scopedStorage } from "./storageScope.js";
@@ -440,7 +441,7 @@ test("pullAllCollections: stahne vsechny synchronizovane tabulky a chyby vrati j
     from: (table) => {
       queriedTables.push(table);
       return {
-        select: () => ({
+        select: () => ({ order: () => ({
           range: async () => {
             if (table === "faktury") return { data: null, error: new Error("timeout") };
             if (table === "zakazky") {
@@ -451,7 +452,7 @@ test("pullAllCollections: stahne vsechny synchronizovane tabulky a chyby vrati j
             }
             return { data: [], error: null };
           },
-        }),
+        }) }),
       };
     },
   };
@@ -829,28 +830,30 @@ test("flushOutbox: remove+update mix v jedne kolekci - tombstone update, create 
   assert.equal(readOutbox(storage).length, 0);
 });
 
-test("pullAllCollections: strankuje pres 1000-row cap", async () => {
+test("pullAllCollections a obnova: pres limit 1000 radku nevypadnou zaznamy ani pri zmene poradi", async () => {
+  const notes = Array.from({ length: 1001 }, (_, i) => ({ id: "n-" + i, text: "x" }));
   const ranges = [];
   const mockSupabase = {
     from: (table) => ({
-      select: () => ({
+      select: () => ({ order: (key) => ({
         range: async (from, to) => {
           if (table !== "zapisy") return { data: [], error: null };
           ranges.push([from, to]);
-          if (from === 0) {
-            return { data: Array.from({ length: 1000 }, (_, i) => ({ id: "n-" + i, text: "x" })), error: null };
-          }
-          if (from === 1000) {
-            return { data: [{ id: "n-1000", text: "posledni" }], error: null };
-          }
-          return { data: [], error: null };
+          const rows = from ? [...notes].reverse() : [...notes];
+          rows.sort((a, b) => String(a[key]).localeCompare(String(b[key])));
+          return { data: rows.slice(from, to + 1), error: null };
         },
-      }),
+      }) }),
     }),
   };
   const pulled = await pullAllCollections(mockSupabase);
   assert.equal(pulled.collections.notes.length, 1001);
   assert.deepEqual(ranges, [[0, 999], [1000, 1999]]);
+  const ids = new Set(notes.map((row) => row.id));
+  assert.deepEqual(new Set(pulled.collections.notes.map((row) => row.id)), ids);
+  const restored = await fetchServerIds(mockSupabase);
+  assert.equal(restored.ok, true);
+  assert.deepEqual(restored.ids.notes, ids);
 });
 
 test("toDbRow: zmeneno se nefabricuje na now - null pro chybejici/neplatny timestamp (issue #54)", () => {

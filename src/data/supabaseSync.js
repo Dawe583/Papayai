@@ -3,6 +3,7 @@
    Cisty modul bez Reactu a DOM, testovatelny primo pres node --test. */
 
 import { LEAD_STATUSES, mapLiLeadToLead, shouldBlockLeadMutation } from "./growth.js";
+import { jeVydaj } from "./financeCore.js";
 
 const OUTBOX_KEY = "papayai-outbox-v1";
 
@@ -129,16 +130,6 @@ function fkOrNull(value, knownSet) {
   return textOrNull(value);
 }
 
-function isExpensePayment(r) {
-  const typ = str(
-    r.typ || r.type || r.kind || r.druh || (r.data && r.data.typ)
-  ).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
-  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
-  const raw = numOrNull(r.castka ?? r.amount);
-  return raw !== null && raw < 0;
-}
-
 /* Prevod lokalniho zaznamu do presneho tvaru Postgres tabulky (bez cizich poli). */
 export function toDbRow(collection, record, options = {}) {
   const r = record && typeof record === "object" ? record : {};
@@ -223,7 +214,7 @@ export function toDbRow(collection, record, options = {}) {
   }
 
   if (collection === "payments") {
-    const isOut = isExpensePayment(r);
+    const isOut = jeVydaj(r);
     const typ = isOut ? "out" : "in";
     const datumVal = dateOrNull(r.zaplaceno ?? r.datum ?? r.date ?? baseData.datum);
     const popisVal = textOrNull(r.popis ?? baseData.popis ?? r.description);
@@ -531,7 +522,7 @@ export function fromDbRow(collection, row) {
   }
 
   if (collection === "payments") {
-    const isOut = isExpensePayment(row);
+    const isOut = jeVydaj(row);
     const typ = isOut ? "out" : "in";
     const abs = Math.abs(numOrZero(row.castka));
     const datum = dateOrNull(row.zaplaceno ?? data.datum ?? row.vystaveno);
@@ -1435,6 +1426,7 @@ export async function pullAllCollections(supabaseClient) {
         const { data, error } = await supabaseClient
           .from(table)
           .select("*")
+          .order("id")
           .range(from, from + PAGE - 1);
         if (error) {
           fetchError = error;
@@ -1481,7 +1473,7 @@ export async function fetchServerIds(supabaseClient) {
     let fetchError = null;
     try {
       for (let from = 0; ; from += PAGE) {
-        const { data, error } = await supabaseClient.from(table).select("id").range(from, from + PAGE - 1);
+        const { data, error } = await supabaseClient.from(table).select("id").order("id").range(from, from + PAGE - 1);
         if (error) {
           fetchError = error;
           break;
