@@ -35,6 +35,7 @@ export default function InvoiceForm({
   jobs,
   invoices = [],
   hasLinkedPayment,
+  linkedPaymentsInfo = null,
   onSave,
   onDelete,
   onClose,
@@ -427,6 +428,15 @@ export default function InvoiceForm({
           <>
             <p className="record-form__confirm" role="alert">
               Delete this invoice? It will disappear from your lists.
+              {/* Navazane platby zustavaji v evidenci jako osiřele - penize
+                  skutecne prisly, ale uzivatel musi vedet, ze doklad zmizi
+                  (E2E audit 2026-12: drive confirm zminoval jen "lists"). */}
+              {linkedPaymentsInfo && linkedPaymentsInfo.count > 0
+                ? " " + linkedPaymentsInfo.count + (linkedPaymentsInfo.count === 1 ? " linked payment" : " linked payments") +
+                  " (" + linkedPaymentsInfo.total + ") will stay in your records without this invoice."
+                : hasLinkedPayment
+                  ? " Linked payments will stay in your records without this invoice."
+                  : ""}
             </p>
             <Button key="keep" variant="outlined" autoFocus onClick={() => setConfirming(false)}>
               Keep invoice
