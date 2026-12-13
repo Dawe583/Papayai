@@ -266,3 +266,25 @@ test("projekce expense platby ignoruje", () => {
   const out = vatThresholdProjection([], payments, { today: "2026-12-02" });
   assert.equal(out.rollingObrat12m, 1200000);
 });
+
+test("chybejici today se bere z lokalniho kalendare (watch i projekce)", () => {
+  /* Lokalne je 1. 1. 2027, UTC jeste 31. 12. 2026: platba k 1. 1. patri do okna. */
+  const RealDate = Date;
+  class FakeDate extends RealDate {
+    constructor(...args) {
+      super(...(args.length ? args : ["2026-12-31T23:30:00.000Z"]));
+      this.fakeNow = args.length === 0;
+    }
+    getFullYear() { return this.fakeNow ? 2027 : super.getFullYear(); }
+    getMonth() { return this.fakeNow ? 0 : super.getMonth(); }
+    getDate() { return this.fakeNow ? 1 : super.getDate(); }
+  }
+  globalThis.Date = FakeDate;
+  try {
+    const payments = [{ id: "p", druh: "income", castka: 100, zaplaceno: "2027-01-01", data: { typ: "income" } }];
+    assert.equal(vatRegistrationWatch(payments).rollingTurnover, 100);
+    assert.equal(vatThresholdProjection([], payments).rollingObrat12m, 100);
+  } finally {
+    globalThis.Date = RealDate;
+  }
+});

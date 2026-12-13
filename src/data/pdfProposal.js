@@ -13,6 +13,7 @@ import {
   formatPdfAmount,
   makeContentHelpers,
 } from "./pdfEngine.js";
+import { localDate } from "./records.js";
 
 const MARGIN = 56;
 
@@ -178,7 +179,7 @@ export function buildProposalPdf(proposal, { profile, client } = {}) {
 
   /* Datum vystaveni je den generovani - nabidka nema persistovane vystaveno,
      vznikla az stazenim PDF. */
-  const issued = new Date().toISOString().slice(0, 10);
+  const issued = localDate();
 
   const content = buildContentStream({
     proposal,

@@ -5,6 +5,7 @@
 
 import { amountInCzk, paymentAmountCzk } from "./invoiceCurrency.js";
 import { jeVydaj } from "./financeCore.js";
+import { localDate } from "./records.js";
 
 const DEFAULT_SAEBA = 21;
 
@@ -91,7 +92,7 @@ function shiftMonthsBack(isoDate, months) {
 }
 
 export function vatRegistrationWatch(payments, options = {}) {
-  const today = typeof options.today === "string" ? options.today.slice(0, 10) : new Date().toISOString().slice(0, 10);
+  const today = typeof options.today === "string" ? options.today.slice(0, 10) : localDate();
   const limitCzk = Number.isFinite(Number(options.limitCzk)) && Number(options.limitCzk) > 0 ? Number(options.limitCzk) : 2000000;
   const from = shiftMonthsBack(today, 12);
   const list = Array.isArray(payments) ? payments : [];
@@ -170,7 +171,7 @@ function addMonthsIsoYearMonth(isoDate, monthsFloat) {
 
 export function vatThresholdProjection(invoices, payments, options = {}) {
   const opts = options && typeof options === "object" ? options : {};
-  const today = typeof opts.today === "string" ? opts.today.slice(0, 10) : new Date().toISOString().slice(0, 10);
+  const today = typeof opts.today === "string" ? opts.today.slice(0, 10) : localDate();
   const threshold = Number.isFinite(Number(opts.thresholdCzk)) && Number(opts.thresholdCzk) > 0 ? Number(opts.thresholdCzk) : 2000000;
   const from12 = shiftMonthsBack(today, 12);
   const from3 = shiftMonthsBack(today, 3);

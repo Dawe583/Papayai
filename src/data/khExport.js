@@ -11,6 +11,7 @@
    Ciste funkce, zadny IO. */
 
 import { amountInCzk } from "./invoiceCurrency.js";
+import { localDate } from "./records.js";
 import { vatQuarterBounds } from "./vatSummary.js";
 
 function roundMoney(amount) {
@@ -48,7 +49,7 @@ function findClient(clients, invoice) {
 }
 
 function currentQuarter(today) {
-  const d = typeof today === "string" && today.length >= 7 ? today : new Date().toISOString().slice(0, 10);
+  const d = typeof today === "string" && today.length >= 7 ? today : localDate();
   return {
     year: Number(d.slice(0, 4)),
     quarter: Math.floor((Number(d.slice(5, 7)) - 1) / 3) + 1,

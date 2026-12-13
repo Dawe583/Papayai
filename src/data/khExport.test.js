@@ -116,3 +116,24 @@ test("prazdny vstup vrati prazdne radky bez padu", () => {
   assert.equal(result.totals.zaklad, 0);
   assert.equal(khExportCsv(result), "sekce;dic_odberatele;cislo_faktury;duzp;zaklad;sazba;dan");
 });
+
+test("chybejici today se bere z lokalniho kalendare, ne z UTC", () => {
+  /* Lokalne je 1. 1. 2027, UTC jeste 31. 12. 2026: kvartal musi byt Q1 2027. */
+  const RealDate = Date;
+  class FakeDate extends RealDate {
+    constructor(...args) {
+      super(...(args.length ? args : ["2026-12-31T23:30:00.000Z"]));
+      this.fakeNow = args.length === 0;
+    }
+    getFullYear() { return this.fakeNow ? 2027 : super.getFullYear(); }
+    getMonth() { return this.fakeNow ? 0 : super.getMonth(); }
+    getDate() { return this.fakeNow ? 1 : super.getDate(); }
+  }
+  globalThis.Date = FakeDate;
+  try {
+    const result = khExportRows([invoice({ zaplaceno: "2027-01-05" })], [client()]);
+    assert.equal(result.rows.length, 1, "Q1 2027 se odvodi z lokalniho data");
+  } finally {
+    globalThis.Date = RealDate;
+  }
+});
