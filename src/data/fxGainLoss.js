@@ -5,7 +5,8 @@
    danoveho zakladu. Uctuje se az pri vyrovnani pohledavky - proto se
    pocita jen u plne zaplacenych faktur; castecne uhrazena cast jeste
    neni realizovana. Komentare cesky bez diakritiky, pouze ASCII. */
-import { amountInCzk, normalizeInvoiceCurrency } from "./invoiceCurrency.js";
+import { paymentAmountCzk, normalizeInvoiceCurrency } from "./invoiceCurrency.js";
+import { jeVydaj } from "./financeCore.js";
 
 function seznam(arr) {
   return Array.isArray(arr) ? arr : [];
@@ -70,20 +71,21 @@ export function fxGainLossRows(invoices, payments, options = {}) {
     let konverzeOk = true;
     let lastPaidAt = "";
     for (const p of linked) {
-      const czk = amountInCzk(p);
+      const czk = paymentAmountCzk(p);
       /* Platba bez dolozene konverze znehodnocuje cely vysledek - radek se
          preskoci, protoze rozdil by byl zaveden jako artefakt chybejicich
          dat, ne realny kurzovy efekt. */
       if (czk === null) { konverzeOk = false; break; }
-      paidCzk += Math.abs(czk);
+      const direction = jeVydaj(p) ? -1 : 1;
+      paidCzk += direction * czk;
       const pdata = p.data && typeof p.data === "object" ? p.data : {};
       const menaPlatby = normalizeInvoiceCurrency(pdata.mena ?? p.mena);
       if (menaPlatby === currency) {
         /* Platba v mene faktury: nominal je prima castka. */
-        nominalZaplaceno += Math.abs(Number(p.castka ?? p.amount) || 0);
+        nominalZaplaceno += direction * Math.abs(Number(p.castka ?? p.amount) || 0);
       } else {
         /* CZK platba: nominal odvozeny zamcenym kurzem faktury. */
-        nominalZaplaceno += Math.abs(czk) / kurzFaktury;
+        nominalZaplaceno += direction * czk / kurzFaktury;
       }
       const d = datumPlatby(p);
       if (d > lastPaidAt) lastPaidAt = d;

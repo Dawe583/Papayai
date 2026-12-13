@@ -2,8 +2,8 @@
    kroku (faktury, overdue, parovani plateb, vydaje, terminy, danova rezerva).
    Cista funkce nad workspace daty, zadne vedlejsi ucinky, ASCII komentare. */
 
-import { cisloFaze, diffCalendarDays, jeKalendarniDatum } from "./financeCore.js";
-import { amountInCzk } from "./invoiceCurrency.js";
+import { cisloFaze, diffCalendarDays, jeKalendarniDatum, jeVydaj } from "./financeCore.js";
+import { paymentAmountCzk } from "./invoiceCurrency.js";
 import { finalInvoiceStatus, invoiceAging } from "./finance.js";
 import { money } from "./format.js";
 import { localDate } from "./records.js";
@@ -27,15 +27,6 @@ function datumIso(hodnota) {
 
 function datumPlatby(rad) {
   return datumIso(rad && (rad.zaplaceno ?? rad.datum ?? rad.date ?? rad.paidAt));
-}
-
-function jeVydaj(rad) {
-  const typ = String(
-    rad && (rad.druh ?? rad.typ ?? rad.type ?? (rad.data && rad.data.typ)) || ""
-  ).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
-  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
-  return Number(rad && (rad.castka ?? rad.amount)) < 0;
 }
 
 function polozka(id, label, detail, status, count, route) {
@@ -96,8 +87,7 @@ export function monthEndChecklist(data, options = {}) {
   /* 6) Orientacni rezerva: 15 % z prijmu mesice. */
   let monthIncome = 0;
   for (const p of monthIncomePayments) {
-    const castka = amountInCzk(p);
-    if (castka !== null) monthIncome += Math.abs(castka);
+    monthIncome += paymentAmountCzk(p) ?? 0;
   }
   monthIncome = Math.round((monthIncome + Number.EPSILON) * 100) / 100;
   const reserve = Math.round(monthIncome * TAX_RESERVE_RATE);

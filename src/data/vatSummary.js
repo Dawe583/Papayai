@@ -3,7 +3,8 @@
    VCETNE DPH; zaklad a dph se dopocitaji ze sazby na platbe.
    Ciste funkce, zadny IO. */
 
-import { amountInCzk } from "./invoiceCurrency.js";
+import { amountInCzk, paymentAmountCzk } from "./invoiceCurrency.js";
+import { jeVydaj } from "./financeCore.js";
 
 const DEFAULT_SAEBA = 21;
 
@@ -47,14 +48,12 @@ export function vatQuarterlySummary(payments, year, quarter) {
 
   for (const p of list) {
     if (!p || typeof p !== "object" || p.smazano) continue;
-    const data = p.data && typeof p.data === "object" ? p.data : {};
-    const kind = data.typ || p.druh;
-    if (kind === "expense") continue;
+    if (jeVydaj(p)) continue;
     const date = typeof p.zaplaceno === "string" ? p.zaplaceno.slice(0, 10) : "";
     if (date < from || date > to) continue;
 
-    const amountCzk = amountInCzk({ castka: Math.abs(Number(p.castka ?? p.amount) || 0), mena: data.mena ?? p.mena, data, kurzCzk: p.kurzCzk });
-    if (amountCzk === null || !Number.isFinite(amountCzk) || amountCzk <= 0) continue;
+    const amountCzk = paymentAmountCzk(p);
+    if (amountCzk === null || amountCzk <= 0) continue;
 
     const sazba = paymentVatRate(p);
     const base = roundMoney(amountCzk / (1 + sazba / 100));
@@ -100,13 +99,11 @@ export function vatRegistrationWatch(payments, options = {}) {
   let rolling = 0;
   for (const p of list) {
     if (!p || typeof p !== "object" || p.smazano) continue;
-    const data = p.data && typeof p.data === "object" ? p.data : {};
-    const kind = data.typ || p.druh;
-    if (kind === "expense") continue;
+    if (jeVydaj(p)) continue;
     const date = typeof p.zaplaceno === "string" ? p.zaplaceno.slice(0, 10) : "";
     if (!date || date < from || date > today) continue;
-    const amountCzk = amountInCzk({ castka: Math.abs(Number(p.castka ?? p.amount) || 0), mena: data.mena ?? p.mena, data, kurzCzk: p.kurzCzk });
-    if (amountCzk === null || !Number.isFinite(amountCzk) || amountCzk <= 0) continue;
+    const amountCzk = paymentAmountCzk(p);
+    if (amountCzk === null || amountCzk <= 0) continue;
     rolling += amountCzk;
   }
   rolling = roundMoney(rolling);
@@ -135,14 +132,9 @@ export function vatRegistrationWatch(payments, options = {}) {
 
 function incomeRows(invoices, payments, from, today) {
   const rows = [];
-  const pushRow = (record) => {
+  const pushRow = (record, amountCzk) => {
     const env = record.data && typeof record.data === "object" ? record.data : {};
-    const effective =
-      record.castka === undefined && record.amount === undefined && env.castka !== undefined
-        ? { ...record, castka: env.castka }
-        : record;
-    const amountCzk = amountInCzk(effective);
-    if (amountCzk === null || !Number.isFinite(amountCzk) || amountCzk <= 0) return;
+    if (amountCzk === null || amountCzk <= 0) return;
     const rawDate = env.zaplaceno || record.zaplaceno || env.paidAt || record.paidAt || "";
     const dateStr = String(rawDate).slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
@@ -153,10 +145,7 @@ function incomeRows(invoices, payments, from, today) {
   const list = Array.isArray(payments) ? payments : [];
   for (const p of list) {
     if (!p || typeof p !== "object" || p.smazano) continue;
-    const data = p.data && typeof p.data === "object" ? p.data : {};
-    const kind = data.typ || p.druh;
-    if (kind === "expense") continue;
-    pushRow(p);
+    if (!jeVydaj(p)) pushRow(p, paymentAmountCzk(p));
   }
   if (rows.length === 0) {
     const invList = Array.isArray(invoices) ? invoices : [];
@@ -164,7 +153,7 @@ function incomeRows(invoices, payments, from, today) {
       if (!inv || typeof inv !== "object" || inv.smazano) continue;
       const env = inv.data && typeof inv.data === "object" ? inv.data : {};
       if (!env.zaplaceno && !inv.zaplaceno && !inv.paidAt && !env.paidAt) continue;
-      pushRow(inv);
+      pushRow(inv, amountInCzk(inv));
     }
   }
   return rows;

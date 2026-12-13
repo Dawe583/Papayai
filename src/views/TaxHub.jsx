@@ -11,7 +11,8 @@ import { deductibleAnnualReport, deductibleReportCsvRows, DEDUCTIBLE_REPORT_COLU
 import { flatTaxSummary } from "../data/flatTax";
 import { flatVsActualComparison } from "../data/flatVsActual";
 import { insuranceAdvanceEstimate } from "../data/socialHealth";
-import { amountInCzk } from "../data/invoiceCurrency";
+import { paymentAmountCzk } from "../data/invoiceCurrency";
+import { jeVydaj } from "../data/financeCore";
 import { vatQuarterlySummary, vatRegistrationWatch, vatThresholdProjection } from "../data/vatSummary";
 import { khExportRows, khExportCsv } from "../data/khExport";
 import { buildKhXml } from "../data/khXml";
@@ -55,37 +56,14 @@ function pole(rad, ...klice) {
   return "";
 }
 
-function text(hodnota) {
-  return hodnota === null || hodnota === undefined ? "" : String(hodnota);
-}
-
-/* Castka v CZK pres dolozeny kurz - stejna konzervativni logika jako
-   Insights: nedolozena cizi mena se preskoci, protoze CZK hodnotu nelze
-   poctive urcit. */
-function castka(rad) {
-  const converted = amountInCzk(rad);
-  if (converted !== null) return converted;
-  const mena = rad && rad.data && rad.data.mena;
-  if (mena && String(mena).toUpperCase() !== "CZK") return 0;
-  const n = Number(pole(rad, "amount", "castka"));
-  return Number.isFinite(n) ? n : 0;
-}
-
 function datum(rad) {
-  const hodnota = pole(rad, "date", "datum", "zaplaceno", "vystaveno", "paidAt");
+  const hodnota = pole(rad, "zaplaceno", "datum", "date", "vystaveno", "paidAt");
   if (hodnota === null || hodnota === undefined || hodnota === "") return "";
   return String(hodnota).slice(0, 10);
 }
 
-function jeVydaj(rad) {
-  const typ = text(pole(rad, "type", "typ", "kind")).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
-  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
-  return castka(rad) < 0;
-}
-
 function podepsanaCastka(rad) {
-  const n = Math.abs(castka(rad));
+  const n = paymentAmountCzk(rad) ?? 0;
   return jeVydaj(rad) ? -n : n;
 }
 

@@ -25,6 +25,14 @@ test("plne zaplacena EUR faktura: rozdil mezi zamcenou a skutecne pripsanou cast
   assert.equal(out.totals.netCzk, 600);
 });
 
+test("vratka snizi uhrazeny nominal i realizovany kurzovy rozdil", () => {
+  const incoming = { castka: 1000, data: { faktura: "f1", mena: "EUR", castkaCzk: 25100 } };
+  const refund = { castka: 100, druh: "vydaj", data: { faktura: "f1", mena: "EUR", castkaCzk: -2510 } };
+  assert.deepEqual(fxGainLossRows([invEur], [incoming, refund]).rows, []);
+  const balance = { castka: 2500, data: { faktura: "f1" } };
+  assert.equal(fxGainLossRows([invEur], [incoming, refund, balance]).totals.netCzk, 90);
+});
+
 test("kurzova ztrata: plne nominalni pokryti v EUR s horsim kurzem", () => {
   /* Klient zaplati presne 1000 EUR, ale banka pripise v kurzu 24.3 misto
      zamcenych 25 - kurzova ztrata 700 CZK. */

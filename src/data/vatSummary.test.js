@@ -166,6 +166,23 @@ test("expense platby a null kurz se ignoruji, prazdny vstup ok", () => {
 /* Vlna 21: projekce prekroceni 2M limitu DPH pri soucasnem tempu. */
 import { vatThresholdProjection } from "./vatSummary.js";
 
+test("DPH i projekce odlisuji vydaje z banky od prijmu s dolozenou castkou", () => {
+  const today = "2026-03-12";
+  const payments = [
+    { zaplaceno: today, castka: 100, druh: "vydaj", data: { typ: "in" } },
+    { zaplaceno: today, castka: 900, data: { typ: "out" } },
+    { zaplaceno: today, castka: -50 },
+    { zaplaceno: today, castka: -5, direction: "credit", data: { mena: "EUR", castkaCzk: 121 } },
+    { zaplaceno: today, castka: 200, data: { mena: "USD" } },
+  ];
+  const quarter = vatQuarterlySummary(payments, 2026, 1);
+  assert.equal(quarter.paymentCount, 1);
+  assert.equal(quarter.zaklad, 100);
+  assert.equal(quarter.dph, 21);
+  assert.equal(vatRegistrationWatch(payments, { today }).rollingTurnover, 121);
+  assert.equal(vatThresholdProjection([], payments, { today }).rollingObrat12m, 121);
+});
+
 test("projekce watch: 8 mesicu pri 100k/mesic tempe", () => {
   const payments = mesicniPlatby("2025-12-01", 12, 100000);
   const out = vatThresholdProjection([], payments, { today: "2026-12-02" });

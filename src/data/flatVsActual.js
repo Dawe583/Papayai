@@ -12,17 +12,14 @@
 
 import { flatBandMonthlyCzk } from "./flatTax.js";
 import { insuranceAdvanceEstimate } from "./socialHealth.js";
+import { jeVydaj } from "./financeCore.js";
+import { paymentAmountCzk } from "./invoiceCurrency.js";
 
 const INCOME_TAX_RATE = 0.15;
 const TAXPAYER_DISCOUNT = 30840;
 /* Vychozi pausal 60 % - ostatni zivnost, typicky freelance vyvoj/design.
    80 % plati jen remeslne zivnosti, ktere v appce nepredpokladame. */
 const DEFAULT_EXPENSE_RATIO = 0.6;
-
-function cislo(v) {
-  const n = Number(v);
-  return Number.isFinite(n) && n >= 0 ? n : 0;
-}
 
 /* rocniZakladne(incomeCzk, expenseCzk, expenseRatio)
    Zaklad dane pro obe varianty beznaho zdaneni:
@@ -67,13 +64,11 @@ export function flatVsActualComparison(payments = [], { year, expenseRatio = DEF
   let income = 0;
   let expenses = 0;
   for (const p of rows) {
-    const typ = String((p.druh || p.typ || p.type || p.kind || (p.data && p.data.typ) || "")).toLowerCase();
-    const isExpense = ["expense", "out", "vydaj", "naklad", "debit"].includes(typ)
-      || (!["income", "in", "prijem", "credit"].includes(typ) && Number(p.castka != null ? p.castka : p.amount) < 0);
     const datum = String(p.zaplaceno || p.datum || p.date || "").slice(0, 10);
     if (datum.slice(0, 4) !== targetYear) continue;
-    const n = Math.abs(Number(p.data && typeof p.data.castkaCzk === "number" ? p.data.castkaCzk : (p.castka != null ? p.castka : p.amount)) || 0);
-    if (isExpense) expenses += n;
+    const n = paymentAmountCzk(p);
+    if (n === null) continue;
+    if (jeVydaj(p)) expenses += n;
     else income += n;
   }
   if (!(income > 0)) return null;

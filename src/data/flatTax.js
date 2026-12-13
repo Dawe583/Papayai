@@ -6,6 +6,7 @@
    3. do 2 mil. Kc (od novek 2023). */
 
 import { jeVydaj } from "./financeCore.js";
+import { paymentAmountCzk } from "./invoiceCurrency.js";
 
 const FLAT_TAX_YEARS = {
   "2026": {
@@ -55,31 +56,6 @@ export function requiredFlatBand(ytdIncomeCzk, year) {
    zaloha a rezerva za ubehle mesice.
    - elapsedMonths: mesice hodnoceneho roku (taxReserveSummary pocita stejne)
    - projection: linearni YTD/elapsed * 12 - orientacni, ne vyrok */
-function text(value) {
-  return value === null || value === undefined ? "" : String(value).trim();
-}
-
-/* Cizi mena se bere pres data.castkaCzk, kdyz
-   je zamcena - limit pasma je v CZK, takze prijmy musi byt v CZK. */
-function castkaCzkPlatby(p) {
-  if (p && p.data && typeof p.data.castkaCzk === "number" && Number.isFinite(p.data.castkaCzk)) {
-    return Math.abs(p.data.castkaCzk);
-  }
-  /* Cizomenova platba bez zamcene castkaCzk se face-value NEmicha do CZK
-     souctu - 1000 EUR by se pocitalo jako 1000 Kc a podhodnotilo limit
-     pasma (review high #18). Konzervativni skip; kurzove dolozene platby
-     pres amountInCzk pokryva data.castkaCzk z create-paths. */
-  const mena = text(p && p.data && p.data.mena).toUpperCase();
-  if (mena !== "" && mena !== "CZK") {
-    const kurz = Number(p && p.data && p.data.kurzCzk);
-    if (!(Number.isFinite(kurz) && kurz > 0)) return 0;
-    const n = Number(p && (p.castka != null ? p.castka : p.amount));
-    return Number.isFinite(n) ? Math.abs(n) * kurz : 0;
-  }
-  const n = Number(p && (p.castka != null ? p.castka : p.amount));
-  return Number.isFinite(n) ? Math.abs(n) : 0;
-}
-
 function datumPlatby(p) {
   const v = p && (p.zaplaceno || p.datum || p.date || p.vystaveno || p.paidAt);
   return v === null || v === undefined || v === "" ? "" : String(v).slice(0, 10);
@@ -92,7 +68,7 @@ export function flatTaxSummary(payments = [], { modeId = null, year, elapsedMont
   for (const p of rows) {
     if (jeVydaj(p)) continue;
     if (datumPlatby(p).slice(0, 4) !== targetYear) continue;
-    ytdIncome += castkaCzkPlatby(p);
+    ytdIncome += paymentAmountCzk(p) ?? 0;
   }
   const table = flatTaxTableForYear(targetYear);
   const months = Number.isFinite(elapsedMonths) ? Math.max(0, Math.min(12, elapsedMonths)) : null;
