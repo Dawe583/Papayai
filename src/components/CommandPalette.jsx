@@ -19,6 +19,7 @@ import { useMarkets } from "../data/marketHooks";
 import { lockScroll } from "../data/scrollLock";
 import { SURFACE_OPTIONS, writeAppearance } from "../themeData";
 import { SURFACE_ICONS } from "./SurfacePicker";
+import { useModalFocus } from "./ui/modalFocus";
 
 const PHASE_LABELS = [
   "Inquiry",
@@ -69,6 +70,9 @@ export default function CommandPalette({
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef(null);
   const itemRefs = useRef([]);
+  const dialogRef = useRef(null);
+
+  useModalFocus({ open, rootRef: dialogRef, onEscape: onClose });
 
   useEffect(() => {
     if (!open) {
@@ -397,11 +401,6 @@ export default function CommandPalette({
   };
 
   const handleKeyDown = (event) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      onClose();
-      return;
-    }
     if (event.key === "ArrowDown") {
       event.preventDefault();
       if (flatItems.length === 0) return;
@@ -435,6 +434,7 @@ export default function CommandPalette({
         aria-label="Spotlight command palette"
         className="cmdk-dialog"
         onKeyDown={handleKeyDown}
+        ref={dialogRef}
       >
         <div className="cmdk-bar">
           <Search size={18} className="cmdk-bar__icon" aria-hidden="true" />

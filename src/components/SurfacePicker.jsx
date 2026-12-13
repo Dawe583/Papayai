@@ -1,5 +1,6 @@
 import { Check, Diamond, Layers, MoonStar, PanelsTopLeft, Waves } from "lucide-react";
 import { SURFACE_OPTIONS } from "../themeData";
+import RadioChoiceGroup from "./ui/RadioChoiceGroup";
 
 export const SURFACE_ICONS = {
   skeuo: Layers, glass: Waves, matte: PanelsTopLeft, oled: MoonStar, prism: Diamond,
@@ -13,24 +14,32 @@ export default function SurfacePicker({ value, onSelect }) {
         <span className="studio__label">Surface material</span>
         <span className="studio__hint">Search for a material to switch from any screen</span>
       </div>
-      <div className="material-picker" role="group" aria-label="Surface material">
-        {SURFACE_OPTIONS.map(({ id, label, hint }) => {
+      <RadioChoiceGroup
+        className="material-picker"
+        label="Surface material"
+        options={SURFACE_OPTIONS}
+        value={value}
+        onChange={onSelect}
+        itemClassName="material-option"
+        getItemProps={({ id, label }) => ({
+          "data-material": id,
+          "aria-label": label,
+          "aria-describedby": `material-hint-${id}`,
+        })}
+        renderItem={({ id, label, hint }, selected) => {
           const Icon = SURFACE_ICONS[id];
-          const selected = value === id;
           return (
-            <button type="button" key={id} className="material-option" data-material={id}
-              onClick={() => onSelect(id)} aria-pressed={selected} aria-label={label}
-              aria-describedby={`material-hint-${id}`}>
+            <>
               <span className="material-sample" aria-hidden="true"><Icon size={21} /></span>
               <span className="material-copy">
                 <strong>{label}</strong>
                 <span className="studio__hint" id={`material-hint-${id}`}>{hint}</span>
               </span>
               {selected ? <Check className="material-check" size={16} strokeWidth={2.6} aria-hidden="true" /> : null}
-            </button>
+            </>
           );
-        })}
-      </div>
+        }}
+      />
     </div>
   );
 }

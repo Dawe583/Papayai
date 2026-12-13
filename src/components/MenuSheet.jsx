@@ -6,6 +6,8 @@ import { Monitor, Moon, Search, Sun, X } from "lucide-react";
 import { PALETTES, resolveMode, writeAppearance } from "../themeData";
 import { lockScroll } from "../data/scrollLock";
 import SyncStatus from "./SyncStatus";
+import RadioChoiceGroup from "./ui/RadioChoiceGroup";
+import { useModalFocus } from "./ui/modalFocus";
 
 const THEME_OPTIONS = [
   { key: "dark", label: "Dark", icon: Moon },
@@ -30,6 +32,9 @@ export default function MenuSheet({
   const [query, setQuery] = useState("");
   const inputRef = useRef(null);
   const closeBtnRef = useRef(null);
+  const sheetRef = useRef(null);
+
+  useModalFocus({ open, rootRef: sheetRef, onEscape: onClose });
 
   /* Pri zavreni vycistime hledany vyraz, aby pristi otevreni ukazalo cely prehled. */
   useEffect(() => {
@@ -50,19 +55,10 @@ export default function MenuSheet({
       target.focus({ preventScroll: true });
     }
 
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-
     return () => {
       releaseScroll();
-      window.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, onClose]);
+  }, [open]);
 
   const trimmed = query.trim().toLowerCase();
 
@@ -147,6 +143,7 @@ export default function MenuSheet({
         aria-modal="true"
         aria-label="Navigation menu"
         className="menu-sheet"
+        ref={sheetRef}
       >
         <div className="menu-sheet__grabber-wrap" aria-hidden="true">
           <span className="menu-sheet__grabber" />
@@ -294,50 +291,49 @@ export default function MenuSheet({
           ) : null}
           <div className="menu-sheet__footer-row">
             <span className="menu-sheet__footer-label">Palette</span>
-            <div className="menu-palette-row" role="group" aria-label="Theme palette">
-              {PALETTES.map((pal) => {
-                const active = palette === pal.id;
+            <RadioChoiceGroup
+              className="menu-palette-row"
+              label="Theme palette"
+              options={PALETTES}
+              value={palette}
+              onChange={applyPalette}
+              itemClassName="menu-palette-dot"
+              getItemProps={(pal) => ({
+                title: pal.name,
+                "aria-label": `Select ${pal.name} palette`,
+              })}
+              renderItem={(pal) => {
                 const swatch = pal[resolvedMode];
                 return (
-                  <button
-                    key={pal.id}
-                    type="button"
-                    className="menu-palette-dot"
-                    title={pal.name}
-                    aria-label={`Select ${pal.name} palette`}
-                    aria-pressed={active}
-                    onClick={() => applyPalette(pal.id)}
-                  >
-                    <span
-                      className="menu-palette-dot__fill"
-                      style={{
-                        "--swatch-accent": swatch.accent,
-                        "--swatch-bg": swatch.bg,
-                      }}
-                      aria-hidden="true"
-                    />
-                  </button>
+                  <span
+                    className="menu-palette-dot__fill"
+                    style={{
+                      "--swatch-accent": swatch.accent,
+                      "--swatch-bg": swatch.bg,
+                    }}
+                    aria-hidden="true"
+                  />
                 );
-              })}
-            </div>
+              }}
+            />
           </div>
 
           <div className="menu-sheet__footer-row">
             <span className="menu-sheet__footer-label">Appearance</span>
-            <div className="menu-theme-seg" role="group" aria-label="Appearance">
-              {THEME_OPTIONS.map(({ key, label, icon: Icon }) => (
-                <button
-                  key={key}
-                  type="button"
-                  className="menu-theme-seg__btn"
-                  aria-pressed={themeChoice === key}
-                  onClick={() => applyTheme(key)}
-                >
+            <RadioChoiceGroup
+              className="menu-theme-seg"
+              label="Appearance"
+              options={THEME_OPTIONS}
+              value={themeChoice}
+              onChange={applyTheme}
+              itemClassName="menu-theme-seg__btn"
+              renderItem={({ label, icon: Icon }) => (
+                <>
                   <Icon size={13} aria-hidden="true" />
                   <span>{label}</span>
-                </button>
-              ))}
-            </div>
+                </>
+              )}
+            />
           </div>
         </div>
       </div>

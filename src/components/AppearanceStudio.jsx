@@ -5,6 +5,7 @@ import { Check, LayoutGrid, Monitor, Moon, Palette, RotateCcw, Sun } from "lucid
 import Card from "./Card";
 import { SCREEN_ICONS } from "./screenIcons";
 import SurfacePicker from "./SurfacePicker";
+import RadioChoiceGroup from "./ui/RadioChoiceGroup";
 import {
   DOCK_EVENT,
   DOCK_KEY,
@@ -163,28 +164,23 @@ export default function AppearanceStudio({
                   : `${modeLabel} mode locked`}
               </span>
             </div>
-            <div
+            <RadioChoiceGroup
               className="studio-seg studio-seg--mode"
-              role="group"
-              aria-label="Color mode"
-            >
-              {MODE_OPTIONS.map(({ id, label }) => {
+              label="Color mode"
+              options={MODE_OPTIONS}
+              value={appearance.mode}
+              onChange={(mode) => updateField({ mode })}
+              itemClassName="studio-seg__btn"
+              renderItem={({ id, label }) => {
                 const Icon = MODE_ICONS[id];
-                const active = appearance.mode === id;
                 return (
-                  <button
-                    key={id}
-                    type="button"
-                    className="studio-seg__btn"
-                    aria-pressed={active}
-                    onClick={() => updateField({ mode: id })}
-                  >
+                  <>
                     <Icon size={15} aria-hidden="true" />
                     <span>{label}</span>
-                  </button>
+                  </>
                 );
-              })}
-            </div>
+              }}
+            />
           </div>
 
           <div className="studio__block">
@@ -192,26 +188,21 @@ export default function AppearanceStudio({
               <span className="studio__label">Curated palettes</span>
               <span className="studio__hint">6 tuned dark &amp; light themes</span>
             </div>
-            <div
+            <RadioChoiceGroup
               className="studio-palettes"
-              role="group"
-              aria-label="Color palettes"
-            >
-              {PALETTES.map((pal) => {
-                const active = appearance.palette === pal.id;
+              label="Color palettes"
+              options={PALETTES}
+              value={appearance.palette}
+              onChange={(palette) => updateField({ palette })}
+              itemClassName="studio-palette-card"
+              renderItem={(pal, active) => {
                 const preview = pal[resolvedMode];
                 const previewBg =
                   appearance.surface === "oled" && resolvedMode === "dark"
                     ? "#000000"
                     : preview.bg;
                 return (
-                  <button
-                    key={pal.id}
-                    type="button"
-                    className="studio-palette-card"
-                    aria-pressed={active}
-                    onClick={() => updateField({ palette: pal.id })}
-                  >
+                  <>
                     <div
                       className="studio-palette-card__preview"
                       style={{
@@ -256,10 +247,10 @@ export default function AppearanceStudio({
                         </span>
                       ) : null}
                     </div>
-                  </button>
+                  </>
                 );
-              })}
-            </div>
+              }}
+            />
           </div>
 
           <SurfacePicker value={appearance.surface} onSelect={(surface) => updateField({ surface })} />
@@ -269,23 +260,15 @@ export default function AppearanceStudio({
               <div className="studio__label-row">
                 <span className="studio__label">Corner geometry</span>
               </div>
-              <div
+              <RadioChoiceGroup
                 className="studio-seg"
-                role="group"
-                aria-label="Corner geometry"
-              >
-                {CORNER_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    className="studio-seg__btn"
-                    aria-pressed={appearance.corners === opt.id}
-                    onClick={() => updateField({ corners: opt.id })}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
+                label="Corner geometry"
+                options={CORNER_OPTIONS}
+                value={appearance.corners}
+                onChange={(corners) => updateField({ corners })}
+                itemClassName="studio-seg__btn"
+                renderItem={(opt) => opt.label}
+              />
               <span className="studio__hint">{activeCorners.hint}</span>
             </div>
 
@@ -293,23 +276,15 @@ export default function AppearanceStudio({
               <div className="studio__label-row">
                 <span className="studio__label">Layout density</span>
               </div>
-              <div
+              <RadioChoiceGroup
                 className="studio-seg studio-seg--2"
-                role="group"
-                aria-label="Layout density"
-              >
-                {DENSITY_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    className="studio-seg__btn"
-                    aria-pressed={appearance.density === opt.id}
-                    onClick={() => updateField({ density: opt.id })}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
+                label="Layout density"
+                options={DENSITY_OPTIONS}
+                value={appearance.density}
+                onChange={(density) => updateField({ density })}
+                itemClassName="studio-seg__btn"
+                renderItem={(opt) => opt.label}
+              />
               <span className="studio__hint">{activeDensity.hint}</span>
             </div>
 
@@ -317,23 +292,15 @@ export default function AppearanceStudio({
               <div className="studio__label-row">
                 <span className="studio__label">Typography preset</span>
               </div>
-              <div
+              <RadioChoiceGroup
                 className="studio-seg"
-                role="group"
-                aria-label="Typography preset"
-              >
-                {FONT_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    className="studio-seg__btn"
-                    aria-pressed={appearance.font === opt.id}
-                    onClick={() => updateField({ font: opt.id })}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
+                label="Typography preset"
+                options={FONT_OPTIONS}
+                value={appearance.font}
+                onChange={(font) => updateField({ font })}
+                itemClassName="studio-seg__btn"
+                renderItem={(opt) => opt.label}
+              />
               <span className="studio__hint">{activeFont.hint}</span>
             </div>
           </div>

@@ -482,7 +482,7 @@
   transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
 }
 
-.menu-theme-seg__btn[aria-pressed="true"] {
+.menu-theme-seg__btn[aria-checked="true"] {
   background: var(--surface-2);
   color: var(--text);
   box-shadow: var(--shadow-1);
@@ -554,12 +554,12 @@
   border-color: var(--accent);
 }
 
-.menu-palette-dot[aria-pressed="true"] {
+.menu-palette-dot[aria-checked="true"] {
   border-color: transparent;
   box-shadow: none;
 }
 
-.menu-palette-dot[aria-pressed="true"] .menu-palette-dot__fill {
+.menu-palette-dot[aria-checked="true"] .menu-palette-dot__fill {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--surface-2), 0 0 0 4px var(--accent-soft);
 }
