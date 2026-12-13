@@ -69,6 +69,20 @@ test("matchImportedPayments requires the same currency and ignores expenses", ()
   assert.deepEqual(results[1].candidateInvoiceIds, []);
 });
 
+test("navrh uhrady nepropoji odchozi platbu, jinou menu ani uhrazenou fakturu", () => {
+  const inv = invoice("i", "2026/001", 600);
+  const row = { castka: 600, data: { vs: "2026001" } };
+  for (const [p, f] of [
+    [{ ...row, direction: "debit" }, inv],
+    [{ ...row, mena: "EUR" }, inv],
+    [row, { ...inv, stav: "paid" }],
+    [row, { ...inv, zaplaceno: "2026-03-02" }],
+  ]) {
+    assert.equal(suggestInvoiceMatch(p, [f]), null);
+    assert.deepEqual(matchImportedPayments([p], [f], [])[0].candidateInvoiceIds, []);
+  }
+});
+
 test("matchImportedPayments does not suggest fully paid invoices", () => {
   const [result] = matchImportedPayments(
     [payment("new", 10, "INV-1")],

@@ -1169,9 +1169,12 @@ test("validateWorkspaceBackup: odmitne poskozeny JSON, cizi soubor i vadne kolek
   assert.equal(validateWorkspaceBackup("{broken").ok, false);
   assert.equal(validateWorkspaceBackup("[]").ok, false);
   assert.equal(validateWorkspaceBackup({ name: "unrelated-package", version: "1.0.0" }).ok, false);
+  assert.equal(validateWorkspaceBackup({ storeData: {} }).ok, false);
+  assert.equal(validateWorkspaceBackup({ storeData: { other: [] } }).ok, false);
+  assert.equal(validateWorkspaceBackup({ storeData: { jobs: [] } }).ok, true);
   assert.equal(validateWorkspaceBackup({ storeData: { jobs: "not-array" } }).ok, false);
   assert.equal(validateWorkspaceBackup({ storeData: { jobs: [null] } }).ok, false);
-  assert.equal(validateWorkspaceBackup({ storeData: {}, portfolioHoldings: "bad" }).ok, false);
+  assert.equal(validateWorkspaceBackup({ storeData: { jobs: [] }, portfolioHoldings: "bad" }).ok, false);
 });
 
 test("validateWorkspaceBackup: odmitne zkorumpovane typy klicovych poli", () => {
@@ -1442,6 +1445,11 @@ test("paymentFields prenasi vazbu faktura a umi ji odebrat", () => {
   assert.ok(!("faktura" in cleared.data), "prazdna volba vazbu odebere");
   const untouched = paymentFields(base, { faktura: "inv-1" });
   assert.equal(untouched.data.faktura, "inv-1", "vstup bez klice faktura vazbu zachova");
+});
+
+test("paymentFields: variabilni symbol nezavisi na pritomnosti vazby faktury", () => {
+  assert.equal(paymentFields({ vs: "00123" }).data.vs, "00123");
+  assert.equal(paymentFields({ vs: "" }, { vs: "00123" }).data.vs, undefined);
 });
 
 /* D110 B2-faktury: sazba DPH na fakture se persistuje v data.dphSazba,

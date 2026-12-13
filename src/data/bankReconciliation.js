@@ -1,5 +1,6 @@
 /* D109 - ciste, konzervativni navrhy shod bankovni platby s fakturami. */
 import { creditNotesTotalFor, isCreditNote } from "./invoiceCurrency.js";
+import { jeVydaj } from "./financeCore.js";
 
 function list(value) {
   return Array.isArray(value) ? value : [];
@@ -31,15 +32,6 @@ function referenceDigits(record) {
      vysledek = zadne cislice = nelze pouzit. */
   const digits = reference(record).replace(/\D/g, "").replace(/^0+/, "");
   return digits;
-}
-
-function isIncome(record) {
-  const kind = String(
-    record && (record.druh || record.typ || record.type || (record.data && record.data.typ)) || ""
-  ).toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(kind)) return false;
-  if (["income", "in", "prijem", "credit"].includes(kind)) return true;
-  return Number(record && (record.castka ?? record.amount)) > 0;
 }
 
 function key(record) {
@@ -143,6 +135,7 @@ function lockedFxRate(invoice) {
 }
 
 function isPaidState(invoice) {
+  if (invoice?.zaplaceno) return true;
   const state = String(invoice && (invoice.stav || invoice.status) || "unpaid").toLowerCase();
   return state === "paid" || state === "zaplaceno" || state === "zaplacena";
 }
@@ -219,11 +212,10 @@ export function invoiceRemainingInOwnCurrency(invoice, existingPayments, allInvo
      je optional - bez nej zustava hruba castka (zpetna kompatibilita). */
   const credited = Array.isArray(allInvoices) ? creditNotesTotalFor(invoice, allInvoices) : 0;
   const total = Math.max(0, Math.round((gross - credited) * 10000) / 10000);
-  const payments = (Array.isArray(existingPayments) ? existingPayments : []).filter(
-    (payment) => payment && !payment.smazano && linkedToInvoice(invoice)(payment)
-  );
+  const matches = linkedToInvoice(invoice);
   let paid = 0;
-  for (const payment of payments) {
+  for (const payment of Array.isArray(existingPayments) ? existingPayments : []) {
+    if (!payment || payment.smazano || !matches(payment)) continue;
     const converted = paymentInInvoiceCurrency(payment, invoice);
     /* Platby bez dokladu kurzu se nepocitaji; zbytek zustava konzervativne
        vetsi, nikdy mensi. */
@@ -232,7 +224,7 @@ export function invoiceRemainingInOwnCurrency(invoice, existingPayments, allInvo
        nepricita se jako prijem. Bez znamenka refund 400 po uhrade 1000 vynuluje
        zbytek misto neuhrazenych 400 (core review high #7); stejne pravidlo ma
        uhrazenoFaktury ve finance.js. */
-    const direction = isIncome(payment) ? 1 : -1;
+    const direction = jeVydaj(payment) ? -1 : 1;
     paid += direction * converted;
   }
   const remaining = Math.round((total - paid + Number.EPSILON) * 10000) / 10000;
@@ -247,7 +239,7 @@ export function matchImportedPayments(rows, invoices, existingPayments) {
     const rowAmount = amount(row);
     const rowCurrency = currency(row);
     const empty = { ...row, candidateInvoiceIds: [], candidates: [], suggestedInvoiceId: null };
-    if (!isIncome(row) || rowAmount <= 0) {
+    if (jeVydaj(row) || rowAmount <= 0) {
       return empty;
     }
 
@@ -334,8 +326,9 @@ export function matchImportedPayments(rows, invoices, existingPayments) {
    (muze byt nahoda). Zaplacene faktury se ignoruji - dvojita uhrada je jiny
    problem. Vraci null kdyz nic nesedi - import zustane manualni. */
 export function suggestInvoiceMatch(payment, invoices = []) {
-  if (!payment || payment.smazano) return null;
-  const castkaNum = Math.abs(Number(payment.castka) || 0);
+  if (!payment || payment.smazano || jeVydaj(payment)) return null;
+  const castkaNum = amount(payment);
+  const paymentCurrency = currency(payment);
   if (!castkaNum) return null;
   /* VS normalizace: jen cislice, leading zeros stripnuty - banka v VS ignoruje
      formatovani i nuly zleva. Prazdny vysledek = VS nepouzitelny. */
@@ -356,7 +349,7 @@ export function suggestInvoiceMatch(payment, invoices = []) {
   const amountCandidates = [];
   const vsCandidates = [];
   for (const inv of allInvoices) {
-    if (!inv || inv.smazano || inv.zaplaceno) continue;
+    if (!inv || inv.smazano || isPaidState(inv) || currency(inv) !== paymentCurrency) continue;
     if (isCreditNote(inv)) continue;
     const gross = Math.abs(Number(inv.castka) || 0);
     if (!gross) continue;
@@ -390,7 +383,7 @@ export function batchSuggestMatches(rows, invoices = [], options = {}) {
   void options;
   return list(rows).map((row) => {
     const base = { row, suggestion: null, confidence: "none" };
-    if (!row || !isIncome(row)) return base;
+    if (!row) return base;
     /* VS pro navrh: rucni data.vs ma prednost, jinak importni reference banky. */
     const data = row.data || {};
     const effective =

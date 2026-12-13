@@ -5,6 +5,7 @@
    aby budouci sync byl obycejny upsert. */
 
 import { lockInvoiceFx, normalizeInvoiceCurrency } from "./invoiceCurrency.js";
+import { jeVydaj } from "./financeCore.js";
 
 const FAZE_MAX = 7;
 
@@ -744,6 +745,7 @@ export function paymentFields(input, existingData) {
     const fakturaId = orez(v.faktura);
     if (fakturaId) data.faktura = fakturaId;
     else delete data.faktura;
+  }
 
   /* Variabilni symbol platby: cesky bankovni standard pro parovani uhrad.
      Vstup "vs" ve formulari; undefined nemeni, prazdny maze - stejny kontrakt
@@ -752,7 +754,6 @@ export function paymentFields(input, existingData) {
     const vsRaw = orez(v.vs);
     if (vsRaw) data.vs = vsRaw;
     else delete data.vs;
-  }
   }
 
   /* Kategorie nakladu/prijmu (infra, software, kancelar) zije v data
@@ -791,40 +792,27 @@ export function paymentFields(input, existingData) {
 /* D110 A6: rozhodnuti auto-reconcile zaplacenosti. Soucet navazanych plateb
    vuci castce faktury, pricemz editovana platba se v snapshotu NAHRADI novou
    hodnotou z fields (ne pricte - double count bug: editace platby by ji
-   zapocitala jednou se starou a jednou s novou castkou). Jen CZK faktury,
-   FX parovani necha matcher. Cista funkce pro testovatelnost. */
+   hodnotou z fields. Rucni parovani porovnava jen stejnou menu. */
 export function shouldMarkInvoicePaid(invoice, payments, paymentWithFields) {
   if (!invoice || invoice.stav === "paid" || invoice.zaplaceno) return false;
-  const currency = String((invoice.data && invoice.data.mena) || "CZK").toUpperCase();
+  const currency = String(invoice.data?.mena || invoice.mena || "CZK").trim().toUpperCase();
   const invId = String(invoice.id);
   const editedId = paymentWithFields && paymentWithFields.id != null ? String(paymentWithFields.id) : null;
   const list = Array.isArray(payments) ? payments : [];
-  /* Mena platby: data.mena, default CZK. FX faktura se rucne paruje jen
-     platbami VE STEJNE mene - tam zadna konverze neni a srovnani je exaktni
-     (2026-12: drive se FX faktury rucne neparovaly vubec, i kdyz sla o
-     EUR platbu vuci EUR fakture; cross-currency manualni parovani zustava
-     konzervativne vylouceno, protoze manualni zaznam nema dokladovany kurz -
-     to resi importni matcher s locked rate). */
-  const paymentCurrency = (p) =>
-    String((p && p.data && p.data.mena) || (p && p.mena) || "CZK").trim().toUpperCase() || "CZK";
-  const countsToward = (p) => currency === "CZK" || paymentCurrency(p) === currency;
-  let total = 0;
-  let editedIncluded = false;
+  const contribution = (p) => {
+    if (!p || p.smazano || String(p.data?.faktura ?? "") !== invId) return 0;
+    const mena = String(p.data?.mena || p.mena || "CZK").trim().toUpperCase();
+    if (mena !== currency) return 0;
+    const amount = Math.abs(Number(p.castka ?? p.amount));
+    return Number.isFinite(amount) ? (jeVydaj(p) ? -amount : amount) : 0;
+  };
+  let total = contribution(paymentWithFields);
+  if (total <= 0) return false;
   for (const p of list) {
-    if (!p || p.smazano) continue;
-    if (String((p.data && p.data.faktura) || "") !== invId) continue;
-    if (!countsToward(p)) continue;
-    if (editedId !== null && String(p.id) === editedId) {
-      total += Math.abs(Number(paymentWithFields.castka) || 0);
-      editedIncluded = true;
-    } else {
-      total += Math.abs(Number(p.castka) || 0);
-    }
+    if (editedId !== null && String(p?.id) === editedId) continue;
+    total += contribution(p);
   }
-  if (!editedIncluded && paymentWithFields && countsToward(paymentWithFields)) {
-    total += Math.abs(Number(paymentWithFields.castka) || 0);
-  }
-  const target = Math.abs(Number(invoice.castka != null ? invoice.castka : invoice.amount) || 0);
+  const target = Number(invoice.castka ?? invoice.amount);
   return target > 0 && total + 0.009 >= target;
 }
 
@@ -1529,7 +1517,7 @@ export function validateWorkspaceBackup(rawJson) {
     return { ok: false, error: "Workspace store data must be an object." };
   }
 
-  if (!maObalku && !KOLEKCE_ZALOHY.some((key) => Object.prototype.hasOwnProperty.call(zdrojStore, key))) {
+  if (!KOLEKCE_ZALOHY.some((key) => Object.prototype.hasOwnProperty.call(zdrojStore, key))) {
     return { ok: false, error: "File does not contain Papayai workspace data." };
   }
 
@@ -1752,14 +1740,8 @@ export function jobPaidAmount(job, payments, invoices) {
 
   for (const p of livePayments) {
     if (String(p.zakazka || "") !== jobId) continue;
-    const rawTyp = orez(
-      p.druh || (p.data && p.data.typ) || p.typ || p.type || p.kind
-    ).toLowerCase();
-    const rawAmt = Number(p.castka != null ? p.castka : p.amount);
-    const isOut =
-      ["expense", "out", "vydaj", "naklad", "debit"].includes(rawTyp) ||
-      (!["income", "in", "prijem", "credit"].includes(rawTyp) && rawAmt < 0);
-    if (isOut) continue;
+    if (jeVydaj(p)) continue;
+    const rawAmt = Number(p.castka ?? p.amount);
     if (Number.isFinite(rawAmt)) paid += Math.abs(rawAmt);
     if (p.data && p.data.faktura) linkedInvoiceIds.add(String(p.data.faktura));
     if (p.cislo) linkedInvoiceNumbers.add(String(p.cislo));
