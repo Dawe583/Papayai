@@ -8,7 +8,7 @@ import {
   Coins,
   FileText,
   Moon,
-  Plus,
+  CalendarPlus, FilePlus2, FolderPlus, UserPlus,
   Search,
   Sun,
   Users,
@@ -17,6 +17,8 @@ import {
 import { formatPrice, money } from "../data/format";
 import { useMarkets } from "../data/marketHooks";
 import { lockScroll } from "../data/scrollLock";
+import { SURFACE_OPTIONS, writeAppearance } from "../themeData";
+import { SURFACE_ICONS } from "./SurfacePicker";
 
 const PHASE_LABELS = [
   "Inquiry",
@@ -55,6 +57,7 @@ export default function CommandPalette({
   screens = [],
   data = {},
   mode = "dark",
+  surface,
   onNavigate,
   onToggleTheme,
 }) {
@@ -118,7 +121,7 @@ export default function CommandPalette({
         subtitle: "Create a new client job in Jobs",
         meta: "Action",
         tone: "sky",
-        icon: Plus,
+        icon: FolderPlus,
         search: "new job add create zakazka",
         run: () => onNavigate("jobs", { type: "newJob" }),
       },
@@ -128,7 +131,7 @@ export default function CommandPalette({
         subtitle: "Add a contact to Clients",
         meta: "Action",
         tone: "violet",
-        icon: Plus,
+        icon: UserPlus,
         search: "new client add create contact klient",
         run: () => onNavigate("clients", { type: "newClient" }),
       },
@@ -138,7 +141,7 @@ export default function CommandPalette({
         subtitle: "Issue a new invoice in Cash",
         meta: "Action",
         tone: "sky",
-        icon: Plus,
+        icon: FilePlus2,
         search: "new invoice add create faktura",
         run: () => onNavigate("cash", { type: "newInvoice" }),
       },
@@ -148,7 +151,7 @@ export default function CommandPalette({
         subtitle: "Add a deadline in Tasks",
         meta: "Action",
         tone: "amber",
-        icon: Plus,
+        icon: CalendarPlus,
         search: "new task deadline add create ukol",
         run: () => onNavigate("tasks", { type: "newTask" }),
       },
@@ -166,6 +169,21 @@ export default function CommandPalette({
 
     if (actions.length > 0) {
       out.push({ key: "actions", label: "Quick Actions", items: actions });
+    }
+
+    /* Bez dotazu maji prednost pracovni akce a posledni zaznamy. */
+    if (needle) {
+      const materials = SURFACE_OPTIONS.filter((opt) =>
+        matches("appearance theme surface material vzhled " + opt.label)
+      ).map((opt) => ({
+        id: "material-" + opt.id,
+        title: opt.label,
+        subtitle: opt.hint,
+        meta: surface === opt.id ? "Active" : "Apply",
+        icon: SURFACE_ICONS[opt.id],
+        run: () => writeAppearance({ surface: opt.id }),
+      }));
+      if (materials.length) out.push({ key: "materials", label: "Surface material", items: materials });
     }
 
     /* 2. Obrazovky navigace */
@@ -344,7 +362,7 @@ export default function CommandPalette({
     }
 
     return out;
-  }, [open, query, screens, data, markets, mode, clientsById, jobsById, onNavigate, onToggleTheme]);
+  }, [open, query, screens, data, markets, mode, surface, clientsById, jobsById, onNavigate, onToggleTheme]);
 
   const flatItems = useMemo(() => {
     const list = [];

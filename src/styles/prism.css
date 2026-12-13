@@ -1,0 +1,99 @@
+/* Prism: lom svetla jen na hranach, ciselne plochy zustavaji nepruhledne.
+   Vsechny odstiny pochazeji z aktivni palety. */
+@media screen {
+  [data-surface="prism"] {
+    --prism-rim: linear-gradient(118deg, var(--ring-2), var(--ring-1) 48%, var(--ring-3));
+    --prism-facet: linear-gradient(118deg,
+      color-mix(in srgb, var(--ring-2) 36%, var(--surface-3)),
+      var(--border-strong) 28%, var(--border) 65%,
+      color-mix(in srgb, var(--ring-3) 30%, var(--surface-3)));
+    --prism-satin: linear-gradient(155deg, var(--surface-3), var(--surface-2) 42%);
+    --prism-shadow: 0 6px 16px -10px color-mix(in srgb, var(--text) 16%, transparent);
+    --prism-tint: color-mix(in srgb, var(--surface-2) 92%, var(--ring-1));
+  }
+  [data-surface="prism"] .app-shell {
+    background:
+      radial-gradient(ellipse 64% 380px at 18% 0, color-mix(in srgb, var(--ring-2) 10%, transparent), transparent),
+      radial-gradient(ellipse 52% 460px at 95% 0, color-mix(in srgb, var(--ring-3) 12%, transparent), transparent), var(--bg);
+  }
+  [data-surface="prism"] :is(.app-card, .app-empty, .bento-card, .stat-card, .activity-card, .stat-tile, .menu-tile, .inspector-card, .crypto-card, .coin-card) {
+    border-color: transparent;
+    background: var(--prism-satin) padding-box, var(--prism-facet) border-box;
+    box-shadow: var(--prism-shadow);
+  }
+  [data-surface="prism"] .stat-card--lime { --metric-ink: var(--ring-1); }
+  [data-surface="prism"] .stat-card--cyan { --metric-ink: var(--ring-2); }
+  [data-surface="prism"] .stat-card--violet { --metric-ink: var(--ring-3); }
+  [data-surface="prism"] .stat-card--amber { --metric-ink: var(--warning); }
+  [data-surface="prism"] .stat-card__label svg { color: var(--metric-ink, var(--accent-text)); }
+  [data-surface="prism"] .stat-card:has(.stat-card__value) {
+    background: linear-gradient(115deg, color-mix(in srgb, var(--metric-ink, var(--accent)) 7%, var(--surface-2)), var(--surface-2) 64%) padding-box,
+      linear-gradient(115deg, var(--metric-ink, var(--accent)), var(--border) 36%, var(--border-strong)) border-box;
+  }
+  [data-surface="prism"] :is(.app-list, .segmented, .studio-seg) {
+    background-color: var(--surface-2);
+    border-color: var(--border-strong);
+    box-shadow: none;
+  }
+  [data-surface="prism"] :is(.app-sidebar, .app-topbar, .app-tabbar) {
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    border-color: var(--border-strong);
+    box-shadow: var(--prism-shadow);
+  }
+  [data-surface="prism"] .app-topbar::after {
+    height: 1px;
+    background: var(--prism-rim);
+    opacity: 0.65;
+  }
+  [data-surface="prism"] :is(.app-route-mark, .app-empty-badge, .app-tabbar, .app-search-pill, .app-icon-btn) {
+    border: 1px solid transparent;
+    background: var(--prism-satin) padding-box, var(--prism-facet) border-box;
+  }
+  [data-surface="prism"] :is(.app-empty-badge, .app-route-mark, .app-icon-btn.is-active) {
+    color: var(--accent-text);
+    background: var(--prism-satin) padding-box, var(--prism-rim) border-box;
+  }
+  [data-surface="prism"] .app-sidebar__squircle { background: transparent; }
+  [data-surface="prism"] :is(.app-sidebar__item, .app-tab, .menu-tile)[aria-current="page"],
+  [data-surface="prism"] .cmdk-item.is-active {
+    background: var(--prism-tint);
+    box-shadow: inset 3px 0 var(--accent);
+    color: var(--accent-text);
+  }
+  [data-surface="prism"] .app-sidebar__item[aria-current="page"] .app-sidebar__squircle { color: inherit; }
+  [data-surface="prism"] :is(.ui-btn--contained, .app-tab-menu__orb, .segmented__thumb) {
+    box-shadow: inset 0 1px 0 var(--border-strong), 0 4px 10px -4px var(--accent-border);
+  }
+  [data-surface="prism"] :is(.form-input, .form-textarea, .ui-field__control) {
+    background-color: var(--surface);
+    border-color: var(--border-strong);
+  }
+  [data-surface="prism"] :is(.form-input, .form-textarea, .ui-field__control):focus-visible {
+    border-color: var(--focus);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  [data-surface="prism"] :is(.ui-dialog__panel, .ui-menu, .cmdk-dialog, .notif-popover, .menu-sheet) {
+    border: 1px solid transparent;
+    background: var(--prism-satin) padding-box, var(--prism-facet) border-box;
+    box-shadow: var(--shadow-2);
+  }
+  @media (hover: hover) {
+    [data-surface="prism"] :is(.app-icon-btn, .app-search-pill, .bento-kpi-btn .stat-card, .menu-tile, .record-row):hover {
+      border-color: var(--accent-border);
+      box-shadow: inset 0 0 0 1px var(--accent-border);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    [data-surface="prism"] :is(.app-sidebar, .app-topbar, .app-tabbar) {
+      background: var(--surface);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+  @media (prefers-contrast: more), (forced-colors: active) {
+    [data-surface="prism"] :is(.app-shell, .app-card, .app-empty, .bento-card, .stat-card, .menu-tile, .ui-dialog__panel, .app-tabbar, .app-list, .ui-menu) {
+      border-color: currentColor;
+      background: var(--surface-2);
+    }
+  }
+}

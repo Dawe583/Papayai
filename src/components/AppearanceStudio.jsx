@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, LayoutGrid, Monitor, Moon, Palette, RotateCcw, Sun } from "lucide-react";
 import Card from "./Card";
+import { SCREEN_ICONS } from "./screenIcons";
+import SurfacePicker from "./SurfacePicker";
 import {
   DOCK_EVENT,
   DOCK_KEY,
@@ -260,31 +262,9 @@ export default function AppearanceStudio({
             </div>
           </div>
 
-          <div className="studio-axes">
-            <div className="studio__block">
-              <div className="studio__label-row">
-                <span className="studio__label">Surface material</span>
-              </div>
-              <div
-                className="studio-seg"
-                role="group"
-                aria-label="Surface material"
-              >
-                {SURFACE_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    className="studio-seg__btn"
-                    aria-pressed={appearance.surface === opt.id}
-                    onClick={() => updateField({ surface: opt.id })}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-              <span className="studio__hint">{activeSurface.hint}</span>
-            </div>
+          <SurfacePicker value={appearance.surface} onSelect={(surface) => updateField({ surface })} />
 
+          <div className="studio-axes">
             <div className="studio__block">
               <div className="studio__label-row">
                 <span className="studio__label">Corner geometry</span>
@@ -367,51 +347,35 @@ export default function AppearanceStudio({
             </div>
 
             <div className="dock-preview" role="group" aria-label="Dock slots around Menu">
-              {dockKeys.slice(0, 2).map((key, idx) => {
-                const meta = getDockScreenMeta(key) || { label: key };
+              {dockKeys.map((key, idx) => {
+                const meta = getDockScreenMeta(key);
+                const Icon = SCREEN_ICONS[key];
                 const active = activeDockSlot === idx;
                 return (
                   <button
-                    key={"slot-" + idx}
+                    key={idx}
                     type="button"
                     className={"dock-slot" + (active ? " is-editing" : "")}
+                    aria-label={"Slot " + (idx + 1) + ": " + meta.fullLabel}
                     aria-pressed={active}
                     onClick={() => setActiveDockSlot(idx)}
                   >
-                    <span className="dock-slot__num">{idx + 1}</span>
+                    <Icon size={17} aria-hidden="true" />
                     <span className="dock-slot__label">{meta.label}</span>
                   </button>
                 );
               })}
-
               <div className="dock-slot dock-slot--center" aria-hidden="true">
-                <LayoutGrid size={15} />
+                <LayoutGrid size={17} />
                 <span className="dock-slot__label">Menu</span>
               </div>
-
-              {dockKeys.slice(2, 4).map((key, offset) => {
-                const idx = offset + 2;
-                const meta = getDockScreenMeta(key) || { label: key };
-                const active = activeDockSlot === idx;
-                return (
-                  <button
-                    key={"slot-" + idx}
-                    type="button"
-                    className={"dock-slot" + (active ? " is-editing" : "")}
-                    aria-pressed={active}
-                    onClick={() => setActiveDockSlot(idx)}
-                  >
-                    <span className="dock-slot__num">{idx + 1}</span>
-                    <span className="dock-slot__label">{meta.label}</span>
-                  </button>
-                );
-              })}
             </div>
 
             <div className="dock-picker-grid" role="group" aria-label="Available dock screens">
               {DOCK_SCREENS.map((screen) => {
                 const slotIdx = dockKeys.indexOf(screen.key);
                 const pinned = slotIdx !== -1;
+                const Icon = SCREEN_ICONS[screen.key];
                 return (
                   <button
                     key={screen.key}
@@ -420,6 +384,7 @@ export default function AppearanceStudio({
                     aria-pressed={pinned}
                     onClick={() => handleSelectDockScreen(screen.key)}
                   >
+                    <Icon size={16} aria-hidden="true" />
                     <span>{screen.fullLabel}</span>
                     {pinned ? (
                       <span className="dock-screen-btn__slot">{slotIdx + 1}</span>
@@ -449,7 +414,7 @@ export default function AppearanceStudio({
               <span className="studio__ring-swatch" style={{ background: "var(--ring-2)" }} />
               <span className="studio__ring-swatch" style={{ background: "var(--ring-3)" }} />
               <span className="studio__hint">
-                Live tokens synced to UI, MUI &amp; iOS status bar
+                Changes are saved on this device
               </span>
             </div>
 

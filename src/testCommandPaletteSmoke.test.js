@@ -93,6 +93,16 @@ test("query 'ateso' najde job i klienta, nepodobne zmizi", async () => {
   assert.ok(!/E-shop kavarna/.test(joined), "nepodobny job zmizel");
 });
 
+test("Prism lze zapnout bez opusteni rozpracovane obrazovky", async () => {
+  const { readAppearance } = await import("../test-compiled/themeData.js");
+  const { container, calls } = await renderPalette();
+  await act(async () => typeQuery(container.querySelector("input"), "prism"));
+  await act(async () => container.querySelector('[role="option"]').click());
+  assert.equal(readAppearance().surface, "prism");
+  assert.equal(calls.closed, 1);
+  assert.deepEqual(calls.navigated, []);
+});
+
 test("Enter na aktivnim vysledku naviguje a zavira paletu", async () => {
   const { container, calls } = await renderPalette();
   const input = container.querySelector("input");

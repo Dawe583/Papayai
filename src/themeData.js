@@ -3,7 +3,6 @@
 
 export const THEME_KEY = "papayai-theme";
 export const APPEARANCE_KEY = "papayai-appearance-v1";
-export const SKEUO_MIGRATION_KEY = "papayai-skeuo-migrated-v1";
 
 export const THEME_EVENT = "papayai-theme-change";
 
@@ -24,6 +23,7 @@ export const MODE_OPTIONS = [
 
 export const SURFACE_OPTIONS = [
   { id: "skeuo", label: "Skeuomorphic", hint: "Tactile materials, lit edges & depth" },
+  { id: "prism", label: "Prism", hint: "Satin panels, refracted edges & vivid accents" },
   { id: "glass", label: "Liquid Glass", hint: "Translucent blur & specular edges" },
   { id: "matte", label: "Matte Studio", hint: "Opaque crisp cards, zero blur" },
   { id: "oled", label: "True OLED", hint: "Pure black canvas in dark mode" },
@@ -527,28 +527,7 @@ export function readAppearance(storage) {
     const rawJson = store.getItem(APPEARANCE_KEY);
     if (rawJson) {
       const parsed = JSON.parse(rawJson);
-      const next = normalizeAppearance(parsed, legacyMode);
-      /* Jednorazova migrace na skeuomorfni povrch (2026-11 redesign):
-         ulozene nastaveni migruje surface na skeuo, dokud neni migrace
-         oznacena separatnim klicem. Uzivatelova pozdejsi zmena povrchu
-         zustane zachovana, protoze priznak se nastavi uz pri migraci. */
-      if (next.surface !== "skeuo") {
-        let migrated = false;
-        try {
-          migrated = store.getItem(SKEUO_MIGRATION_KEY) === "1";
-        } catch {
-          migrated = true;
-        }
-        if (!migrated) {
-          next.surface = "skeuo";
-          try {
-            store.setItem(SKEUO_MIGRATION_KEY, "1");
-          } catch {
-            /* Uloziste nedostupne - migrace se zkusi pri pristim cteni. */
-          }
-        }
-      }
-      return next;
+      return normalizeAppearance(parsed, legacyMode);
     }
   } catch {
     /* Poskozeny JSON spadne na vychozi hodnoty se zachovanim legacy mode. */
