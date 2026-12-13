@@ -7,7 +7,7 @@
    realny DOM - toast store ma jeden slot a poradi notify rozhoduje. */
 import { test, before, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { installDom, renderInto, cleanupDom, dialogsInDoc } from "./testDomHarness.js";
+import { installDom, renderInto, cleanupDom, dialogsInDoc, fillField, clickButton } from "./testDomHarness.js";
 
 let React, createRoot, act, Cash, TaxHub, StoreContext, window;
 
@@ -117,6 +117,8 @@ function captureDownloads() {
     captured,
     restore() {
       globalThis.URL.createObjectURL = original;
+      // downloadText vklada odkazy mimo React a odstrani je az za sekundu.
+      for (const link of document.querySelectorAll('a[download][href^="blob:fake-"]')) link.remove();
     },
     async texts() {
       return Promise.all(captured.map((c) => c.blob.text()));
@@ -235,6 +237,37 @@ test("Export mileage CSV stahne knihu jizd s hlavickou a radky jizd", async () =
     const anchor = document.querySelector("a[download]");
     assert.ok(anchor, "download anchor v DOM");
     assert.match(anchor.getAttribute("download"), /^papayai-mileage-log-\d{4}-\d{2}-\d{2}\.csv$/);
+  } finally {
+    dl.restore();
+  }
+});
+
+test("Cash: rok knihy jizd omezi rozpis i CSV, All time vrati vsechny jizdy", async () => {
+  const trip = (id, zaplaceno, km) => ({
+    id, zaplaceno, castka: -km * 5.5, druh: "expense",
+    data: { typ: "expense", mileage: { km, rate: 5.5, purpose: id } },
+  });
+  const payments = [trip("new", "2026-01-01", 2), trip("old", "2025-12-31", 12.5), trip("invalid", "2024-01-01", 0)];
+  const { container, calls } = await renderCash(baseData({ payments }));
+  assert.match(container.querySelector('[aria-labelledby="payments-heading"]').textContent, /-CZK\s*68\.75/);
+  const log = container.querySelector('[aria-label="Mileage log"]');
+  assert.deepEqual([...log.querySelectorAll("option")].map((o) => o.value), ["all", "2026", "2025"]);
+  const dl = captureDownloads();
+  try {
+    await fillField(log, "mileageYear", "2025", act);
+    assert.match(log.textContent, /CZK\s*68\.75/);
+    assert.match(log.textContent, /2025-12/);
+    assert.doesNotMatch(log.textContent, /2026-01/);
+    await clickButton(log, /Export mileage CSV/, act);
+    assert.match(document.querySelector("a[download]").download, /mileage-log-2025\.csv$/);
+    assert.match(calls.notifications.at(-1).msg, /1 trip\./);
+    await fillField(log, "mileageYear", "all", act);
+    assert.match(log.textContent, /CZK\s*79\.75/);
+    await clickButton(log, /Export mileage CSV/, act);
+    const [year, all] = await dl.texts();
+    assert.deepEqual(year.split("\r\n").slice(1), ["2025-12-31;;;old;12.5;car_personal;5.5;68.75", ";;;TOTAL;12.5;;;68.75"]);
+    assert.match(all, /2026-01-01;;;new;2;car_personal;5.5;11\r\n;;;TOTAL;14.5;;;79.75$/);
+    assert.match(calls.notifications.at(-1).msg, /2 trips\./);
   } finally {
     dl.restore();
   }

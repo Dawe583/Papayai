@@ -3,7 +3,7 @@
 const NOT_RECORDED = "Not recorded";
 
 /* Penize pres Intl podle meny. Chyba meny nesmi zrusit render. */
-export function money(value, currency = "CZK") {
+export function money(value, currency = "CZK", maximumFractionDigits = 0) {
   if (value == null) return NOT_RECORDED;
   /* D95 - neciselna nebo nekonecna castka se nesmi vypsat jako NaN ci nekonecno. */
   const n = Number(value);
@@ -12,7 +12,7 @@ export function money(value, currency = "CZK") {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency,
-      maximumFractionDigits: 0,
+      maximumFractionDigits,
     }).format(n);
   } catch {
     return String(value);

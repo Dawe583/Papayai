@@ -8,13 +8,15 @@ import { ListItemIcon, ListItemText, Menu, MenuItem } from "../components/ui/Men
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  Banknote,
+  CarFront,
   ChevronDown,
   ChevronRight,
   Search,
   Download,
+  FilePlus2,
   FileText,
   Landmark,
-  Plus,
   QrCode,
   Repeat,
   ScanLine,
@@ -47,7 +49,7 @@ import Segmented from "../components/Segmented";
 import EmptyState from "../components/EmptyState";
 import PaymentForm from "../components/PaymentForm";
 import MileageForm from "../components/MileageForm";
-import { mileageLogSummary, mileageEntries, mileageLogRows, MILEAGE_LOG_COLUMNS } from "../data/mileage";
+import MileageLog from "../components/MileageLog";
 import InvoiceForm from "../components/InvoiceForm";
 import InvoiceQrModal from "../components/InvoiceQrModal";
 import SubscriptionForm from "../components/SubscriptionForm";
@@ -207,7 +209,7 @@ function znamenkoCastky(rad) {
   const vydaj = jeVydaj(rad);
   const abs = Math.abs(castka(rad));
   const currency = (rad && rad.data && rad.data.mena) || "CZK";
-  return (vydaj ? "-" : "+") + money(abs, currency);
+  return (vydaj ? "-" : "+") + money(abs, currency, Number.isInteger(abs) ? 0 : 2);
 }
 
 function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
@@ -923,11 +925,6 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   /* Forecast splatek predplatneho: kolik burnu uteci v nasledujicich 30 dnech
      a jak vypada schedule - freelancer planuje cashflow dopredu. */
   const subsForecast = useMemo(() => recurringExpenseForecast(subscriptions), [subscriptions]);
-  /* Kniha jizd: platby s data.mileage bucketem se agreguji per mesic
-     pro danovou evidenci - OSVČ priklada knihu jizd k zaverece. Extrakce
-     jizd je sdilena s CSV exportem pres mileageEntries, at se summary
-     a export nikdy nerozmeini. */
-  const mileageSummary = useMemo(() => mileageLogSummary(mileageEntries(payments)), [payments]);
   /* W17: detekce recurring vydaju z plateb, filtr dismissnutych navrhu.
      Klic identity navrhu: popis + zaokrouhlena castka. */
   const recurringKlic = (d) => d.description + "|" + Math.round(d.amount);
@@ -1072,35 +1069,12 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
 
   /* Mileage log: jizda se uklada jako expense payment s castkou
      kalkulovanou z km * sazba. Detaily knihy jizd (from/to/purpose/km/rate)
-     jdou do data.mileage - paymentFields je nezna, takze se doplni rucne.
-     Danova evidence pak cte summary pres mileageLogSummary. */
+     jdou do data.mileage - paymentFields je nezna, takze se doplni rucne. */
   const ulozitMileage = (draft) => {
     const fields = paymentFields(draft);
     fields.data.mileage = draft.mileage;
     addRecord("payments", fields);
     setMileageForm(null);
-  };
-
-  /* GAP5: CSV export knihy jizd pro ucetni - par. 24 ZDP vyzaduje evidenci
-     jednotlivych jizd (datum, odkud, kam, ucel, km), ne jen mesicni soucty.
-     Radky sdili extrakci se summary, takze export sedi na agregat v UI. */
-  const exportovatKnihuJizd = () => {
-    const rows = mileageLogRows(payments);
-    if (rows.length === 0) {
-      notify("No mileage trips to export.");
-      return;
-    }
-    const { totalKm, totalAmountCzk, count } = mileageSummary;
-    rows.push({
-      date: "", from: "", to: "", purpose: "TOTAL", km: totalKm,
-      vehicle: "", rateCzkPerKm: "", amountCzk: totalAmountCzk,
-    });
-    downloadText(
-      toCSV(rows, MILEAGE_LOG_COLUMNS, { delimiter: ";" }),
-      "papayai-mileage-log-" + dnes + ".csv",
-      "text/csv;charset=utf-8"
-    );
-    notify("Mileage log exported - " + count + (count === 1 ? " trip." : " trips."), "success");
   };
 
   /* GAP6: klik na duplicitu otevre PaymentForm s pozdeji datovanou platbou
@@ -2078,7 +2052,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         <div className="form-actions-bar cash-actions">
           <Button
             variant="contained"
-            startIcon={<Plus size={18} aria-hidden="true" />}
+            startIcon={<Banknote size={18} aria-hidden="true" />}
             onClick={() => setPaymentForm({ payment: null })}
           >
             Add payment
@@ -2144,21 +2118,21 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           />
           <Button
             variant="outlined"
-            startIcon={<Plus size={18} aria-hidden="true" />}
+            startIcon={<FilePlus2 size={18} aria-hidden="true" />}
             onClick={() => setInvoiceForm({ invoice: null })}
           >
             Add invoice
           </Button>
           <Button
             variant="outlined"
-            startIcon={<Plus size={18} aria-hidden="true" />}
+            startIcon={<Repeat size={18} aria-hidden="true" />}
             onClick={() => setSubscriptionForm({ subscription: null })}
           >
             Add subscription
           </Button>
           <Button
             variant="outlined"
-            startIcon={<Plus size={18} aria-hidden="true" />}
+            startIcon={<CarFront size={18} aria-hidden="true" />}
             onClick={() => setMileageForm({})}
           >
             Log mileage
@@ -2310,6 +2284,8 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         }}
       />
 
+      <MileageLog payments={payments} today={dnes} notify={notify} />
+
       {/* Sekce plateb s filtrem All / Income / Expenses a upravou po kliknuti. */}
       <section className="app-section" aria-labelledby="payments-heading">
         <div className="app-section-head record-head">
@@ -2325,28 +2301,6 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
             />
           </div>
         </div>
-
-        {mileageSummary.count > 0 ? (
-          <div className="cash-hint-row">
-            <p className="app-kpi-hint cash-hint">
-              Mileage log: {mileageSummary.totalKm} km = {money(mileageSummary.totalAmountCzk)} total
-              {mileageSummary.byMonth.length > 0
-                ? " · " +
-                  mileageSummary.byMonth
-                    .map((m) => m.month + ": " + m.km + " km (" + money(m.amountCzk) + ")")
-                    .join(", ")
-                : ""}
-            </p>
-            <button
-              type="button"
-              className="record-action"
-              title="Download mileage log CSV (date, from, to, purpose, km) for your accountant"
-              onClick={exportovatKnihuJizd}
-            >
-              Export mileage CSV
-            </button>
-          </div>
-        ) : null}
 
         {expenseDuplicatePairs.length > 0 ? (
           <div className="recurring-queue" data-testid="expense-duplicates-warning">
@@ -2414,7 +2368,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                     <span className="app-kpi-hint record-row__meta">{meta}</span>
                     <span
                       className={
-                        "app-list-value record-row__price record-row__end " +
+                        "app-list-value money-value record-row__price record-row__end " +
                         (vydaj ? "record-amount--out" : "record-amount--in")
                       }
                     >
@@ -2826,7 +2780,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
             ) : null}
             <Button
               variant="outlined"
-              startIcon={<Plus size={16} aria-hidden="true" />}
+              startIcon={<Repeat size={16} aria-hidden="true" />}
               onClick={() => setSubscriptionForm({ subscription: null })}
             >
               Add subscription

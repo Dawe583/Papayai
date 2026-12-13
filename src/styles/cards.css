@@ -1807,22 +1807,34 @@
   min-height: var(--touch);
 }
 
-/* Radek mileage hintu s export tlacitkem v Cash - hint zabere zbytek,
-   tlacitko se nezalamuje a na uzky displej spadne pod text. */
-.cash-hint-row {
+.mileage-log {
+  margin-bottom: var(--section-gap);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.mileage-log__head,
+.mileage-log__row {
   display: flex;
   align-items: center;
-  gap: 8px 12px;
   flex-wrap: wrap;
+  gap: var(--s1) var(--s2);
 }
-
-.cash-hint-row .cash-hint {
-  flex: 1 1 auto;
-  min-width: 200px;
+.mileage-log__head h2 { margin: 0 auto 0 0; font-size: var(--font-section); }
+.mileage-log__head select { width: auto; max-width: 100%; }
+.mileage-log__row { padding-block: var(--s1); }
+.mileage-log__row > :first-child { margin-right: auto; }
+.mileage-log__row + .mileage-log__row { border-top: 1px solid var(--separator); }
+.mileage-log__row .money-value { font-weight: 600; }
+.mileage-log summary {
+  cursor: pointer;
+  color: var(--accent-text);
+  line-height: var(--touch);
 }
-
-.cash-hint-row .record-action {
-  flex-shrink: 0;
+.mileage-log details { font-size: 0.875rem; }
+@media (max-width: 519px) {
+  .mileage-log__head .ui-btn { width: 100%; }
+  .mileage-log details .mileage-log__row > :first-child { flex-basis: 100%; }
+  .mileage-log details .money-value { margin-left: auto; }
 }
 
 /* Merge dialog: vyber keep klienta - dva radky s radio, aktivni zvyraznen,

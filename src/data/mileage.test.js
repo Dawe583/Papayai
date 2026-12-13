@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mileageClaim, mileageLogSummary, mileageLogRows, paymentFromMileage } from "./mileage.js";
+import { mileageClaim, mileageEntries, mileageLogSummary, mileageLogRows, paymentFromMileage } from "./mileage.js";
 
 test("mileageClaim: 100 km osobnim autem bez data = nejnovejsi vyhlaskova sazba", () => {
   const claim = mileageClaim(100, "car_personal");
@@ -68,7 +68,7 @@ test("mileageLogRows: chronologicke radky knihy jizd s hlavickovymi udaji par. 2
     { id: "p3", zaplaceno: "2026-01-15", data: {} }, // bez mileage bucketu - mimo knihu jizd
     { id: "p4", zaplaceno: "2026-01-20", data: { mileage: { km: 0, from: "x", to: "y" } } }, // nevalidni km
   ];
-  const rows = mileageLogRows(payments);
+  const rows = mileageLogRows(mileageEntries(payments));
   assert.equal(rows.length, 2, "jen validni mileage jizdy");
   assert.equal(rows[0].date, "2026-01-10", "chronologicke razeni");
   assert.equal(rows[0].from, "Praha");
@@ -84,10 +84,10 @@ test("mileageLogRows: chronologicke radky knihy jizd s hlavickovymi udaji par. 2
 
 test("mileageLogRows: smazane platby a chybejici sazba fallback na vyhlaskovou", async () => {
   const { mileageLogRows } = await import("./mileage.js");
-  const rows = mileageLogRows([
+  const rows = mileageLogRows(mileageEntries([
     { id: "p1", zaplaceno: "2026-01-10", smazano: true, data: { mileage: { km: 100, from: "a", to: "b" } } },
     { id: "p2", zaplaceno: "2026-01-11", data: { mileage: { km: 10, vehicleType: "motorcycle", from: "a", to: "b" } } },
-  ]);
+  ]));
   assert.equal(rows.length, 1, "smazana platba se do knihy jizd nedostane");
   assert.equal(rows[0].rateCzkPerKm, 1.6, "bez ulozene sazby se pouzije vyhlaskova sazba roku jizdy (2026: 1.6 moto)");
   assert.equal(rows[0].amountCzk, 16);
@@ -139,7 +139,7 @@ test("mileageLogRows: vehicle label (SPZ) ma prednost pred internim typem", () =
     castka: "-550", druh: "expense", zaplaceno: "2025-11-10",
     data: { mileage: { km: 100, rate: 5.5, vehicleType: "car_personal", vehicle: "1AB 2345", from: "Praha", to: "Brno", purpose: "klient" } },
   }];
-  const rows = mileageLogRows(payments);
+  const rows = mileageLogRows(mileageEntries(payments));
   assert.equal(rows.length, 1);
   assert.equal(rows[0].vehicle, "1AB 2345", "SPZ pro prokazatelnou evidenci par. 24 ZDP");
   assert.equal(rows[0].amountCzk, 550);

@@ -9,6 +9,8 @@
    OSVČ: kilometricke je danove uznatelny vydaj pri pouziti vlastniho
    auta k pracovni ceste (par. 24 ZDP), jizdy je nutne evidovat
    (kniha jizd: datum, odkud, kam, ucel, km). */
+import { paymentDate } from "./accountantExport.js";
+import { toCSV } from "./export.js";
 
 /* Sazby prokazatelne overene proti e-Sbirce (audit 2026-12):
    2024: vyhlaska c. 398/2023 Sb. - auto 5.60, moto 1.50
@@ -130,19 +132,18 @@ export function paymentFromMileage(entry) {
   };
 }
 
-/* mileageEntries(payments): vysecka jednotlive jizdy z expense plateb
-   s data.mileage bucketem do stejneho tvaru, jaky konzumuje
-   mileageLogSummary - sdilena extrakce pro summary i CSV export, at se
-   kniha jizd nerozjezd s agregatem. Smazane platby se preskakuji. */
+/* Jen platne jizdy: podle tohoto seznamu se nabizeji roky v prehledu. */
 export function mileageEntries(payments) {
   const out = [];
   for (const p of payments || []) {
     if (!p || p.smazano) continue;
     const m = p.data && p.data.mileage;
     if (!m) continue;
+    const km = validniKm(m.km);
+    if (km === null) continue;
     out.push({
-      date: orez(p.zaplaceno || (p.data && p.data.zaplaceno)).slice(0, 10),
-      km: m.km,
+      date: paymentDate(p),
+      km,
       from: orez(m.from),
       to: orez(m.to),
       purpose: orez(m.purpose),
@@ -167,14 +168,10 @@ export const MILEAGE_LOG_COLUMNS = Object.freeze([
   { key: "amountCzk", label: "Amount CZK" },
 ]);
 
-/* mileageLogRows(payments): jednotlive jizdy jako radky CSV knihy jizd,
-   serazene chronologicky (kniha jizd je chronologicka evidence). Polozky
-   bez validnich km se preskoci - stejne pravidlo jako mileageLogSummary,
-   takze export sedi na agregat v UI. Castka se pocita z km a sazby
-   ulozene u jizdy; bez ulozene sazby z aktualni vyhlaskove sazby. */
-export function mileageLogRows(payments) {
+/* Uz vybrane jizdy seradime az pri exportu, ne pri kazdem vykresleni. */
+export function mileageLogRows(entries) {
   const rows = [];
-  for (const entry of mileageEntries(payments)) {
+  for (const entry of entries) {
     const claim = mileageClaim(entry.km, entry.vehicleType, entry.date, entry.rate);
     if (!claim) continue;
     rows.push({
@@ -192,4 +189,12 @@ export function mileageLogRows(payments) {
   }
   rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   return rows;
+}
+
+/* Soucet je posledni radek CSV, nikoli dalsi jizda ani dalsi platba. */
+export function mileageLogCsv(entries, summary = mileageLogSummary(entries)) {
+  if (!summary.count) return "";
+  const rows = mileageLogRows(entries);
+  rows.push({ purpose: "TOTAL", km: summary.totalKm, amountCzk: summary.totalAmountCzk });
+  return toCSV(rows, MILEAGE_LOG_COLUMNS, { delimiter: ";" });
 }
