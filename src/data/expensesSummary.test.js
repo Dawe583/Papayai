@@ -50,13 +50,13 @@ test("kategorizace s Uncategorized fallbackem a uznatelnost podle kategorie", ()
   const res = summarizeExpenses(payments, [], { year: 2026 });
   assert.equal(res.totalCount, 4);
   assert.equal(res.totalCzk, 4300);
-  // software 2000 + meals 500 + personal 0 + Uncategorized 800 = 3300
-  assert.equal(res.deductibleCzk, 3300);
+  // software 2000 + Uncategorized 800; meals a personal jsou neuznatelne
+  assert.equal(res.deductibleCzk, 2800);
   assert.deepEqual(
     res.categories.map((c) => [c.category, c.totalCzk, c.deductibleCzk, c.count]),
     [
       ["software", 2000, 2000, 1],
-      ["meals", 1000, 500, 1],
+      ["meals", 1000, 0, 1],
       ["Uncategorized", 800, 800, 1],
       ["personal", 500, 0, 1],
     ]

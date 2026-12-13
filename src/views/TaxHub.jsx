@@ -585,7 +585,7 @@ function TaxHubForUser({ userId }) {
           </div>
         )}
         <span className="app-kpi-hint">
-          Deductibility ratios are orientational (meals/representation 50%, personal 0%) - verify with your accountant before filing.
+          This estimate excludes meals, client entertainment and personal expenses. Review it with your accountant before filing.
         </span>
       </Card>
     </section>

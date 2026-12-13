@@ -74,8 +74,7 @@ test("suggestCategory: case insensitive, token overlap scoring", () => {
   assert.equal(suggestCategory("uber ride", history), "travel");
 });
 
-/* D-w16: danova uznatelnost nakladu - software plne, reprezentace pulka,
-   osobni spotreba vubec. */
+/* Danova uznatelnost: software plne, reprezentace a osobni spotreba vubec. */
 import { DEDUCTIBILITY_RULES, deductibleExpenseAmount, deductibleExpenseSummary } from "./costMargins.js";
 
 test("deductibleExpenseAmount: software je plne uznatelny", () => {

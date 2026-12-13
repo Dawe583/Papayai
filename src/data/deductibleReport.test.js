@@ -39,12 +39,12 @@ test("category buckets apply DEDUCTIBILITY_RULES ratios", () => {
   ];
   const r = deductibleAnnualReport(payments, { year: 2026 });
   assert.equal(r.totalGross, 4000);
-  assert.equal(r.totalDeductible, 2500);
-  assert.equal(r.totalNonDeductible, 1500);
-  assert.equal(r.effectiveDeductiblePct, 62.5);
+  assert.equal(r.totalDeductible, 2000);
+  assert.equal(r.totalNonDeductible, 2000);
+  assert.equal(r.effectiveDeductiblePct, 50);
   const byCat = Object.fromEntries(r.byCategory.map((c) => [c.category, c]));
   assert.equal(byCat.software.deductible, 1000);
-  assert.equal(byCat.meals.deductible, 500);
+  assert.equal(byCat.meals.deductible, 0);
   assert.equal(byCat.personal.deductible, 0);
   assert.equal(byCat.unknowncat.deductible, 1000);
   assert.equal(byCat.meals.count, 1);
@@ -68,8 +68,8 @@ test("monthly breakdown aggregates gross and deductible", () => {
   ];
   const r = deductibleAnnualReport(payments, { year: 2026 });
   assert.deepEqual(r.byMonth, [
-    { month: "2026-01", gross: 1400, deductible: 1200 },
-    { month: "2026-03", gross: 600, deductible: 300 },
+    { month: "2026-01", gross: 1400, deductible: 1000 },
+    { month: "2026-03", gross: 600, deductible: 0 },
   ]);
 });
 
@@ -82,7 +82,7 @@ test("topNonDeductible lists biggest non-deductible parts, top 5", () => {
   const r = deductibleAnnualReport(payments, { year: 2026 });
   assert.equal(r.topNonDeductible.length, 5);
   assert.equal(r.topNonDeductible[0].popis, "Obed 7");
-  assert.equal(r.topNonDeductible[0].nonDeductiblePart, 350);
+  assert.equal(r.topNonDeductible[0].nonDeductiblePart, 700);
   assert.equal(r.topNonDeductible[0].kategorie, "meals");
   assert.equal(r.topNonDeductible[0].castka, 700);
   assert.ok(!r.topNonDeductible.some((t) => t.popis === "Plne uznatelny"));
@@ -113,17 +113,17 @@ test("deductibleReportCsvRows: stejna struktura jako report - kategorie, total, 
   assert.ok(sections.includes("non-deductible item"), "top neuznatelne polozky");
   const total = rows.find((r) => r.section === "total");
   assert.equal(total.grossCzk, 2000);
-  assert.equal(total.deductibleCzk, 1500);
-  assert.equal(total.nonDeductibleCzk, 500);
+  assert.equal(total.deductibleCzk, 1000);
+  assert.equal(total.nonDeductibleCzk, 1000);
   const meals = rows.find((r) => r.section === "category" && r.key === "meals");
   assert.equal(meals.count, 1);
-  assert.equal(meals.deductibleCzk, 500);
+  assert.equal(meals.deductibleCzk, 0);
   const feb = rows.find((r) => r.section === "month" && r.key === "2026-02");
   assert.equal(feb.grossCzk, 1000);
-  assert.equal(feb.nonDeductibleCzk, 500);
+  assert.equal(feb.nonDeductibleCzk, 1000);
   const item = rows.find((r) => r.section === "non-deductible item");
   assert.equal(item.key, "Obed s klientem");
-  assert.equal(item.nonDeductibleCzk, 500);
+  assert.equal(item.nonDeductibleCzk, 1000);
   assert.ok(DEDUCTIBLE_REPORT_COLUMNS.some((c) => c.key === "nonDeductibleCzk"), "sloupec neuznatelne casti");
 });
 

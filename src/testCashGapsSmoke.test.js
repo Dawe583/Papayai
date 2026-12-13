@@ -278,11 +278,11 @@ test("TaxHub: Export CSV u rocni uznatelnosti stahne report strukturu", async ()
       "hlavicka deductible reportu"
     );
     assert.ok(
-      lines.some((l) => l.startsWith("category,meals,1,1000,500,500")),
-      "kategorie meals s 50procentni uznatelnosti: " + lines.join(" | ")
+      lines.some((l) => l.startsWith("category,meals,1,1000,0,1000")),
+      "kategorie meals je cela neuznatelna: " + lines.join(" | ")
     );
-    assert.ok(lines.some((l) => l.startsWith("total,Total,,1000,500,500")), "souctovy radek");
-    assert.ok(lines.some((l) => l.startsWith("month," + year + "-06,,1000,500,500")), "mesicni rozpad");
+    assert.ok(lines.some((l) => l.startsWith("total,Total,,1000,0,1000")), "souctovy radek");
+    assert.ok(lines.some((l) => l.startsWith("month," + year + "-06,,1000,0,1000")), "mesicni rozpad");
   } finally {
     dl.restore();
   }
