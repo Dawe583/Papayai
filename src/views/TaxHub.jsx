@@ -780,9 +780,9 @@ function TaxHubForUser({ userId }) {
             <span className="app-list-main record-row__grid record-row__grid--invoice">
               <span className="record-row__name">Total Q{vatSouhrn.kvartal}</span>
               <span className="app-kpi-hint">
-                {vatSouhrn.paymentCount} payment{vatSouhrn.paymentCount === 1 ? "" : "s"} · base {money(vatSouhrn.zaklad)}
+                {vatSouhrn.paymentCount} payment{vatSouhrn.paymentCount === 1 ? "" : "s"} · base {money(vatSouhrn.zaklad)} · output VAT only
               </span>
-              <span className="app-list-value record-row__price record-row--end">{money(vatSouhrn.dph)}</span>
+              <span className="app-list-value record-row__price record-row--end" title="Output VAT only - input VAT from purchases is not tracked, so this is not the amount to pay">{money(vatSouhrn.dph)}</span>
             </span>
           </div>
         </div>
