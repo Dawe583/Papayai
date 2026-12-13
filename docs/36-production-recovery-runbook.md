@@ -136,9 +136,9 @@ napric org). Uzivatel zalozil novy Supabase ucet a backend se komplet premigrova
 ## Aktualizace 2026-12-13 - nasazeni funkci z CI
 
 - `.github/workflows/deploy-functions.yml` nasadi `morning-brief` a `fio-import`
-  pri zmene v `supabase/functions/**`, `supabase/config.toml` nebo rucne pres
-  `workflow_dispatch`. Bundling bezi na strane Supabase (`--use-api`), takze job
-  nepotrebuje Docker.
+  az po uspesnem CI pro stejny commit na `main` (`workflow_run`), nebo rucne pres
+  `workflow_dispatch` s overenim vysledku CI. Bundling bezi na strane Supabase
+  (`--use-api`), takze job nepotrebuje Docker.
 - Vyžaduje repository secret `SUPABASE_ACCESS_TOKEN` s opravnenim
   `edge_functions_write` pro projekt `joibquoxyefqvhfiywem`. Stav k tomuto datu:
   stary token byl revokovany, run 49149548519 skoncil `Invalid access token`
