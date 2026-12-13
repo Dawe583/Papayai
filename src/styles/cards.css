@@ -17,20 +17,18 @@
   container-name: card;
 }
 
-.stat-card:hover {
-  border-color: var(--accent-border, var(--accent));
-  box-shadow: var(--shadow-2);
-}
-
 .stat-card__label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
   font-weight: 600;
   letter-spacing: 0.01em;
-  color: var(--text-meta);
+  color: var(--text-secondary);
 }
+.stat-card__label svg { flex: none; }
 
 .stat-card__value {
   font-size: var(--font-title);
@@ -41,7 +39,9 @@
 }
 
 .stat-card__hint {
-  font-size: 12px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
   color: var(--text-secondary);
 }
 
@@ -641,6 +641,7 @@
 .bento-section {
   display: block;
 }
+.bento-section > .bento-card__head { margin-bottom: var(--s2); }
 
 .bento-card {
   background: var(--surface-2);
@@ -880,21 +881,20 @@
    presahovaly pres oblouk kruhu. Vnitrni okraj drzi text v bezpecne
    oblasti uvnitr drahy a dovoli zalomeni na dva radky. */
 .gauge-center {
-  padding-inline: calc(var(--gauge-size) * var(--gauge-scale) * 0.1);
+  padding-inline: 10%;
   box-sizing: border-box;
 }
 .gauge-center > div {
   max-width: 100%;
 }
-/* Grid polozky nesmi povysit sirku pres svuj sloupec - velka KPI cisla
-   jinak roztahnou radek mimo viewport. */
+/* Obal klikaci karty vyplni cely sloupec i radek. */
 .bento-kpi-btn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
-}
-
-/* Clickable KPI Wrapper */
-.bento-kpi-btn {
-  display: block;
+  height: 100%;
+  color: inherit;
+  font: inherit;
   width: 100%;
   padding: 0;
   border: 0;
@@ -902,6 +902,11 @@
   text-align: left;
   cursor: pointer;
   border-radius: var(--radius-card);
+}
+
+.bento-kpi-btn:focus-visible {
+  outline: 2px solid var(--focus, var(--accent));
+  outline-offset: 3px;
 }
 
 .bento-kpi-btn:hover .stat-card {
@@ -914,26 +919,21 @@
   transform: translateY(0);
 }
 
-/* Hero KPI rada: karty maji stejnou vysku (nejvyssi karta ji urci), ale obsah
-   drive zustaval nalepeny nahore - u nizkych KPI vznikala velka prazdna plocha
-   pod cislem (Clients: ring karta 67 % je vyssi nez tri BigNumber karty).
-   Centrovani obsahu srovna optickou vahu rady. */
-.app-hero .stat-card {
+.g-auto-grid .stat-card {
   justify-content: center;
 }
 
 .stat-card {
   min-width: 0;
 }
-/* Dlouhe penezni hodnoty s nedelitelnou mezerou ('CZK 118,000') se nesmi
-   prelezt pres kartu - povolime zlom kdekoliv a stahneme velikost podle
-   sirky karty misto viewportu (5vw roztahlo KPI radek mimo obrazovku). */
+/* Pri velkych castkach ma citelnost prednost pred jedinym radkem. */
 .stat-card__value {
   overflow-wrap: anywhere;
   min-width: 0;
 }
 .stat-card .app-big-number {
-  font-size: clamp(1.5rem, calc(1.1vw + 1rem), 2rem);
+  font-size: clamp(1.0625rem, calc(158cqi / var(--value-chars, 7)), 1.875rem);
+  line-height: 1.15;
 }
 
 /* Interactive 6-Month Cash Flow SVG Chart */
@@ -1139,9 +1139,8 @@
 .bento-list-row__title {
   font-size: 0.9rem;
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
 }
 
 .bento-list-row__sub {
@@ -1672,23 +1671,6 @@
   }
 }
 
-/* Uzka karta: nadpis a hodnota se zmensi. Hodnota se ridi sirkou karty
-   jednotkou cqi, ne viewportem, takze nikdy nepretece pres okraj. */
-@container card (max-width: 340px) {
-  .stat-card__label {
-    font-size: 10px;
-  }
-
-  .stat-card__hint {
-    font-size: 11px;
-  }
-
-  .stat-card__value,
-  .stat-card .app-big-number {
-    font-size: clamp(1.15rem, 9cqi, 1.5rem);
-  }
-}
-
 /* KPI mrizka: v uzke sekci wrapne po dvou, pod 340px zustane jeden sloupec. */
 @container kpi (max-width: 480px) {
   .app-grid--kpi {
@@ -1700,6 +1682,16 @@
   .app-grid--kpi {
     grid-template-columns: 1fr;
   }
+}
+
+/* Sest polozek uzaverky: cele rady i vedle postranni navigace. */
+.monthend-grid { grid-template-columns: minmax(0, 1fr); }
+.monthend-grid > div { display: grid; min-width: 0; }
+@container kpi (min-width: 460px) {
+  .monthend-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container kpi (min-width: 720px) {
+  .monthend-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* ==========================================================================

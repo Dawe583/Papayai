@@ -218,8 +218,8 @@ export default function Activity() {
 
   return (
     <>
-      <section className="app-section" aria-label="Activity overview">
-        <div className="app-hero">
+      <section className="app-section mt-0" aria-label="Activity overview">
+        <div className="app-grid g-auto-grid">
           <BigNumber
             icon={BriefcaseBusiness}
             label="Recently delivered jobs"

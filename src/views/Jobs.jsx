@@ -419,7 +419,7 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
   return (
     <div>
       {/* HERO: tri big number karty v palete Apple Titanium & Cobalt. */}
-      <div className="app-grid">
+      <div className="app-grid g-auto-grid">
         <BigNumber
           icon={BriefcaseBusiness}
           label="Active jobs"

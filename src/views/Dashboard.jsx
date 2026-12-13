@@ -1334,7 +1334,7 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
             {monthEnd.overallProgress}% done
           </span>
         </div>
-        <div className="app-grid app-grid--kpi">
+        <div className="app-grid monthend-grid">
           {monthEnd.items.map((row) => {
             const isPending = row.status === "pending";
             const Icon = row.status === "pending" ? Hourglass : Check;
@@ -1354,7 +1354,7 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
               <button
                 type="button"
                 onClick={() => navigate(row.route)}
-                className="bento-link-pill ta-left"
+                className="bento-kpi-btn"
               >
                 {content}
               </button>
@@ -1364,15 +1364,15 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
             return (
               <div key={row.id}>
                 {canCheck ? (
-                  <span className="monthend-check monthend-check--flex">
+                  <div className="monthend-check">
                     <input
                       type="checkbox"
                       checked={row.status === "done"}
                       onChange={() => toggleMonthEndItem(row.id)}
                       aria-label={`${row.label} - manual checkoff`}
                     />
-                    <span className="flex-1">{linked}</span>
-                  </span>
+                    <div>{linked}</div>
+                  </div>
                 ) : (
                   linked
                 )}

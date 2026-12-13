@@ -338,6 +338,13 @@
   flex-shrink: 0;
 }
 
+/* Zachovat dotykove plochy i cely nazev obrazovky na malem telefonu. */
+@media (max-width: 359px) {
+  .app-topbar { gap: 4px; }
+  .app-topbar .app-controls { gap: 4px; }
+  .app-topbar__eyebrow { font-size: 10px; }
+}
+
 /* Spotlight vyhledavaci pilulka v horni liste */
 .app-search-pill {
   min-height: 40px;
@@ -1044,16 +1051,14 @@ h1,
    s proporcionalnim barem, castkou a podilem. */
 .expense-row {
   display: grid;
-  grid-template-columns: minmax(90px, 130px) 1fr auto auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto auto;
   align-items: center;
-  gap: 10px;
-  padding: 4px 0;
+  gap: 6px var(--s2);
+  padding: var(--s1) 0;
 }
 .expense-row__name {
   font-size: 13px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .expense-row__bar {
   height: 8px;
@@ -1072,18 +1077,27 @@ h1,
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
-.expense-row__share {
-  min-width: 42px;
+.expense-row__share.app-kpi-hint {
+  margin-top: 0;
+  min-width: 3.5rem;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-@media (max-width: 600px) {
-  .expense-row {
-    grid-template-columns: minmax(70px, 90px) 1fr auto;
-  }
-  .expense-row__share {
-    display: none;
-  }
+.expense-row--summary {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.expense-row--summary .expense-row__share {
+  grid-column: 1 / -1;
+  text-align: left;
+}
+.expense-row__name .app-kpi-hint { margin-top: 3px; }
+.expense-row__amount { text-align: right; }
+.expense-row__trend { grid-column: 1 / -1; margin-top: 0; }
+@media (max-width: 767px) {
+  .expense-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .expense-row__bar { grid-column: 1 / -1; grid-row: 3; height: 6px; }
+  .expense-row__share { grid-column: 2; grid-row: 2; }
+  .expense-row__trend { grid-column: 1; grid-row: 2; }
 }
 
 /* Payment discipline leaderboard: modry accent bar oproti expense danger. */
@@ -1229,7 +1243,18 @@ h1,
 .ac-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
 .ac-pct { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 /* DESIGN-UNIFY-02 davka 13. */
-.g-auto-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.g-auto-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
+@media (max-width: 799px) {
+  .g-auto-grid:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 599px) {
+  .g-auto-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s1);
+  }
+  .g-auto-grid > :first-child:nth-last-child(3) { grid-column: 1 / -1; }
+  .g-auto-grid > .stat-card { padding: 12px; min-height: 0; }
+}
 .mb-0 { margin-bottom: 0; }
 .mt-3s { margin-top: 0.75rem; }
 .sm-hint { font-weight: 400; }
@@ -1244,8 +1269,15 @@ h1,
 .qr-iban { font-size: 12px; opacity: 0.7; margin-top: 2px; }
 .qr-note { text-align: center; margin-top: 16px; opacity: 0.7; }
 .dash-sub { padding: 8px 4px 0; }
-.ta-left { text-align: left; }
-.monthend-check--flex { display: flex; align-items: flex-start; gap: 8px; }
+.monthend-check {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s1);
+  height: 100%;
+}
+.monthend-check > div { display: grid; align-self: stretch; }
+.monthend-check input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
 .flex-1 { flex: 1; }
 .cash-hint { margin: 4px 0 8px; }
 .cash-inline { display: inline-flex; align-items: center; gap: 6px; }

@@ -198,7 +198,7 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
 
   return (
     <>
-      <div className="app-hero" aria-label="Client overview">
+      <div className="app-grid g-auto-grid" aria-label="Client overview">
         <BigNumber
           value={kpi.celkem}
           label="Total clients"
@@ -221,13 +221,13 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
           <ProgressRing value={kpi.sWebem} max={kpi.celkem} color="var(--cyan)" size={72}>
             <span
               style={{
-                fontSize: percent(podilWebu).length > 5 ? 10 : 18,
+                fontSize: podilWebu === 100 ? 15 : 18,
                 fontWeight: 800,
                 fontVariantNumeric: "tabular-nums",
                 whiteSpace: "nowrap",
               }}
             >
-              {percent(podilWebu)}
+              {podilWebu === null ? "N/A" : percent(podilWebu)}
             </span>
           </ProgressRing>
           <div className="stat-card__label ta-center">

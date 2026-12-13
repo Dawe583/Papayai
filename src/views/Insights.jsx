@@ -367,7 +367,7 @@ function InsightsForUser({ userId }) {
   );
 
   /* Vlna 16: danove uznatelna cast skutecnych vydaju za aktualni rok.
-     Reprezentace orientacne 50 %, osobni 0 % - zobrazuje se jen v rezimu
+     Reprezentace i osobni spotreba 0 % - zobrazuje se jen v rezimu
      skutecnych vydaju, ve flat 60 % je to irelevatni. */
   const uznatelnostVydaju = useMemo(() => {
     const rok = localDate().slice(0, 4);
@@ -480,16 +480,14 @@ function InsightsForUser({ userId }) {
 
   return (
     <div>
-      <section className="app-section mt-0" aria-label="Insights actions">
-        <div className="form-actions-bar justify-end">
-          <Button
-            variant="outlined"
-            startIcon={<FileText size={18} aria-hidden="true" />}
-            onClick={() => setReportOpen(true)}
-          >
-            Monthly Report
-          </Button>
-        </div>
+      <section className="form-actions-bar justify-end mb-12" aria-label="Insights actions">
+        <Button
+          variant="outlined"
+          startIcon={<FileText size={18} aria-hidden="true" />}
+          onClick={() => setReportOpen(true)}
+        >
+          Monthly report
+        </Button>
       </section>
 
       {/* HERO: tri gauge s hodnotami ze store, null zobrazi "No data". */}
@@ -529,7 +527,7 @@ function InsightsForUser({ userId }) {
               <TrendingUp size={20} aria-hidden="true" /> Trends
             </h2>
           </div>
-          <div className="app-grid">
+          <div className="app-grid g-auto-grid">
             <div className="app-card">
               <h3>Cash balance</h3>
               <Sparkline values={zustatky} color="var(--accent)" />
@@ -638,8 +636,8 @@ function InsightsForUser({ userId }) {
                         : undefined;
                   return (
                     <span
-                      className="app-kpi-hint"
-                      style={{ color, fontWeight: accel.trend === "worsening" ? 600 : undefined, whiteSpace: "nowrap" }}
+                      className="app-kpi-hint expense-row__trend"
+                      style={{ color, fontWeight: accel.trend === "worsening" ? 600 : undefined }}
                       title={
                         accel.trend === "worsening"
                           ? "Payment behavior deteriorating: +" + accel.slope + " days per invoice"
@@ -666,9 +664,7 @@ function InsightsForUser({ userId }) {
                 ccc.slope > 0 ? "+" + ccc.slope : String(ccc.slope);
               const last3 = ccc.monthlySeries.slice(-3).map((mo) => mo.avgDays + "d");
               return (
-                <div
-                  className="expense-row card-sep"
-                >
+                <div className="expense-row expense-row--summary card-sep">
                   <span className="expense-row__name">
                     Cash conversion: {Math.round(ccc.portfolioAvgDays)} days avg
                     {" "}
@@ -683,10 +679,10 @@ function InsightsForUser({ userId }) {
                             : "Cash conversion timing is stable"
                       }
                     >
-                      (trend: {ccc.interpretation} {slopeLabel} days/month)
+                      {ccc.interpretation}: {slopeLabel} days/month
                     </span>
                   </span>
-                  <span className="expense-row__amount app-kpi-hint">
+                  <span className="expense-row__amount">
                     {last3.join(" / ")}
                   </span>
                 </div>
@@ -727,11 +723,11 @@ function InsightsForUser({ userId }) {
                       ? "tight"
                       : "on track";
               return (
-                <div className="expense-row" key={String(it.jobId) + "-" + (it.deadline || "")}>
+                <div className="expense-row expense-row--summary" key={String(it.jobId) + "-" + (it.deadline || "")}>
                   <span className="expense-row__name">
                     {name}
                     {it.deadlineText ? (
-                      <span className="app-kpi-hint" style={{ marginLeft: 6 }}>{it.deadlineText}</span>
+                      <span className="app-kpi-hint">{it.deadlineText}</span>
                     ) : null}
                   </span>
                   <span className="expense-row__amount" style={{ color, fontWeight: 600 }}>
@@ -1486,14 +1482,16 @@ function InsightsForUser({ userId }) {
                     : "(no client linked)";
                   return (
                     <div className="app-list-item record-item" key={row.klient || "none"}>
-                      <div className="record-row record-row--embedded">
-                        <span className="app-list-main record-row__grid record-row__grid--invoice">
-                          <span className="record-row__name">{nazevKlienta}</span>
+                      <div className="expense-row" style={{ width: "100%" }}>
+                        <span className="expense-row__name">
+                          {nazevKlienta}
                           <span className="app-kpi-hint">{row.paymentCount} payment{row.paymentCount === 1 ? "" : "s"}</span>
-                          <span className="app-list-value record-row__price record-row--end">{money(row.paidCzk)}</span>
                         </span>
-                        <div className={"expense-row__fill" + (row.share > 50 ? " expense-row__fill--velocity" : "")}
-                          style={{ width: Math.max(2, Math.min(100, row.share)) + "%" }} aria-hidden="true" />
+                        <span className="expense-row__bar" aria-hidden="true">
+                          <span className={"expense-row__fill" + (row.share > 50 ? " expense-row__fill--velocity" : "")}
+                            style={{ width: Math.max(2, Math.min(100, row.share)) + "%" }} />
+                        </span>
+                        <span className="app-list-value expense-row__amount">{money(row.paidCzk)}</span>
                         <span className="app-kpi-hint expense-row__share">{row.share}%</span>
                       </div>
                     </div>

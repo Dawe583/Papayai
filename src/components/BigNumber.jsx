@@ -40,11 +40,8 @@ export default function BigNumber({
   const valClass = ["stat-card__value app-big-number", valueClassName]
     .filter(Boolean)
     .join(" ");
-  /* Dlouhe castky s nedelitelnou mezerou ('CZK 118,000') se v uzke KPI karte
-     lamou uprostred cisla. Font proto plynule zmensujeme s delkou textu -
-     do 7 znaku plna velikost, pak ubytek umerny previsu. */
-  const shrink = display.length > 7 ? Math.max(0.55, 7 / display.length) : 1;
-  const valStyle = shrink < 1 ? { fontSize: shrink + "em" } : undefined;
+  /* Velikost urcuje skutecna sirka karty, ne velikost pisma rodice. */
+  const valStyle = display.length > 7 ? { "--value-chars": display.length } : undefined;
   const isInt = typeof value === "number" && Number.isInteger(value);
   const isIntRef = useRef(isInt);
   isIntRef.current = isInt;

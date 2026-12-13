@@ -516,10 +516,7 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
   return (
     <div>
       {/* Tri KPI karty prehledu praci, terminu a slibu bez zelene barvy. */}
-      <div
-        className="app-grid"
-        style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}
-      >
+      <div className="app-grid g-auto-grid">
         <BigNumber
           icon={CalendarClock}
           label="Open deadlines"
