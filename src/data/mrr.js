@@ -4,10 +4,16 @@
    klient s aktivnim contractem se do organic nepocita - jinak dvoji
    pocitani tehoz prijmu. */
 import { normalizeContract } from "./growth.js";
+import { jeVydaj, parseUtcDate } from "./financeCore.js";
+import { amountInCzk, isCreditNote, paymentAmountCzk } from "./invoiceCurrency.js";
+import { localDate } from "./records.js";
 
 function mesicPred(isoDatum, months) {
-  const d = new Date(String(isoDatum).slice(0, 10) + "T12:00:00");
-  d.setMonth(d.getMonth() - months);
+  const d = parseUtcDate(isoDatum);
+  if (!d) return "";
+  const day = d.getUTCDate();
+  d.setUTCMonth(d.getUTCMonth() - months + 1, 0);
+  d.setUTCDate(Math.min(day, d.getUTCDate()));
   return d.toISOString().slice(0, 10);
 }
 
@@ -19,7 +25,7 @@ function monthlyValue(cyklus, castka) {
 }
 
 export function mrrAnalysis(invoices, contracts, payments, options = {}) {
-  const today = String(options.today || new Date().toISOString().slice(0, 10));
+  const today = String(options.today || localDate()).slice(0, 10);
   const invoiceList = Array.isArray(invoices) ? invoices : [];
   const contractList = Array.isArray(contracts) ? contracts : [];
   const paymentList = Array.isArray(payments) ? payments : [];
@@ -54,22 +60,24 @@ export function mrrAnalysis(invoices, contracts, payments, options = {}) {
   const window3 = mesicPred(today, 3);
   const byClient = new Map();
   for (const inv of invoiceList) {
-    if (!inv || inv.smazano) continue;
+    if (!inv || inv.smazano || isCreditNote(inv)) continue;
     const env = inv.data || inv;
     const cid = inv.klient || env.klient;
     if (!cid || contractClients.has(String(cid))) continue;
     const zaplaceno = String(env.zaplaceno || inv.zaplaceno || "").slice(0, 10);
     if (!zaplaceno || zaplaceno < window3 || zaplaceno > today) continue;
-    const castka = Number(env.castka ?? inv.castka) || 0;
-    if (castka <= 0) continue;
-    if (!byClient.has(String(cid))) byClient.set(String(cid), []);
-    byClient.get(String(cid)).push({ castka, zaplaceno });
+    const castka = amountInCzk(inv);
+    if (castka === null || castka <= 0) continue;
+    const key = String(cid);
+    const bucket = byClient.get(key) || { count: 0, total: 0 };
+    bucket.count += 1;
+    bucket.total += castka;
+    byClient.set(key, bucket);
   }
   let organicMrr = 0;
   let organicClientCount = 0;
-  for (const rows of byClient.values()) {
-    if (rows.length < 2) continue;
-    const total = rows.reduce((s, r) => s + r.castka, 0);
+  for (const { count, total } of byClient.values()) {
+    if (count < 2) continue;
     organicMrr += total / 3;
     organicClientCount += 1;
   }
@@ -84,14 +92,12 @@ export function mrrAnalysis(invoices, contracts, payments, options = {}) {
   let incomeTotal = 0;
   let hasPayments = false;
   for (const p of paymentList) {
-    if (!p || p.smazano) continue;
+    if (!p || p.smazano || jeVydaj(p)) continue;
     const env = p.data || {};
-    const typ = String(env.typ ?? p.druh ?? "").toLowerCase();
-    if (typ && typ !== "income" && typ !== "prijem") continue;
     const datum = String(p.zaplaceno || env.zaplaceno || p.datum || env.datum || "").slice(0, 10);
     if (!datum || datum < window12 || datum > today) continue;
-    const castka = Number(env.castkaCzk ?? p.castka ?? env.castka) || 0;
-    if (castka <= 0) continue;
+    const castka = paymentAmountCzk(p);
+    if (castka === null || castka <= 0) continue;
     incomeTotal += castka;
     hasPayments = true;
   }
@@ -101,7 +107,8 @@ export function mrrAnalysis(invoices, contracts, payments, options = {}) {
       const env = inv.data || inv;
       const zaplaceno = String(env.zaplaceno || inv.zaplaceno || "").slice(0, 10);
       if (!zaplaceno || zaplaceno < window12 || zaplaceno > today) continue;
-      incomeTotal += Number(env.castka ?? inv.castka) || 0;
+      const castka = amountInCzk(inv);
+      if (castka !== null) incomeTotal += isCreditNote(inv) ? -Math.abs(castka) : castka;
     }
   }
   const avgMonthlyIncome = incomeTotal / 12;

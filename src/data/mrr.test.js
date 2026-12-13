@@ -64,6 +64,23 @@ test("mrrAnalysis: stabilityScore podil mrr na celkovem prijmu", () => {
   assert.ok(Math.abs(out.stabilityScore - 0.5) < 0.05);
 });
 
+test("MRR: konec unora, prepocty faktur a prijem z banky", () => {
+  const invoices = [
+    { klient: "k", zaplaceno: "2026-02-28", castka: 60, data: { mena: "EUR", kurzCzk: 25 } },
+    { klient: "k", zaplaceno: "2026-04-01", castka: 1500 },
+    { klient: "k", zaplaceno: "2026-05-01", castka: 100, data: { mena: "USD" } },
+    { klient: "k", zaplaceno: "2026-05-02", castka: 400, data: { creditNoteFor: "inv" } },
+  ];
+  const payments = [
+    { druh: "prijem", zaplaceno: "2026-05-01", data: { typ: "in", castkaCzk: 24000 } },
+    { type: "expense", zaplaceno: "2026-05-01", castka: 3000 },
+    { druh: "income", zaplaceno: "2026-05-01", castka: 500, mena: "EUR" },
+  ];
+  const result = mrrAnalysis(invoices, [], payments, { today: "2026-05-31" });
+  assert.equal(result.organicMrr, 1000);
+  assert.equal(result.stabilityScore, 0.5);
+});
+
 test("mrrAnalysis: prazdny vstup null-safe", () => {
   const out = mrrAnalysis([], [], [], { today: "2026-12-02" });
   assert.equal(out.totalMrr, 0);
