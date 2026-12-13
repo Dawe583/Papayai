@@ -77,7 +77,8 @@ async function handler(req: Request): Promise<Response> {
   } catch {
     return json({ error: 'fio api unreachable' }, 502);
   }
-  const rows = movementsToPaymentRows(extractTransactions(fioRes));
+  const txs = extractTransactions(fioRes);
+  const rows = movementsToPaymentRows(txs);
 
   /* Idempotentni insert: id je deterministicky z transactionId, prefer ignore
      na duplicitu. RLS povoluje jen je_nas() vlastnika - service key RLS bypassuje,
@@ -95,7 +96,7 @@ async function handler(req: Request): Promise<Response> {
     }
     inserted = rows.length;
   }
-  return json({ ok: true, fetched: Array.isArray(txs) ? txs.length : 0, prepared: rows.length, inserted });
+  return json({ ok: true, fetched: txs.length, prepared: rows.length, inserted });
 }
 
 Deno.serve(handler);
