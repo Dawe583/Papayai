@@ -14,14 +14,26 @@ export const DEFAULT_DOCK = Object.freeze([
 
 export const DOCK_SCREENS = Object.freeze([
   { key: "dashboard", label: "Home", fullLabel: "Dashboard" },
+  { key: "growth", label: "Growth", fullLabel: "Growth" },
   { key: "jobs", label: "Jobs", fullLabel: "Jobs" },
   { key: "tasks", label: "Tasks", fullLabel: "Tasks" },
   { key: "clients", label: "Clients", fullLabel: "Clients" },
+  { key: "activity", label: "Activity", fullLabel: "Activity" },
+  { key: "documents", label: "Docs", fullLabel: "Documents" },
+  { key: "tax", label: "Tax", fullLabel: "Tax hub" },
   { key: "cash", label: "Cash", fullLabel: "Cash" },
+  { key: "expenses", label: "Costs", fullLabel: "Expenses" },
+  { key: "collections", label: "Collect", fullLabel: "Collections" },
+  { key: "assets", label: "Assets", fullLabel: "Assets" },
   { key: "insights", label: "Insights", fullLabel: "Insights" },
   { key: "markets", label: "Markets", fullLabel: "Markets" },
   { key: "portfolio", label: "Portfolio", fullLabel: "Portfolio" },
+  { key: "trends", label: "Trends", fullLabel: "Trends" },
+  { key: "screener", label: "Screen", fullLabel: "Screener" },
+  { key: "compare", label: "Compare", fullLabel: "Compare" },
+  { key: "converter", label: "Convert", fullLabel: "Converter" },
   { key: "watchlist", label: "Watchlist", fullLabel: "Watchlist" },
+  { key: "search", label: "Search", fullLabel: "Search" },
   { key: "settings", label: "Settings", fullLabel: "Settings" },
 ]);
 

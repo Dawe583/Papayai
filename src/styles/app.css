@@ -281,6 +281,20 @@
   background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 55%, transparent) 0%, transparent 100%);
 }
 
+.app-route-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-control);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+@media (max-width: 599px) {
+  .app-route-mark, .app-topbar .app-user-chip { display: none; }
+}
+
 .app-topbar__heading {
   flex: 1 1 auto;
   min-width: 0;
@@ -439,7 +453,7 @@
 .notif-badge {
   position: absolute;
   top: -4px;
-  right: -4px;
+  right: 0;
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
@@ -843,6 +857,7 @@ h1,
 }
 
 .app-tab {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -876,11 +891,19 @@ h1,
 }
 
 .app-tab__label {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 11px;
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.01em;
   text-transform: none;
+}
+
+@media (max-width: 359px) {
+  .app-tab__label { font-size: 10px; letter-spacing: -0.025em; }
 }
 
 .app-tab[aria-current="page"] {
@@ -1279,7 +1302,6 @@ h1,
 .monthend-check > div { display: grid; align-self: stretch; }
 .monthend-check input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
 .flex-1 { flex: 1; }
-.cash-hint { margin: 4px 0 8px; }
 .cash-inline { display: inline-flex; align-items: center; gap: 6px; }
 .invoice-actions-overflow--rel { position: relative; display: inline-flex; }
 .kan-inline { display: inline-flex; align-items: center; gap: 4px; }

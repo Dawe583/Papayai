@@ -18,30 +18,7 @@ import { readCompanyProfile } from "./data/companyProfile";
 import { readCashForecastState } from "./data/cashForecastStorage";
 import { readBudgets, BUDGETS_EVENT } from "./data/budgets";
 import { readLastBackupAt, backupStaleness, BACKUP_EVENT } from "./data/backupMeta";
-import {
-  Activity as ActivityIcon,
-  ArrowLeftRight,
-  BriefcaseBusiness,
-  ChartNoAxesCombined,
-  CheckSquare,
-  Flame,
-  Landmark,
-  FolderArchive,
-  HandCoins,
-  HardDrive,
-  GitCompareArrows,
-  LayoutDashboard,
-  PieChart,
-  Rocket,
-  Search,
-  Settings,
-  SlidersHorizontal,
-  Star,
-  TrendingUp,
-  Users,
-  Wallet,
-  ReceiptText,
-} from "lucide-react";
+import { CurrentScreenIcon, SCREEN_ICONS } from "./components/screenIcons";
 
 import CommandPalette from "./components/CommandPalette";
 import ShortcutsModal from "./components/ShortcutsModal";
@@ -154,7 +131,6 @@ const ROUTES = {
     subtitle: "Scores & overview",
     group: "Workspace",
     tone: "blue",
-    icon: LayoutDashboard,
     view: Dashboard,
   },
   growth: {
@@ -163,7 +139,6 @@ const ROUTES = {
     group: "Workspace",
     tone: "violet",
     badgeKey: "growthOpen",
-    icon: Rocket,
     view: Growth,
   },
   jobs: {
@@ -172,7 +147,6 @@ const ROUTES = {
     group: "Workspace",
     tone: "blue",
     badgeKey: "activeJobs",
-    icon: BriefcaseBusiness,
     view: Jobs,
   },
   tasks: {
@@ -181,7 +155,6 @@ const ROUTES = {
     group: "Workspace",
     tone: "amber",
     badgeKey: "openTasks",
-    icon: CheckSquare,
     view: Tasks,
   },
   clients: {
@@ -189,7 +162,6 @@ const ROUTES = {
     subtitle: "Contacts & CRM",
     group: "Workspace",
     tone: "violet",
-    icon: Users,
     view: Clients,
   },
   documents: {
@@ -197,7 +169,6 @@ const ROUTES = {
     subtitle: "Vault & attachments",
     group: "Workspace",
     tone: "blue",
-    icon: FolderArchive,
     view: Documents,
   },
   activity: {
@@ -205,7 +176,6 @@ const ROUTES = {
     subtitle: "Recent timeline",
     group: "Workspace",
     tone: "sky",
-    icon: ActivityIcon,
     view: ActivityView,
   },
   insights: {
@@ -213,7 +183,6 @@ const ROUTES = {
     subtitle: "Runway & trends",
     group: "Workspace",
     tone: "violet",
-    icon: ChartNoAxesCombined,
     view: InsightsView,
   },
   tax: {
@@ -221,7 +190,6 @@ const ROUTES = {
     subtitle: "Reserve, VAT & deadlines",
     group: "Workspace",
     tone: "amber",
-    icon: Landmark,
     view: TaxHubView,
   },
   cash: {
@@ -229,7 +197,6 @@ const ROUTES = {
     subtitle: "Flow & invoices",
     group: "Finance & Markets",
     tone: "blue",
-    icon: Wallet,
     view: Cash,
   },
   expenses: {
@@ -237,7 +204,6 @@ const ROUTES = {
     subtitle: "Costs & margins",
     group: "Finance & Markets",
     tone: "amber",
-    icon: ReceiptText,
     view: Expenses,
   },
   collections: {
@@ -245,7 +211,6 @@ const ROUTES = {
     subtitle: "Receivables workbench",
     group: "Finance & Markets",
     tone: "amber",
-    icon: HandCoins,
     view: Collections,
   },
   assets: {
@@ -253,7 +218,6 @@ const ROUTES = {
     subtitle: "Depreciation register",
     group: "Finance & Markets",
     tone: "amber",
-    icon: HardDrive,
     view: AssetsView,
   },
   portfolio: {
@@ -261,7 +225,6 @@ const ROUTES = {
     subtitle: "Holdings & P&L",
     group: "Finance & Markets",
     tone: "violet",
-    icon: PieChart,
     view: Portfolio,
   },
   markets: {
@@ -269,7 +232,6 @@ const ROUTES = {
     subtitle: "Live crypto",
     group: "Finance & Markets",
     tone: "sky",
-    icon: TrendingUp,
     view: Markets,
   },
   trends: {
@@ -277,7 +239,6 @@ const ROUTES = {
     subtitle: "Macro & RSI",
     group: "Finance & Markets",
     tone: "amber",
-    icon: Flame,
     view: Trends,
   },
   screener: {
@@ -285,7 +246,6 @@ const ROUTES = {
     subtitle: "Custom filters",
     group: "Finance & Markets",
     tone: "blue",
-    icon: SlidersHorizontal,
     view: Screener,
   },
   compare: {
@@ -293,7 +253,6 @@ const ROUTES = {
     subtitle: "Relative spread",
     group: "Finance & Markets",
     tone: "violet",
-    icon: GitCompareArrows,
     view: Compare,
   },
   watchlist: {
@@ -302,7 +261,6 @@ const ROUTES = {
     group: "Finance & Markets",
     tone: "amber",
     badgeKey: "watchlist",
-    icon: Star,
     view: WatchlistView,
   },
   converter: {
@@ -310,7 +268,6 @@ const ROUTES = {
     subtitle: "FX & crypto",
     group: "Finance & Markets",
     tone: "sky",
-    icon: ArrowLeftRight,
     view: ConverterView,
   },
   search: {
@@ -318,7 +275,6 @@ const ROUTES = {
     subtitle: "Find anything",
     group: "System",
     tone: "blue",
-    icon: Search,
     view: SearchView,
   },
   settings: {
@@ -326,7 +282,6 @@ const ROUTES = {
     subtitle: "Theme & backup",
     group: "System",
     tone: "sky",
-    icon: Settings,
     view: SettingsView,
   },
   /* Detail mince se ridi hashem #coin/<id>. */
@@ -335,7 +290,6 @@ const ROUTES = {
     subtitle: "Asset overview",
     group: "Finance & Markets",
     tone: "sky",
-    icon: TrendingUp,
     view: CoinDetail,
   },
 };
@@ -376,7 +330,7 @@ const NAV_SECTIONS = SECTION_KEYS.map(({ group, keys }) => ({
     subtitle: ROUTES[key].subtitle,
     tone: ROUTES[key].tone,
     badgeKey: ROUTES[key].badgeKey,
-    icon: ROUTES[key].icon,
+    icon: SCREEN_ICONS[key],
   })),
 }));
 
@@ -809,6 +763,7 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
       <div className="app-main">
         <TopBar
           title={currentMeta.title}
+          icon={SCREEN_ICONS[route]}
           eyebrow={currentMeta.group}
           onSearch={openCmdk}
           mode={mode}
@@ -835,14 +790,16 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
             {/* key={route}: po selhani chunku se boundary resetuje zmenou
                 trasy - uzivatel se muze vratit a chunk se zkusi znovu. */}
             <RouteBoundary key={route}>
-              <CurrentView
-                intent={navIntent}
-                onConsumeIntent={clearIntent}
-                onNavigate={go}
-                onOpenSpotlight={openCmdk}
-                privacy={privacy}
-                onTogglePrivacy={togglePrivacy}
-              />
+              <CurrentScreenIcon.Provider value={SCREEN_ICONS[route]}>
+                <CurrentView
+                  intent={navIntent}
+                  onConsumeIntent={clearIntent}
+                  onNavigate={go}
+                  onOpenSpotlight={openCmdk}
+                  privacy={privacy}
+                  onTogglePrivacy={togglePrivacy}
+                />
+              </CurrentScreenIcon.Provider>
             </RouteBoundary>
           </Suspense>
         </main>
@@ -874,6 +831,7 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
         screens={COMMAND_SCREENS}
         data={data}
         mode={mode}
+        surface={appearance.surface}
         onNavigate={go}
         onToggleTheme={handleQuickThemeToggle}
       />

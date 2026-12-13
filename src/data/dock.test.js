@@ -47,6 +47,14 @@ test("normalizeDock deduplicates, drops invalid keys, and pads to 4", () => {
   );
 });
 
+test("pripnuti drive nedostupnych obrazovek prezije nacteni i prohozeni", () => {
+  const storage = makeMemoryStorage();
+  const keys = ["collections", "tax", "documents", "expenses"];
+  writeDock(keys, storage);
+  assert.deepEqual(readDock(storage), keys);
+  assert.deepEqual(setDockSlot(readDock(storage), 1, "expenses"), ["collections", "expenses", "documents", "tax"]);
+});
+
 test("readDock and writeDock persist to papayai-dock-v1 and emit papayai-dock-change", () => {
   const storage = makeMemoryStorage();
   const events = [];

@@ -2,20 +2,8 @@
    Nikdy nenaviguje na Capture, stredove tlacitko prepina MenuSheet.
    UI anglicky, komentare cesky bez diakritiky, pouze ASCII. */
 import { useEffect, useState } from "react";
-import {
-  BriefcaseBusiness,
-  ChartNoAxesCombined,
-  CheckSquare,
-  LayoutDashboard,
-  LayoutGrid,
-  PieChart,
-  Settings,
-  Star,
-  TrendingUp,
-  Users,
-  Wallet,
-  X,
-} from "lucide-react";
+import { LayoutGrid, X } from "lucide-react";
+import { SCREEN_ICONS } from "./screenIcons";
 import {
   DOCK_EVENT,
   DOCK_KEY,
@@ -23,28 +11,16 @@ import {
   readDock,
 } from "../data/dock";
 
-const DOCK_ICONS = {
-  dashboard: LayoutDashboard,
-  jobs: BriefcaseBusiness,
-  tasks: CheckSquare,
-  clients: Users,
-  cash: Wallet,
-  insights: ChartNoAxesCombined,
-  markets: TrendingUp,
-  portfolio: PieChart,
-  watchlist: Star,
-  settings: Settings,
-};
-
 function renderDockTab(key, route, onSelect) {
-  const meta = getDockScreenMeta(key) || { key, label: key };
-  const Icon = DOCK_ICONS[key] || LayoutDashboard;
+  const meta = getDockScreenMeta(key);
+  const Icon = SCREEN_ICONS[key];
   const isCurrent = route === key;
   return (
     <button
       key={key}
       type="button"
       className="app-tab"
+      aria-label={meta.fullLabel}
       aria-current={isCurrent ? "page" : undefined}
       onClick={() => onSelect(key)}
     >

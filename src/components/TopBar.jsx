@@ -29,6 +29,7 @@ function UserChip({ user }) {
 
 export default function TopBar({
   title,
+  icon: Icon,
   eyebrow,
   onSearch,
   mode = "dark",
@@ -52,6 +53,7 @@ export default function TopBar({
 
   return (
     <header className="app-topbar">
+      {Icon ? <span className="app-route-mark" aria-hidden="true"><Icon size={21} /></span> : null}
       <div className="app-topbar__heading">
         {eyebrow ? <span className="app-topbar__eyebrow">{eyebrow}</span> : null}
         <h1 className="app-title">{title}</h1>
