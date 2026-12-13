@@ -1422,34 +1422,6 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
      cislem, castkou, splatnosti a VS) a zapis aktivity typu Email do CRM
      timeline, stejny pattern jako pripomenoutFakturu. PDF prilohu uzivatel
      pripoji z mail klienta (mailto prilohy nepodporuje). */
-  const duplikujFakturu = async (invoice) => {
-    if (!invoice || !invoice.id) return;
-    try {
-      const sb = userId ? await getSupabaseAsync() : null;
-      const fetchServer = sb
-        ? async () => {
-            const { data: rpcData, error } = await sb.rpc("dalsi_cislo_faktury");
-            if (error) return null;
-            return typeof rpcData === "string" ? rpcData : null;
-          }
-        : undefined;
-      const cislo = await resolveNextInvoiceNumber(invoices, { fetchServer });
-      const payload = duplicateInvoice(invoice, { cislo, today: dnesniDatum });
-      if (!payload) {
-        notify("Invoice could not be duplicated.", "error");
-        return;
-      }
-      const created = addRecord("invoices", payload);
-      if (!created || !created.id) {
-        notify("Invoice could not be duplicated.", "error");
-        return;
-      }
-      notify("Invoice " + cislo + " created as a copy of " + (invoice.cislo || "invoice") + ".", "success");
-    } catch (err) {
-      notify("Invoice could not be duplicated.", "error");
-    }
-  };
-
   const odeslatFakturu = async (invoice) => {
     if (!invoice) return;
     const client = invoice.klient ? clients.find((c) => c && c.id === invoice.klient) : null;
@@ -1494,7 +1466,14 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     const grossF = Math.abs(castka(invoice));
     const alreadyCredited = Math.round((grossF - invoiceEffectiveAmount(invoice, invoices)) * 100) / 100;
     if (alreadyCredited > 0.009) {
-      notify("This invoice already has partial credit notes (" + alreadyCredited + "). Use a partial credit for the remaining balance instead.", "error");
+      /* Plne dobropisovana faktura: rada "use a partial credit" je v takove
+         situaci nesmysl (zbytek je nula) a slovo "partial" mate, kdyz existujici
+         dobropis je plny (E2E audit 2026-12). Rozlisit v zprave. */
+      if (invoiceEffectiveAmount(invoice, invoices) <= 0.009) {
+        notify("This invoice is already fully credited.", "error");
+      } else {
+        notify("This invoice already has credit notes (" + alreadyCredited + "). Use a partial credit for the remaining balance instead.", "error");
+      }
       return;
     }
     const ok = typeof window !== "undefined" && typeof window.confirm === "function"
@@ -1619,18 +1598,17 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
      prazdne (prideli se ze sekvence pri ulozeni), datumy se resetuji na
      dnesek, stav na unpaid - uzivatel reviewne a upravi pred ulozenim.
      Mensi riziko nez blind duplicate: splatnost i castka jdou review. */
-  const duplikovatFakturu = () => {
-    const zdroj = invoiceForm && invoiceForm.invoice;
+  const duplikovatFakturu = (zdrojExplicit) => {
+    const zdroj = zdrojExplicit || (invoiceForm && invoiceForm.invoice);
     if (!zdroj) return;
-    const kopie = {
-      ...zdroj,
-      id: null,
-      cislo: "",
-      vystaveno: localDate(),
-      splatnost: "",
-      zaplaceno: "",
-      stav: "unpaid",
-    };
+    /* Kanonicky copy builder (finance.duplicateInvoice): stripuje series/
+       recurring/credit znacky, data jsou NOVY objekt (drive se sdilela
+       reference s originalem a kopie recurring faktury by zanesla serie),
+       splatnost se predvyplni z offsetu kopirky. Cislo prazdne - prideli
+       se ze sekvence pri ulozeni. */
+    const kopie = duplicateInvoice(zdroj, { cislo: "", today: localDate() });
+    if (!kopie) return;
+    kopie.id = null;
     setInvoiceForm({ invoice: kopie, duplicate: true });
   };
 
@@ -2693,7 +2671,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                   <button
                     type="button"
                     className="record-action"
-                    onClick={() => duplikujFakturu(f)}
+                    onClick={() => duplikovatFakturu(f)}
                     aria-label={"Duplicate invoice: " + nazev}
                   >
                     Duplicate
@@ -2747,7 +2725,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                         >
                           ISDOC export
                         </button>
-                        {castka(f) > 0 ? (
+                        {castka(f) > 0 && effectiveF > 0 ? (
                           <button
                             type="button"
                             role="menuitem"

@@ -33,11 +33,21 @@ test("buildIsdocInvoice: validni ISDOC pro neplatce DPH", () => {
   assert.match(out.xml, /<ID>2026\/007<\/ID>/);
   assert.match(out.xml, /<IssueDate>2026-11-15<\/IssueDate>/);
   assert.match(out.xml, /<VATApplicable>false<\/VATApplicable>/);
-  assert.match(out.xml, /<PercentInvoiced>0\.00<\/PercentInvoiced>/);
+  /* XSD 6.0.2 struktura (audit 2026-12): Percent + VATCalculationMethod povinne,
+     PercentInvoiced v XSD vubec neexistuje. */
+  assert.match(out.xml, /<Percent>0\.00<\/Percent>/);
+  assert.match(out.xml, /<VATCalculationMethod>1<\/VATCalculationMethod>/);
+  /* povinne XSD elementy rootu a adresy */
+  assert.match(out.xml, /<UUID>[0-9a-f-]{36}<\/UUID>/i);
+  assert.match(out.xml, /<LocalCurrencyCode>CZK<\/LocalCurrencyCode>/);
+  assert.match(out.xml, /<CurrRate>1<\/CurrRate>/);
+  assert.match(out.xml, /<BuildingNumber>/);
+  assert.match(out.xml, /<IdentificationCode>CZ<\/IdentificationCode><Name>Czech Republic<\/Name>/);
   assert.match(out.xml, /<PayableAmount>12500\.00<\/PayableAmount>/);
   assert.match(out.xml, /<Name>David Novak<\/Name>/);
   assert.match(out.xml, /<Name>Klient s\.r\.o\.<\/Name>/);
-  assert.match(out.xml, /<ID>CZ6508000000192000145399<\/ID>/);
+  /* XSD BankAccount grupa: IBAN patri do IBAN elementu, ne ID (drive chybne). */
+  assert.match(out.xml, /<IBAN>CZ6508000000192000145399<\/IBAN>/);
   /* variabilni symbol: cislice z cisla, max 10 - 2026007 */
   assert.match(out.xml, /<VariableSymbol>2026007<\/VariableSymbol>/);
   assert.match(out.xml, /<PaymentDueDate>2026-11-29<\/PaymentDueDate>/);
@@ -113,4 +123,23 @@ test("dobropis: zaporna castka produkuje validni ISDOC s referenci", () => {
 test("isdoc: nulova castka se poradi zamitne", () => {
   const res = buildIsdocInvoice({ cislo: "X-1", vystaveno: "2026-11-20", castka: 0 }, { companyName: "T" }, null);
   assert.equal(res.ok, false, "nulovy doklad je nesmysl");
+});
+
+test("buildIsdocInvoice: XSD poradi elementu - UUID pred IssueDate, mena pred strankami, payment az po total", () => {
+  /* Poradi v XSD sequence je povinne - zamena = nevalidni doklad pro priznani
+     (audit 2026-12: oficialni XSD validatorem overena varianta). */
+  const out = buildIsdocInvoice(INVOICE, PROFILE, BUYER);
+  const x = out.xml;
+  const at = (re) => x.search(re);
+  const uuid = at(/<UUID>/), issue = at(/<IssueDate>/), lcc = at(/<LocalCurrencyCode>/),
+    supplier = at(/<AccountingSupplierParty>/), lines = at(/<InvoiceLines>/),
+    taxTotal = at(/<TaxTotal>/), legal = at(/<LegalMonetaryTotal>/), payment = at(/<PaymentMeans>/);
+  assert.ok(uuid > 0 && uuid < issue, "UUID pred IssueDate");
+  assert.ok(lcc > issue && lcc < supplier, "mena mezi datumy a strankami");
+  assert.ok(supplier < lines && lines < taxTotal && taxTotal < legal, "stranky -> lines -> taxtotal -> legal");
+  assert.ok(payment > legal, "PaymentMeans az po LegalMonetaryTotal");
+  /* PostalAddress vnitrni poradi: StreetName < BuildingNumber < CityName < PostalZone < Country */
+  const sn = at(/<StreetName>/), bn = at(/<BuildingNumber>/), cn = at(/<CityName>/),
+    pz = at(/<PostalZone>/), co = at(/<Country>/);
+  assert.ok(sn < bn && bn < cn && cn < pz && pz < co, "adresa ve XSD poradi");
 });
