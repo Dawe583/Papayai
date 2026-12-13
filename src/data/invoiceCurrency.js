@@ -1,3 +1,14 @@
+import { jeVydaj } from "./financeCore.js";
+
+/* Velikost platby bez smeru. Zamceny ekvivalent muze byt zaporny.
+   Bez dolozeneho prepoctu cizi meny neni korunova castka znama. */
+export function paymentAmountCzk(payment) {
+  const locked = payment?.data?.castkaCzk;
+  if (Number.isFinite(locked)) return Math.abs(locked);
+  const amount = amountInCzk(payment);
+  return amount === null ? null : Math.abs(amount);
+}
+
 const SUPPORTED_CURRENCIES = new Set(["CZK", "EUR", "USD"]);
 
 export function normalizeInvoiceCurrency(value) {
@@ -32,7 +43,7 @@ export function lockInvoiceFx(invoice, quote) {
 /* Nezamenuje chybejici FX kurz za nulu; znaminko plateb zachova. */
 export function amountInCzk(record) {
   if (!record || typeof record !== "object") return null;
-  const rawAmount = Number(record.castka ?? record.amount);
+  const rawAmount = Number(record.castka ?? record.amount ?? record.data?.castka ?? record.data?.amount);
   if (!Number.isFinite(rawAmount)) return null;
   const data = record.data && typeof record.data === "object" ? record.data : {};
   const rawCurrency = data.mena ?? record.mena;
@@ -48,7 +59,7 @@ export function amountInCzk(record) {
   return Number.isFinite(converted) ? Math.sign(rawAmount) * converted : null;
 }
 
-export function outstandingInvoiceInCzk(invoice, payments = []) {
+export function outstandingInvoiceInCzk(invoice, payments = [], invoices = []) {
   const gross = amountInCzk(invoice);
   if (gross === null || gross <= 0) return gross;
   const invoiceId = String(invoice && invoice.id || "");
@@ -56,24 +67,26 @@ export function outstandingInvoiceInCzk(invoice, payments = []) {
   const invoiceData = invoice && invoice.data && typeof invoice.data === "object" ? invoice.data : {};
   const invoiceCurrency = normalizeInvoiceCurrency(invoiceData.mena ?? (invoice && invoice.mena));
   const invoiceRate = Number(invoiceData.kurzCzk ?? (invoice && invoice.kurzCzk));
+  const rate = invoiceCurrency === "CZK" ? 1 : invoiceRate;
+  const credited = creditNotesTotalFor(invoice, invoices) * rate;
   const linked = (Array.isArray(payments) ? payments : []).reduce((total, payment) => {
     if (!payment || payment.smazano) return total;
     const paymentData = payment.data && typeof payment.data === "object" ? payment.data : {};
     const matches = paymentData.faktura != null && String(paymentData.faktura) !== ""
       ? Boolean(invoiceId && String(paymentData.faktura) === invoiceId)
-      : Boolean(invoiceNumber && String(payment.cislo || "") === invoiceNumber);
+      : Boolean(invoiceNumber && String(paymentData.importReference || payment.cislo || "") === invoiceNumber);
     if (!matches) return total;
-    const paymentCurrency = normalizeInvoiceCurrency(paymentData.mena ?? payment.mena);
+    const direction = jeVydaj(payment) ? -1 : 1;
+    const paymentCurrency = String(paymentData.mena || payment.mena || "CZK").trim().toUpperCase();
     const amount = Math.abs(Number(payment.castka ?? payment.amount));
     if (!Number.isFinite(amount)) return total;
     if (paymentCurrency === invoiceCurrency) {
-      const rate = invoiceCurrency === "CZK" ? 1 : invoiceRate;
-      return total + (Number.isFinite(rate) && rate > 0 ? amount * rate : 0);
+      return total + direction * amount * rate;
     }
-    const converted = amountInCzk(payment);
-    return total + (converted === null ? 0 : Math.abs(converted));
+    const converted = paymentAmountCzk(payment);
+    return converted === null ? total : total + direction * converted;
   }, 0);
-  return Math.max(0, Math.round((gross - Math.min(gross, linked) + Number.EPSILON) * 100) / 100);
+  return Math.max(0, Math.round((gross - credited - linked + Number.EPSILON) * 100) / 100);
 }
 
 /* Suma aktivnich dobropisu navazanych na fakturu (data.creditNoteFor).

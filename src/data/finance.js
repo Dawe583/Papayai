@@ -3,7 +3,7 @@
    Komentare cesky bez diakritiky, pouze ASCII znaky. */
 
 import { localDate } from "./records.js";
-import { amountInCzk, normalizeInvoiceCurrency, isCreditNote, creditNotesTotalFor } from "./invoiceCurrency.js";
+import { amountInCzk, normalizeInvoiceCurrency, isCreditNote, creditNotesTotalFor, paymentAmountCzk } from "./invoiceCurrency.js";
 import { linkedToInvoice, invoiceRemainingInOwnCurrency } from "./bankReconciliation.js";
 
 import { jeKalendarniDatum, parseUtcDate, diffCalendarDays, jeVydaj, cisloFaze } from "./financeCore.js";
@@ -122,14 +122,14 @@ function platbyFaktury(invoice, incomePayments) {
    konvertuje do CZK kurzem faktury; bez nej nelze CZK ekvivalent urcit a
    vracime 0 (faktura sama je pak neocenena - hlasi ji invoiceAging zvlast). */
 export function uhrazenoFaktury(invoice, incomePayments) {
-  const invoiceCurrency = String(invoice && invoice.data && invoice.data.mena || "CZK").toUpperCase();
-  const rawRate = Number(invoice && invoice.data && invoice.data.kurzCzk);
+  const invoiceCurrency = String(invoice?.data?.mena ?? invoice?.mena ?? "CZK").trim().toUpperCase();
+  const rawRate = Number(invoice?.data?.kurzCzk ?? invoice?.kurzCzk);
   /* Kurz k CZK: pro CZK fakturu presne 1, pro FX jen dolozeny. null = nelze
      czk ekvivalent vubec spocitat. */
   const czkRate = invoiceCurrency === "CZK" ? 1 : (Number.isFinite(rawRate) && rawRate > 0 ? rawRate : null);
   let paidOwn = 0;
   for (const payment of platbyFaktury(invoice, incomePayments)) {
-    const paymentCurrency = String(payment.data && payment.data.mena || "CZK").toUpperCase();
+    const paymentCurrency = String(payment.data?.mena ?? payment.mena ?? "CZK").trim().toUpperCase();
     const amount = Math.abs(castka(payment));
     if (!Number.isFinite(amount) || amount === 0) continue;
     /* Vydajova platba navazana na fakturu je refund/vratka - zmensuje
@@ -147,9 +147,9 @@ export function uhrazenoFaktury(invoice, incomePayments) {
       paidOwn += direction * amount / czkRate;
       continue;
     }
-    const paymentCzk = amountInCzk(payment);
+    const paymentCzk = paymentAmountCzk(payment);
     if (paymentCzk !== null && paymentCzk !== 0) {
-      paidOwn += direction * Math.abs(paymentCzk) / czkRate;
+      paidOwn += direction * paymentCzk / czkRate;
     }
   }
   if (czkRate === null) return 0;
@@ -200,7 +200,7 @@ export function jobFinancials(job, invoicesOrData = [], paymentsArg = []) {
 
   let paymentsTotal = 0;
   for (const p of jobIncomePayments) {
-    paymentsTotal += Math.abs(castkaCzk(p));
+    paymentsTotal += paymentAmountCzk(p) ?? 0;
   }
 
   const paid = paymentsTotal + paidWithoutPayment;
@@ -280,7 +280,7 @@ export function clientFinancials(clientOrId, dataOrJobs = [], invoicesArg = [], 
 
   let paymentsTotal = 0;
   for (const p of clientIncomePayments) {
-    paymentsTotal += Math.abs(castkaCzk(p));
+    paymentsTotal += paymentAmountCzk(p) ?? 0;
   }
 
   return {
@@ -443,7 +443,8 @@ export function taxReserveSummary(payments = [], options = {}, todayArg = undefi
   let ytdExpense = 0;
 
   for (const p of rows) {
-    const amt = Math.abs(castkaCzk(p));
+    const amt = paymentAmountCzk(p);
+    if (amt === null) continue;
     const expense = jeVydaj(p);
     const pDate = datumPlatby(p);
     /* Platby bez platneho data nelze casove zaradit - z kumulativniho cash
@@ -519,10 +520,8 @@ export function expenseBreakdown(payments = [], yearArg) {
     if (!jeVydaj(p)) continue;
     const datum = String(p.zaplaceno || p.datum || "");
     if (datum.slice(0, 4) !== year) continue;
-    const converted = castkaCzk(p);
-    if (converted === null) continue;
-    const abs = Math.abs(converted);
-    if (abs < 0.009) continue;
+    const abs = paymentAmountCzk(p);
+    if (abs === null || abs < 0.009) continue;
     const kat = text((p.data && p.data.kategorie) || p.kategorie) || "uncategorized";
     sums.set(kat, (sums.get(kat) || 0) + abs);
     total += abs;
@@ -1089,7 +1088,7 @@ export function clientYearlySummary(payments = [], year, jobs = [], invoices = [
     if (jeVydaj(p)) continue;
     const datum = datumPlatby(p);
     if (!datum || String(datum).slice(0, 4) !== targetYear) continue;
-    const amount = amountInCzk(p);
+    const amount = paymentAmountCzk(p);
     if (amount === null) continue;
     let klient = text(p.klient || "");
     if (!klient && p.zakazka != null) klient = jobClientById.get(String(p.zakazka)) || "";
@@ -1098,9 +1097,9 @@ export function clientYearlySummary(payments = [], year, jobs = [], invoices = [
     }
     if (!buckets.has(klient)) buckets.set(klient, { klient, paidCzk: 0, paymentCount: 0 });
     const b = buckets.get(klient);
-    b.paidCzk += Math.abs(amount);
+    b.paidCzk += amount;
     b.paymentCount += 1;
-    totalAll += Math.abs(amount);
+    totalAll += amount;
   }
   return [...buckets.values()]
     .map((b) => ({
@@ -1294,12 +1293,12 @@ export function expenseRatioComparison(payments = [], options = {}) {
     if (!p || p.smazano) continue;
     const datum = datumPlatby(p);
     if (!datum || datum.slice(0, 4) !== year) continue;
-    const converted = amountInCzk(p);
+    const converted = paymentAmountCzk(p);
     if (converted === null) continue;
     if (jeVydaj(p)) {
-      actualExpenses += Math.abs(converted);
+      actualExpenses += converted;
     } else {
-      income += Math.abs(converted);
+      income += converted;
     }
   }
   income = Math.round(income * 100) / 100;
@@ -1397,11 +1396,10 @@ export function cashFlowStressTest(payments = [], options = {}) {
   const expenses = [];
   for (const p of Array.isArray(payments) ? payments : []) {
     if (!p || p.smazano) continue;
-    const isExpense = ["expense", "vydaj", "out", "naklad", "debit"].includes(String(p.druh || "").toLowerCase()) || Number(p.castka) < 0;
-    if (!isExpense) continue;
-    const amt = Math.abs(Number(p.castka) || 0);
-    if (amt <= 0) continue;
-    const date = String(p.zaplaceno || p.datum || "").slice(0, 7); /* YYYY-MM */
+    if (!jeVydaj(p)) continue;
+    const amt = paymentAmountCzk(p);
+    if (!amt) continue;
+    const date = String(p.zaplaceno || p.datum || p.date || "").slice(0, 7);
     if (!date) continue;
     expenses.push({ month: date, amount: amt });
   }
@@ -1635,11 +1633,7 @@ export function clientLifetimeValue(invoices = [], clients = [], options = {}) {
     if (!isPaid) continue;
     const clientId = data.klient ?? inv.klient ?? data.client ?? inv.client ?? null;
     if (clientId === null || clientId === undefined) continue;
-    /* amountInCzk cte castku top-level; envelope zaznamy proto predvyplnime */
-    const shim = inv.castka === undefined && inv.amount === undefined && data.castka !== undefined
-      ? { ...inv, castka: data.castka }
-      : inv;
-    const amount = amountInCzk(shim);
+    const amount = amountInCzk(inv);
     if (amount === null || amount <= 0) continue;
     const rawDate = data.zaplaceno || inv.zaplaceno || inv.paidAt || data.vystaveno || inv.vystaveno || data.datum || inv.datum || inv.date || "";
     const dateStr = String(rawDate).slice(0, 10);
@@ -1968,11 +1962,7 @@ export function seasonalIncomeAnalysis(payments = [], invoices = [], options = {
   for (const p of aktivni(payments)) {
     if (jeVydaj(p)) continue;
     const env = p.data && typeof p.data === "object" ? p.data : {};
-    const amount = amountInCzk(
-      p.castka === undefined && p.amount === undefined && env.castka !== undefined
-        ? { ...p, castka: env.castka }
-        : p
-    );
+    const amount = paymentAmountCzk(p);
     if (amount === null || amount <= 0) continue;
     const rawDate = env.zaplaceno || p.zaplaceno || env.datum || p.datum || p.date || env.paidAt || p.paidAt || "";
     const dateStr = String(rawDate).slice(0, 10);
@@ -1984,11 +1974,7 @@ export function seasonalIncomeAnalysis(payments = [], invoices = [], options = {
       const env = inv.data && typeof inv.data === "object" ? inv.data : {};
       const paidDate = String(env.zaplaceno || inv.zaplaceno || inv.paidAt || env.paidAt || "").slice(0, 10);
       if (!jeKalendarniDatum(paidDate)) continue;
-      const amount = amountInCzk(
-        inv.castka === undefined && inv.amount === undefined && env.castka !== undefined
-          ? { ...inv, castka: env.castka }
-          : inv
-      );
+      const amount = amountInCzk(inv);
       if (amount === null || amount <= 0) continue;
       rows.push({ month: paidDate.slice(0, 7), amount });
     }
@@ -2143,13 +2129,8 @@ export function currencyExposureAnalysis(invoices = [], payments = [], options =
   const cutoffStr = cutoffDate.toISOString().slice(0, 10);
 
   const rows = [];
-  const pushRow = (record) => {
+  const pushRow = (record, amountCzk) => {
     const env = record.data && typeof record.data === "object" ? record.data : {};
-    const effective =
-      record.castka === undefined && record.amount === undefined && env.castka !== undefined
-        ? { ...record, castka: env.castka }
-        : record;
-    const amountCzk = amountInCzk(effective);
     if (amountCzk === null || amountCzk <= 0) return;
     const currency = normalizeInvoiceCurrency(env.mena ?? record.mena);
     const rawDate = env.zaplaceno || record.zaplaceno || env.datum || record.datum || record.date || env.paidAt || record.paidAt || "";
@@ -2161,13 +2142,13 @@ export function currencyExposureAnalysis(invoices = [], payments = [], options =
 
   for (const p of aktivni(payments)) {
     if (jeVydaj(p)) continue;
-    pushRow(p);
+    pushRow(p, paymentAmountCzk(p));
   }
   if (rows.length === 0) {
     for (const inv of aktivni(invoices)) {
       const env = inv.data && typeof inv.data === "object" ? inv.data : {};
       if (!env.zaplaceno && !inv.zaplaceno && !inv.paidAt && !(env.paidAt)) continue;
-      pushRow(inv);
+      pushRow(inv, amountInCzk(inv));
     }
   }
   if (rows.length === 0) return empty;

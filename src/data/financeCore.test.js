@@ -94,6 +94,10 @@ test("jeVydaj: explicitni typ vyhrava, unie klicu, znamenko jako fallback", () =
   assert.equal(jeVydaj({ data: { typ: "expense" }, castka: 100 }), true);
   assert.equal(jeVydaj({ direction: "income", castka: -100 }), false);
   assert.equal(jeVydaj({ druh: "vydaj", castka: 100 }), true);
+  assert.equal(jeVydaj({ druh: "prijem", typ: "out", castka: -50 }), false);
+  assert.equal(jeVydaj({ data: { type: "DEBIT", amount: 80 } }), true);
+  assert.equal(jeVydaj({ data: { direction: "credit", castka: -80 } }), false);
+  assert.equal(jeVydaj({ data: { castka: -80 } }), true);
   assert.equal(jeVydaj({ castka: -100 }), true);
   assert.equal(jeVydaj({ castka: 100 }), false);
   assert.equal(jeVydaj(null), false);

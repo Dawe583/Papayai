@@ -55,20 +55,20 @@ export function diffCalendarDays(fromStr, toStr) {
 }
 
 function castkaZaznamu(record) {
-  const raw = record && (record.castka != null ? record.castka : record.amount);
+  const raw = record?.castka ?? record?.amount ?? record?.data?.castka ?? record?.data?.amount;
   const number = Number(raw);
   return Number.isFinite(number) ? number : 0;
 }
 
-/* Kanonicka klasifikace prijmu/vydaje: explicitni typ ma prednost pred
-   znamenkem. Sjednocuje drivejsi varianty z finance, metrics, cashScenarios
-   a flatTax (druh/typ/type/kind/direction i data.typ). */
+/* Smer platby ma prednost pred znamenkem. Sloupce DB jsou smerodatne,
+   starsi importy maji stejna pole v datove obalce. */
 export function jeVydaj(record) {
-  const data = record && record.data && typeof record.data === "object" ? record.data : {};
+  const data = record?.data;
   const typ = text(
-    (record && (record.druh || record.typ || record.type || record.kind || record.direction)) || data.typ
+    record?.druh || record?.typ || record?.type || record?.kind || record?.direction ||
+    data?.druh || data?.typ || data?.type || data?.kind || data?.direction
   ).trim().toLowerCase();
-  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
+  if (["expense", "out", "vydaj", "naklad", "debit", "cost"].includes(typ)) return true;
   if (["income", "in", "prijem", "credit"].includes(typ)) return false;
   return castkaZaznamu(record) < 0;
 }
