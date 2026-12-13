@@ -173,6 +173,8 @@ Edge functions in `supabase/functions/`:
 - `morning-brief` - Scheduled Web Push morning briefing
 - `li-discovery` / `lovec-hunt` - Frozen/optional lead discovery backend functions
 
+`morning-brief` and `fio-import` deploy from `main` through `.github/workflows/deploy-functions.yml`. The repository secret `SUPABASE_ACCESS_TOKEN` must carry `edge_functions_write` for the production project, otherwise the job stops before uploading anything.
+
 ---
 
 ## Testing & Quality Gates

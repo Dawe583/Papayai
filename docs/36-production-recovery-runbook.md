@@ -133,6 +133,19 @@ napric org). Uzivatel zalozil novy Supabase ucet a backend se komplet premigrova
 - Deploy pipeline: ~/.papayai-deploy/redeploy-backend.sh + redeploy-client.sh.
 
 
+## Aktualizace 2026-12-13 - nasazeni funkci z CI
+
+- `.github/workflows/deploy-functions.yml` nasadi `morning-brief` a `fio-import`
+  pri zmene v `supabase/functions/**`, `supabase/config.toml` nebo rucne pres
+  `workflow_dispatch`. Bundling bezi na strane Supabase (`--use-api`), takze job
+  nepotrebuje Docker.
+- Vyžaduje repository secret `SUPABASE_ACCESS_TOKEN` s opravnenim
+  `edge_functions_write` pro projekt `joibquoxyefqvhfiywem`. Stav k tomuto datu:
+  stary token byl revokovany, run 49149548519 skoncil `Invalid access token`
+  jeste pred uploadem - zadna funkce se neprepsala.
+- Lokalni CLI vidi jen projekt, na ktery je navazany jeho profil; produkční
+  projekt se z nej nespravuje. Deploy proto patri do CI, ne do rucniho skriptu.
+
 ## Aktualizace 2026-11-29 - hosting a signup politika
 
 - **Hosting**: primarni je Vercel (`dsakapp.vercel.app`) s Git integration na main.
