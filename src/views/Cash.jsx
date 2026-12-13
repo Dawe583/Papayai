@@ -1577,6 +1577,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           ico: client.data && client.data.ico,
           dic: client.data && client.data.dic,
           address: client.mesto || "",
+          fallbackId: client.id,
         }
       : null;
     const result = buildIsdocInvoice(invoice, profile || {}, buyer);
@@ -1681,6 +1682,15 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
      stejny jednotlivy flow (paidInFlight guard + platba z faktury).
      Faktury bez id nebo uz zaplacene se preskakuji - checkboxy je ani
      nenabizi, ale obstara data z importu klidne projdou. */
+  /* Souhrn navazanych plateb pro delete confirm - pocet a suma v mene
+     zobrazeni (invoice id string-normalized jako v maPropojenouPlatbu). */
+  const linkedPaymentsSummary = (invoice) => {
+    if (!invoice || invoice.id == null) return null;
+    const linked = payments.filter((p) => p && !p.smazano && p.data && p.data.faktura != null && String(p.data.faktura) === String(invoice.id));
+    if (linked.length === 0) return null;
+    const total = linked.reduce((sum, p) => sum + Math.abs(Number(p.castka) || 0), 0);
+    return { count: linked.length, total: money(total, "CZK") };
+  };
   const oznacitVybraneZaplaceno = () => {
     const dnesni = localDate();
     let oznaceno = 0;
@@ -1762,6 +1772,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         ico: client.data && client.data.ico,
         dic: client.data && client.data.dic,
         address: client.mesto || "",
+        fallbackId: client.id,
       };
     };
     /* Vlna13: pred-exportni validace povinnych poli pres celou davku roku.
@@ -2938,6 +2949,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           jobs={jobs}
           invoices={invoices}
           hasLinkedPayment={!invoiceForm.duplicate && maPropojenouPlatbu(invoiceForm.invoice)}
+          linkedPaymentsInfo={invoiceForm.duplicate ? null : linkedPaymentsSummary(invoiceForm.invoice)}
           onSave={ulozitFakturu}
           onDelete={smazatFakturu}
           onClose={() => setInvoiceForm(null)}

@@ -67,6 +67,7 @@ export default function AccountantPackageModal({ invoices, payments, clients, jo
           ico: c.data && c.data.ico,
           dic: c.data && c.data.dic,
           address: c.mesto || "",
+          fallbackId: c.id,
         };
       },
     };

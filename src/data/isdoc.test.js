@@ -143,3 +143,28 @@ test("buildIsdocInvoice: XSD poradi elementu - UUID pred IssueDate, mena pred st
     pz = at(/<PostalZone>/), co = at(/<Country>/);
   assert.ok(sn < bn && bn < cn && cn < pz && pz < co, "adresa ve XSD poradi");
 });
+
+test("buildIsdocInvoice: PartyIdentification je vzdy pritomne i bez ICO klienta (XSD povinne)", () => {
+  const inv = { ...INVOICE, cislo: "2026/500" };
+  const buyerBezIco = { name: "Jan Novak", ico: null, dic: null, address: "Praha", fallbackId: "client-42" };
+  const out = buildIsdocInvoice(inv, PROFILE, buyerBezIco);
+  assert.equal(out.ok, true);
+  /* XSD PartyType sequence: PartyIdentification je minOccurs=1 - bez nej
+     importni software dokument odmitne (audit 2026-12: 3/5 demo faktur) */
+  assert.match(out.xml, /<PartyIdentification>\s*<ID>client-42<\/ID>/);
+  const custParty = out.xml.slice(out.xml.indexOf("AccountingCustomerParty"));
+  assert.ok(
+    custParty.indexOf("PartyIdentification") < custParty.indexOf("PartyName"),
+    "PartyIdentification musi predchazet PartyName (XSD sekvence)"
+  );
+});
+
+test("buildIsdocInvoice: faktura bez klienta ma validni fallback pres partyXml vcetne PostalAddress", () => {
+  const inv = { ...INVOICE, cislo: "2026/501" };
+  const out = buildIsdocInvoice(inv, PROFILE, null);
+  assert.equal(out.ok, true);
+  const custParty = out.xml.slice(out.xml.indexOf("AccountingCustomerParty"), out.xml.indexOf("InvoiceLines"));
+  assert.match(custParty, /<Name>Unnamed customer<\/Name>/);
+  assert.match(custParty, /<PostalAddress>/, "PostalAddress je v XSD povinna i pro fallback");
+  assert.match(custParty, /<PartyIdentification>/, "PartyIdentification je povinne i pro fallback");
+});

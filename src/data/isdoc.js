@@ -52,8 +52,13 @@ function parseAddress(address) {
   };
 }
 
-function partyXml(role, { name, ico, dic, address }) {
+function partyXml(role, { name, ico, dic, address, fallbackId }) {
   const addr = parseAddress(address);
+  /* XSD PartyType vyzaduje PartyIdentification VZDY (minOccurs=1) - bez nej
+     je dokument nevalidni a importni software (Pohoda, Money) dokument
+     odmitne. IDType je xs:string bez patternu, takze klient bez ICO dostane
+     stabilni interni id (unikátní identifikátor - presne k tomu element
+     slouzi). Audit 2026-12: 3/5 demo faktur padalo na teto chybe. */
   /* XSD sekvence PostalAddress: StreetName, BuildingNumber, CityName,
      PostalZone, Country - vsechny povinne (audit 2026-12). Prazdne elementy
      jsou xs:string-validni; chybejici udaj je cestne prazdny, ne fabrikovany.
@@ -71,9 +76,7 @@ function partyXml(role, { name, ico, dic, address }) {
   return (
     "    <" + role + ">\n" +
     "      <Party>\n" +
-    (text(ico)
-      ? "        <PartyIdentification>\n          <ID>" + esc(ico) + "</ID>\n        </PartyIdentification>\n"
-      : "") +
+    "        <PartyIdentification>\n          <ID>" + esc(text(ico) || text(fallbackId) || "0") + "</ID>\n        </PartyIdentification>\n" +
     "        <PartyName>\n          <Name>" + esc(name) + "</Name>\n        </PartyName>\n" +
     "        <PostalAddress>\n" +
     addrLines.join("\n") + "\n" +
@@ -165,9 +168,13 @@ export function buildIsdocInvoice(invoice, profile = {}, buyer = null) {
   const supplierName = text(profile && (profile.companyName || profile.ownerName));
   if (!supplierName) return { ok: false, error: "Company profile is missing a name - set it in Settings first." };
 
-  const buyerXml = buyer && text(buyer.name)
-    ? partyXml("AccountingCustomerParty", buyer)
-    : "    <AccountingCustomerParty>\n      <Party>\n        <PartyName>\n          <Name>Unnamed customer</Name>\n        </PartyName>\n      </Party>\n    </AccountingCustomerParty>";
+  /* Fallback pro fakturu bez klienta projde pres partyXml jako kazda jina
+     strana - rucni XML string tu drive chybel povinou PostalAddress a delal
+     nevalidni dokumenty prave u faktur bez klienta (audit 2026-12). */
+  const buyerXml = partyXml(
+    "AccountingCustomerParty",
+    buyer && text(buyer.name) ? buyer : { name: "Unnamed customer", fallbackId: "0" }
+  );
 
   const iban = text(profile && profile.iban);
   /* Rozpad ceskeho cisla uctu "[predcili-]cislo/kodbanky" na ID + BankCode
@@ -200,6 +207,7 @@ export function buildIsdocInvoice(invoice, profile = {}, buyer = null) {
       ico: profile.ico,
       dic: profile.dic,
       address: profile.address,
+      fallbackId: profile.dic,
     }) + "\n" +
     buyerXml + "\n" +
     "  <InvoiceLines>\n" +
