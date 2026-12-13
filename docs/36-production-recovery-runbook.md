@@ -135,12 +135,15 @@ napric org). Uzivatel zalozil novy Supabase ucet a backend se komplet premigrova
 
 ## Aktualizace 2026-12-13 - nasazeni funkci z CI
 
-- `deploy-functions` job v `.github/workflows/ci.yml` nasadi `morning-brief`
-  a `fio-import` az po uspesnych testech a buildu ve stejnem pushi. Rozhoduje
-  cely rozsah `github.event.before..GITHUB_SHA`, ne jen posledni commit, takze
-  davkovy push se zmenou funkce nasadi i kdyz ho uzavira dokumentacni commit.
+- `deploy-functions` job v `.github/workflows/ci.yml` nasadi `morning-brief`,
+  `fio-import` a `receipt-scan` az po uspesnych testech a buildu ve stejnem pushi.
+  Rozhoduje cely rozsah `github.event.before..GITHUB_SHA`, ne jen posledni commit,
+  takze davkovy push se zmenou funkce nasadi i kdyz ho uzavira dokumentacni commit.
   Rucni `workflow_dispatch` nad mainem testy take nejdriv pusti.
   Bundling bezi na strane Supabase (`--use-api`), takze job nepotrebuje Docker.
+- Po nasazeni job overi POST bez autentizace na vsechny tri funkce: ocekava 401.
+  Stav 2026-12-13: `receipt-scan` v produkci chybel (404), takze sken dokladu
+  nemohl fungovat; `morning-brief` a `fio-import` vracely 401 spravne.
 - Vyžaduje repository secret `SUPABASE_ACCESS_TOKEN` s opravnenim
   `edge_functions_write` pro projekt `joibquoxyefqvhfiywem`. Stav k tomuto datu:
   stary token byl revokovany, run 49149548519 skoncil `Invalid access token`
