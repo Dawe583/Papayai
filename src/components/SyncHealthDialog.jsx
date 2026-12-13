@@ -7,7 +7,8 @@ import { Dialog, DialogActions, DialogContent, DialogTitle } from "./ui/Dialog";
 import Button from "./ui/Button";
 import { StoreContext } from "../data/store";
 import { summarizeSyncHealth } from "../data/syncHealth";
-import { readLastBackupAt, backupStaleness, backupStalenessLabel } from "../data/backupMeta";
+import { backupStalenessLabel } from "../data/backupMeta";
+import { useBackupStatus } from "../data/useBackupStatus";
 
 export default function SyncHealthDialog({
   open,
@@ -46,13 +47,7 @@ export default function SyncHealthDialog({
   /* Backup staleness primo v sync dialogu: user sem klikne z pill, zatimco do
      Settings skoro nikdy nechodi - a ztrata dat je pro neprihlaseneho usera
      nejvetsi realne riziko (2 tydny prace jen v IndexedDB, produkce 2026-12). */
-  const workspaceRows = store && store.data
-    ? Object.values(store.data).reduce(
-        (sum, rows) => sum + (Array.isArray(rows) ? rows.filter((r) => r && !r.smazano).length : 0),
-        0
-      )
-    : 0;
-  const backupInfo = backupStalenessLabel(backupStaleness(readLastBackupAt(), workspaceRows));
+  const backupInfo = backupStalenessLabel(useBackupStatus(store?.data, store?.user?.id));
 
   const handleSyncNow = () => {
     if (!online || syncing || !canSync) return;

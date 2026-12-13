@@ -25,7 +25,7 @@ test("backupStaleness: cerstvi podle hranice BACKUP_STALE_DAYS", () => {
 
 test("backupStalenessLabel: never je error s akcnim textem, fresh ok", () => {
   assert.equal(backupStalenessLabel({ state: "never", daysSince: null }).tone, "error");
-  assert.match(backupStalenessLabel({ state: "never", daysSince: null }).text, /ever been exported/);
+  assert.match(backupStalenessLabel({ state: "never" }).text, /No backup/i);
   assert.equal(backupStalenessLabel({ state: "stale", daysSince: 14 }).tone, "warning");
   assert.match(backupStalenessLabel({ state: "stale", daysSince: 14 }).text, /14 days old/);
   assert.equal(backupStalenessLabel({ state: "fresh", daysSince: 0 }).tone, "ok");
@@ -43,6 +43,11 @@ test("read/write roundtrip pres localStorage mock", () => {
   try {
     assert.equal(readLastBackupAt(), null);
     writeLastBackupAt(new Date("2026-12-09T10:00:00.000Z"));
+    assert.equal(readLastBackupAt(), "2026-12-09T10:00:00.000Z");
+    assert.equal(readLastBackupAt("a"), null);
+    writeLastBackupAt(new Date("2026-12-10T11:00:00Z"), "a");
+    assert.equal(readLastBackupAt("a"), "2026-12-10T11:00:00.000Z");
+    assert.equal(readLastBackupAt("b"), null);
     assert.equal(readLastBackupAt(), "2026-12-09T10:00:00.000Z");
   } finally {
     if (original === undefined) delete globalThis.localStorage;

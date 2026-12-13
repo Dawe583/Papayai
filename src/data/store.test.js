@@ -212,6 +212,16 @@ test("demo dataset pres addRecords + clearAllData: naplni kolekce a wipe vse sma
   assert.deepEqual(cachedAfterWipe.clients, []);
 });
 
+test("obnova potvrzena pro jiny ucet nesmi prepsat lokalni data ani frontu", async () => {
+  const getStore = await mountStore();
+  await act(async () => { getStore().addRecord("jobs", { nazev: "Local" }); });
+  const storage = scopedStorage(win.localStorage, null);
+  const before = readOutbox(storage);
+  assert.throws(() => getStore().replaceAllData({ jobs: [] }, { expectedUserId: "other" }), /account/i);
+  assert.equal(getStore().data.jobs[0].nazev, "Local");
+  assert.deepEqual(readOutbox(storage), before);
+});
+
 test("replaceAllData: preznaci zmeneno a vytvori tombstony v outboxu pro smazane syncovane zaznamy", async () => {
   const getStore = await mountStore();
   const guestStorage = scopedStorage(win.localStorage, null);

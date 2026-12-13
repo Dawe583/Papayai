@@ -58,12 +58,16 @@ export function downloadText(text, filename, mime) {
     anchor.href = url;
     anchor.download = filename;
     document.body.appendChild(anchor);
-    anchor.click();
-    window.setTimeout(() => {
-      anchor.remove();
-      URL.revokeObjectURL(url);
-    }, 1000);
+    try {
+      anchor.click();
+    } finally {
+      window.setTimeout(() => {
+        anchor.remove();
+        URL.revokeObjectURL(url);
+      }, 1000);
+    }
+    return true;
   } catch {
-    // Selhani je v tichu, stazeni je volitelna akce uzivatele.
+    return false;
   }
 }

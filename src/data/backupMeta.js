@@ -1,9 +1,6 @@
-/* Backup staleness tracking - cisty modul pro guest-mode data safety.
-   Bez prihlaseni je jedina zaloha manualni JSON export; tenhle modul si pamatuje,
-   kdy naposled probehl, a rekne, jestli je zaloha stare. Device-level klic
-   (nezaskopovany) - zaloha pokryva data celeho zarizeni bez ohledu na scoping.
-
-   Komentare cesky bez diakritiky, UI texty anglicky. */
+/* Export obsahuje jen aktualni prostor. Stary cas bez vlastnika nelze
+   priradit ani hostovi, jinak by mohl skryt potrebu prvni zalohy. */
+import { accountStorageKey } from "./storageScope.js";
 
 export const BACKUP_AT_KEY = "papayai-last-backup-at-v1";
 
@@ -19,11 +16,11 @@ function storageOrNull() {
   }
 }
 
-export function readLastBackupAt() {
+export function readLastBackupAt(userId) {
   const storage = storageOrNull();
   if (!storage) return null;
   try {
-    const raw = storage.getItem(BACKUP_AT_KEY);
+    const raw = storage.getItem(accountStorageKey(BACKUP_AT_KEY, userId));
     if (!raw) return null;
     const ts = Date.parse(raw);
     return Number.isFinite(ts) ? new Date(ts).toISOString() : null;
@@ -32,11 +29,11 @@ export function readLastBackupAt() {
   }
 }
 
-export function writeLastBackupAt(now = new Date()) {
+export function writeLastBackupAt(now = new Date(), userId) {
   const storage = storageOrNull();
   if (!storage) return;
   try {
-    storage.setItem(BACKUP_AT_KEY, now.toISOString());
+    storage.setItem(accountStorageKey(BACKUP_AT_KEY, userId), now.toISOString());
   } catch {
     /* ignore */
   }
@@ -78,7 +75,7 @@ export function backupStalenessLabel(verdikt) {
   if (state === "never") {
     return {
       tone: "error",
-      text: "No backup has ever been exported. Your data exists only in this browser.",
+      text: "No backup recorded for this workspace on this device. Export one to keep a separate copy.",
     };
   }
   if (state === "stale") {

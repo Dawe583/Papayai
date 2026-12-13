@@ -1178,6 +1178,9 @@ export function StoreProvider({ children }) {
   };
 
   const replaceAllData = (nextData, options = {}) => {
+    if ("expectedUserId" in options && (!scopeReady.current || options.expectedUserId !== scopeUserId.current)) {
+      throw new Error("The active account changed before restore.");
+    }
     resetEpoch.current += 1;
     const src = nextData && typeof nextData === "object" ? nextData : {};
     const next = { ...EMPTY };
@@ -1214,7 +1217,6 @@ export function StoreProvider({ children }) {
     scheduleBackgroundFlush();
     scopeReady.current = true;
     setScopeLoaded(true);
-    notify("Backup restored", "success");
     return next;
   };
 

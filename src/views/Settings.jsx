@@ -22,7 +22,8 @@ import { readHoldings, writeHoldings } from "../data/portfolio";
 import { readMarketState, writeMarketState, MARKET_STORAGE_KEY } from "../data/marketStorage";
 import { scopedStorage } from "../data/storageScope";
 import { downloadText, toJSON } from "../data/export";
-import { readLastBackupAt, writeLastBackupAt, backupStaleness, backupStalenessLabel } from "../data/backupMeta";
+import { writeLastBackupAt, backupStalenessLabel } from "../data/backupMeta";
+import { useBackupStatus } from "../data/useBackupStatus";
 import { localDate, validateWorkspaceBackup } from "../data/records";
 import { getSupabaseAsync } from "../data/client";
 import { fetchServerIds } from "../data/supabaseSync";
@@ -68,19 +69,28 @@ export default function Settings({ onNavigate }) {
     user,
     notify,
     online,
+    scopeLoaded,
     replaceAllData,
     clearAllData,
   } = useStore();
   const [backupError, setBackupError] = useState("");
-  const [backupAt, setBackupAt] = useState(() => readLastBackupAt());
+  const backupInput = useRef(null);
+  const [backupAction, setBackupAction] = useState("");
+  const backupBusy = !scopeLoaded || Boolean(backupAction);
+  const restoringBackup = backupAction === "restore";
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
-  const [restoringBackup, setRestoringBackup] = useState(false);
   /* Validovana zaloha cekajici na potvrzeni - nahrazeni vsech dat je
      nevratna operace a nesmi probehnout jen vyberem souboru (issue #58). */
   const [pendingBackup, setPendingBackup] = useState(null);
   const userId = user?.id ?? null;
-  const currentUserId = useRef(userId);
-  currentUserId.current = userId;
+  const activeScope = useRef(null);
+  useEffect(() => {
+    activeScope.current = scopeLoaded ? { userId } : null;
+    setPendingBackup(null);
+    setClearDialogOpen(false);
+    setBackupError("");
+    return () => { activeScope.current = null; };
+  }, [userId, scopeLoaded]);
   const [runtime, setRuntime] = useState({
     indexedDBAvailable: typeof indexedDB !== "undefined",
     persisted: null,
@@ -144,153 +154,115 @@ export default function Settings({ onNavigate }) {
     [pocty]
   );
 
-  /* Backup staleness: guest rezim nema cloud, jedina zaloha je manualni export.
-     Ukazeme riziko primo v backup sekci - never/stale/fresh podle stari. */
-  const backupVerdikt = useMemo(
-    () => backupStalenessLabel(backupStaleness(backupAt, celkemMistnich)),
-    [backupAt, celkemMistnich]
-  );
+  const backupVerdikt = backupStalenessLabel(useBackupStatus(data, userId));
+
+  const zobrazitChybu = (message) => {
+    setBackupError(message);
+    notify(message, "error");
+  };
 
   const exportovatZalohu = async () => {
     setBackupError("");
-    /* Vault prilohy jdou do zalohy jako base64 (review misc medium) - bez nich
-       by obnova na novem zarizeni ztratila vsechny doklady a uctenky. */
-    const vault = await exportVaultAttachments({ userId });
-    const snapshot = {
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      storeData: data,
-      marketData: readMarketState(userId),
-      portfolioHoldings: readHoldings(userId),
-      vaultAttachments: vault.attachments,
-    };
-    downloadText(
-      toJSON(snapshot),
-      "papayai-backup-" + localDate() + ".json",
-      "application/json;charset=utf-8"
-    );
-    /* Reportujeme skutecny obsah snapshotu - "success" pri prazdnych
-       kolekcich by uzivatele klamal (review views low). */
-    const storeTotal = LOCAL_COLLECTIONS.reduce(
-      (sum, col) => sum + aktivniPocet(data && data[col.key]),
-      0
-    );
-    const parts = [storeTotal + " record" + (storeTotal === 1 ? "" : "s")];
-    if (!snapshot.marketData) parts.push("no market cache");
-    if (!Array.isArray(snapshot.portfolioHoldings) || snapshot.portfolioHoldings.length === 0) {
-      parts.push("no portfolio");
-    }
-    parts.push(vault.attachments.length + " attachment" + (vault.attachments.length === 1 ? "" : "s"));
-    if (vault.errors.length > 0) {
-      parts.push(vault.errors.length + " unreadable attachment" + (vault.errors.length === 1 ? "" : "s"));
-    }
-    writeLastBackupAt();
-    setBackupAt(readLastBackupAt());
-    if (storeTotal === 0) {
-      notify("Backup exported but the store is empty - nothing to restore (" + parts.join(", ") + ").", "warning");
-    } else {
-      notify("Backup exported: " + parts.join(", ") + ".", "success");
+    const scope = activeScope.current;
+    setBackupAction("export");
+    try {
+      const vault = await exportVaultAttachments({ userId });
+      if (scope !== activeScope.current) return;
+      const snapshot = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        storeData: data,
+        marketData: readMarketState(userId),
+        portfolioHoldings: readHoldings(userId),
+        vaultAttachments: vault.attachments,
+      };
+      const started = downloadText(toJSON(snapshot), "papayai-backup-" + localDate() + ".json", "application/json;charset=utf-8");
+      if (!started) {
+        zobrazitChybu("Could not start the backup download. Check your browser settings and try again.");
+        return;
+      }
+      if (vault.errors.length) {
+        zobrazitChybu("Incomplete backup: some documents could not be read. Keep your previous backup and retry.");
+        return;
+      }
+      writeLastBackupAt(new Date(), userId);
+      notify("Backup download started: " + celkemMistnich + " active records, " + vault.attachments.length + " attachments.",
+        celkemMistnich ? "success" : "warning");
+    } catch {
+      if (scope === activeScope.current) zobrazitChybu("Could not create the backup file. Keep your previous backup and retry.");
+    } finally {
+      setBackupAction("");
     }
   };
 
-  const importovatZalohu = (event) => {
+  const importovatZalohu = async (event) => {
     const file = event.target.files && event.target.files[0];
     event.target.value = "";
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      const content = typeof reader.result === "string" ? reader.result : "";
+    if (!file || backupBusy) return;
+    const scope = activeScope.current;
+    setBackupAction("read");
+    setBackupError("");
+    try {
+      const content = await file.text();
+      if (scope !== activeScope.current) return;
       const overeno = validateWorkspaceBackup(content);
-      if (currentUserId.current !== userId) {
-        setBackupError("Account changed while the backup was loading. Select the file again.");
-        return;
-      }
       if (!overeno.ok) {
-        setBackupError(overeno.error);
-        notify(overeno.error, "error");
+        zobrazitChybu(overeno.error);
         return;
       }
-      setBackupError("");
-      /* Zadne automaticky prepis - uzivatel musi nejdriv potvrdit, protoze
-         operace nahradi vsechna lokalni data (issue #58). */
-      setPendingBackup(overeno);
-    };
-    reader.onerror = () => {
-      const msg = "Could not read backup file.";
-      setBackupError(msg);
-      notify(msg, "error");
-    };
-    reader.readAsText(file);
+      setPendingBackup({ scope, overeno });
+    } catch {
+      if (scope === activeScope.current) zobrazitChybu("Could not read backup file.");
+    } finally {
+      setBackupAction("");
+    }
   };
 
   const potvrditObnovu = async () => {
-    const overeno = pendingBackup;
+    if (!pendingBackup || backupBusy) return;
+    const { scope, overeno } = pendingBackup;
     setPendingBackup(null);
-    if (!overeno) return;
-    /* Progress + completion feedback: cekani na serverIds a vault muze trvat
-       vteriny, bez indikace uzivatel netusi, ze restore bezi, a mute rejim
-       po dokonceni nechal pochybovat, jestli vubec probehl (2026-12 E2E audit). */
-    setRestoringBackup(true);
+    if (scope !== activeScope.current) return;
+    setBackupAction("restore");
+    let recordsRestored = false;
     try {
-      if (overeno.marketData !== null) {
-        writeMarketState(overeno.marketData, userId);
+      /* Pred prvnim zapisem dokoncime kontrolu serveru. Host ji nepotrebuje. */
+      const warnings = [];
+      let serverIds = null;
+      if (userId) {
+        const supa = online ? await getSupabaseAsync() : null;
+        if (scope !== activeScope.current) return;
+        const result = supa ? await fetchServerIds(supa).catch(() => null) : null;
+        if (scope !== activeScope.current) return;
+        serverIds = result?.ids ?? null;
+        if (!result?.ok) warnings.push("Some cloud-only rows could not be checked and may reappear.");
       }
-      if (overeno.portfolioHoldings !== null) {
-        writeHoldings(overeno.portfolioHoldings, userId);
-      }
-    } catch {
-      /* soukromy rezim - obnovi se alespon pamet store */
-    }
-    /* Server-only radky (review store medium reziduum): bez serverIds by
-       restore nemazal radky existujici jen na serveru (vznikle na jinem
-       zarizeni po poslednim syncu) a po pushu by zily dal. Best-effort:
-       offline nebo bez klienta restore probehne jen z lokalniho snapshotu. */
-    let serverIds = null;
-    const supa = await getSupabaseAsync();
-    if (supa) {
-      const idsRes = await fetchServerIds(supa).catch(() => null);
-      if (idsRes && idsRes.ids) {
-        serverIds = idsRes.ids;
-        if (!idsRes.ok) {
-          notify("Some server rows could not be checked - restore continues with local data only.", "warning");
-        }
-      } else {
-        notify("Server unreachable - rows existing only in the cloud will not be removed by this restore.", "warning");
-      }
-    }
-    try {
-      replaceAllData(overeno.storeData, { serverIds });
+      replaceAllData(overeno.storeData, { serverIds, expectedUserId: userId });
+      recordsRestored = true;
+      if (overeno.marketData && !writeMarketState(overeno.marketData, userId)) warnings.push("Watchlist and alerts were not saved.");
+      if (overeno.portfolioHoldings && !writeHoldings(overeno.portfolioHoldings, userId)) warnings.push("Portfolio was not saved.");
       window.dispatchEvent(new Event("storage"));
-      const restoredCount = Object.values(overeno.storeData || {}).reduce(
-        (sum, rows) => sum + (Array.isArray(rows) ? rows.length : 0),
-        0
-      );
-      notify("Backup restored: " + restoredCount + " records.", "success");
+
+      /* Zaloha bez priloh nesmi smazat novejsi doklady. */
+      let imported = 0;
+      if (overeno.vaultAttachments?.length) {
+        const result = await importVaultAttachments(overeno.vaultAttachments, { userId });
+        if (scope !== activeScope.current) return;
+        imported = result.imported;
+        const failed = result.skipped + result.errors.length;
+        if (failed) warnings.push(failed + " attachments could not be restored.");
+        if (result.memoryOnly) warnings.push("Attachments are only in memory. Keep the backup and retry with browser storage enabled.");
+      }
+      const count = Object.values(overeno.storeData).reduce((sum, rows) => sum + aktivniPocet(rows), 0);
+      const summary = "Restored " + count + " active records and " + imported + " attachments.";
+      if (warnings.length) setBackupError(warnings.join(" "));
+      notify([summary, ...warnings].join(" "), warnings.length ? "warning" : "success");
     } catch {
-      notify("Backup restore failed partway - check your data and retry from the backup file.", "error");
-    }
-    setRestoringBackup(false);
-    /* Vault prilohy z backupu (review misc medium). Nasazujeme additive -
-       mazat prilohy, ktere v zaloze nejsou, by pri restore ze stareho
-       souboru ireversibilne zabilo novejsi doklady; orphans resi
-       cleanupOrphanAttachments. Import bezi asynchronne, restore store
-       je hotovy okamzite. */
-    if (Array.isArray(overeno.vaultAttachments) && overeno.vaultAttachments.length > 0) {
-      importVaultAttachments(overeno.vaultAttachments, { userId })
-        .then((vysledek) => {
-          if (vysledek.errors.length > 0) {
-            notify(
-              "Attachments restored: " + vysledek.imported + ", failed: " + vysledek.errors.length + ".",
-              "warning"
-            );
-          } else {
-            notify("Attachments restored: " + vysledek.imported + ".", "success");
-          }
-        })
-        .catch(() => {
-          notify("Attachment restore failed - records were restored, vault imports can be retried.", "error");
-        });
+      if (scope === activeScope.current) zobrazitChybu(recordsRestored
+        ? "Records were restored, but additional data could not be saved. Keep your backup and retry."
+        : "Backup restore failed. Check your records before trying again.");
+    } finally {
+      setBackupAction("");
     }
   };
 
@@ -360,7 +332,7 @@ export default function Settings({ onNavigate }) {
             ) : null}
 
             <p className="app-kpi-hint" role="note">
-              Backups include records, settings and vault attachments (receipts, documents) serialized as base64 - expect larger files with many scans.
+              Backups include workspace records, watchlist, alerts, portfolio holdings and document attachments. Large scans increase the file size.
             </p>
 
             {restoringBackup ? (
@@ -372,28 +344,32 @@ export default function Settings({ onNavigate }) {
                 variant="contained"
                 startIcon={<Download size={18} aria-hidden="true" />}
                 onClick={exportovatZalohu}
+                disabled={backupBusy}
               >
-                Export backup (.json)
+                {backupAction === "export" ? "Preparing backup…" : "Export backup (.json)"}
               </Button>
               <Button
-                component="label"
+                onClick={() => backupInput.current?.click()}
                 variant="outlined"
                 startIcon={<Upload size={18} aria-hidden="true" />}
-                disabled={restoringBackup}
+                disabled={backupBusy}
               >
-                {restoringBackup ? "Restoring backup…" : "Import backup (.json)"}
-                <input
-                  type="file"
-                  accept=".json,application/json"
-                  hidden
-                  onChange={importovatZalohu}
-                />
+                {restoringBackup ? "Restoring backup…" : backupAction === "read" ? "Reading file…" : "Import backup (.json)"}
               </Button>
+              <input
+                ref={backupInput}
+                type="file"
+                accept=".json,application/json"
+                hidden
+                disabled={backupBusy}
+                onChange={importovatZalohu}
+              />
               <Button
                 color="error"
                 variant="outlined"
                 startIcon={<Trash2 size={18} aria-hidden="true" />}
                 onClick={() => setClearDialogOpen(true)}
+                disabled={backupBusy}
               >
                 Clear local data
               </Button>
@@ -521,7 +497,7 @@ export default function Settings({ onNavigate }) {
         </Card>
       </section>
 
-      {pendingBackup ? (
+      {pendingBackup && scopeLoaded ? (
         <Dialog
           open
           onClose={() => setPendingBackup(null)}
@@ -532,9 +508,9 @@ export default function Settings({ onNavigate }) {
           <DialogTitle id="restore-backup-title">Restore backup?</DialogTitle>
           <DialogContent>
             <p className="record-form__confirm rfc-flat">
-              This replaces all locally stored jobs, clients, payments, invoices, deadlines,
-              promises, and notes with the contents of the backup file. The current workspace
-              data will be overwritten. Export a fresh backup first if you are unsure.
+              This replaces the current workspace, including records missing from the backup.
+              {userId ? " Changes also sync to your other devices." : ""} Attachments not in the file are kept.
+              Export a fresh backup first if you are unsure.
             </p>
           </DialogContent>
           <DialogActions className="record-form__actions">

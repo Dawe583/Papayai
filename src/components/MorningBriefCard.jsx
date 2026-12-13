@@ -9,7 +9,7 @@ import { useStore } from "../data/store";
 import { readCompanyProfile } from "../data/companyProfile";
 import { readCashForecastState } from "../data/cashForecastStorage";
 import { readBudgets } from "../data/budgets";
-import { readLastBackupAt, backupStaleness } from "../data/backupMeta";
+import { useBackupStatus } from "../data/useBackupStatus";
 import { buildAttentionFeed } from "../data/scenarios";
 import {
   buildMorningBrief,
@@ -49,13 +49,9 @@ function readBrowserBriefPreference() {
   return readBriefPreference(browserLocalStorage());
 }
 
-export function MorningBriefScheduler() {
-  const { data, user } = useStore();
-  const [preference, setPreference] = useState(readBrowserBriefPreference);
-  const [permission, setPermission] = useState(() =>
-    notificationsSupported() ? window.Notification.permission : "unsupported"
-  );
-  const brief = useMemo(
+function useMorningBrief(data, userId) {
+  const backupVerdikt = useBackupStatus(data, userId);
+  return useMemo(
     () =>
       buildMorningBrief(
         buildAttentionFeed({
@@ -65,19 +61,24 @@ export function MorningBriefScheduler() {
           jobs: data && data.jobs,
           subscriptions: data && data.subscriptions,
           contracts: data && data.contracts,
-          cashForecast: readCashForecastState(user && user.id),
-          budgets: readBudgets(user && user.id),
-          backupVerdikt: backupStaleness(
-            readLastBackupAt(),
-            ["jobs", "invoices", "payments", "deadlines", "clients", "leads", "promises", "proposals", "contracts", "subscriptions", "notes", "contacts"]
-              .reduce((sum, key) => sum + (data && Array.isArray(data[key]) ? data[key].length : 0), 0)
-          ),
-          vatPayer: Boolean((readCompanyProfile(undefined, user && user.id) || {}).vatPayer),
+          cashForecast: readCashForecastState(userId),
+          budgets: readBudgets(userId),
+          backupVerdikt,
+          vatPayer: Boolean(readCompanyProfile(undefined, userId)?.vatPayer),
           payments: data && data.payments,
         }),
       ),
-    [data && data.deadlines, data && data.promises, data && data.invoices, data && data.payments]
+    [data, userId, backupVerdikt]
   );
+}
+
+export function MorningBriefScheduler() {
+  const { data, user } = useStore();
+  const [preference, setPreference] = useState(readBrowserBriefPreference);
+  const [permission, setPermission] = useState(() =>
+    notificationsSupported() ? window.Notification.permission : "unsupported"
+  );
+  const brief = useMorningBrief(data, user?.id);
   const briefRef = useRef(brief);
   briefRef.current = brief;
   const deliveredDateRef = useRef(null);
@@ -202,28 +203,7 @@ export default function MorningBriefCard() {
     };
   }, []);
 
-  const brief = useMemo(
-    () =>
-      buildMorningBrief(
-        buildAttentionFeed({
-          deadlines: data && data.deadlines,
-          promises: data && data.promises,
-          invoices: data && data.invoices,
-          jobs: data && data.jobs,
-          subscriptions: data && data.subscriptions,
-          contracts: data && data.contracts,
-          cashForecast: readCashForecastState(user && user.id),
-          budgets: readBudgets(user && user.id),
-          backupVerdikt: backupStaleness(
-            readLastBackupAt(),
-            ["jobs", "invoices", "payments", "deadlines", "clients", "leads", "promises", "proposals", "contracts", "subscriptions", "notes", "contacts"]
-              .reduce((sum, key) => sum + (data && Array.isArray(data[key]) ? data[key].length : 0), 0)
-          ),
-          vatPayer: Boolean((readCompanyProfile(undefined, user && user.id) || {}).vatPayer),
-        }),
-      ),
-    [data && data.deadlines, data && data.promises, data && data.invoices]
-  );
+  const brief = useMorningBrief(data, user?.id);
 
   function savePreference(next) {
     setPreference(next);
