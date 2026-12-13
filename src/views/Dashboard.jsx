@@ -7,10 +7,12 @@ import {
   ArrowUpRight,
   BriefcaseBusiness,
   CalendarClock,
+  CalendarPlus,
+  FilePlus2,
+  FolderPlus,
   Hourglass,
   Check,
   LayoutGrid,
-  Plus,
   RotateCcw,
   Search,
   Sparkles,
@@ -609,7 +611,7 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
             className="cmd-pill cmd-pill--primary"
             onClick={() => navigate("jobs", { type: "newJob" })}
           >
-            <Plus size={15} aria-hidden="true" />
+            <FolderPlus size={16} aria-hidden="true" />
             <span>New Job</span>
           </button>
           <button
@@ -617,7 +619,7 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
             className="cmd-pill"
             onClick={() => navigate("cash", { type: "newInvoice" })}
           >
-            <Plus size={15} aria-hidden="true" />
+            <FilePlus2 size={16} aria-hidden="true" />
             <span>New Invoice</span>
           </button>
           <button
@@ -625,7 +627,7 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
             className="cmd-pill"
             onClick={() => navigate("tasks", { type: "newTask" })}
           >
-            <Plus size={15} aria-hidden="true" />
+            <CalendarPlus size={16} aria-hidden="true" />
             <span>New Task</span>
           </button>
           <button

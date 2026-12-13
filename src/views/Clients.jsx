@@ -3,7 +3,7 @@
    UI anglicky, komentare cesky, bez zakazanych pomlcek a CJK. */
 import { useEffect, useMemo, useState } from "react";
 import Button from "../components/ui/Button";
-import { Users, Mail, UserPlus, Globe, Search, ChevronRight, Plus } from "lucide-react";
+import { Users, Mail, UserPlus, Globe, Search, ChevronRight } from "lucide-react";
 import { useStore } from "../data/store";
 import BigNumber from "../components/BigNumber";
 import ProgressRing from "../components/ProgressRing";
@@ -261,7 +261,7 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
             </label>
             <Button
               variant="contained"
-              startIcon={<Plus size={18} aria-hidden="true" />}
+              startIcon={<UserPlus size={18} aria-hidden="true" />}
               onClick={pridat}
             >
               Add client

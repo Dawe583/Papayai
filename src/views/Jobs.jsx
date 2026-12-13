@@ -3,8 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Button from "../components/ui/Button";
 import { cisloFaze } from "../data/financeCore";
-import { BriefcaseBusiness, ChevronRight, Plus, Search
-} from "lucide-react";
+import { BriefcaseBusiness, ChevronRight, FolderPlus, Search } from "lucide-react";
 import BigNumber from "../components/BigNumber";
 import Segmented from "../components/Segmented";
 import EmptyState from "../components/EmptyState";
@@ -529,7 +528,7 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
             />
             <Button
               variant="contained"
-              startIcon={<Plus size={18} aria-hidden="true" />}
+              startIcon={<FolderPlus size={18} aria-hidden="true" />}
               onClick={pridat}
             >
               Add job

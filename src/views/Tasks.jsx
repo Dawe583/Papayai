@@ -7,10 +7,12 @@ import TextField from "../components/ui/TextField";
 import { Dialog, DialogActions, DialogContent, DialogTitle } from "../components/ui/Dialog";
 import {
   CalendarClock,
+  CalendarPlus,
   CheckSquare,
   ChevronRight,
   CircleAlert,
   FileText,
+  Handshake,
   Pin,
   PinOff,
   Plus,
@@ -587,7 +589,7 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
             <div className="record-head__tools">
               <Button
                 variant="contained"
-                startIcon={<Plus size={18} aria-hidden="true" />}
+                startIcon={<CalendarPlus size={18} aria-hidden="true" />}
                 onClick={() => setTaskForm({ task: null })}
               >
                 Add deadline
@@ -828,7 +830,7 @@ export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
               />
               <Button
                 variant="contained"
-                startIcon={<Plus size={18} aria-hidden="true" />}
+                startIcon={<Handshake size={18} aria-hidden="true" />}
                 onClick={() => setPromiseForm({ promise: null })}
               >
                 Add promise
