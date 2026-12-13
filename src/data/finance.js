@@ -776,7 +776,10 @@ export function buildCreditNote(original, { cislo, today, reason } = {}) {
    do cizi serie, creditNoteFor by zretezilo dobropis. */
 export function duplicateInvoice(original, { cislo, today } = {}) {
   if (!original || !original.id) return null;
-  if (!cislo || !today) return null;
+  /* cislo muze byt prazdny string - formular duplicate prefill, kde se cislo
+     prideli az pri ulozeni ze sekvence (kanonicky copy builder pro obe cesty,
+     2026-12 unifikace). */
+  if (typeof cislo !== "string" || !today) return null;
   const castka = Number(original.castka);
   if (!Number.isFinite(castka) || castka === 0) return null;
   const data = { ...(original.data && typeof original.data === "object" ? original.data : {}) };
@@ -826,17 +829,28 @@ export function applyDepositDeduction(invoiceDraft, job, invoices = []) {
   if (invoiceDraft.zakazka !== job.id) return invoiceDraft;
   let deduction = 0;
   let depositInvoiceId = null;
+  /* Consumption tracking: zaloha je pool pro zakazku, ktery se cca jednou.
+     Drive se odecetla pri KAZDE nove fakture - druha finalni (nebo jakakoli
+     dalsi rucni) pro stejnou zakazku by ji odecetla znovu a klient by zaplatil
+     min, nez mel (E2E audit 2026-12). Zbyvajici pool = zaplacene zalohy minus
+     uz odectene castky na drivejsich fakturach. */
+  let alreadyDeducted = 0;
   for (const inv of Array.isArray(invoices) ? invoices : []) {
     if (!inv || inv.smazano) continue;
     if (inv.zakazka !== job.id) continue;
     const isDeposit =
       Boolean(inv.data && inv.data.deposit) || String(inv.cislo || "").startsWith("ZAL ");
-    if (!isDeposit) continue;
+    if (!isDeposit) {
+      const used = inv.data && Number(inv.data.depositDeducted);
+      if (Number.isFinite(used) && used > 0) alreadyDeducted += used;
+      continue;
+    }
     const paid = inv.stav === "paid" || Boolean(inv.zaplaceno);
     if (!paid) continue;
     deduction += Math.abs(Number(inv.castka) || 0);
     depositInvoiceId = inv.id;
   }
+  deduction = Math.max(0, Math.round((deduction - alreadyDeducted) * 100) / 100);
   if (deduction <= 0) return invoiceDraft;
   const castka = Number(invoiceDraft.castka);
   if (!Number.isFinite(castka)) return invoiceDraft;

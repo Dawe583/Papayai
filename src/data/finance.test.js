@@ -2216,3 +2216,39 @@ test("duplicateInvoice: neplatne vstupy vraci null", () => {
   assert.equal(duplicateInvoice({ id: "a", castka: 100 }, {}), null, "bez cisla/today");
   assert.equal(duplicateInvoice({ id: "a", castka: 0 }, { cislo: "x", today: "2026-01-01" }), null, "nulova castka");
 });
+
+test("applyDepositDeduction: druha faktura na zakazku zalohu neodecte znovu", () => {
+  const job = { id: "job1" };
+  const invoices = [
+    { id: "zal1", zakazka: "job1", cislo: "ZAL 2026/001", castka: 25000, stav: "paid", data: { deposit: true } },
+    { id: "fin1", zakazka: "job1", cislo: "2026/010", castka: 25000, stav: "sent", data: { depositDeducted: 25000, depositInvoiceId: "zal1" } },
+  ];
+  const draft = { zakazka: "job1", castka: 10000, data: { popis: "Extra prace" } };
+  const out = applyDepositDeduction(draft, job, invoices);
+  assert.equal(Number(out.castka), 10000, "pool je vycerpany prvni finalni - bez dalsiho odectu");
+  assert.ok(!(out.data && out.data.depositDeducted), "zadna nova dedukce");
+});
+
+test("applyDepositDeduction: castecne vycerpany pool odecetne jen zbytek", () => {
+  const job = { id: "job1" };
+  const invoices = [
+    { id: "zal1", zakazka: "job1", cislo: "ZAL 2026/001", castka: 25000, stav: "paid", data: { deposit: true } },
+    { id: "fin1", zakazka: "job1", cislo: "2026/010", castka: 15000, stav: "sent", data: { depositDeducted: 15000, depositInvoiceId: "zal1" } },
+  ];
+  const draft = { zakazka: "job1", castka: 30000, data: { popis: "Dalsi faze" } };
+  const out = applyDepositDeduction(draft, job, invoices);
+  /* pool 25000 - 15000 = 10000 zbyva k odecteni */
+  assert.equal(Number(out.castka), 20000);
+  assert.equal(out.data.depositDeducted, 10000);
+});
+
+test("applyDepositDeduction: prvni finalni odecetne plnou zalohu jako drive", () => {
+  const job = { id: "job1" };
+  const invoices = [
+    { id: "zal1", zakazka: "job1", cislo: "ZAL 2026/001", castka: 25000, stav: "paid", zaplaceno: "2026-11-01", data: { deposit: true } },
+  ];
+  const draft = { zakazka: "job1", castka: 50000, data: { popis: "Finalni" } };
+  const out = applyDepositDeduction(draft, job, invoices);
+  assert.equal(Number(out.castka), 25000);
+  assert.equal(out.data.depositDeducted, 25000);
+});

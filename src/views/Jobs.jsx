@@ -348,6 +348,14 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
       data: {
         popis: nazev + " - final invoice",
         finalInvoice: true,
+        /* Consumption mark pro deposit pool: finalni castka je uz netto
+           (finalInvoiceStatus.remaining odecetl zaplacene zalohy), takze
+           zaloha je timto plne konzumovana. Bez marku by pool v
+           applyDepositDeduction nevedel o spotrebovani a rucni faktura
+           pres Cash by zalohu odecetla znovu (cross-flow audit 2026-12). */
+        ...(stav.paidDeposits > 0
+          ? { depositDeducted: Math.round(stav.paidDeposits * 100) / 100 }
+          : {}),
       },
     };
     if (stav.paidDeposits > 0) {
