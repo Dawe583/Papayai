@@ -6,8 +6,10 @@
    platby_money_nonnegative), znamenko nese druh/data.typ. vs jde do data.vs
    pro parovani na faktury (bank reconciliation se deje client-side jako u
    CSV importu). Neplatny pohyb vraci null. */
-export function movementToPayment(m) {
+export function movementToPayment(m, workspaceId) {
   if (!m || typeof m !== "object") return null;
+  const ws = typeof workspaceId === "string" ? workspaceId.trim() : "";
+  if (!ws) return null;
   const amount = Math.abs(Number(m.column1 && m.column1.value));
   if (!Number.isFinite(amount) || amount === 0) return null;
   const dateRaw = m.column0 && m.column0.value;
@@ -24,6 +26,7 @@ export function movementToPayment(m) {
   const note = [counterparty, message].filter(Boolean).join(" - ") || "Fio payment";
   return {
     id: "fio:" + txId,
+    workspace_id: ws,
     zakazka: null,
     cislo: null,
     castka: amount,
@@ -44,11 +47,11 @@ export function movementToPayment(m) {
 /* Pole pohybu z transakcniho listu -> deduplikovane radky plateb.
    Nevalidni pohyby se zahazuji, duplicitni transactionId vyhrava prvni
    vyskyt (Fio API obcas vrati stejny pohyb v prekryvnem okne). */
-export function movementsToPaymentRows(txs) {
+export function movementsToPaymentRows(txs, workspaceId) {
   const rows = [];
   const seen = new Set();
   for (const m of Array.isArray(txs) ? txs : []) {
-    const row = movementToPayment(m);
+    const row = movementToPayment(m, workspaceId);
     if (row && !seen.has(row.id)) {
       seen.add(row.id);
       rows.push(row);

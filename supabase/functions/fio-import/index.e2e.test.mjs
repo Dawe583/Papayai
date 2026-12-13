@@ -1,7 +1,8 @@
 /* D110 - e2e test handleru fio-import. Deno API je shimovano, TypeScript se
    bundluje esbuildem. Mock: vault RPC, Fio API a Supabase REST insert.
    Kryje uspesnou cestu, ktera driv padala na nedefinovanem `txs`; 401 sonda
-   se do te vetve vubec nedostane. */
+   se do te vetve vubec nedostane. Kazdy radek musi nest workspace_id, jinak
+   ho RLS po insertu service klicem skryje. */
 
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SECRET = 'test-fio-secret';
+const WS = '4079f6ca-98a6-4dea-a0b7-ccf77a8d86ec';
 
 const movement = {
   column0: { value: '2026-11-28+0100' },
@@ -30,7 +32,9 @@ function installFetchMock(state) {
     const method = (init.method || 'GET').toUpperCase();
     const u = new URL(url);
     if (u.hostname === 'proj.supabase.test' && u.pathname === '/rest/v1/rpc/fio_server_config') {
-      return Response.json({ FIO_TOKEN: 'fio-token-test', FIO_SCHEDULER_SECRET: SECRET });
+      const config = { FIO_TOKEN: 'fio-token-test', FIO_SCHEDULER_SECRET: SECRET };
+      if (state.workspaceId) config.FIO_WORKSPACE_ID = state.workspaceId;
+      return Response.json(config);
     }
     if (u.hostname === 'fioapi.fio.cz') {
       state.fioCalls += 1;
@@ -75,8 +79,8 @@ function post(secret = SECRET) {
   return new Request('https://fn.test/', { method: 'POST', headers, body: '{}' });
 }
 
-test('e2e: uspesny import vrati pocty a zapise platby', async () => {
-  const state = { transactions: [movement], inserts: [], fioCalls: 0 };
+test('e2e: uspesny import vrati pocty a zapise platby s workspace', async () => {
+  const state = { transactions: [movement], inserts: [], fioCalls: 0, workspaceId: WS };
   const restore = installFetchMock(state);
   try {
     const res = await handlerFn(post());
@@ -86,13 +90,14 @@ test('e2e: uspesny import vrati pocty a zapise platby', async () => {
     assert.equal(state.inserts.length, 1);
     assert.equal(state.inserts[0][0].id, 'fio:24811333777');
     assert.equal(state.inserts[0][0].druh, 'prijem');
+    assert.equal(state.inserts[0][0].workspace_id, WS);
   } finally {
     restore();
   }
 });
 
 test('e2e: prazdny vykaz vrati nuly a nic nezapisuje', async () => {
-  const state = { transactions: [], inserts: [], fioCalls: 0 };
+  const state = { transactions: [], inserts: [], fioCalls: 0, workspaceId: WS };
   const restore = installFetchMock(state);
   try {
     const res = await handlerFn(post());
@@ -104,8 +109,22 @@ test('e2e: prazdny vykaz vrati nuly a nic nezapisuje', async () => {
   }
 });
 
+test('e2e: chybejici workspace nic nezapise ani nevola Fio', async () => {
+  const state = { transactions: [movement], inserts: [], fioCalls: 0, workspaceId: null };
+  const restore = installFetchMock(state);
+  try {
+    const res = await handlerFn(post());
+    assert.equal(res.status, 500);
+    assert.deepEqual(await res.json(), { error: 'workspace not configured' });
+    assert.equal(state.fioCalls, 0);
+    assert.equal(state.inserts.length, 0);
+  } finally {
+    restore();
+  }
+});
+
 test('e2e: spatny secret je 401 a Fio API se nevola', async () => {
-  const state = { transactions: [movement], inserts: [], fioCalls: 0 };
+  const state = { transactions: [movement], inserts: [], fioCalls: 0, workspaceId: WS };
   const restore = installFetchMock(state);
   try {
     const res = await handlerFn(post('wrong-secret'));

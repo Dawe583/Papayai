@@ -62,6 +62,13 @@ async function handler(req: Request): Promise<Response> {
   const token = config.FIO_TOKEN;
   if (!token) return json({ error: 'token not configured' }, 400);
 
+  /* Service klic nema auth.uid(), takze dopln_workspace() nic nedoplni.
+     Bez explicitniho workspace by platby zustaly neviditelne pod RLS. */
+  const workspaceId = String(config.FIO_WORKSPACE_ID || '').trim();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(workspaceId)) {
+    return json({ error: 'workspace not configured' }, 500);
+  }
+
   /* Import 3 dni zpet s overlapem - holes v bance jsou vzacne, overlap je levny
      a dedup pres importKey cely overlap zneškodni. */
   const end = new Date();
@@ -78,7 +85,7 @@ async function handler(req: Request): Promise<Response> {
     return json({ error: 'fio api unreachable' }, 502);
   }
   const txs = extractTransactions(fioRes);
-  const rows = movementsToPaymentRows(txs);
+  const rows = movementsToPaymentRows(txs, workspaceId);
 
   /* Idempotentni insert: id je deterministicky z transactionId, prefer ignore
      na duplicitu. RLS povoluje jen je_nas() vlastnika - service key RLS bypassuje,
