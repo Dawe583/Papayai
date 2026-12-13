@@ -117,6 +117,23 @@ test("toggleWatch: transakcni zapis zachova soubezny zapis druheho tabu v localS
   });
   const stored = readMarketState(null);
   assert.deepEqual(stored.watchlist.sort(), ["bitcoin", "cardano", "solana"]);
+  assert.deepEqual(m.get().watchlist, ["bitcoin", "solana", "cardano"]);
+});
+
+test("obnova a vymazani v Nastaveni aktualizuji sledovane mince i upozorneni bez reloadu", async () => {
+  const m = await mountMarket(null);
+  await act(async () => {
+    writeMarketState({ watchlist: ["bitcoin"], alerts: [{ id: "a" }] }, null);
+    window.dispatchEvent(new window.Event("storage"));
+  });
+  assert.deepEqual(m.get().watchlist, ["bitcoin"]);
+  assert.equal(m.get().alerts[0].id, "a");
+  await act(async () => {
+    window.localStorage.clear();
+    window.dispatchEvent(new window.Event("storage"));
+  });
+  assert.deepEqual(m.get().watchlist, []);
+  assert.deepEqual(m.get().alerts, []);
 });
 
 test("addAlert: vytvari platne alerty a odmita neplatne vstupy", async () => {
@@ -202,6 +219,23 @@ test("syncAlerts + clearTriggered: oznaci spustene alerty a vycisti jen triggere
   assert.equal(m.get().alerts.length, 1);
   assert.equal(m.get().alerts[0].coinId, "ethereum");
   assert.equal(readMarketState(null).alerts.length, 1);
+});
+
+test("syncAlerts: pri nedostupnem ulozisti zachova a spusti upozorneni v pameti", async () => {
+  const storage = globalThis.localStorage;
+  globalThis.localStorage = null;
+  try {
+    const m = await mountMarket(null);
+    await act(async () => {
+      m.get().toggleWatch("bitcoin");
+      m.get().addAlert({ coinId: "bitcoin", symbol: "BTC", direction: "above", target: 100 });
+    });
+    await act(async () => m.get().syncAlerts({ bitcoin: 101 }));
+    assert.deepEqual(m.get().watchlist, ["bitcoin"]);
+    assert.equal(m.get().alerts[0].triggeredPrice, 101);
+  } finally {
+    globalThis.localStorage = storage;
+  }
 });
 
 test("izolace uctu: prepnuti userId nacita oddeleny watchlist a alerty bez uniku", async () => {

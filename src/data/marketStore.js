@@ -1,8 +1,9 @@
 /* D88 - market store: watchlist a cenové alerty, uloženo v localStorage. */
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { checkAlerts, validateAlert } from "../data/alerts";
 import { useStore } from "./store";
-import { readMarketState, updateMarketState } from "./marketStorage";
+import { MARKET_STORAGE_KEY, readMarketState, updateMarketState } from "./marketStorage";
+import { accountStorageKey } from "./storageScope";
 
 const MarketContext = createContext(null);
 
@@ -19,6 +20,20 @@ export function MarketProvider({ children }) {
 
 function MarketStateProvider({ children, userId }) {
   const [state, setState] = useState(() => readMarketState(userId));
+  useEffect(() => {
+    const key = accountStorageKey(MARKET_STORAGE_KEY, userId);
+    const reload = (event) => {
+      if (event.key == null || event.key === key) setState(readMarketState(userId));
+    };
+    window.addEventListener("storage", reload);
+    return () => window.removeEventListener("storage", reload);
+  }, [userId]);
+
+  /* Pri nedostupnem ulozisti zustanou zmeny v pameti. Jinak zobrazime
+     skutecny vysledek zapisu vcetne zmen z druheho panelu. */
+  const apply = useCallback((tx) => {
+    setState(updateMarketState(tx, userId) ?? tx);
+  }, [userId]);
 
   /* Přidání nebo odebrání mince z watchlistu podle jejího id. */
   const toggleWatch = useCallback((id) => {
@@ -32,9 +47,8 @@ function MarketStateProvider({ children, userId }) {
           : [...prev.watchlist, id],
       };
     };
-    setState((prev) => tx(prev));
-    updateMarketState(tx, userId);
-  }, [userId]);
+    apply(tx);
+  }, [apply]);
 
   /* Nový alert. Směr above nebo below, cílová cena, čas vzniku
      a příznak triggered. Neplatná hodnota směru se považuje za above. */
@@ -56,36 +70,32 @@ function MarketStateProvider({ children, userId }) {
       triggered: false,
     };
     const tx = (prev) => ({ ...prev, alerts: [alert, ...prev.alerts] });
-    setState((prev) => tx(prev));
-    updateMarketState(tx, userId);
+    apply(tx);
     return alert;
-  }, [userId]);
+  }, [apply]);
 
   /* Odebrání alertu podle id. */
   const removeAlert = useCallback((id) => {
     const tx = (prev) => ({ ...prev, alerts: prev.alerts.filter((item) => item.id !== id) });
-    setState((prev) => tx(prev));
-    updateMarketState(tx, userId);
-  }, [userId]);
+    apply(tx);
+  }, [apply]);
 
   /* Vyčištění všech už spuštěných alertů. Odstraňujeme jen záznamy
      s příznakem triggered přesně true, ostatní zůstávají nedotčeny. */
   const clearTriggered = useCallback(() => {
     const tx = (prev) => ({ ...prev, alerts: prev.alerts.filter((item) => item.triggered !== true) });
-    setState((prev) => tx(prev));
-    updateMarketState(tx, userId);
-  }, [userId]);
+    apply(tx);
+  }, [apply]);
 
   /* Synchronizace příznaku triggered podle aktuálních cen. Čistá logika
      checkAlerts vrací nové kopie, které sloučíme zpět do uložených alertů
      podle id. Nezměněný stav nezapisujeme, aby nedošlo ke zbytečnému renderu. */
   const syncAlerts = useCallback((prices) => {
-    /* Transakce sdili setState i storage write - bez ni by plny snapshot
-       pameti prepal cross-tab zmeny (vlna 37 audit). */
     const tx = (prev) => {
-      const { triggered, active } = checkAlerts(prev.alerts, prices);
+      const { triggered } = checkAlerts(prev.alerts, prices);
+      if (!triggered.length) return prev;
       const podleId = new Map();
-      for (const alert of [...triggered, ...active]) {
+      for (const alert of triggered) {
         if (alert && alert.id !== undefined && alert.id !== null) {
           podleId.set(alert.id, alert);
         }
@@ -93,12 +103,10 @@ function MarketStateProvider({ children, userId }) {
       const nextAlerts = prev.alerts.map((alert) => podleId.get(alert.id) || alert);
       const changed = nextAlerts.some((alert, i) => alert !== prev.alerts[i]);
       if (!changed) return prev;
-      const next = { ...prev, alerts: nextAlerts };
-      return next;
+      return { ...prev, alerts: nextAlerts };
     };
-    setState((prev) => tx(prev));
-    updateMarketState(tx, userId);
-  }, [userId]);
+    apply(tx);
+  }, [apply]);
 
   const value = useMemo(
     () => ({

@@ -23,8 +23,9 @@ export function writeMarketState(state, userId, explicitStorage) {
       MARKET_STORAGE_KEY,
       JSON.stringify(state)
     );
+    return true;
   } catch {
-    /* private mode - state remains in memory */
+    return false;
   }
 }
 
@@ -40,11 +41,13 @@ export function updateMarketState(mutate, userId, explicitStorage) {
   if (typeof mutate !== "function") return EMPTY_MARKET_STATE;
   try {
     const current = readMarketState(userId, explicitStorage);
-    const next = mutate({ watchlist: [...current.watchlist], alerts: [...current.alerts] });
+    const next = mutate(current);
     if (!next || typeof next !== "object") return current;
-    writeMarketState(next, userId, explicitStorage);
-    return next;
+    /* Bez zapisu nema probehnout nahrada stavu kopii z JSON.parse.
+       Volajici v takovem pripade aplikuje mutaci na stav v pameti. */
+    if (next === current) return null;
+    return writeMarketState(next, userId, explicitStorage) ? next : null;
   } catch {
-    return EMPTY_MARKET_STATE;
+    return null;
   }
 }
