@@ -216,10 +216,12 @@ export function planAccountantPackage({
 
   const entries = [];
   if (invRows.length > 0) {
-    entries.push({ filename: "faktury.csv", xml: toCSV(invRows, ACCOUNTANT_INVOICE_COLUMNS) });
+    /* Strednikovy delimiter: balicek otevira cesky ucetni v ceskem Excelu,
+       kde je strednik vychozi oddelovac (konzistentne s khExport). */
+    entries.push({ filename: "faktury.csv", xml: toCSV(invRows, ACCOUNTANT_INVOICE_COLUMNS, { delimiter: ";" }) });
   }
   if (payRows.length > 0) {
-    entries.push({ filename: "platby.csv", xml: toCSV(payRows, ACCOUNTANT_PAYMENT_COLUMNS) });
+    entries.push({ filename: "platby.csv", xml: toCSV(payRows, ACCOUNTANT_PAYMENT_COLUMNS, { delimiter: ";" }) });
   }
   entries.push(...isdocEntries);
 

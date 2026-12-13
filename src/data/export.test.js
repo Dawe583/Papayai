@@ -122,3 +122,21 @@ test("csvCell: cista cisla a bezpecny text projdou beze zmeny", () => {
   const dataLine = csv.split("\n")[1];
   assert.equal(dataLine, "normalni text,-123.5");
 });
+
+test("toCSV: volitelny strednikovy delimiter pro cesky Excel", () => {
+  const rows = [{ a: "x;y", b: 1000.5 }, { a: "plain", b: 2 }];
+  const cols = [{ key: "a" }, { key: "b" }];
+  const csv = toCSV(rows, cols, { delimiter: ";" });
+  const lines = csv.split("\r\n");
+  assert.equal(lines[0], "a;b");
+  /* bunka obsahujici strednik se musi quotovat, jinak se rozpadne sloupec */
+  assert.equal(lines[1], '"x;y";1000.5');
+  assert.equal(lines[2], "plain;2");
+});
+
+test("toCSV: default zustava carka (RFC 4180 zpetna kompatibilita)", () => {
+  const rows = [{ a: "x,y", b: 1 }];
+  const cols = [{ key: "a" }, { key: "b" }];
+  const csv = toCSV(rows, cols);
+  assert.equal(csv.split("\r\n")[1], '"x,y",1');
+});

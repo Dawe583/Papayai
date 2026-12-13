@@ -16,7 +16,7 @@ function csvCell(value) {
   if (dangerous) {
     text = "'" + text;
   }
-  if (/[",\n\r]/.test(text)) {
+  if (/[",;\n\r]/.test(text)) {
     return `"${text.replace(/"/g, '""')}"`;
   }
   return text;
@@ -25,13 +25,16 @@ function csvCell(value) {
 /* Prevod radku na CSV retezec s hlavickou z label sloupcu.
    Kazdy sloupec ma key a label. Chybi-li label, pouzije se key.
    Prazdne radky nebo sloupce vraci prazdny retezec. */
-export function toCSV(rows, columns) {
+export function toCSV(rows, columns, { delimiter = "," } = {}) {
   if (!Array.isArray(rows) || rows.length === 0) return "";
   if (!Array.isArray(columns) || columns.length === 0) return "";
-  const lines = [columns.map((column) => csvCell(column && column.label != null ? column.label : column && column.key)).join(",")];
+  /* Delimiter jako volba: cesky Excel v ceskem locale parsuje pri double-click
+     strednik, ne carku - accountant-facing exporty proto strednik (konzistentne
+     s khExport). Ostatni exporty zustavaji RFC 4180 carka. */
+  const lines = [columns.map((column) => csvCell(column && column.label != null ? column.label : column && column.key)).join(delimiter)];
   for (const row of rows) {
     /* D95 - chybejici sloupec je prazdna bunka stejne jako v hlavicce, ne pad. */
-    lines.push(columns.map((column) => csvCell(row && (column ? row[column.key] : null))).join(","));
+    lines.push(columns.map((column) => csvCell(row && (column ? row[column.key] : null))).join(delimiter));
   }
   /* RFC 4180 radky konci CRLF, jinak je Excel na Windows slepi dohromady. */
   return lines.join("\r\n");
