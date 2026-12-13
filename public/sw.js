@@ -17,17 +17,14 @@ const CACHE_LIMIT = 128;
 
 /* Mnozina cest shellu resolvovana vuci scope - trim je chrani bez ohledu na to,
    jak stare jsou. SHELL je buildem prepisovan na aktualni seznam assetu. */
-function shellPaths() {
-  return new Set(SHELL.map((entry) => new URL(entry, self.registration.scope).pathname));
-}
+const shellUrls = new Set(SHELL.map((entry) => new URL(entry, self.registration.scope).href));
 
 function trimCache(cache) {
-  const shell = shellPaths();
   return cache.keys().then((keys) => {
     if (keys.length <= CACHE_LIMIT) return undefined;
     const excess = keys.length - CACHE_LIMIT;
     const victims = keys
-      .filter((key) => !shell.has(new URL(key.url).pathname))
+      .filter((key) => !shellUrls.has(key.url))
       .slice(0, excess);
     return Promise.all(victims.map((key) => cache.delete(key)));
   });
@@ -47,7 +44,8 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))
+        keys.filter((key) => key !== CACHE && /^papayai-(?:v\d+|[a-f0-9]{10})$/.test(key))
+          .map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );
@@ -109,13 +107,13 @@ self.addEventListener("fetch", (event) => {
      stary tab po deployi - server stare chunky uz nema, zatimco cache ano
      (VerifySplit 2026-11-30). */
   const immutable = /\/chunks\/[^/]+-[A-Za-z0-9_-]{8}\.(js|css)$/.test(url.pathname) ||
-    /^\/app\.[a-f0-9]+\.(js|css)$/.test(url.pathname);
+    /\/app\.[a-f0-9]+\.(js|css)$/.test(url.pathname);
   if (immutable) {
     event.respondWith(
       caches.match(request).then((hit) => hit || fetch(request).then((response) => {
         if (response && response.ok) {
           const copy = response.clone();
-          event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)));
+          event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy).then(() => trimCache(cache))));
         }
         return response;
       }))
