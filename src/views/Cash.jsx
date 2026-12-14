@@ -528,7 +528,7 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
                 <div className="csv-preview__duplicates">
                   <strong>Possible duplicates</strong>
                   <span className="app-kpi-hint">
-                    Matches use date, direction, amount, and description. They are hints only; nothing is skipped unless you select it.
+                    Matches use date, direction, amount, description, and currency. They are hints only; nothing is skipped unless you select it.
                   </span>
                   <ul className="csv-preview__duplicate-list">
                     {candidateRows.map((candidate) => {
