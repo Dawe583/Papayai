@@ -85,7 +85,7 @@ export function strainScore(data, options = {}) {
             dnesRaw.getFullYear() + "-" + String(dnesRaw.getMonth() + 1).padStart(2, "0") + "-" + String(dnesRaw.getDate()).padStart(2, "0")
           );
         })();
-  const msDne = Date.parse(dnesStr + "T00:00:00");
+  const msDne = Date.parse(dnesStr + "T00:00:00Z");
   if (!Number.isFinite(msDne)) return null;
   const msOknoStart = msDne - 29 * 86400000;
   let income = 0;
@@ -95,7 +95,7 @@ export function strainScore(data, options = {}) {
     if (converted === null) continue;
     const d = datum(p);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
-    const msRow = Date.parse(d + "T00:00:00");
+    const msRow = Date.parse(d + "T00:00:00Z");
     if (!Number.isFinite(msRow) || msRow > msDne || msRow < msOknoStart) continue;
     if (jeVydaj(p)) expense += converted;
     else income += converted;
@@ -116,8 +116,10 @@ function mesicniVypal(payments, dnesOverride) {
   const dnes = dnesOverride instanceof Date ? dnesOverride : new Date();
   const dnesStr =
     dnes.getFullYear() + "-" + String(dnes.getMonth() + 1).padStart(2, "0") + "-" + String(dnes.getDate()).padStart(2, "0");
-  const msDne = Date.parse(dnesStr + "T00:00:00");
+  const msDne = Date.parse(dnesStr + "T00:00:00Z");
   if (!Number.isFinite(msDne)) return 0;
+  /* 89 kalendarnich dni na UTC, ne 89×24h od lokalni pulnoci: podzimni
+     DST jinak posune hranici a vyhodi prvni den okna. */
   const msOknoStart = msDne - 89 * 86400000;
   let total = 0;
   let nejstarsi = null;
@@ -129,11 +131,11 @@ function mesicniVypal(payments, dnesOverride) {
     if (!nejstarsi || d < nejstarsi) nejstarsi = d;
     /* Vydaje pocitame jen uvnitr trailing okna - starsi jsou mimo aktualni
        burn rate a nafoukavaly by ho (2 roky historie vs clamp 90 dni). */
-    const msRow = Date.parse(d + "T00:00:00");
+    const msRow = Date.parse(d + "T00:00:00Z");
     if (jeVydaj(p) && Number.isFinite(msRow) && msRow >= msOknoStart && msRow <= msDne) total += converted;
   }
   if (total <= 0 || !nejstarsi) return 0;
-  const msStart = Date.parse(nejstarsi + "T00:00:00");
+  const msStart = Date.parse(nejstarsi + "T00:00:00Z");
   if (!Number.isFinite(msStart)) return 0;
   const dnyRealne = Math.round((msDne - msStart) / 86400000) + 1;
   /* Pod tyden dat zadny odhad: burn z jednoho dne je fikce v libovolnem
