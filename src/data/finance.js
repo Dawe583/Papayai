@@ -885,12 +885,16 @@ export function recurringExpenseForecast(subscriptions = [], { months = 12, toda
   const list = (Array.isArray(subscriptions) ? subscriptions : []).filter((s) => s && !s.smazano);
 
   let monthlyBurn = 0;
+  const monthlyBurnByCurrency = {};
   const upcoming = [];
   for (const sub of list) {
     const cyklus = (sub.data && sub.data.cyklus) || sub.cyklus || "monthly";
     const amount = Math.abs(Number(sub.castka) || 0);
     if (!(amount > 0)) continue;
-    monthlyBurn += cyklus === "yearly" ? amount / 12 : amount;
+    const currency = ((sub.data && sub.data.mena) || sub.mena || "CZK").toUpperCase();
+    const monthly = cyklus === "yearly" ? amount / 12 : amount;
+    monthlyBurn += monthly;
+    monthlyBurnByCurrency[currency] = (monthlyBurnByCurrency[currency] || 0) + monthly;
 
     /* Schedule jednotlivych splatek v horizontu: iterujeme dalsi datum
        dokud neprekroci konec horizontu. */
@@ -906,6 +910,7 @@ export function recurringExpenseForecast(subscriptions = [], { months = 12, toda
           subscriptionId: sub.id,
           nazev: text(sub.nazev) || "Subscription",
           amount,
+          currency,
           date: nextDate,
         });
       }
@@ -915,22 +920,35 @@ export function recurringExpenseForecast(subscriptions = [], { months = 12, toda
   }
   upcoming.sort((a, b) => a.date.localeCompare(b.date));
 
+  const sumByCurrency = (rows, cutoff) =>
+    rows
+      .filter((u) => u.date <= cutoff)
+      .reduce((acc, u) => {
+        acc[u.currency] = (acc[u.currency] || 0) + u.amount;
+        return acc;
+      }, {});
+
   const plus30 = new Date(startDay + "T00:00:00Z");
   plus30.setUTCDate(plus30.getUTCDate() + 30);
   const end30 = plus30.toISOString().slice(0, 10);
   const next30DaysTotal = upcoming
     .filter((u) => u.date <= end30)
     .reduce((sum, u) => sum + u.amount, 0);
+  const next30ByCurrency = sumByCurrency(upcoming, end30);
 
   const yearTotal = upcoming
     .filter((u) => u.date <= endYear)
     .reduce((sum, u) => sum + u.amount, 0);
+  const yearByCurrency = sumByCurrency(upcoming, endYear);
 
   return {
     monthlyBurn: Math.round(monthlyBurn),
+    monthlyBurnByCurrency,
     upcoming,
     next30DaysTotal: Math.round(next30DaysTotal),
+    next30ByCurrency,
     yearTotal: Math.round(yearTotal),
+    yearByCurrency,
     horizonMonths: horizon,
   };
 }

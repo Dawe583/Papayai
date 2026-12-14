@@ -2692,8 +2692,19 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                 : money(0)}
             </span>
             {subsForecast.upcoming.length > 0 ? (
-              <span className="record-badge" title={subsForecast.upcoming.slice(0, 5).map((u) => u.date + " " + u.nazev + " " + money(u.amount)).join("\n")}>
-                Next 30 days: {money(subsForecast.next30DaysTotal)}
+              <span
+                className="record-badge"
+                title={subsForecast.upcoming
+                  .slice(0, 5)
+                  .map((u) => u.date + " " + u.nazev + " " + money(u.amount, u.currency))
+                  .join("\n")}
+              >
+                Next 30 days:{" "}
+                {Object.keys(subsForecast.next30ByCurrency || {}).length > 0
+                  ? Object.entries(subsForecast.next30ByCurrency)
+                      .map(([cur, val]) => money(Math.round(val), cur))
+                      .join(" + ")
+                  : money(0)}
               </span>
             ) : null}
             <Button

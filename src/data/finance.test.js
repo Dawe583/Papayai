@@ -639,6 +639,18 @@ test("recurringExpenseForecast: stary anchor se dozene do horizontu", () => {
   );
 });
 
+test("recurringExpenseForecast: meny se nesecitaji dohromady", () => {
+  const subs = [
+    { id: "czk", nazev: "CZK", castka: 500, dalsi: "2026-12-15", data: { cyklus: "monthly", mena: "CZK" } },
+    { id: "eur", nazev: "EUR", castka: 20, dalsi: "2026-12-20", data: { cyklus: "monthly", mena: "EUR" } },
+  ];
+  const fc = recurringExpenseForecast(subs, { months: 1, today: "2026-12-01" });
+  assert.deepEqual(fc.next30ByCurrency, { CZK: 500, EUR: 20 });
+  assert.deepEqual(fc.monthlyBurnByCurrency, { CZK: 500, EUR: 20 });
+  assert.equal(fc.upcoming.find((u) => u.subscriptionId === "eur").currency, "EUR");
+  assert.equal(fc.upcoming.find((u) => u.subscriptionId === "czk").currency, "CZK");
+});
+
 
 test("agingReportRows: per-invoice rows pro CSV export uctarne", () => {
   const rows = agingReportRows([
