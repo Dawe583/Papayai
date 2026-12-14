@@ -591,6 +591,31 @@ test("recurringExpenseForecast: 31. ledna se klampuje bez driftu", () => {
   assert.deepEqual(dates.slice(0, 3), ["2026-01-31", "2026-02-28", "2026-03-31"]);
 });
 
+test("recurringExpenseForecast: jednomesicni horizont z 31. 1. konci 28. 2.", () => {
+  const subs = [
+    { id: "jan", nazev: "A", castka: 100, dalsi: "2026-01-31", data: { cyklus: "monthly" } },
+    { id: "feb", nazev: "B", castka: 100, dalsi: "2026-02-28", data: { cyklus: "monthly" } },
+    { id: "mar", nazev: "C", castka: 100, dalsi: "2026-03-01", data: { cyklus: "monthly" } },
+  ];
+  const fc = recurringExpenseForecast(subs, { months: 1, today: "2026-01-31" });
+  const ids = fc.upcoming.map((u) => u.subscriptionId);
+  assert.ok(ids.includes("jan"));
+  assert.ok(ids.includes("feb"));
+  assert.ok(!ids.includes("mar"), "brezen je mimo jednomesicni horizont");
+});
+
+test("recurringExpenseForecast: 12mesicni cutoff z 29. 2. klampuje na 28. 2.", () => {
+  const subs = [
+    { id: "feb", nazev: "F", castka: 100, dalsi: "2029-02-28", data: { cyklus: "yearly" } },
+    { id: "mar", nazev: "M", castka: 100, dalsi: "2029-03-01", data: { cyklus: "yearly" } },
+  ];
+  const fc = recurringExpenseForecast(subs, { months: 12, today: "2028-02-29" });
+  const ids = fc.upcoming.map((u) => u.subscriptionId);
+  assert.ok(ids.includes("feb"));
+  assert.ok(!ids.includes("mar"), "brezen 2029 je mimo 12mesicni cutoff");
+  assert.equal(fc.yearTotal, 100);
+});
+
 
 test("agingReportRows: per-invoice rows pro CSV export uctarne", () => {
   const rows = agingReportRows([

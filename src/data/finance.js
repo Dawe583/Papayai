@@ -891,9 +891,9 @@ export function recurringExpenseForecast(subscriptions = [], { months = 12, toda
        dokud neprekroci konec horizontu. */
     const anchor = text(sub.dalsi).slice(0, 10);
     if (!parseUtcDate(anchor)) continue;
-    const endDate = new Date(startDay + "T00:00:00Z");
-    endDate.setUTCMonth(endDate.getUTCMonth() + horizon);
-    const endIso = endDate.toISOString().slice(0, 10);
+    /* Horizont se klampuje stejne jako splatky: 31. 1. + 1 mesic je 28. 2.,
+       ne 3. 3. Jinak by se do jednomesicniho okna vtahnul brezen. */
+    const endIso = advanceSubscriptionDate(startDay, "monthly", horizon);
     /* Kazda splatka se pocita z puvodniho anchoru s poctem period, ne
        z predchoziho data: 31. 1. -> 28. 2. -> 31. 3. bez driftu. */
     let periods = 0;
@@ -922,9 +922,8 @@ export function recurringExpenseForecast(subscriptions = [], { months = 12, toda
     .filter((u) => u.date <= end30)
     .reduce((sum, u) => sum + u.amount, 0);
 
-  const yearEnd = new Date(startDay + "T00:00:00Z");
-  yearEnd.setUTCMonth(yearEnd.getUTCMonth() + 12);
-  const endYear = yearEnd.toISOString().slice(0, 10);
+  /* 12mesicni cutoff pouziva stejne klampovani (29. 2. -> 28. 2.). */
+  const endYear = advanceSubscriptionDate(startDay, "monthly", 12);
   const yearTotal = upcoming
     .filter((u) => u.date <= endYear)
     .reduce((sum, u) => sum + u.amount, 0);
