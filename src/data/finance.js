@@ -2263,6 +2263,7 @@ export function expenseDuplicates(payments, options) {
   const norm = rows.map((p) => ({
     original: p,
     amount: Math.abs(Number(pole(p, "castka", "amount") || (p.data && (p.data.castka ?? p.data.amount)))),
+    currency: normalizeInvoiceCurrency((p.data && p.data.mena) || p.mena),
     desc: text((p.data && p.data.popis) || pole(p, "popis", "description", "nazev", "text"))
       .trim().toLowerCase().replace(/\s+/g, " "),
     date: datumPlatby(p) || text(p.data && (p.data.datum || p.data.date || p.data.zaplaceno)).slice(0, 10),
@@ -2275,6 +2276,8 @@ export function expenseDuplicates(payments, options) {
       const a = norm[i];
       const b = norm[j];
       if (!Number.isFinite(a.amount) || !Number.isFinite(b.amount) || a.amount !== b.amount) continue;
+      /* Stejna cisla v ruznych menach nejsou duplicita. */
+      if (a.currency !== b.currency) continue;
       if (!a.desc || !b.desc) continue;
       const sameDesc = a.desc === b.desc;
       const contains = !sameDesc && (a.desc.includes(b.desc) || b.desc.includes(a.desc));
@@ -2293,7 +2296,7 @@ export function expenseDuplicates(payments, options) {
 
       const descText = a.desc.length <= b.desc.length ? b.desc : a.desc;
       const reason =
-        "same amount " + a.amount + ", " +
+        "same amount " + a.amount + " " + a.currency + ", " +
         (sameDesc ? "identical description" : "overlapping description") +
         ", " + daysApart + " day" + (daysApart === 1 ? "" : "s") + " apart";
 

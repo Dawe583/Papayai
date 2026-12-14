@@ -1607,6 +1607,24 @@ test("expenseDuplicates: data envelope data.popis a data.datum fallback", () => 
   assert.equal(out[0].confidence, "medium");
 });
 
+test("expenseDuplicates: stejna castka v ruznych menach neni duplicita", () => {
+  const payments = [
+    { id: "p1", castka: -20, popis: "Adobe", zaplaceno: "2026-12-01", mena: "EUR", data: { typ: "expense" } },
+    { id: "p2", castka: -20, popis: "Adobe", zaplaceno: "2026-12-01", mena: "CZK", data: { typ: "expense" } },
+  ];
+  assert.deepEqual(m.expenseDuplicates(payments), []);
+});
+
+test("expenseDuplicates: stejna castka ve stejne mene je duplicita", () => {
+  const payments = [
+    { id: "p1", castka: -20, popis: "Adobe", zaplaceno: "2026-12-01", mena: "EUR", data: { typ: "expense" } },
+    { id: "p2", castka: -20, popis: "Adobe", zaplaceno: "2026-12-01", mena: "EUR", data: { typ: "expense" } },
+  ];
+  const out = m.expenseDuplicates(payments);
+  assert.equal(out.length, 1);
+  assert.match(out[0].reason, /EUR/);
+});
+
 test("expenseDuplicates: par se nevraci dvakrat, platba muze byt ve vice parech", () => {
   const payments = [
     { id: "p1", amount: -599, description: "Adobe", date: "2026-11-01", data: { typ: "expense" } },
