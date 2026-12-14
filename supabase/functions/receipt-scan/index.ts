@@ -24,8 +24,15 @@ function serviceKey(env: Record<string, string>): { klic: string; jwt: boolean }
      service_role je JWT a musi jet v obou. Stejne pravidlo jako fio-import. */
   const legacy = env.SUPABASE_SERVICE_ROLE_KEY || '';
   if (legacy) return { klic: legacy, jwt: true };
-  const dict = (env.SUPABASE_SECRET_KEYS || '').split(',').map((s) => s.trim()).filter(Boolean);
-  if (dict.length > 0) return { klic: dict[0], jwt: false };
+  /* Supabase injektuje SUPABASE_SECRET_KEYS jako JSON objekt, ne CSV. */
+  const dict = env.SUPABASE_SECRET_KEYS;
+  if (dict) {
+    try {
+      const parsed = JSON.parse(dict);
+      const first = Object.values(parsed).find((v) => typeof v === 'string' && v);
+      if (first) return { klic: first as string, jwt: false };
+    } catch { /* fall through to missing key */ }
+  }
   return { klic: '', jwt: false };
 }
 

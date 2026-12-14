@@ -32,6 +32,7 @@ function installFetchMock(state) {
     const method = (init.method || 'GET').toUpperCase();
     const u = new URL(url);
     if (u.hostname === 'proj.supabase.test' && u.pathname === '/rest/v1/rpc/fio_server_config') {
+      state.configHeaders = init.headers;
       const config = { FIO_TOKEN: 'fio-token-test', FIO_SCHEDULER_SECRET: SECRET };
       if (state.workspaceId) config.FIO_WORKSPACE_ID = state.workspaceId;
       return Response.json(config);
@@ -41,6 +42,7 @@ function installFetchMock(state) {
       return Response.json({ accountStatement: { transactionList: { transaction: state.transactions } } });
     }
     if (u.hostname === 'proj.supabase.test' && u.pathname === '/rest/v1/platby' && method === 'POST') {
+      state.insertHeaders = init.headers;
       state.inserts.push(JSON.parse(init.body));
       return new Response('', { status: 201 });
     }
@@ -80,7 +82,7 @@ function post(secret = SECRET) {
 }
 
 test('e2e: uspesny import vrati pocty a zapise platby s workspace', async () => {
-  const state = { transactions: [movement], inserts: [], fioCalls: 0, workspaceId: WS };
+  const state = { transactions: [movement], inserts: [], fioCalls: 0, workspaceId: WS, configHeaders: null, insertHeaders: null };
   const restore = installFetchMock(state);
   try {
     const res = await handlerFn(post());
@@ -91,6 +93,9 @@ test('e2e: uspesny import vrati pocty a zapise platby s workspace', async () => 
     assert.equal(state.inserts[0][0].id, 'fio:24811333777');
     assert.equal(state.inserts[0][0].druh, 'prijem');
     assert.equal(state.inserts[0][0].workspace_id, WS);
+    assert.equal(state.configHeaders.apikey, 'sb_secret_test_key');
+    assert.equal(state.insertHeaders.apikey, 'sb_secret_test_key');
+    assert.equal(state.insertHeaders.Authorization, undefined);
   } finally {
     restore();
   }
