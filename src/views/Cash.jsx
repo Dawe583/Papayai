@@ -536,7 +536,7 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
                       const existingMatches = candidate.existingMatches
                         .map(
                           (match) =>
-                            `${match.date} · ${match.direction} · ${money(match.amount)} · ${match.description}`
+                            `${match.date} · ${match.direction} · ${money(match.amount, match.currency)} · ${match.description}`
                         )
                         .join("; ");
                       const earlierItems = candidate.earlierImportIndexes
@@ -546,7 +546,7 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
                         <li className="csv-preview__duplicate" key={candidate.rowIndex}>
                           <strong>
                             Imported item {candidate.rowIndex + 1} · {row.zaplaceno} · {row.druh} ·{" "}
-                            {money(Math.abs(row.castka))}
+                            {money(Math.abs(row.castka), row.data?.mena || row.mena)}
                           </strong>
                           <span>{row.data?.popis}</span>
                           {existingMatches ? (
