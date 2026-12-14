@@ -433,7 +433,8 @@ export default function InvoiceForm({
                   (E2E audit 2026-12: drive confirm zminoval jen "lists"). */}
               {linkedPaymentsInfo && linkedPaymentsInfo.count > 0
                 ? " " + linkedPaymentsInfo.count + (linkedPaymentsInfo.count === 1 ? " linked payment" : " linked payments") +
-                  " (" + linkedPaymentsInfo.total + ") will stay in your records without this invoice."
+                  (linkedPaymentsInfo.total ? " (" + linkedPaymentsInfo.total + ")" : "") +
+                  " will stay in your records without this invoice."
                 : hasLinkedPayment
                   ? " Linked payments will stay in your records without this invoice."
                   : ""}
