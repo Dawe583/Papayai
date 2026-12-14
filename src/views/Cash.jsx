@@ -116,7 +116,7 @@ function jeZivy(rad) {
 }
 
 function castka(rad) {
-  const n = Number(pole(rad, "amount", "castka"));
+  const n = Number(pole(rad, "castka", "amount"));
   return Number.isFinite(n) ? n : 0;
 }
 
