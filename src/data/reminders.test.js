@@ -175,7 +175,6 @@ test("buildDigestEmail: subject a body se seznamem faktur", () => {
       { cislo: "2026/001", castka: 10000, splatnost: "2026-11-01" },
       { cislo: "2026/002", castka: 5000, splatnost: "2026-11-10" },
     ],
-    totalCzk: 15000,
   }, "2026-12-01");
   assert.ok(mail.subject.includes("2"));
   assert.ok(mail.body.includes("2026/001"));
@@ -378,7 +377,6 @@ test("buildDigestEmail: per-currency totals", () => {
       { cislo: "EUR-1", castka: 100, splatnost: "2026-11-01", data: { mena: "EUR" } },
       { cislo: "CZK-1", castka: 5000, splatnost: "2026-11-10", data: { mena: "CZK" } },
     ],
-    byCurrency: { EUR: 100, CZK: 5000 },
   }, "2026-12-01");
   assert.match(mail.body, /100\.00 EUR/);
   assert.match(mail.body, /5 000\.00 CZK/);

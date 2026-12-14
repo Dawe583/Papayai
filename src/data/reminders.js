@@ -244,9 +244,14 @@ export function buildDigestEmail(group, today) {
     );
   }
   lines.push("");
-  const totals = group.byCurrency && Object.keys(group.byCurrency).length > 0
-    ? Object.entries(group.byCurrency).map(([cur, total]) => fmtAmount(total, cur)).join(" + ")
-    : group.totalCzk ? fmtAmount(group.totalCzk, "CZK") : "";
+  const totalsByCurrency = {};
+  for (const inv of group.invoices) {
+    const currency = String((inv.data && inv.data.mena) || inv.mena || "CZK").toUpperCase();
+    totalsByCurrency[currency] = (totalsByCurrency[currency] || 0) + Math.abs(Number(inv.castka) || 0);
+  }
+  const totals = Object.entries(totalsByCurrency)
+    .map(([cur, total]) => fmtAmount(Math.round(total * 100) / 100, cur))
+    .join(" + ");
   if (totals) lines.push("Total outstanding: " + totals + ".");
   lines.push("");
   lines.push("If you have already sent the payment, please disregard this message.");
