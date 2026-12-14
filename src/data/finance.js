@@ -899,10 +899,8 @@ export function recurringExpenseForecast(subscriptions = [], { months = 12, toda
     /* Kazda splatka se pocita z puvodniho anchoru s poctem period, ne
        z predchoziho data: 31. 1. -> 28. 2. -> 31. 3. bez driftu. */
     let periods = 0;
-    let guard = 0;
     let nextDate = anchor;
-    while (nextDate <= endIso && guard < 40) {
-      guard += 1;
+    while (nextDate <= endIso) {
       if (nextDate >= startDay) {
         upcoming.push({
           subscriptionId: sub.id,

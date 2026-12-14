@@ -628,6 +628,17 @@ test("recurringExpenseForecast: zlomkove mesice se normalizuji na cele", () => {
   );
 });
 
+test("recurringExpenseForecast: stary anchor se dozene do horizontu", () => {
+  const subs = [
+    { id: "old", nazev: "Old", castka: 100, dalsi: "2020-01-15", data: { cyklus: "monthly" } },
+  ];
+  const fc = recurringExpenseForecast(subs, { months: 12, today: "2026-12-01" });
+  assert.ok(
+    fc.upcoming.some((u) => u.subscriptionId === "old" && u.date >= "2026-12-01"),
+    "stary anchor se dozene do horizontu"
+  );
+});
+
 
 test("agingReportRows: per-invoice rows pro CSV export uctarne", () => {
   const rows = agingReportRows([
