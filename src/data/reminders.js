@@ -233,7 +233,8 @@ export function buildDigestEmail(group, today) {
   ];
   for (const inv of group.invoices) {
     const cislo = text(inv.cislo) || "(no number)";
-    const amount = fmtAmount(inv.castka, (inv.data && inv.data.mena) || inv.mena);
+    const remaining = inv.remaining !== undefined && inv.remaining !== null ? inv.remaining : inv.castka;
+    const amount = fmtAmount(remaining, (inv.data && inv.data.mena) || inv.currency || inv.mena);
     const due = text(inv.splatnost).slice(0, 10);
     const overdue = daysOverdue(inv, today);
     lines.push(
@@ -246,8 +247,9 @@ export function buildDigestEmail(group, today) {
   lines.push("");
   const totalsByCurrency = {};
   for (const inv of group.invoices) {
-    const currency = String((inv.data && inv.data.mena) || inv.mena || "CZK").toUpperCase();
-    totalsByCurrency[currency] = (totalsByCurrency[currency] || 0) + Math.abs(Number(inv.castka) || 0);
+    const remaining = inv.remaining !== undefined && inv.remaining !== null ? inv.remaining : inv.castka;
+    const currency = String((inv.data && inv.data.mena) || inv.currency || inv.mena || "CZK").toUpperCase();
+    totalsByCurrency[currency] = (totalsByCurrency[currency] || 0) + Math.abs(Number(remaining) || 0);
   }
   const totals = Object.entries(totalsByCurrency)
     .map(([cur, total]) => fmtAmount(Math.round(total * 100) / 100, cur))

@@ -207,7 +207,7 @@ export default function Collections({ onNavigate }) {
     const issuerName = profile && (profile.ownerName || profile.companyName);
     const overdueInvoices = group.items
       .filter((item) => item.status === "overdue")
-      .map((item) => item.invoice);
+      .map((item) => ({ ...item.invoice, remaining: item.remaining, currency: item.currency }));
     if (!overdueInvoices.length) {
       notify("Nothing overdue for this client.", "error");
       return;

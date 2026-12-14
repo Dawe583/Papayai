@@ -391,3 +391,16 @@ test("groupOverdueByClient: per-currency totals", () => {
   const g = groups.find((x) => x.klient === "c1");
   assert.deepEqual(g.byCurrency, { EUR: 100, CZK: 5000 });
 });
+
+test("buildDigestEmail: partial payment uses remaining, not gross", () => {
+  const mail = buildDigestEmail({
+    clientName: "Firma",
+    issuerName: "Jan",
+    invoices: [
+      { cislo: "EUR-1", castka: 100, remaining: 60, splatnost: "2026-11-01", data: { mena: "EUR" } },
+    ],
+  }, "2026-12-01");
+  assert.match(mail.body, /60\.00 EUR/);
+  assert.doesNotMatch(mail.body, /100\.00 EUR/);
+  assert.match(mail.body, /Total outstanding: 60\.00 EUR/);
+});
