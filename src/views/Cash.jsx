@@ -2235,7 +2235,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                   className="app-list-item record-row"
                   key={"dup:" + i}
                   onClick={() => otevritDuplicitu(dup)}
-                  title="Open the later entry of the pair for review - edit or delete it"
+                  title={(dup.reason ? dup.reason + " - " : "") + "Open the later entry of the pair for review - edit or delete it"}
                 >
                   <span className="app-list-main record-row__grid">
                     <span className="record-row__name">
@@ -2737,7 +2737,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                 <button
                   type="button"
                   className="record-action"
-                  aria-label={"Dismiss detection " + d.description}
+                  aria-label={"Dismiss detection " + d.description + " " + (d.currency || "CZK")}
                   onClick={() => dismissRecurring(d)}
                 >
                   Dismiss
