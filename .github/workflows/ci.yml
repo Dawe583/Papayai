@@ -91,6 +91,19 @@ jobs:
             printf '%s' "$out" | grep -qi 'not found' || exit 1
           }
 
+      - name: Verify fio-import is gone
+        if: steps.changes.outputs.deploy == 'true'
+        run: |
+          set -euo pipefail
+          base="https://${SUPABASE_PROJECT_ID}.supabase.co/functions/v1"
+          code=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' \
+            -X POST "$base/fio-import" -H 'content-type: application/json' -d '{}')
+          if [ "$code" != "404" ]; then
+            echo "::error::fio-import returned $code, expected 404 after deletion"
+            exit 1
+          fi
+          echo "fio-import: 404"
+
       - name: Deploy morning-brief
         if: steps.changes.outputs.deploy == 'true'
         run: |
