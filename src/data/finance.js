@@ -1425,7 +1425,7 @@ export function cashFlowStressTest(payments = [], options = {}) {
   const d = new Date(today + "T12:00:00");
   d.setMonth(d.getMonth() + Math.floor(runwayMonths));
   d.setDate(d.getDate() + Math.round((runwayMonths % 1) * 30));
-  const survivalDate = d.toISOString().slice(0, 10);
+  const survivalDate = localDate(d);
 
   /* status: critical <2 mesice, warning <4, watch <6, safe nad */
   const status = runwayMonths < 2 ? "critical" : runwayMonths < 4 ? "warning" : runwayMonths < 6 ? "watch" : "safe";
