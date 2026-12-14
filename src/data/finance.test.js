@@ -2340,3 +2340,26 @@ test("applyDepositDeduction: prvni finalni odecetne plnou zalohu jako drive", ()
   assert.equal(Number(out.castka), 25000);
   assert.equal(out.data.depositDeducted, 25000);
 });
+
+test("financialIntegrityReport: EUR overpaid and orphan carry their currency", () => {
+  const invoices = [{ id: "i1", cislo: "EUR-1", castka: 100, mena: "EUR", data: { mena: "EUR" } }];
+  const payments = [
+    { id: "p1", castka: 120, mena: "EUR", data: { faktura: "i1", mena: "EUR" } },
+    { id: "p2", castka: 3000, mena: "EUR", data: { faktura: "i999", mena: "EUR" } },
+  ];
+  const report = financialIntegrityReport(invoices, payments);
+  assert.equal(report.overpaid.length, 1);
+  assert.equal(report.overpaid[0].currency, "EUR");
+  assert.equal(report.overpaid[0].excess, 20);
+  assert.equal(report.orphanPayments.length, 1);
+  assert.equal(report.orphanPayments[0].currency, "EUR");
+});
+
+test("financialIntegrityReport: CZK payment on EUR invoice converts before overpaid check", () => {
+  const invoices = [{ id: "i1", cislo: "EUR-1", castka: 100, mena: "EUR", data: { mena: "EUR", kurzCzk: 25, kurzDatum: "2026-12-01" } }];
+  const payments = [{ id: "p1", castka: 3000, mena: "CZK", data: { faktura: "i1", mena: "CZK" } }];
+  const report = financialIntegrityReport(invoices, payments);
+  assert.equal(report.overpaid.length, 1);
+  assert.equal(report.overpaid[0].currency, "EUR");
+  assert.equal(report.overpaid[0].excess, 20);
+});

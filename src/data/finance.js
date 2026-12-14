@@ -4,7 +4,7 @@
 
 import { advanceSubscriptionDate, localDate } from "./records.js";
 import { amountInCzk, normalizeInvoiceCurrency, isCreditNote, creditNotesTotalFor, paymentAmountCzk } from "./invoiceCurrency.js";
-import { linkedToInvoice, invoiceRemainingInOwnCurrency } from "./bankReconciliation.js";
+import { linkedToInvoice, invoiceRemainingInOwnCurrency, paymentInInvoiceCurrency } from "./bankReconciliation.js";
 
 import { jeKalendarniDatum, parseUtcDate, diffCalendarDays, jeVydaj, cisloFaze } from "./financeCore.js";
 import { toCSV } from "./export.js";
@@ -1242,19 +1242,35 @@ export function financialIntegrityReport(invoices = [], payments = []) {
       : null;
     const ref = rawRef != null ? String(rawRef) : null;
     if (!ref) continue;
-    if (!liveInvoices.has(ref)) {
-      orphanPayments.push({ paymentId: p.id != null ? String(p.id) : null, invoiceRef: ref, castka: castka(p) });
+    const invoice = liveInvoices.get(ref);
+    if (!invoice) {
+      orphanPayments.push({
+        paymentId: p.id != null ? String(p.id) : null,
+        invoiceRef: ref,
+        castka: castka(p),
+        currency: normalizeInvoiceCurrency((p.data && p.data.mena) || p.mena),
+      });
       continue;
     }
-    paidByInvoice.set(ref, (paidByInvoice.get(ref) || 0) + castka(p));
+    const paidInInvoiceCurrency = paymentInInvoiceCurrency(p, invoice);
+    if (!Number.isFinite(paidInInvoiceCurrency) || paidInInvoiceCurrency <= 0) continue;
+    paidByInvoice.set(ref, (paidByInvoice.get(ref) || 0) + paidInInvoiceCurrency);
   }
   const duplicateNumbers = duplicateInvoiceNumbers(invoices);
   const overpaid = [];
   for (const [invoiceId, paid] of paidByInvoice) {
     const inv = liveInvoices.get(invoiceId);
     const total = castka(inv);
+    const currency = normalizeInvoiceCurrency((inv.data && inv.data.mena) || inv.mena);
     if (total > 0 && paid > total + 0.01) {
-      overpaid.push({ invoiceId, cislo: inv.cislo || null, total, paid, excess: Math.round((paid - total) * 100) / 100 });
+      overpaid.push({
+        invoiceId,
+        cislo: inv.cislo || null,
+        total,
+        paid,
+        excess: Math.round((paid - total) * 100) / 100,
+        currency,
+      });
     }
   }
   /* R5 invariant #4: zaplaceno pred vystavenim je chronologicky nesmysl -

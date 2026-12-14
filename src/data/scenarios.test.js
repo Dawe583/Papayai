@@ -491,3 +491,23 @@ test("buildAttentionFeed: due-soon invoice uses remaining and native currency", 
   assert.match(row.detail, /€60/);
   assert.doesNotMatch(row.detail, /€100/);
 });
+
+test("buildAttentionFeed: integrity amounts use native currency", () => {
+  const feed = buildAttentionFeed({
+    invoices: [{ id: "i1", cislo: "EUR-1", castka: 100, mena: "EUR", vystaveno: "2026-11-01", splatnost: "2026-12-01", data: { mena: "EUR" } }],
+    payments: [
+      { id: "p1", castka: 120, mena: "EUR", druh: "income", zaplaceno: "2026-12-01", data: { faktura: "i1", mena: "EUR" } },
+      { id: "p2", castka: 3000, mena: "EUR", druh: "income", zaplaceno: "2026-12-01", data: { faktura: "i999", mena: "EUR" } },
+    ],
+  });
+  const over = feed.find((it) => it.type === "integrity_overpaid_invoice");
+  assert.ok(over);
+  assert.match(over.detail, /€120/);
+  assert.match(over.detail, /€100/);
+  assert.match(over.detail, /€20/);
+  assert.doesNotMatch(over.detail, /CZK/);
+  const orphan = feed.find((it) => it.type === "integrity_orphan_payment");
+  assert.ok(orphan);
+  assert.match(orphan.detail, /€3/);
+  assert.doesNotMatch(orphan.detail, /CZK/);
+});
