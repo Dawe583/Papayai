@@ -876,7 +876,12 @@ export function recurringExpenseForecast(subscriptions = [], { months = 12, toda
   const startDay = typeof today === "string" && /^\d{4}-\d{2}-\d{2}/.test(today)
     ? today.slice(0, 10)
     : localDate();
-  const horizon = Math.max(1, Math.min(24, Number(months) || 12));
+  const rawMonths = Number(months) || 12;
+  const horizon = Math.max(1, Math.min(24, Math.floor(rawMonths)));
+  /* Cutoffy zavisi jen na startDay a horizontu, ne na predplatnem:
+     spocitej je jednou a klampuj stejne jako splatky. */
+  const endIso = advanceSubscriptionDate(startDay, "monthly", horizon);
+  const endYear = advanceSubscriptionDate(startDay, "monthly", 12);
   const list = (Array.isArray(subscriptions) ? subscriptions : []).filter((s) => s && !s.smazano);
 
   let monthlyBurn = 0;
@@ -891,9 +896,6 @@ export function recurringExpenseForecast(subscriptions = [], { months = 12, toda
        dokud neprekroci konec horizontu. */
     const anchor = text(sub.dalsi).slice(0, 10);
     if (!parseUtcDate(anchor)) continue;
-    /* Horizont se klampuje stejne jako splatky: 31. 1. + 1 mesic je 28. 2.,
-       ne 3. 3. Jinak by se do jednomesicniho okna vtahnul brezen. */
-    const endIso = advanceSubscriptionDate(startDay, "monthly", horizon);
     /* Kazda splatka se pocita z puvodniho anchoru s poctem period, ne
        z predchoziho data: 31. 1. -> 28. 2. -> 31. 3. bez driftu. */
     let periods = 0;
@@ -922,8 +924,6 @@ export function recurringExpenseForecast(subscriptions = [], { months = 12, toda
     .filter((u) => u.date <= end30)
     .reduce((sum, u) => sum + u.amount, 0);
 
-  /* 12mesicni cutoff pouziva stejne klampovani (29. 2. -> 28. 2.). */
-  const endYear = advanceSubscriptionDate(startDay, "monthly", 12);
   const yearTotal = upcoming
     .filter((u) => u.date <= endYear)
     .reduce((sum, u) => sum + u.amount, 0);

@@ -616,6 +616,18 @@ test("recurringExpenseForecast: 12mesicni cutoff z 29. 2. klampuje na 28. 2.", (
   assert.equal(fc.yearTotal, 100);
 });
 
+test("recurringExpenseForecast: zlomkove mesice se normalizuji na cele", () => {
+  const subs = [
+    { id: "jul", nazev: "Jul", castka: 100, dalsi: "2026-07-01", data: { cyklus: "yearly" } },
+  ];
+  const fc = recurringExpenseForecast(subs, { months: 6.5, today: "2026-01-01" });
+  assert.equal(fc.horizonMonths, 6);
+  assert.ok(
+    fc.upcoming.some((u) => u.subscriptionId === "jul"),
+    "platba v 6. mesici zustava"
+  );
+});
+
 
 test("agingReportRows: per-invoice rows pro CSV export uctarne", () => {
   const rows = agingReportRows([
