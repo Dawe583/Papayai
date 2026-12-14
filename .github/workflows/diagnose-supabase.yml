@@ -1,0 +1,34 @@
+name: Diagnose Supabase access
+
+# Read-only diagnostika tokenu: funkce projektu pres Management API.
+# 200 = token vidi projekt a ma edge_functions_read; 403 = chybi read nebo
+# projekt/ucet; 401 = token je neplatny. Nic nezapisuje ani nemaze.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_ID: joibquoxyefqvhfiywem
+    steps:
+      - name: Read the project function list
+        run: |
+          set -euo pipefail
+          code=$(curl -sS --max-time 20 -o /tmp/fns.json -w '%{http_code}' \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_ID/functions")
+          echo "functions_status=$code"
+          if [ "$code" = "200" ]; then
+            jq -r 'if type=="array" then .[] | "function \(.slug) \(.status // "")" else . end' /tmp/fns.json | head -20
+          else
+            jq -c '{message,error}' /tmp/fns.json 2>/dev/null || head -c 200 /tmp/fns.json
+            echo "::error::token cannot read functions (status $code)"
+            exit 1
+          fi
