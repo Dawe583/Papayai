@@ -454,3 +454,40 @@ test("buildAttentionFeed: zapomenuty timer 8h+ medium, 24h+ high, cerstvy nic", 
   assert.deepEqual(long.intent, { type: "openJob", jobId: "long" });
   assert.ok(long.detail.includes("forgotten"), long.detail);
 });
+
+test("buildAttentionFeed: invoice amounts use remaining and native currency", () => {
+  const feed = buildAttentionFeed({
+    today: "2026-12-09",
+    invoices: [
+      { id: "eur-part", cislo: "EUR-1", castka: 100, mena: "EUR", stav: "unpaid", splatnost: "2026-12-01", data: { mena: "EUR" } },
+      { id: "eur-covered", cislo: "EUR-2", castka: 100, mena: "EUR", stav: "unpaid", splatnost: "2026-12-01", data: { mena: "EUR" } },
+      { id: "eur-untouched", cislo: "EUR-3", castka: 100, mena: "EUR", stav: "unpaid", splatnost: "2026-12-01", data: { mena: "EUR", kurzCzk: 25 } },
+    ],
+    payments: [
+      { id: "p1", castka: 40, mena: "EUR", zaplaceno: "2026-12-02", data: { faktura: "eur-part", mena: "EUR" } },
+      { id: "p2", castka: 100, mena: "EUR", zaplaceno: "2026-12-02", data: { faktura: "eur-covered", mena: "EUR" } },
+    ],
+  });
+  const part = feed.find((it) => it.type === "invoice_overdue" && it.intent.invoiceId === "eur-part");
+  assert.ok(part);
+  assert.match(part.detail, /€60/);
+  assert.doesNotMatch(part.detail, /€100/);
+  assert.doesNotMatch(part.detail, /late interest/);
+  assert.equal(feed.some((it) => it.type === "invoice_overdue" && it.intent.invoiceId === "eur-covered"), false);
+  const untouched = feed.find((it) => it.type === "invoice_overdue" && it.intent.invoiceId === "eur-untouched");
+  assert.ok(untouched);
+  assert.match(untouched.detail, /€100/);
+  assert.match(untouched.detail, /late interest/);
+});
+
+test("buildAttentionFeed: due-soon invoice uses remaining and native currency", () => {
+  const feed = buildAttentionFeed({
+    today: "2026-12-09",
+    invoices: [{ id: "eur-soon", cislo: "EUR-4", castka: 100, mena: "EUR", stav: "unpaid", splatnost: "2026-12-12", data: { mena: "EUR" } }],
+    payments: [{ id: "p3", castka: 40, mena: "EUR", zaplaceno: "2026-12-02", data: { faktura: "eur-soon", mena: "EUR" } }],
+  });
+  const row = feed.find((it) => it.type === "invoice_due_soon");
+  assert.ok(row);
+  assert.match(row.detail, /€60/);
+  assert.doesNotMatch(row.detail, /€100/);
+});

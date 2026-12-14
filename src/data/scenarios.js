@@ -11,6 +11,7 @@ import { vatRegistrationWatch } from "./vatSummary.js";
 import { buildCashForecast } from "./cashForecast.js";
 import { budgetStatus } from "./budgets.js";
 import { latePaymentInterest } from "./lateFees.js";
+import { buildCollectionsQueue } from "./collections.js";
 
 const MONTH_NAMES = [
   "Jan",
@@ -322,70 +323,55 @@ export function buildAttentionFeed(input = {}, options = {}) {
     }
   }
 
-  /* 2. Faktury po splatnosti */
-  for (const inv of aktivni(opts.invoices)) {
-    if (jeZaplacenaFaktura(inv)) continue;
-    const due = datumSplatnosti(inv);
-    if (!due || !parseUtcDate(due)) continue;
-
-    const daysOverdue = diffCalendarDays(due, todayStr);
-    if (daysOverdue === null || daysOverdue <= 0) continue;
-
-    const title =
-      text(pole(inv, "cislo", "number")).trim() ||
-      text((inv.data && inv.data.popis) || pole(inv, "popis", "description")) ||
-      "Overdue invoice";
-    const amt = Math.abs(castka(inv));
-
-    /* Urok z prodleni (repo+8pp, cca 12% p.a.) jako motivacni kontext -
-       dead-code lateFees zapojene do UI. Orientacni, ne pravni narok. */
-    const interest = latePaymentInterest(inv, { today: todayStr });
+  /* 2. Faktury po splatnosti + due-soon: canonical outstanding queue.
+     Queue resi castecne platby, dobropisy i plne pokryte stale-unpaid
+     faktury; feed ukazuje nativni remaining, ne hruby castka v CZK. */
+  const queuePayments = aktivni(opts.payments);
+  const queueClients = aktivni(opts.clients);
+  const queueActivities = aktivni(opts.activities);
+  const queueContacts = aktivni(opts.contacts);
+  const collectionsQueue = buildCollectionsQueue(
+    opts.invoices,
+    queuePayments,
+    queueClients,
+    queueActivities,
+    todayStr,
+    { contacts: queueContacts, horizonDays: 5 }
+  );
+  for (const item of collectionsQueue.overdue) {
+    const invoice = item.invoice;
+    const title = item.cislo || item.title || "Overdue invoice";
+    const hasPartialBalance = Math.abs(Number(item.remaining) - Math.abs(Number(item.grossAmount) || 0)) > 0.009;
+    const interest = hasPartialBalance ? null : latePaymentInterest(invoice, { today: todayStr });
     const interestNote = interest && interest.interestCzk >= 1
       ? " + " + money(interest.interestCzk) + " late interest"
       : "";
-
     items.push({
-      id: "invoice-" + String(inv.id || title + due),
+      id: "invoice-" + String(item.id || title + item.dueDate),
       type: "invoice_overdue",
       severity: "high",
       title: "Invoice " + title,
-      detail: daysOverdue + "d overdue - " + money(amt) + interestNote,
-      date: due,
-      daysOverdue,
+      detail: item.daysOverdue + "d overdue - " + money(item.remaining, item.currency) + interestNote,
+      date: item.dueDate,
+      daysOverdue: item.daysOverdue,
       route: "cash",
-      intent: { type: "openInvoice", invoiceId: inv.id },
+      intent: { type: "openInvoice", invoiceId: invoice.id },
     });
   }
-
-  /* 2b. Faktury pred splatnosti - proaktivni okno. Ex-post upominka je slabsi
-     disciplina nez pratelsky reminder pred due date; feed ukazuje 0-5 dni
-     dopredu, aby stihl uzivatel poslat quick nudge. Disjunktni s overdue
-     (daysOverdue > 0), zadny overlap. */
-  for (const inv of aktivni(opts.invoices)) {
-    if (jeZaplacenaFaktura(inv)) continue;
-    const due = datumSplatnosti(inv);
-    if (!due || !parseUtcDate(due)) continue;
-
-    const daysUntil = -diffCalendarDays(due, todayStr);
-    if (daysUntil === null || daysUntil < 0 || daysUntil > 5) continue;
-
-    const title =
-      text(pole(inv, "cislo", "number")).trim() ||
-      text((inv.data && inv.data.popis) || pole(inv, "popis", "description")) ||
-      "Unpaid invoice";
-    const amt = Math.abs(castka(inv));
-
+  for (const item of collectionsQueue.dueSoon) {
+    const invoice = item.invoice;
+    const title = item.cislo || item.title || "Unpaid invoice";
     items.push({
-      id: "invoice-due-" + String(inv.id || title + due),
+      id: "invoice-due-" + String(item.id || title + item.dueDate),
       type: "invoice_due_soon",
-      severity: daysUntil === 0 ? "high" : "medium",
+      severity: item.daysUntilDue === 0 ? "high" : "medium",
       title: "Invoice " + title,
       detail:
-        (daysUntil === 0 ? "due today" : "due in " + daysUntil + "d") + " - " + money(amt),
-      date: due,
-      daysUntil,
+        (item.daysUntilDue === 0 ? "due today" : "due in " + item.daysUntilDue + "d") + " - " + money(item.remaining, item.currency),
+      date: item.dueDate,
+      daysUntil: item.daysUntilDue,
       route: "cash",
-      intent: { type: "openInvoice", invoiceId: inv.id },
+      intent: { type: "openInvoice", invoiceId: invoice.id },
     });
   }
 
