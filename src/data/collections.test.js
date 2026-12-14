@@ -6,6 +6,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { agingBucketKey, buildCollectionsQueue, groupQueueByClient } from "./collections.js";
+import { buildDigestEmail } from "./reminders.js";
 
 const TODAY = "2026-12-09";
 
@@ -393,4 +394,35 @@ test("groupQueueByClient: faktury bez klienta padaji do vlastni skupiny a neocen
 test("groupQueueByClient: prazdny vstup vraci prazdne pole", () => {
   assert.deepEqual(groupQueueByClient([]), []);
   assert.deepEqual(groupQueueByClient(null), []);
+});
+
+test("buildCollectionsQueue -> buildDigestEmail: EUR partial payment uses remaining", () => {
+  const invoices = [
+    {
+      id: "inv-eur",
+      cislo: "EUR-1",
+      klient: "c1",
+      stav: "sent",
+      mena: "EUR",
+      castka: 100,
+      splatnost: "2026-12-01",
+      data: { mena: "EUR" },
+    },
+  ];
+  const payments = [
+    { id: "p-eur", castka: 40, data: { faktura: "inv-eur", mena: "EUR" } },
+  ];
+  const clients = [{ id: "c1", jmeno: "Firma", data: { email: "firma@example.com" } }];
+  const q = buildCollectionsQueue(invoices, payments, clients, [], TODAY);
+  const overdue = q.items.filter((item) => item.status === "overdue");
+  assert.equal(overdue.length, 1);
+  const group = groupQueueByClient(overdue)[0];
+  const rows = group.items.map((item) => ({
+    ...item.invoice,
+    remaining: item.remaining,
+    currency: item.currency,
+  }));
+  const mail = buildDigestEmail({ clientName: "Firma", issuerName: "Jan", invoices: rows }, TODAY);
+  assert.match(mail.body, /60\.00 EUR/);
+  assert.doesNotMatch(mail.body, /100\.00 EUR/);
 });

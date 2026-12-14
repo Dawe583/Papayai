@@ -71,7 +71,8 @@ import { buildIsdocInvoice } from "../data/isdoc";
 import { readCompanyProfile } from "../data/companyProfile";
 import { isdocBatchRows, buildZip } from "../data/isdocBatch";
 import { validateInvoiceForIsdoc, validateInvoicesForIsdoc } from "../data/isdocValidation";
-import { isReminderCandidate, reminderMailto, buildReminderActivity, buildDigestEmail, extractEmail, groupOverdueByClient, sendInvoiceMailto, buildSendInvoiceActivity, resolveClientEmail, reminderEscalationLevel, escalatedReminderMailto, pendingEscalations } from "../data/reminders";
+import { isReminderCandidate, reminderMailto, buildReminderActivity, buildDigestEmail, extractEmail, sendInvoiceMailto, buildSendInvoiceActivity, resolveClientEmail, reminderEscalationLevel, escalatedReminderMailto, pendingEscalations } from "../data/reminders";
+import { buildCollectionsQueue, groupQueueByClient } from "../data/collections";
 import { latePaymentInterest } from "../data/lateFees";
 import { buildShareSnapshot, buildShareLink, pickActiveShare } from "../data/invoiceShares";
 import { activityFields } from "../data/records";
@@ -1253,7 +1254,11 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
      N mailto oken. Klient dostane prehled s celkovou castkou - profesnejsi
      a vyssi sance na zaplaceni. Otevira mailto postupne za sebou. */
   const upozornitVsechnyOverdue = async () => {
-    const groups = groupOverdueByClient(invoices, dnes).filter((g) => g.klient);
+    const collectionsQueue = buildCollectionsQueue(invoices, payments, clients, activities, dnes, contacts);
+    const overdueRows = collectionsQueue.items.filter(
+      (item) => item.status === "overdue" && item.clientId !== null && item.clientId !== undefined
+    );
+    const groups = groupQueueByClient(overdueRows);
     if (!groups.length) {
       notify("No overdue invoices with linked clients.", "error");
       return;
@@ -1263,14 +1268,19 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     let sent = 0;
     let skipped = 0;
     for (const group of groups) {
-      const client = clients.find((c) => c && c.id === group.klient);
+      const client = clients.find((c) => c && String(c.id) === String(group.clientId));
       const email = client ? resolveClientEmail(client, contacts) : null;
       if (!email) {
-        skipped += group.invoices.length;
+        skipped += group.items.length;
         continue;
       }
+      const overdueInvoices = group.items.map((item) => ({
+        ...item.invoice,
+        remaining: item.remaining,
+        currency: item.currency,
+      }));
       const mail = buildDigestEmail(
-        { ...group, clientName: client.jmeno || client.name, issuerName },
+        { clientName: client.jmeno || client.name, issuerName, invoices: overdueInvoices },
         dnes
       );
       if (!mail) continue;
@@ -1278,14 +1288,14 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         "mailto:" + encodeURIComponent(email) +
         "?subject=" + encodeURIComponent(mail.subject) +
         "&body=" + encodeURIComponent(mail.body);
-      for (const inv of group.invoices) {
+      for (const inv of overdueInvoices) {
         const fields = activityFields(
           buildReminderActivity(inv, { clientId: client.id, today: new Date() }),
           new Date()
         );
         if (fields) addRecord("activities", fields);
       }
-      sent += group.invoices.length;
+      sent += overdueInvoices.length;
       window.open(href, "_blank");
       /* mailto okna se otviraji postupne - browser blokuje burst, proto mala pauza */
       await new Promise((r) => setTimeout(r, 400));
