@@ -162,6 +162,9 @@ napric org). Uzivatel zalozil novy Supabase ucet a backend se komplet premigrova
   workspace vyzaduje token ve stejnem volani a smi ji provest jen vlastnik
   jiz svazaneho workspace. Overeno rollback testem se dvema vlastniky:
   druhy vlastnik nemuze zmenit vazbu, cist status ani spustit import.
+- Soubeh: `fio_configure` drzi transakcni advisory lock, takze dve prvni
+  konfigurace se serializuji. Overeno dvema relacemi: A commitnul prvni
+  vazbu, B po odemceni dostal `42501 Workspace owner required.`
 - Vyžaduje repository secret `SUPABASE_ACCESS_TOKEN` s opravnenim
   `edge_functions_write` pro projekt `joibquoxyefqvhfiywem`. Stav k tomuto datu:
   stary token byl revokovany, run 49149548519 skoncil `Invalid access token`
