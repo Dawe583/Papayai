@@ -20,7 +20,11 @@ import { normalizeInvoiceCurrency } from "./invoiceCurrency.js";
 
 function castkaZaznamu(rad) {
   if (!rad || typeof rad !== "object") return null;
-  const raw = Number(rad.castka ?? rad.amount);
+  const rawValue =
+    rad.amount !== undefined && rad.amount !== null && rad.amount !== ""
+      ? rad.amount
+      : rad.castka;
+  const raw = Number(rawValue);
   return Number.isFinite(raw) ? raw : null;
 }
 
@@ -32,7 +36,7 @@ export function invoicePaymentFields(invoice, zaplaceno) {
   const fields = {
     cislo: invoice?.cislo || "",
     popis: data.popis || invoice?.popis || "",
-    castka: Math.abs(castkaZaznamu(invoice) ?? 0),
+    castka: castkaZaznamu(invoice) ?? 0,
     zaplaceno,
     zakazka: invoice?.zakazka || "",
     data: { mena },

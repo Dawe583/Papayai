@@ -27,3 +27,16 @@ test("invoicePaymentFields: CZK invoice keeps CZK without FX", () => {
   assert.equal(fields.data.mena, "CZK");
   assert.equal(fields.data.kurzCzk, undefined);
 });
+
+test("invoicePaymentFields: empty castka falls back to amount, signed stays signed", () => {
+  const fields = invoicePaymentFields(
+    { cislo: "X", amount: 100, castka: "", data: { mena: "CZK" } },
+    "2026-12-15"
+  );
+  assert.equal(fields.castka, 100);
+  const credit = invoicePaymentFields(
+    { cislo: "CN", castka: -100, data: { mena: "CZK" } },
+    "2026-12-15"
+  );
+  assert.equal(credit.castka, -100);
+});
