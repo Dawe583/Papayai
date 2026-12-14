@@ -136,7 +136,7 @@ napric org). Uzivatel zalozil novy Supabase ucet a backend se komplet premigrova
 ## Aktualizace 2026-12-13 - nasazeni funkci z CI
 
 - `deploy-functions` job v `.github/workflows/ci.yml` nasadi `morning-brief`
-  a `fio-import` az po uspesnych testech a buildu ve stejnem pushi. Rozhoduje
+  az po uspesnych testech a buildu ve stejnem pushi. Rozhoduje
   cely rozsah `github.event.before..GITHUB_SHA`, ne jen posledni commit, takze
   davkovy push se zmenou funkce nasadi i kdyz ho uzavira dokumentacni commit.
   Rucni `workflow_dispatch` nad mainem testy take nejdriv pusti.
@@ -145,13 +145,8 @@ napric org). Uzivatel zalozil novy Supabase ucet a backend se komplet premigrova
   neizoluje po pracovnich prostorech. Do te doby klient pouziva browser-direct
   cestu s vlastnim klicem uzivatele.
 - Po nasazeni job overi POST bez autentizace na `morning-brief`: ocekava 401.
-  Stav 2026-12-14: `fio-import` odstranen, `receipt-scan` zustava vypnuty
+  Stav 2026-12-14: `receipt-scan` zustava vypnuty
   zamerne.
-- 2026-12-14: Fio import odstranen na zadost uzivatele. Migrace
-  `20261214120000` dropuje vsechny `fio_*` RPC, cron a presne ctyri vault
-  klice; nasazena funkce se maze explicitne pres
-  `supabase functions delete fio-import`. CSV import bankovnich exportu
-  zustava.
 - Vyžaduje repository secret `SUPABASE_ACCESS_TOKEN` s opravnenim
   `edge_functions_write` pro projekt `joibquoxyefqvhfiywem`. Stav k tomuto datu:
   stary token byl revokovany, run 49149548519 skoncil `Invalid access token`

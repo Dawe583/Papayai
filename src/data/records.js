@@ -1188,7 +1188,7 @@ export function parseCashCSV(csvText) {
   }
 
   /* Diakritika se z hlavicek stripne (NFD + combining marks) - ceske bankovni
-     exporty (Fio: "Zpráva pro příjemce", "Protiúčet", "Měna") tak matchuji
+     exporty (napr. "Zpráva pro příjemce", "Protiúčet", "Měna") tak matchuji
      ASCII aliasy bez vypisovani vsech variant. */
   const stripDiakritika = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const hlavicka = neprazdne[0].map((h) =>
@@ -1206,7 +1206,7 @@ export function parseCashCSV(csvText) {
     "booking date",
   ]);
   const idxCastka = najitSloupec(["amount", "castka", "value", "objem"]);
-  /* Popis ma per-row fallback: bankovni exporty (Fio) maji vlastni "Popis"
+  /* Popis ma per-row fallback: bankovni exporty maji vlastni "Popis"
      casto prazdny a skutecny text ve "Zprava pro prijemce". Kandidati jsou
      prioritne razeni - primarni skupina (skutecny popis platby), pak teprve
      counterparty jako posledni zachrana. V ramci skupiny vyhrava poradi sloupcu
@@ -1216,7 +1216,7 @@ export function parseCashCSV(csvText) {
   const idxPopisKandidati = [
     /* Primarni skupina v poradi sloupcu v souboru (zachovava dosavadni chovani),
        counterparty az jako posledni zachrana a v poradi alias priorit - jmeno
-       protistrany pred císlem uctu (Fio: "Název protiúčtu" pred "Protiúčet"). */
+       protistrany pred císlem uctu (napr. "Název protiúčtu" pred "Protiúčet"). */
     ...hlavicka.flatMap((h, i) => (POPIS_PRIMARNI.includes(h) ? [i] : [])),
     ...POPIS_COUNTERPARTY.map((alias) => hlavicka.findIndex((h) => h === alias)).filter((i) => i >= 0),
   ];
@@ -1253,7 +1253,7 @@ export function parseCashCSV(csvText) {
     const rawCurrencies = idxMeny.map((index) => radek[index]);
     const zaplaceno = normalizovatDatumCsv(radek[idxDatum]);
     /* Per-row fallback pres prioritizovane kandidaty - prvni neprazdny vyhrava.
-       Fio: Popis prazdny -> Zprava pro prijemce -> teprve pak Nazev protiuctu. */
+       Bankovni export: Popis prazdny -> Zprava pro prijemce -> teprve pak Nazev protiuctu. */
     const popis = idxPopisKandidati.map((ci) => orez(radek[ci] || "")).find((t) => t !== "") || "";
     /* Mena se resi v poradi: explicitni sloupec, potom kod zabudovany v castce.
        Kdyz chybi oboji, fallback je CZK a dialog vyzada potvrzeni uzivatelem. */

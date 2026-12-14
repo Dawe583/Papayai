@@ -32,7 +32,6 @@ Největší nevyužitý inventář v repozitáři: **serverové tabulky a funkce
 
 | # | Funkce | Proč | Poznámka |
 |---|---|---|---|
-| B1 | **Fio banka API párování** | Fakturoid/iDoklad párují automaticky; Fio má jednoduché token REST API (read-only pohyby). Papayai má už CSV import + matching logiku — API jen nahradí zdroj. Top pick externího scanu | Bezpečnostní brána: token v edge function, ne v browseru; bankovní credentials = samostatná review dle roadmapy §4.3 |
 | B2 | **DPH rozpad v UI** | Sloupce `platby.zaklad/sazba/dph` + `firma.dphPlatce` existují a sync je přenáší — formulář je nezadává. Pro plátce DPH nekompletní evidence | Pouze pokud je uživatel plátce DPH; jinak YAGNI |
 | B3 | **Export pro účetní** | Faktury/platby za rok do CSV/ISDOC — typická OSVČ potřeba, dnes export umí jen platby. Selektivní backup (klient/rok) | S–M |
 | B4 | **ISDOC export faktur** | Český de-facto standard, levná investice (XML z existujících dat). EU povinnost není urgentní: ViDA přeshraniční B2B až 1. 7. 2030, ČR tuzemskou povinnost nemá | Kombinovat s A3 |
@@ -51,7 +50,7 @@ Největší nevyužitý inventář v repozitáři: **serverové tabulky a funkce
 
 ## Stav implementace (aktualizace 29. 11. 2026)
 
-Tier A **kompletní** (commity 022f4d47 a predchozi D110 vlna): A1 recurring faktury, A2 time tracking loop vcetne sessions vieweru a cenatyp/odhad editace, A3 PDF faktury (hand-rolled generator, vektorove SPD QR) + odeslani mailto s CRM zaznamem, A4 serverove cislovani, A5 pausalni dan widget, A6 editovatelna vazba platba-faktura s auto-reconcile. Tier B hotove: B2 DPH rozpad, B3 export pro ucetni, B5 upominky, B6 kontakty. B1 Fio kompletni end-to-end: backend (vault token, cron import, edge fn), frontend panel v Settings vcetne token remove (RPC fio_remove, migrace 20261129000000). B7 marze z plateb hotove, uctenky u plateb hotove (AttachmentTray v PaymentForm, IndexedDB vault, mazani/orphans).
+Tier A **kompletní** (commity 022f4d47 a predchozi D110 vlna): A1 recurring faktury, A2 time tracking loop vcetne sessions vieweru a cenatyp/odhad editace, A3 PDF faktury (hand-rolled generator, vektorove SPD QR) + odeslani mailto s CRM zaznamem, A4 serverove cislovani, A5 pausalni dan widget, A6 editovatelna vazba platba-faktura s auto-reconcile. Tier B hotove: B2 DPH rozpad, B3 export pro ucetni, B5 upominky, B6 kontakty. B7 marze z plateb hotove, uctenky u plateb hotove (AttachmentTray v PaymentForm, IndexedDB vault, mazani/orphans).
 
 Review ledger (.ua-review, 27. 11.): ze 39 overenych high/medium nalezu mimo crypto 0 live. Wave 2 sweep (29. 11.): Low polozky projety ctyrmi paralelnimi agenty - 11/11 infra (dist clean, SW cache cap, CI permissions, export revoke, G-prefix), 8/11 sync engine/store fixu (writeOutbox warn, promises timestamp, vault warn; zbytek jiz opraven drive), 7/15 views fixu (credit-notes guard, kanban validace, Activity keys, Settings report; zbytek jiz opraven), QR ISO/IEC 18004 rule 3 penalty doplmneno. Crypto/markets nalez uzavreny druhou session (shared poller cache, Compare lockout).
 
@@ -72,7 +71,6 @@ D111 invoice share linky (29. 11.): klient dostane verejny read-only link na jed
 1. **A1 recurring faktury + A4 číslování** — nejvyšší poměr hodnota/náročnost, čistě v existujícím modelu
 2. **A2 time tracking loop** — hourly billing je core konzultantský use case, všechny stavební kameny existují
 3. **A3+A5 PDF/odeslání + paušální daň** — viditelný produktový rozdíl pro českého freelancera
-4. **B1 Fio API** — největší UX skok v Cash, ale bezpečnostní brána (server-side token) = samostatné rozhodnutí
 5. C-tier pouze po validaci/rozhodnutí
 
 ## 4. Zdroje

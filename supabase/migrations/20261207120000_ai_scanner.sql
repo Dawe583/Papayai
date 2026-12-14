@@ -5,7 +5,7 @@ begin;
 -- Zadny cron: scanner je user-facing (edge fn volana primo z klienta),
 -- proto tu neni schedule ani pg_net volani.
 -- Prefix papayai_ai_ = 11 znaku, spravne substring(name from 12) - viz
--- oprava 20261128360000_fio_config_key_prefix_fix.sql.
+-- oprava prefixu konfiguracnich klicu.
 
 create or replace function public.ai_scanner_server_config()
 returns jsonb language sql security definer set search_path=pg_catalog as $$
@@ -42,7 +42,7 @@ begin
  if jsonb_typeof("values")<>'object' or "values" is null then raise exception 'Expected credential object.'; end if;
 
  -- AI_API_KEY (povinny pro funkci scanneru): prazdny = zadna zmena, stejne
- -- jako fio token. OpenRouter/OpenAI-compatible klic: dlouhy retezec bez mezer.
+ -- jako bankovni token. OpenRouter/OpenAI-compatible klic: dlouhy retezec bez mezer.
  if "values" ? 'AI_API_KEY' then
   plain:=btrim(coalesce("values"->>'AI_API_KEY',''));
   if plain<>'' then

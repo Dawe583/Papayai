@@ -21,7 +21,7 @@ const BASE64_RE = /^[A-Za-z0-9+/=\r\n]+$/;
 
 function serviceKey(env: Record<string, string>): { klic: string; jwt: boolean } {
   /* sb_secret_ (nove klice) nejsou JWT - patri jen do apikey. Legacy
-     service_role je JWT a musi jet v obou. Stejne pravidlo jako fio-import. */
+     service_role je JWT a musi jet v obou. Stejne pravidlo jako ostatni edge funkce. */
   const legacy = env.SUPABASE_SERVICE_ROLE_KEY || '';
   if (legacy) return { klic: legacy, jwt: true };
   /* Supabase injektuje SUPABASE_SECRET_KEYS jako JSON objekt, ne CSV. */

@@ -289,7 +289,7 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
     const reader = new FileReader();
     reader.onload = () => {
       if (!readGuard.current.isCurrent(readId)) return;
-      /* Encoding detekce: Fio exportuje CSV ve windows-1250, bez urceni by se
+      /* Encoding detekce: Banky exportuji CSV ve windows-1250, bez urceni by se
          cetlo jako UTF-8 a ceske znaky v hlavickach i datech by se rozbily
          (z "Měna" vznikne mojibake a sloupec mena se nenajde). UTF-8 strict
          decode selze na cp1250 bajtech -> spolehlivy fallback. */

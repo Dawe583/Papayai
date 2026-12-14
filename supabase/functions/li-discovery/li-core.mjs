@@ -1,6 +1,6 @@
 /* D110 C2 - ciste pomocne funkce li-discovery edge fn. Bez IO na sit/db,
    runtime-agnostic (Node i Deno) - sdilene index.ts a node:test kontraktem
-   (stejny pattern jako digest-core a fio-core). */
+   (stejny pattern jako digest-core). */
 
 /* Fixed-length digest comparison - tajemstvi se nesrovnavat string equality,
    ta prozrazuje delku i prefix pres timing. SHA-256 digesti jsou vzdy stejne

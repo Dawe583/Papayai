@@ -18,7 +18,7 @@ Syntéza 4 paralelních research reportů: DataDomain, ViewsUX, GraphStructure, 
 | 10 | **Kontrolní hlášení DPH (A.5 rows per DIČ)** — vyžaduje DIČ u klientů | Data#1 | Střední | Vysoký |
 | 11 | **FX gain/loss rows** (kurzové rozdíly) | Data#4, Market#5 | Střední | Střední |
 | 12 | **Win-back email pro dormant klienty** (buildWinbackEmail v reminders.js) | Graph#4 | Střední | Nízký |
-| 13 | **StatementModal** (bankovní výpis v Fio panelu) | Graph#5 | Střední | Střední |
+| 13 | **StatementModal** (bankovní výpis) | Graph#5 | Střední | Střední |
 | 14 | **Tax hub view** — jediná obrazovka: yearly summary + VAT + exporty | UX (missing screens #2) | Střední | Střední |
 | 15 | **Cash action bar seskupení** (9 tlačítek → 3+overflow) | UX quick win #5 | Nízký | Nízký |
 

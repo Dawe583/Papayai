@@ -1040,17 +1040,17 @@ test("parseCashCSV: prazdny vstup, chybejici hlavicka a neuzavrena uvozovka", ()
   assert.equal(parseCashCSV('date,description,amount\n2026-03-01,"unclosed,100').errors.length, 1);
 });
 
-/* --- Fio banka CSV export (guest-mode bankovni import bez edge fn) --- */
+/* --- bankovni CSV export (guest-mode bankovni import bez edge fn) --- */
 
-test("parseCashCSV: Fio export - diakritika v hlavickach a ceske formaty", () => {
-  /* Fio internetbanking export: stredniky, cp1250-friendly diakritika,
+test("parseCashCSV: bankovni export - diakritika v hlavickach a ceske formaty", () => {
+  /* Bankovni export: stredniky, cp1250-friendly diakritika,
      ceska datova a ciselna formatovani, sloupce Popis casto prazdne. */
-  const fioCsv = [
+  const bankCsv = [
     '"Datum";"Objem";"Měna";"Protiúčet";"Název protiúčtu";"VS";"Popis";"Zpráva pro příjemce";"ID pokynu"',
     '"05.12.2026";"15 000,00";"CZK";"123456789";"Jan Novák";"20261201";"";"Faktura 2026-04";"271828"',
     '"07.12.2026";"-349,90";"CZK";"987654321";"Alza.cz s.r.o.";"";"";"Nákup kancelář";"271829"',
   ].join("\n");
-  const res = parseCashCSV(fioCsv);
+  const res = parseCashCSV(bankCsv);
   assert.equal(res.skipped, 0);
   assert.equal(res.rows.length, 2);
   const [prijem, vydaj] = res.rows;
