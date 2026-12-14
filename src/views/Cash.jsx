@@ -787,6 +787,10 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     () => new Map(collectionsQueue.items.map((item) => [String(item.invoice && item.invoice.id), Number(item.remaining)])),
     [collectionsQueue]
   );
+  const overdueById = useMemo(
+    () => new Map(collectionsQueue.overdue.map((item) => [String(item.invoice && item.invoice.id), item])),
+    [collectionsQueue]
+  );
   const pendingEscalationRows = useMemo(
     () =>
       pendingEscalationList
@@ -892,11 +896,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     if (invoiceFilter === "Unpaid") zaklad = zaklad.filter((f) => !jeZaplacenaFaktura(f));
     else if (invoiceFilter === "Paid") zaklad = zaklad.filter(jeZaplacenaFaktura);
     else if (invoiceFilter === "Overdue")
-      zaklad = zaklad.filter((f) => {
-        if (jeZaplacenaFaktura(f)) return false;
-        const due = splatnost(f);
-        return Boolean(due) && due < dnes;
-      });
+      zaklad = zaklad.filter((f) => overdueById.has(String(f.id)));
     const hledat = invoiceSearch.trim().toLowerCase();
     if (!hledat) return zaklad;
     return zaklad.filter((f) => {
@@ -2488,7 +2488,8 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
               const klient = jmenoKlienta(f.klient);
               const due = splatnost(f);
               const zaplaceno = jeZaplacenaFaktura(f);
-              const poSplatnosti = !zaplaceno && Boolean(due) && due < dnes;
+              const overdueItem = overdueById.get(String(f.id));
+              const poSplatnosti = Boolean(overdueItem);
               const currency = (f.data && f.data.mena) || "CZK";
               const grossF = Math.abs(castka(f));
               const jeDobropisF = Boolean((f.data && f.data.creditNoteFor) || f.creditNoteFor);
@@ -2498,7 +2499,11 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                 ? money(effectiveF, currency) + " (after " + money(creditedF, currency) + " credit)"
                 : money(grossF, currency);
               const vybrana = f.id ? vybraneFaktury.has(String(f.id)) : false;
-              const interest = poSplatnosti ? latePaymentInterest(f, { today: dnes }) : null;
+              const interest =
+                overdueItem &&
+                Math.abs(Number(overdueItem.remaining) - Math.abs(Number(overdueItem.grossAmount) || 0)) <= 0.009
+                  ? latePaymentInterest(f, { today: dnes })
+                  : null;
               return (
                 <div className="app-list-item record-item record-item--invoice" key={(f && (f.id || f.cislo)) || i}>
                   {!zaplaceno && f.id ? (
@@ -2580,7 +2585,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                   >
                     Duplicate
                   </button>
-                  {isReminderCandidate(f, dnes) && (remainingById.get(String(f.id)) || 0) > 0 ? (
+                  {isReminderCandidate(f, dnes) && (remainingById.get(String(f.id)) || 0) > 0 && Boolean(overdueItem && overdueItem.canRemind) ? (
                     <button
                       type="button"
                       className="record-action"

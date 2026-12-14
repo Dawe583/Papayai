@@ -158,6 +158,8 @@ export default function CollectionsQueue({
                     size="small"
                     variant={item.status === "overdue" ? "contained" : "outlined"}
                     onClick={() => onRemind && onRemind(item.invoice)}
+                    disabled={!item.canRemind}
+                    title={item.canRemind ? undefined : "Client has no email in contact details."}
                     aria-label={"Send payment reminder for " + item.title}
                   >
                     Remind
