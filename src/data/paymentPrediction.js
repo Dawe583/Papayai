@@ -42,8 +42,12 @@ function collectRows(invoices, clientId) {
   const rows = [];
   for (const inv of Array.isArray(invoices) ? invoices : []) {
     if (!inv || inv.smazano) continue;
-    if (clientId && inv.klient !== undefined && inv.klient !== null && inv.klient !== clientId) {
-      continue;
+    const hasClient = clientId !== undefined && clientId !== null && String(clientId) !== "";
+    if (hasClient) {
+      /* Jmenovity klient nesmi nasavat nezarazene faktury: ty patri
+         globalnimu vzoru, ne jeho platebni discipline. */
+      if (inv.klient === undefined || inv.klient === null) continue;
+      if (String(inv.klient) !== String(clientId)) continue;
     }
     const due = String(inv.splatnost || (inv.data && inv.data.splatnost) || "").slice(0, 10);
     const paid = String(inv.zaplaceno || inv.paidAt || "").slice(0, 10);

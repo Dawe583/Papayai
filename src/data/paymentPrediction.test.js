@@ -8,6 +8,7 @@ function paidInvoice(due, paid, extra = {}) {
     splatnost: due,
     zaplaceno: paid,
     castka: 10000,
+    klient: "c1",
     ...extra,
   };
 }
@@ -92,4 +93,20 @@ test("predictedPaymentDate aplikuje avgDaysLate offset na splatnost", () => {
     "2026-03-01"
   );
   assert.equal(predictedPaymentDate({}, pattern), null);
+});
+
+test("jmenovity klient ignoruje nezarazene faktury", () => {
+  const invoices = [
+    paidInvoice("2026-01-10", "2026-01-20", { vystaveno: "2026-01-01", klient: "c1" }),
+    paidInvoice("2026-02-10", "2026-02-20", { vystaveno: "2026-02-01", klient: "c1" }),
+    /* Nezarazene faktury s jinou disciplinou: nesmi zvednout confidence
+       ani posunout prumer klienta c1. */
+    paidInvoice("2026-03-10", "2026-03-30", { vystaveno: "2026-03-01", klient: null }),
+    paidInvoice("2026-04-10", "2026-04-30", { vystaveno: "2026-04-01", klient: null }),
+    paidInvoice("2026-05-10", "2026-05-30", { vystaveno: "2026-05-01", klient: null }),
+  ];
+  const pattern = clientPaymentPattern(invoices, "c1");
+  assert.equal(pattern.sampleSize, 2);
+  assert.equal(pattern.avgDaysLate, 10);
+  assert.equal(pattern.confidence, "low");
 });
