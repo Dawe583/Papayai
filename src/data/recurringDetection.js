@@ -60,12 +60,13 @@ export function detectRecurringExpenses(payments, existingSubscriptions, options
     const datum = String(p.zaplaceno || "").slice(0, 10);
     if (!datum) continue;
     const mena = String((p.data && p.data.mena) || p.mena || "CZK").toUpperCase();
-    if (!skupiny.has(popis)) skupiny.set(popis, []);
-    skupiny.get(popis).push({ castka, datum, mena });
+    const key = popis + "\u0000" + mena;
+    if (!skupiny.has(key)) skupiny.set(key, { popis, mena, records: [] });
+    skupiny.get(key).records.push({ castka, datum });
   }
 
   const navrhy = [];
-  for (const [popis, zaznamy] of skupiny) {
+  for (const { popis, mena, records: zaznamy } of skupiny.values()) {
     /* dedupe: existujici subscription se stejnym nazvem se nenabizi */
     if (subNazvy.has(popis)) continue;
     const mesice = new Set(zaznamy.map((z) => mesicKlice(z.datum)));
@@ -77,7 +78,6 @@ export function detectRecurringExpenses(payments, existingSubscriptions, options
     );
     if (!vsechnyVToleranci) continue;
 
-    const mena = zaznamy[0].mena;
     const frekvence = estimateFrekvence(zaznamy.map((z) => z.datum));
     const lastSeen = zaznamy.map((z) => z.datum).sort().slice(-1)[0];
     /* confidence roste s poctem vyskytu, shodnost castky zakladem */

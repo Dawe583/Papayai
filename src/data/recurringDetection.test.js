@@ -60,3 +60,16 @@ test("tolerance castky +-10 procent: male odchylky projdou, velke ne", () => {
   ];
   assert.equal(detectRecurringExpenses(volatilni, []).length, 0);
 });
+
+test("stejny popis v ruznych menach tvori samostatne navrhy", () => {
+  const platby = [
+    { id: "e1", castka: -20, zaplaceno: "2026-09-01", mena: "EUR", data: { popis: "Adobe", typ: "expense", mena: "EUR" } },
+    { id: "e2", castka: -20, zaplaceno: "2026-10-01", mena: "EUR", data: { popis: "Adobe", typ: "expense", mena: "EUR" } },
+    { id: "c1", castka: -20, zaplaceno: "2026-09-01", mena: "CZK", data: { popis: "Adobe", typ: "expense", mena: "CZK" } },
+    { id: "c2", castka: -20, zaplaceno: "2026-10-01", mena: "CZK", data: { popis: "Adobe", typ: "expense", mena: "CZK" } },
+  ];
+  const navrhy = detectRecurringExpenses(platby, []);
+  assert.equal(navrhy.length, 2);
+  assert.deepEqual(navrhy.map((n) => n.currency).sort(), ["CZK", "EUR"]);
+  assert.ok(navrhy.every((n) => n.amount === 20));
+});

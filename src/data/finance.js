@@ -2308,6 +2308,7 @@ export function expenseDuplicates(payments, options) {
         daysApart,
         description: descText,
         amount: a.amount,
+        currency: a.currency,
       });
     }
   }

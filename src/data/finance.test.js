@@ -1622,6 +1622,7 @@ test("expenseDuplicates: stejna castka ve stejne mene je duplicita", () => {
   ];
   const out = m.expenseDuplicates(payments);
   assert.equal(out.length, 1);
+  assert.equal(out[0].currency, "EUR");
   assert.match(out[0].reason, /EUR/);
 });
 

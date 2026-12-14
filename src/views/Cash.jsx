@@ -2240,7 +2240,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                   <span className="app-list-main record-row__grid">
                     <span className="record-row__name">
                       Possible duplicate expense: {popisPlatby(dup.paymentA)}{" "}
-                      {money(dup.amount)} x2
+                      {money(dup.amount, dup.currency)} x2
                     </span>
                     <span className="app-kpi-hint record-row__end">
                       <span className={"record-badge" + (dup.confidence === "high" ? " record-badge--overdue" : "")}>
