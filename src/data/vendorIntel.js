@@ -5,6 +5,7 @@
    pokud po strip zbyde aspon jeden token ("12345" zustane "12345"). */
 import { jeVydaj } from "./financeCore.js";
 import { paymentAmountCzk } from "./invoiceCurrency.js";
+import { localDate } from "./records.js";
 
 function isNumericToken(token) {
   return /^\d+$/.test(token);
@@ -38,7 +39,7 @@ function mesicKey(datum) {
 export function vendorSpendAnalysis(payments, options = {}) {
   const empty = { vendors: [], totalSpend: 0, vendorCount: 0, topVendorShare: 0 };
   if (!Array.isArray(payments) || payments.length === 0) return empty;
-  const nowRaw = options.now || options.today || new Date().toISOString().slice(0, 10);
+  const nowRaw = options.now || options.today || localDate();
   const now = new Date(typeof nowRaw === "string" ? nowRaw + "T12:00:00" : nowRaw);
   if (!Number.isFinite(now.getTime())) return empty;
   const windowStart = new Date(now);

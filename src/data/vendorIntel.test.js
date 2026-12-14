@@ -183,3 +183,25 @@ test("vendorSpendAnalysis: platba bez popisku spadne do other", () => {
   const out = vendorSpendAnalysis(payments, { now: NOW });
   assert.equal(out.vendors[0].vendor, "other");
 });
+
+test("chybejici now se bere z lokalniho kalendare, ne z UTC", () => {
+  /* Lokalne je 1. 1. 2027, UTC jeste 31. 12. 2026: platba k 1. 1. patri do okna. */
+  const RealDate = Date;
+  class FakeDate extends RealDate {
+    constructor(...args) {
+      super(...(args.length ? args : ["2026-12-31T23:30:00.000Z"]));
+      this.fakeNow = args.length === 0;
+    }
+    getFullYear() { return this.fakeNow ? 2027 : super.getFullYear(); }
+    getMonth() { return this.fakeNow ? 0 : super.getMonth(); }
+    getDate() { return this.fakeNow ? 1 : super.getDate(); }
+  }
+  globalThis.Date = FakeDate;
+  try {
+    const out = vendorSpendAnalysis([expense("p", -1000, "Adobe", "2027-01-01")]);
+    assert.equal(out.vendorCount, 1, "platba z lokalniho 1. 1. patri do okna");
+    assert.equal(out.totalSpend, 1000);
+  } finally {
+    globalThis.Date = RealDate;
+  }
+});

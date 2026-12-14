@@ -10,6 +10,7 @@
    khExportRows uvnitr), platby v income-expenses.csv podle data platby. */
 
 import { khExportRows, khExportCsv } from "./khExport.js";
+import { localDate } from "./records.js";
 import { buildIsdocInvoice } from "./isdoc.js";
 import { vatQuarterBounds } from "./vatSummary.js";
 import { amountInCzk } from "./invoiceCurrency.js";
@@ -17,7 +18,7 @@ import { toCSV } from "./export.js";
 import { accountantPaymentRows, ACCOUNTANT_PAYMENT_COLUMNS } from "./accountantExport.js";
 
 function currentQuarter(today) {
-  const d = typeof today === "string" && today.length >= 7 ? today : new Date().toISOString().slice(0, 10);
+  const d = typeof today === "string" && today.length >= 7 ? today : localDate();
   return {
     year: Number(d.slice(0, 4)),
     quarter: Math.floor((Number(d.slice(5, 7)) - 1) / 3) + 1,

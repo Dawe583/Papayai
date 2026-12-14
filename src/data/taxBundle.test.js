@@ -97,3 +97,36 @@ test("naming konvence: faktura v jinem kvartalu se do bundlu nedostane", () => {
   assert.equal(fallback.files.length, 1);
   assert.equal(fallback.files[0].name, "Q1-2026-summary.csv");
 });
+
+test("chybejici today se bere z lokalniho kalendare, ne z UTC", () => {
+  /* Lokalne je 1. 1. 2027, UTC jeste 31. 12. 2026: kvartal musi byt Q1 2027. */
+  const RealDate = Date;
+  class FakeDate extends RealDate {
+    constructor(...args) {
+      super(...(args.length ? args : ["2026-12-31T23:30:00.000Z"]));
+      this.fakeNow = args.length === 0;
+    }
+    getFullYear() { return this.fakeNow ? 2027 : super.getFullYear(); }
+    getMonth() { return this.fakeNow ? 0 : super.getMonth(); }
+    getDate() { return this.fakeNow ? 1 : super.getDate(); }
+  }
+  globalThis.Date = FakeDate;
+  try {
+    const result = taxBundleContents(
+      [invoice("2027-001", "2027-01-05", "2027-01-10", 12100)],
+      [],
+      [CLIENT],
+      PROFILE
+    );
+    assert.ok(
+      result.files.some((f) => f.name.startsWith("Q1-2027-") && f.name.includes("2027-001")),
+      "faktura z 5. 1. 2027 patri do Q1 2027"
+    );
+    assert.ok(
+      !result.files.some((f) => f.name.startsWith("Q4-2026-")),
+      "UTC kvartal se nepouzije"
+    );
+  } finally {
+    globalThis.Date = RealDate;
+  }
+});

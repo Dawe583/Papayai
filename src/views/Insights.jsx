@@ -1267,7 +1267,7 @@ function InsightsForUser({ userId }) {
                   if (!csv) return;
                   downloadText(
                     csv,
-                    "papayai-aging-" + new Date().toISOString().slice(0, 10) + ".csv",
+                    "papayai-aging-" + localDate() + ".csv",
                     "text/csv;charset=utf-8"
                   );
                 }}

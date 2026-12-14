@@ -4,6 +4,7 @@
 
 import { LEAD_STATUSES, mapLiLeadToLead, shouldBlockLeadMutation } from "./growth.js";
 import { jeVydaj } from "./financeCore.js";
+import { localDate } from "./records.js";
 
 const OUTBOX_KEY = "papayai-outbox-v1";
 
@@ -249,7 +250,7 @@ export function toDbRow(collection, record, options = {}) {
   if (collection === "deadlines") {
     const done = Boolean(r.hotovo || r.splneno);
     const completedDate = done
-      ? dateOrNull(r.hotovo) || dateOrNull(r.completedOn) || new Date().toISOString().slice(0, 10)
+      ? dateOrNull(r.hotovo) || dateOrNull(r.completedOn) || localDate()
       : null;
     return {
       ...baseMeta,
@@ -273,7 +274,7 @@ export function toDbRow(collection, record, options = {}) {
          sync-time now by pri kazdem re-syncu posouvala datum dopredu;
          zmeneno zaznamu je nejlepsi dostupny odhad a je stabilni. Store
          zapisuje splneno jako datovy string, boolean je jen defensive cesta. */
-      splnenoDate = dateOrNull(r.zmeneno) ?? new Date().toISOString().slice(0, 10);
+      splnenoDate = dateOrNull(r.zmeneno) ?? localDate();
     } else if (typeof r.splneno === "string") {
       splnenoDate = dateOrNull(r.splneno);
     }
@@ -562,7 +563,7 @@ export function fromDbRow(collection, row) {
       /* Boolean true = legacy "splneno bez data". Symetrie s toDbRow: den
          pullu by se pri kazdem syncu posouval dopredu, zmeneno radku je
          stabilni odhad data dokonceni. */
-      splneno = dateOrNull(row.zmeneno) ?? new Date().toISOString().slice(0, 10);
+      splneno = dateOrNull(row.zmeneno) ?? localDate();
     }
     return {
       ...row,
