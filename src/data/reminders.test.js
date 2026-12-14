@@ -418,3 +418,24 @@ test("buildEscalatedReminderEmail: partial payment uses remaining", () => {
   assert.match(mail.body, /60\.00 EUR/);
   assert.doesNotMatch(mail.body, /100\.00 EUR/);
 });
+
+test("buildEscalatedReminderEmail: partial balance omits interest estimate", () => {
+  const partial = { ...OVERDUE, remaining: 6000 };
+  const mail = buildEscalatedReminderEmail(partial, { clientName: "Klient A", issuerName: "David", today: "2026-11-28", level: 2 });
+  assert.doesNotMatch(mail.body, /late payment interest/i);
+  assert.doesNotMatch(mail.body, /approximately/);
+});
+
+test("buildEscalatedReminderEmail: untouched balance keeps interest estimate", () => {
+  const untouched = { ...OVERDUE, remaining: 12500 };
+  const mail = buildEscalatedReminderEmail(untouched, { clientName: "Klient A", issuerName: "David", today: "2026-11-28", level: 2 });
+  assert.match(mail.body, /late payment interest/i);
+});
+
+test("buildEscalatedReminderEmail: FX partial omits interest, FX untouched keeps it", () => {
+  const eur = { ...OVERDUE, castka: 100, remaining: 60, data: { mena: "EUR", kurzCzk: 25 } };
+  const partial = buildEscalatedReminderEmail(eur, { clientName: "Klient A", issuerName: "David", today: "2026-11-28", level: 2 });
+  assert.doesNotMatch(partial.body, /late payment interest/i);
+  const untouched = buildEscalatedReminderEmail({ ...eur, remaining: 100 }, { clientName: "Klient A", issuerName: "David", today: "2026-11-28", level: 2 });
+  assert.match(untouched.body, /late payment interest/i);
+});

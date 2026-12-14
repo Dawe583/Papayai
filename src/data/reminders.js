@@ -349,7 +349,9 @@ export function buildEscalatedReminderEmail(invoice, { clientName, issuerName, t
   const linkLines = text(shareLink) ? ["", "View or download the invoice online: " + text(shareLink)] : [];
   /* Urok z prodleni (cz OZ: repo CNB + 8 pb pro B2B) - orientacni castka
      motivuje klienta k platbe. Zahrnuje se jen kdyz je interest > 0. */
-  const interestInfo = latePaymentInterest(invoice, { today });
+  const principal = Number(invoice.castka) || 0;
+  const hasPartialBalance = Math.abs(Number(remaining) - principal) > 0.009;
+  const interestInfo = hasPartialBalance ? null : latePaymentInterest(invoice, { today });
   const interestLines = interestInfo && interestInfo.interestCzk > 0
     ? ["", "Please note that late payment interest is accruing on the outstanding amount" +
        " - approximately " + fmtCzk(interestInfo.interestCzk) + " so far" +
