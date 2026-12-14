@@ -26,7 +26,7 @@ Client pipeline, time tracking, Czech invoicing (PDF + SPD QR + ISDOC), cashflow
 Papayai replaces fragmented spreadsheets, separate invoicing apps, static task trackers, and crypto watchlists with one fast, offline-first PWA built without heavy UI runtime bloat (`0` third-party UI component frameworks - custom accessible primitives, `motion/react` spring physics, `lucide-react` iconography, and a deterministic `esbuild` bundle).
 
 - **Works offline immediately** - guest mode and demo data run locally with zero configuration; signed-in workspaces sync incrementally through a locked outbox queue (`LWW` + dead-letter diagnostics).
-- **Tailored for Czech freelancers (OSVC)** - statutory VZP/OSSZ/FU deadline calendar, flat-tax (`Pausalni dan` bands 1-3) & percentage reserve tracking, embedded Roboto PDF invoices with full Czech diacritics, Czech comma decimals, vector SPD QR payments, ISDOC 6.0.2 XML + batch ZIP export, and Fio banka read-only statement sync.
+- **Tailored for Czech freelancers (OSVC)** - statutory VZP/OSSZ/FU deadline calendar, flat-tax (`Pausalni dan` bands 1-3) & percentage reserve tracking, embedded Roboto PDF invoices with full Czech diacritics, Czech comma decimals, vector SPD QR payments, ISDOC 6.0.2 XML + batch ZIP export.
 - **Crafted around Apple HIG principles** - Liquid Glass floating navigation chrome, skeuomorphic & matte surfaces, concentric corner radii (`corner-shape: squircle` progressive enhancement), iOS-style sliding segmented controls, sticky sheet headers/actions, and verified WCAG AA contrast across all 12 theme combinations.
 
 ---
@@ -73,7 +73,7 @@ Papayai replaces fragmented spreadsheets, separate invoicing apps, static task t
 
 ### Czech Invoicing, Cashflow & Tax Hub
 - **Invoicing & Accounting** - Server-side sequential numbering (`RPC` with offline fallback), deposit invoices (`ZAL` series with duplicate & fully-covered gating, automatic deduction on final invoices), recurring invoice queue, credit notes (`DOB`), hand-rolled PDF generator (embedded Roboto Regular + Bold subsets, Czech diacritics, VAT breakdown, locked FX CZK equivalent, vector SPD QR), ISDOC 6.0.2 single XML + batch ZIP export, Accountant CSV export, and overdue `mailto:` escalation with CRM timeline logging.
-- **Cashflow & Banking** - Collections queue (`CollectionsQueue`) prioritizing overdue/due-soon receivables with one-tap `Remind` / `Mark paid` / `QR / PDF`, editable payment-to-invoice reconciliation, 13-week multi-currency cash forecast (`CZK / EUR / USD`) with what-if scenarios and baseline comparisons, duplicate expense detection, Fio banka API sync (vault-stored token via Edge Function), and **AI Document Scanning** (photos + born-digital PDFs via lazy-loaded `pdfjs-dist`; receipts and supplier invoices with Czech account -> IBAN conversion, variable symbol and due date prefill, inline live SPD QR preview in `PaymentForm`, prompt-injection hardened Edge Function + vault attachment proof).
+- **Cashflow & Banking** - Collections queue (`CollectionsQueue`) prioritizing overdue/due-soon receivables with one-tap `Remind` / `Mark paid` / `QR / PDF`, editable payment-to-invoice reconciliation, 13-week multi-currency cash forecast (`CZK / EUR / USD`) with what-if scenarios and baseline comparisons, duplicate expense detection, and **AI Document Scanning** (photos + born-digital PDFs via lazy-loaded `pdfjs-dist`; receipts and supplier invoices with Czech account -> IBAN conversion, variable symbol and due date prefill, inline live SPD QR preview in `PaymentForm`, prompt-injection hardened Edge Function + vault attachment proof).
 - **Mileage log** - In Cash, review trips by year or across all years, expand the monthly breakdown and export the selected trips with their original rates. The accountant ZIP includes `kniha-jizd.csv` when its selected period contains trips. These reimbursements are already in the payments CSV.
 - **Tax Hub & Insights** - 15% / 20% / 25% reserve or Czech flat-tax bands (`Flat 1-3`), **Expenses & Receipt Proof Audit** (`ExpensesProofPanel` matching tax deductibility with IndexedDB vault proof coverage and direct receipt upload), statutory VZP/OSSZ/FU deadline shifting to next business day, 12-Month Runway Simulator, Yearly Revenue by Client, Invoice Aging CSV, Client Profitability margins, and printable Monthly Executive Report (`Markdown` / `PDF`).
 
@@ -111,7 +111,7 @@ flowchart LR
   Outbox -->|Online Flush| Supa["Supabase Postgres + RLS"]
   UI -->|RPC / Token| Portals["Public Portal & Invoice Share"]
   UI -->|Vault Key RPC| Edge["Supabase Edge Functions"]
-  Edge --> Ext["Fio Bank API / OpenRouter Vision / Web Push"]
+  Edge --> Ext["OpenRouter Vision / Web Push"]
 ```
 
 ---
@@ -131,7 +131,7 @@ flowchart LR
 
 ### Prerequisites
 - Node.js `>= 20`
-- Optional: Supabase project + CLI for cloud sync, Fio import, AI receipt scan, and public share links (without env vars, the app runs cleanly offline in guest/demo mode).
+- Optional: Supabase project + CLI for cloud sync, AI receipt scan, and public share links (without env vars, the app runs cleanly offline in guest/demo mode).
 
 ### Local Development & Build
 
@@ -168,12 +168,11 @@ Passed at build time via `define` in `build.mjs` (never required for local/offli
 Database schema lives in `supabase/migrations/` (`97` incremental SQL migrations covering workspace tables, RLS policies, sequential numbering RPCs, share allowlists, and vault-backed secrets).
 
 Edge functions in `supabase/functions/`:
-- `fio-import` - Fio banka transaction sync with 3-day window and idempotent deduplication
 - `receipt-scan` - OpenRouter vision extraction for photos AND born-digital PDFs (receipts + supplier invoices: amount, currency, VAT rate, date, merchant, bank account, variable symbol, due date; prompt-injection hardened system/user split)
 - `morning-brief` - Scheduled Web Push morning briefing
 - `li-discovery` / `lovec-hunt` - Frozen/optional lead discovery backend functions
 
-`morning-brief` and `fio-import` deploy from `main` through the `deploy-functions` job in `.github/workflows/ci.yml`, after tests and build pass. The repository secret `SUPABASE_ACCESS_TOKEN` must carry `edge_functions_write` for the production project, otherwise the job stops before uploading anything. `receipt-scan` stays out of the automatic deploy until its configuration is scoped per workspace; until then the client uses the browser-direct path with the user's own key.
+`morning-brief` deploys from `main` through the `deploy-functions` job in `.github/workflows/ci.yml`, after tests and build pass. The repository secret `SUPABASE_ACCESS_TOKEN` must carry `edge_functions_write` for the production project, otherwise the job stops before uploading anything. `receipt-scan` stays out of the automatic deploy until its configuration is scoped per workspace; until then the client uses the browser-direct path with the user's own key.
 
 ---
 
@@ -217,7 +216,7 @@ Papayai/
 │   └── styles/                # Design tokens, 6 palettes, Liquid Glass & Skeuo CSS
 ├── supabase/
 │   ├── migrations/            # 97 SQL migrations & RLS policies
-│   ├── functions/             # Deno Edge Functions (fio-import, receipt-scan, ...)
+│   ├── functions/             # Deno Edge Functions (morning-brief, receipt-scan, ...)
 │   └── tests/                 # Structural & pg-based database gates
 ├── scripts/                   # Build/test helpers, contrast matrix & scan validation
 └── docs/                      # Architecture specs, audits & README visual assets

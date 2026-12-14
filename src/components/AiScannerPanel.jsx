@@ -1,7 +1,7 @@
 /* AI scanner panel v nastaveni - konfigurace OpenRouter klice pro vytezovani
    uctenek. Klic se uklada LOKALNE do tohoto prohlizece (browser-direct scan),
    takze funguje i v guest rezimu bez prihlaseni a nezavisi na deployi edge
-   funkce. Klic je uzivateluv vlastni - bezpecnostni model stejny jako FIO
+   funkce. Klic je uzivateluv vlastni - bezpecnostni model stejny jako klientsky API
    token na zarizeni. Drivejsi vault varianta (server-side) zustava v
    src/data/aiScanner.js jako backend pro pripadny budouci edge deploy,
    ale UI ji nemixi - jedna cesta, jedna mentalni model. */

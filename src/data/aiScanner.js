@@ -1,4 +1,4 @@
-/* AI scanner vault RPC wrappery - stejny write-only princip jako fio.js.
+/* AI scanner vault RPC wrappery - stejny write-only princip jako ostatni vault RPC.
    OpenRouter/OpenAI-compatible klic zije vyhradne ve vaultu na serveru;
    klient ho jen zapise a nikdy zpet necte. Base URL a model jsou optional
    (default v edge fn), API key je povinny. */

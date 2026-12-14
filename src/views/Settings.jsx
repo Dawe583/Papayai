@@ -6,7 +6,6 @@ import { Dialog, DialogActions, DialogContent, DialogTitle } from "../components
 import {
   Bell,
   Cloud,
-  Landmark,
   ScanLine,
   Download,
   FolderArchive,
@@ -34,7 +33,6 @@ import Card from "../components/Card";
 import SupabaseCloudPanel from "../components/SupabaseCloudPanel";
 import MorningBriefCard from "../components/MorningBriefCard";
 import TeamPanel from "../components/TeamPanel";
-import FioBankPanel from "../components/FioBankPanel";
 import AiScannerPanel from "../components/AiScannerPanel";
 import { exportVaultAttachments, importVaultAttachments, clearVaultAttachments } from "../data/vault";
 
@@ -475,16 +473,6 @@ export default function Settings({ onNavigate }) {
         <TeamPanel userId={user && user.id} notify={notify} />
       </section>
 
-      <section className="app-section" aria-labelledby="fio-bank-heading">
-        <div className="app-section-head">
-          <h2 id="fio-bank-heading">
-            <Landmark size={20} aria-hidden="true" /> Fio bank sync
-          </h2>
-        </div>
-        <Card>
-          <FioBankPanel userId={user && user.id} online={online} notify={notify} />
-        </Card>
-      </section>
 
       <section className="app-section" aria-labelledby="ai-scanner-heading">
         <div className="app-section-head">

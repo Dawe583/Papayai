@@ -147,24 +147,11 @@ napric org). Uzivatel zalozil novy Supabase ucet a backend se komplet premigrova
 - Po nasazeni job overi POST bez autentizace na obe funkce: ocekava 401.
   Stav 2026-12-13: `morning-brief` a `fio-import` vracely 401 spravne;
   `receipt-scan` v produkci chybel (404) a zustava vypnuty zamerne.
-- Fio import: novy handler vyzaduje `FIO_WORKSPACE_ID` a zapisuje
-  `workspace_id` do kazdeho radku. Service insert nema `auth.uid()`, takze
-  `dopln_workspace()` by nechal radek bez workspace a RLS by ho skryla.
-  Vlastnik workspace svaze pri ulozeni Fio tokenu (`fio_configure`); bez
-  vazby handler vraci `workspace not configured` a nic nezapise.
-  Produkce 2026-12-13: migrace `20261213120000` a oprava prefixu
-  `20261213130000` aplikovany, cron `papayai-fio-import` docasne vypnuty
-  (`cron.unschedule`), dokud neni nasazena nova funkce - stary handler by
-  jinak zapisoval radky bez workspace. Po nasazeni: ulozit Fio token
-  v Settings a obnovit cron pres
-  `select public.fio_schedule('https://joibquoxyefqvhfiywem.supabase.co');`.
-- Fio vazba je atomicka: prvni ulozeni vyzaduje token i workspace, zmena
-  workspace vyzaduje token ve stejnem volani a smi ji provest jen vlastnik
-  jiz svazaneho workspace. Overeno rollback testem se dvema vlastniky:
-  druhy vlastnik nemuze zmenit vazbu, cist status ani spustit import.
-- Soubeh: `fio_configure` drzi transakcni advisory lock, takze dve prvni
-  konfigurace se serializuji. Overeno dvema relacemi: A commitnul prvni
-  vazbu, B po odemceni dostal `42501 Workspace owner required.`
+- 2026-12-14: Fio import odstranen na zadost uzivatele. Migrace
+  `20261214120000` dropuje vsechny `fio_*` RPC, cron a presne ctyri vault
+  klice; nasazena funkce se maze explicitne pres
+  `supabase functions delete fio-import`. CSV import bankovnich exportu
+  zustava.
 - Vyžaduje repository secret `SUPABASE_ACCESS_TOKEN` s opravnenim
   `edge_functions_write` pro projekt `joibquoxyefqvhfiywem`. Stav k tomuto datu:
   stary token byl revokovany, run 49149548519 skoncil `Invalid access token`

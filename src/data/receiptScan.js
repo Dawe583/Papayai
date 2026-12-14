@@ -129,7 +129,7 @@ export function extractionToPaymentPrefill(extraction) {
     cislo: extraction.invoiceNumber || null,
     data: {
       mena: String(extraction.currency || "CZK").trim().toUpperCase(),
-      /* M4: VS z faktury patri i do data.vs - bankovni parovani (Fio import)
+      /* M4: VS z faktury patri i do data.vs - bankovni parovani (bankovni parovani)
          cte prave odtud, scanner blok je jen provenience. U uctenky null. */
       vs: extraction.variableSymbol || null,
       scanner: {
@@ -209,7 +209,7 @@ export async function invokeScan(client, payload) {
 }
 
 /* --- Lokalni klic pro browser-direct scan --------------------------------
-   Ulozeny nezalezi na prihlaseni - patri zarizeni, jako FIO token v guest
+   Ulozeny nezalezi na prihlaseni - patri zarizeni, jako klientsky API klic v guest
    rezimu. Klic je uzivateluv vlastni OpenRouter klic, ktery sam vlozi;
    bezpecnostni model je stejny jako kdyz ho vlozi do jineho client-side
    nastroje. Cte se jen v okamziku scanu, nikdy se nikam nepropaguje mimo

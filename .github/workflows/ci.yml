@@ -82,10 +82,19 @@ jobs:
       # --use-api bundluje na strane Supabase, takze job nepotrebuje Docker.
       # receipt-scan se zamerne nenasazuje: jeho konfigurace neni zatim
       # izolovana po pracovnich prostorech. Nasadit az po zuzneni opravneni.
-      - name: Deploy morning-brief and fio-import
+      - name: Delete retired fio-import
         if: steps.changes.outputs.deploy == 'true'
         run: |
-          supabase functions deploy morning-brief fio-import \
+          set -euo pipefail
+          out=$(supabase functions delete fio-import --remote="$SUPABASE_PROJECT_ID" --yes 2>&1) || {
+            printf '%s\n' "$out"
+            printf '%s' "$out" | grep -qi 'not found' || exit 1
+          }
+
+      - name: Deploy morning-brief
+        if: steps.changes.outputs.deploy == 'true'
+        run: |
+          supabase functions deploy morning-brief \
             --remote="$SUPABASE_PROJECT_ID" --yes --use-api
 
       # 404 = funkce v produkci chybi; 401 = existuje a je za svou branou.
@@ -94,7 +103,7 @@ jobs:
         run: |
           set -euo pipefail
           base="https://${SUPABASE_PROJECT_ID}.supabase.co/functions/v1"
-          for fn in morning-brief fio-import; do
+          for fn in morning-brief; do
             code=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' \
               -X POST "$base/$fn" -H 'content-type: application/json' -d '{}')
             if [ "$code" != "401" ]; then

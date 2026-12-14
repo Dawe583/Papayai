@@ -66,7 +66,6 @@ import { jobAutoAdvancePatch } from "../data/kanban";
 import { getSupabaseAsync } from "../data/client";
 import { scanReceipt, extractionToPaymentPrefill, readLocalAiKey } from "../data/receiptScan";
 import { saveAttachment } from "../data/vault";
-import { fioImportNow } from "../data/fio";
 import StatementModal from "../components/StatementModal";
 import { buildIsdocInvoice } from "../data/isdoc";
 import { readCompanyProfile } from "../data/companyProfile";
@@ -409,7 +408,7 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
         <div className="record-form">
           <div className="form-field">
             <label className="form-label" htmlFor="cash-csv-file">
-              Bank or payment CSV (Fio export supported)
+              Bank or payment CSV (Czech bank export supported)
             </label>
             <input
               id="cash-csv-file"
@@ -690,8 +689,6 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     updateSubscription,
     deleteSubscription,
     notify,
-    syncNow,
-    online,
   } = useStore();
   const [paymentFilter, setPaymentFilter] = useState("All");
   const [invoiceFilter, setInvoiceFilter] = useState("All");
@@ -701,7 +698,6 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   /* Render cap: inline row ma ~145 JSX uzlu, pri stovkach faktur (2-3 roky dat)
      kazdy keypress ve filtru trval 84ms. Ukazeme prvnich N, zbytek na vyzadani. */
   const [invoiceShowAll, setInvoiceShowAll] = useState(false);
-  const [fioBusy, setFioBusy] = useState(false);
   const [paymentForm, setPaymentForm] = useState(null);
   /* AI scan uctenky: hidden file input + busy stav. Skenuje se vzdy jako
      naklad - uctenka je vydaj, prijem se fakturuje. */
@@ -1748,31 +1744,6 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     notify(message + ".", batch.errors.length > 0 ? "warning" : "success");
   };
 
-  /* B1 Fio banka: manualni trigger server-side importu. Import bezi async
-     na serveru (edge fn), takze nikdy netvrdit, ze je hotovo - jen naplanovat
-     tichy sync, po kterem se nove platby dotahnou do lokalniho store. */
-  const syncovatFio = async () => {
-    if (fioBusy || !userId) return;
-    setFioBusy(true);
-    try {
-      await fioImportNow(await getSupabaseAsync());
-      notify(
-        "Fio import is running on the server - new payments will appear after sync.",
-        "success"
-      );
-      setTimeout(() => {
-        syncNow({ silent: true });
-      }, 8000);
-    } catch (err) {
-      if (err && err.code === "not-configured") {
-        notify("Fio token is not configured yet - set it in Settings.", "error");
-      } else {
-        notify((err && err.message) || "Fio import failed.", "error");
-      }
-    } finally {
-      setFioBusy(false);
-    }
-  };
 
   const exportovatCsv = () => {
     if (serazenePlatby.length === 0) {
@@ -2133,18 +2104,6 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
               <Upload size={18} aria-hidden="true" />
             </ListItemIcon>
             <ListItemText>Import CSV</ListItemText>
-          </MenuItem>
-          <MenuItem
-            disabled={!userId || !online || fioBusy}
-            onClick={() => {
-              setImportMenuAnchor(null);
-              syncovatFio();
-            }}
-          >
-            <ListItemIcon>
-              <Landmark size={18} aria-hidden="true" />
-            </ListItemIcon>
-            <ListItemText>{fioBusy ? "Starting Fio sync..." : "Sync Fio bank"}</ListItemText>
           </MenuItem>
           <MenuItem
             onClick={() => {

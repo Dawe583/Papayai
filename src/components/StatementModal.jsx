@@ -1,5 +1,5 @@
-/* Vlna 32 R5#13 - bankovni vypis importovanych Fio pohybu. Read-only
-   prehled pohybu z importu (importSource fio-api / CSV) se statusem
+/* Vlna 32 R5#13 - bankovni vypis importovanych pohybu. Read-only
+   prehled pohybu z importu (importSource / CSV) se statusem
    parovani na faktury - freelancer vidi, co banka realne pripisala a co
    jeste ceka na sparovani. Pohyby se ctou ze store.data.payments, zadny
    dalsi API call. UI anglicky, komentare cesky bez diakritiky, jen ASCII. */
@@ -22,7 +22,7 @@ function datumPlatby(p) {
   return datumIso(p && (p.zaplaceno || p.datum || p.date || (p.data && p.data.datum)));
 }
 
-/* Pohyb z bankovniho importu: Fio API nebo CSV import poznane podle
+/* Pohyb z bankovniho importu (CSV) pozname podle
    importSource/importKey v data bucketu. Rucni zaznamy nemaji import meto. */
 function jeImportovana(p) {
   const data = p && typeof p.data === "object" && p.data ? p.data : {};
@@ -54,7 +54,7 @@ export default function StatementModal({ payments, invoices, onClose }) {
         vs: String(data.vs || data.importReference || ""),
         castka: Math.abs(Number(p.castka ?? p.amount) || 0),
         vydaj: jeVydaj(p),
-        zdroj: data.importSource === "fio-api" ? "Fio" : "Import",
+        zdroj: "Import",
         fakturaCislo: matchedInvoiceNumber(p, invoicesById),
       });
     }
