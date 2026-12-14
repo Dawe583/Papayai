@@ -144,9 +144,9 @@ napric org). Uzivatel zalozil novy Supabase ucet a backend se komplet premigrova
 - `receipt-scan` zustava mimo automaticke nasazeni, dokud se jeho konfigurace
   neizoluje po pracovnich prostorech. Do te doby klient pouziva browser-direct
   cestu s vlastnim klicem uzivatele.
-- Po nasazeni job overi POST bez autentizace na obe funkce: ocekava 401.
-  Stav 2026-12-13: `morning-brief` a `fio-import` vracely 401 spravne;
-  `receipt-scan` v produkci chybel (404) a zustava vypnuty zamerne.
+- Po nasazeni job overi POST bez autentizace na `morning-brief`: ocekava 401.
+  Stav 2026-12-14: `fio-import` odstranen, `receipt-scan` zustava vypnuty
+  zamerne.
 - 2026-12-14: Fio import odstranen na zadost uzivatele. Migrace
   `20261214120000` dropuje vsechny `fio_*` RPC, cron a presne ctyri vault
   klice; nasazena funkce se maze explicitne pres
