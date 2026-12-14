@@ -571,15 +571,15 @@ test("recurringExpenseForecast: mesicni burn na 12 mesicu dopredu vcetne yearly"
     { id: "s3", nazev: "Stare", castka: 999, dalsi: "2025-01-01", smazano: true, data: { cyklus: "monthly" } },
   ];
   const fc = recurringExpenseForecast(subs, { months: 12, today: "2026-12-01" });
-  assert.equal(fc.monthlyBurn, 500 + 50);
+  assert.deepEqual(fc.monthlyBurnByCurrency, { CZK: 550 });
   assert.equal(fc.upcoming.length > 0, true);
   const dec = fc.upcoming.find((u) => u.subscriptionId === "s1");
   assert.equal(dec.amount, 500);
   assert.equal(dec.date, "2026-12-15");
   const yearlyHit = fc.upcoming.find((u) => u.subscriptionId === "s2");
   assert.equal(yearlyHit.date, "2027-03-10");
-  assert.equal(fc.next30DaysTotal, 500);
-  assert.equal(fc.yearTotal > 6000, true);
+  assert.deepEqual(fc.next30ByCurrency, { CZK: 500 });
+  assert.ok(fc.yearByCurrency.CZK > 6000);
 });
 
 test("recurringExpenseForecast: 31. ledna se klampuje bez driftu", () => {
@@ -613,7 +613,7 @@ test("recurringExpenseForecast: 12mesicni cutoff z 29. 2. klampuje na 28. 2.", (
   const ids = fc.upcoming.map((u) => u.subscriptionId);
   assert.ok(ids.includes("feb"));
   assert.ok(!ids.includes("mar"), "brezen 2029 je mimo 12mesicni cutoff");
-  assert.equal(fc.yearTotal, 100);
+  assert.deepEqual(fc.yearByCurrency, { CZK: 100 });
 });
 
 test("recurringExpenseForecast: zlomkove mesice se normalizuji na cele", () => {
