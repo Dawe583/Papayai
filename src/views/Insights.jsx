@@ -281,7 +281,6 @@ function InsightsForUser({ userId }) {
       notify("Clients merged - " + n + (n === 1 ? " record" : " records") + " relinked.", "success");
     }
   };
-  const fmtCzk = (n) => money(n, "CZK");
   /* Vlna 19: audit pokryti doklady - danova kontrola vyzaduje doklad ke
      kazdemu vydaji. Zobrazuje se jen kdyz nejaky doklad chybi. Index null
      znamena, ze se vault jeste nacita - nepocitat, at z nekrytych vydaju
@@ -1094,13 +1093,21 @@ function InsightsForUser({ userId }) {
                         <span className="app-kpi-hint">
                           {integrita.orphanPayments.length} payment
                           {integrita.orphanPayments.length === 1 ? "" : "s"} linked to missing invoices
-                          {" "}({fmtCzk(integrita.orphanPayments.reduce((s, o) => s + (Number.isFinite(o.castka) ? o.castka : 0), 0))} total)
+                          {" "}({(() => {
+                            const byCurrency = {};
+                            for (const o of integrita.orphanPayments) {
+                              const cur = o.currency || "CZK";
+                              const amount = Number(o.castka);
+                              if (Number.isFinite(amount)) byCurrency[cur] = (byCurrency[cur] || 0) + amount;
+                            }
+                            return Object.entries(byCurrency).map(([cur, total]) => money(total, cur)).join(" + ");
+                          })()} total)
                         </span>
                         <div className="integrity-repairs">
                           {integrita.orphanPayments.slice(0, 8).map((orphan) => (
                             <div key={orphan.paymentId || orphan.invoiceRef} className="integrity-repair-row">
                               <span className="app-kpi-hint">
-                                {money(orphan.castka, "CZK")} linked to a deleted invoice
+                                {money(orphan.castka, orphan.currency)} linked to a deleted invoice
                               </span>
                               <button
                                 type="button"
@@ -1208,7 +1215,7 @@ function InsightsForUser({ userId }) {
                       <div className="app-list-main">
                         <span className="app-label">Overpaid invoices</span>
                         <span className="app-kpi-hint">
-                          {integrita.overpaid.map((o) => (o.cislo || o.invoiceId) + " +" + money(o.excess, "CZK")).join(", ")}
+                          {integrita.overpaid.map((o) => (o.cislo || o.invoiceId) + " +" + money(o.excess, o.currency)).join(", ")}
                         </span>
                       </div>
                     </div>
