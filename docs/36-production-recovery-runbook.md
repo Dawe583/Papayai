@@ -169,6 +169,10 @@ napric org). Uzivatel zalozil novy Supabase ucet a backend se komplet premigrova
   `edge_functions_write` pro projekt `joibquoxyefqvhfiywem`. Stav k tomuto datu:
   stary token byl revokovany, run 49149548519 skoncil `Invalid access token`
   jeste pred uploadem - zadna funkce se neprepsala.
+- Token musi patrit uctu, ktery projekt vlastni (`dsak5@email.cz`, org
+  "David's Projects"). Interaktivni CLI zustava prihlasene na stary ucet,
+  proto `projects list` cil neukaze a deploy s `--remote` skonci 403;
+  samotny scope to nevysvetli. Prime MCP token je expirovany (401).
 - Lokalni CLI vidi jen projekt, na ktery je navazany jeho profil; produkční
   projekt se z nej nespravuje. Deploy proto patri do CI, ne do rucniho skriptu.
 
