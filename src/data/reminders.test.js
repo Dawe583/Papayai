@@ -404,3 +404,17 @@ test("buildDigestEmail: partial payment uses remaining, not gross", () => {
   assert.doesNotMatch(mail.body, /100\.00 EUR/);
   assert.match(mail.body, /Total outstanding: 60\.00 EUR/);
 });
+
+test("buildReminderEmail: partial payment uses remaining", () => {
+  const eur = { ...OVERDUE, castka: 100, remaining: 60, data: { ...(OVERDUE.data || {}), mena: "EUR" } };
+  const mail = buildReminderEmail(eur, { clientName: "Klient A", issuerName: "David", today: "2026-11-28" });
+  assert.match(mail.body, /60\.00 EUR/);
+  assert.doesNotMatch(mail.body, /100\.00 EUR/);
+});
+
+test("buildEscalatedReminderEmail: partial payment uses remaining", () => {
+  const eur = { ...OVERDUE, castka: 100, remaining: 60, data: { ...(OVERDUE.data || {}), mena: "EUR" } };
+  const mail = buildEscalatedReminderEmail(eur, { clientName: "Klient A", issuerName: "David", today: "2026-11-28", level: 2 });
+  assert.match(mail.body, /60\.00 EUR/);
+  assert.doesNotMatch(mail.body, /100\.00 EUR/);
+});

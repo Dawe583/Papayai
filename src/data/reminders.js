@@ -47,7 +47,8 @@ export function buildReminderEmail(invoice, { clientName, issuerName, today, sha
   const client = text(clientName) || "there";
   const issuer = text(issuerName) || "";
   const overdue = daysOverdue(invoice, today);
-  const amount = fmtAmount(invoice.castka, (invoice.data && invoice.data.mena) || invoice.mena);
+  const remaining = invoice.remaining !== undefined && invoice.remaining !== null ? invoice.remaining : invoice.castka;
+  const amount = fmtAmount(remaining, (invoice.data && invoice.data.mena) || invoice.mena);
   const due = text(invoice.splatnost).slice(0, 10);
   const subject = "Reminder: invoice " + cislo + (overdue > 0 ? " overdue" : "");
   const lines = [
@@ -342,7 +343,8 @@ export function buildEscalatedReminderEmail(invoice, { clientName, issuerName, t
   const client = text(clientName) || "there";
   const issuer = text(issuerName) || "";
   const overdue = daysOverdue(invoice, today);
-  const amount = fmtAmount(invoice.castka, (invoice.data && invoice.data.mena) || invoice.mena);
+  const remaining = invoice.remaining !== undefined && invoice.remaining !== null ? invoice.remaining : invoice.castka;
+  const amount = fmtAmount(remaining, (invoice.data && invoice.data.mena) || invoice.mena);
   const due = text(invoice.splatnost).slice(0, 10);
   const linkLines = text(shareLink) ? ["", "View or download the invoice online: " + text(shareLink)] : [];
   /* Urok z prodleni (cz OZ: repo CNB + 8 pb pro B2B) - orientacni castka

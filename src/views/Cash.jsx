@@ -783,6 +783,20 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     [collectionsQueue]
   );
   const overdueGroups = useMemo(() => groupQueueByClient(overdueQueueRows), [overdueQueueRows]);
+  const remainingById = useMemo(
+    () => new Map(collectionsQueue.items.map((item) => [String(item.invoice && item.invoice.id), Number(item.remaining)])),
+    [collectionsQueue]
+  );
+  const pendingEscalationRows = useMemo(
+    () =>
+      pendingEscalationList
+        .map((item) => ({
+          ...item,
+          remaining: remainingById.get(String(item.invoice && item.invoice.id)),
+        }))
+        .filter((item) => item.remaining !== undefined && item.remaining > 0),
+    [pendingEscalationList, remainingById]
+  );
   const mesic = dnes.slice(0, 7);
 
   const jmenoZakazky = (id) => {
@@ -1312,19 +1326,20 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
      aktivity do CRM timeline - tim se eskalacni cooldown automaticky
      resetuje a banner po odeslani zhasne. */
   const pripravitEskalace = async () => {
-    if (!pendingEscalationList.length) return;
+    if (!pendingEscalationRows.length) return;
     const profile = readCompanyProfile(undefined, userId);
     const issuerName = profile && (profile.ownerName || profile.companyName);
     let sent = 0;
     let skipped = 0;
-    for (const item of pendingEscalationList) {
+    for (const item of pendingEscalationRows) {
       const client = item.clientId ? clients.find((c) => c && c.id === item.clientId) : null;
       const email = client ? resolveClientEmail(client, contacts) : null;
       if (!email) {
         skipped += 1;
         continue;
       }
-      const href = escalatedReminderMailto(item.invoice, {
+      const draftInvoice = { ...item.invoice, remaining: item.remaining };
+      const href = escalatedReminderMailto(draftInvoice, {
         clientEmail: email,
         clientName: client ? client.jmeno || client.name : "",
         issuerName,
@@ -2419,16 +2434,16 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
           </div>
         )}
 
-        {!escalationDismissed && pendingEscalationList.length > 0 ? (
+        {!escalationDismissed && pendingEscalationRows.length > 0 ? (
           <div className="recurring-queue" data-testid="escalation-queue">
             <div className="recurring-queue__head">
               <p className="app-kpi-hint recurring-queue__hint">
-                {pendingEscalationList.length} invoice{pendingEscalationList.length === 1 ? "" : "s"} need
+                {pendingEscalationRows.length} invoice{pendingEscalationRows.length === 1 ? "" : "s"} need
                 {" "}escalation follow-up{" - "}prepare reminders?
               </p>
               <div className="record-head__tools">
                 <Button size="small" variant="contained" onClick={pripravitEskalace}>
-                  Prepare reminders ({pendingEscalationList.length})
+                  Prepare reminders ({pendingEscalationRows.length})
                 </Button>
                 <Button size="small" variant="text" onClick={() => setEscalationDismissed(true)}>
                   Dismiss
@@ -2436,7 +2451,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
               </div>
             </div>
             <div className="app-list">
-              {pendingEscalationList.map((item) => (
+              {pendingEscalationRows.map((item) => (
                 <div className="app-list-item record-item" key={"esc:" + item.invoice.id}>
                   <div className="record-row record-row--embedded recurring-queue__row">
                     <span className="app-list-main record-row__grid record-row__grid--invoice">
@@ -2448,7 +2463,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                         </span>
                       </span>
                       <span className="app-list-value record-row__price record-row__end">
-                        {money(item.invoice.castka, (item.invoice.data && item.invoice.data.mena) || "CZK")}
+                        {money(item.remaining, (item.invoice.data && item.invoice.data.mena) || "CZK")}
                       </span>
                     </span>
                   </div>
@@ -2565,7 +2580,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                   >
                     Duplicate
                   </button>
-                  {isReminderCandidate(f, dnes) ? (
+                  {isReminderCandidate(f, dnes) && (remainingById.get(String(f.id)) || 0) > 0 ? (
                     <button
                       type="button"
                       className="record-action"

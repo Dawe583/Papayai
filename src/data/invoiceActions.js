@@ -15,6 +15,7 @@ import {
   reminderEscalationLevel,
   resolveClientEmail,
 } from "./reminders.js";
+import { buildCollectionsQueue } from "./collections.js";
 
 function castkaZaznamu(rad) {
   if (!rad || typeof rad !== "object") return null;
@@ -187,6 +188,13 @@ export function createInvoiceActions({
       tell("Client has no email in contact details.", "error");
       return;
     }
+    const queue = buildCollectionsQueue(invoices, payments, liveClients, liveActivities, localDate(), liveContacts);
+    const row = queue.items.find((item) => item.invoice && String(item.invoice.id) === String(invoice.id));
+    const remaining = row ? Number(row.remaining) : 0;
+    if (!(remaining > 0)) {
+      tell("Invoice is fully covered by payments or credits.", "info");
+      return;
+    }
     const profile = readCompanyProfile(undefined, userId);
     const issuerName = profile && (profile.ownerName || profile.companyName);
     const shareLink = await resolveShareLink(invoice, profile);
@@ -195,7 +203,8 @@ export function createInvoiceActions({
        cislo upominky a ton, at uzivatel vi co posila. */
     const dnes = localDate();
     const esc = reminderEscalationLevel(invoice, liveActivities, { today: dnes });
-    const href = escalatedReminderMailto(invoice, {
+    const draftInvoice = { ...invoice, remaining };
+    const href = escalatedReminderMailto(draftInvoice, {
       clientEmail: email,
       clientName: client ? client.jmeno || client.name : "",
       issuerName,
