@@ -1656,8 +1656,9 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       if (paidInFlightSet.has(String(f.id))) continue;
       paidInFlightSet.add(String(f.id));
       updateRecord("invoices", f.id, { stav: "paid", zaplaceno: dnesni });
-      if (!maPropojenouPlatbu(f) && castka(f) > 0) {
-        zaznamenatPlatbuZFaktury(f.id, invoicePaymentFields(f, dnesni));
+      const paymentFields = invoicePaymentFields(f, dnesni);
+      if (!maPropojenouPlatbu(f) && paymentFields.castka > 0) {
+        zaznamenatPlatbuZFaktury(f.id, paymentFields);
       }
       oznaceno += 1;
       patches[String(f.id)] = { stav: "paid", zaplaceno: dnesni };

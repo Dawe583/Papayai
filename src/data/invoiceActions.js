@@ -20,10 +20,11 @@ import { normalizeInvoiceCurrency } from "./invoiceCurrency.js";
 
 function castkaZaznamu(rad) {
   if (!rad || typeof rad !== "object") return null;
+  const canonical = rad.castka;
   const rawValue =
-    rad.amount !== undefined && rad.amount !== null && rad.amount !== ""
-      ? rad.amount
-      : rad.castka;
+    canonical !== undefined && canonical !== null && canonical !== ""
+      ? canonical
+      : rad.amount;
   const raw = Number(rawValue);
   return Number.isFinite(raw) ? raw : null;
 }

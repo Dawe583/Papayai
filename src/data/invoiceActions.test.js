@@ -40,3 +40,11 @@ test("invoicePaymentFields: empty castka falls back to amount, signed stays sign
   );
   assert.equal(credit.castka, -100);
 });
+
+test("invoicePaymentFields: canonical castka wins over conflicting amount", () => {
+  const conflicting = invoicePaymentFields(
+    { cislo: "CN-2", castka: -100, amount: 100, data: { mena: "CZK" } },
+    "2026-12-15"
+  );
+  assert.equal(conflicting.castka, -100);
+});
