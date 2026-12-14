@@ -909,8 +909,8 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
      a jak vypada schedule - freelancer planuje cashflow dopredu. */
   const subsForecast = useMemo(() => recurringExpenseForecast(subscriptions), [subscriptions]);
   /* W17: detekce recurring vydaju z plateb, filtr dismissnutych navrhu.
-     Klic identity navrhu: popis + zaokrouhlena castka. */
-  const recurringKlic = (d) => d.description + "|" + Math.round(d.amount);
+     Klic identity navrhu: popis + zaokrouhlena castka + mena. */
+  const recurringKlic = (d) => d.description + "|" + Math.round(d.amount) + "|" + (d.currency || "CZK");
   const recurringNavrhy = useMemo(
     () => detectRecurringExpenses(payments, subscriptions).filter((d) => !recurringDismissed.has(recurringKlic(d))),
     [payments, subscriptions, recurringDismissed]

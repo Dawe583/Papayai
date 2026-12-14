@@ -73,3 +73,16 @@ test("stejny popis v ruznych menach tvori samostatne navrhy", () => {
   assert.deepEqual(navrhy.map((n) => n.currency).sort(), ["CZK", "EUR"]);
   assert.ok(navrhy.every((n) => n.amount === 20));
 });
+
+test("existujici subscription suppress jen stejnou menu", () => {
+  const platby = [
+    { id: "e1", castka: -20, zaplaceno: "2026-09-01", mena: "EUR", data: { popis: "Adobe", typ: "expense", mena: "EUR" } },
+    { id: "e2", castka: -20, zaplaceno: "2026-10-01", mena: "EUR", data: { popis: "Adobe", typ: "expense", mena: "EUR" } },
+    { id: "c1", castka: -20, zaplaceno: "2026-09-01", mena: "CZK", data: { popis: "Adobe", typ: "expense", mena: "CZK" } },
+    { id: "c2", castka: -20, zaplaceno: "2026-10-01", mena: "CZK", data: { popis: "Adobe", typ: "expense", mena: "CZK" } },
+  ];
+  const subs = [{ nazev: "Adobe", mena: "CZK", dalsi: "2026-12-01" }];
+  const navrhy = detectRecurringExpenses(platby, subs);
+  assert.equal(navrhy.length, 1);
+  assert.equal(navrhy[0].currency, "EUR");
+});

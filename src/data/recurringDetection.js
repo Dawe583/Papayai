@@ -48,7 +48,9 @@ export function detectRecurringExpenses(payments, existingSubscriptions, options
   const tolerance = Number.isFinite(options.amountTolerance) ? options.amountTolerance : 0.1;
   const list = Array.isArray(payments) ? payments : [];
   const subs = Array.isArray(existingSubscriptions) ? existingSubscriptions : [];
-  const subNazvy = new Set(subs.filter((s) => s && !s.smazano).map(normalizedSubNazev));
+  const subKlic = (s) =>
+    normalizedSubNazev(s) + "\u0000" + String((s.data && s.data.mena) || s.mena || "CZK").toUpperCase();
+  const subNazvy = new Set(subs.filter((s) => s && !s.smazano).map(subKlic));
 
   const skupiny = new Map();
   for (const p of list) {
@@ -67,8 +69,8 @@ export function detectRecurringExpenses(payments, existingSubscriptions, options
 
   const navrhy = [];
   for (const { popis, mena, records: zaznamy } of skupiny.values()) {
-    /* dedupe: existujici subscription se stejnym nazvem se nenabizi */
-    if (subNazvy.has(popis)) continue;
+    /* dedupe: existujici subscription se stejnym nazvem a menou se nenabizi */
+    if (subNazvy.has(popis + "\u0000" + mena)) continue;
     const mesice = new Set(zaznamy.map((z) => mesicKlice(z.datum)));
     if (mesice.size < 2) continue;
 
