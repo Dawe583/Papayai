@@ -930,11 +930,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   /* Predvyplneny formular nove subscription z detekce: dalsi platba mesic
      po poslednim videnem vydaji. */
   const pridatZdetekce = (d) => {
-    const base = d.lastSeen || dnes;
-    const dt = new Date(base + "T00:00:00");
-    if (d.frequency === "yearly") dt.setFullYear(dt.getFullYear() + 1);
-    else dt.setMonth(dt.getMonth() + 1);
-    const dalsi = dt.toISOString().slice(0, 10);
+    const dalsi = advanceSubscriptionDate(d.lastSeen || dnes, d.frequency);
     const nazev = d.description.replace(/\b\w/g, (c) => c.toUpperCase());
     setSubscriptionForm({
       subscription: null,
