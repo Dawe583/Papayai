@@ -59,7 +59,7 @@ import CashForecastPanel from "../components/CashForecastPanel";
 import CollectionsQueue from "../components/CollectionsQueue";
 import { resolveNextInvoiceNumber, parseInvoiceNumberSeries } from "../data/invoiceNumbering";
 import {
-  invoiceAging, buildCreditNote, partialCreditNote, invoiceEffectiveAmount, applyDepositDeduction, recurringExpenseForecast, cashFlowStressTest, expenseDuplicates, duplicateInvoice } from "../data/finance";
+  buildCreditNote, partialCreditNote, invoiceEffectiveAmount, applyDepositDeduction, recurringExpenseForecast, cashFlowStressTest, expenseDuplicates, duplicateInvoice } from "../data/finance";
 import { recurringInvoiceQueue, buildRecurringInvoice, processRecurringQueue, autoIssueDueInvoices } from "../data/recurringInvoices";
 import { detectRecurringExpenses } from "../data/recurringDetection";
 import { jobAutoAdvancePatch } from "../data/kanban";
@@ -760,11 +760,6 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
 
   const payments = useMemo(() => seznam(data && data.payments).filter(jeZivy), [data]);
   const invoices = useMemo(() => seznam(data && data.invoices).filter(jeZivy), [data]);
-  /* Aging nezaplacenych faktur pro overdue akce - Remind all button a KPI. */
-  const fakturyAging = useMemo(
-    () => invoiceAging(invoices, undefined, payments),
-    [invoices, payments]
-  );
   const activities = useMemo(() => seznam(data && data.activities).filter(jeZivy), [data]);
   /* Automation eskalace: faktury 14+/30+ dni overdue ktere potrebuji novy
      reminder - freelancer prokrastinuje vymahani, banner nabidne batch. */
@@ -779,6 +774,15 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
   const contracts = useMemo(() => seznam(data && data.contracts), [data]);
 
   const dnes = localDate();
+  const collectionsQueue = useMemo(
+    () => buildCollectionsQueue(invoices, payments, clients, activities, dnes, contacts),
+    [invoices, payments, clients, activities, dnes, contacts]
+  );
+  const overdueQueueRows = useMemo(
+    () => collectionsQueue.overdue.filter((item) => item.clientId !== null && item.clientId !== undefined),
+    [collectionsQueue]
+  );
+  const overdueGroups = useMemo(() => groupQueueByClient(overdueQueueRows), [overdueQueueRows]);
   const mesic = dnes.slice(0, 7);
 
   const jmenoZakazky = (id) => {
@@ -1254,11 +1258,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
      N mailto oken. Klient dostane prehled s celkovou castkou - profesnejsi
      a vyssi sance na zaplaceni. Otevira mailto postupne za sebou. */
   const upozornitVsechnyOverdue = async () => {
-    const collectionsQueue = buildCollectionsQueue(invoices, payments, clients, activities, dnes, contacts);
-    const overdueRows = collectionsQueue.items.filter(
-      (item) => item.status === "overdue" && item.clientId !== null && item.clientId !== undefined
-    );
-    const groups = groupQueueByClient(overdueRows);
+    const groups = overdueGroups;
     if (!groups.length) {
       notify("No overdue invoices with linked clients.", "error");
       return;
@@ -2361,14 +2361,14 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
               value={invoiceFilter}
               onChange={setInvoiceFilter}
             />
-            {fakturyAging.overdueCount > 0 ? (
+            {overdueQueueRows.length > 0 ? (
               <button
                 type="button"
                 className="record-action"
                 onClick={upozornitVsechnyOverdue}
                 aria-label="Send reminder digests for all overdue invoices"
               >
-                Remind all overdue ({fakturyAging.overdueCount})
+                Remind all overdue ({overdueQueueRows.length})
               </button>
             ) : null}
           </div>
