@@ -47,7 +47,7 @@ export function buildReminderEmail(invoice, { clientName, issuerName, today, sha
   const client = text(clientName) || "there";
   const issuer = text(issuerName) || "";
   const overdue = daysOverdue(invoice, today);
-  const amount = fmtCzk(invoice.castka);
+  const amount = fmtAmount(invoice.castka, (invoice.data && invoice.data.mena) || invoice.mena);
   const due = text(invoice.splatnost).slice(0, 10);
   const subject = "Reminder: invoice " + cislo + (overdue > 0 ? " overdue" : "");
   const lines = [
@@ -204,14 +204,17 @@ export function groupOverdueByClient(invoices = [], today) {
   for (const inv of invoices || []) {
     if (!isReminderCandidate(inv, today)) continue;
     const klient = text(inv.klient) || "";
-    if (!groups.has(klient)) groups.set(klient, { klient, invoices: [], totalCzk: 0 });
+    if (!groups.has(klient)) groups.set(klient, { klient, invoices: [], totalCzk: 0, byCurrency: {} });
     const g = groups.get(klient);
     g.invoices.push(inv);
     g.totalCzk += Math.abs(Number(inv.castka) || 0);
+    const currency = String((inv.data && inv.data.mena) || inv.mena || "CZK").toUpperCase();
+    g.byCurrency[currency] = (g.byCurrency[currency] || 0) + Math.abs(Number(inv.castka) || 0);
   }
   for (const g of groups.values()) {
     g.invoices.sort((a, b) => text(a.splatnost).localeCompare(text(b.splatnost)));
     g.totalCzk = Math.round(g.totalCzk * 100) / 100;
+    for (const cur of Object.keys(g.byCurrency)) g.byCurrency[cur] = Math.round(g.byCurrency[cur] * 100) / 100;
   }
   return [...groups.values()].sort((a, b) => b.totalCzk - a.totalCzk);
 }
@@ -230,7 +233,7 @@ export function buildDigestEmail(group, today) {
   ];
   for (const inv of group.invoices) {
     const cislo = text(inv.cislo) || "(no number)";
-    const amount = fmtCzk(inv.castka);
+    const amount = fmtAmount(inv.castka, (inv.data && inv.data.mena) || inv.mena);
     const due = text(inv.splatnost).slice(0, 10);
     const overdue = daysOverdue(inv, today);
     lines.push(
@@ -241,7 +244,10 @@ export function buildDigestEmail(group, today) {
     );
   }
   lines.push("");
-  if (group.totalCzk) lines.push("Total outstanding: " + fmtCzk(group.totalCzk) + ".");
+  const totals = group.byCurrency && Object.keys(group.byCurrency).length > 0
+    ? Object.entries(group.byCurrency).map(([cur, total]) => fmtAmount(total, cur)).join(" + ")
+    : group.totalCzk ? fmtAmount(group.totalCzk, "CZK") : "";
+  if (totals) lines.push("Total outstanding: " + totals + ".");
   lines.push("");
   lines.push("If you have already sent the payment, please disregard this message.");
   lines.push("");
@@ -329,7 +335,7 @@ export function buildEscalatedReminderEmail(invoice, { clientName, issuerName, t
   const client = text(clientName) || "there";
   const issuer = text(issuerName) || "";
   const overdue = daysOverdue(invoice, today);
-  const amount = fmtCzk(invoice.castka);
+  const amount = fmtAmount(invoice.castka, (invoice.data && invoice.data.mena) || invoice.mena);
   const due = text(invoice.splatnost).slice(0, 10);
   const linkLines = text(shareLink) ? ["", "View or download the invoice online: " + text(shareLink)] : [];
   /* Urok z prodleni (cz OZ: repo CNB + 8 pb pro B2B) - orientacni castka

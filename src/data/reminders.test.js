@@ -356,3 +356,40 @@ test("reminderEscalationLevel: druha upominka po zapsane prvni eskaluje", () => 
   const esc = reminderEscalationLevel(inv, [first], { today: "2026-12-02" });
   assert.equal(esc.remindersSent, 1);
 });
+
+test("buildReminderEmail: EUR faktura ma EUR castku", () => {
+  const eur = { ...OVERDUE, castka: 100, data: { ...(OVERDUE.data || {}), mena: "EUR" } };
+  const mail = buildReminderEmail(eur, { clientName: "Klient A", issuerName: "David", today: "2026-11-28" });
+  assert.match(mail.body, /100\.00 EUR/);
+  assert.doesNotMatch(mail.body, /100\.00 CZK/);
+});
+
+test("buildEscalatedReminderEmail: EUR faktura ma EUR castku", () => {
+  const eur = { ...OVERDUE, castka: 100, data: { ...(OVERDUE.data || {}), mena: "EUR" } };
+  const mail = buildEscalatedReminderEmail(eur, { clientName: "Klient A", issuerName: "David", today: "2026-11-28", level: 2 });
+  assert.match(mail.body, /100\.00 EUR/);
+});
+
+test("buildDigestEmail: per-currency totals", () => {
+  const mail = buildDigestEmail({
+    clientName: "Firma ABC",
+    issuerName: "Jan",
+    invoices: [
+      { cislo: "EUR-1", castka: 100, splatnost: "2026-11-01", data: { mena: "EUR" } },
+      { cislo: "CZK-1", castka: 5000, splatnost: "2026-11-10", data: { mena: "CZK" } },
+    ],
+    byCurrency: { EUR: 100, CZK: 5000 },
+  }, "2026-12-01");
+  assert.match(mail.body, /100\.00 EUR/);
+  assert.match(mail.body, /5 000\.00 CZK/);
+  assert.match(mail.body, /Total outstanding: 100\.00 EUR \+ 5 000\.00 CZK/);
+});
+
+test("groupOverdueByClient: per-currency totals", () => {
+  const groups = groupOverdueByClient([
+    { id: "e", klient: "c1", cislo: "E", castka: 100, splatnost: "2026-11-01", data: { mena: "EUR" } },
+    { id: "c", klient: "c1", cislo: "C", castka: 5000, splatnost: "2026-11-02", data: { mena: "CZK" } },
+  ], "2026-12-01");
+  const g = groups.find((x) => x.klient === "c1");
+  assert.deepEqual(g.byCurrency, { EUR: 100, CZK: 5000 });
+});
