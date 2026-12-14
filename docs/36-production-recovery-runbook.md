@@ -158,6 +158,10 @@ napric org). Uzivatel zalozil novy Supabase ucet a backend se komplet premigrova
   jinak zapisoval radky bez workspace. Po nasazeni: ulozit Fio token
   v Settings a obnovit cron pres
   `select public.fio_schedule('https://joibquoxyefqvhfiywem.supabase.co');`.
+- Fio vazba je atomicka: prvni ulozeni vyzaduje token i workspace, zmena
+  workspace vyzaduje token ve stejnem volani a smi ji provest jen vlastnik
+  jiz svazaneho workspace. Overeno rollback testem se dvema vlastniky:
+  druhy vlastnik nemuze zmenit vazbu, cist status ani spustit import.
 - Vyžaduje repository secret `SUPABASE_ACCESS_TOKEN` s opravnenim
   `edge_functions_write` pro projekt `joibquoxyefqvhfiywem`. Stav k tomuto datu:
   stary token byl revokovany, run 49149548519 skoncil `Invalid access token`
