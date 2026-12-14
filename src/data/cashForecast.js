@@ -157,8 +157,10 @@ export function buildCashForecast({
     const predicted = pattern ? predictedPaymentDate(invoice, pattern) : null;
     const effective = dateOnly(predicted) || date;
     if (effective < asOfDate) continue;
+    /* Horizont ridi effective: predikovany prijem muze byt uvnitr i kdyz
+       syrova splatnost je za hranici. Bez predikce je effective = splatnost,
+       takze stejne pravidlo plati i pro faktury bez historie. */
     if (effective >= horizonEnd) continue;
-    if (date >= horizonEnd) continue;
     const amount = amountOrNull(invoice.castka);
     const currency = currencyOrNull(invoice.mena || (invoice.data && invoice.data.mena) || "CZK");
     if (amount === null || amount === 0) {
