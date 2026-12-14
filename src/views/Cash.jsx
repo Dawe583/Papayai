@@ -2438,7 +2438,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
                         </span>
                       </span>
                       <span className="app-list-value record-row__price record-row__end">
-                        {money(item.invoice.castka, "CZK")}
+                        {money(item.invoice.castka, (item.invoice.data && item.invoice.data.mena) || "CZK")}
                       </span>
                     </span>
                   </div>
