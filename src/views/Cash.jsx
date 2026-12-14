@@ -76,7 +76,7 @@ import { buildCollectionsQueue, groupQueueByClient } from "../data/collections";
 import { latePaymentInterest } from "../data/lateFees";
 import { buildShareSnapshot, buildShareLink, pickActiveShare } from "../data/invoiceShares";
 import { activityFields } from "../data/records";
-import { createInvoiceActions } from "../data/invoiceActions";
+import { createInvoiceActions, invoicePaymentFields } from "../data/invoiceActions";
 import AccountantPackageModal from "../components/AccountantPackageModal";
 
 const PAYMENT_FILTERS = ["All", "Income", "Expenses"];
@@ -1657,13 +1657,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
       paidInFlightSet.add(String(f.id));
       updateRecord("invoices", f.id, { stav: "paid", zaplaceno: dnesni });
       if (!maPropojenouPlatbu(f) && castka(f) > 0) {
-        zaznamenatPlatbuZFaktury(f.id, {
-          cislo: f.cislo || "",
-          popis: (f.data && f.data.popis) || f.popis || "",
-          castka: castka(f),
-          zaplaceno: dnesni,
-          zakazka: f.zakazka || "",
-        });
+        zaznamenatPlatbuZFaktury(f.id, invoicePaymentFields(f, dnesni));
       }
       oznaceno += 1;
       patches[String(f.id)] = { stav: "paid", zaplaceno: dnesni };

@@ -16,11 +16,38 @@ import {
   resolveClientEmail,
 } from "./reminders.js";
 import { buildCollectionsQueue } from "./collections.js";
+import { normalizeInvoiceCurrency } from "./invoiceCurrency.js";
 
 function castkaZaznamu(rad) {
   if (!rad || typeof rad !== "object") return null;
   const raw = Number(rad.castka ?? rad.amount);
   return Number.isFinite(raw) ? raw : null;
+}
+
+/* Spolecna projekce faktura -> platba pro single i batch Mark paid:
+   mena a zamceny FX musi jit do platby, jinak se EUR faktura zapise jako CZK. */
+export function invoicePaymentFields(invoice, zaplaceno) {
+  const data = invoice && invoice.data && typeof invoice.data === "object" ? invoice.data : {};
+  const mena = normalizeInvoiceCurrency(data.mena ?? invoice?.mena);
+  const fields = {
+    cislo: invoice?.cislo || "",
+    popis: data.popis || invoice?.popis || "",
+    castka: Math.abs(castkaZaznamu(invoice) ?? 0),
+    zaplaceno,
+    zakazka: invoice?.zakazka || "",
+    data: { mena },
+  };
+  if (mena !== "CZK") {
+    const kurzCzk = data.kurzCzk ?? invoice?.kurzCzk;
+    const kurzDatum = data.kurzDatum ?? invoice?.kurzDatum;
+    const kurzProDatum = data.kurzProDatum ?? invoice?.kurzProDatum;
+    const castkaCzk = data.castkaCzk ?? invoice?.castkaCzk;
+    if (kurzCzk != null) fields.data.kurzCzk = kurzCzk;
+    if (kurzDatum != null) fields.data.kurzDatum = kurzDatum;
+    if (kurzProDatum != null) fields.data.kurzProDatum = kurzProDatum;
+    if (castkaCzk != null) fields.data.castkaCzk = castkaCzk;
+  }
+  return fields;
 }
 
 /* Factory: deps se predavaji hodnotou z aktualniho renderu (useMemo v view),
@@ -161,13 +188,7 @@ export function createInvoiceActions({
        na prijem (review views low). Zaplatbu zapisujeme jen pro kladne castky. */
     const castkaNum = castkaZaznamu(invoice) ?? 0;
     if (!maPropojenouPlatbu(invoice) && castkaNum > 0) {
-      zaznamenatPlatbuZFaktury(invoice.id, {
-        cislo: invoice.cislo || "",
-        popis: (invoice.data && invoice.data.popis) || invoice.popis || "",
-        castka: castkaNum,
-        zaplaceno: dnesni,
-        zakazka: invoice.zakazka || "",
-      });
+      zaznamenatPlatbuZFaktury(invoice.id, invoicePaymentFields(invoice, dnesni));
     }
     posunoutZakazkyDoPaid({ [String(invoice.id)]: { stav: "paid", zaplaceno: dnesni } });
     /* QA copy fix: primarni feedback musi mluvit o entite, nad kterou

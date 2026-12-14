@@ -1,0 +1,29 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { invoicePaymentFields } from "./invoiceActions.js";
+
+test("invoicePaymentFields: EUR invoice carries currency and locked FX", () => {
+  const fields = invoicePaymentFields(
+    {
+      cislo: "EUR-1",
+      castka: 100,
+      mena: "EUR",
+      data: { mena: "EUR", kurzCzk: 25, kurzDatum: "2026-12-01", kurzProDatum: "2026-12-01", castkaCzk: 2500 },
+    },
+    "2026-12-15"
+  );
+  assert.equal(fields.castka, 100);
+  assert.equal(fields.zaplaceno, "2026-12-15");
+  assert.equal(fields.data.mena, "EUR");
+  assert.equal(fields.data.kurzCzk, 25);
+  assert.equal(fields.data.kurzDatum, "2026-12-01");
+});
+
+test("invoicePaymentFields: CZK invoice keeps CZK without FX", () => {
+  const fields = invoicePaymentFields(
+    { cislo: "CZK-1", castka: 5000, mena: "CZK", data: { mena: "CZK" } },
+    "2026-12-15"
+  );
+  assert.equal(fields.data.mena, "CZK");
+  assert.equal(fields.data.kurzCzk, undefined);
+});
