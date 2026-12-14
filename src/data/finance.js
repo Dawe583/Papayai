@@ -2,7 +2,7 @@
    Ciste funkce nad realnymi poli ze store.data, zadna vymyslena cisla.
    Komentare cesky bez diakritiky, pouze ASCII znaky. */
 
-import { localDate } from "./records.js";
+import { advanceSubscriptionDate, localDate } from "./records.js";
 import { amountInCzk, normalizeInvoiceCurrency, isCreditNote, creditNotesTotalFor, paymentAmountCzk } from "./invoiceCurrency.js";
 import { linkedToInvoice, invoiceRemainingInOwnCurrency } from "./bankReconciliation.js";
 
@@ -889,13 +889,16 @@ export function recurringExpenseForecast(subscriptions = [], { months = 12, toda
 
     /* Schedule jednotlivych splatek v horizontu: iterujeme dalsi datum
        dokud neprekroci konec horizontu. */
-    let nextDate = text(sub.dalsi);
-    if (!/^\d{4}-\d{2}-\d{2}/.test(nextDate)) continue;
-    nextDate = nextDate.slice(0, 10);
+    const anchor = text(sub.dalsi).slice(0, 10);
+    if (!parseUtcDate(anchor)) continue;
     const endDate = new Date(startDay + "T00:00:00Z");
     endDate.setUTCMonth(endDate.getUTCMonth() + horizon);
     const endIso = endDate.toISOString().slice(0, 10);
+    /* Kazda splatka se pocita z puvodniho anchoru s poctem period, ne
+       z predchoziho data: 31. 1. -> 28. 2. -> 31. 3. bez driftu. */
+    let periods = 0;
     let guard = 0;
+    let nextDate = anchor;
     while (nextDate <= endIso && guard < 40) {
       guard += 1;
       if (nextDate >= startDay) {
@@ -906,12 +909,8 @@ export function recurringExpenseForecast(subscriptions = [], { months = 12, toda
           date: nextDate,
         });
       }
-      const step = new Date(nextDate + "T00:00:00Z");
-      if (cyklus === "yearly") step.setUTCFullYear(step.getUTCFullYear() + 1);
-      else step.setUTCMonth(step.getUTCMonth() + 1);
-      const stepped = step.toISOString().slice(0, 10);
-      if (stepped === nextDate) break;
-      nextDate = stepped;
+      periods += 1;
+      nextDate = advanceSubscriptionDate(anchor, cyklus, periods);
     }
   }
   upcoming.sort((a, b) => a.date.localeCompare(b.date));

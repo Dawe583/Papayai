@@ -582,6 +582,15 @@ test("recurringExpenseForecast: mesicni burn na 12 mesicu dopredu vcetne yearly"
   assert.equal(fc.yearTotal > 6000, true);
 });
 
+test("recurringExpenseForecast: 31. ledna se klampuje bez driftu", () => {
+  const subs = [
+    { id: "s1", nazev: "VPS", castka: 100, dalsi: "2026-01-31", data: { cyklus: "monthly" } },
+  ];
+  const fc = recurringExpenseForecast(subs, { months: 3, today: "2026-01-01" });
+  const dates = fc.upcoming.filter((u) => u.subscriptionId === "s1").map((u) => u.date);
+  assert.deepEqual(dates.slice(0, 3), ["2026-01-31", "2026-02-28", "2026-03-31"]);
+});
+
 
 test("agingReportRows: per-invoice rows pro CSV export uctarne", () => {
   const rows = agingReportRows([
