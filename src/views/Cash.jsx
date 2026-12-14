@@ -1643,15 +1643,23 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     if (!invoice || invoice.id == null) return null;
     const linked = payments.filter((p) => p && !p.smazano && p.data && p.data.faktura != null && String(p.data.faktura) === String(invoice.id));
     if (linked.length === 0) return null;
+    const supported = new Set(["CZK", "EUR", "USD"]);
     const byCurrency = {};
+    let incomplete = false;
     for (const p of linked) {
-      const cur = (p.data && p.data.mena) || p.mena || "";
+      const rawCur = (p.data && p.data.mena) || p.mena;
+      const cur = rawCur ? String(rawCur).trim().toUpperCase() : "CZK";
+      if (!supported.has(cur)) {
+        incomplete = true;
+        continue;
+      }
       const amount = Math.abs(Number(p.castka) || 0);
-      if (!cur) continue;
       byCurrency[cur] = (byCurrency[cur] || 0) + amount;
     }
-    const total = Object.entries(byCurrency).map(([cur, sum]) => money(sum, cur)).join(" + ");
-    return { count: linked.length, total: total || null };
+    const total = incomplete
+      ? null
+      : Object.entries(byCurrency).map(([cur, sum]) => money(sum, cur)).join(" + ") || null;
+    return { count: linked.length, total };
   };
   const oznacitVybraneZaplaceno = () => {
     const dnesni = localDate();
