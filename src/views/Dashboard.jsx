@@ -2,6 +2,7 @@
    6-Month SVG Cash Flow, Focus/Strain/Runway krouzky, urgentni terminy a Privacy Mode.
    UI anglicky, komentare cesky bez diakritiky, zadna zelena barva, pouze ASCII. */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { linkedToInvoice } from "../data/bankReconciliation.js";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -472,21 +473,8 @@ function DashboardForUser({ onNavigate, onOpenSpotlight, userId }) {
   /* "Zaplaceno tento mesic" = platby + zaplacene faktury BEZ navazane platby.
      Faktura oznacena za zaplacenou typicky vytvari payment zaznam se stejnou
      castkou i datem - secist oboje znamena dvojite zapocitani (issue #58). */
-  const fakturySPlatbou = new Set();
-  for (const p of payments) {
-    if (p && p.data && p.data.faktura) fakturySPlatbou.add("id:" + String(p.data.faktura));
-    if (p && p.cislo) fakturySPlatbou.add("cislo:" + String(p.cislo));
-    /* Bankovni import linkuje platbu pres importReference=cislo faktury
-       (bankReconciliation.js), bez nej by se dvojpoctla i tato vetev. */
-    if (p && p.data && p.data.importReference) {
-      fakturySPlatbou.add("cislo:" + String(p.data.importReference));
-    }
-  }
   const fakturyBezPlatby = invoices.filter(
-    (inv) =>
-      inv &&
-      !fakturySPlatbou.has("id:" + String(inv.id || "")) &&
-      !(inv.cislo && fakturySPlatbou.has("cislo:" + String(inv.cislo)))
+    (inv) => inv && !payments.some((p) => linkedToInvoice(inv)(p))
   );
   const platby = payments.concat(fakturyBezPlatby);
   const zaplacenoMesic = mesicniSoucet(platby, "zaplaceno");

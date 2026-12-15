@@ -468,3 +468,13 @@ test("linkedToInvoice: noInvoiceLink beats importReference", () => {
   assert.equal(matches({ data: { importReference: "CZK-1" } }), true);
   assert.equal(matches({ data: { importReference: "CZK-1", noInvoiceLink: true } }), false);
 });
+
+test("linkedToInvoice: explicit link beats stale importReference", () => {
+  const inv1 = { id: "i1", cislo: "CZK-1" };
+  const inv2 = { id: "i2", cislo: "CZK-2" };
+  const match1 = linkedToInvoice(inv1);
+  const match2 = linkedToInvoice(inv2);
+  const stale = { data: { faktura: "i2", importReference: "CZK-1" } };
+  assert.equal(match1(stale), false);
+  assert.equal(match2(stale), true);
+});
