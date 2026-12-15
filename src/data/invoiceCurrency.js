@@ -9,7 +9,7 @@ export function paymentAmountCzk(payment) {
   return amount === null ? null : Math.abs(amount);
 }
 
-const SUPPORTED_CURRENCIES = new Set(["CZK", "EUR", "USD"]);
+export const SUPPORTED_CURRENCIES = new Set(["CZK", "EUR", "USD"]);
 
 export function normalizeInvoiceCurrency(value) {
   const code = String(value ?? "CZK").trim().toUpperCase();

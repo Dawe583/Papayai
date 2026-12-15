@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { money } from "../data/format";
-import { paymentAmountCzk } from "../data/invoiceCurrency";
+import { paymentAmountCzk, SUPPORTED_CURRENCIES } from "../data/invoiceCurrency";
 import { jeVydaj } from "../data/financeCore.js";
 import { fetchHistoricalCzkRate } from "../data/fiat";
 import { deduplicateImportedPayments, matchImportedPayments, paymentInInvoiceCurrency, batchSuggestMatches } from "../data/bankReconciliation";
@@ -1643,7 +1643,7 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
     if (!invoice || invoice.id == null) return null;
     const linked = payments.filter((p) => p && !p.smazano && p.data && p.data.faktura != null && String(p.data.faktura) === String(invoice.id));
     if (linked.length === 0) return null;
-    const supported = new Set(["CZK", "EUR", "USD"]);
+    const supported = SUPPORTED_CURRENCIES;
     const byCurrency = {};
     let incomplete = false;
     for (const p of linked) {
