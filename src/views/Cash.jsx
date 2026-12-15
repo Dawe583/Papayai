@@ -364,18 +364,18 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
       /* Cross-currency: CZK platby se proti zamcenemu kurzu faktury prepoctou
          do jeji meny, stejne jako v matcheru. Bez kurzu konverze neexistuje
          a guard pocita vse v mene platby jako drive (konzervativni). */
-      const toInvoiceCurrency = (payment) => {
-        const converted = paymentInInvoiceCurrency(payment, invoice);
-        /* Platby bez dokladu kurzu pocitame v nominalu: guard zustane
-           konzervativni a radsi zablokuje, nez by preplatek propustil. */
-        return converted === null ? Math.abs(castka(payment)) : converted;
-      };
+      const toInvoiceCurrency = (payment) => paymentInInvoiceCurrency(payment, invoice);
       /* selectedAmount je v mene platby; prepocitame na menu faktury stejnym pravidlem. */
       const selectedRows = linkedEntries.filter((entry) => entry.linkedInvoiceId === invoiceId);
-      const selectedInInvoiceCurrency = selectedRows.reduce((sum, entry) => {
+      let selectedInInvoiceCurrency = 0;
+      for (const entry of selectedRows) {
         const converted = toInvoiceCurrency(entry.row);
-        return sum + (jeVydaj(entry.row) ? -converted : converted);
-      }, 0);
+        if (converted === null) {
+          setImportError(`Cannot convert a selected payment to ${currency} for invoice ${invoice.cislo || invoiceId}. Remove its invoice link to import it without matching.`);
+          return;
+        }
+        selectedInInvoiceCurrency += jeVydaj(entry.row) ? -converted : converted;
+      }
       const remaining = invoiceRemainingInOwnCurrency(invoice, existingPayments, invoices);
       if (remaining !== null && selectedInInvoiceCurrency > remaining + 0.009) {
         setImportError(`Selected payments exceed the remaining amount on invoice ${invoice.cislo || invoiceId}.`);
@@ -1858,12 +1858,17 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
            stejnym prevodnikem jako matcher. Bez dokladu kurzu se nepocitaji,
            takze auto-paid nikdy nevznikne z nedomyslene konverze. */
         const remaining = invoiceRemainingInOwnCurrency(invoice, payments, invoices);
-        const matchedTotal = matchedRows.reduce((sum, row) => {
+        let matchedTotal = 0;
+        let unconvertible = false;
+        for (const row of matchedRows) {
           const converted = paymentInInvoiceCurrency(row, invoice);
-          if (converted === null) return sum;
-          return sum + (jeVydaj(row) ? -converted : converted);
-        }, 0);
-        if (remaining !== null && matchedTotal > 0 && matchedTotal >= remaining - 0.009) {
+          if (converted === null) {
+            unconvertible = true;
+            continue;
+          }
+          matchedTotal += jeVydaj(row) ? -converted : converted;
+        }
+        if (!unconvertible && remaining !== null && matchedTotal > 0 && matchedTotal >= remaining - 0.009) {
           /* Auto-paid datum ma byt casove nejnovejsi uhrada z validnich dat,
              ne lexikograficky posledni retezec (ten muze byt prazdny/neplatny
              a tise by rozbil zaplaceno faktury - review low). */
