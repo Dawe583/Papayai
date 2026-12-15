@@ -49,6 +49,15 @@ test("lockInvoiceFx records CZK as a one-to-one conversion", () => {
 
 test("outstandingInvoiceInCzk: noInvoiceLink payment is not subtracted", () => {
   const invoice = { id: "i1", cislo: "CZK-1", castka: 1000, mena: "CZK", data: { mena: "CZK" } };
-  const payments = [{ id: "p1", castka: 100, mena: "EUR", data: { importReference: "CZK-1", noInvoiceLink: true } }];
-  assert.equal(outstandingInvoiceInCzk(invoice, payments), 1000);
+  const locked = {
+    id: "p1",
+    castka: 100,
+    mena: "EUR",
+    data: { importReference: "CZK-1", mena: "EUR", kurzCzk: 25, kurzDatum: "2026-12-01" },
+  };
+  assert.equal(outstandingInvoiceInCzk(invoice, [locked]), 0);
+  assert.equal(
+    outstandingInvoiceInCzk(invoice, [{ ...locked, data: { ...locked.data, noInvoiceLink: true } }]),
+    1000
+  );
 });

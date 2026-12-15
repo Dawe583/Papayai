@@ -72,6 +72,7 @@ export function outstandingInvoiceInCzk(invoice, payments = [], invoices = []) {
   const linked = (Array.isArray(payments) ? payments : []).reduce((total, payment) => {
     if (!payment || payment.smazano) return total;
     const paymentData = payment.data && typeof payment.data === "object" ? payment.data : {};
+    if (paymentData.noInvoiceLink) return total;
     const matches = paymentData.faktura != null && String(paymentData.faktura) !== ""
       ? Boolean(invoiceId && String(paymentData.faktura) === invoiceId)
       : Boolean(invoiceNumber && String(paymentData.importReference || payment.cislo || "") === invoiceNumber);
