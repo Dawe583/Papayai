@@ -372,7 +372,10 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
       };
       /* selectedAmount je v mene platby; prepocitame na menu faktury stejnym pravidlem. */
       const selectedRows = linkedEntries.filter((entry) => entry.linkedInvoiceId === invoiceId);
-      const selectedInInvoiceCurrency = selectedRows.reduce((sum, entry) => sum + toInvoiceCurrency(entry.row), 0);
+      const selectedInInvoiceCurrency = selectedRows.reduce((sum, entry) => {
+        const converted = toInvoiceCurrency(entry.row);
+        return sum + (jeVydaj(entry.row) ? -converted : converted);
+      }, 0);
       const remaining = invoiceRemainingInOwnCurrency(invoice, existingPayments, invoices);
       if (remaining !== null && selectedInInvoiceCurrency > remaining + 0.009) {
         setImportError(`Selected payments exceed the remaining amount on invoice ${invoice.cislo || invoiceId}.`);
@@ -1857,9 +1860,10 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         const remaining = invoiceRemainingInOwnCurrency(invoice, payments, invoices);
         const matchedTotal = matchedRows.reduce((sum, row) => {
           const converted = paymentInInvoiceCurrency(row, invoice);
-          return converted === null ? sum : sum + converted;
+          if (converted === null) return sum;
+          return sum + (jeVydaj(row) ? -converted : converted);
         }, 0);
-        if (remaining !== null && matchedTotal >= remaining - 0.009) {
+        if (remaining !== null && matchedTotal > 0 && matchedTotal >= remaining - 0.009) {
           /* Auto-paid datum ma byt casove nejnovejsi uhrada z validnich dat,
              ne lexikograficky posledni retezec (ten muze byt prazdny/neplatny
              a tise by rozbil zaplaceno faktury - review low). */
