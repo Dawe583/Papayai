@@ -67,3 +67,22 @@ test("oznacitZaplaceno: noInvoiceLink payment does not count as linked", () => {
   actions.oznacitZaplaceno(invoice);
   assert.ok(added.some((x) => x.collection === "payments"));
 });
+
+test("oznacitZaplaceno: stale importReference does not block the receipt", () => {
+  const added = [];
+  const invoice = { id: "inv-1", cislo: "CZK-1", castka: 1000, data: { mena: "CZK" } };
+  const actions = createInvoiceActions({
+    invoices: [invoice],
+    payments: [{ id: "p1", castka: 400, data: { faktura: "inv-2", importReference: "CZK-1", mena: "CZK" } }],
+    jobs: [],
+    clients: [],
+    contacts: [],
+    activities: [],
+    userId: null,
+    addRecord: (collection, fields) => added.push({ collection, fields }),
+    updateRecord: () => {},
+    notify: () => {},
+  });
+  actions.oznacitZaplaceno(invoice);
+  assert.ok(added.some((x) => x.collection === "payments" && x.fields.castka === 1000));
+});

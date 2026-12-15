@@ -17,6 +17,7 @@ import {
 } from "./reminders.js";
 import { buildCollectionsQueue } from "./collections.js";
 import { normalizeInvoiceCurrency } from "./invoiceCurrency.js";
+import { linkedToInvoice } from "./bankReconciliation.js";
 
 function castkaZaznamu(rad) {
   if (!rad || typeof rad !== "object") return null;
@@ -86,17 +87,11 @@ export function createInvoiceActions({
 
   const maPropojenouPlatbu = (invoice) => {
     if (!invoice) return false;
-    /* String() normalizace obou stran - numericke/cizi id z importu by se
-       strict === nikdy nespadlo (review live). */
-    return livePayments.some(
-      (p) =>
-        !(p.data && p.data.noInvoiceLink) &&
-        ((p.data && p.data.faktura != null && invoice.id != null &&
-          String(p.data.faktura) === String(invoice.id)) ||
-          (invoice.cislo &&
-            (String((p.data && p.data.importReference) || "") === String(invoice.cislo) ||
-              (p.cislo && String(p.cislo) === String(invoice.cislo)))))
-    );
+    /* Kanonicka precedence: noInvoiceLink, explicitni faktura, importReference,
+       cislo. Stary OR nezavisle porovnaval faktura i reference, takze stale
+       importReference na jinou fakturu blokoval vystaveni receiptu. */
+    const matches = linkedToInvoice(invoice);
+    return livePayments.some((p) => matches(p));
   };
 
   const zaznamenatPlatbuZFaktury = (invoiceId, fields) => {
