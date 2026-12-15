@@ -28,7 +28,7 @@ import { money } from "../data/format";
 import { paymentAmountCzk, SUPPORTED_CURRENCIES } from "../data/invoiceCurrency";
 import { jeVydaj } from "../data/financeCore.js";
 import { fetchHistoricalCzkRate } from "../data/fiat";
-import { deduplicateImportedPayments, matchImportedPayments, paymentInInvoiceCurrency, batchSuggestMatches } from "../data/bankReconciliation";
+import { deduplicateImportedPayments, matchImportedPayments, paymentInInvoiceCurrency, batchSuggestMatches, invoiceRemainingInOwnCurrency } from "../data/bankReconciliation";
 import { saveAndPairPayment } from "../data/paymentPairing";
 import { toCSV, downloadText } from "../data/export";
 import {
@@ -373,10 +373,8 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
       /* selectedAmount je v mene platby; prepocitame na menu faktury stejnym pravidlem. */
       const selectedRows = linkedEntries.filter((entry) => entry.linkedInvoiceId === invoiceId);
       const selectedInInvoiceCurrency = selectedRows.reduce((sum, entry) => sum + toInvoiceCurrency(entry.row), 0);
-      const alreadyLinked = seznam(existingPayments)
-        .filter((payment) => String(payment.data && payment.data.faktura || "") === invoiceId)
-        .reduce((sum, payment) => sum + toInvoiceCurrency(payment), 0);
-      if (selectedInInvoiceCurrency + alreadyLinked > Math.abs(castka(invoice)) + 0.009) {
+      const remaining = invoiceRemainingInOwnCurrency(invoice, existingPayments, invoices);
+      if (remaining !== null && selectedInInvoiceCurrency > remaining + 0.009) {
         setImportError(`Selected payments exceed the remaining amount on invoice ${invoice.cislo || invoiceId}.`);
         return;
       }
@@ -1856,17 +1854,12 @@ function CashForUser({ intent, onConsumeIntent, userId }) {
         /* Cross-currency: existujici i nove platby se prevedou do meny faktury
            stejnym prevodnikem jako matcher. Bez dokladu kurzu se nepocitaji,
            takze auto-paid nikdy nevznikne z nedomyslene konverze. */
-        const alreadyLinked = payments
-          .filter((payment) => String(payment.data && payment.data.faktura || "") === invoiceId)
-          .reduce((sum, payment) => {
-            const converted = paymentInInvoiceCurrency(payment, invoice);
-            return converted === null ? sum : sum + converted;
-          }, 0);
+        const remaining = invoiceRemainingInOwnCurrency(invoice, payments, invoices);
         const matchedTotal = matchedRows.reduce((sum, row) => {
           const converted = paymentInInvoiceCurrency(row, invoice);
           return converted === null ? sum : sum + converted;
         }, 0);
-        if (alreadyLinked + matchedTotal >= Math.abs(castka(invoice)) - 0.009) {
+        if (remaining !== null && matchedTotal >= remaining - 0.009) {
           /* Auto-paid datum ma byt casove nejnovejsi uhrada z validnich dat,
              ne lexikograficky posledni retezec (ten muze byt prazdny/neplatny
              a tise by rozbil zaplaceno faktury - review low). */
