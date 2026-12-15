@@ -259,6 +259,7 @@ function InsightsForUser({ userId }) {
     const nextData = { ...(row.data || {}) };
     delete nextData.faktura;
     delete nextData.cislo;
+    nextData.noInvoiceLink = true;
     updateRecord("payments", row.id, { data: nextData });
     if (typeof notify === "function") notify("Payment unlinked from the missing invoice.", "success");
   };
