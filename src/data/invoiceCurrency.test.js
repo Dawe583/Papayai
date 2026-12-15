@@ -46,3 +46,9 @@ test("lockInvoiceFx records CZK as a one-to-one conversion", () => {
     mena: "CZK", kurzDatum: "2026-11-22", kurzProDatum: "2026-11-22", kurzCzk: 1, castkaCzk: 123,
   });
 });
+
+test("outstandingInvoiceInCzk: noInvoiceLink payment is not subtracted", () => {
+  const invoice = { id: "i1", cislo: "CZK-1", castka: 1000, mena: "CZK", data: { mena: "CZK" } };
+  const payments = [{ id: "p1", castka: 100, mena: "EUR", data: { importReference: "CZK-1", noInvoiceLink: true } }];
+  assert.equal(outstandingInvoiceInCzk(invoice, payments), 1000);
+});

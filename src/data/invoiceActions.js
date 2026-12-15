@@ -90,11 +90,12 @@ export function createInvoiceActions({
        strict === nikdy nespadlo (review live). */
     return livePayments.some(
       (p) =>
-        (p.data && p.data.faktura != null && invoice.id != null &&
+        !(p.data && p.data.noInvoiceLink) &&
+        ((p.data && p.data.faktura != null && invoice.id != null &&
           String(p.data.faktura) === String(invoice.id)) ||
-        (invoice.cislo &&
-          (String((p.data && p.data.importReference) || "") === String(invoice.cislo) ||
-            (p.cislo && String(p.cislo) === String(invoice.cislo))))
+          (invoice.cislo &&
+            (String((p.data && p.data.importReference) || "") === String(invoice.cislo) ||
+              (p.cislo && String(p.cislo) === String(invoice.cislo)))))
     );
   };
 

@@ -147,6 +147,7 @@ function isPaidState(invoice) {
 export function linkedToInvoice(invoice) {
   return (payment) => {
     if (!payment) return false;
+    if (payment.data && payment.data.noInvoiceLink) return false;
     if (payment.data && payment.data.faktura) {
       return String(payment.data.faktura) === String(invoice && invoice.id);
     }

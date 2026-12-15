@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { invoicePaymentFields } from "./invoiceActions.js";
+import { invoicePaymentFields, createInvoiceActions } from "./invoiceActions.js";
 
 test("invoicePaymentFields: EUR invoice carries currency and locked FX", () => {
   const fields = invoicePaymentFields(
@@ -47,4 +47,23 @@ test("invoicePaymentFields: canonical castka wins over conflicting amount", () =
     "2026-12-15"
   );
   assert.equal(conflicting.castka, -100);
+});
+
+test("oznacitZaplaceno: noInvoiceLink payment does not count as linked", () => {
+  const added = [];
+  const invoice = { id: "i1", cislo: "CZK-1", castka: 1000, data: { mena: "CZK" } };
+  const actions = createInvoiceActions({
+    invoices: [invoice],
+    payments: [{ id: "p1", castka: 100, data: { importReference: "CZK-1", noInvoiceLink: true } }],
+    jobs: [],
+    clients: [],
+    contacts: [],
+    activities: [],
+    userId: null,
+    addRecord: (collection, fields) => added.push({ collection, fields }),
+    updateRecord: () => {},
+    notify: () => {},
+  });
+  actions.oznacitZaplaceno(invoice);
+  assert.ok(added.some((x) => x.collection === "payments"));
 });

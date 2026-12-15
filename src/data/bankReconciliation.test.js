@@ -5,6 +5,7 @@ import {
   deduplicateImportedPayments,
   matchImportedPayments,
   invoiceRemainingInOwnCurrency,
+  linkedToInvoice,
 } from "./bankReconciliation.js";
 
 const invoice = (id, number, amount, currency = "CZK") => ({
@@ -459,4 +460,11 @@ test("deduplicateImportedPayments: sdilene transaction ID u ruznych plateb nic n
   /* Skutecna duplicita (stejny obsah) se zahodi i bez sdilene kolize. */
   const dupe = deduplicateImportedPayments([rowA], first.rows);
   assert.equal(dupe.duplicateCount, 1);
+});
+
+test("linkedToInvoice: noInvoiceLink beats importReference", () => {
+  const invoice = { id: "i1", cislo: "CZK-1" };
+  const matches = linkedToInvoice(invoice);
+  assert.equal(matches({ data: { importReference: "CZK-1" } }), true);
+  assert.equal(matches({ data: { importReference: "CZK-1", noInvoiceLink: true } }), false);
 });

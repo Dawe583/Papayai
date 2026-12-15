@@ -384,8 +384,13 @@ function CsvImportDialog({ onImport, onClose, invoices, existingPayments }) {
     }
     const rows = linkedEntries.map(({ row, linkedInvoiceId, matchConfidence }) => {
       const data = { ...(row.data || {}) };
-      if (linkedInvoiceId) data.faktura = linkedInvoiceId;
-      else delete data.faktura;
+      if (linkedInvoiceId) {
+        data.faktura = linkedInvoiceId;
+        delete data.noInvoiceLink;
+      } else {
+        delete data.faktura;
+        data.noInvoiceLink = true;
+      }
       if (matchConfidence) data.matchConfidence = matchConfidence;
       else delete data.matchConfidence;
       return { ...row, data };
