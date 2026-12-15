@@ -743,8 +743,13 @@ export function paymentFields(input, existingData) {
      zachova. Prazdna hodnota = zadna vazba, klic se maze. */
   if ("faktura" in v) {
     const fakturaId = orez(v.faktura);
-    if (fakturaId) data.faktura = fakturaId;
-    else delete data.faktura;
+    if (fakturaId) {
+      data.faktura = fakturaId;
+      delete data.noInvoiceLink;
+    } else {
+      delete data.faktura;
+      data.noInvoiceLink = true;
+    }
   }
 
   /* Variabilni symbol platby: cesky bankovni standard pro parovani uhrad.

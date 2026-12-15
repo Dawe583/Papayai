@@ -2033,3 +2033,19 @@ test("deadlinesToICS: dlouhy cesky nazev ukolu produkuje validni folding", () =>
   ]);
   assert.ok(ics.includes("\r\n "), "obsahuje folded pokracovaci radku");
 });
+
+test("paymentFields: relink clears noInvoiceLink, unlink sets it, omitted faktura preserves it", () => {
+  const existing = { id: "p1", castka: 100, data: { noInvoiceLink: true, importReference: "CZK-1", mena: "CZK" } };
+  const linked = paymentFields({ castka: 100, faktura: "inv-1" }, existing.data);
+  assert.equal(linked.data.faktura, "inv-1");
+  assert.equal(linked.data.noInvoiceLink, undefined);
+  assert.equal(linked.data.importReference, "CZK-1");
+  const unlinked = paymentFields({ castka: 100, faktura: "" }, linked.data);
+  assert.equal(unlinked.data.faktura, undefined);
+  assert.equal(unlinked.data.noInvoiceLink, true);
+  assert.equal(unlinked.data.importReference, "CZK-1");
+  const preserved = paymentFields({ castka: 100 }, unlinked.data);
+  assert.equal(preserved.data.faktura, undefined);
+  assert.equal(preserved.data.noInvoiceLink, true);
+  assert.equal(preserved.data.importReference, "CZK-1");
+});
